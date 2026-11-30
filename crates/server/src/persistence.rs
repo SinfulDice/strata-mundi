@@ -300,6 +300,10 @@ mod tests;
 mod storage_tests;
 
 #[cfg(test)]
+#[path = "persistence_death_tests.rs"]
+mod death_tests;
+
+#[cfg(test)]
 #[path = "persistence_gear_tests.rs"]
 mod gear_tests;
 

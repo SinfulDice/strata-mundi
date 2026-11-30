@@ -1,0 +1,27 @@
+// Top of a gravestone: worn grey stone.
+Sprite(
+    colors: {
+        'o': ("stone", 0),
+        'a': ("stone", 1),
+        'b': ("stone", 2),
+        'c': ("stone", 3),
+    },
+    rows: [
+        "oooooooooooooooo",
+        "oaaaaaaaaaaaaaao",
+        "oabbbbbbbbbbbbao",
+        "oabcbbbbbbbbbbao",
+        "oabbbbbbbbbcbbao",
+        "oabbbbbbbbbbbbao",
+        "oabbbbcbbbbbbbao",
+        "oabbbbbbbbbbbbao",
+        "oabbbbbbbbbbbbao",
+        "oabbbbbbbbcbbbao",
+        "oabbbcbbbbbbbbao",
+        "oabbbbbbbbbbbbao",
+        "oabbbbbbbbbbbbao",
+        "oabbbbbbbbbbbbao",
+        "oaaaaaaaaaaaaaao",
+        "oooooooooooooooo",
+    ],
+)

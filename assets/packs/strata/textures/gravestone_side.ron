@@ -1,0 +1,28 @@
+// Side of a gravestone: plain grey stone, moss at its foot.
+Sprite(
+    colors: {
+        'o': ("stone", 0),
+        'a': ("stone", 1),
+        'b': ("stone", 2),
+        'm': ("fiber", 1),
+        'M': ("fiber", 2),
+    },
+    rows: [
+        "oooooooooooooooo",
+        "obbbbbbbbbbbbbbo",
+        "obbbabbbbbbabbbo",
+        "obbbbbbbbbbbbbbo",
+        "obabbbbbbbbbbbao",
+        "obbbbbbabbbbbbbo",
+        "obbbbbbbbbbbbbbo",
+        "obbbbbbbbbbbbabo",
+        "obbabbbbbbbbbbbo",
+        "obbbbbbbbbbbbbbo",
+        "obbbbbbbabbbbbbo",
+        "obbbbbbbbbbbbbbo",
+        "oaaaaaaaaaaaaaao",
+        "oaaaaaaaaaaaaaao",
+        "MmmMmmMMmmMmmMmM",
+        "oooooooooooooooo",
+    ],
+)

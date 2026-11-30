@@ -31,6 +31,7 @@ mod policy;
 mod storage;
 mod temperature;
 mod terrain;
+mod tomb;
 mod vitals;
 mod vitals_save;
 mod vitals_view;
@@ -243,7 +244,7 @@ impl Game {
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
-        self.death_check(loader);
+        changes.extend(self.death_check(loader));
         self.sleep_tick(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
@@ -381,3 +382,6 @@ mod combat_tests;
 
 #[cfg(test)]
 mod bed_tests;
+
+#[cfg(test)]
+mod tomb_tests;

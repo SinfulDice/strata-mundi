@@ -1,0 +1,29 @@
+// A gravestone: a rounded stone with a carved star, moss at its foot.
+Sprite(
+    colors: {
+        'o': ("stone", 0),
+        'a': ("stone", 1),
+        'b': ("stone", 2),
+        'c': ("stone", 3),
+        'm': ("fiber", 1),
+        'M': ("fiber", 2),
+    },
+    rows: [
+        "................",
+        "....oooooooo....",
+        "...obbbbbbbbo...",
+        "..obbccccccbbo..",
+        "..obcbbbbbbcbo..",
+        "..obbbbcbbbbbo..",
+        "..obbbcccbbbbo..",
+        "..obbbbcbbbbbo..",
+        "..obbbbcbbbbbo..",
+        "..obbbbbbbbbbo..",
+        "..obaaaaaaaabo..",
+        "..obbbbbbbbbbo..",
+        "..oaaaaaaaaaao..",
+        ".oaaaaaaaaaaaao.",
+        "MmmMmmMMmmMmmMmM",
+        "oooooooooooooooo",
+    ],
+)

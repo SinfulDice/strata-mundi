@@ -83,4 +83,6 @@ Survival(
     // Beds: sleep at night only (daylight at most max_daylight), never with danger
     // closer than danger_radius blocks; after `ticks` in bed the night is skipped.
     sleep: (max_daylight: 0.3, danger_radius: 8.0, ticks: 100, reach: 3.0),
+    // The block keeping a dead player's belongings (world option « on death: gravestone »).
+    gravestone: Some("strata:gravestone"),
 )

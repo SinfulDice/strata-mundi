@@ -58,6 +58,7 @@ pub struct BlockRules {
     xp_orb: Option<(EntityTypeId, XpOrbDef)>,
     /// The two halves of each bed.
     pub beds: Arc<strata_core::content::Beds>,
+    gravestone: Option<BlockId>,
 }
 
 impl BlockRules {
@@ -124,6 +125,8 @@ impl BlockRules {
             experience: Arc::new(content.experience.clone()),
             xp_orb: xp_orb_entity(content),
             beds: Arc::new(content.beds.clone()),
+            gravestone: (content.survival.rules.gravestone.as_ref())
+                .and_then(|id| content.blocks.key(id)),
             updates: Arc::new(UpdateRules::new(content)),
             mining: Arc::new(MiningRules::new(content)),
         }
@@ -276,6 +279,11 @@ impl BlockRules {
             .map_or(strata_core::physics::DEFAULT_SLIPPERINESS, |&s| {
                 f64::from(s)
             })
+    }
+
+    /// The block keeping a dead player's belongings, if the packs name one.
+    pub fn gravestone(&self) -> Option<BlockId> {
+        self.gravestone
     }
 
     pub fn entity(&self, kind: EntityTypeId) -> Option<&EntityType> {

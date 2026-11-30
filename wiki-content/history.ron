@@ -16,6 +16,7 @@
         "commands/xp": [(version: "0.3.0", change: Added)],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed": [(version: "0.3.0", change: Added)],
+        "blocks/strata/gravestone": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed_head": [(version: "0.3.0", change: Added)],
         "blocks/strata/unlit_campfire": [(version: "0.3.0", change: Added)],
         "mechanics/accessories-and-sets": [(version: "0.3.0", change: Added)],

@@ -85,6 +85,8 @@ const CODE_KEYS: &[&str] = &[
     "bed-too-far",
     "bed-missing",
     "bed-leave",
+    "tomb-not-yours",
+    "tomb-recovered",
 ];
 
 mod tests {

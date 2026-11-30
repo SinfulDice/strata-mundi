@@ -1,0 +1,12 @@
+// A gravestone keeping a dead player's belongings (world option « on death: gravestone »,
+// survival.ron `gravestone`). Unbreakable outside creative, never burns; only its owner
+// opens it (right click) and gets everything back.
+Block(
+    textures: Faces(
+        up: "strata:gravestone_top", down: "strata:gravestone_top", north: "strata:gravestone_front",
+        south: "strata:gravestone_side", east: "strata:gravestone_side", west: "strata:gravestone_side",
+    ),
+    hardness: -1.0,
+    sound: Some("strata:stone"),
+    has_item: false,
+)

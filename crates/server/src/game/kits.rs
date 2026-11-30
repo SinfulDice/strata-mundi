@@ -24,6 +24,9 @@ impl Game {
         if self.use_bed(loader, pos) {
             return Vec::new();
         }
+        if let Some(changes) = self.open_grave(loader, pos) {
+            return changes;
+        }
         if let Some(changes) = self.upgrade_with_kit(loader, pos) {
             return changes;
         }

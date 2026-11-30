@@ -35,6 +35,9 @@ pub struct SurvivalRules {
     /// Beds: when one may sleep, how long until the morning.
     #[serde(default)]
     pub sleep: super::SleepRules,
+    /// The block keeping a dead player's belongings (world option « gravestone »).
+    #[serde(default)]
+    pub gravestone: Option<Identifier>,
 }
 
 fn three() -> u8 {
@@ -239,6 +242,7 @@ impl Default for SurvivalRules {
             void_damage: void_damage(),
             combat: Default::default(),
             sleep: Default::default(),
+            gravestone: None,
         }
     }
 }

@@ -10,6 +10,7 @@ use strata_core::coords::BlockPos;
 use strata_core::inventory::ItemStack;
 use strata_core::rng::Rng;
 use strata_core::survival::{DeathItems, Health, Needs, StatusEffects, death_message_key};
+use strata_core::updates::BlockChange;
 use strata_protocol::{DeathView, ServerMessage};
 
 /// Speed of the items springing out of a body, in blocks per tick.
@@ -31,15 +32,18 @@ impl Game {
         self.dead.is_some()
     }
 
-    /// Dies once health reaches 0 (survival only).
-    pub(super) fn death_check(&mut self, loader: &mut ColumnLoader) {
+    /// Dies once health reaches 0 (survival only); returns the blocks changed (a
+    /// gravestone).
+    pub(super) fn death_check(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
+        let mut changes = Vec::new();
         let at_zero = (self.ecs.healths.get(self.player)).is_some_and(Health::is_dead);
         if at_zero && !self.is_dead() {
-            self.die(loader);
+            self.die(loader, &mut changes);
         }
+        changes
     }
 
-    fn die(&mut self, loader: &mut ColumnLoader) {
+    fn die(&mut self, loader: &mut ColumnLoader, changes: &mut Vec<BlockChange>) {
         let left = self.with_window(loader, |window, rules| window.close(rules));
         self.close_container();
         self.reset_craft();
@@ -52,7 +56,7 @@ impl Game {
         }
         let position = self.player_body().map_or(self.spawn, |body| body.position);
         let score = self.experience(self.player).points;
-        let (tomb, items) = self.leave_belongings(loader, left, position);
+        let (tomb, items) = self.leave_belongings(loader, left, position, changes);
         let view = DeathView {
             message: self.death_message(),
             cause: self.last_harm.clone(),
@@ -71,16 +75,24 @@ impl Game {
     /// was done.
     fn leave_belongings(
         &mut self,
-        _loader: &mut ColumnLoader,
+        loader: &mut ColumnLoader,
         left: Vec<ItemStack>,
         position: DVec3,
+        changes: &mut Vec<BlockChange>,
     ) -> (Option<BlockPos>, DeathItems) {
         match self.death_items {
             DeathItems::Keep => {
                 self.give_back(left);
                 (None, DeathItems::Keep)
             }
-            DeathItems::Drop | DeathItems::Tomb => {
+            DeathItems::Tomb => match self.bury(loader, left, position, changes) {
+                Ok(tomb) => (Some(tomb), DeathItems::Tomb),
+                Err(left) => {
+                    self.spill_everything(left, position);
+                    (None, DeathItems::Drop)
+                }
+            },
+            DeathItems::Drop => {
                 self.spill_everything(left, position);
                 (None, DeathItems::Drop)
             }

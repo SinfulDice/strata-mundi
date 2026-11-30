@@ -13,7 +13,7 @@ use strata_protocol::{ActionId, ServerMessage, WorldAction};
 
 /// A player carrying something in every kind of slot: hotbar, main, armour, accessory,
 /// a backpack holding stone, a stack on the cursor and one in the crafting grid.
-fn loaded() -> World {
+pub(super) fn loaded() -> World {
     let mut w = survival();
     worn(&mut w, "strata:leather_backpack");
     fill(&mut w, BACK, "strata:stone", 40);
@@ -31,7 +31,7 @@ fn loaded() -> World {
     w
 }
 
-const NAMES: [&str; 7] = [
+pub(super) const NAMES: [&str; 7] = [
     "strata:dirt",
     "strata:gravel",
     "strata:diamond_plate_helmet",
@@ -41,16 +41,16 @@ const NAMES: [&str; 7] = [
     "strata:stone",
 ];
 
-fn totals(w: &World) -> Vec<u32> {
+pub(super) fn totals(w: &World) -> Vec<u32> {
     NAMES.iter().map(|name| total(w, name)).collect()
 }
 
-fn kill(w: &mut World) {
+pub(super) fn kill(w: &mut World) {
     w.game.hurt(w.game.player, &engine("fall"), 1000.0);
     w.game.tick(&mut w.loader);
 }
 
-fn died(w: &mut World) -> Option<strata_protocol::DeathView> {
+pub(super) fn died(w: &mut World) -> Option<strata_protocol::DeathView> {
     w.game
         .take_messages()
         .into_iter()
