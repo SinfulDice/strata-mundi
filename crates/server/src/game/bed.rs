@@ -1,0 +1,236 @@
+//! Beds: put down in two halves, used (right click) to set the respawn point and, at
+//! night with no danger around, to sleep until the morning. A bed broken or obstructed
+//! sends the player back to the world's spawn point, with a message.
+
+use super::Game;
+use crate::loader::{Bounded, ColumnLoader};
+use glam::DVec3;
+use strata_core::content::{BedHalf, BlockId, Face};
+use strata_core::coords::BlockPos;
+use strata_core::updates::BlockChange;
+use strata_protocol::ServerMessage;
+use strata_protocol::commands::Feedback;
+
+const SIDES: [Face; 4] = [Face::North, Face::South, Face::East, Face::West];
+
+impl Game {
+    /// The bed the player comes back to (its foot).
+    pub fn bed(&self) -> Option<BlockPos> {
+        self.bed
+    }
+
+    pub fn set_bed(&mut self, bed: Option<BlockPos>) {
+        self.bed = bed;
+    }
+
+    fn notice(&mut self, key: &str) {
+        self.messages
+            .push(ServerMessage::Notice(Feedback::ok(key, &[])));
+    }
+
+    /// Right click on a bed half at `pos`; `false` if it is no bed.
+    pub(super) fn use_bed(&mut self, loader: &ColumnLoader, pos: BlockPos) -> bool {
+        let Some(half) = loader.block(pos).and_then(|b| self.rules.beds.get(b)) else {
+            return false;
+        };
+        let foot = half.foot(pos);
+        let rules = self.rules.survival.rules.sleep.clone();
+        let near = self.player_body().is_some_and(|body| {
+            let centre = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z)) + 0.5;
+            body.eyes().distance(centre) <= rules.reach + 0.5
+        });
+        if !near {
+            self.notice("bed-too-far");
+            return true;
+        }
+        if self.bed != Some(foot) {
+            self.bed = Some(foot);
+            self.notice("bed-set");
+        }
+        if self.daylight > rules.max_daylight {
+            self.notice("bed-too-early");
+        } else if self.danger_near(foot, rules.danger_radius) {
+            self.notice("bed-danger");
+        } else if !self.is_creative() {
+            self.fall_asleep(foot);
+        }
+        true
+    }
+
+    /// A hostile creature (any living body but players and dummies) close to `at`.
+    pub(super) fn danger_near(&self, at: BlockPos, radius: f64) -> bool {
+        let centre = DVec3::new(f64::from(at.x), f64::from(at.y), f64::from(at.z)) + 0.5;
+        self.ecs.healths.iter().any(|(entity, _)| {
+            let creature =
+                self.ecs.controls.get(entity).is_none() && self.ecs.dummies.get(entity).is_none();
+            let close = (self.ecs.bodies.get(entity))
+                .is_some_and(|body| body.position.distance(centre) <= radius);
+            creature && close
+        })
+    }
+
+    fn fall_asleep(&mut self, foot: BlockPos) {
+        if let Some(control) = self.ecs.controls.get_mut(self.player) {
+            control.sleeping = Some((foot, 0));
+            self.messages.push(ServerMessage::Sleeping(true));
+        }
+    }
+
+    /// Out of bed (moved, hurt, or the morning came).
+    pub(super) fn wake_up(&mut self) {
+        let awake = (self.ecs.controls.get_mut(self.player))
+            .and_then(|control| control.sleeping.take())
+            .is_none();
+        if !awake {
+            self.messages.push(ServerMessage::Sleeping(false));
+        }
+    }
+
+    /// Counts the night in bed; once every player has slept long enough, the morning is
+    /// due (`take_morning`) and they wake. The bed gone wakes the sleeper.
+    pub(super) fn sleep_tick(&mut self, loader: &ColumnLoader) {
+        let needed = self.rules.survival.rules.sleep.ticks;
+        let Some((foot, slept)) = self.ecs.controls.get(self.player).and_then(|c| c.sleeping)
+        else {
+            return;
+        };
+        if !self.bed_whole(loader, foot) {
+            self.wake_up();
+            return;
+        }
+        let slept = slept.saturating_add(1);
+        if let Some(control) = self.ecs.controls.get_mut(self.player) {
+            control.sleeping = Some((foot, slept));
+        }
+        if slept >= needed {
+            self.morning_due = true;
+            self.wake_up();
+        }
+    }
+
+    /// Whether the night was slept through since the last call (the server moves the
+    /// time to the morning).
+    pub fn take_morning(&mut self) -> bool {
+        std::mem::take(&mut self.morning_due)
+    }
+
+    fn bed_whole(&self, loader: &ColumnLoader, foot: BlockPos) -> bool {
+        let Some(block) = loader.block(foot) else {
+            return false;
+        };
+        let Some(half) = self.rules.beds.get(block) else {
+            return false;
+        };
+        let head = half.other_pos(foot);
+        loader
+            .block(head)
+            .is_some_and(|other| self.rules.beds.is_whole(block, other))
+    }
+
+    /// Where the player comes back: beside their bed if it is whole and has room (an
+    /// unloaded bed is trusted), at the world's spawn point otherwise (with a message).
+    pub(super) fn respawn_point(&mut self, loader: &ColumnLoader) -> DVec3 {
+        let Some(foot) = self.bed else {
+            return self.spawn;
+        };
+        if loader.block(foot).is_none() {
+            return feet_on(foot.neighbour(Face::Up));
+        }
+        let spot = self
+            .bed_whole(loader, foot)
+            .then(|| self.room_around_bed(loader, foot))
+            .flatten();
+        match spot {
+            Some(spot) => feet_on(spot),
+            None => {
+                self.bed = None;
+                self.notice("bed-missing");
+                self.spawn
+            }
+        }
+    }
+
+    /// A cell for the feet beside the bed or on it, with room for the body.
+    fn room_around_bed(&self, loader: &ColumnLoader, foot: BlockPos) -> Option<BlockPos> {
+        let head = loader
+            .block(foot)
+            .and_then(|b| self.rules.beds.get(b))?
+            .other_pos(foot);
+        let free = |pos: BlockPos| {
+            loader
+                .block(pos)
+                .is_some_and(|block| !self.rules.is_solid(block))
+        };
+        let floor = |pos: BlockPos| {
+            loader
+                .block(pos.neighbour(Face::Down))
+                .is_some_and(|block| self.rules.is_solid(block))
+        };
+        let beside = [foot, head]
+            .into_iter()
+            .flat_map(|half| SIDES.map(|side| half.neighbour(side)))
+            .filter(|&pos| pos != foot && pos != head && floor(pos));
+        let on_top = [foot, head].map(|half| half.neighbour(Face::Up));
+        beside
+            .chain(on_top)
+            .find(|&pos| free(pos) && free(pos.neighbour(Face::Up)))
+    }
+
+    /// The head of a bed foot `variant` put down at `target`: `Some(None)` for other
+    /// blocks, `None` when the head has no room.
+    pub(super) fn bed_head(
+        &self,
+        loader: &ColumnLoader,
+        target: BlockPos,
+        variant: BlockId,
+    ) -> Option<Option<(BlockPos, BlockId)>> {
+        let Some(half) = self.rules.beds.get(variant) else {
+            return Some(None);
+        };
+        let head = half.other_pos(target);
+        let current = loader.block(head)?;
+        let room = (current == BlockId::AIR || self.rules.is_replaceable(current))
+            && head.is_valid(self.border)
+            && !self.blocks_a_player(head, half.other);
+        room.then_some(Some((head, half.other)))
+    }
+
+    /// A bed half gone takes the other with it (without loot: the half broken gives the
+    /// bed back).
+    pub(super) fn settle_beds(
+        &mut self,
+        loader: &mut ColumnLoader,
+        from: usize,
+        changes: &mut Vec<BlockChange>,
+    ) {
+        let beds = std::sync::Arc::clone(&self.rules.beds);
+        let mut orphans = Vec::new();
+        for &(pos, block) in &changes[from..] {
+            if beds.get(block).is_some() {
+                continue;
+            }
+            for side in SIDES {
+                let near = pos.neighbour(side);
+                let half: Option<BedHalf> = loader.block(near).and_then(|b| beds.get(b));
+                if half.is_some_and(|half| half.other_pos(near) == pos) {
+                    orphans.push(near);
+                }
+            }
+        }
+        let border = self.border;
+        for pos in orphans {
+            let mut world = Bounded { loader, border };
+            self.updates
+                .set_block(&mut world, pos, BlockId::AIR, changes);
+        }
+    }
+}
+
+/// Standing in the middle of `cell`.
+fn feet_on(cell: BlockPos) -> DVec3 {
+    DVec3::new(
+        f64::from(cell.x) + 0.5,
+        f64::from(cell.y),
+        f64::from(cell.z) + 0.5,
+    )
+}

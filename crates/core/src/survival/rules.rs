@@ -32,6 +32,9 @@ pub struct SurvivalRules {
     /// Blows: recharge, critical hits, knockback, their cost.
     #[serde(default)]
     pub combat: super::CombatRules,
+    /// Beds: when one may sleep, how long until the morning.
+    #[serde(default)]
+    pub sleep: super::SleepRules,
 }
 
 fn three() -> u8 {
@@ -235,6 +238,7 @@ impl Default for SurvivalRules {
             void_below: void_depth(),
             void_damage: void_damage(),
             combat: Default::default(),
+            sleep: Default::default(),
         }
     }
 }

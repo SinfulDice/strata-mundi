@@ -144,13 +144,13 @@ fn the_dead_neither_move_nor_act_until_they_respawn_with_full_gauges() {
             .request_action(&mut w.loader, ActionId(1), action)
             .is_empty()
     );
-    assert!(w.game.respawn());
+    assert!(w.game.respawn(&w.loader));
     assert!(!w.game.is_dead());
     assert_eq!(health(&w), 20.0);
     let body = w.game.player_body().unwrap();
     assert_eq!(body.position, DVec3::new(2.5, 64.0, 2.5));
     assert!(w.game.take_messages().contains(&ServerMessage::Respawned));
-    assert!(!w.game.respawn());
+    assert!(!w.game.respawn(&w.loader));
 }
 
 #[test]
@@ -159,7 +159,7 @@ fn hardcore_has_no_coming_back() {
     w.game.set_hardcore(true);
     kill(&mut w);
     assert!(died(&mut w).unwrap().hardcore);
-    assert!(!w.game.respawn());
+    assert!(!w.game.respawn(&w.loader));
     assert!(w.game.is_dead());
 }
 

@@ -1,0 +1,2 @@
+// A bed: the foot (its item places it) and the head behind it.
+Bed(foot: "strata:red_bed", head: "strata:red_bed_head")

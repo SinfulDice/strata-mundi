@@ -12,6 +12,7 @@ mod health;
 mod load;
 mod needs;
 mod rules;
+mod sleep;
 pub mod temperature;
 
 pub use combat::{CombatRules, blow_damage, charge, is_critical, knockback};
@@ -25,6 +26,7 @@ pub use harm::{Defences, resistance, take_hit};
 pub use health::{Health, fall_damage, reduced};
 pub use needs::{Exertion, NeedHarm, Needs, NeedsContext, SurvivalOptions, breath_ticks};
 pub use rules::SurvivalRules;
+pub use sleep::SleepRules;
 
 pub(crate) use load::{Known, load_survival};
 

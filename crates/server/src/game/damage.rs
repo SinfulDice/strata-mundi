@@ -33,6 +33,7 @@ impl Game {
         let dealt = take_hit(health, def, amount, &defences, rules);
         if dealt > 0.0 && entity == self.player {
             self.last_harm = Some(kind.clone());
+            self.wake_up();
             if def.is_some_and(|d| d.armor) && defences.protection > 0 {
                 self.wear_armor(amount);
             }

@@ -89,9 +89,7 @@ impl Screens {
                     content,
                     area: crate::hammer::area_line(&game.inventory, content, &language),
                     target: aimed_block_name(game, content, &language),
-                    mount: game
-                        .is_riding()
-                        .then(|| content.translations.text(&language, "hud-dismount")),
+                    mount: game_hint(game, content, &language),
                     subtitles: subtitle_lines(subtitles, content, &language),
                     bars: player_bars(game, content, self.settings.interface.show_empty_mana),
                     effects: effect_line(game, content, &language),
@@ -133,6 +131,11 @@ impl Screens {
                 let reduced = self.settings.interface.reduce_camera_effects;
                 let strength = edge_strength(game.vitals.edges, theme, reduced);
                 paint_edges(&mut painter, screen, theme, game.vitals.edges, strength);
+            }
+            if let Some(game) = game.as_deref().filter(|g| g.vitals.sleep_fade > 0.0) {
+                let mut color = self.assets.theme.sleep.0;
+                color.0[3] = (f32::from(color.0[3]) * game.vitals.sleep_fade).round() as u8;
+                painter.fill(screen, color);
             }
             if let Some(game) = game.as_deref()
                 && self.settings.interface.hurt_flash
@@ -274,4 +277,16 @@ pub(super) fn key_rows(def: &ScreenDef) -> &[String] {
         })
     }
     find(&def.root).unwrap_or(&[])
+}
+
+/// How to get off the boat or out of bed.
+fn game_hint(game: &Gameplay, content: &Content, language: &str) -> Option<String> {
+    let key = if game.sleeping {
+        "bed-leave"
+    } else if game.is_riding() {
+        "hud-dismount"
+    } else {
+        return None;
+    };
+    Some(content.translations.text(language, key))
 }

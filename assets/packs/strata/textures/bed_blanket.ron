@@ -1,0 +1,26 @@
+// Top of a bed foot: a red blanket with a white sheet turned down at the top.
+Sprite(
+    colors: {
+        'r': ("red_terracotta", 3),
+        'R': ("red_terracotta", 1),
+        'w': ("wool", 3),
+    },
+    rows: [
+        "wwwwwwwwwwwwwwww",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrRrrrRrrrRrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrRrrrRrrrRrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrRrrrRrrrRrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "wrrrrrrrrrrrrrrw",
+        "RRRRRRRRRRRRRRRR",
+    ],
+)

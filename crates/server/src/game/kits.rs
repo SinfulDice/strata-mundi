@@ -21,6 +21,9 @@ impl Game {
         loader: &mut ColumnLoader,
         pos: BlockPos,
     ) -> Vec<BlockChange> {
+        if self.use_bed(loader, pos) {
+            return Vec::new();
+        }
         if let Some(changes) = self.upgrade_with_kit(loader, pos) {
             return changes;
         }

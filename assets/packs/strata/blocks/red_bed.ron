@@ -1,0 +1,13 @@
+// Foot of a red bed (beds/red_bed.ron): placed with its head behind it, away from the
+// player. Sleeping sets the respawn point and, at night, skips to the morning.
+Block(
+    textures: Faces(
+        up: "strata:bed_blanket", down: "strata:oak_planks", north: "strata:bed_end",
+        south: "strata:bed_side", east: "strata:bed_side", west: "strata:bed_side",
+    ),
+    hardness: 0.2,
+    tool: Some(BlockTool(kind: "strata:axe")),
+    sound: Some("strata:wool"),
+    category: Some("strata:building"),
+    placement: Facing(),
+)

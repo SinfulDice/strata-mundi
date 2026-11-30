@@ -126,6 +126,7 @@ impl Gameplay {
                 self.death = Some(*death);
             }
             ServerMessage::Respawned => self.death = None,
+            ServerMessage::Sleeping(sleeping) => self.sleeping = sleeping,
             ServerMessage::Struck(strike) => self.last_strike = Some((strike, 0.0)),
             ServerMessage::Notice(notice) => {
                 self.feedback.push(notice.clone());

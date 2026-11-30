@@ -12,7 +12,7 @@ impl Game {
     /// Validated placement into a free (non-solid) cell that no player stands in: next to
     /// a solid block, or in place of a replaceable one (plants). Turned blocks (logs)
     /// follow the clicked face, attached ones (torches) lean on the clicked block; plants
-    /// and torches need their support.
+    /// and torches need their support. A bed puts its head down behind its foot.
     pub fn place_block(
         &mut self,
         loader: &mut ColumnLoader,
@@ -36,14 +36,18 @@ impl Game {
         let held = self
             .held_item()
             .is_some_and(|item| self.rules.block_item(block) == Some(item));
+        let head = variant.and_then(|variant| self.bed_head(loader, target, variant));
         let allowed = ((self.rules.is_placeable(block) && held) || bag)
             && self.in_reach(target)
             && !self.blocks_a_player(target, block)
-            && variant.is_some()
+            && head.is_some()
             && self.take_action();
         let mut changes = Vec::new();
         if let (true, Some(variant)) = (allowed, variant) {
             self.set_block(loader, target, variant, &mut changes);
+            if let Some((pos, half)) = head.flatten() {
+                self.set_block(loader, pos, half, &mut changes);
+            }
             if bag {
                 self.put_down_bag(target);
             } else {
@@ -83,7 +87,7 @@ impl Game {
         facing.variant(Facing::front_toward_viewer(self.look()[0]), false)
     }
 
-    fn blocks_a_player(&self, pos: BlockPos, block: BlockId) -> bool {
+    pub(super) fn blocks_a_player(&self, pos: BlockPos, block: BlockId) -> bool {
         if !self.rules.is_solid(block) {
             return false;
         }

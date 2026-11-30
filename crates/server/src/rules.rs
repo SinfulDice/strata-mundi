@@ -56,6 +56,8 @@ pub struct BlockRules {
     /// The level curve and the orbs.
     pub experience: Arc<strata_core::experience::ExperienceRules>,
     xp_orb: Option<(EntityTypeId, XpOrbDef)>,
+    /// The two halves of each bed.
+    pub beds: Arc<strata_core::content::Beds>,
 }
 
 impl BlockRules {
@@ -121,6 +123,7 @@ impl BlockRules {
             survival: Arc::new(content.survival.clone()),
             experience: Arc::new(content.experience.clone()),
             xp_orb: xp_orb_entity(content),
+            beds: Arc::new(content.beds.clone()),
             updates: Arc::new(UpdateRules::new(content)),
             mining: Arc::new(MiningRules::new(content)),
         }

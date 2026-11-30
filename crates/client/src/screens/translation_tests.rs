@@ -79,6 +79,12 @@ const CODE_KEYS: &[&str] = &[
     "death-kept",
     "hud-dummy-blow",
     "hud-dummy-critical",
+    "bed-set",
+    "bed-too-early",
+    "bed-danger",
+    "bed-too-far",
+    "bed-missing",
+    "bed-leave",
 ];
 
 mod tests {

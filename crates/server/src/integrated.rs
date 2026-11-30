@@ -113,6 +113,7 @@ impl IntegratedServer {
         game.restore_orbs(persistence.orbs(&config.dimension));
         game.restore_dummies(persistence.dummies(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));
+        game.set_bed(start.bed);
         if let Some(death) = start.death {
             game.restore_death(death);
         }
@@ -225,7 +226,7 @@ impl IntegratedServer {
             }
             ClientMessage::Command(line) => self.run_command(&line),
             ClientMessage::Respawn => {
-                self.game.respawn();
+                self.game.respawn(&self.loader);
             }
         }
         true
@@ -284,6 +285,14 @@ impl IntegratedServer {
         self.game.set_daylight(daylight);
         let changes = self.game.tick(&mut self.loader);
         self.broadcast_changes(changes);
+        if self.game.take_morning() {
+            let meta = &mut self.persistence.meta;
+            meta.day_time = self
+                .content
+                .day_cycle(&self.dimension)
+                .next(meta.day_time, strata_core::sky::Moment::Day);
+            self.send_day_time();
+        }
         self.send_game_messages();
         if self.persistence.count_tick() {
             self.save(None);

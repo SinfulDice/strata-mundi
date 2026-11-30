@@ -141,6 +141,14 @@ impl DayCycle {
         (fraction * length).round() as u64 % self.length
     }
 
+    /// The first time after `time` when it is `moment` (the next morning, after a night
+    /// in bed).
+    pub fn next(&self, time: u64, moment: Moment) -> u64 {
+        let start = time - self.time_of_day(time);
+        let at = start + self.moment(moment);
+        if at > time { at } else { at + self.length }
+    }
+
     /// Signed distance to the nearest sunrise or sunset, as a share of the cycle: positive
     /// while the sun is up, negative at night, zero at both. Continuous over the cycle.
     fn daytime_margin(&self, fraction: f64) -> f64 {
@@ -295,6 +303,19 @@ mod tests {
             night_light: 0.4,
         });
         assert_eq!(DayCycle::new(&cycle.def()), cycle);
+    }
+
+    #[test]
+    fn the_next_morning_comes_after_the_night() {
+        let cycle = DayCycle::default();
+        let dawn = cycle.moment(Moment::Day);
+        assert_eq!(cycle.next(18_000, Moment::Day), 24_000 + dawn);
+        assert_eq!(
+            cycle.next(24_000 * 3 + 13_000, Moment::Day),
+            24_000 * 4 + dawn
+        );
+        assert_eq!(cycle.next(0, Moment::Day), dawn);
+        assert_eq!(cycle.next(dawn, Moment::Day), 24_000 + dawn);
     }
 
     #[test]

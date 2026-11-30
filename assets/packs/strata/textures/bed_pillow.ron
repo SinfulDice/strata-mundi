@@ -1,0 +1,28 @@
+// Top of a bed head: a white pillow on a wooden headboard edge, the blanket below.
+Sprite(
+    colors: {
+        'r': ("red_terracotta", 3),
+        'R': ("red_terracotta", 1),
+        'w': ("wool", 3),
+        'W': ("wool", 2),
+        'o': ("oak_wood", 2),
+    },
+    rows: [
+        "oooooooooooooooo",
+        "oWWWWWWWWWWWWWWo",
+        "oWwwwwwwwwwwwwWo",
+        "oWwwwwwwwwwwwwWo",
+        "oWwwwwwwwwwwwwWo",
+        "oWWWWWWWWWWWWWWo",
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+        "rrRrrrRrrrRrrrRr",
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+        "rrRrrrRrrrRrrrRr",
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+    ],
+)

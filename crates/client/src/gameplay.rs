@@ -72,6 +72,8 @@ pub struct Gameplay {
     pub crafting: ClientCrafting,
     /// Survival gauges, hits and eating.
     pub vitals: ClientVitals,
+    /// In bed: the screen fades to black.
+    pub sleeping: bool,
     /// The last blow landed and the seconds since.
     pub last_strike: Option<(strata_protocol::StrikeView, f32)>,
     /// The player died: the death screen stays until the server says they are back.
@@ -110,6 +112,7 @@ impl Gameplay {
             vitals: ClientVitals::default(),
             death: None,
             last_strike: None,
+            sleeping: false,
         }
     }
 
@@ -177,6 +180,7 @@ impl Gameplay {
             &mut self.inventory,
         );
         self.vitals.advance(dt, &self.info.content);
+        self.vitals.fade_sleep(dt, self.sleeping);
         if let Some((_, age)) = &mut self.last_strike {
             *age += dt;
         }

@@ -4,6 +4,7 @@ mod actions;
 mod anvil;
 mod bag_world;
 mod bags;
+mod bed;
 mod bench;
 mod boat;
 mod bucket;
@@ -123,6 +124,10 @@ pub struct Game {
     dead: Option<strata_protocol::DeathView>,
     /// The last kind of harm the player took (the death message tells it).
     last_harm: Option<strata_core::id::Identifier>,
+    /// The foot of the bed the player comes back to.
+    bed: Option<BlockPos>,
+    /// The night was slept through: the server moves the time to the morning.
+    morning_due: bool,
 }
 
 impl Game {
@@ -176,6 +181,8 @@ impl Game {
             hardcore: false,
             dead: None,
             last_harm: None,
+            bed: None,
+            morning_due: false,
         };
         game.fresh_vitals();
         game
@@ -237,6 +244,7 @@ impl Game {
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
         self.death_check(loader);
+        self.sleep_tick(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
         let arrived = loader.take_arrived();
@@ -249,6 +257,7 @@ impl Game {
         let mut world = Bounded { loader, border };
         let ticked = changes.len();
         self.updates.tick(&mut world, &mut changes);
+        self.settle_beds(loader, ticked, &mut changes);
         self.forget_heat(&changes, !arrived.is_empty());
         wake_boats(&mut self.ecs, &self.rules, &changes);
         self.settle_block_entities(loader, &changes[ticked..]);
@@ -294,6 +303,7 @@ impl Game {
         let before = changes.len();
         let mut world = Bounded { loader, border };
         self.updates.set_block(&mut world, pos, block, changes);
+        self.settle_beds(loader, before, changes);
         wake_boats(&mut self.ecs, &self.rules, changes);
         self.settle_block_entities(loader, &changes[before..]);
     }
@@ -368,3 +378,6 @@ mod death_tests;
 
 #[cfg(test)]
 mod combat_tests;
+
+#[cfg(test)]
+mod bed_tests;

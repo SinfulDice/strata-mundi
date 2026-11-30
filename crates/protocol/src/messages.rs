@@ -239,6 +239,8 @@ pub enum ServerMessage {
     Struck(crate::StrikeView),
     /// The player died: the death screen shows until they respawn.
     Died(Box<crate::DeathView>),
+    /// The player lies in a bed (the screen fades) or got up.
+    Sleeping(bool),
     /// The player is back, at their bed or the world's spawn point.
     Respawned,
     /// A short line over the hotbar (and in the console): a bed, a gravestone…

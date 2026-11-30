@@ -1,0 +1,30 @@
+// A red bed seen from the side, the pillow at the left.
+Sprite(
+    colors: {
+        'r': ("red_terracotta", 3),
+        'R': ("red_terracotta", 1),
+        'w': ("wool", 3),
+        'W': ("wool", 2),
+        'o': ("oak_wood", 2),
+        'O': ("oak_wood", 0),
+        'a': ("oak_wood", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "WWWW............",
+        "WwwWrrrrrrrrrrr.",
+        "WwwWrrRrrrRrrrR.",
+        "WWWWrrrrrrrrrrr.",
+        "oooooooooooooooo",
+        "aaaaaaaaaaaaaaaa",
+        "OO............OO",
+        "OO............OO",
+        "................",
+        "................",
+        "................",
+    ],
+)

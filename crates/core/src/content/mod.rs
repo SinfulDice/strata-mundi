@@ -1,6 +1,7 @@
 //! Game content loaded from packs: blocks, items, textures, translations and cinematics.
 
 mod attached;
+mod bed;
 mod block;
 mod block_load;
 mod container;
@@ -28,6 +29,7 @@ mod worked;
 
 pub use crate::cooking::FurnaceDef;
 pub use attached::{AttachedSides, Attachment};
+pub use bed::{BedHalf, BedPart, Beds};
 pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, Orientation, Placement, RenderKind,
 };
@@ -120,6 +122,8 @@ pub struct Content {
     pub experience: crate::experience::ExperienceRules,
     /// Item tooltips by language, see `item_tooltip`.
     pub tooltips: describe::TooltipCache,
+    /// The two halves of each bed (`beds/`).
+    pub beds: Beds,
 }
 
 /// The benches blocks open.
@@ -185,6 +189,7 @@ impl Content {
         };
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
         let experience = crate::experience::load_experience(packs, &mut errors);
+        let beds = bed::load_beds(packs, &blocks, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         let translations = Translations::load(&presentation, &mut errors);
@@ -218,6 +223,7 @@ impl Content {
             survival,
             experience,
             tooltips: Default::default(),
+            beds,
         };
         content.cache_tooltips();
         (content, errors)

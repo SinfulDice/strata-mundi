@@ -1,0 +1,6 @@
+// The head of a bed gives the whole bed back.
+LootTable(pools: [
+    Pool(entries: [
+        Item(item: "strata:red_bed"),
+    ]),
+])

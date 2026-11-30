@@ -44,6 +44,7 @@ impl Game {
         self.close_container();
         self.reset_craft();
         self.leave_boat(self.player);
+        self.wake_up();
         self.stop_break();
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             control.using = None;
@@ -133,13 +134,13 @@ impl Game {
 
     /// Back from the death screen at the bed (or the world's spawn point), with full
     /// gauges. Refused in hardcore.
-    pub fn respawn(&mut self) -> bool {
+    pub fn respawn(&mut self, loader: &ColumnLoader) -> bool {
         if !self.is_dead() || self.hardcore {
             return false;
         }
         self.dead = None;
         self.last_harm = None;
-        let spawn = self.spawn;
+        let spawn = self.respawn_point(loader);
         if let Some(body) = self.ecs.bodies.get_mut(self.player) {
             body.position = spawn;
             body.velocity = DVec3::ZERO;

@@ -14,6 +14,8 @@ use strata_protocol::{ExperienceView, HurtView, VitalsView, WorldAction};
 
 /// Seconds the red flash and the shake last.
 const HURT_SECONDS: f32 = 0.4;
+/// Seconds for the screen to go dark in bed (the server's 100 ticks of sleep).
+const SLEEP_FADE_SECONDS: f32 = 4.5;
 /// Seconds a notice over the hotbar stays (a bed, a gravestone).
 const NOTICE_SECONDS: f32 = 5.0;
 /// Seconds between two bites or sips heard while using an item.
@@ -30,6 +32,8 @@ pub struct ClientVitals {
     pub hurt: f32,
     hurt_strength: f32,
     hurt_shakes: bool,
+    /// How dark the screen is from sleeping, 0 to 1.
+    pub sleep_fade: f32,
     /// The line over the hotbar and the seconds it has left.
     pub notice: Option<(Feedback, f32)>,
     /// The item and hotbar slot the use button was pressed on (to say when it stops).
@@ -134,6 +138,16 @@ impl ClientVitals {
         };
         let step = dt / EDGE_SECONDS;
         self.edges += (target - self.edges).clamp(-step, step);
+    }
+
+    /// Darkens toward black while in bed, clears once up.
+    pub(super) fn fade_sleep(&mut self, dt: f32, sleeping: bool) {
+        let step = dt / SLEEP_FADE_SECONDS;
+        self.sleep_fade = if sleeping {
+            (self.sleep_fade + step).min(1.0)
+        } else {
+            (self.sleep_fade - step * 4.0).max(0.0)
+        };
     }
 
     pub(super) fn advance(&mut self, dt: f32, content: &Content) {

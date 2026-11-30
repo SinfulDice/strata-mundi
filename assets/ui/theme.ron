@@ -38,6 +38,8 @@ Theme(
         "attack": "#e8dcc0",
     },
     hurt: "#c0201870",
+    // The screen fading out while sleeping in a bed.
+    sleep: "#04040cff",
     // Edges of the screen when cold (frost) or hot (heat), stronger in the harmful zones.
     frost: "#dcefff90",
     heat: "#ff8c30a8",

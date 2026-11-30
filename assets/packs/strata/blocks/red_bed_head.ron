@@ -1,0 +1,13 @@
+// Head of a red bed: comes with the foot, gives the bed back when broken.
+Block(
+    textures: Faces(
+        up: "strata:bed_pillow", down: "strata:oak_planks", north: "strata:bed_side",
+        south: "strata:bed_end", east: "strata:bed_side", west: "strata:bed_side",
+    ),
+    hardness: 0.2,
+    tool: Some(BlockTool(kind: "strata:axe")),
+    sound: Some("strata:wool"),
+    has_item: false,
+    loot: Some("strata:red_bed"),
+    placement: Facing(),
+)

@@ -11,6 +11,10 @@ impl Game {
         let valid = input.yaw.is_finite()
             && input.pitch.is_finite()
             && input.wish.iter().all(|w| w.is_finite());
+        let stirs = input.wish != [0.0; 2] || input.jump || input.sneak;
+        if stirs && valid {
+            self.wake_up();
+        }
         if self.is_dead() {
             // Still counted, so the client's numbering goes on; a dead body does nothing.
             input = MoveInput {

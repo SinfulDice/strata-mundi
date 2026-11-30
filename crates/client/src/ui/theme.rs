@@ -37,6 +37,9 @@ pub struct Theme {
     pub heat: HexColor,
     #[serde(default)]
     pub temperature: TemperatureTheme,
+    /// The screen while sleeping, at its darkest.
+    #[serde(default = "night_black")]
+    pub sleep: HexColor,
 }
 
 /// How strong the frost or heat at the edges is (0 to 1, times the colour's opacity) in a
@@ -65,6 +68,10 @@ fn frost_white() -> HexColor {
 
 fn heat_orange() -> HexColor {
     HexColor(strata_core::texture::Rgba([255, 140, 48, 112]))
+}
+
+fn night_black() -> HexColor {
+    HexColor(strata_core::texture::Rgba([4, 4, 12, 255]))
 }
 
 /// Defaults for themes written before experience.

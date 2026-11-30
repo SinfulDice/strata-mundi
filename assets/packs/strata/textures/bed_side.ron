@@ -1,0 +1,29 @@
+// Side of a bed: blanket over a wooden frame on short legs.
+Sprite(
+    colors: {
+        'r': ("red_terracotta", 3),
+        'R': ("red_terracotta", 1),
+        'd': ("red_terracotta", 0),
+        'o': ("oak_wood", 2),
+        'O': ("oak_wood", 0),
+        'a': ("oak_wood", 1),
+    },
+    rows: [
+        "rrrrrrrrrrrrrrrr",
+        "rrrrrrrrrrrrrrrr",
+        "rrRrrrrRrrrrRrrr",
+        "rrrrrrrrrrrrrrrr",
+        "RRRRRRRRRRRRRRRR",
+        "dddddddddddddddd",
+        "aaaaaaaaaaaaaaaa",
+        "oooooooooooooooo",
+        "oaooooaoooooaooo",
+        "oooooooooooooooo",
+        "aaaaaaaaaaaaaaaa",
+        "OO............OO",
+        "OO............OO",
+        "OO............OO",
+        "OO............OO",
+        "OO............OO",
+    ],
+)

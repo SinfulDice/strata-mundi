@@ -158,6 +158,8 @@ pub struct PlayerControl {
     pub using: Option<Using>,
     /// Tick of the last blow (the next one charges from there).
     pub last_attack: Option<u64>,
+    /// In bed: the bed's foot and the ticks slept.
+    pub sleeping: Option<(BlockPos, u16)>,
 }
 
 /// An item held down with the use button (`StartUse`), consumed once `needed` ticks pass.
@@ -232,6 +234,7 @@ impl PlayerControl {
             fallen: 0.0,
             using: None,
             last_attack: None,
+            sleeping: None,
         }
     }
 }

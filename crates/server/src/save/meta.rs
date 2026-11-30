@@ -124,6 +124,9 @@ pub struct PlayerData {
     /// Saved while the death screen was up: still dead at the next opening.
     #[serde(default)]
     pub death: Option<strata_protocol::DeathView>,
+    /// The foot of the bed the player comes back to.
+    #[serde(default)]
+    pub bed: Option<[i32; 3]>,
 }
 
 /// The survival gauges of a player as saved.
