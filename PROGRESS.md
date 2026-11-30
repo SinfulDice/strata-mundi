@@ -3,8 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 8 — Jauges de survie
-- **Prochaine tâche** : J9.
+- **Jalon en cours** : 10 — Combat simple et mort
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -30,7 +29,8 @@
     - [x] J8b température (contributions nommées en pack : biome jour/nuit, nuit, altitude, eau et humidité, source de chaleur la plus forte, abri, vêtements, dimension, contributions en plus ; lissage ; zones froid/chaud puis gel/coup de chaleur avec résistances ; échelle du HUD, ligne, conseil, bords givrés ou chauds réglables ; option de monde ; sauvegarde ; feu de camp ; wiki « Température », D102)
     - Note pour J14 : feu de camp prêt (chaleur, lumière) ; la cuisson sur le feu de camp reste à faire. Note pour v0.5 : météo et saisons = contributions dans `Surroundings::extra`.
     - Note pour J10 : remplacer `Game::faint` par la mort ; attaques = `Exertion::attacks` et `Game::hurt` ; usure de l'armure sous les coups ; effet `strata:bleeding` prêt pour les armes. Note pour J9 : barre `experience` déjà dans le HUD (jauge optionnelle, `Bars::gauge`). Note : la jauge de progression du clic droit n'a pas pu être capturée sous Xvfb (le clic droit simulé n'arrive pas au jeu) ; testée côté serveur.
-  - [ ] J9 Expérience
+  - [x] J9 Expérience (points et niveaux, courbe en pack `experience.ron`, orbes en pack : attirance, ramassage, fusion par grille, durée de vie, limite ; minerais par tables de butin, four au retrait des résultats et four cassé ; enclume payée en niveaux avec prix coloré et refus, gratuite en créatif ; barre et niveau au HUD ; `/xp` ; sons ; sauvegarde ; wiki « Expérience » ; D104)
+    - Note pour J10 : la mort lâche `Experience::death_drop` (7 par niveau, 100 au plus, `experience.ron`) en orbes avec `Game::spawn_xp`, puis remet les points à zéro (`set_experience`). Note pour v0.4 : les mobs donnent leur XP par `spawn_xp`. Note pour v0.9 : la magie paie par `pay_xp(XpCost::Points | Levels)`. Le refus d'enclume n'est écrit que dans la note rouge de l'écran et la console (les `Feedback` ne s'affichent qu'en console).
   - [ ] J10 Combat simple et mort (lit, tombe, messages, statistiques)
   - [ ] J11 Options de monde et modes (intégrité structurelle, gamemode, gamerule, spectateur, aventure, commandes autorisées)
   - [ ] J12 Orientation et utilitaires
