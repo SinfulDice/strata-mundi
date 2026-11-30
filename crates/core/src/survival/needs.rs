@@ -187,18 +187,23 @@ impl Needs {
         let mut harm = Vec::new();
         self.regenerate(health, rules, &options);
         let health_rules = &rules.health;
+        // Hunger and thirst together never go below their floors either.
+        let mut left = health.current;
         let starving = options.hunger && self.food <= 0.0;
         if tick_timer(&mut self.timers.starve, starving, health_rules.starve_every)
-            && health.current > health_rules.starve_floor
+            && left > health_rules.starve_floor
         {
-            let room = health.current - health_rules.starve_floor;
-            harm.push((NeedHarm::Starvation, health_rules.starve_damage.min(room)));
+            let amount = health_rules
+                .starve_damage
+                .min(left - health_rules.starve_floor);
+            left -= amount;
+            harm.push((NeedHarm::Starvation, amount));
         }
         let parched = options.thirst && self.thirst <= 0.0;
         if tick_timer(&mut self.timers.dry, parched, rules.thirst.dry_every)
-            && health.current > rules.thirst.floor
+            && left > rules.thirst.floor
         {
-            let room = health.current - rules.thirst.floor;
+            let room = left - rules.thirst.floor;
             harm.push((NeedHarm::Dehydration, rules.thirst.dry_damage.min(room)));
         }
         self.recover_stamina(rules, context);

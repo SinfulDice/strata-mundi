@@ -1,2 +1,2 @@
 // Flames, while touching them; armour does not help, fire resistance does.
-DamageType(resistance: Some("strata:fire_resistance"))
+DamageType(resistance: Some("strata:fire_resistance"), death_messages: 3)

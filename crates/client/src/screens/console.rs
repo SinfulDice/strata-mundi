@@ -21,6 +21,23 @@ pub struct ConsoleLog {
     history: Vec<String>,
 }
 
+/// A server answer in `language`, its arguments translated.
+pub(super) fn feedback_text(feedback: &Feedback, content: &Content, language: &str) -> String {
+    let args: Vec<(&str, String)> = feedback
+        .args
+        .iter()
+        .map(|(name, value)| {
+            (
+                name.as_str(),
+                translated_arg(name, value, content, language),
+            )
+        })
+        .collect();
+    content
+        .translations
+        .text_with(language, &feedback.key, &args)
+}
+
 impl ConsoleLog {
     fn push(&mut self, text: String, tone: Tone) {
         if self.lines.len() == MAX_LINES {
@@ -31,19 +48,7 @@ impl ConsoleLog {
 
     /// A server answer, in the player's language.
     pub fn feedback(&mut self, feedback: &Feedback, content: &Content, language: &str) {
-        let args: Vec<(&str, String)> = feedback
-            .args
-            .iter()
-            .map(|(name, value)| {
-                (
-                    name.as_str(),
-                    translated_arg(name, value, content, language),
-                )
-            })
-            .collect();
-        let text = content
-            .translations
-            .text_with(language, &feedback.key, &args);
+        let text = feedback_text(feedback, content, language);
         let tone = if feedback.error {
             Tone::Error
         } else {

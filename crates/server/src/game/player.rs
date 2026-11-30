@@ -7,10 +7,18 @@ use strata_core::physics::MoveInput;
 use strata_protocol::{GameMode, ServerMessage};
 
 impl Game {
-    pub fn queue_input(&mut self, sequence: u32, input: MoveInput) {
+    pub fn queue_input(&mut self, sequence: u32, mut input: MoveInput) {
         let valid = input.yaw.is_finite()
             && input.pitch.is_finite()
             && input.wish.iter().all(|w| w.is_finite());
+        if self.is_dead() {
+            // Still counted, so the client's numbering goes on; a dead body does nothing.
+            input = MoveInput {
+                yaw: input.yaw,
+                pitch: input.pitch,
+                ..MoveInput::default()
+            };
+        }
         if let (true, Some(control)) = (valid, self.ecs.controls.get_mut(self.player))
             && control.pending.len() < MAX_QUEUED_INPUTS
         {

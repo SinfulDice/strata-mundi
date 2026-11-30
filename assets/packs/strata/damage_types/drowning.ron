@@ -1,2 +1,2 @@
 // Out of breath under water.
-DamageType()
+DamageType(death_messages: 3)

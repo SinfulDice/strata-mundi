@@ -1,2 +1,2 @@
 // The head inside a block.
-DamageType()
+DamageType(death_messages: 3)

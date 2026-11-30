@@ -1,0 +1,16 @@
+// Death screen: the message, the score, where the belongings went; respawn or leave.
+// Hardcore: no respawn, the statistics instead.
+Screen(
+    root: [
+        Shade,
+        Label(id: "title", anchor: Center, at: (0, -70), text: "@title", size: 2),
+        Label(id: "message", anchor: Center, at: (0, -40), text: "@message", wrap: Some(300)),
+        Label(id: "score", anchor: Center, at: (0, -20), text: "@score"),
+        Label(id: "belongings", anchor: Center, at: (0, -6), text: "@belongings", dim: true, wrap: Some(300)),
+        Group(id: "alive", children: [
+            Button(id: "respawn", anchor: Center, at: (0, 18), size: (160, 18), text: "death-respawn"),
+        ]),
+        Button(id: "statistics", anchor: Center, at: (0, 40), size: (160, 18), text: "death-statistics"),
+        Button(id: "title_screen", anchor: Center, at: (0, 62), size: (160, 18), text: "death-title-screen"),
+    ],
+)

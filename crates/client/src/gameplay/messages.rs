@@ -120,7 +120,16 @@ impl Gameplay {
             },
             ServerMessage::Vitals(view) => self.receive_vitals(*view),
             ServerMessage::Hurt(hurt) => self.vitals.hit(&hurt, &self.info.content),
-            ServerMessage::Fainted => self.vitals.faint(),
+            ServerMessage::Died(death) => {
+                self.feedback.push(Feedback::ok(&death.message, &[]));
+                self.interaction.mining.clear();
+                self.death = Some(*death);
+            }
+            ServerMessage::Respawned => self.death = None,
+            ServerMessage::Notice(notice) => {
+                self.feedback.push(notice.clone());
+                self.vitals.notice(notice);
+            }
             ServerMessage::Tick { .. } | ServerMessage::Saved => {}
         }
     }

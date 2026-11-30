@@ -245,9 +245,20 @@ fn survival_messages_survive_serialization() {
         amount: 4.0,
         shakes: true,
     });
-    for message in [vitals, hurt, ServerMessage::Fainted] {
+    let died = ServerMessage::Died(Box::new(crate::DeathView {
+        message: "death-strata-fall-2".into(),
+        cause: Some("strata:fall".parse().unwrap()),
+        score: 42,
+        position: [1.5, 60.0, -2.5],
+        items: strata_core::survival::DeathItems::Tomb,
+        tomb: Some(BlockPos::new(1, 60, -3)),
+        hardcore: false,
+    }));
+    let notice = ServerMessage::Notice(crate::commands::Feedback::ok("bed-set", &[]));
+    for message in [vitals, hurt, died, ServerMessage::Respawned, notice] {
         assert_eq!(round_trip(&message), message);
     }
+    assert_eq!(round_trip(&ClientMessage::Respawn), ClientMessage::Respawn);
     let item = ItemId(7);
     let pos = BlockPos::new(1, 62, -3);
     for action in [

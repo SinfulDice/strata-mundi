@@ -41,6 +41,8 @@ pub enum ClientMessage {
     Disconnect { icon: Option<Vec<u8>> },
     /// A console line for the server (`tp 0 80 0`, without the `/`).
     Command(String),
+    /// The dead player asks to come back (death screen).
+    Respawn,
 }
 
 /// Clicks the server keeps waiting for their turn; the client predicts no more clicks
@@ -232,9 +234,12 @@ pub enum ServerMessage {
     Vitals(Box<crate::VitalsView>),
     /// The player was hurt.
     Hurt(crate::HurtView),
-    /// The player fell unconscious and woke at the spawn point, keeping everything
-    /// (until death comes with milestone 10).
-    Fainted,
+    /// The player died: the death screen shows until they respawn.
+    Died(Box<crate::DeathView>),
+    /// The player is back, at their bed or the world's spawn point.
+    Respawned,
+    /// A short line over the hotbar (and in the console): a bed, a gravestone…
+    Notice(Feedback),
 }
 
 #[cfg(test)]

@@ -37,7 +37,6 @@ survival-sips-line = { $sips } sips
 survival-fill-line = Fills at a water source (salty by the sea)
 hud-effect = { $effect } { $seconds } s
 hud-effects-sample = Healing 6 s
-hud-fainted = You fainted… and woke up at the starting point, your things with you.
 subtitle-eating = Someone eats
 subtitle-drinking = Someone drinks
 subtitle-bandaging = Bandage wound round

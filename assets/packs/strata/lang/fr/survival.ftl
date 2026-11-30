@@ -37,7 +37,6 @@ survival-sips-line = { $sips } gorgées
 survival-fill-line = Se remplit à une source d'eau (salée au bord de la mer)
 hud-effect = { $effect } { $seconds } s
 hud-effects-sample = Soin 6 s
-hud-fainted = Vous vous êtes évanoui… et réveillé au point de départ, vos affaires avec vous.
 subtitle-eating = Quelqu'un mange
 subtitle-drinking = Quelqu'un boit
 subtitle-bandaging = Bandage qu'on enroule

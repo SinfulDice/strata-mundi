@@ -67,6 +67,8 @@ impl GameLauncher {
             survival: Default::default(),
             spawn: None,
             generation: self.args.world_code.clone().unwrap_or_default(),
+            on_death: Default::default(),
+            hardcore: false,
         };
         self.start(meta, None)
     }

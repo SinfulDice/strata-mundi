@@ -37,7 +37,6 @@ survival-sips-line = { $sips } SLURPZ
 survival-fill-line = FILL AT WATR (SALTY BY TEH SEA)
 hud-effect = { $effect } { $seconds } S
 hud-effects-sample = FIXIN 6 S
-hud-fainted = U FAINTED… AN WOKED UP AT TEH START. STUFF STILL THAR.
 subtitle-eating = SUMWAN NOMS
 subtitle-drinking = SUMWAN SLURPS
 subtitle-bandaging = WRAP WRAP

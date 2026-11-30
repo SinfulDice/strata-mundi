@@ -13,7 +13,9 @@ use std::path::Path;
 
 /// Kinds of damage the engine deals itself: a pack set that defines damage types must
 /// define these (lava and fire come from `contacts/`, named there).
-const ENGINE_DAMAGE: [&str; 6] = [
+const ENGINE_DAMAGE: [&str; 8] = [
+    "attack",
+    "void",
     "fall",
     "starvation",
     "dehydration",

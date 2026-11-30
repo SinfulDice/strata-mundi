@@ -62,6 +62,15 @@ ui-new-world-magnets = Aimants : { $allowed ->
         [on] oui
        *[off] non
     }
+ui-new-world-on-death = À la mort : { $mode ->
+        [tomb] tombe
+        [keep] tout garder
+       *[drop] tout lâcher
+    }
+ui-new-world-hardcore = Hardcore : { $on ->
+        [on] oui
+       *[off] non
+    }
 ui-new-world-create = Créer
 
 ui-delete-question = Supprimer « { $name } » ?

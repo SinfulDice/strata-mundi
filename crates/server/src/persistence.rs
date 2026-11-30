@@ -49,6 +49,8 @@ pub struct PlayerStart {
     pub vitals: Option<SavedVitals>,
     /// Experience points.
     pub experience: u32,
+    /// Saved on the death screen.
+    pub death: Option<strata_protocol::DeathView>,
 }
 
 pub struct Persistence {
@@ -120,6 +122,7 @@ impl Persistence {
                     .unwrap_or_default(),
                 vitals: player.vitals,
                 experience: player.experience,
+                death: player.death,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -131,6 +134,7 @@ impl Persistence {
                 grid: Vec::new(),
                 vitals: None,
                 experience: 0,
+                death: None,
             },
         }
     }
@@ -230,6 +234,7 @@ impl Persistence {
                 .collect(),
             vitals: game.saved_vitals(),
             experience: game.experience(game.player).points,
+            death: game.death().cloned(),
         })
     }
 

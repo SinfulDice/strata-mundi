@@ -347,6 +347,7 @@ fn fire() -> (SurvivalRules, StatusEffectDef, DamageType) {
         resistance: Some(id("strata:fire_resistance")),
         ignores_invulnerability: false,
         shakes: true,
+        death_messages: 0,
     };
     (SurvivalRules::default(), potion, kind)
 }
@@ -396,6 +397,7 @@ fn armour_never_takes_more_than_its_cap() {
         resistance: None,
         ignores_invulnerability: false,
         shakes: true,
+        death_messages: 0,
     };
     let defences = Defences {
         protection: 30,

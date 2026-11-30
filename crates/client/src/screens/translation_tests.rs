@@ -58,7 +58,6 @@ const CODE_KEYS: &[&str] = &[
     "ui-new-world-thirst",
     "ui-new-world-stamina",
     "ui-new-world-survival-rate",
-    "hud-fainted",
     "hud-effect",
     "hud-effects-sample",
     "hud-effect-separator",
@@ -70,6 +69,14 @@ const CODE_KEYS: &[&str] = &[
     "survival-cure-line",
     "survival-sips-line",
     "survival-fill-line",
+    "ui-new-world-on-death",
+    "ui-new-world-hardcore",
+    "death-title",
+    "death-hardcore-title",
+    "death-score",
+    "death-tomb",
+    "death-dropped",
+    "death-kept",
 ];
 
 mod tests {
@@ -93,7 +100,23 @@ mod tests {
         keys.extend(super::super::options::translation_keys());
         keys.extend(crate::debug_overlay::translation_keys());
         keys.extend(super::super::console::translation_keys());
+        keys.extend(content.survival.death_message_keys());
         let missing = content.translations.missing(&keys);
         assert!(missing.is_empty(), "missing translations: {missing:#?}");
+    }
+
+    #[test]
+    fn every_kind_of_harm_has_several_death_messages() {
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let packs = PackSet::discover(&assets.join("packs"), &mut Vec::new());
+        let (content, _) = Content::load(&packs, &PackSet::default());
+        let survival = &content.survival;
+        assert!(survival.damage.len() >= 13);
+        for (kind, def) in &survival.damage {
+            assert!(def.death_messages >= 2, "{kind}: {}", def.death_messages);
+            let (cause, count) = survival.death_messages(Some(kind));
+            assert_eq!((cause.as_ref(), count), (Some(kind), def.death_messages));
+        }
+        assert_eq!(survival.death_messages(None).0, None);
     }
 }

@@ -1,2 +1,2 @@
 // A fall from higher than three blocks; armour softens it.
-DamageType(armor: true)
+DamageType(armor: true, death_messages: 3)

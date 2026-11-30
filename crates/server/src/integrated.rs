@@ -82,6 +82,8 @@ impl IntegratedServer {
         game.set_gear_mobility(meta.gear_mobility);
         game.set_storage_magnets(meta.storage_magnets);
         game.set_survival_options(meta.survival);
+        game.set_death_items(meta.on_death);
+        game.set_hardcore(meta.hardcore);
         game.set_spawn(spawn);
         game.set_biomes(
             biome_infos(&config.generator)
@@ -110,6 +112,9 @@ impl IntegratedServer {
         game.restore_drops(persistence.drops(&config.dimension));
         game.restore_orbs(persistence.orbs(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));
+        if let Some(death) = start.death {
+            game.restore_death(death);
+        }
         if let (Some(body), Some(movement)) = (game.player_body(), game.movement()) {
             connection.send(ServerMessage::Welcome {
                 dimension: config.dimension.clone(),
@@ -218,6 +223,9 @@ impl IntegratedServer {
                 return false;
             }
             ClientMessage::Command(line) => self.run_command(&line),
+            ClientMessage::Respawn => {
+                self.game.respawn();
+            }
         }
         true
     }

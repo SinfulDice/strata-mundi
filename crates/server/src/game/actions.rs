@@ -84,6 +84,10 @@ impl Game {
         id: ActionId,
         action: WorldAction,
     ) -> Vec<BlockChange> {
+        if self.is_dead() {
+            self.answer(loader, id, action, &[]);
+            return Vec::new();
+        }
         let changes = match action {
             WorldAction::StartBreak { pos, face } => {
                 self.start_break(loader, pos, face);

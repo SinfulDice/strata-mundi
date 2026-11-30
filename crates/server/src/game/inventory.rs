@@ -77,6 +77,9 @@ impl Game {
         request: InventoryRequest,
         names: &dyn Fn(ItemId, &str) -> String,
     ) {
+        if self.is_dead() {
+            return;
+        }
         match request {
             InventoryRequest::Select(slot) => {
                 if usize::from(slot) < HOTBAR.end {

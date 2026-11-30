@@ -43,6 +43,10 @@ pub struct NewWorld {
     pub survival: SurvivalOptions,
     /// World type, sliders of the generation.
     pub generation: WorldgenSettings,
+    /// What becomes of the belongings at death (dropped, in a gravestone, kept).
+    pub on_death: strata_core::survival::DeathItems,
+    /// One life only.
+    pub hardcore: bool,
 }
 
 /// Whether a saved world can be opened by this version of the game.

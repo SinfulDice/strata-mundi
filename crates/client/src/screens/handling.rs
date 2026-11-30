@@ -58,6 +58,7 @@ impl Screens {
             .filter(|_| self.device != InputDevice::Gamepad);
         self.refresh_labels(content);
         self.follow_inventory(game.as_deref_mut());
+        self.follow_death(game.as_deref());
         if self.in_world && self.stack.is_empty() {
             if let Some(game) = game.as_deref_mut().filter(|g| g.cinematic.is_some()) {
                 return skip_cinematic(input, game);

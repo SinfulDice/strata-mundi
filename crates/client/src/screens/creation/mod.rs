@@ -21,7 +21,7 @@ use strata_core::content::{Content, ItemKind};
 use strata_core::coords::DEFAULT_WORLD_BORDER;
 use strata_core::id::Identifier;
 use strata_core::inventory::DurabilityMode;
-use strata_core::survival::SurvivalOptions;
+use strata_core::survival::{DeathItems, SurvivalOptions};
 use strata_protocol::{GameMode, NewWorld};
 
 const MAX_NAME: usize = 32;
@@ -72,6 +72,8 @@ pub struct CreateForm {
     pub gear_mobility: bool,
     pub storage_magnets: bool,
     pub survival: SurvivalOptions,
+    pub on_death: DeathItems,
+    pub hardcore: bool,
     pub editor: GenerationEditor,
     pub page: Page,
     pub tab: usize,
@@ -105,6 +107,8 @@ impl CreateForm {
             gear_mobility: true,
             storage_magnets: true,
             survival: SurvivalOptions::default(),
+            on_death: DeathItems::default(),
+            hardcore: false,
             editor: GenerationEditor::new(catalog, blocks),
             page: Page::Main,
             tab: 0,
@@ -151,6 +155,8 @@ impl CreateForm {
             storage_magnets: self.storage_magnets,
             survival: self.survival,
             generation: self.editor.settings.clone(),
+            on_death: self.on_death,
+            hardcore: self.hardcore && self.mode == GameMode::Survival,
         }
     }
 
@@ -278,6 +284,11 @@ impl ScreenModel for CreateModel<'_> {
             "temperature" => {
                 Some(self.toggle("ui-new-world-temperature", "on", form.survival.temperature))
             }
+            "on_death" => Some(self.shared.tr_with(
+                "ui-new-world-on-death",
+                &[("mode", form.on_death.name().to_owned())],
+            )),
+            "hardcore" => Some(self.toggle("ui-new-world-hardcore", "on", form.hardcore)),
             "survival_rate" => Some(self.shared.tr_with(
                 "ui-new-world-survival-rate",
                 &[("rate", form.survival.rate.to_string())],
@@ -321,6 +332,7 @@ impl ScreenModel for CreateModel<'_> {
             "thirst" => Some(&mut form.survival.thirst),
             "stamina" => Some(&mut form.survival.stamina),
             "temperature" => Some(&mut form.survival.temperature),
+            "hardcore" => Some(&mut form.hardcore),
             _ => None,
         };
         if let Some(flag) = flag {
@@ -334,6 +346,12 @@ impl ScreenModel for CreateModel<'_> {
                 .position(|&r| r == form.survival.rate)
                 .unwrap_or(0);
             form.survival.rate = rates.get((at + 1) % rates.len()).copied().unwrap_or(100);
+            return;
+        }
+        if id == "on_death" {
+            let all = DeathItems::ALL;
+            let at = all.iter().position(|&m| m == form.on_death).unwrap_or(0);
+            form.on_death = all.get((at + 1) % all.len()).copied().unwrap_or_default();
             return;
         }
         if id == "durability" {

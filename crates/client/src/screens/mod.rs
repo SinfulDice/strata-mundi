@@ -5,6 +5,7 @@ mod bag_panel;
 mod bench;
 mod console;
 mod creation;
+mod death;
 mod draw;
 mod editor;
 mod effects;

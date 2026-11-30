@@ -21,6 +21,26 @@ pub struct SurvivalRules {
     /// Ticks between two hits of suffocation while the eyes are inside a full block.
     pub suffocation_every: u16,
     pub suffocation_damage: f32,
+    /// Generic death messages (`death-generic-1`…), for kinds of harm without their own.
+    #[serde(default = "three")]
+    pub death_messages: u8,
+    /// Below this height a body falls out of the world and takes `void` damage each tick.
+    #[serde(default = "void_depth")]
+    pub void_below: f64,
+    #[serde(default = "void_damage")]
+    pub void_damage: f32,
+}
+
+fn three() -> u8 {
+    3
+}
+
+fn void_depth() -> f64 {
+    -32.0
+}
+
+fn void_damage() -> f32 {
+    4.0
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -199,6 +219,9 @@ impl Default for SurvivalRules {
             invulnerability: 10,
             suffocation_every: 10,
             suffocation_damage: 1.0,
+            death_messages: three(),
+            void_below: void_depth(),
+            void_damage: void_damage(),
         }
     }
 }

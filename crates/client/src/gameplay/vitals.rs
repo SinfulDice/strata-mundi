@@ -1,5 +1,5 @@
 //! The survival gauges as the server tells them, and what the player feels: the red
-//! flash and the shake of a hit, the notice after fainting, eating with the use button
+//! flash and the shake of a hit, the notices over the hotbar, eating with the use button
 //! held (progress and sounds), the chime of experience gained.
 
 use super::Gameplay;
@@ -9,12 +9,13 @@ use crate::interaction::aim_source;
 use std::cell::RefCell;
 use strata_core::content::{Content, ItemId, SoundId};
 use strata_core::survival::temperature::TemperatureZone;
+use strata_protocol::commands::Feedback;
 use strata_protocol::{ExperienceView, HurtView, VitalsView, WorldAction};
 
 /// Seconds the red flash and the shake last.
 const HURT_SECONDS: f32 = 0.4;
-/// Seconds the notice after fainting stays.
-const FAINT_SECONDS: f32 = 6.0;
+/// Seconds a notice over the hotbar stays (a bed, a gravestone).
+const NOTICE_SECONDS: f32 = 5.0;
 /// Seconds between two bites or sips heard while using an item.
 const USE_SOUND_EVERY: f32 = 0.25;
 /// Strongest shake, in radians (at 100 % and a heavy hit).
@@ -29,8 +30,8 @@ pub struct ClientVitals {
     pub hurt: f32,
     hurt_strength: f32,
     hurt_shakes: bool,
-    /// Seconds left of the fainting notice.
-    pub fainted: f32,
+    /// The line over the hotbar and the seconds it has left.
+    pub notice: Option<(Feedback, f32)>,
     /// The item and hotbar slot the use button was pressed on (to say when it stops).
     pressing: Option<(ItemId, usize)>,
     /// Seconds since the last bite or sip heard.
@@ -57,8 +58,8 @@ impl ClientVitals {
         }
     }
 
-    pub fn faint(&mut self) {
-        self.fainted = FAINT_SECONDS;
+    pub fn notice(&mut self, notice: Feedback) {
+        self.notice = Some((notice, NOTICE_SECONDS));
     }
 
     /// How far the bite or sip the server counts is, 0 to 1.
@@ -138,7 +139,10 @@ impl ClientVitals {
     pub(super) fn advance(&mut self, dt: f32, content: &Content) {
         self.advance_temperature(dt);
         self.hurt = (self.hurt - dt).max(0.0);
-        self.fainted = (self.fainted - dt).max(0.0);
+        if let Some((_, left)) = &mut self.notice {
+            *left -= dt;
+        }
+        self.notice.take_if(|(_, left)| *left <= 0.0);
         let using = self.view.as_ref().and_then(|view| view.using);
         let Some((item, _)) = using else {
             self.since_sound = USE_SOUND_EVERY;

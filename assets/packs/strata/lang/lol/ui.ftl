@@ -62,6 +62,15 @@ ui-new-world-magnets = MAGNETZ: { $allowed ->
         [on] YESH
        *[off] NOPE
     }
+ui-new-world-on-death = WEN DED: { $mode ->
+        [tomb] SLEEPY ROCK
+        [keep] KEEP ALL
+       *[drop] DROP ALL
+    }
+ui-new-world-hardcore = HARDCOR: { $on ->
+        [on] YESH
+       *[off] NOPE
+    }
 ui-new-world-create = MAEK IT
 
 ui-delete-question = DELEET "{ $name }"? RLY?

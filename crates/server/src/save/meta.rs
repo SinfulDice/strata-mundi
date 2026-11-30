@@ -66,6 +66,12 @@ pub struct WorldMeta {
     /// World type and generation settings; older worlds are of the pack's normal type.
     #[serde(default)]
     pub generation: WorldgenSettings,
+    /// World option: what becomes of a player's belongings at death.
+    #[serde(default)]
+    pub on_death: strata_core::survival::DeathItems,
+    /// World option: one life only (the world can no longer be played after a death).
+    #[serde(default)]
+    pub hardcore: bool,
 }
 
 fn yes() -> bool {
@@ -115,6 +121,9 @@ pub struct PlayerData {
     /// All the experience points gathered and not spent (v0.3).
     #[serde(default)]
     pub experience: u32,
+    /// Saved while the death screen was up: still dead at the next opening.
+    #[serde(default)]
+    pub death: Option<strata_protocol::DeathView>,
 }
 
 /// The survival gauges of a player as saved.

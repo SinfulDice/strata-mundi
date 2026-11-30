@@ -11,6 +11,7 @@ mod consume;
 mod containers;
 mod crafting;
 mod damage;
+mod death;
 mod drops;
 mod equipment;
 mod experience;
@@ -102,7 +103,7 @@ pub struct Game {
     bag_magnet: Option<Option<(f32, u16)>>,
     /// World options of the survival gauges.
     survival_options: strata_core::survival::SurvivalOptions,
-    /// Where the player wakes after fainting.
+    /// The world's spawn point (feet).
     spawn: DVec3,
     /// Biome names by `BiomeId` (salt water).
     biomes: Vec<strata_core::id::Identifier>,
@@ -112,6 +113,14 @@ pub struct Game {
     daylight: f32,
     /// The dimension simulated (temperature shifts by dimension).
     dimension: Option<strata_core::id::Identifier>,
+    /// World option: what becomes of the belongings at death.
+    death_items: strata_core::survival::DeathItems,
+    /// World option: one life only.
+    hardcore: bool,
+    /// The death screen is up (the player waits to respawn).
+    dead: Option<strata_protocol::DeathView>,
+    /// The last kind of harm the player took (the death message tells it).
+    last_harm: Option<strata_core::id::Identifier>,
 }
 
 impl Game {
@@ -161,6 +170,10 @@ impl Game {
             vitals_sent: None,
             daylight: 1.0,
             dimension: None,
+            death_items: Default::default(),
+            hardcore: false,
+            dead: None,
+            last_harm: None,
         };
         game.fresh_vitals();
         game
@@ -220,6 +233,7 @@ impl Game {
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
+        self.death_check(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
         let arrived = loader.take_arrived();
@@ -345,3 +359,6 @@ mod consume_tests;
 
 #[cfg(test)]
 mod temperature_tests;
+
+#[cfg(test)]
+mod death_tests;

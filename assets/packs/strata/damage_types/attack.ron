@@ -1,0 +1,2 @@
+// A blow from a weapon, a fist or (later) a creature; armour softens it.
+DamageType(armor: true, death_messages: 3)

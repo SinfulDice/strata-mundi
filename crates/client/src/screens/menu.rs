@@ -3,6 +3,7 @@
 
 use super::console::{ConsoleLog, ConsoleModel, ConsoleState};
 use super::creation::{CreateForm, CreateModel, GenerationModel, GenerationSources, Page};
+use super::death::DeathModel;
 use super::editor::EditorModel;
 use super::inventory::{InventoryModel, InventoryState};
 use super::journal::{JournalModel, JournalState};
@@ -51,6 +52,8 @@ pub enum Menu {
     Console(ConsoleState),
     /// What the player has learnt: the recipe book first.
     Journal(JournalState),
+    /// The player died.
+    Death(Box<strata_protocol::DeathView>),
 }
 
 impl Menu {
@@ -70,6 +73,7 @@ impl Menu {
             Self::Crash => &defs.crash,
             Self::Console(_) => &defs.console,
             Self::Journal(_) => &defs.journal,
+            Self::Death(_) => &defs.death,
         }
     }
 
@@ -110,6 +114,8 @@ pub enum UiAction {
     /// A console line for the server, without the `/`.
     Command(String),
     PlayCinematic(Identifier),
+    /// Back from the death screen.
+    Respawn,
 }
 
 /// What every model may read or change besides its own state.
@@ -236,6 +242,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             }),
             None => Box::new(Empty),
         },
+        Menu::Death(death) => Box::new(DeathModel { death, shared }),
         Menu::Journal(state) => Box::new(JournalModel::new(
             state,
             shared.inventory,

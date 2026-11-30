@@ -1,0 +1,2 @@
+// Falling out of the bottom of the world: nothing stops it.
+DamageType(ignores_invulnerability: true, death_messages: 3)

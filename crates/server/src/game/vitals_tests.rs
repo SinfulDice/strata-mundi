@@ -193,7 +193,7 @@ fn starving_and_thirst_hurt_slowly_and_never_kill_alone() {
     assert!(kinds.contains(&"strata:starvation".to_owned()));
     assert!(kinds.contains(&"strata:dehydration".to_owned()));
     wait(&mut w, 80 * 40);
-    assert!(health(&w) >= 1.0);
+    assert!(health(&w) >= 1.0, "{:?} {:?}", health(&w), w.game.death());
 }
 
 #[test]
@@ -232,23 +232,6 @@ fn fire_resistance_from_an_effect_lessens_burns() {
             strength: 1.0,
         });
     assert_eq!(w.game.hurt(w.game.player, &id("strata:lava"), 4.0), 2.0);
-}
-
-#[test]
-fn at_zero_health_the_player_wakes_at_the_spawn_keeping_everything() {
-    let mut w = survival();
-    w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
-    give_hand(&mut w, "strata:stone", 5);
-    place_body(&mut w, DVec3::new(8.5, 64.0, 8.5));
-    w.game.hurt(w.game.player, &engine("fall"), 100.0);
-    wait(&mut w, 1);
-    assert_eq!(health(&w), 20.0);
-    assert_eq!(
-        w.game.player_body().unwrap().position,
-        DVec3::new(2.5, 64.0, 2.5)
-    );
-    assert_eq!(w.game.held_item(), Some(item(&w, "strata:stone")));
-    assert!(w.game.take_messages().contains(&ServerMessage::Fainted));
 }
 
 #[test]

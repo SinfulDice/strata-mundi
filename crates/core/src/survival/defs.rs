@@ -22,6 +22,9 @@ pub struct DamageType {
     /// The camera shakes and the screen flashes (not for slow harm like hunger).
     #[serde(default = "yes")]
     pub shakes: bool,
+    /// Death messages of its own (`death-<namespace>-<name>-1`…); 0: the generic ones.
+    #[serde(default)]
+    pub death_messages: u8,
 }
 
 fn yes() -> bool {

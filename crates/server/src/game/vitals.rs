@@ -34,7 +34,7 @@ impl Game {
         self.survival_options = options;
     }
 
-    /// Where the player wakes after fainting.
+    /// The world's spawn point: where players start, and come back without a bed.
     pub fn set_spawn(&mut self, spawn: DVec3) {
         self.spawn = spawn;
     }
@@ -56,7 +56,7 @@ impl Game {
         let living: Vec<Entity> = self.ecs.healths.iter().map(|(e, _)| e).collect();
         for entity in living {
             let (effort, fallen) = self.take_effort(entity);
-            if self.is_creative_entity(entity) {
+            if self.is_creative_entity(entity) || (entity == self.player && self.is_dead()) {
                 continue;
             }
             let around = self.surroundings(entity, loader);
@@ -67,14 +67,6 @@ impl Game {
         }
         if !self.is_creative() {
             self.feed_from_bags();
-        }
-        if self
-            .ecs
-            .healths
-            .get(self.player)
-            .is_some_and(Health::is_dead)
-        {
-            self.faint(loader);
         }
         self.use_tick();
         self.refresh_sprint();
@@ -149,8 +141,13 @@ impl Game {
         let fall = fall_damage(fallen, &rules.fall);
         let suffocation = rules.suffocation_damage;
         let every = u64::from(rules.suffocation_every);
+        let (void_below, void_damage) = (rules.void_below, rules.void_damage);
         if fall > 0.0 {
             self.hurt(entity, &engine("fall"), fall);
+        }
+        let below = self.ecs.bodies.get(entity).map_or(0.0, |b| b.position.y);
+        if below < void_below {
+            self.hurt(entity, &engine("void"), void_damage);
         }
         if around.buried && self.tick.is_multiple_of(every) {
             self.hurt(entity, &engine("suffocation"), suffocation);

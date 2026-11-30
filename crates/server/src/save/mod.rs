@@ -225,6 +225,8 @@ pub fn create(
         survival: new.survival,
         spawn: None,
         generation: new.generation.clone().bounded(),
+        on_death: new.on_death,
+        hardcore: new.hardcore && new.mode == strata_protocol::GameMode::Survival,
     };
     folder.write_meta(&meta)?;
     Ok((folder, meta))
@@ -314,6 +316,8 @@ mod tests {
             storage_magnets: true,
             survival: Default::default(),
             generation: Default::default(),
+            on_death: Default::default(),
+            hardcore: false,
         }
     }
 

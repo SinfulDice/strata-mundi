@@ -72,6 +72,8 @@ pub struct Gameplay {
     pub crafting: ClientCrafting,
     /// Survival gauges, hits and eating.
     pub vitals: ClientVitals,
+    /// The player died: the death screen stays until the server says they are back.
+    pub death: Option<strata_protocol::DeathView>,
 }
 
 impl Gameplay {
@@ -104,6 +106,7 @@ impl Gameplay {
             furnace_clock: Default::default(),
             crafting: ClientCrafting::default(),
             vitals: ClientVitals::default(),
+            death: None,
         }
     }
 

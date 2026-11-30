@@ -95,8 +95,9 @@ impl Screens {
                     subtitles: subtitle_lines(subtitles, content, &language),
                     bars: player_bars(game, content, self.settings.interface.show_empty_mana),
                     effects: effect_line(game, content, &language),
-                    notice: (game.vitals.fainted > 0.0)
-                        .then(|| content.translations.text(&language, "hud-fainted")),
+                    notice: game.vitals.notice.as_ref().map(|(notice, _)| {
+                        super::console::feedback_text(notice, content, &language)
+                    }),
                     temperature: temperature_line(game, content, &language),
                     temperature_hint: temperature_hint(
                         game,
