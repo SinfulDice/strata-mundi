@@ -94,6 +94,9 @@ impl IntegratedServer {
         if let Some(vitals) = start.vitals {
             game.restore_vitals(vitals);
         }
+        game.set_experience(strata_core::experience::Experience {
+            points: start.experience,
+        });
         game.unknown_recipes = game.adopt_moved_recipes(start.unknown_recipes);
         game.give_back(start.grid);
         game.set_look(start.look);
@@ -102,6 +105,7 @@ impl IntegratedServer {
         game.set_world_seed(meta.seed, &config.dimension);
         game.restore_boats(persistence.boats(&config.dimension), start.boat);
         game.restore_drops(persistence.drops(&config.dimension));
+        game.restore_orbs(persistence.orbs(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));
         if let (Some(body), Some(movement)) = (game.player_body(), game.movement()) {
             connection.send(ServerMessage::Welcome {

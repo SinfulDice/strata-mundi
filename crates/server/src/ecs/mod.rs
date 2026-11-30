@@ -12,6 +12,7 @@ use crate::game::{CraftWindow, OpenWindow};
 use std::collections::{BTreeSet, VecDeque};
 use strata_core::content::{BlockId, EntityTypeId, Face, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
+use strata_core::experience::Experience;
 use strata_core::inventory::{ItemStack, PlayerInventory};
 use strata_core::physics::{BoatBody, BoatControls, Body, ItemBody, MoveInput, MovementSettings};
 use strata_core::survival::temperature::BodyTemperature;
@@ -46,6 +47,21 @@ pub struct Ecs {
     pub temperatures: Storage<BodyTemperature>,
     /// The heat last found around a body, while it stays in its cell.
     pub heat_caches: Storage<HeatCache>,
+    /// Experience of each player.
+    pub experiences: Storage<Experience>,
+    /// Experience orbs lying around.
+    pub orbs: Storage<XpOrb>,
+}
+
+/// An experience orb: its points, falling and flying like an item on the ground.
+#[derive(Debug, Clone)]
+pub struct XpOrb {
+    pub points: u32,
+    pub body: ItemBody,
+    /// Ticks on the ground.
+    pub age: u32,
+    /// Position last sent to clients.
+    pub sent: glam::DVec3,
 }
 
 /// The strongest heat found from `cell`, until the body leaves it or a block nearby changes.
@@ -215,6 +231,8 @@ impl Ecs {
         self.effects.remove(entity);
         self.temperatures.remove(entity);
         self.heat_caches.remove(entity);
+        self.experiences.remove(entity);
+        self.orbs.remove(entity);
         self.entities.despawn(entity);
     }
 }

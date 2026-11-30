@@ -1,0 +1,6 @@
+// An experience orb: a small cube (the client makes it bob, turn and glow).
+Model(
+    boxes: [
+        (from: (-2, 0, -2), to: (2, 4, 2)),
+    ],
+)

@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give deep_diamond_ore`. In t
 
 ## Usage
 
-A decorative block for now, and the most prestigious of all. It **can't be harvested yet**: in creative, breaking it makes it vanish.
+With an iron pickaxe or better, it gives a **diamond** and **3 to 7 experience points** as green orbs that fly to you.
 
 ## Behaviour
 

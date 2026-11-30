@@ -53,6 +53,8 @@ pub struct BlockRules {
     pub bags: Arc<Bags>,
     /// Health, needs, damage, effects, food and drinks.
     pub survival: Arc<Survival>,
+    /// The level curve and the orbs.
+    pub experience: Arc<strata_core::experience::ExperienceRules>,
 }
 
 impl BlockRules {
@@ -116,6 +118,7 @@ impl BlockRules {
             storage: Arc::new(content.storage.clone()),
             bags: Arc::new(content.bags.clone()),
             survival: Arc::new(content.survival.clone()),
+            experience: Arc::new(content.experience.clone()),
             updates: Arc::new(UpdateRules::new(content)),
             mining: Arc::new(MiningRules::new(content)),
         }
@@ -212,6 +215,16 @@ impl BlockRules {
                     EntityTypeId(u16::try_from(index).ok()?),
                     entity.dropped_item?,
                 ))
+            })
+    }
+
+    /// The first entity type for experience orbs, if a pack has one.
+    pub fn xp_orb_entity(&self) -> Option<(EntityTypeId, strata_core::content::XpOrbDef)> {
+        self.entities
+            .iter()
+            .enumerate()
+            .find_map(|(index, entity)| {
+                Some((EntityTypeId(u16::try_from(index).ok()?), entity.xp_orb?))
             })
     }
 

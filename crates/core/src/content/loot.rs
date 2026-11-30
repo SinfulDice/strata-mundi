@@ -12,12 +12,26 @@ use std::path::Path;
 
 const MAX_ROLLS: u8 = 16;
 const MAX_COUNT: u16 = 1024;
+const MAX_XP: u32 = 10_000;
 
 /// A table as written in the pack: its pools are rolled one after the other.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename = "LootTable", deny_unknown_fields)]
 pub struct LootTableDef {
     pub pools: Vec<PoolDef>,
+    /// Experience the break gives as orbs, when the block is harvested.
+    #[serde(default)]
+    pub experience: Option<LootXp>,
+}
+
+/// Between `points.0` and `points.1` points of experience (both included), when all
+/// `conditions` hold (a silk touch tool will give none: `Not(SilkTouch)`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename = "Experience", deny_unknown_fields)]
+pub struct LootXp {
+    pub points: (u32, u32),
+    #[serde(default)]
+    pub conditions: Vec<LootCondition>,
 }
 
 /// Picks `rolls` entries, each with a chance proportional to its weight.
@@ -108,6 +122,7 @@ pub struct LootPool {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct LootTable {
     pub pools: Vec<LootPool>,
+    pub experience: Option<LootXp>,
 }
 
 /// What the roll knows about the break.
@@ -146,7 +161,21 @@ impl LootTable {
                     conditions: Vec::new(),
                 }],
             }],
+            experience: None,
         }
+    }
+
+    /// Points of experience the break gives (none if a condition fails).
+    pub fn roll_experience(&self, context: &LootContext<'_>, rng: &mut Rng) -> u32 {
+        let Some(xp) = &self.experience else {
+            return 0;
+        };
+        if !all_hold(&xp.conditions, context, rng) {
+            return 0;
+        }
+        let (low, high) = xp.points;
+        let span = u64::from(high.saturating_sub(low)) + 1;
+        low + (rng.next_u64() % span) as u32
     }
 
     /// Items and counts given, in pool order (an item may come several times).
@@ -242,7 +271,16 @@ pub(super) fn load_loot_tables(
                 .into_iter()
                 .map(|pool| resolve_pool(pool, items, &source, errors))
                 .collect();
-            (id, LootTable { pools })
+            let experience = value.experience.filter(|xp| {
+                check_conditions(&xp.conditions, &source, errors);
+                let valid = xp.points.0 <= xp.points.1 && xp.points.1 <= MAX_XP;
+                if !valid {
+                    let message = format!("`points` must be (min, max) with min ≤ max ≤ {MAX_XP}");
+                    errors.push(PackError::invalid(&source, message));
+                }
+                valid
+            });
+            (id, LootTable { pools, experience })
         })
         .collect()
 }

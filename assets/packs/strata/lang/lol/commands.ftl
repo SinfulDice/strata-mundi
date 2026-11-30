@@ -49,3 +49,6 @@ command-cinematic-help = PLAYZ A MOOVEE.
 ui-console-placeholder = TYPE A COMMANDZ…
 ui-console-help = <key:Complete>: FINISH 4 ME
 command-not-allowed = NO CHEATZ IN DIS WURLD.
+command-xp-now = LEVL { $level } ({ $points } SHINY POINTZ).
+command-xp-usage = /xp add|set <n> [levels|points] OR /xp query
+command-xp-help = GIVZ OR TAEKS OR SETZ SHINY POINTZ (OR LEVLZ).

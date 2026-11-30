@@ -76,7 +76,13 @@ impl ModelLibrary {
         let meshes = content
             .entities
             .iter()
-            .map(|(_, _, entity)| mesh(&entity.boxes, [u32::from(entity.texture.0); 6], 1.0))
+            .map(|(_, _, entity)| {
+                let layers = [u32::from(entity.texture.0); 6];
+                match entity.boxes.as_slice() {
+                    [orb] if entity.xp_orb.is_some() => centred_picture(orb, layers),
+                    boxes => mesh(boxes, layers, 1.0),
+                }
+            })
             .collect();
         let items = content
             .items
@@ -151,6 +157,18 @@ fn item_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
         }
     };
     mesh(&[boxes], layers, 16.0 / DROPPED_SIZE as f32)
+}
+
+/// A small box with the whole picture centred on each face (an experience orb), instead
+/// of a window on a texture repeated every block.
+fn centred_picture(model_box: &ModelBox, layers: [u32; 6]) -> ModelMesh {
+    let width = (model_box.to.0 - model_box.from.0).max(1);
+    let mut picture = mesh(std::slice::from_ref(model_box), layers, 16.0 / width as f32);
+    for (index, corner) in picture.corners.iter_mut().enumerate() {
+        let flat = index / 6 < 2;
+        corner.uv += Vec2::new(0.5, if flat { 0.5 } else { 0.0 });
+    }
+    picture
 }
 
 /// `layers` by face; `uv_scale` repeats the texture (1: once per block).

@@ -96,6 +96,19 @@ impl MiningRules {
             _ => Vec::new(),
         }
     }
+
+    /// Points of experience breaking `block` with `tool` gives: none unless harvested.
+    pub fn experience(&self, block: BlockId, tool: Option<&ToolDef>, rng: &mut Rng) -> u32 {
+        let index = usize::from(block.0);
+        let harvested = self.blocks.get(index).is_some_and(|b| b.harvests(tool));
+        match (harvested, self.loot.get(index)) {
+            (true, Some(table)) => {
+                let context = LootContext { tool, itself: None };
+                table.roll_experience(&context, rng)
+            }
+            _ => 0,
+        }
+    }
 }
 
 fn tools(items: &Registry<ItemId, strata_core::content::Item>) -> Vec<Option<ToolDef>> {

@@ -1,4 +1,7 @@
-// Coal ores give a lump of coal.
-LootTable(pools: [
-    Pool(entries: [Item(item: "strata:coal")]),
-])
+// Coal ores give a lump of coal, and 0 to 2 points of experience.
+LootTable(
+    pools: [
+        Pool(entries: [Item(item: "strata:coal")]),
+    ],
+    experience: Some(Experience(points: (0, 2))),
+)

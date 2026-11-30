@@ -33,7 +33,10 @@ upgrade-strata-lightening = Allègement
 upgrade-strata-hammer_area = Tête élargie
 upgrade-level-line = { $name } { $level } : { $effects }
 upgrade-effect-area = zone { $width }×{ $height }
-upgrade-cost-line = Coût : { $count } × { $material }, { $xp } XP
+upgrade-cost-line = Coût : { $count } × { $material }, { $xp ->
+    [1] 1 niveau
+   *[other] { $xp } niveaux
+}
 upgrade-blocked-slot = Plus d'emplacement libre pour cette amélioration
 upgrade-blocked-requires = Demande d'abord : { $name }
 upgrade-blocked-excludes = Incompatible avec : { $name }

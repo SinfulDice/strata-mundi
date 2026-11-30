@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give deep_diamond_ore`. Dans l
 
 ## Utilisations
 
-Bloc décoratif pour l'instant, et le plus prestigieux de tous. Il n'est **pas encore récoltable** : en créatif, le casser le fait disparaître.
+Avec une pioche en fer ou mieux, il donne un **diamant** et **3 à 7 points d'expérience** sous forme d'orbes vertes qui volent jusqu'à vous.
 
 ## Comportement
 

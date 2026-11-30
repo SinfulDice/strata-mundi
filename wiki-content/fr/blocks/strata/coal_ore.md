@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give coal_ore`. Dans le monde,
 
 ## Utilisations
 
-Pour l'instant, c'est un bloc décoratif, joli dans un mur de pierre. Les minerais ne sont **pas encore récoltables** : le casser en créatif le fait simplement disparaître. Il deviendra une vraie ressource avec la survie.
+Avec une pioche, il donne un **charbon**, le combustible des fours, et **0 à 2 points d'expérience** sous forme de petites orbes vertes qui volent jusqu'à vous.
 
 ## Comportement
 

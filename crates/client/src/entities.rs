@@ -1,5 +1,6 @@
 //! Entities other than the local player, as the server last described them, drawn
-//! between their last two known poses so they glide at any frame rate.
+//! between their last two known poses so they glide at any frame rate. Items on the
+//! ground and experience orbs turn and bob; orbs glow and twinkle.
 
 use crate::models::{ModelKind, ModelPose};
 use glam::DVec3;
@@ -11,12 +12,17 @@ use strata_protocol::{EntityState, NetEntity};
 /// Turns per second of an item on the ground, and how high it bobs (blocks).
 const ITEM_SPIN: f64 = 0.4;
 const ITEM_BOB: f64 = 0.06;
+/// Twinkles per second of an orb, and its dimmest and brightest light (0 to 15).
+const TWINKLE: f64 = 1.5;
+const GLOW: (f64, f64) = (10.0, 15.0);
 
 #[derive(Debug, Clone)]
 struct ClientEntity {
     kind: EntityTypeId,
     /// What an item on the ground shows.
     item: Option<ItemId>,
+    /// An experience orb: it floats and lights itself.
+    glows: bool,
     /// Seconds since it appeared (items turn and bob).
     age: f64,
     previous: ModelPose,
@@ -30,7 +36,7 @@ impl ClientEntity {
         let alpha = (self.elapsed / TICK).clamp(0.0, 1.0);
         let turn = shortest_turn(self.previous.yaw, self.current.yaw);
         let position = self.previous.position.lerp(self.current.position, alpha);
-        if self.item.is_some() {
+        if self.item.is_some() || self.glows {
             let phase = self.age * ITEM_SPIN * std::f64::consts::TAU;
             let bob = (phase.sin() + 1.0) * ITEM_BOB;
             return ModelPose {
@@ -42,6 +48,14 @@ impl ClientEntity {
             position,
             yaw: self.previous.yaw + turn * alpha as f32,
         }
+    }
+
+    /// The block light an orb gives itself this frame.
+    fn glow(&self) -> Option<u8> {
+        let wave = (self.age * TWINKLE * std::f64::consts::TAU).sin() * 0.5 + 0.5;
+        let (dim, bright) = GLOW;
+        self.glows
+            .then(|| (dim + (bright - dim) * wave).round() as u8)
     }
 
     fn model(&self) -> ModelKind {
@@ -63,6 +77,15 @@ pub struct ClientEntities {
 
 impl ClientEntities {
     pub fn spawn(&mut self, state: EntityState) {
+        self.spawn_as(state, false);
+    }
+
+    /// An experience orb (or anything else that floats and glows).
+    pub fn spawn_glowing(&mut self, state: EntityState) {
+        self.spawn_as(state, true);
+    }
+
+    fn spawn_as(&mut self, state: EntityState, glows: bool) {
         let pose = ModelPose {
             position: DVec3::from_array(state.position),
             yaw: state.yaw,
@@ -70,6 +93,7 @@ impl ClientEntities {
         let entity = ClientEntity {
             kind: state.kind,
             item: state.item,
+            glows,
             age: 0.0,
             previous: pose,
             current: pose,
@@ -110,11 +134,11 @@ impl ClientEntities {
         self.entities.get(&id).map(|entity| entity.kind)
     }
 
-    /// What each entity looks like now: its model and pose.
-    pub fn models(&self) -> impl Iterator<Item = (ModelKind, ModelPose)> + '_ {
+    /// What each entity looks like now: its model, pose, and the light it gives itself.
+    pub fn models(&self) -> impl Iterator<Item = (ModelKind, ModelPose, Option<u8>)> + '_ {
         self.entities
             .values()
-            .map(|entity| (entity.model(), entity.pose()))
+            .map(|entity| (entity.model(), entity.pose(), entity.glow()))
     }
 
     /// Every entity with its type and current pose.
@@ -152,6 +176,32 @@ mod tests {
         assert_eq!(entities.pose(NetEntity(1)).unwrap().position.x, 1.0);
         entities.remove(NetEntity(1));
         assert!(entities.pose(NetEntity(1)).is_none());
+    }
+
+    #[test]
+    fn orbs_bob_and_twinkle() {
+        let mut entities = ClientEntities::default();
+        entities.spawn_glowing(state(0.0, 0.0));
+        let glows: Vec<u8> = (0..8)
+            .map(|_| {
+                entities.advance(0.1);
+                entities.models().next().unwrap().2.unwrap()
+            })
+            .collect();
+        assert!(glows.iter().all(|g| (10..=15).contains(g)));
+        assert!(glows.iter().min() < glows.iter().max(), "it twinkles");
+        let heights: Vec<f64> = (0..4)
+            .map(|_| {
+                entities.advance(0.3);
+                entities.pose(NetEntity(1)).unwrap().position.y
+            })
+            .collect();
+        assert!(heights.iter().any(|&y| y > 64.0), "it bobs");
+        entities.spawn(state(1.0, 0.0));
+        assert!(
+            entities.models().next().unwrap().2.is_none(),
+            "a boat does not glow"
+        );
     }
 
     #[test]

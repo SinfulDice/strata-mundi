@@ -234,6 +234,11 @@ fn survival_messages_survive_serialization() {
             wet: true,
         }),
         speed: 0.85,
+        experience: crate::ExperienceView {
+            level: 5,
+            progress: 0.42,
+            points: 63,
+        },
     }));
     let hurt = ServerMessage::Hurt(crate::HurtView {
         kind: "strata:fall".parse().unwrap(),

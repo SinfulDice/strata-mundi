@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give coal_ore`. In the world
 
 ## Usage
 
-For now, it's a decorative block that looks nice in a stone wall. Ores **can't be harvested yet**: breaking one in creative simply makes it vanish. It will become a real resource with survival.
+With a pickaxe, it gives a lump of **coal**, the fuel of furnaces, and **0 to 2 experience points** as small green orbs that fly to you.
 
 ## Behaviour
 

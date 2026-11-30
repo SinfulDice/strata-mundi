@@ -194,3 +194,18 @@ wiki-temperature-below = moins de { $value }
 wiki-temperature-above = plus de { $value }
 wiki-temperature-between = { $from } à { $to }
 wiki-temperature-warmth = +{ $value }
+
+# Expérience (v0.3, jalon 9)
+wiki-mechanic-experience = Expérience : orbes, niveaux, enclume
+wiki-fact-experience = Expérience
+wiki-experience-points = { $min } à { $max } points
+wiki-experience-curve = Niveaux
+wiki-experience-curve-level = Niveau
+wiki-experience-curve-step = Points depuis le niveau précédent
+wiki-experience-curve-total = Points au total
+wiki-experience-blocks = Blocs qui donnent de l'expérience
+wiki-experience-blocks-block = Bloc
+wiki-experience-blocks-points = Expérience
+wiki-experience-cooking = Cuissons (expérience gardée par le four)
+wiki-experience-cooking-result = Résultat
+wiki-experience-cooking-points = Points par cuisson

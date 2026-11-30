@@ -1,38 +1,46 @@
 //! Light markup inside translated texts (Fluent leaves `<` alone):
 //! - `<key:Inventory>`: the key or button bound to an action, drawn as a key cap and
 //!   following the last device used (keyboard or gamepad);
-//! - `<c:accent>…</c>`: text in the accent color.
+//! - `<c:accent>…</c>`: text in the accent color; `<c:good>`, `<c:bad>`: in the theme's
+//!   colors for what can or cannot be done (a price one can or cannot pay).
 //!
 //! Anything else is shown as written.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Span<'a> {
-    Text { text: &'a str, accent: bool },
+    Text { text: &'a str, ink: Ink },
     Key(&'a str),
+}
+
+/// The colour of a run of text.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Ink {
+    #[default]
+    Plain,
+    Accent,
+    Good,
+    Bad,
 }
 
 pub fn parse(text: &str) -> Vec<Span<'_>> {
     let mut spans = Vec::new();
-    let mut accent = false;
+    let mut ink = Ink::Plain;
     let mut rest = text;
     while !rest.is_empty() {
         let (tag, before, after) = match next_tag(rest) {
             Some(found) => found,
             None => {
-                spans.push(Span::Text { text: rest, accent });
+                spans.push(Span::Text { text: rest, ink });
                 break;
             }
         };
         if !before.is_empty() {
-            spans.push(Span::Text {
-                text: before,
-                accent,
-            });
+            spans.push(Span::Text { text: before, ink });
         }
         match tag {
             Tag::Key(action) => spans.push(Span::Key(action)),
-            Tag::Accent => accent = true,
-            Tag::End => accent = false,
+            Tag::Ink(chosen) => ink = chosen,
+            Tag::End => ink = Ink::Plain,
         }
         rest = after;
     }
@@ -41,7 +49,7 @@ pub fn parse(text: &str) -> Vec<Span<'_>> {
 
 enum Tag<'a> {
     Key(&'a str),
-    Accent,
+    Ink(Ink),
     End,
 }
 
@@ -52,7 +60,9 @@ fn next_tag(text: &str) -> Option<(Tag<'_>, &str, &str)> {
         let end = text[start..].find('>').map(|i| i + start)?;
         let inner = &text[start + 1..end];
         let tag = match inner {
-            "c:accent" => Some(Tag::Accent),
+            "c:accent" => Some(Tag::Ink(Ink::Accent)),
+            "c:good" => Some(Tag::Ink(Ink::Good)),
+            "c:bad" => Some(Tag::Ink(Ink::Bad)),
             "/c" => Some(Tag::End),
             _ => inner
                 .strip_prefix("key:")
@@ -79,23 +89,36 @@ mod tests {
             [
                 Span::Text {
                     text: "Press ",
-                    accent: false
+                    ink: Ink::Plain
                 },
                 Span::Key("Jump"),
                 Span::Text {
                     text: " to ",
-                    accent: false
+                    ink: Ink::Plain
                 },
                 Span::Text {
                     text: "fly",
-                    accent: true
+                    ink: Ink::Accent
                 },
                 Span::Text {
                     text: "!",
-                    accent: false
+                    ink: Ink::Plain
                 },
             ]
         );
+    }
+
+    #[test]
+    fn good_and_bad_inks_are_recognised() {
+        let spans = parse("<c:good>3</c> <c:bad>9</c>");
+        let inks: Vec<Ink> = spans
+            .iter()
+            .filter_map(|span| match span {
+                Span::Text { ink, .. } => Some(*ink),
+                Span::Key(_) => None,
+            })
+            .collect();
+        assert_eq!(inks, [Ink::Good, Ink::Plain, Ink::Bad]);
     }
 
     #[test]
@@ -104,14 +127,14 @@ mod tests {
             parse("a < b <x> c"),
             [Span::Text {
                 text: "a < b <x> c",
-                accent: false
+                ink: Ink::Plain
             }]
         );
         assert_eq!(
             parse("<key:>"),
             [Span::Text {
                 text: "<key:>",
-                accent: false
+                ink: Ink::Plain
             }]
         );
     }

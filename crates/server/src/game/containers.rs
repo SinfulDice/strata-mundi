@@ -245,10 +245,14 @@ impl Game {
             (slots.into_iter(), upgrades.into_iter())
         };
         for half in &window.halves {
+            let output_before = self.furnace_output(*half);
             if let Some(entity) = self.block_entities.get_mut(half) {
                 let (size, ups) = (entity.container.len(), entity.upgrades.len());
                 entity.container.slots = own.by_ref().take(size).collect();
                 entity.upgrades.slots = upgrades.by_ref().take(ups).collect();
+            }
+            if let (Some(before), Some(after)) = (output_before, self.furnace_output(*half)) {
+                self.furnace_output_taken(*half, before, after);
             }
             if self.rules.furnace(window.block).is_some() {
                 self.wake_furnace(*half);
@@ -360,6 +364,7 @@ impl Game {
                     self.spawn_drop(bag, centre, DVec3::ZERO);
                     continue;
                 }
+                self.spill_furnace_xp(entity.furnace.as_ref(), pos);
                 let mut stacks = entity.container.drain();
                 stacks.extend(entity.upgrades.drain());
                 for stack in stacks {

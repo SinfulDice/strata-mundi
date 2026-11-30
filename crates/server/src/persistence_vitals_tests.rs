@@ -47,3 +47,28 @@ fn the_gauges_and_the_survival_options_come_back() {
     assert_eq!(start.vitals, Some(saved));
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+#[test]
+fn experience_and_orbs_come_back() {
+    let (saves, folder, meta) = new_world("experience");
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Survival);
+    game.grant_xp(123);
+    let orb = strata_core::physics::ItemBody::at(DVec3::new(40.5, 70.0, 0.5), DVec3::ZERO);
+    game.restore_orbs(vec![(17, orb, 30)]);
+    persistence.save(&game, &mut loader(), &dimension, None);
+
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
+    let start = reopened.player_start(&dimension, || DVec3::ZERO);
+    assert_eq!(start.experience, 123);
+    let orbs = reopened.orbs(&dimension);
+    assert_eq!(orbs.len(), 1);
+    assert_eq!(
+        (orbs[0].0, orbs[0].1.position, orbs[0].2),
+        (17, orb.position, 30)
+    );
+    std::fs::remove_dir_all(saves).unwrap();
+}

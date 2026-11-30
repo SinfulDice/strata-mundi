@@ -1,6 +1,6 @@
 ## Principe
 
-Chaque outil, arme ou armure a des **emplacements d'amélioration**, chacun d'une **famille** : artisanal pour l'instant (une case pour le fer, deux pour l'or et le diamant, une pour le cuir et le tissu), et la **tête** du marteau de mineur. Les modules mécaniques, les runes et les pièces de bâton viendront comme d'autres familles. Les améliorations se posent à l'**enclume**, payées en matériaux et en expérience (offerte tant que l'expérience n'existe pas).
+Chaque outil, arme ou armure a des **emplacements d'amélioration**, chacun d'une **famille** : artisanal pour l'instant (une case pour le fer, deux pour l'or et le diamant, une pour le cuir et le tissu), et la **tête** du marteau de mineur. Les modules mécaniques, les runes et les pièces de bâton viendront comme d'autres familles. Les améliorations se posent à l'**enclume**, payées en matériaux et en **niveaux d'expérience** (gratuites en créatif).
 
 ## Les améliorations artisanales
 
@@ -20,4 +20,4 @@ Il creuse ce que creuse la pioche, plus lentement, mais sa tête s'élargit à l
 
 ## Réparer
 
-À l'enclume, sans amélioration choisie : le matériau de l'objet rend un quart de ses utilisations par unité ; un second objet identique ajoute les siennes et 12 % de plus. Chaque réparation coûte un peu plus d'expérience que la précédente.
+À l'enclume, sans amélioration choisie : le matériau de l'objet rend un quart de ses utilisations par unité ; un second objet identique ajoute les siennes et 12 % de plus. Chaque réparation coûte un niveau de plus que la précédente.

@@ -55,6 +55,7 @@ impl Console<'_> {
             "fluids" => self.fluids(args),
             "daycycle" => self.day_cycle(args),
             "fire" => self.fire(args),
+            "xp" => self.experience(args),
             _ => None,
         };
         ran.unwrap_or_else(usage).into()
@@ -208,6 +209,42 @@ impl Console<'_> {
             ("destroy", word(fire.destroy)),
         ];
         Some(Feedback::ok("command-fire-now", &args))
+    }
+
+    /// `add <n> [levels|points]` (n may be negative), `set <n> [levels|points]` or
+    /// `query`; points unless `levels` is said.
+    fn experience(&mut self, args: &[&str]) -> Option<Feedback> {
+        let rules = std::sync::Arc::clone(&self.game.rules.experience);
+        let mut xp = self.game.experience();
+        match args {
+            [] | ["query"] => {}
+            ["add" | "set", amount, unit @ ..] => {
+                let amount = amount.parse::<i64>().ok()?;
+                let levels = match unit {
+                    [] | ["points"] => false,
+                    ["levels"] => true,
+                    _ => return None,
+                };
+                let add = args.first() == Some(&"add");
+                match (add, levels) {
+                    (true, true) => xp.add_levels(amount, &rules),
+                    (true, false) if amount < 0 => {
+                        xp.remove_points(amount.unsigned_abs().min(u64::from(u32::MAX)) as u32)
+                    }
+                    (true, false) => xp.add_points(amount.min(i64::from(u32::MAX)) as u32, &rules),
+                    (false, true) => xp.set_level(amount.max(0) as u32, 0.0, &rules),
+                    (false, false) => xp.points = amount.clamp(0, i64::from(u32::MAX)) as u32,
+                }
+                self.game.set_experience(xp);
+            }
+            _ => return None,
+        }
+        let xp = self.game.experience();
+        let args = [
+            ("level", xp.level(&rules).to_string()),
+            ("points", xp.points.to_string()),
+        ];
+        Some(Feedback::ok("command-xp-now", &args))
     }
 
     fn seed(&self) -> Feedback {

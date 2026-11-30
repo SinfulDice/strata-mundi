@@ -37,8 +37,16 @@ ui-furnace-no-modules = Aucune : il faut un kit.
 ui-stonecutter-help = Posez un bloc, puis choisissez sa variante dans la liste.
 ui-stonecutter-none = Rien à tailler dans ce bloc.
 ui-anvil-help = Objet à gauche, matériau à droite : choisissez une amélioration, ou réparez.
-ui-anvil-upgrade = Amélioration prête : { $xp } XP (offerts pour l'instant).
-ui-anvil-repair = Réparation prête : { $xp } XP (offerts pour l'instant).
+ui-anvil-upgrade = Amélioration prête : <c:good>{ $levels ->
+    [1] 1 niveau
+   *[other] { $levels } niveaux
+}</c>.
+ui-anvil-repair = Réparation prête : <c:good>{ $levels ->
+    [1] 1 niveau
+   *[other] { $levels } niveaux
+}</c>.
+ui-anvil-upgrade-short = Amélioration : <c:bad>{ $levels } niveaux</c>, vous en avez { $have }.
+ui-anvil-repair-short = Réparation : <c:bad>{ $levels } niveaux</c>, vous en avez { $have }.
 ui-anvil-missing = Matériau manquant : survolez l'amélioration pour son coût.
 ui-anvil-no-repair = Ce matériau ne répare pas cet objet.
 ui-anvil-repair-button = Réparer

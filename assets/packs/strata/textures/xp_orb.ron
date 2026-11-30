@@ -1,0 +1,27 @@
+// An experience orb: a small glowing ball, green and yellow, lit from within.
+Sprite(
+    colors: {
+        'O': ("experience", 0),
+        'g': ("experience", 1),
+        'y': ("experience", 2),
+        'W': ("experience", 3),
+    },
+    rows: [
+        "................",
+        ".....OOOOOO.....",
+        "...OOggggggOO...",
+        "..OggyyyyyyggO..",
+        "..OgyyWWyyyygO..",
+        ".OgyyWWWyyyyygO.",
+        ".OgyWWWyyyyyygO.",
+        ".OgyyWyyyyyyygO.",
+        ".OgyyyyyyyyyygO.",
+        ".OgyyyyyyyyyygO.",
+        ".OggyyyyyyyyggO.",
+        "..OgyyyyyyyygO..",
+        "..OOggyyyyggOO..",
+        "...OOggggggOO...",
+        ".....OOOOOO.....",
+        "................",
+    ],
+)

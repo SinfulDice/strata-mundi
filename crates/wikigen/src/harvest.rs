@@ -44,7 +44,18 @@ pub fn facts(ctx: &Ctx<'_>, from: &str, key: BlockId, block: &Block) -> Vec<(Str
     let time = ctx.tr_with("wiki-seconds", &[("seconds", seconds)]);
     rows.push((ctx.tr("wiki-fact-break-time"), escape(&time)));
     rows.push((ctx.tr("wiki-fact-loot"), loot(ctx, from, key)));
+    if let Some(points) = experience(ctx, key) {
+        rows.push((ctx.tr("wiki-fact-experience"), escape(&points)));
+    }
     rows
+}
+
+/// The experience points breaking it gives, as « 3 to 7 points ».
+pub fn experience(ctx: &Ctx<'_>, key: BlockId) -> Option<String> {
+    let xp = ctx.data.content.block_loot(key)?.experience.as_ref()?;
+    let (low, high) = xp.points;
+    let args = [("min", low.to_string()), ("max", high.to_string())];
+    Some(ctx.tr_with("wiki-experience-points", &args))
 }
 
 /// What breaking it gives (with the right tool), and the tools the loot depends on.

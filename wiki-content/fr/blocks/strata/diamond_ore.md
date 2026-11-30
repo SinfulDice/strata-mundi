@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give diamond_ore`. Dans le mon
 
 ## Utilisations
 
-Bloc décoratif pour l'instant, idéal pour un trône ou une salle au trésor. Il n'est **pas encore récoltable** : le casser en créatif le fait disparaître.
+Avec une pioche en fer ou mieux, il donne un **diamant** et **3 à 7 points d'expérience** sous forme d'orbes vertes qui volent jusqu'à vous.
 
 ## Comportement
 

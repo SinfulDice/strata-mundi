@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give deep_coal_ore`. Dans le m
 
 ## Utilisations
 
-Bloc décoratif pour l'instant. Comme tous les minerais, il n'est **pas encore récoltable** : en créatif, le casser le fait disparaître sans rien laisser.
+Avec une pioche, il donne un **charbon**, le combustible des fours, et **0 à 2 points d'expérience** sous forme de petites orbes vertes qui volent jusqu'à vous.
 
 ## Comportement
 

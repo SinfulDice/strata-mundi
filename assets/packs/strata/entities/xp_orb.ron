@@ -1,0 +1,16 @@
+// Experience orbs: left by ores and (later) creatures; they fly to a player nearby and
+// join each other. Values in experience.ron, balance in docs/regles/equilibrage.md.
+Entity(
+    model: "strata:xp_orb",
+    texture: "strata:xp_orb",
+    size: (0.25, 0.25),
+    xp_orb: Some(XpOrb(
+        lifetime: 300,
+        attract_radius: 8.0,
+        attract_speed: 0.1,
+        pickup_radius: 0.5,
+        merge_radius: 1.0,
+        merge_period: 20,
+        max_count: 256,
+    )),
+)

@@ -99,6 +99,26 @@ pub fn category_files(
     found
 }
 
+/// The file `name` at the root of the last pack that has one, read.
+pub fn last_file<T: DeserializeOwned>(
+    packs: &PackSet,
+    name: &str,
+    errors: &mut Vec<PackError>,
+) -> Option<(T, PathBuf)> {
+    let mut found = None;
+    for pack in packs.packs() {
+        let path = pack.root.join(name);
+        if !vfs::is_file(&path) {
+            continue;
+        }
+        match read_ron::<T>(&path) {
+            Ok(read) => found = Some((read, path)),
+            Err(error) => errors.push(error),
+        }
+    }
+    found
+}
+
 pub fn read_ron<T: DeserializeOwned>(path: &Path) -> Result<T, PackError> {
     let text = vfs::read_to_string(path).map_err(|e| PackError::io(path, e))?;
     // Optional fields are written plainly (`steep: "strata:stone"`), `Some(…)` still works.

@@ -70,6 +70,7 @@ impl Game {
             using,
             temperature: self.temperature_view().filter(|_| survival),
             speed: self.movement_speed(self.player),
+            experience: self.experience_view(),
         })
     }
 

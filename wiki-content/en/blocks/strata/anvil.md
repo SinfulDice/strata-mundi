@@ -15,7 +15,7 @@ Right click to open it. Lay the item in the left cell and what pays in the right
 
 ## Behaviour
 
-Each repair of the same item costs one more experience point (up to 10). Experience costs are shown but free until experience exists. Closing the screen gives the items laid back. The anvil does not wear out.
+Each repair of the same item costs one more experience level (up to 10). The price shows in green if you have enough levels, in red otherwise; without them, the result cannot be taken. In creative, everything is free. Closing the screen gives the items laid back. The anvil does not wear out.
 
 ## Tips
 

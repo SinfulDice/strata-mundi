@@ -20,6 +20,7 @@ fn table(entries: Vec<LootEntry>) -> LootTable {
             conditions: Vec::new(),
             entries,
         }],
+        experience: None,
     }
 }
 
@@ -155,4 +156,33 @@ fn only_required_tools_are_named() {
     ))))];
     let loot = table(vec![shears, no_axe]);
     assert_eq!(loot.tool_kinds(), vec![&kind("shears")]);
+}
+
+#[test]
+fn experience_rolls_within_its_range_and_its_conditions() {
+    let mut rng = Rng::new(3);
+    let mut ore = table(Vec::new());
+    assert_eq!(
+        ore.roll_experience(&bare(None), &mut rng),
+        0,
+        "no experience"
+    );
+    ore.experience = Some(LootXp {
+        points: (3, 7),
+        conditions: Vec::new(),
+    });
+    let rolls: Vec<u32> = (0..200)
+        .map(|_| ore.roll_experience(&bare(None), &mut rng))
+        .collect();
+    assert!(rolls.iter().all(|p| (3..=7).contains(p)));
+    assert!(rolls.contains(&3) && rolls.contains(&7));
+    ore.experience = Some(LootXp {
+        points: (3, 7),
+        conditions: vec![LootCondition::Tool(kind("shears"))],
+    });
+    assert_eq!(
+        ore.roll_experience(&bare(None), &mut rng),
+        0,
+        "condition fails"
+    );
 }

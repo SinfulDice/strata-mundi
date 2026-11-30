@@ -1,6 +1,6 @@
 ## Principle
 
-Every tool, weapon or piece of armour has **upgrade slots**, each of a **family**: craft for now (one slot for iron, two for gold and diamond, one for leather and cloth), and the miner's hammer's **head**. Machine modules, runes and staff parts will come as other families. Upgrades are put at the **anvil**, paid in materials and experience (free until experience exists).
+Every tool, weapon or piece of armour has **upgrade slots**, each of a **family**: craft for now (one slot for iron, two for gold and diamond, one for leather and cloth), and the miner's hammer's **head**. Machine modules, runes and staff parts will come as other families. Upgrades are put at the **anvil**, paid in materials and **experience levels** (free in creative).
 
 ## Craft upgrades
 
@@ -20,4 +20,4 @@ It digs what a pickaxe digs, slower, but its head widens at the anvil, level aft
 
 ## Repairing
 
-At the anvil, with no upgrade chosen: the item's material gives back a quarter of its uses per unit; a second like item adds its own and 12 % more. Each repair costs a little more experience than the one before.
+At the anvil, with no upgrade chosen: the item's material gives back a quarter of its uses per unit; a second like item adds its own and 12 % more. Each repair costs one level more than the one before.

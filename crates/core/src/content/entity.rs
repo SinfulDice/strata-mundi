@@ -29,8 +29,30 @@ pub struct EntityDef {
     /// Makes it the entity of items lying on the ground.
     #[serde(default)]
     pub dropped_item: Option<DroppedItemDef>,
+    /// Makes it the entity of experience orbs.
+    #[serde(default)]
+    pub xp_orb: Option<XpOrbDef>,
 }
 
+/// How experience orbs behave: they fall, fly to a player nearby, join each other.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename = "XpOrb", deny_unknown_fields)]
+pub struct XpOrbDef {
+    /// Seconds before an orb disappears; 0 = never.
+    pub lifetime: u32,
+    /// Distance from the player's eyes within which orbs fly to them, in blocks.
+    pub attract_radius: f64,
+    /// Speed added each tick towards the player, at the closest (blocks per tick).
+    pub attract_speed: f64,
+    /// Distance from the player's body within which orbs are taken, in blocks.
+    pub pickup_radius: f64,
+    /// Orbs closer than this join, in blocks.
+    pub merge_radius: f64,
+    /// Ticks between two passes joining nearby orbs.
+    pub merge_period: u32,
+    /// Most orbs in a dimension; past it, the new orb joins the nearest one.
+    pub max_count: u32,
+}
 /// How items lying on the ground behave.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(rename = "DroppedItem", deny_unknown_fields)]
@@ -113,6 +135,7 @@ pub struct EntityType {
     pub size: BoxSize,
     pub boat: Option<BoatHandling>,
     pub dropped_item: Option<DroppedItemDef>,
+    pub xp_orb: Option<XpOrbDef>,
 }
 
 pub(super) fn load_entities(
@@ -182,7 +205,25 @@ fn entity_type(
             }
             valid
         }),
+        xp_orb: def.xp_orb.filter(|orb| valid_orb(orb, source, errors)),
     })
+}
+
+fn valid_orb(orb: &XpOrbDef, source: &Path, errors: &mut Vec<PackError>) -> bool {
+    let valid = [orb.attract_radius, orb.pickup_radius, orb.merge_radius]
+        .iter()
+        .all(|r| r.is_finite() && (0.0..=16.0).contains(r))
+        && orb.attract_speed.is_finite()
+        && (0.0..=1.0).contains(&orb.attract_speed)
+        && orb.merge_period > 0;
+    if !valid {
+        errors.push(PackError::invalid(
+            source,
+            "experience orb: radii between 0 and 16, attract_speed between 0 and 1, \
+             merge_period above 0",
+        ));
+    }
+    valid
 }
 
 fn valid_handling(handling: &BoatHandling, source: &Path, errors: &mut Vec<PackError>) -> bool {

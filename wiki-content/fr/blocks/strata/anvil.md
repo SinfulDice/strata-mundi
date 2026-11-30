@@ -15,7 +15,7 @@ Clic droit pour l'ouvrir. Posez l'objet dans la case de gauche et ce qui paie da
 
 ## Comportement
 
-Chaque réparation d'un même objet coûte un point d'expérience de plus (jusqu'à 10). Les coûts en expérience sont affichés mais offerts tant que l'expérience n'existe pas. En fermant l'écran, les objets posés reviennent dans l'inventaire. L'enclume ne s'use pas.
+Chaque réparation d'un même objet coûte un niveau d'expérience de plus (jusqu'à 10). Le prix s'affiche en vert si vous avez assez de niveaux, en rouge sinon ; sans eux, le résultat ne se prend pas. En créatif, tout est gratuit. En fermant l'écran, les objets posés reviennent dans l'inventaire. L'enclume ne s'use pas.
 
 ## Conseils
 

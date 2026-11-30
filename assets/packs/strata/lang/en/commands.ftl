@@ -49,3 +49,6 @@ command-cinematic-help = Plays a cinematic from the packs.
 ui-console-placeholder = Type a command…
 ui-console-help = <key:Complete>: complete
 command-not-allowed = Cheating commands are off in this world.
+command-xp-now = Level { $level } ({ $points } experience points).
+command-xp-usage = /xp add|set <n> [levels|points] or /xp query
+command-xp-help = Gives, takes or sets experience (in points, or in levels).

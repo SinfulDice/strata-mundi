@@ -97,6 +97,29 @@ Valeurs de Minecraft, en ticks d'un four en pierre (20 ticks = 1 s ; une cuisson
 
 L'expérience compte une fois par cuisson, même avec le module de double sortie (sinon il doublerait aussi l'XP). Le four cuit tous les types, le haut fourneau les minerais, le fumoir la nourriture (aucune avant le jalon 8), ces deux-là deux fois plus vite (et le combustible brûle d'autant plus vite).
 
+## Expérience (v0.3, jalon 9, `experience.ron`, `entities/xp_orb.ron`)
+
+Courbe de Minecraft : passer du niveau L à L + 1 coûte 7 + 2L points jusqu'au niveau 15, 5L − 38 de 16 à 30, 9L − 158 ensuite. Niveau 1 = 7 points, 5 = 55, 10 = 160, 16 = 352, 30 = 1 395, 31 = 1 507, 40 = 2 920.
+
+| Source | Expérience |
+|---|---|
+| Minerai de charbon (et profond) | 0 à 2 points, avec une pioche |
+| Minerai de diamant (et profond) | 3 à 7 points, avec une pioche en fer ou mieux |
+| Minerais de fer, cuivre, or | rien au minage ; l'XP vient du four (tableau des cuissons) |
+| Four | l'XP des cuissons (0,1 à 1 par cuisson), donnée au retrait des résultats ; lâchée en orbes si le four est cassé |
+| Mort (jalon 10) | 7 points par niveau, 100 au plus, en orbes |
+
+| Orbes | Valeur |
+|---|---|
+| Valeurs | 1, 3, 7, 17, 37, 73, 149, 307, 617, 1 237, 2 477 (un don se découpe en 16 orbes au plus) |
+| Attirance | à moins de 8 blocs des yeux, accélération 0,1 × (1 − d/8)² bloc/tick |
+| Ramassage | à 0,5 bloc de la boîte du joueur |
+| Fusion | à moins de 1 bloc, toutes les 20 ticks |
+| Durée de vie | 300 s |
+| Limite | 256 orbes par dimension (au-delà, les points rejoignent l'orbe la plus proche) |
+
+Dépenses : l'enclume coûte des **niveaux** (tableaux ci-dessous) ; la magie (v0.9) paiera par la même API.
+
 ## Casse et outils (v0.3, champs `hardness` et `tool` des blocs)
 
 Formule de Minecraft : un bloc cède après **dureté × 30 / vitesse** ticks (dureté × 1,5 s à mains nues) avec le bon outil ou quand aucun n'est requis, **dureté × 100** ticks sans l'outil requis (et alors sans butin). Dureté négative : incassable. Le serveur accepte une casse jusqu'à `max(2 ticks, 10 %)` en avance (latence).
@@ -162,7 +185,7 @@ Matériaux : fibre végétale (hautes herbes et fougères sans cisailles, 1 chan
 
 ## Améliorations, enclume et marteau de mineur (v0.3, `upgrades/`, `anvil.ron`)
 
-Valeurs de départ, à ajuster avec la crate `balance` (jalon 17). Coûts en XP affichés mais offerts jusqu'au jalon 9. Chaque niveau **remplace** le précédent ; un même effet ne se cumule pas entre améliorations (le plus fort compte).
+Valeurs de départ, à ajuster avec la crate `balance` (jalon 17). Les coûts « XP » sont des **niveaux** d'expérience, payés depuis le jalon 9 (gratuits en créatif). Chaque niveau **remplace** le précédent ; un même effet ne se cumule pas entre améliorations (le plus fort compte).
 
 | Amélioration (famille) | Objets | Niveau 1 | Niveau 2 | Niveau 3 |
 |---|---|---|---|---|
@@ -195,7 +218,7 @@ Temps de casse de la zone = celui du bloc le plus dur qu'elle emporte ; une util
 |---|---|
 | Une unité du matériau de l'objet (lingot du tier, planches, pierre taillée, cuir, tissu) | rend 25 % des utilisations (arrondi au-dessus), autant d'unités que nécessaire |
 | Deux objets identiques (le second sans amélioration) | utilisations additionnées + 12 % d'un neuf |
-| Coût en XP | 1 la première fois, +1 par réparation précédente de l'objet, 10 au plus |
+| Coût en niveaux | 1 la première fois, +1 par réparation précédente de l'objet, 10 au plus |
 | Enclume | 7 lingots de fer ; ne s'use pas |
 
 ## Accessoires, ensembles et mobilité (v0.3, `items/`, `sets/`, `bench_recipes/`, `mobility.ron`)

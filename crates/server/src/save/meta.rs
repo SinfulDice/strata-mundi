@@ -112,6 +112,9 @@ pub struct PlayerData {
     /// Health, needs and effects (v0.3); older worlds start with full gauges.
     #[serde(default)]
     pub vitals: Option<SavedVitals>,
+    /// All the experience points gathered and not spent (v0.3).
+    #[serde(default)]
+    pub experience: u32,
 }
 
 /// The survival gauges of a player as saved.

@@ -1,0 +1,24 @@
+// Experience orbs (`--scene experience`): a mined vein of coal and diamond in a stone
+// wall, orbs lying on the grass in front of it, in the evening light.
+(
+    fills: [
+        (from: (-12, 0, -12), to: (12, 0, 12), block: "strata:bedrock"),
+        (from: (-12, 1, -12), to: (12, 3, 12), block: "strata:dirt"),
+        (from: (-12, 4, -12), to: (12, 4, 12), block: "strata:grass_block"),
+        (from: (-5, 5, -5), to: (5, 8, -5), block: "strata:stone"),
+        (from: (-3, 5, -5), to: (-3, 6, -5), block: "strata:coal_ore"),
+        (from: (2, 6, -5), to: (2, 6, -5), block: "strata:diamond_ore"),
+        (from: (0, 5, -5), to: (0, 6, -5), block: "strata:air"),
+        (from: (-2, 5, -5), to: (-2, 5, -5), block: "strata:air"),
+    ],
+    entities: [
+        (kind: "strata:xp_orb", position: (0.4, 5.0, -3.6)),
+        (kind: "strata:xp_orb", position: (-0.3, 5.0, -3.1), yaw: 0.7),
+        (kind: "strata:xp_orb", position: (0.9, 5.0, -2.8), yaw: 1.4),
+        (kind: "strata:xp_orb", position: (-1.8, 5.0, -3.9), yaw: 2.1),
+        (kind: "strata:xp_orb", position: (-2.2, 5.0, -2.5)),
+        (kind: "strata:xp_orb", position: (1.6, 5.0, -3.9), yaw: 0.3),
+        (kind: "strata:item", position: (-1.2, 5.0, -2.2), yaw: 0.9, item: Some("strata:coal")),
+        (kind: "strata:item", position: (1.2, 5.0, -2.0), yaw: 2.2, item: Some("strata:diamond")),
+    ],
+)

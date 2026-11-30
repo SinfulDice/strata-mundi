@@ -194,3 +194,18 @@ wiki-temperature-below = below { $value }
 wiki-temperature-above = above { $value }
 wiki-temperature-between = { $from } to { $to }
 wiki-temperature-warmth = +{ $value }
+
+# Experience (v0.3, milestone 9)
+wiki-mechanic-experience = Experience: orbs, levels, anvil
+wiki-fact-experience = Experience
+wiki-experience-points = { $min } to { $max } points
+wiki-experience-curve = Levels
+wiki-experience-curve-level = Level
+wiki-experience-curve-step = Points from the level before
+wiki-experience-curve-total = Points in all
+wiki-experience-blocks = Blocks that give experience
+wiki-experience-blocks-block = Block
+wiki-experience-blocks-points = Experience
+wiki-experience-cooking = Cooking (experience kept by the furnace)
+wiki-experience-cooking-result = Result
+wiki-experience-cooking-points = Points per cooking

@@ -104,25 +104,33 @@ impl SlotsModel<'_> {
             .request(InventoryRequest::ChooseUpgrade(None));
     }
 
-    /// What the result is (an upgrade or a repair) and its price, or how to use the anvil.
+    /// What the result is (an upgrade or a repair) and its price in levels, green if the
+    /// player has them, red otherwise; or how to use the anvil.
     pub(super) fn anvil_note(&self) -> String {
         let Some(view) = self.crafting.map(|c| &c.view) else {
             return String::new();
         };
-        let tr = &self.content.translations;
-        let xp = view.cost.unwrap_or(0).to_string();
-        match (view.result.is_some(), view.chosen) {
-            (true, Some(_)) => tr.text_with(self.language, "ui-anvil-upgrade", &[("xp", xp)]),
-            (true, None) => tr.text_with(self.language, "ui-anvil-repair", &[("xp", xp)]),
-            (false, Some(_)) => self.tr_key("ui-anvil-missing"),
-            (false, None)
+        let cost = view.cost.unwrap_or(0);
+        let affordable = self.levels.is_none_or(|levels| levels >= cost);
+        let key = match (view.result.is_some(), view.chosen, affordable) {
+            (true, Some(_), true) => "ui-anvil-upgrade",
+            (true, Some(_), false) => "ui-anvil-upgrade-short",
+            (true, None, true) => "ui-anvil-repair",
+            (true, None, false) => "ui-anvil-repair-short",
+            (false, Some(_), _) => return self.tr_key("ui-anvil-missing"),
+            (false, None, _)
                 if self.anvil_cell(ANVIL_ITEM).is_some()
                     && self.anvil_cell(ANVIL_MATERIAL).is_some() =>
             {
-                self.tr_key("ui-anvil-no-repair")
+                return self.tr_key("ui-anvil-no-repair");
             }
-            (false, None) => self.tr_key("ui-anvil-help"),
-        }
+            (false, None, _) => return self.tr_key("ui-anvil-help"),
+        };
+        let args = [
+            ("levels", cost.to_string()),
+            ("have", self.levels.unwrap_or(0).to_string()),
+        ];
+        (self.content.translations).text_with(self.language, key, &args)
     }
 
     fn tr_key(&self, key: &str) -> String {

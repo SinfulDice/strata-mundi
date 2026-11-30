@@ -1,4 +1,7 @@
-// Diamond ores give a diamond.
-LootTable(pools: [
-    Pool(entries: [Item(item: "strata:diamond")]),
-])
+// Diamond ores give a diamond, and 3 to 7 points of experience.
+LootTable(
+    pools: [
+        Pool(entries: [Item(item: "strata:diamond")]),
+    ],
+    experience: Some(Experience(points: (3, 7))),
+)

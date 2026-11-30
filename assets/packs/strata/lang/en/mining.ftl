@@ -33,7 +33,10 @@ upgrade-strata-lightening = Lightening
 upgrade-strata-hammer_area = Wide head
 upgrade-level-line = { $name } { $level }: { $effects }
 upgrade-effect-area = { $width }×{ $height } area
-upgrade-cost-line = Cost: { $count } × { $material }, { $xp } XP
+upgrade-cost-line = Cost: { $count } × { $material }, { $xp ->
+    [1] 1 level
+   *[other] { $xp } levels
+}
 upgrade-blocked-slot = No free slot left for this upgrade
 upgrade-blocked-requires = Needs first: { $name }
 upgrade-blocked-excludes = Does not go with: { $name }

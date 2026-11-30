@@ -227,12 +227,22 @@ impl Game {
             return Vec::new();
         }
         let loot = self.roll_loot(block, pos);
+        self.drop_block_xp(block, pos, self.held_tool().as_ref());
         let worn =
             self.held_tool().is_some() && self.rules.mining.break_ticks(block, None) != Some(0);
         if worn {
             self.wear_held(1);
         }
         loot
+    }
+
+    /// The experience breaking `block` at `pos` with `tool` gives, left as orbs there.
+    pub(super) fn drop_block_xp(&mut self, block: BlockId, pos: BlockPos, tool: Option<&ToolDef>) {
+        let mut rng = Rng::new(self.loot_seed(pos).rotate_left(29));
+        let points = self.rules.mining.experience(block, tool, &mut rng);
+        if points > 0 {
+            self.spawn_xp(points, super::containers::block_centre(pos));
+        }
     }
 
     /// What breaking `block` at `pos` with the held item gives.
@@ -266,7 +276,7 @@ impl Game {
     }
 
     /// Same world, dimension, block and tick, same loot.
-    fn loot_seed(&self, pos: BlockPos) -> u64 {
+    pub(super) fn loot_seed(&self, pos: BlockPos) -> u64 {
         let mix = |value: i32, factor: u64| u64::from(value as u32).wrapping_mul(factor);
         self.loot_seed
             ^ mix(pos.x, 0x9E37_79B9_7F4A_7C15)

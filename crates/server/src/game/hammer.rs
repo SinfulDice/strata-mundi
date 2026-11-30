@@ -117,6 +117,7 @@ impl Game {
             for (item, count) in self.roll_loot_with(block, at, Some(tool)) {
                 add_to_heap(heap, item, count);
             }
+            self.drop_block_xp(block, at, Some(tool));
             self.set_block(loader, at, BlockId::AIR, changes);
             if self.rules.mining.break_ticks(block, None) != Some(0) {
                 self.wear_held(1);

@@ -37,8 +37,16 @@ ui-furnace-no-modules = None: use a kit.
 ui-stonecutter-help = Lay a block, then choose its variant in the list.
 ui-stonecutter-none = Nothing to cut from this block.
 ui-anvil-help = Item on the left, material on the right: choose an upgrade, or repair.
-ui-anvil-upgrade = Upgrade ready: { $xp } XP (free for now).
-ui-anvil-repair = Repair ready: { $xp } XP (free for now).
+ui-anvil-upgrade = Upgrade ready: <c:good>{ $levels ->
+    [1] 1 level
+   *[other] { $levels } levels
+}</c>.
+ui-anvil-repair = Repair ready: <c:good>{ $levels ->
+    [1] 1 level
+   *[other] { $levels } levels
+}</c>.
+ui-anvil-upgrade-short = Upgrade: <c:bad>{ $levels } levels</c>, you have { $have }.
+ui-anvil-repair-short = Repair: <c:bad>{ $levels } levels</c>, you have { $have }.
 ui-anvil-missing = Material missing: hover the upgrade for its cost.
 ui-anvil-no-repair = This material does not repair this item.
 ui-anvil-repair-button = Repair

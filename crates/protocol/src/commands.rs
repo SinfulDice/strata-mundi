@@ -48,7 +48,7 @@ impl CommandSpec {
 
 pub const TIME_PRESETS: [&str; 4] = ["day", "noon", "night", "midnight"];
 
-pub const COMMANDS: [CommandSpec; 10] = [
+pub const COMMANDS: [CommandSpec; 11] = [
     CommandSpec {
         name: "help",
         args: &[Arg::Command],
@@ -103,6 +103,16 @@ pub const COMMANDS: [CommandSpec; 10] = [
     CommandSpec {
         name: "daycycle",
         args: &[Arg::Choice(&["on", "off", "query"])],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "xp",
+        args: &[
+            Arg::Choice(&["add", "set", "query"]),
+            Arg::Number,
+            Arg::Choice(&["levels", "points"]),
+        ],
         runs: Runs::Server,
         cheat: true,
     },

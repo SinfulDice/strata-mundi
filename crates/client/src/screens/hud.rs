@@ -25,6 +25,8 @@ pub struct HudModel<'a> {
     /// The temperature away from comfort, and the hint after it got worse.
     pub temperature: Option<String>,
     pub temperature_hint: Option<String>,
+    /// How the level over the experience bar is written (`hud-level`).
+    pub level_text: &'a dyn Fn(u32) -> String,
 }
 
 /// How full each bar of the HUD is.
@@ -60,9 +62,18 @@ impl Bars<'_> {
             "breath" => (vitals.breath < vitals.max_breath)
                 .then(|| fraction(f32::from(vitals.breath), f32::from(vitals.max_breath))),
             "temperature" => self.temperature,
-            // Experience comes with milestone 9.
+            "experience" => Some(vitals.experience.progress),
             _ => None,
         }
+    }
+
+    /// The experience level over the bar (none at level 0).
+    fn level(&self) -> Option<u32> {
+        if self.sample {
+            return Some(7);
+        }
+        let level = self.vitals?.experience.level;
+        (level > 0).then_some(level)
     }
 }
 
@@ -76,6 +87,7 @@ impl ScreenModel for HudModel<'_> {
             "notice" => self.notice.clone(),
             "temperature" => self.temperature.clone(),
             "temperature_hint" => self.temperature_hint.clone(),
+            "level" => self.bars.level().map(|level| (self.level_text)(level)),
             _ => None,
         }
     }
@@ -248,5 +260,15 @@ mod tests {
             ..Bars::default()
         };
         assert!(sample.gauge("experience").is_some());
+        assert_eq!(sample.level(), Some(7));
+        let mut learned = vitals();
+        learned.experience.progress = 0.25;
+        bars.vitals = Some(&learned);
+        assert_eq!(bars.gauge("experience"), Some(0.25));
+        assert_eq!(bars.level(), None, "level 0 is not written");
+        let mut levelled = vitals();
+        levelled.experience.level = 3;
+        bars.vitals = Some(&levelled);
+        assert_eq!(bars.level(), Some(3));
     }
 }

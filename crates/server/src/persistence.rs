@@ -5,7 +5,7 @@ use crate::game::{BlockEntities, BlockEntity, Game};
 use crate::loader::ColumnLoader;
 use crate::save::{
     BlockEntitiesData, EntitiesData, PlayerData, SavedBlockEntity, SavedBoat, SavedDrop,
-    SavedInventory, SavedVitals, WorldFolder, WorldMeta, back_up,
+    SavedInventory, SavedOrb, SavedVitals, WorldFolder, WorldMeta, back_up,
 };
 use glam::DVec3;
 use std::collections::BTreeSet;
@@ -47,6 +47,8 @@ pub struct PlayerStart {
     pub grid: Vec<ItemStack>,
     /// Health, needs and effects (`None`: full gauges).
     pub vitals: Option<SavedVitals>,
+    /// Experience points.
+    pub experience: u32,
 }
 
 pub struct Persistence {
@@ -117,6 +119,7 @@ impl Persistence {
                     .map(|saved| saved.grid(&self.content.items))
                     .unwrap_or_default(),
                 vitals: player.vitals,
+                experience: player.experience,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -127,6 +130,7 @@ impl Persistence {
                 unknown_recipes: Vec::new(),
                 grid: Vec::new(),
                 vitals: None,
+                experience: 0,
             },
         }
     }
@@ -158,6 +162,16 @@ impl Persistence {
                 Some((stack, ItemBody::at(position, DVec3::ZERO), drop.age))
             })
             .collect()
+    }
+
+    /// Experience orbs saved in `dimension`: points, body, age.
+    pub fn orbs(&self, dimension: &DimensionId) -> Vec<(u32, ItemBody, u32)> {
+        let orbs = self.entities_data(dimension).orbs.into_iter();
+        orbs.map(|orb| {
+            let body = ItemBody::at(DVec3::from_array(orb.position), DVec3::ZERO);
+            (orb.points, body, orb.age)
+        })
+        .collect()
     }
 
     /// Container contents saved in `dimension`.
@@ -264,6 +278,7 @@ impl Persistence {
                 .chain(game.unknown_recipes.iter().cloned())
                 .collect(),
             vitals: game.saved_vitals(),
+            experience: game.experience().points,
         })
     }
 
@@ -315,10 +330,18 @@ impl Persistence {
                 })
             })
             .collect();
+        let orbs = (game.saved_orbs().into_iter())
+            .map(|(points, body, age)| SavedOrb {
+                points,
+                position: body.position.to_array(),
+                age,
+            })
+            .collect();
         (
             EntitiesData {
                 boats,
                 items: drops,
+                orbs,
             },
             seat,
         )

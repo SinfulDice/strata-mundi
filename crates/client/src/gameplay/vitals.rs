@@ -1,6 +1,6 @@
 //! The survival gauges as the server tells them, and what the player feels: the red
 //! flash and the shake of a hit, the notice after fainting, eating with the use button
-//! held (progress and sounds).
+//! held (progress and sounds), the chime of experience gained.
 
 use super::Gameplay;
 use crate::audio::{Audio, Cue};
@@ -9,7 +9,7 @@ use crate::interaction::aim_source;
 use std::cell::RefCell;
 use strata_core::content::{Content, ItemId, SoundId};
 use strata_core::survival::temperature::TemperatureZone;
-use strata_protocol::{HurtView, VitalsView, WorldAction};
+use strata_protocol::{ExperienceView, HurtView, VitalsView, WorldAction};
 
 /// Seconds the red flash and the shake last.
 const HURT_SECONDS: f32 = 0.4;
@@ -155,6 +155,16 @@ impl ClientVitals {
     }
 }
 
+/// A chime when points come in, a fanfare on a new level.
+fn experience_sounds(
+    old: ExperienceView,
+    new: ExperienceView,
+) -> impl Iterator<Item = &'static str> {
+    let gained = (new.points > old.points).then_some("xp_pickup");
+    let levelled = (new.level > old.level).then_some("level_up");
+    gained.into_iter().chain(levelled)
+}
+
 fn hurt_sound() -> strata_core::id::Identifier {
     strata_core::survival::engine("hurt")
 }
@@ -169,6 +179,13 @@ impl Gameplay {
         };
         let before = zone(self.vitals.view.as_ref());
         self.vitals.temperature_changed(before, zone(Some(&view)));
+        if let Some(old) = self.vitals.view.as_ref().map(|v| v.experience) {
+            let sounds = experience_sounds(old, view.experience);
+            let registry = &self.info.content.sounds.registry;
+            let found =
+                sounds.filter_map(|name| registry.key(&strata_core::survival::engine(name)));
+            self.vitals.sounds.extend(found);
+        }
         self.vitals.view = Some(view);
         self.vitals.effects_line.replace(None);
     }

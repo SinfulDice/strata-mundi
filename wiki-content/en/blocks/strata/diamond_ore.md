@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give diamond_ore`. In the wo
 
 ## Usage
 
-A decorative block for now, perfect for a throne or a treasure room. It **can't be harvested yet**: breaking it in creative makes it vanish.
+With an iron pickaxe or better, it gives a **diamond** and **3 to 7 experience points** as green orbs that fly to you.
 
 ## Behaviour
 

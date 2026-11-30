@@ -304,6 +304,7 @@ impl Screens {
             inventory: parts.inventory,
             container: parts.container,
             crafting: parts.crafting,
+            levels: parts.levels,
             focus: self.focus.as_ref().map(|f| (f.id.clone(), f.index)),
             key_labels: &key_labels,
             newer_version: self.newer_version.as_deref(),

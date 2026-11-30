@@ -47,6 +47,7 @@ fn grids_name_the_right_slots_and_clicks_become_requests() {
         inventory: &mut hotbar,
         container: Some(&open),
         crafting: None,
+        levels: None,
         effects: &mut effects,
         content: &content,
         language: "en",
@@ -98,6 +99,7 @@ fn the_anvil_lists_what_the_item_laid_can_take() {
         inventory: &mut hotbar,
         container: None,
         crafting: Some(&crafting),
+        levels: None,
         effects: &mut effects,
         content: &content,
         language: "fr",
@@ -108,7 +110,7 @@ fn the_anvil_lists_what_the_item_laid_can_take() {
     assert_eq!(model.items("anvil_choices"), [Some(iron), Some(copper)]);
     let tooltip = model.tooltip("anvil_choices", 1).unwrap();
     assert!(
-        tooltip.contains("Aiguisage 1") && tooltip.contains("2 XP"),
+        tooltip.contains("Aiguisage 1") && tooltip.contains("2 niveaux"),
         "{tooltip}"
     );
     assert_eq!(model.slot("anvil", 1).map(|s| s.index), Some(1));
@@ -131,5 +133,45 @@ fn the_anvil_lists_what_the_item_laid_can_take() {
             InventoryRequest::ChooseUpgrade(sharpening),
             InventoryRequest::ChooseUpgrade(None)
         ]
+    );
+}
+
+#[test]
+fn the_anvil_price_is_green_when_affordable_and_red_otherwise() {
+    let content = content();
+    let anvil = content
+        .blocks
+        .key(&"strata:anvil".parse().unwrap())
+        .unwrap();
+    let sword = item(&content, "strata:iron_sword");
+    let mut crafting = ClientCrafting::default();
+    crafting.view.station = Some((anvil, BlockPos::new(0, 0, 0)));
+    crafting.view.grid = Container::new(2);
+    crafting.view.grid.slots[0] = Some(ItemStack::new(sword, 1, &content.items));
+    crafting.view.result = Some(ItemStack::new(sword, 1, &content.items));
+    crafting.view.chosen = Some(0);
+    crafting.view.cost = Some(4);
+    let mut hotbar = ClientInventory::default();
+    let mut state = SlotsState::default();
+    let mut effects = Vec::new();
+    let mut model = SlotsModel {
+        state: &mut state,
+        inventory: &mut hotbar,
+        container: None,
+        crafting: Some(&crafting),
+        levels: Some(3),
+        effects: &mut effects,
+        content: &content,
+        language: "fr",
+    };
+    let short = model.text("anvil_note").unwrap();
+    assert!(short.contains("<c:bad>4") && short.contains('3'), "{short}");
+    model.levels = Some(4);
+    let ready = model.text("anvil_note").unwrap();
+    assert!(ready.contains("<c:good>4"), "{ready}");
+    model.levels = None;
+    assert!(
+        model.text("anvil_note").unwrap().contains("<c:good>"),
+        "creative"
     );
 }

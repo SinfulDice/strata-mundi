@@ -194,3 +194,18 @@ wiki-temperature-below = LESS DAN { $value }
 wiki-temperature-above = MOAR DAN { $value }
 wiki-temperature-between = { $from } 2 { $to }
 wiki-temperature-warmth = +{ $value }
+
+# Experience (v0.3, milestone 9)
+wiki-mechanic-experience = SHINY POINTZ: BALLZ, LEVLZ, ANVUL
+wiki-fact-experience = SHINY POINTZ
+wiki-experience-points = { $min } 2 { $max } POINTZ
+wiki-experience-curve = LEVLZ
+wiki-experience-curve-level = LEVL
+wiki-experience-curve-step = POINTZ FRUM LAST LEVL
+wiki-experience-curve-total = ALL TEH POINTZ
+wiki-experience-blocks = BLOKZ WIF SHINY POINTZ
+wiki-experience-blocks-block = BLOK
+wiki-experience-blocks-points = SHINY POINTZ
+wiki-experience-cooking = COOKIN (OVEN KEEPZ TEH POINTZ)
+wiki-experience-cooking-result = WAT U GET
+wiki-experience-cooking-points = POINTZ EACH COOK

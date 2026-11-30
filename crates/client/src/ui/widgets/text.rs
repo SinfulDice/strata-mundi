@@ -1,7 +1,7 @@
 //! Drawing of the `ui::rich` markup.
 
 use super::{Draw, Rect};
-use crate::ui::rich::{Span, parse};
+use crate::ui::rich::{Ink, Span, parse};
 use strata_core::texture::Rgba;
 
 /// Room around the label of a key cap.
@@ -21,10 +21,17 @@ pub(super) fn draw_rich(d: &mut Draw<'_, '_>, x: i32, y: i32, text: &str, color:
     let mut pen = x;
     for span in parse(text) {
         let theme = d.theme();
-        let (accent, shadow) = (theme.accent.0, theme.text_shadow.0);
+        let shadow = theme.text_shadow.0;
         pen += match span {
-            Span::Text { text, accent: true } => d.painter.text(pen, y, text, accent, shadow),
-            Span::Text { text, .. } => d.painter.text(pen, y, text, color, shadow),
+            Span::Text { text, ink } => {
+                let ink = match ink {
+                    Ink::Plain => color,
+                    Ink::Accent => theme.accent.0,
+                    Ink::Good => theme.good.0,
+                    Ink::Bad => theme.bad.0,
+                };
+                d.painter.text(pen, y, text, ink, shadow)
+            }
             Span::Key(action) => key_cap(d, pen, y, &(d.ctx.key_label)(action)),
         } as i32;
     }

@@ -1,0 +1,16 @@
+// Experience (v0.3, milestone 9). From level L to L + 1 takes `base + per_level × L`
+// points, the step being the last whose `from` is at most L (Minecraft's curve: 7 points
+// for the first level, 352 to reach level 16, 1 507 to reach level 31). Points given out
+// split into orbs of these values, biggest first; death leaves `per_level` points per
+// level, at most `max` (milestone 10).
+Experience(
+    curve: [
+        (from: 0, base: 7, per_level: 2),
+        (from: 16, base: -38, per_level: 5),
+        (from: 31, base: -158, per_level: 9),
+    ],
+    max_level: 10000,
+    orb_values: [1, 3, 7, 17, 37, 73, 149, 307, 617, 1237, 2477],
+    orbs_per_gift: 16,
+    death: (per_level: 7, max: 100),
+)

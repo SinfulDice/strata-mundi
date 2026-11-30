@@ -12,6 +12,8 @@
         "mechanics/storage": [(version: "0.3.0", change: Added)],
         "mechanics/survival": [(version: "0.3.0", change: Added)],
         "mechanics/temperature": [(version: "0.3.0", change: Added)],
+        "mechanics/experience": [(version: "0.3.0", change: Added)],
+        "commands/xp": [(version: "0.3.0", change: Added)],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/unlit_campfire": [(version: "0.3.0", change: Added)],
         "mechanics/accessories-and-sets": [(version: "0.3.0", change: Added)],

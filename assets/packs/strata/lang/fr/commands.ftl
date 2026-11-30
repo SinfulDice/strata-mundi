@@ -49,3 +49,6 @@ command-cinematic-help = Joue une cinématique des packs.
 ui-console-placeholder = Tapez une commande…
 ui-console-help = <key:Complete> : compléter
 command-not-allowed = Les commandes de triche sont désactivées dans ce monde.
+command-xp-now = Niveau { $level } ({ $points } points d'expérience).
+command-xp-usage = /xp add|set <n> [levels|points] ou /xp query
+command-xp-help = Donne, retire ou fixe l'expérience (en points, ou en niveaux).

@@ -38,6 +38,8 @@ pub struct SlotsModel<'a> {
     pub inventory: &'a mut ClientInventory,
     pub container: Option<&'a OpenedContainer>,
     pub crafting: Option<&'a ClientCrafting>,
+    /// The player's experience level; none where prices are free (creative).
+    pub levels: Option<u32>,
     pub effects: &'a mut Vec<Effect>,
     pub content: &'a Content,
     pub language: &'a str,

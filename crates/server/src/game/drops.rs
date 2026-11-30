@@ -12,7 +12,7 @@ use glam::IVec3;
 use std::collections::{HashMap, HashSet};
 
 /// The cell of an item and the 26 around it.
-const NEIGHBOURS: [IVec3; 27] = {
+pub(super) const NEIGHBOURS: [IVec3; 27] = {
     let mut cells = [IVec3::ZERO; 27];
     let mut i = 0;
     while i < 27 {
@@ -277,7 +277,7 @@ fn lasts_forever(bags: &strata_core::bag::Bags, stack: &ItemStack) -> bool {
 }
 
 /// Items in unloaded columns wait (they would fall through the missing ground).
-fn column_loaded(terrain: &WorldTerrain<'_>, position: DVec3) -> bool {
+pub(super) fn column_loaded(terrain: &WorldTerrain<'_>, position: DVec3) -> bool {
     let y = (position.y.floor() as i32).clamp(0, WORLD_HEIGHT - 1);
     let pos = BlockPos::new(position.x.floor() as i32, y, position.z.floor() as i32);
     terrain.loader.block(pos).is_some()

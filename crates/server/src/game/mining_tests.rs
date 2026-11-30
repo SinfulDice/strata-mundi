@@ -311,6 +311,7 @@ fn loot_is_dropped_in_full_stacks() {
                     conditions: Vec::new(),
                 }],
             }],
+            experience: None,
         };
         let name: strata_core::id::Identifier = "test:buckets".parse().unwrap();
         content.loot_tables.insert(name.clone(), table);

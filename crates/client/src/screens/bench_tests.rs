@@ -60,6 +60,7 @@ fn with_model<R>(
         inventory,
         container: None,
         crafting: Some(crafting),
+        levels: None,
         effects: &mut effects,
         content,
         language: "fr",

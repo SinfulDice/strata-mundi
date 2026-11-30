@@ -147,26 +147,32 @@ impl ClientWorld {
         }
     }
 
-    /// Entities to draw, with the light of their cell; items on the ground only within
-    /// `item_distance` blocks of `camera`.
+    /// Entities to draw, with the light of their cell (an orb's own when brighter);
+    /// items on the ground and orbs only within `item_distance` blocks of `camera`.
     pub fn entity_models(
         &self,
         camera: DVec3,
         item_distance: u32,
     ) -> impl Iterator<Item = (ModelKind, ModelPose, PackedLight)> + '_ {
         let reach = f64::from(item_distance).powi(2);
-        let near = move |(kind, pose): &(ModelKind, ModelPose)| {
-            !matches!(kind, ModelKind::Item(_)) || pose.position.distance_squared(camera) <= reach
+        let near = move |(kind, pose, glow): &(ModelKind, ModelPose, Option<u8>)| {
+            let small = matches!(kind, ModelKind::Item(_)) || glow.is_some();
+            !small || pose.position.distance_squared(camera) <= reach
         };
-        self.entities.models().filter(near).map(|(kind, pose)| {
-            let at = pose.position + DVec3::Y * ENTITY_LIGHT_HEIGHT;
-            let cell = BlockPos {
-                x: at.x.floor() as i32,
-                y: at.y.floor() as i32,
-                z: at.z.floor() as i32,
-            };
-            (kind, pose, self.light_at(cell))
-        })
+        self.entities
+            .models()
+            .filter(near)
+            .map(|(kind, pose, glow)| {
+                let at = pose.position + DVec3::Y * ENTITY_LIGHT_HEIGHT;
+                let cell = BlockPos {
+                    x: at.x.floor() as i32,
+                    y: at.y.floor() as i32,
+                    z: at.z.floor() as i32,
+                };
+                let light = self.light_at(cell);
+                let block = glow.map_or(light.block(), |glow| glow.max(light.block()));
+                (kind, pose, PackedLight::new(light.sky(), block))
+            })
     }
 }
 

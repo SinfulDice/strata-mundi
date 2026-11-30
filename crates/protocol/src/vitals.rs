@@ -30,6 +30,15 @@ pub struct VitalsView {
     pub temperature: Option<TemperatureView>,
     /// Share of the walking speed kept (heavy armour, the cold), for the prediction.
     pub speed: f32,
+    pub experience: ExperienceView,
+}
+
+/// The experience bar: level, the bar's filling (in hundredths) and all the points.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct ExperienceView {
+    pub level: u32,
+    pub progress: f32,
+    pub points: u32,
 }
 
 /// The felt temperature (in steps of half a degree) and its zone.

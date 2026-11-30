@@ -77,6 +77,12 @@ impl Screens {
             );
         } else if (self.in_world && self.stack.is_empty()) || editor {
             let sample = ClientInventory::default();
+            let level_text = |level: u32| {
+                let args = [("level", level.to_string())];
+                content
+                    .translations
+                    .text_with(&language, "hud-level", &args)
+            };
             let hud = match game.as_deref() {
                 Some(game) => HudModel {
                     hotbar: &game.inventory,
@@ -98,6 +104,7 @@ impl Screens {
                         &language,
                         &self.assets.theme,
                     ),
+                    level_text: &level_text,
                 },
                 None => HudModel {
                     hotbar: &sample,
@@ -114,6 +121,7 @@ impl Screens {
                     notice: None,
                     temperature: temperature_text(&sample_temperature(), content, &language),
                     temperature_hint: None,
+                    level_text: &level_text,
                 },
             };
             if let Some(game) = game.as_deref()
@@ -155,6 +163,7 @@ impl Screens {
                 inventory: parts.inventory,
                 container: parts.container,
                 crafting: parts.crafting,
+                levels: parts.levels,
                 focus: self.focus.as_ref().map(|f| (f.id.clone(), f.index)),
                 key_labels: &key_labels,
                 newer_version: self.newer_version.as_deref(),

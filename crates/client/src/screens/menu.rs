@@ -124,6 +124,8 @@ pub struct Shared<'a> {
     pub container: Option<&'a OpenedContainer>,
     /// The crafting grid and the recipes known.
     pub crafting: Option<&'a ClientCrafting>,
+    /// The player's experience level; none where prices are not paid (creative).
+    pub levels: Option<u32>,
     /// The focused element (id, index), for models that describe it.
     pub focus: Option<(String, usize)>,
     /// Keyboard and gamepad labels of an action's bindings.
@@ -156,20 +158,26 @@ pub struct GameParts<'a> {
     pub inventory: Option<&'a mut ClientInventory>,
     pub container: Option<&'a OpenedContainer>,
     pub crafting: Option<&'a ClientCrafting>,
+    pub levels: Option<u32>,
 }
 
 /// The parts of the game the menus use: the inventory, the open container, crafting.
 pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
     match game {
-        Some(game) => GameParts {
-            inventory: Some(&mut game.inventory),
-            container: game.container.as_ref(),
-            crafting: Some(&game.crafting),
-        },
+        Some(game) => {
+            let level = game.vitals.view.as_ref().map_or(0, |v| v.experience.level);
+            GameParts {
+                levels: (!game.is_creative()).then_some(level),
+                inventory: Some(&mut game.inventory),
+                container: game.container.as_ref(),
+                crafting: Some(&game.crafting),
+            }
+        }
         None => GameParts {
             inventory: None,
             container: None,
             crafting: None,
+            levels: None,
         },
     }
 }
@@ -221,6 +229,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 inventory,
                 container: shared.container,
                 crafting: shared.crafting,
+                levels: shared.levels,
                 effects: shared.effects,
                 content: shared.content,
                 language: &shared.settings.interface.language,

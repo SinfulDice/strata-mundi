@@ -6,7 +6,7 @@ use super::temperature::{HeatKnown, TemperatureRules, load_heat_sources};
 use super::{Consumable, Contact, Fill, Survival, SurvivalRules, engine};
 use crate::content::{Block, BlockId, FluidLevel, Item, ItemId, ItemTags, Registry};
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced, read_ron};
+use crate::pack::{PackError, PackSet, Sourced, last_file};
 use crate::upgrade::ItemStatDef;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -82,26 +82,6 @@ pub(crate) fn load_survival(
         temperature,
         heat,
     }
-}
-
-/// The file `name` of the last pack that has one, read.
-fn last_file<T: serde::de::DeserializeOwned>(
-    packs: &PackSet,
-    name: &str,
-    errors: &mut Vec<PackError>,
-) -> Option<(T, std::path::PathBuf)> {
-    let mut found = None;
-    for pack in packs.packs() {
-        let path = pack.root.join(name);
-        if !crate::vfs::is_file(&path) {
-            continue;
-        }
-        match read_ron::<T>(&path) {
-            Ok(read) => found = Some((read, path)),
-            Err(error) => errors.push(error),
-        }
-    }
-    found
 }
 
 /// The damage kinds and stats `temperature.ron` names exist (when the packs define any).

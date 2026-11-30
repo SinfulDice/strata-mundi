@@ -7,39 +7,40 @@ use strata_core::inventory::{Area, Click, ItemStack, SlotRef};
 use strata_core::upgrade::installed;
 use strata_protocol::InventoryRequest;
 
-const SPOT: BlockPos = BlockPos::new(10, 64, 8);
-const RESULT: SlotRef = SlotRef {
+pub(super) const SPOT: BlockPos = BlockPos::new(10, 64, 8);
+pub(super) const RESULT: SlotRef = SlotRef {
     area: Area::CraftResult,
     index: 0,
 };
 
-fn item(w: &World, name: &str) -> ItemId {
+pub(super) fn item(w: &World, name: &str) -> ItemId {
     w.content.items.key(&name.parse().unwrap()).unwrap()
 }
 
-fn request(w: &mut World, request: InventoryRequest) {
+pub(super) fn request(w: &mut World, request: InventoryRequest) {
     w.game
         .inventory_request(&w.loader, request, &|item, _| item.0.to_string());
 }
 
-fn click(w: &mut World, slot: SlotRef, click: Click) {
+pub(super) fn click(w: &mut World, slot: SlotRef, click: Click) {
     request(w, InventoryRequest::Click { slot, click });
 }
 
-fn put(w: &mut World, index: usize, stack: ItemStack) {
+pub(super) fn put(w: &mut World, index: usize, stack: ItemStack) {
     w.game
         .with_inventory(|inventory, _| inventory.slots.slots[index] = Some(stack));
 }
 
-fn stack(w: &World, name: &str, count: u16) -> ItemStack {
+pub(super) fn stack(w: &World, name: &str, count: u16) -> ItemStack {
     ItemStack::new(item(w, name), count, &w.game.rules)
 }
 
 /// A survival world with an anvil opened at `SPOT`, `item` laid in its first cell and
-/// `material` in the second.
-fn at_anvil(item: ItemStack, material: Option<ItemStack>) -> World {
+/// `material` in the second; the player has 30 levels.
+pub(super) fn at_anvil(item: ItemStack, material: Option<ItemStack>) -> World {
     let mut w = world();
     w.game.set_mode(GameMode::Survival);
+    w.game.grant_xp(1395);
     assert!(w.loader.set_block(SPOT, block(&w.content, "strata:anvil")));
     assert!(w.game.open_block(&w.loader, SPOT));
     put(&mut w, 9, item);
@@ -53,7 +54,7 @@ fn at_anvil(item: ItemStack, material: Option<ItemStack>) -> World {
     w
 }
 
-fn upgrade_index(w: &World, name: &str) -> u16 {
+pub(super) fn upgrade_index(w: &World, name: &str) -> u16 {
     w.game
         .rules
         .upgrades

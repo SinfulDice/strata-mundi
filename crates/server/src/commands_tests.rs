@@ -175,3 +175,35 @@ fn names_and_times_are_understood() {
     assert_eq!(preset_time("noon"), Some(Moment::Noon));
     assert_eq!(preset_time("teatime"), None);
 }
+
+#[test]
+fn experience_is_added_set_and_queried() {
+    let (mut game, mut meta, content) = setup();
+    let mut console = Console {
+        game: &mut game,
+        meta: &mut meta,
+        content: &content,
+        cycle: DayCycle::default(),
+    };
+    let level = |ran: Ran| ran.feedback.args[0].1.clone();
+    let points = |ran: Ran| ran.feedback.args[1].1.clone();
+    assert_eq!(points(console.run("xp add 10")), "10");
+    assert_eq!(level(console.run("xp query")), "1");
+    assert_eq!(level(console.run("xp add 4 levels")), "5");
+    assert_eq!(points(console.run("xp set 352 points")), "352");
+    assert_eq!(level(console.run("xp query")), "16");
+    assert_eq!(level(console.run("xp set 30 levels")), "30");
+    assert_eq!(level(console.run("xp add -100 levels")), "0");
+    assert_eq!(points(console.run("xp add -5")), "0");
+    assert_eq!(console.run("xp add lots").feedback.key, "command-usage");
+    assert_eq!(console.run("xp add 1 hearts").feedback.key, "command-usage");
+    meta.commands = Some(false);
+    let mut console = Console {
+        game: &mut game,
+        meta: &mut meta,
+        content: &content,
+        cycle: DayCycle::default(),
+    };
+    assert_eq!(console.run("xp add 1").feedback.key, "command-not-allowed");
+    assert_eq!(game.experience().points, 0);
+}

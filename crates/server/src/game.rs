@@ -13,12 +13,14 @@ mod crafting;
 mod damage;
 mod drops;
 mod equipment;
+mod experience;
 mod furnaces;
 mod hammer;
 mod inventory;
 mod kits;
 mod magnets;
 mod mining;
+mod orbs;
 mod placing;
 mod player;
 mod policy;
@@ -119,6 +121,7 @@ impl Game {
         ecs.bodies.insert(player, spawn);
         ecs.inventories.insert(player, PlayerInventory::default());
         ecs.crafts.insert(player, CraftWindow::default());
+        ecs.experiences.insert(player, Default::default());
         ecs.recipes
             .insert(player, rules.recipes.starting().collect());
         let movement = MovementSettings {
@@ -213,6 +216,7 @@ impl Game {
         let moved = boat_movement(&mut self.ecs, &self.rules, &terrain);
         self.report_moves(&moved);
         self.drops_tick(loader);
+        self.orbs_tick(loader);
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
@@ -301,6 +305,9 @@ mod gear_tests;
 
 #[cfg(test)]
 mod anvil_tests;
+
+#[cfg(test)]
+mod experience_tests;
 
 #[cfg(test)]
 mod hammer_tests;

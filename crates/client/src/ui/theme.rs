@@ -19,6 +19,11 @@ pub struct Theme {
     /// Filled part of an options gauge.
     pub gauge: HexColor,
     pub shade: HexColor,
+    /// Text of what can be done (`<c:good>`) and of what cannot (`<c:bad>`).
+    #[serde(default = "good_green")]
+    pub good: HexColor,
+    #[serde(default = "bad_red")]
+    pub bad: HexColor,
     /// Fill of the HUD bars, by gauge id (health, stamina…); the accent otherwise.
     #[serde(default)]
     pub bars: std::collections::BTreeMap<String, HexColor>,
@@ -63,6 +68,14 @@ fn heat_orange() -> HexColor {
 }
 
 /// A translucent red, for themes written before the survival gauges.
+fn good_green() -> HexColor {
+    HexColor(strata_core::texture::Rgba([143, 209, 79, 255]))
+}
+
+fn bad_red() -> HexColor {
+    HexColor(strata_core::texture::Rgba([232, 96, 80, 255]))
+}
+
 fn hurt_red() -> HexColor {
     HexColor(strata_core::texture::Rgba([192, 32, 24, 112]))
 }

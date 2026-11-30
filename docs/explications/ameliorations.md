@@ -61,7 +61,7 @@ Une station (`station: Some(Anvil)`) à deux cases : l'objet, puis ce qui paie (
 
 **Réparer** : le matériau de l'objet (celui de son tier, `repair` dans `tiers/`, ou le sien, `repair` dans `items/` pour le cuir et le tissu) rend un quart des utilisations par unité ; un second objet identique sans amélioration ajoute ses utilisations et 12 % de plus. Chaque réparation coûte un point d'XP de plus que la précédente. Un objet cassé gardé (option « Objets usés ») se répare comme un autre.
 
-**L'XP** n'existe pas encore : les coûts sont dans les données et affichés, mais `can_pay_xp` répond toujours oui et `pay_xp` ne retire rien (`crates/server/src/game/anvil.rs`). Le jalon 9 n'aura qu'à remplir ces deux fonctions.
+**L'XP** : les coûts sont des **niveaux**, vérifiés et payés par `Game::can_pay_xp` et `Game::pay_xp` (`crates/server/src/game/experience.rs`) ; sans assez de niveaux, le résultat ne se prend pas et un message le dit ; en créatif, c'est gratuit. Voir [experience.md](experience.md).
 
 ### Le marteau de mineur
 

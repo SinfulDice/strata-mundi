@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give deep_coal_ore`. In the 
 
 ## Usage
 
-A decorative block for now. Like every ore, it **can't be harvested yet**: in creative, breaking it makes it vanish without leaving anything behind.
+With a pickaxe, it gives a lump of **coal**, the fuel of furnaces, and **0 to 2 experience points** as small green orbs that fly to you.
 
 ## Behaviour
 

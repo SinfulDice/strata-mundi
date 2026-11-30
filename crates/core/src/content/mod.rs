@@ -33,7 +33,7 @@ pub use block::{
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
-pub use entity::{DroppedItemDef, EntityDef, EntityType, ModelBox};
+pub use entity::{DroppedItemDef, EntityDef, EntityType, ModelBox, XpOrbDef};
 pub use facing::{FRONTS, Facing};
 pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
 pub use fluid::{
@@ -44,7 +44,7 @@ pub use item::{EquipSlot, Item, ItemAction, ItemActionDef, ItemDef, ItemKind};
 pub use liquid::{LiquidMotion, LiquidView, SurfaceAnimation, surface_sixteenths};
 pub use loot::{
     EntryDef, LootCondition, LootContext, LootDrop, LootEntry, LootPool, LootTable, LootTableDef,
-    PoolDef,
+    LootXp, PoolDef,
 };
 pub use particle::{
     BlockParticles, BreakingDef, ImpactDef, MAX_BURST, Particle, ParticleDef, ParticleRole,
@@ -116,6 +116,8 @@ pub struct Content {
     pub benches: Benches,
     /// Health, needs, damage, status effects, food and drinks.
     pub survival: crate::survival::Survival,
+    /// The level curve and the orbs of experience (`experience.ron`).
+    pub experience: crate::experience::ExperienceRules,
     /// Item tooltips by language, see `item_tooltip`.
     pub tooltips: describe::TooltipCache,
 }
@@ -182,6 +184,7 @@ impl Content {
             tags: &tags,
         };
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
+        let experience = crate::experience::load_experience(packs, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         let translations = Translations::load(&presentation, &mut errors);
@@ -213,6 +216,7 @@ impl Content {
             bags,
             benches,
             survival,
+            experience,
             tooltips: Default::default(),
         };
         content.cache_tooltips();

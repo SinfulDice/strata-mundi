@@ -14,6 +14,9 @@ Theme(
     field: "#151412",
     gauge: "#8a7444",
     shade: "#00000080",
+    // Text of a price one can pay (and the experience level), and of one one cannot.
+    good: "#8fd14f",
+    bad: "#e86050",
     // HUD bars: health red, stamina green, mana blue, food brown, thirst light blue;
     // temperature: a scale from deep blue (freezing) through green (comfortable) to red.
     bars: {
