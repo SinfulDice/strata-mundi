@@ -15,7 +15,6 @@ modules:
     buildsystem: simple
     build-commands:
       - install -Dm755 strata /app/lib/strata/strata
-      - cp -r assets /app/lib/strata/ || true
       - mkdir -p /app/bin && ln -s /app/lib/strata/strata /app/bin/strata
       - install -Dm644 io.github.sinfuldice.StrataMundi.desktop /app/share/applications/io.github.sinfuldice.StrataMundi.desktop
       - install -Dm644 strata.png /app/share/icons/hicolor/256x256/apps/io.github.sinfuldice.StrataMundi.png

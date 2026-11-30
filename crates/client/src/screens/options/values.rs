@@ -7,8 +7,9 @@ use crate::settings::{
     RENDER_SCALE, SENSITIVITY, VERTICAL_DISTANCE, VOLUME,
 };
 use crate::settings::{
-    AUTO_THREADS, CloudMode, ColorFilter, FontChoice, Lighting, MapPreview, MusicFrequency,
-    ParticleMode, Preset, Settings, SpatialAudio, Vegetation, default_worker_threads,
+    AUTO_THREADS, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting, MapPreview,
+    MusicFrequency, ParticleMode, Preset, Settings, SpatialAudio, Vegetation,
+    default_worker_threads,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +20,7 @@ pub enum Setting {
     RenderScale,
     FpsLimit,
     Vsync,
+    Api,
     Fov,
     AmbientOcclusion,
     Lighting,
@@ -134,6 +136,7 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::FpsLimit if g.fps_limit == 0 => (shared.tr("option-unlimited"), None),
         Setting::FpsLimit => (g.fps_limit.to_string(), None),
         Setting::Vsync => (on_off(shared, g.vsync), None),
+        Setting::Api => (shared.tr(&format!("api-{}", g.api.id())), None),
         Setting::Fov => (format!("{}°", g.fov), gauge(g.fov, FOV)),
         Setting::AmbientOcclusion => (on_off(shared, g.ambient_occlusion), None),
         Setting::Lighting => (shared.tr(&format!("lighting-{}", g.lighting.id())), None),
@@ -271,9 +274,12 @@ pub fn set_setting_fraction(setting: Setting, s: &mut Settings, fraction: f32) {
 }
 
 fn after_change(setting: Setting, s: &mut Settings) {
-    // Brightness is a taste, kept by every preset.
-    let graphics_changed =
-        !matches!(setting, Setting::Preset | Setting::Brightness) && GRAPHICS.contains(&setting);
+    // Brightness is a taste and the API a matter of drivers: every preset keeps them.
+    let kept = matches!(
+        setting,
+        Setting::Preset | Setting::Brightness | Setting::Api
+    );
+    let graphics_changed = !kept && GRAPHICS.contains(&setting);
     if graphics_changed {
         s.preset = None;
     }
@@ -295,6 +301,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         }
         Setting::FpsLimit => g.fps_limit = cycle(&FPS_LIMITS, g.fps_limit, step),
         Setting::Vsync => g.vsync = !g.vsync,
+        Setting::Api => g.api = cycle(GraphicsApi::available(), g.api, step),
         Setting::AmbientOcclusion => g.ambient_occlusion = !g.ambient_occlusion,
         Setting::Lighting => g.lighting = cycle(&Lighting::ALL, g.lighting, step),
         Setting::SmoothLighting => g.smooth_lighting = !g.smooth_lighting,

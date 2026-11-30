@@ -81,7 +81,8 @@ impl Layer {
                 };
                 let found = entries
                     .flatten()
-                    .filter_map(|e| e.file_name().into_string().ok());
+                    .filter_map(|e| e.file_name().into_string().ok())
+                    .filter(|name| !is_hidden(name));
                 names.extend(found);
                 true
             }
@@ -103,17 +104,22 @@ pub(super) fn not_found() -> io::Error {
     io::Error::from(io::ErrorKind::NotFound)
 }
 
-/// `rel` with `/` separators; `None` for paths leaving the tree (`..`, roots, non-UTF-8).
+/// `rel` with `/` separators; `None` for paths leaving the tree (`..`, roots, non-UTF-8)
+/// and for hidden entries (`.git`…).
 fn key(rel: &Path) -> Option<String> {
     let mut parts = Vec::new();
     for component in rel.components() {
         match component {
-            Component::Normal(part) => parts.push(part.to_str()?),
+            Component::Normal(part) => parts.push(part.to_str().filter(|p| !is_hidden(p))?),
             Component::CurDir => {}
             _ => return None,
         }
     }
     Some(parts.join("/"))
+}
+
+fn is_hidden(name: &str) -> bool {
+    name.starts_with('.')
 }
 
 /// The first folder of `mount` below `rel`, when `rel` is a strict parent of the mount.

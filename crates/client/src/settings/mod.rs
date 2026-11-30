@@ -1,6 +1,7 @@
 //! Every player setting, kept in `config/settings.toml` (edited in the options screen or
 //! by hand). A missing or broken file gives the defaults; unknown values fall back.
 
+mod api;
 mod controls;
 mod game;
 mod graphics;
@@ -8,6 +9,7 @@ mod interface;
 mod preset;
 mod sound;
 
+pub use api::GraphicsApi;
 pub use controls::{ControlSettings, DEAD_ZONE, SENSITIVITY};
 pub use game::GameSettings;
 pub use graphics::{
@@ -74,9 +76,10 @@ impl Settings {
 
     pub fn apply_preset(&mut self, preset: Preset) {
         self.preset = Some(preset);
-        let brightness = self.graphics.brightness;
+        let (brightness, api) = (self.graphics.brightness, self.graphics.api);
         self.graphics = GraphicsSettings {
             brightness,
+            api,
             ..GraphicsSettings::for_preset(preset)
         };
         self.sound.spatial = SpatialAudio::for_preset(preset);

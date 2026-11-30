@@ -29,6 +29,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::MapPreview,
     Setting::MeshThreads,
     Setting::WorldThreads,
+    Setting::Api,
 ];
 pub const SOUND: &[Setting] = &[
     Setting::MasterVolume,

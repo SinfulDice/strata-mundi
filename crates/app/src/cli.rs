@@ -1,6 +1,6 @@
 use clap::Parser;
 use std::path::PathBuf;
-use strata_client::settings::Preset;
+use strata_client::settings::{GraphicsApi, Preset};
 use strata_core::generation::WorldgenSettings;
 use strata_core::id::Identifier;
 
@@ -114,6 +114,11 @@ pub struct Args {
     /// the graphics settings; captures and benchmarks default to `high`.
     #[arg(long)]
     pub preset: Option<Preset>,
+
+    /// Graphics API: auto, vulkan or dx12 (Windows). Replaces the setting for this run;
+    /// the `WGPU_BACKEND` variable wins over both.
+    #[arg(long)]
+    pub backend: Option<GraphicsApi>,
 
     /// Screenshot size `WIDTHxHEIGHT`.
     #[arg(long, value_name = "WxH", value_parser = parse_size, default_value = "1280x720")]

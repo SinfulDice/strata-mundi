@@ -61,17 +61,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: rustup show
-      - run: cargo install cargo-wix --locked
       - run: cargo build --release -p strata-app
-      # Portable game: assets built in, static C runtime (.cargo/config.toml), nothing to install.
+      # Portable game: files built in, static C runtime (.cargo/config.toml), nothing to install.
       - shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item target/release/strata.exe dist/strata-windows.exe
-      # The .zip and the .msi stay optional: a WiX problem must not cost the portable exe.
       - shell: pwsh
-        continue-on-error: true
         run: ./scripts/package-windows.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
+      # The .msi is optional: a WiX problem must never cost the portable exe nor the zip.
+      - id: msi
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          cargo install cargo-wix --locked
+          if ($LASTEXITCODE -ne 0) { throw "cargo-wix install failed" }
+          ./scripts/package-windows-msi.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
+      - if: steps.msi.outcome != 'success'
+        run: echo "::warning::The .msi installer could not be built; the release has the exe and the zip."
       - uses: actions/upload-artifact@v4
         with:
           name: windows

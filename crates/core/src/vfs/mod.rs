@@ -31,10 +31,6 @@ impl Vfs {
         Self { layers }
     }
 
-    pub fn layers(&self) -> &[Layer] {
-        &self.layers
-    }
-
     pub fn read(&self, rel: &Path) -> io::Result<Cow<'static, [u8]>> {
         self.first(|layer| layer.read(rel))
     }

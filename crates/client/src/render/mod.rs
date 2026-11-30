@@ -1,5 +1,6 @@
-//! wgpu (Vulkan) rendering. Draws into any texture view: a window frame or an off-screen image.
+//! wgpu (Vulkan, Direct3D 12 on Windows as a fallback) rendering. Draws into any texture view: a window frame or an off-screen image.
 
+mod backend;
 mod block_pipeline;
 mod cloud_pipeline;
 mod depth;

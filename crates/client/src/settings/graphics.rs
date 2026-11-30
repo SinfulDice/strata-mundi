@@ -1,5 +1,6 @@
 //! Graphics settings and the quality presets that fill them.
 
+use super::api::GraphicsApi;
 pub use super::preset::Preset;
 use serde::{Deserialize, Serialize};
 
@@ -132,6 +133,8 @@ pub struct GraphicsSettings {
     /// Frames per second at most; 0 = no limit.
     pub fps_limit: u32,
     pub vsync: bool,
+    /// Read when the game starts.
+    pub api: GraphicsApi,
     /// Vertical field of view, in degrees.
     pub fov: u32,
     pub ambient_occlusion: bool,
@@ -200,6 +203,7 @@ impl GraphicsSettings {
             render_scale,
             fps_limit: if preset == Preset::Ds { 30 } else { 0 },
             vsync: true,
+            api: GraphicsApi::Auto,
             fov: 70,
             ambient_occlusion,
             lighting: Lighting::Full,

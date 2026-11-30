@@ -53,7 +53,11 @@ fn main() -> anyhow::Result<()> {
     };
     let loaded = content::load(&args, &dimension, &saved_packs)?;
     let tool_preset = args.preset.unwrap_or(Preset::High);
-    let graphics = GraphicsSettings::for_preset(tool_preset);
+    let api = args.backend.unwrap_or(settings.graphics.api);
+    let graphics = GraphicsSettings {
+        api,
+        ..GraphicsSettings::for_preset(tool_preset)
+    };
     if let Some(dir) = &args.render_icons {
         return renders::render_icons(&loaded.content, dir);
     }
@@ -64,7 +68,10 @@ fn main() -> anyhow::Result<()> {
         return music_render::render_music(&loaded.content, dir);
     }
     if let Some(dir) = &args.render_biomes {
-        let ultra = GraphicsSettings::for_preset(Preset::Ultra);
+        let ultra = GraphicsSettings {
+            api,
+            ..GraphicsSettings::for_preset(Preset::Ultra)
+        };
         let dimension = DimensionId(args.dimension.clone());
         return renders::render_biomes(&loaded.content, &loaded.worldgen, ultra, &dimension, dir);
     }
@@ -129,6 +136,7 @@ fn main() -> anyhow::Result<()> {
         bench,
         launcher: Box::new(launcher),
         start,
+        api,
     })?)
 }
 

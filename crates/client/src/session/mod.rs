@@ -63,11 +63,8 @@ pub struct Session {
 
 impl Session {
     pub fn new(window: Arc<Window>, config: ClientConfig) -> Result<Self, ClientError> {
-        let instance = Gpu::create_instance();
-        let surface = instance
-            .create_surface(Arc::clone(&window))
-            .map_err(crate::render::GpuError::from)?;
-        let gpu = Gpu::new(instance, Some(&surface))?;
+        let (gpu, surface) = Gpu::open(config.api, Some(Arc::clone(&window)))?;
+        let surface = surface.ok_or(crate::render::GpuError::NoBackend)?;
         let surface = WindowSurface::new(&gpu, window, surface, config.settings.graphics.vsync);
         let graphics = &config.settings.graphics;
         let filtering = TextureFiltering::for_settings(graphics);

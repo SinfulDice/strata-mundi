@@ -18,8 +18,9 @@ pub struct Loaded {
     pub assets: PathBuf,
 }
 
-/// Game packs (`packs/` beside the executable, then `assets/packs` or the built-in ones), then the resource packs enabled in the options
-/// (`enabled`, lowest priority first) and those given on the command line.
+/// Game packs (`packs/` beside the executable, then `assets/packs` or the built-in ones),
+/// then the resource packs enabled in the options (`enabled`, lowest priority first) and
+/// those given on the command line.
 /// Pack problems are logged, never fatal; only a missing dimension stops the game.
 pub fn load(args: &Args, dimension: &DimensionId, enabled: &[String]) -> anyhow::Result<Loaded> {
     let assets = paths::mount_assets().context("game files not found (no assets folder)")?;

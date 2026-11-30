@@ -46,11 +46,14 @@ fn exe_dir() -> Option<PathBuf> {
     exe.parent().map(Path::to_path_buf)
 }
 
-/// Finds the `assets/` folder: next to the executable (installed game), in the working
-/// directory, or, in debug builds only, at the workspace root (`cargo run` from anywhere).
+/// The `assets/` folder on the disk, if one should replace the built-in files.
 fn assets_dir() -> Option<PathBuf> {
+    let beside_exe = exe_dir().map(|dir| dir.join("assets"));
+    if cfg!(embedded_assets) {
+        return beside_exe.filter(|dir| dir.is_dir() && matches_this_version(dir));
+    }
     [
-        exe_dir().map(|dir| dir.join("assets")),
+        beside_exe,
         Some(PathBuf::from("assets")),
         workspace_assets(),
     ]
@@ -59,6 +62,24 @@ fn assets_dir() -> Option<PathBuf> {
     .find(|dir| dir.is_dir())
 }
 
+/// A folder left by an older install must not hide the files of a newer executable: with
+/// built-in files, `assets/` beside the executable needs a `version.txt` naming this version.
+fn matches_this_version(dir: &Path) -> bool {
+    let found = std::fs::read_to_string(dir.join(VERSION_FILE)).unwrap_or_default();
+    let matches = found.trim() == env!("CARGO_PKG_VERSION");
+    if !matches {
+        tracing::warn!(
+            dir = %dir.display(),
+            found = found.trim(),
+            "assets folder ignored (not for this version): built-in game files used"
+        );
+    }
+    matches
+}
+
+const VERSION_FILE: &str = "version.txt";
+
+/// `cargo run` from anywhere, in debug builds that read the disk.
 #[cfg(debug_assertions)]
 fn workspace_assets() -> Option<PathBuf> {
     Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"))

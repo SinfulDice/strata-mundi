@@ -1,51 +1,64 @@
-//! Builds `assets/` into the executable (feature `embedded-assets`): a table of
-//! `include_bytes!`, sorted by path, read in place by `strata_core::vfs` without copies.
+//! Builds `assets/` into the executable: a table of `include_bytes!`, sorted by path, read
+//! in place by `strata_core::vfs` without copies. Needs the feature `embedded-assets`
+//! (default); debug builds read the disk and only embed with `STRATA_EMBED_ASSETS=1`.
+//! Sets `cfg(embedded_assets)` when the table is filled.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 fn main() {
+    println!("cargo::rustc-check-cfg=cfg(embedded_assets)");
+    println!("cargo::rerun-if-env-changed=STRATA_EMBED_ASSETS");
+    let featured = std::env::var_os("CARGO_FEATURE_EMBEDDED_ASSETS").is_some();
+    let release = std::env::var("PROFILE").is_ok_and(|profile| profile == "release");
+    let asked = std::env::var("STRATA_EMBED_ASSETS").is_ok_and(|value| value == "1");
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
-    println!("cargo:rerun-if-changed={}", root.display());
     let mut files = Vec::new();
-    if std::env::var_os("CARGO_FEATURE_EMBEDDED_ASSETS").is_some() {
-        collect(&root, &mut files);
+    if featured && (release || asked) {
+        println!("cargo::rerun-if-changed={}", root.display());
+        let root = root.canonicalize().unwrap_or(root);
+        collect(&root, &root, &mut files);
+        println!("cargo::rustc-cfg=embedded_assets");
+    } else {
+        println!("cargo::rerun-if-changed=build.rs");
     }
-    let mut entries: Vec<(String, PathBuf)> = files
-        .into_iter()
-        .filter_map(|path| Some((relative(&root, &path)?, path)))
-        .collect();
-    entries.sort();
+    files.sort();
     let mut table = String::from("pub static FILES: &[EmbeddedFile] = &[\n");
-    for (path, file) in &entries {
-        let absolute = file.canonicalize().unwrap_or_else(|_| file.clone());
+    for (path, file) in &files {
+        let file = file.display().to_string();
         let _ = writeln!(
             table,
-            "    EmbeddedFile {{ path: {path:?}, bytes: include_bytes!({:?}) }},",
-            absolute.display().to_string()
+            "    EmbeddedFile {{ path: {path:?}, bytes: include_bytes!({file:?}) }},"
         );
     }
     table.push_str("];\n");
-    let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default()).join("assets.rs");
+    #[allow(clippy::expect_used)]
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
+    let out = out.join("assets.rs");
     if let Err(error) = std::fs::write(&out, table) {
         panic!("cannot write {}: {error}", out.display());
     }
 }
 
-fn collect(dir: &Path, files: &mut Vec<PathBuf>) {
+/// Regular files only: hidden entries (`.git`…) and symbolic links are left out.
+fn collect(root: &Path, dir: &Path, files: &mut Vec<(String, PathBuf)>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
-        let path = entry.path();
-        let hidden = entry.file_name().to_string_lossy().starts_with('.');
-        if hidden {
+        if entry.file_name().to_string_lossy().starts_with('.') {
             continue;
         }
-        if path.is_dir() {
-            collect(&path, files);
-        } else if path.is_file() {
-            files.push(path);
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        let path = entry.path();
+        if kind.is_dir() {
+            collect(root, &path, files);
+        } else if kind.is_file()
+            && let Some(relative) = relative(root, &path)
+        {
+            files.push((relative, path));
         }
     }
 }

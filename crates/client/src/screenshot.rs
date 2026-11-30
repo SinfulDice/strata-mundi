@@ -124,7 +124,7 @@ pub fn render_image(
         Lighting::Full => world.compute_light(&LightTable::from_content(content)),
         Lighting::Flat => world.light_flat(),
     }
-    let gpu = Gpu::new(Gpu::create_instance(), None)?;
+    let (gpu, _) = Gpu::open(view.graphics.api, None)?;
     let filtering = TextureFiltering::for_settings(&view.graphics);
     let mut renderer = Renderer::new(&gpu, OFFSCREEN_FORMAT, &content.textures, filtering);
     let ao = view.graphics.ambient_occlusion;

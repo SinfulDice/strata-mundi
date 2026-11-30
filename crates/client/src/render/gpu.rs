@@ -3,10 +3,13 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum GpuError {
-    #[error("no Vulkan or Direct3D 12 graphics adapter found: {0}")]
+    #[cfg_attr(windows, error("no Vulkan or Direct3D 12 graphics adapter found: {0}"))]
+    #[cfg_attr(not(windows), error("no Vulkan graphics adapter found: {0}"))]
     NoAdapter(#[from] wgpu::RequestAdapterError),
     #[error("could not open the graphics device: {0}")]
     NoDevice(#[from] wgpu::RequestDeviceError),
+    #[error("no graphics API to try")]
+    NoBackend,
     #[error("could not create the window surface: {0}")]
     Surface(#[from] wgpu::CreateSurfaceError),
 }
@@ -20,17 +23,7 @@ pub struct Gpu {
 }
 
 impl Gpu {
-    /// Vulkan everywhere it works; on Windows without a Vulkan driver, Direct3D 12.
-    pub fn create_instance() -> wgpu::Instance {
-        let vulkan = instance(wgpu::Backends::VULKAN);
-        if cfg!(windows) && !has_adapter(&vulkan) {
-            tracing::warn!("no Vulkan adapter: falling back to Direct3D 12");
-            return instance(wgpu::Backends::DX12);
-        }
-        vulkan
-    }
-
-    pub fn new(
+    pub(super) fn new(
         instance: wgpu::Instance,
         compatible_surface: Option<&wgpu::Surface<'_>>,
     ) -> Result<Self, GpuError> {
@@ -71,14 +64,4 @@ impl Gpu {
             .features()
             .contains(wgpu::Features::TIMESTAMP_QUERY)
     }
-}
-
-fn instance(backends: wgpu::Backends) -> wgpu::Instance {
-    let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle_from_env();
-    descriptor.backends = backends;
-    wgpu::Instance::new(descriptor)
-}
-
-fn has_adapter(instance: &wgpu::Instance) -> bool {
-    !pollster::block_on(instance.enumerate_adapters(wgpu::Backends::VULKAN)).is_empty()
 }

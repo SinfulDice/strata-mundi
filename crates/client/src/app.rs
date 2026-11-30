@@ -2,7 +2,7 @@ use crate::bench::BenchConfig;
 use crate::launcher::{Launcher, RunningWorld};
 use crate::render::GpuError;
 use crate::session::Session;
-use crate::settings::Settings;
+use crate::settings::{GraphicsApi, Settings};
 use crate::ui::UiAssets;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -45,6 +45,8 @@ pub struct ClientConfig {
     pub launcher: Box<dyn Launcher>,
     /// Start in this world directly (benchmarks, `--seed`) instead of the title screen.
     pub start: Option<RunningWorld>,
+    /// The graphics API setting, or `--backend`.
+    pub api: GraphicsApi,
 }
 
 /// Opens the game window and runs until it is closed; the world being played is saved.

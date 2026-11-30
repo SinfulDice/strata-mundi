@@ -5,6 +5,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Debug builds only embed the game files on demand: do it here so their tests run (D103).
+export STRATA_EMBED_ASSETS=1
+
 log_dir=$(mktemp -d -t strata-verify-XXXXXX)
 status=0
 

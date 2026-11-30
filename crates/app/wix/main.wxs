@@ -43,7 +43,6 @@
             <ComponentRef Id="Binary"/>
             <ComponentRef Id="License"/>
             <ComponentRef Id="LicenseContent"/>
-            <ComponentGroupRef Id="Assets"/>
             <ComponentRef Id="StartMenuShortcut"/>
         </Feature>
         <Property Id="WIXUI_INSTALLDIR" Value="APPLICATIONFOLDER"/>

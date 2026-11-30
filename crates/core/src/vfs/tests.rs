@@ -112,3 +112,55 @@ fn plain_paths_and_unknown_mounts() {
     assert!(read(Path::new("<never-mounted>/a.txt")).is_err());
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn nothing_leaves_a_mods_folder() {
+    let dir = temp("escape");
+    write(&dir.join("secret.txt"), "outside");
+    write(&dir.join("mods/base/.hidden"), "hidden");
+    write(&dir.join("mods/base/pack.ron"), "modded");
+    let vfs = Vfs::new(vec![Layer::disk_at("packs", dir.join("mods"))]);
+    for path in [
+        "packs/../secret.txt",
+        "packs/base/../../secret.txt",
+        "../secret.txt",
+    ] {
+        let path = Path::new(path);
+        assert!(vfs.read(path).is_err(), "{}", path.display());
+        assert!(vfs.open(path).is_err(), "{}", path.display());
+        assert_eq!(vfs.kind(path), None, "{}", path.display());
+    }
+    assert!(vfs.list(Path::new("packs/..")).is_err());
+    assert!(vfs.read(Path::new("packs/base/.hidden")).is_err());
+    assert_eq!(vfs.list(Path::new("packs/base")).unwrap(), ["pack.ron"]);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn nothing_leaves_a_mount() {
+    let dir = temp("escape-mount");
+    write(&dir.join("secret.txt"), "outside");
+    let root = mount(
+        "test-escape",
+        Vfs::new(vec![
+            Layer::disk_at("packs", dir.join("mods")),
+            Layer::disk(dir.join("assets")),
+            Layer::Embedded(&BUILT_IN),
+        ]),
+    );
+    std::fs::create_dir_all(dir.join("mods")).unwrap();
+    std::fs::create_dir_all(dir.join("assets")).unwrap();
+    for rel in [
+        "../secret.txt",
+        "packs/../../secret.txt",
+        "ui/../../secret.txt",
+    ] {
+        let path = root.join(rel);
+        assert!(read(&path).is_err(), "{rel}");
+        assert!(open(&path).is_err(), "{rel}");
+        assert_eq!(kind(&path), None, "{rel}");
+        assert!(read_dir(&root.join(rel).join("..")).is_err(), "{rel}");
+    }
+    assert!(read_dir(&root.join("..")).is_err());
+    std::fs::remove_dir_all(dir).unwrap();
+}
