@@ -403,6 +403,23 @@ Température ressentie en °C = somme de contributions nommées ; elle suit l'am
 
 Feu de camp : 3 bûches + 3 bâtons + 1 charbon (de bois) → 1 ; lumière 15 ; contact 1 PV / 0,5 s (feu, sans brûlure) ; la pelle l'éteint, le briquet le rallume (1 usage).
 
+## Combat et mort (v0.3, jalon 10, `survival.ron` : `combat`, `sleep`, `gravestone`, `void_*`)
+
+| Valeur | Valeur de base | Effet |
+|---|---|---|
+| Poing | 1 dégât, 4 coups/s | sans arme, ou outil qui n'est pas une arme |
+| Part sans charge | 0,2 | dégâts = arme × (0,2 + 0,8 × charge²) |
+| Critique | ×1,5 dès 0,9 de charge en tombant | |
+| Portée | 3,5 blocs (+0,5 de marge serveur) | yeux → boîte de la cible, ligne de vue |
+| Recul | 0,4 horizontal, 0,2 vertical (×charge) | mannequin : résistance 0,8 |
+| Coût d'un coup | 8 d'endurance, 0,1 d'épuisement | |
+| Usure | arme 1, outil 2 ; armure 1 par tranche de 4 dégâts | |
+| Épée en diamant | 7 dégâts (4 + tier 3), 1,6 coup/s : 12,5 ticks de recharge | |
+| Mannequin | 1000 PV comptés, entier après 100 ticks sans coup | |
+| Vide | sous y = −32, 4 dégâts par tick | |
+| Sommeil | lumière du jour ≤ 0,3, aucun danger à 8 blocs, 100 ticks | |
+| Mort, « tout lâcher » | XP lâchée = 7 × niveau, 100 au plus (`experience.ron`) | délai de ramassage des objets (40 ticks) |
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 - **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.

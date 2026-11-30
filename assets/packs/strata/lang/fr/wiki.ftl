@@ -209,3 +209,6 @@ wiki-experience-blocks-points = Expérience
 wiki-experience-cooking = Cuissons (expérience gardée par le four)
 wiki-experience-cooking-result = Résultat
 wiki-experience-cooking-points = Points par cuisson
+wiki-mechanic-combat = Combat : coups, recharge, critiques, mannequin
+wiki-mechanic-death = Mort : écran, affaires, tombe, lit, hardcore
+wiki-mechanic-statistics = Statistiques : ce que vous avez fait

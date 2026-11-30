@@ -209,3 +209,6 @@ wiki-experience-blocks-points = SHINY POINTZ
 wiki-experience-cooking = COOKIN (OVEN KEEPZ TEH POINTZ)
 wiki-experience-cooking-result = WAT U GET
 wiki-experience-cooking-points = POINTZ EACH COOK
+wiki-mechanic-combat = BONKIN: BONKZ, CHARJ, SUPR BONKZ, BONK BUDDY
+wiki-mechanic-death = DED: SCREEN, STUFF, SLEEPY ROCK, BED, HARDCOR
+wiki-mechanic-statistics = NUMBRZ: WAT U DID

@@ -209,3 +209,6 @@ wiki-experience-blocks-points = Experience
 wiki-experience-cooking = Cooking (experience kept by the furnace)
 wiki-experience-cooking-result = Result
 wiki-experience-cooking-points = Points per cooking
+wiki-mechanic-combat = Combat: blows, recharge, critical hits, dummy
+wiki-mechanic-death = Death: screen, belongings, gravestone, bed, hardcore
+wiki-mechanic-statistics = Statistics: what you have done

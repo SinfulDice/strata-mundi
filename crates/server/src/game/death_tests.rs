@@ -188,4 +188,3 @@ fn creative_players_never_die() {
     kill(&mut w);
     assert!(!w.game.is_dead());
 }
-

@@ -50,6 +50,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 39. [Température](temperature.md) : température ressentie par contributions nommées (biome, nuit, altitude, eau, chaleur, abri, vêtements), lissage, zones, gel et coup de chaleur, échelle du HUD, givre sur les bords, feu de camp.
 40. [Distribution](distribution.md) : le jeu en un seul exe sous Windows, fichiers intégrés, système de fichiers virtuel, dossier `packs/` pour les mods, Direct3D 12 en repli.
 41. [Expérience](experience.md) : points et niveaux (courbe en pack), orbes (attirance, fusion, limite), minerais et fours, enclume payée en niveaux, barre du HUD, `/xp`.
+42. [Combat, mort, lit, tombe et statistiques](combat-et-mort.md) : coups chargés, critiques, recul, mannequin, usure ; mort façon Minecraft, messages de mort, lit et nuit sautée, tombe protégée, garder l'inventaire, hardcore, statistiques.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

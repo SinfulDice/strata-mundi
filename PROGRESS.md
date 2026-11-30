@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 10 — Combat simple et mort
+- **Jalon en cours** : 11 — Options de monde et modes
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -31,7 +31,8 @@
     - Note pour J10 : remplacer `Game::faint` par la mort ; attaques = `Exertion::attacks` et `Game::hurt` ; usure de l'armure sous les coups ; effet `strata:bleeding` prêt pour les armes. Note pour J9 : barre `experience` déjà dans le HUD (jauge optionnelle, `Bars::gauge`). Note : la jauge de progression du clic droit n'a pas pu être capturée sous Xvfb (le clic droit simulé n'arrive pas au jeu) ; testée côté serveur.
   - [x] J9 Expérience (points et niveaux, courbe en pack `experience.ron`, orbes en pack : attirance, ramassage, fusion par grille, durée de vie, limite ; minerais par tables de butin, four au retrait des résultats et four cassé ; enclume payée en niveaux avec prix coloré et refus, gratuite en créatif ; barre et niveau au HUD ; `/xp` ; sons ; sauvegarde ; wiki « Expérience » ; D104)
     - Note pour J10 : la mort lâche `Experience::death_drop` (7 par niveau, 100 au plus, `experience.ron`) en orbes avec `Game::spawn_xp`, puis remet les points à zéro (`set_experience`). Note pour v0.4 : les mobs donnent leur XP par `spawn_xp`. Note pour v0.9 : la magie paie par `pay_xp(XpCost::Points | Levels)`. Le refus d'enclume n'est écrit que dans la note rouge de l'écran et la console (les `Feedback` ne s'affichent qu'en console).
-  - [ ] J10 Combat simple et mort (lit, tombe, messages, statistiques)
+  - [x] J10 Combat simple et mort (lit, tombe, messages, statistiques) : coups chargés façon 1.9 (portée et ligne de vue vérifiées par le serveur, critiques en tombant, recul, endurance, usure de l'arme et de l'armure, indicateur de recharge réglable), mannequin d'entraînement (entité de pack, dégâts affichés, ne meurt pas) ; mort façon Minecraft (écran de mort, toutes les cases et l'XP lâchées, réapparition), option « À la mort : tout lâcher / tombe / tout garder » et hardcore à la création du monde ; messages de mort humoristiques par cause (3 variantes, fr/en/lol) ; lit (deux blocs en pack `beds/`, point de réapparition, nuit sautée avec fondu, danger proche, lit cassé ou obstrué) ; tombe protégée (cases rendues aux mêmes indices, propriétaire, XP, remonte hors de la lave et du vide) ; statistiques en pack (`statistics/`, sauvegardées, écran depuis le menu pause, le journal et la mort) ; wiki (combat, mort, statistiques, lit, tombe) ; D105-D107
+    - Note pour J11 : `/gamerule` doit piloter `WorldMeta::on_death` (`Game::set_death_items`) et `hardcore` (`Game::set_hardcore`) ; le reste du hardcore (monde verrouillé après la mort, icône) est à faire. Note pour v0.4 : les mobs ont une `Health` et un `Body` dans l'ECS : `Game::danger_near` (lit) les voit déjà ; leurs coups utilisent le type `strata:attack` ; compter `strata:mob_kills` ; `attack_entity` vise aujourd'hui les seuls mannequins (`target_box`) : y ajouter la boîte des mobs ; l'effet `strata:bleeding` reste à donner par certaines armes.
   - [ ] J11 Options de monde et modes (intégrité structurelle, gamemode, gamerule, spectateur, aventure, commandes autorisées)
   - [ ] J12 Orientation et utilitaires
   - [ ] J13 Savoir et journal
