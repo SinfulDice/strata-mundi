@@ -1,13 +1,56 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use strata_core::vfs::{self, EmbeddedFile, Layer, Vfs};
+
+mod embedded {
+    use strata_core::vfs::EmbeddedFile;
+    include!(concat!(env!("OUT_DIR"), "/assets.rs"));
+}
+
+/// Mounts the game files and returns their root: the `packs/` folder beside the executable
+/// first (mods, file by file), then `assets/` on the disk if found (development, installs
+/// with the folder), otherwise the files built into the executable.
+pub fn mount_assets() -> Option<PathBuf> {
+    let beside_exe = exe_dir();
+    let mods = beside_exe
+        .map(|dir| dir.join("packs"))
+        .filter(|dir| dir.is_dir());
+    let layers = layers(mods, assets_dir(), embedded::FILES)?;
+    for layer in &layers {
+        match layer {
+            Layer::Disk { dir, .. } => tracing::info!(dir = %dir.display(), "game files"),
+            Layer::Embedded(files) => tracing::info!(files = files.len(), "built-in game files"),
+        }
+    }
+    Some(vfs::mount("assets", Vfs::new(layers)))
+}
+
+/// `None` when there is nothing to play with (no folder and a build without embedded files).
+fn layers(
+    mods: Option<PathBuf>,
+    disk: Option<PathBuf>,
+    embedded: &'static [EmbeddedFile],
+) -> Option<Vec<Layer>> {
+    // A disk folder replaces the built-in files rather than merging, so a file deleted while
+    // developing does not come back from the build.
+    let base = match disk {
+        Some(dir) => Layer::disk(dir),
+        None if !embedded.is_empty() => Layer::Embedded(embedded),
+        None => return None,
+    };
+    let mods = mods.map(|dir| Layer::disk_at("packs", dir));
+    Some(mods.into_iter().chain([base]).collect())
+}
+
+fn exe_dir() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    exe.parent().map(Path::to_path_buf)
+}
 
 /// Finds the `assets/` folder: next to the executable (installed game), in the working
 /// directory, or, in debug builds only, at the workspace root (`cargo run` from anywhere).
-pub fn assets_dir() -> Option<PathBuf> {
-    let beside_exe = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("assets")));
+fn assets_dir() -> Option<PathBuf> {
     [
-        beside_exe,
+        exe_dir().map(|dir| dir.join("assets")),
         Some(PathBuf::from("assets")),
         workspace_assets(),
     ]
@@ -18,7 +61,7 @@ pub fn assets_dir() -> Option<PathBuf> {
 
 #[cfg(debug_assertions)]
 fn workspace_assets() -> Option<PathBuf> {
-    Some(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"))
+    Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets"))
 }
 
 #[cfg(not(debug_assertions))]
@@ -33,3 +76,7 @@ pub fn data_dir(chosen: Option<PathBuf>) -> PathBuf {
         .or_else(|| dirs::data_dir().map(|dir| dir.join("strata-mundi")))
         .unwrap_or_else(|| PathBuf::from("data"))
 }
+
+#[cfg(test)]
+#[path = "paths_tests.rs"]
+mod tests;

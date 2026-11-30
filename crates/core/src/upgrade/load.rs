@@ -193,7 +193,7 @@ fn anvil_rules(packs: &PackSet, errors: &mut Vec<PackError>) -> AnvilRules {
     let mut rules = AnvilRules::default();
     for pack in packs.packs() {
         let path = pack.root.join("anvil.ron");
-        if !path.is_file() {
+        if !crate::vfs::is_file(&path) {
             continue;
         }
         match read_ron::<AnvilRules>(&path) {

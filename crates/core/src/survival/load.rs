@@ -93,7 +93,7 @@ fn last_file<T: serde::de::DeserializeOwned>(
     let mut found = None;
     for pack in packs.packs() {
         let path = pack.root.join(name);
-        if !path.is_file() {
+        if !crate::vfs::is_file(&path) {
             continue;
         }
         match read_ron::<T>(&path) {

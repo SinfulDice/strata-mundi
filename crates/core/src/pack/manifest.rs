@@ -1,5 +1,6 @@
 use super::{PackError, Removals, read_ron};
 use crate::id::is_valid_part;
+use crate::vfs;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
@@ -25,7 +26,7 @@ pub struct Pack {
 impl Pack {
     pub fn open(root: &Path) -> Result<Self, PackError> {
         let path = root.join("pack.ron");
-        if !path.is_file() {
+        if !vfs::is_file(&path) {
             return Err(PackError::invalid(root, "missing pack.ron"));
         }
         let manifest: PackManifest = read_ron(&path)?;
@@ -36,7 +37,7 @@ impl Pack {
             ));
         }
         let removals_path = root.join("remove.ron");
-        let removals: Removals = if removals_path.is_file() {
+        let removals: Removals = if vfs::is_file(&removals_path) {
             read_ron(&removals_path)?
         } else {
             Removals::default()

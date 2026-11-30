@@ -234,27 +234,20 @@ fn recordings(
 }
 
 fn folders(dir: &Path) -> Vec<PathBuf> {
-    let mut list: Vec<PathBuf> = std::fs::read_dir(dir)
+    let entries = crate::vfs::read_dir(dir).unwrap_or_default();
+    entries
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .collect();
-    list.sort();
-    list
+        .filter(|path| crate::vfs::is_dir(path))
+        .collect()
 }
 
 fn oggs(dir: &Path) -> Vec<PathBuf> {
-    let mut list: Vec<PathBuf> = std::fs::read_dir(dir)
+    let entries = crate::vfs::read_dir(dir).unwrap_or_default();
+    let is_ogg = |path: &PathBuf| path.extension().is_some_and(|e| e == "ogg");
+    entries
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_file() && path.extension().is_some_and(|e| e == "ogg"))
-        .collect();
-    list.sort();
-    list
+        .filter(|path| is_ogg(path) && crate::vfs::is_file(path))
+        .collect()
 }
 
 fn stem(path: &Path) -> String {

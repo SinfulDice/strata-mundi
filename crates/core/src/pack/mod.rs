@@ -10,6 +10,7 @@ pub use layered::{Removals, Sourced};
 pub use manifest::{Pack, PackManifest};
 
 use crate::id::{Identifier, is_valid_part};
+use crate::vfs;
 use serde::de::DeserializeOwned;
 use std::path::{Path, PathBuf};
 
@@ -74,7 +75,7 @@ pub fn category_files(
     errors: &mut Vec<PackError>,
 ) -> Vec<(Identifier, PathBuf)> {
     let dir = pack.root.join(category);
-    if !dir.is_dir() {
+    if !vfs::is_dir(&dir) {
         return Vec::new();
     }
     let mut found = files_with_extension(&dir, &pack.manifest.namespace, extension, errors);
@@ -99,7 +100,7 @@ pub fn category_files(
 }
 
 pub fn read_ron<T: DeserializeOwned>(path: &Path) -> Result<T, PackError> {
-    let text = std::fs::read_to_string(path).map_err(|e| PackError::io(path, e))?;
+    let text = vfs::read_to_string(path).map_err(|e| PackError::io(path, e))?;
     // Optional fields are written plainly (`steep: "strata:stone"`), `Some(…)` still works.
     ron::Options::default()
         .with_default_extension(ron::extensions::Extensions::IMPLICIT_SOME)
@@ -113,13 +114,12 @@ fn files_with_extension(
     extension: &str,
     errors: &mut Vec<PackError>,
 ) -> Vec<(Identifier, PathBuf)> {
-    let Ok(entries) = std::fs::read_dir(dir).map_err(|e| errors.push(PackError::io(dir, e))) else {
+    let Ok(entries) = vfs::read_dir(dir).map_err(|e| errors.push(PackError::io(dir, e))) else {
         return Vec::new();
     };
     entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_file() && path.extension().is_some_and(|e| e == extension))
+        .into_iter()
+        .filter(|path| path.extension().is_some_and(|e| e == extension) && vfs::is_file(path))
         .filter_map(|path| match Identifier::new(namespace, &file_stem(&path)) {
             Ok(id) => Some((id, path)),
             Err(error) => {
@@ -131,16 +131,13 @@ fn files_with_extension(
 }
 
 fn subdirectories(dir: &Path, errors: &mut Vec<PackError>) -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(dir).map_err(|e| errors.push(PackError::io(dir, e))) else {
+    let Ok(entries) = vfs::read_dir(dir).map_err(|e| errors.push(PackError::io(dir, e))) else {
         return Vec::new();
     };
-    let mut dirs: Vec<PathBuf> = entries
-        .flatten()
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .collect();
-    dirs.sort();
-    dirs
+    entries
+        .into_iter()
+        .filter(|path| vfs::is_dir(path))
+        .collect()
 }
 
 fn file_stem(path: &Path) -> String {

@@ -200,8 +200,8 @@ fn read_cached(path: &Path, chunks: &Chunks) -> io::Result<()> {
 }
 
 fn read_recording(path: &Path, chunks: &Chunks) -> io::Result<()> {
-    let file = std::fs::File::open(path)?;
-    let decoder = rodio::Decoder::try_from(file).map_err(io::Error::other)?;
+    let file = strata_core::vfs::open(path)?;
+    let decoder = rodio::Decoder::new(file).map_err(io::Error::other)?;
     let channels = usize::from(rodio::Source::channels(&decoder).get());
     let mut resampler = Resampler::new(rodio::Source::sample_rate(&decoder).get());
     let mut samples = decoder.into_iter();

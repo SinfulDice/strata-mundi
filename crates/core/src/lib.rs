@@ -28,4 +28,5 @@ pub mod survival;
 pub mod texture;
 pub mod updates;
 pub mod upgrade;
+pub mod vfs;
 pub mod worn;

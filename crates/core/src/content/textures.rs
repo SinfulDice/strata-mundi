@@ -202,7 +202,7 @@ fn load_palette(packs: &PackSet, errors: &mut Vec<PackError>) -> Palette {
     let mut palette = Palette::default();
     for pack in packs.packs() {
         let path = pack.root.join("palette.ron");
-        if path.is_file() {
+        if crate::vfs::is_file(&path) {
             match read_ron::<PaletteFile>(&path) {
                 Ok(file) => palette.merge(file),
                 Err(error) => errors.push(error),

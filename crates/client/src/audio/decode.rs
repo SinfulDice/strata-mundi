@@ -9,8 +9,8 @@ const MAX_RECORDING_SECONDS: f32 = 6.0 * MAX_SECONDS;
 /// Mono at `SAMPLE_RATE`; `None` (and a warning) if the file cannot be read.
 pub fn decode(path: &std::path::Path) -> Option<Arc<[f32]>> {
     let read = || -> Result<Vec<f32>, String> {
-        let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
-        let decoder = rodio::Decoder::try_from(file).map_err(|e| e.to_string())?;
+        let file = strata_core::vfs::open(path).map_err(|e| e.to_string())?;
+        let decoder = rodio::Decoder::new(file).map_err(|e| e.to_string())?;
         let channels = usize::from(rodio::Source::channels(&decoder).get());
         let rate = rodio::Source::sample_rate(&decoder).get();
         let limit = (MAX_RECORDING_SECONDS * rate as f32) as usize * channels;

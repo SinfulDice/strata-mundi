@@ -44,7 +44,7 @@ pub struct Keyframe {
 impl BenchScene {
     pub fn load(path: &Path) -> Result<Self, SceneError> {
         let display = path.display().to_string();
-        let text = std::fs::read_to_string(path).map_err(|source| SceneError::Io {
+        let text = strata_core::vfs::read_to_string(path).map_err(|source| SceneError::Io {
             path: display.clone(),
             source,
         })?;

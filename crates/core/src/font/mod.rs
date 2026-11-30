@@ -8,6 +8,7 @@ pub use truetype::TrueTypeSource;
 
 use crate::pack::{PackError, PackSet, read_ron};
 use crate::texture::{Rgba, RgbaImage};
+use crate::vfs;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -77,13 +78,12 @@ impl FontSource {
             .iter()
             .rev()
             .map(|pack| pack.root.join("fonts").join(format!("{name}.ron")))
-            .find(|path| path.is_file())?;
+            .find(|path| vfs::is_file(path))?;
         let ttf = path.with_extension("ttf");
-        let built = if ttf.is_file() {
+        let built = if vfs::is_file(&ttf) {
             read_ron::<truetype::TrueTypeDef>(&path).and_then(|def| {
-                let bytes =
-                    std::fs::read(&ttf).map_err(|e| PackError::invalid(&ttf, e.to_string()))?;
-                TrueTypeSource::new(bytes, def)
+                let bytes = vfs::read(&ttf).map_err(|e| PackError::invalid(&ttf, e.to_string()))?;
+                TrueTypeSource::new(&bytes, def)
                     .map(Self::TrueType)
                     .map_err(|m| PackError::invalid(&ttf, m))
             })

@@ -81,7 +81,7 @@ pub(super) fn mobility_rules(packs: &PackSet, errors: &mut Vec<PackError>) -> Mo
     let mut rules = MobilityRules::default();
     for pack in packs.packs() {
         let path = pack.root.join("mobility.ron");
-        if !path.is_file() {
+        if !crate::vfs::is_file(&path) {
             continue;
         }
         match read_ron::<MobilityRules>(&path) {

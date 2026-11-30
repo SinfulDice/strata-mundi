@@ -24,7 +24,7 @@ pub(super) fn load_cracks(
     let mut stages = Vec::new();
     for pack in packs.packs() {
         let path = pack.root.join("cracks.ron");
-        if !path.is_file() {
+        if !crate::vfs::is_file(&path) {
             continue;
         }
         let def = match read_ron::<CracksDef>(&path) {

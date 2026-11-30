@@ -11,6 +11,9 @@ name = "strata"
 path = "src/main.rs"
 
 [features]
+default = ["embedded-assets"]
+# Builds `assets/` into the executable; without it the game needs the folder on the disk.
+embedded-assets = []
 profiling = ["dep:tracing-tracy"]
 
 [dependencies]

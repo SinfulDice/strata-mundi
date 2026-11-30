@@ -40,7 +40,7 @@ impl std::fmt::Debug for TrueTypeSource {
 
 impl TrueTypeSource {
     /// Fails on an unreadable file or a size the atlas cannot hold even at density 1.
-    pub fn new(bytes: Vec<u8>, def: TrueTypeDef) -> Result<Self, String> {
+    pub fn new(bytes: &[u8], def: TrueTypeDef) -> Result<Self, String> {
         if !(4.0..=64.0).contains(&def.size) || !(8..=64).contains(&def.line_height) {
             return Err(
                 "size must be between 4 and 64 and line_height between 8 and 64".to_owned(),
@@ -165,7 +165,7 @@ mod tests {
             size: 10.0,
             line_height: 12,
         };
-        TrueTypeSource::new(std::fs::read(path).unwrap(), def).unwrap()
+        TrueTypeSource::new(&std::fs::read(path).unwrap(), def).unwrap()
     }
 
     #[test]
@@ -177,7 +177,7 @@ mod tests {
             size: 10.0,
             line_height: 12,
         };
-        assert!(TrueTypeSource::new(b"not a font".to_vec(), broken).is_err());
+        assert!(TrueTypeSource::new(b"not a font", broken).is_err());
     }
 
     #[test]

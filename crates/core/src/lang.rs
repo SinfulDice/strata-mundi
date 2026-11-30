@@ -54,18 +54,15 @@ impl Translations {
     }
 
     fn load_dir(&mut self, language: &'static str, dir: &Path, errors: &mut Vec<PackError>) {
-        let Ok(entries) = std::fs::read_dir(dir) else {
+        let Ok(entries) = crate::vfs::read_dir(dir) else {
             return;
         };
-        let mut files: Vec<_> = entries
-            .flatten()
-            .map(|entry| entry.path())
-            .filter(|path| path.extension().is_some_and(|e| e == "ftl"))
-            .collect();
-        files.sort();
+        let files = entries
+            .into_iter()
+            .filter(|path| path.extension().is_some_and(|e| e == "ftl"));
         for path in files {
-            match std::fs::read_to_string(&path) {
-                Ok(text) => self.add(language, text, &path, errors),
+            match crate::vfs::read_to_string(&path) {
+                Ok(text) => self.add(language, text.into_owned(), &path, errors),
                 Err(error) => errors.push(PackError::io(&path, error)),
             }
         }

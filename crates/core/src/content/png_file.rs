@@ -8,7 +8,7 @@ pub const ACCEPTED_SIZES: [u32; 3] = [16, 32, 64];
 /// Reads a square 16, 32 or 64 px PNG as RGBA, or a vertical strip of such squares
 /// (animation frames, top to bottom).
 pub fn read_texture_png(path: &Path) -> Result<RgbaImage, String> {
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let bytes = crate::vfs::read(path).map_err(|e| e.to_string())?;
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
     let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
