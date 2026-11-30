@@ -63,12 +63,20 @@ jobs:
       - run: rustup show
       - run: cargo install cargo-wix --locked
       - run: cargo build --release -p strata-app
+      # Portable game: assets built in, static C runtime (.cargo/config.toml), nothing to install.
       - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/strata.exe dist/strata-windows.exe
+      # The .zip and the .msi stay optional: a WiX problem must not cost the portable exe.
+      - shell: pwsh
+        continue-on-error: true
         run: ./scripts/package-windows.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
+            dist/strata-windows.exe
             dist/*.zip
             dist/*.msi
 

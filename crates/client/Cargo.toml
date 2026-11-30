@@ -30,6 +30,10 @@ winit.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus.workspace = true
 
+# Direct3D 12 when Windows has no Vulkan driver (D103).
+[target.'cfg(windows)'.dependencies]
+wgpu = { workspace = true, features = ["dx12"] }
+
 [lints]
 workspace = true
 

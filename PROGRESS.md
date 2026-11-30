@@ -4,7 +4,7 @@
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
 - **Jalon en cours** : 8 — Jauges de survie
-- **Prochaine tâche** : Windows en un exe (voir Tâches intercalées), puis J9.
+- **Prochaine tâche** : J9.
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -47,4 +47,4 @@
 
 ## Tâches intercalées
 
-- [ ] **Windows en un exe** (demandée le 24/11/2026, à faire juste après J8, orchestrée comme un jalon) : assets (packs, textures, traductions, ui) intégrés au binaire, dossier `packs/` à côté de l'exe prioritaire s'il existe (mods) ; CRT statique sur Windows (`+crt-static` dans `.cargo/config.toml`) ; backend DX12 de wgpu en repli si Vulkan absent ; la CI attache un `strata-windows.exe` portable à chaque release (le .msi reste en option) ; README : téléchargement, double-clic, avertissement SmartScreen ; décision dans `docs/decisions.md`.
+- [x] **Windows en un exe** (fait le 30/11/2026, D103, `docs/explications/distribution.md` ; DX12 non testé sur machine réelle) (demandée le 24/11/2026, à faire juste après J8, orchestrée comme un jalon) : assets (packs, textures, traductions, ui) intégrés au binaire, dossier `packs/` à côté de l'exe prioritaire s'il existe (mods) ; CRT statique sur Windows (`+crt-static` dans `.cargo/config.toml`) ; backend DX12 de wgpu en repli si Vulkan absent ; la CI attache un `strata-windows.exe` portable à chaque release (le .msi reste en option) ; README : téléchargement, double-clic, avertissement SmartScreen ; décision dans `docs/decisions.md`.

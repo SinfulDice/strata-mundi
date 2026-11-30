@@ -48,6 +48,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 37. [Rangement](rangement.md) : coffres, tonneaux et fours améliorables avec un seul système d'améliorations (objets posés dans les cases d'un bloc), tiers et kits sur place, coffre double, tri, filtre, compression, destruction, aimant, écran qui défile.
 38. [Jauges de survie](jauges.md) : vie, faim et saturation, soif et eau salée, endurance, souffle, dégâts et résistances, effets non cumulables, manger en maintenant le clic, HUD.
 39. [Température](temperature.md) : température ressentie par contributions nommées (biome, nuit, altitude, eau, chaleur, abri, vêtements), lissage, zones, gel et coup de chaleur, échelle du HUD, givre sur les bords, feu de camp.
+40. [Distribution](distribution.md) : le jeu en un seul exe sous Windows, fichiers intégrés, système de fichiers virtuel, dossier `packs/` pour les mods, Direct3D 12 en repli.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

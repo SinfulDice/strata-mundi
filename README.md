@@ -4,10 +4,20 @@
 
 > État : **v0.1 en développement** (fondations). Voir `PROGRESS.md` et `docs/roadmap.md`.
 
-## Prérequis
+## Jouer sous Windows (sans rien installer)
+
+1. Télécharger `strata-windows.exe` depuis la page [Releases](../../releases) (dernière version).
+2. Double-cliquer dessus. Tout le jeu est dans ce seul fichier ; sauvegardes et réglages vont dans `%APPDATA%\strata-mundi`.
+3. Si Windows affiche « Windows a protégé votre ordinateur » (SmartScreen, le fichier n'est pas signé) : cliquer sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+Le jeu utilise Vulkan, et passe tout seul à Direct3D 12 si la machine n'a pas de pilote Vulkan.
+
+**Mods** : créer un dossier `packs` à côté de `strata-windows.exe`. Chaque pack y a son dossier (`packs/monmod/pack.ron`) ; un fichier placé au même chemin qu'un fichier du jeu le remplace (par exemple `packs/strata/blocks/stone.ron`).
+
+## Prérequis (compiler depuis les sources)
 
 - **Rust** : installé avec [rustup](https://rustup.rs). La version exacte est fixée dans `rust-toolchain.toml` et téléchargée automatiquement.
-- **Une carte graphique compatible Vulkan** (le jeu n'utilise que Vulkan).
+- **Une carte graphique compatible Vulkan** (sous Windows, Direct3D 12 sert de repli).
 - **Linux** : quelques paquets système (Debian/Ubuntu) :
 
   ```sh
