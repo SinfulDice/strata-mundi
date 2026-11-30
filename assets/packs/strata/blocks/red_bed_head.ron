@@ -4,6 +4,8 @@ Block(
         up: "strata:bed_pillow", down: "strata:oak_planks", north: "strata:bed_side",
         south: "strata:bed_end", east: "strata:bed_side", west: "strata:bed_side",
     ),
+    render: Cutout,
+    light_opacity: 0,
     hardness: 0.2,
     tool: Some(BlockTool(kind: "strata:axe")),
     sound: Some("strata:wool"),

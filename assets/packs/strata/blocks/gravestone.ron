@@ -4,7 +4,7 @@
 Block(
     textures: Faces(
         up: "strata:gravestone_top", down: "strata:gravestone_top", north: "strata:gravestone_front",
-        south: "strata:gravestone_side", east: "strata:gravestone_side", west: "strata:gravestone_side",
+        south: "strata:gravestone_front", east: "strata:gravestone_side", west: "strata:gravestone_side",
     ),
     hardness: -1.0,
     sound: Some("strata:stone"),

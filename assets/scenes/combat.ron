@@ -1,0 +1,19 @@
+// Combat and death (`--scene combat`): a training dummy on the grass, a red bed beside a
+// campfire, a gravestone further on, items and orbs around it.
+(
+    fills: [
+        (from: (-12, 0, -12), to: (12, 0, 12), block: "strata:bedrock"),
+        (from: (-12, 1, -12), to: (12, 3, 12), block: "strata:dirt"),
+        (from: (-12, 4, -12), to: (12, 4, 12), block: "strata:grass_block"),
+        (from: (-4, 5, -3), to: (-4, 5, -3), block: "strata:red_bed__south"),
+        (from: (-4, 5, -4), to: (-4, 5, -4), block: "strata:red_bed_head__south"),
+        (from: (-6, 5, -3), to: (-6, 5, -3), block: "strata:campfire"),
+        (from: (4, 5, -5), to: (4, 5, -5), block: "strata:gravestone"),
+        (from: (3, 5, -6), to: (5, 5, -6), block: "strata:oak_leaves"),
+    ],
+    entities: [
+        (kind: "strata:training_dummy", position: (0.5, 5.0, -2.5)),
+        (kind: "strata:item", position: (2.6, 5.0, -3.4), yaw: 0.6, item: Some("strata:diamond_sword")),
+        (kind: "strata:xp_orb", position: (3.6, 5.0, -3.8), yaw: 1.2),
+    ],
+)
