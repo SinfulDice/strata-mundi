@@ -10,7 +10,7 @@ Screen(
     root: [
         Crosshair(id: "crosshair", anchor: Center, at: (0, 0)),
         Gauge(id: "use", anchor: Center, at: (0, 12), size: (32, 4), optional: true),
-        Gauge(id: "attack", anchor: Center, at: (0, 9), size: (16, 2), optional: true),
+        Gauge(id: "attack", anchor: Center, at: (0, 10), size: (20, 3), optional: true),
         Label(id: "target", anchor: Top, at: (0, 4), text: "@target", boxed: true),
         Gauge(id: "health", anchor: TopLeft, at: (4, 4), size: (104, 8), optional: true),
         Gauge(id: "stamina", anchor: TopLeft, at: (4, 14), size: (84, 5), optional: true),

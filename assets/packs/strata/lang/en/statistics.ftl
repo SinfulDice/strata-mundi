@@ -27,5 +27,5 @@ ui-pause-statistics = Statistics
 stat-value-blocks = { $value } blocks
 stat-value-km = { $value } km
 stat-value-time = { $hours } h { $minutes } min
-stat-value-hearts = { $value } ❤
+stat-value-hearts = { $value } hearts
 stat-value-mined-placed = mined { $mined } · placed { $placed }

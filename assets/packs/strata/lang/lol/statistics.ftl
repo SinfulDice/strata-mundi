@@ -27,5 +27,5 @@ ui-pause-statistics = NUMBRZ
 stat-value-blocks = { $value } BLOKZ
 stat-value-km = { $value } KM
 stat-value-time = { $hours } H { $minutes } MIN
-stat-value-hearts = { $value } ❤
+stat-value-hearts = { $value } HEARTZ
 stat-value-mined-placed = DIGGD { $mined } · PUTTED { $placed }
