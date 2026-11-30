@@ -130,6 +130,10 @@ pub struct Interaction {
     /// Survival breaking in progress, and the cracks to draw.
     pub mining: Mining,
     cooldown: f32,
+    /// Seconds since the last blow, and the hotbar slot it was given with (another slot
+    /// starts the recharge over, as the server counts it from the last blow).
+    since_blow: f32,
+    blow_slot: usize,
 }
 
 impl Interaction {
@@ -148,6 +152,11 @@ impl Interaction {
             self.target = None;
         }
         self.cooldown = (self.cooldown - dt).max(0.0);
+        self.since_blow += dt;
+        if hotbar.selected_index() != self.blow_slot {
+            self.blow_slot = hotbar.selected_index();
+            self.since_blow = 0.0;
+        }
         if let Some(message) = self.entity_action(input) {
             return Some(message);
         }
@@ -291,12 +300,25 @@ impl Interaction {
         let message = if input.just_pressed(Action::Use) {
             WorldAction::Interact(entity)
         } else if input.just_pressed(Action::Attack) {
+            self.since_blow = 0.0;
             WorldAction::Attack(entity)
         } else {
             return None;
         };
         self.cooldown = REPEAT_DELAY;
         Some(message)
+    }
+}
+
+impl Interaction {
+    /// How charged the next blow is, 0 to 1, with the held weapon (or a fist).
+    pub fn blow_charge(&self, hotbar: &ClientInventory, content: &Content) -> f32 {
+        let combat = &content.survival.rules.combat;
+        let speed = held_gear(hotbar, content)
+            .weapon()
+            .map_or(combat.fist_speed, |weapon| weapon.attack_speed);
+        let ticks = (self.since_blow * 20.0) as u64;
+        strata_core::survival::charge(ticks, speed)
     }
 }
 
@@ -331,7 +353,7 @@ fn aim_entity(
         .filter(|(id, _, _)| Some(*id) != mount)
         .filter_map(|(id, kind, pose)| {
             let entity = info.content.entities.get(kind)?;
-            if entity.dropped_item.is_some() {
+            if entity.dropped_item.is_some() || entity.xp_orb.is_some() {
                 return None;
             }
             let size = entity.size;

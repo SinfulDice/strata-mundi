@@ -1,0 +1,29 @@
+// The stuffed sacking of a training dummy, stitched, with a painted target.
+Sprite(
+    colors: {
+        'o': ("cloth", 0),
+        'h': ("cloth", 1),
+        'H': ("cloth", 2),
+        'W': ("cloth", 3),
+        'r': ("red_terracotta", 2),
+        's': ("stick", 1),
+    },
+    rows: [
+        "HhHHHhHHHhHHHhHH",
+        "hHHWHHhHHWHHhHHW",
+        "HHhHHHHhHHHHhHHH",
+        "HWHHhHrrrrHHHWHh",
+        "hHHHHrrWWrrHhHHH",
+        "HHhHrrWWWWrrHHhH",
+        "HHHHrWWrrWWrHHHH",
+        "sHHhrWWrrWWrhHHs",
+        "HHHHrWWWWWWrHHHH",
+        "HhHHrrWWWWrrHHhH",
+        "HHHhHrrWWrrHhHHH",
+        "hHHHHHrrrrHHHHWH",
+        "HHWHhHHHHHHhHHHH",
+        "HHHHHHhHHWHHHHhH",
+        "hHhHHWHHhHHHhHHH",
+        "oooooooooooooooo",
+    ],
+)

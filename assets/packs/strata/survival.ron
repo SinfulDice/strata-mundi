@@ -49,7 +49,7 @@ Survival(
         drown_damage: 2.0,
     ),
     fall: (safe: 3.0, per_block: 1.0),
-    armor: (per_point: 0.04, max: 0.8),
+    armor: (per_point: 0.04, max: 0.8, wear_per_damage: 4.0),
     drinking: (
         source: "strata:water",
         sip: 2.0,
@@ -59,4 +59,25 @@ Survival(
     invulnerability: 10,
     suffocation_every: 10,
     suffocation_damage: 1.0,
+    // Generic death messages (death-generic-N), for harm without messages of its own.
+    death_messages: 3,
+    // Falling below this height hurts this much each tick.
+    void_below: -32.0,
+    void_damage: 4.0,
+    // Blows (milestone 10): recharge from the weapon's attack speed, damage from
+    // min_share (no charge) to all of it (full charge), critical while falling.
+    combat: (
+        fist_damage: 1.0,
+        fist_speed: 4.0,
+        min_share: 0.2,
+        critical_charge: 0.9,
+        critical: 1.5,
+        reach: 3.5,
+        knockback: 0.4,
+        knockback_up: 0.2,
+        stamina: 8.0,
+        exhaustion: 0.1,
+        weapon_wear: 1,
+        tool_wear: 2,
+    ),
 )

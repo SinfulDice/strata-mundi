@@ -11,6 +11,7 @@ mod editor;
 mod effects;
 mod handling;
 mod hud;
+mod hud_combat;
 mod hud_temperature;
 mod inventory;
 mod journal;

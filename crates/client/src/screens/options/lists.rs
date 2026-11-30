@@ -52,6 +52,7 @@ pub const INTERFACE: &[Setting] = &[
     Setting::ShowMana,
     Setting::PauseInMenus,
     Setting::BlockName,
+    Setting::AttackIndicator,
     Setting::EditHud,
 ];
 pub const CONTROLS: &[Setting] = &[

@@ -32,6 +32,23 @@ pub struct EntityDef {
     /// Makes it the entity of experience orbs.
     #[serde(default)]
     pub xp_orb: Option<XpOrbDef>,
+    /// Makes it a training dummy.
+    #[serde(default)]
+    pub dummy: Option<DummyDef>,
+}
+
+/// A training dummy: put down like a boat, it takes hits, tells the damage dealt and
+/// never dies. Sneaking and hitting it takes it down.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename = "Dummy", deny_unknown_fields)]
+pub struct DummyDef {
+    /// The health the hits are counted against; it never goes below 1.
+    pub health: f32,
+    /// Ticks without a hit before it is whole again and its count starts over.
+    pub heal_after: u32,
+    /// Share of the knockback it ignores, 0 to 1.
+    #[serde(default)]
+    pub knockback_resistance: f64,
 }
 
 /// How experience orbs behave: they fall, fly to a player nearby, join each other.
@@ -136,6 +153,7 @@ pub struct EntityType {
     pub boat: Option<BoatHandling>,
     pub dropped_item: Option<DroppedItemDef>,
     pub xp_orb: Option<XpOrbDef>,
+    pub dummy: Option<DummyDef>,
 }
 
 pub(super) fn load_entities(
@@ -206,6 +224,18 @@ fn entity_type(
             valid
         }),
         xp_orb: def.xp_orb.filter(|orb| valid_orb(orb, source, errors)),
+        dummy: def.dummy.filter(|dummy| {
+            let valid = dummy.health.is_finite()
+                && dummy.health >= 1.0
+                && (0.0..=1.0).contains(&dummy.knockback_resistance);
+            if !valid {
+                errors.push(PackError::invalid(
+                    source,
+                    "dummy: health at least 1, knockback_resistance between 0 and 1",
+                ));
+            }
+            valid
+        }),
     })
 }
 

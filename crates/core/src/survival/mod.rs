@@ -2,6 +2,7 @@
 //! breath), kinds of damage, status effects, and what eating, drinking or touching a
 //! block does. Everything is read from the packs; the server runs it, the client shows it.
 
+mod combat;
 mod death;
 mod defs;
 mod describe;
@@ -13,6 +14,7 @@ mod needs;
 mod rules;
 pub mod temperature;
 
+pub use combat::{CombatRules, blow_damage, charge, is_critical, knockback};
 pub use death::{DeathItems, death_message_key};
 pub use defs::{
     ConsumeDef, ContactDef, DamageType, EffectGrant, FillDef, Periodic, PeriodicDamage,

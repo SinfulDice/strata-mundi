@@ -11,6 +11,8 @@ pub struct ControlSettings {
     pub step_up: bool,
     /// Name of the aimed block at the top of the screen.
     pub show_block_name: bool,
+    /// The recharge of the next blow under the crosshair.
+    pub attack_indicator: bool,
     /// Mouse look speed, in percent of the default.
     pub mouse_sensitivity: u32,
     /// Right stick look speed, in percent of the default.
@@ -27,6 +29,7 @@ impl Default for ControlSettings {
             auto_jump: true,
             step_up: true,
             show_block_name: true,
+            attack_indicator: true,
             mouse_sensitivity: 100,
             stick_sensitivity: 100,
             invert_y: false,

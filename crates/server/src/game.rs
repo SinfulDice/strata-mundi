@@ -7,12 +7,14 @@ mod bags;
 mod bench;
 mod boat;
 mod bucket;
+mod combat;
 mod consume;
 mod containers;
 mod crafting;
 mod damage;
 mod death;
 mod drops;
+mod dummy;
 mod equipment;
 mod experience;
 mod furnaces;
@@ -230,6 +232,7 @@ impl Game {
         self.report_moves(&moved);
         self.drops_tick(loader);
         self.orbs_tick(loader);
+        self.dummies_tick(loader);
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
@@ -362,3 +365,6 @@ mod temperature_tests;
 
 #[cfg(test)]
 mod death_tests;
+
+#[cfg(test)]
+mod combat_tests;

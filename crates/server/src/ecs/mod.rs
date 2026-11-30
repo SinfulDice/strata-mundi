@@ -51,6 +51,22 @@ pub struct Ecs {
     pub experiences: Storage<Experience>,
     /// Experience orbs lying around.
     pub orbs: Storage<XpOrb>,
+    /// Training dummies put down.
+    pub dummies: Storage<Dummy>,
+}
+
+/// A training dummy: its type, where it stands, the damage of its last hits.
+#[derive(Debug, Clone)]
+pub struct Dummy {
+    pub kind: EntityTypeId,
+    pub body: ItemBody,
+    pub yaw: f32,
+    /// Ticks since it was last hit.
+    pub quiet: u32,
+    /// Damage dealt since it was last whole.
+    pub dealt: f32,
+    /// Position last sent to clients.
+    pub sent: glam::DVec3,
 }
 
 /// An experience orb: its points, falling and flying like an item on the ground.
@@ -140,6 +156,8 @@ pub struct PlayerControl {
     pub fallen: f64,
     /// The item being eaten, drunk or applied, held down since `started`.
     pub using: Option<Using>,
+    /// Tick of the last blow (the next one charges from there).
+    pub last_attack: Option<u64>,
 }
 
 /// An item held down with the use button (`StartUse`), consumed once `needed` ticks pass.
@@ -213,6 +231,7 @@ impl PlayerControl {
             exertion: Exertion::default(),
             fallen: 0.0,
             using: None,
+            last_attack: None,
         }
     }
 }
@@ -235,6 +254,7 @@ impl Ecs {
         self.heat_caches.remove(entity);
         self.experiences.remove(entity);
         self.orbs.remove(entity);
+        self.dummies.remove(entity);
         self.entities.despawn(entity);
     }
 }

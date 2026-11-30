@@ -72,6 +72,8 @@ pub struct Gameplay {
     pub crafting: ClientCrafting,
     /// Survival gauges, hits and eating.
     pub vitals: ClientVitals,
+    /// The last blow landed and the seconds since.
+    pub last_strike: Option<(strata_protocol::StrikeView, f32)>,
     /// The player died: the death screen stays until the server says they are back.
     pub death: Option<strata_protocol::DeathView>,
 }
@@ -107,6 +109,7 @@ impl Gameplay {
             crafting: ClientCrafting::default(),
             vitals: ClientVitals::default(),
             death: None,
+            last_strike: None,
         }
     }
 
@@ -174,6 +177,9 @@ impl Gameplay {
             &mut self.inventory,
         );
         self.vitals.advance(dt, &self.info.content);
+        if let Some((_, age)) = &mut self.last_strike {
+            *age += dt;
+        }
         let intent = intent
             .or_else(|| self.fill_or_drink(input))
             .or_else(|| self.use_consumable(input));

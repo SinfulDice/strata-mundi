@@ -23,6 +23,10 @@ impl HeldGear {
         self.stats.as_ref()?.tool.as_ref()
     }
 
+    pub fn weapon(&self) -> Option<strata_core::gear::WeaponDef> {
+        self.stats.as_ref()?.weapon
+    }
+
     /// Smallest first; empty for anything but an upgraded hammer.
     pub fn areas(&self) -> &[AreaSize] {
         self.stats

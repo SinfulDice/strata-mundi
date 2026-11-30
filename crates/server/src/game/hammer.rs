@@ -27,7 +27,7 @@ impl Game {
         self.stats_cache.get(slot, stack, items, upgrades)
     }
 
-    fn held_stats(&self) -> Option<(&ItemStack, Arc<ItemStats>)> {
+    pub(super) fn held_stats(&self) -> Option<(&ItemStack, Arc<ItemStats>)> {
         let inventory = self.ecs.inventories.get(self.player)?;
         let stack = self.held_stack()?;
         Some((stack, self.slot_stats(inventory.selected_index(), stack)))

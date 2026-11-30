@@ -20,7 +20,7 @@ pub struct HudModel<'a> {
     pub bars: Bars<'a>,
     /// Status effects, translated, with their time left.
     pub effects: Option<String>,
-    /// The notice after fainting.
+    /// A line from the server for a few seconds (a bed, a gravestone).
     pub notice: Option<String>,
     /// The temperature away from comfort, and the hint after it got worse.
     pub temperature: Option<String>,
@@ -35,6 +35,8 @@ pub struct Bars<'a> {
     pub vitals: Option<&'a strata_protocol::VitalsView>,
     /// The bite or sip going on.
     pub using: Option<f32>,
+    /// The recharge of the next blow, while it is not full.
+    pub attack: Option<f32>,
     /// Show the mana bar, empty, before magic exists (option).
     pub empty_mana: bool,
     /// Where the temperature sits on its scale (none when off).
@@ -50,6 +52,9 @@ impl Bars<'_> {
         }
         if id == "use" {
             return self.using;
+        }
+        if id == "attack" {
+            return self.attack;
         }
         let vitals = self.vitals?;
         let fraction = |value: f32, max: f32| value / max.max(1.0);
@@ -149,10 +154,14 @@ pub fn sample_subtitles() -> Vec<Subtitle> {
     }]
 }
 
-/// Translated name of the block the player aims at, unless hidden in the options.
+/// Translated name of the block the player aims at, unless hidden in the options; for a
+/// training dummy, its name and the damage of the last blows.
 pub fn aimed_block_name(game: &Gameplay, content: &Content, language: &str) -> Option<String> {
     if !game.controls.show_block_name {
         return None;
+    }
+    if let Some(entity) = game.interaction.entity {
+        return super::hud_combat::dummy_line(game, entity, content, language);
     }
     let block = game.view.world.block_at(game.interaction.target?.block);
     let id = content.block_name(block)?;
@@ -204,6 +213,8 @@ pub fn player_bars<'a>(game: &'a Gameplay, content: &Content, empty_mana: bool) 
     Bars {
         vitals: game.vitals.view.as_ref().filter(|_| survival),
         using: game.vitals.use_progress(content).filter(|_| survival),
+        attack: Some(game.interaction.blow_charge(&game.inventory, content))
+            .filter(|&charge| charge < 1.0 && game.controls.attack_indicator),
         empty_mana: empty_mana && survival,
         temperature: super::hud_temperature::temperature_gauge(game, content),
         sample: false,

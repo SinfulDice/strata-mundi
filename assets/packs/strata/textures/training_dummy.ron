@@ -1,0 +1,30 @@
+// The training dummy item: a stuffed figure with a red target on its post.
+Sprite(
+    colors: {
+        'o': ("cloth", 0),
+        'h': ("cloth", 1),
+        'H': ("cloth", 2),
+        'W': ("cloth", 3),
+        'r': ("red_terracotta", 2),
+        's': ("stick", 1),
+        't': ("stick", 2),
+    },
+    rows: [
+        "................",
+        "......oooo......",
+        "......oHHo......",
+        "......oHWo......",
+        "......oooo......",
+        ".oooooooooooooo.",
+        ".oHHhHorroHhHHo.",
+        ".ooooorWWrooooo.",
+        "....ohrWWrho....",
+        "....oHhrrhHo....",
+        "....oHHhHHHo....",
+        "....oooooooo....",
+        ".......st.......",
+        ".......st.......",
+        ".....oosstoo....",
+        ".....oooooooo...",
+    ],
+)

@@ -1,8 +1,9 @@
-//! The entities of a dimension in its save: boats, items on the ground, experience orbs.
+//! The entities of a dimension in its save: boats, items on the ground, experience orbs,
+//! training dummies.
 
 use super::Persistence;
 use crate::game::Game;
-use crate::save::{EntitiesData, SavedBoat, SavedDrop, SavedOrb};
+use crate::save::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
 use strata_core::dimension::DimensionId;
@@ -49,6 +50,17 @@ impl Persistence {
         .collect()
     }
 
+    /// Training dummies saved in `dimension`; those whose type is gone are dropped.
+    pub fn dummies(&self, dimension: &DimensionId) -> Vec<(EntityTypeId, DVec3, f32)> {
+        let entities = &self.content.entities;
+        (self.entities_data(dimension).dummies.into_iter())
+            .filter_map(|dummy| {
+                let kind = entities.key(&dummy.kind)?;
+                Some((kind, DVec3::from_array(dummy.position), dummy.yaw))
+            })
+            .collect()
+    }
+
     fn entities_data(&self, dimension: &DimensionId) -> EntitiesData {
         let Some(folder) = &self.folder else {
             return EntitiesData::default();
@@ -91,11 +103,21 @@ impl Persistence {
                 age,
             })
             .collect();
+        let dummies = (game.saved_dummies().into_iter())
+            .filter_map(|(kind, position, yaw)| {
+                Some(SavedDummy {
+                    kind: entities.identifier(kind)?.clone(),
+                    position: position.to_array(),
+                    yaw,
+                })
+            })
+            .collect();
         (
             EntitiesData {
                 boats,
                 items: drops,
                 orbs,
+                dummies,
             },
             seat,
         )

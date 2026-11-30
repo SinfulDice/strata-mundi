@@ -29,6 +29,9 @@ pub struct SurvivalRules {
     pub void_below: f64,
     #[serde(default = "void_damage")]
     pub void_damage: f32,
+    /// Blows: recharge, critical hits, knockback, their cost.
+    #[serde(default)]
+    pub combat: super::CombatRules,
 }
 
 fn three() -> u8 {
@@ -71,7 +74,7 @@ pub struct HungerRules {
     /// Exhaustion that costs one point of saturation, or of food once saturation is gone.
     pub per_point: f32,
     /// Exhaustion per block sprinted, per jump, per sprinting jump, per block swum, per
-    /// block broken (attacks come with combat, milestone 10).
+    /// block broken (blows: `combat.exhaustion`).
     pub sprint: f32,
     pub jump: f32,
     pub sprint_jump: f32,
@@ -139,6 +142,14 @@ pub struct ArmorRules {
     pub per_point: f32,
     /// At most this share is taken away.
     pub max: f32,
+    /// Each worn armour piece loses one use per this much damage of a hit it lessens
+    /// (one at least).
+    #[serde(default = "four")]
+    pub wear_per_damage: f32,
+}
+
+fn four() -> f32 {
+    4.0
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -209,6 +220,7 @@ impl Default for SurvivalRules {
             armor: ArmorRules {
                 per_point: 0.04,
                 max: 0.8,
+                wear_per_damage: four(),
             },
             drinking: DrinkingRules {
                 source: Identifier::builtin("strata", "water"),
@@ -222,6 +234,7 @@ impl Default for SurvivalRules {
             death_messages: three(),
             void_below: void_depth(),
             void_damage: void_damage(),
+            combat: Default::default(),
         }
     }
 }

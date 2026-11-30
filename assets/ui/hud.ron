@@ -4,11 +4,13 @@
 // level, large and boxed, against its left end); their
 // colours are in theme.ron. No armour bar: protection shows in the inventory. The
 // temperature is a scale (cold to hot, comfortable in the middle third) with a marker; its
-// label shows away from comfort, its hint for a few seconds when it gets worse.
+// label shows away from comfort, its hint for a few seconds when it gets worse. Under the
+// crosshair, the recharge of the next blow while it is not full (option).
 Screen(
     root: [
         Crosshair(id: "crosshair", anchor: Center, at: (0, 0)),
         Gauge(id: "use", anchor: Center, at: (0, 12), size: (32, 4), optional: true),
+        Gauge(id: "attack", anchor: Center, at: (0, 9), size: (16, 2), optional: true),
         Label(id: "target", anchor: Top, at: (0, 4), text: "@target", boxed: true),
         Gauge(id: "health", anchor: TopLeft, at: (4, 4), size: (104, 8), optional: true),
         Gauge(id: "stamina", anchor: TopLeft, at: (4, 14), size: (84, 5), optional: true),

@@ -1,0 +1,11 @@
+// A training dummy on its post, in sixteenths of a block around its origin (bottom
+// centre): base, post, stuffed body, arms and head; it faces north (-Z) at yaw 0.
+Model(
+    boxes: [
+        (from: (-6, 0, -6), to: (6, 1, 6)),
+        (from: (-1, 1, -1), to: (1, 12, 1)),
+        (from: (-5, 12, -3), to: (5, 24, 3)),
+        (from: (-11, 19, -2), to: (11, 22, 2)),
+        (from: (-3, 24, -3), to: (3, 30, 3)),
+    ],
+)

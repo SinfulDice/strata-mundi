@@ -53,7 +53,8 @@ impl Game {
     }
 
     pub(super) fn vitals_tick(&mut self, loader: &ColumnLoader) {
-        let living: Vec<Entity> = self.ecs.healths.iter().map(|(e, _)| e).collect();
+        // Players only: dummies are whole again on their own (`dummy`), mobs come later.
+        let living: Vec<Entity> = self.ecs.needs.iter().map(|(e, _)| e).collect();
         for entity in living {
             let (effort, fallen) = self.take_effort(entity);
             if self.is_creative_entity(entity) || (entity == self.player && self.is_dead()) {

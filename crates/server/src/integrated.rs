@@ -111,6 +111,7 @@ impl IntegratedServer {
         game.restore_boats(persistence.boats(&config.dimension), start.boat);
         game.restore_drops(persistence.drops(&config.dimension));
         game.restore_orbs(persistence.orbs(&config.dimension));
+        game.restore_dummies(persistence.dummies(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));
         if let Some(death) = start.death {
             game.restore_death(death);

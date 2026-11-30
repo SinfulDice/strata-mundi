@@ -35,6 +35,7 @@ Theme(
         // The experience level beside the bar: brighter than the bar and the prices.
         "level": "#e2ff6a",
         "use": "#f2efe8",
+        "attack": "#e8dcc0",
     },
     hurt: "#c0201870",
     // Edges of the screen when cold (frost) or hot (heat), stronger in the harmful zones.

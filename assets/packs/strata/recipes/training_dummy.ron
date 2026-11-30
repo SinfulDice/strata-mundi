@@ -1,0 +1,5 @@
+Shaped(
+    pattern: [" C ", "CWC", " S "],
+    key: {'C': Item("strata:cloth"), 'W': Item("strata:wool"), 'S': Item("strata:stick")},
+    result: Result(item: "strata:training_dummy"),
+)

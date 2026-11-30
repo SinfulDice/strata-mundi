@@ -77,6 +77,8 @@ const CODE_KEYS: &[&str] = &[
     "death-tomb",
     "death-dropped",
     "death-kept",
+    "hud-dummy-blow",
+    "hud-dummy-critical",
 ];
 
 mod tests {

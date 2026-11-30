@@ -64,3 +64,13 @@ pub struct HurtView {
     pub amount: f32,
     pub shakes: bool,
 }
+
+/// A blow the player landed on an entity (a training dummy tells the damage).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct StrikeView {
+    pub target: crate::NetEntity,
+    pub amount: f32,
+    pub critical: bool,
+    /// Damage the target took since it was last whole.
+    pub total: f32,
+}

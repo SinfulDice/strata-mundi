@@ -90,7 +90,8 @@ pub enum WorldAction {
     Drink { pos: BlockPos },
     /// Right click on an entity (get into a boat).
     Interact(NetEntity),
-    /// Left click on an entity (creative: takes a boat away).
+    /// Left click on an entity: a blow (creative: takes a boat or a dummy away; sneaking:
+    /// takes a dummy down).
     Attack(NetEntity),
 }
 
@@ -234,6 +235,8 @@ pub enum ServerMessage {
     Vitals(Box<crate::VitalsView>),
     /// The player was hurt.
     Hurt(crate::HurtView),
+    /// The player's blow landed.
+    Struck(crate::StrikeView),
     /// The player died: the death screen shows until they respawn.
     Died(Box<crate::DeathView>),
     /// The player is back, at their bed or the world's spawn point.

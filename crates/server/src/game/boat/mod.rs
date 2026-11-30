@@ -31,8 +31,8 @@ impl Game {
         Some(entity)
     }
 
-    /// Validated use of a boat item: on the surface of the aimed liquid, or on the aimed
-    /// face of a block, where the boat fits, facing where the player looks.
+    /// Validated use of a boat or dummy item: on the surface of the aimed liquid (boats),
+    /// or on the aimed face of a block, where it fits, facing where the player looks.
     pub(super) fn place_entity(
         &mut self,
         loader: &ColumnLoader,
@@ -40,9 +40,10 @@ impl Game {
         against: BlockPos,
         face: Face,
     ) -> Option<Entity> {
-        let size = self.rules.entity(kind)?.size;
+        let def = self.rules.entity(kind)?;
+        let (size, dummy) = (def.size, def.dummy.is_some());
         let aimed = loader.block(against)?;
-        let (cell, height) = match self.rules.liquid(aimed) {
+        let (cell, height) = match self.rules.liquid(aimed).filter(|_| !dummy) {
             Some(liquid) => (against, liquid.surface),
             None => (self.placement_target(loader, against, face)?, 0.0),
         };
@@ -54,6 +55,10 @@ impl Game {
         let allowed = fits && cell.is_valid(self.border) && self.in_reach(cell);
         if !allowed || !self.take_action() {
             return None;
+        }
+        if dummy {
+            // It faces the player.
+            return self.spawn_dummy(kind, position, self.look()[0] + std::f32::consts::PI);
         }
         self.spawn_boat(kind, body)
     }
@@ -75,9 +80,8 @@ impl Game {
         true
     }
 
-    /// Left click on an entity, creative only: the boat goes away (its rider gets off).
-    pub fn attack_entity(&mut self, loader: &ColumnLoader, id: NetEntity) -> bool {
-        let entity = Entity::from_bits(id.0);
+    /// Left click on a boat, creative only: it goes away (its rider gets off).
+    pub(super) fn remove_boat(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
         let reachable = self.boat_box(entity).is_some_and(|b| self.reaches(&b));
         if !(reachable && self.is_creative()) || !self.take_action() {
             return false;

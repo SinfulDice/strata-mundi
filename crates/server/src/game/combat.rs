@@ -1,0 +1,144 @@
+//! Blows (left click on an entity): checked against the reach and the line of sight,
+//! charged since the last blow (the held weapon's attack speed), critical while
+//! falling, pushing the target away; they cost stamina and wear the weapon.
+
+use super::Game;
+use crate::ecs::Entity;
+use crate::loader::ColumnLoader;
+use glam::DVec3;
+use strata_core::content::HitBox;
+use strata_core::physics::{Aabb, Terrain};
+use strata_core::raycast::{ray_box, raycast};
+use strata_core::survival::{CombatRules, blow_damage, charge, engine, is_critical, knockback};
+use strata_protocol::{NetEntity, ServerMessage, StrikeView};
+
+/// Room left for rounding between the client's aim and the server's check, in blocks.
+const REACH_MARGIN: f64 = 0.5;
+
+/// What the hand strikes with: damage, blows per second, uses a blow takes.
+struct Weapon {
+    damage: f32,
+    speed: f32,
+    wear: u16,
+}
+
+impl Game {
+    /// Left click on an entity: a blow on a living one; creative takes boats and dummies
+    /// away; sneaking takes a dummy down.
+    pub fn attack_entity(&mut self, loader: &ColumnLoader, id: NetEntity) -> bool {
+        let entity = Entity::from_bits(id.0);
+        if self.ecs.boats.get(entity).is_some() {
+            return self.remove_boat(loader, entity);
+        }
+        let sneaking = (self.ecs.controls.get(self.player)).is_some_and(|c| c.sneaking);
+        let reachable = self
+            .target_box(entity)
+            .is_some_and(|b| self.can_strike(loader, &b));
+        if !reachable || !self.take_action() {
+            return false;
+        }
+        if self.ecs.dummies.get(entity).is_some() && (sneaking || self.is_creative()) {
+            self.take_down_dummy(entity);
+            return true;
+        }
+        self.strike(entity)
+    }
+
+    /// The box of a living entity that can be struck.
+    fn target_box(&self, entity: Entity) -> Option<Aabb> {
+        self.ecs.healths.get(entity)?;
+        if entity == self.player {
+            return None;
+        }
+        self.dummy_box(entity)
+    }
+
+    /// Within reach of the eyes, and no solid block in between.
+    fn can_strike(&self, loader: &ColumnLoader, target: &Aabb) -> bool {
+        let Some(body) = self.player_body() else {
+            return false;
+        };
+        let eyes = body.eyes();
+        let reach = self.rules.survival.rules.combat.reach + REACH_MARGIN;
+        let closest = eyes.clamp(target.min, target.max);
+        if closest.distance(eyes) > reach {
+            return false;
+        }
+        let centre = (target.min + target.max) / 2.0;
+        let Some(direction) = (centre - eyes).try_normalize() else {
+            return true;
+        };
+        let Some(entry) = ray_box(eyes, direction, target.min, target.max, reach * 2.0) else {
+            return true;
+        };
+        let terrain = self.terrain(loader);
+        let wall = raycast(eyes, direction, entry, |pos| {
+            terrain.solid(pos.x, pos.y, pos.z).then_some(HitBox::FULL)
+        });
+        wall.is_none()
+    }
+
+    fn strike(&mut self, target: Entity) -> bool {
+        let rules = self.rules.survival.rules.combat.clone();
+        let weapon = self.held_weapon(&rules);
+        let tick = self.tick;
+        let Some(control) = self.ecs.controls.get_mut(self.player) else {
+            return false;
+        };
+        let since = control
+            .last_attack
+            .map_or(u64::MAX, |last| tick.saturating_sub(last));
+        control.last_attack = Some(tick);
+        control.exertion.attacks = control.exertion.attacks.saturating_add(1);
+        let charge = charge(since, weapon.speed);
+        let Some(body) = self.player_body().copied() else {
+            return false;
+        };
+        let falling = !body.on_ground && !body.flying && body.velocity.y < 0.0;
+        let critical = is_critical(charge, falling, &rules);
+        let amount = blow_damage(weapon.damage, charge, critical, &rules);
+        let dealt = self.hurt(target, &engine("attack"), amount);
+        let resistance = self.dummy_resistance(target).unwrap_or(0.0);
+        let to = self.target_box(target).map_or(body.position, |b| base(&b));
+        let push = knockback(body.position, to, charge, resistance, &rules);
+        let total = self.dummy_struck(target, dealt, push);
+        self.wear_held(weapon.wear);
+        self.messages.push(ServerMessage::Struck(StrikeView {
+            target: NetEntity(target.to_bits()),
+            amount: dealt,
+            critical,
+            total,
+        }));
+        true
+    }
+
+    /// The held stack as a weapon: its damage and speed, or a fist's (a tool still wears).
+    fn held_weapon(&self, rules: &CombatRules) -> Weapon {
+        let held = self.held_stats();
+        let weapon = held.as_ref().and_then(|(_, stats)| stats.weapon);
+        let durable = held
+            .as_ref()
+            .is_some_and(|(stack, _)| stack.durability.is_some());
+        match weapon {
+            Some(weapon) => Weapon {
+                damage: weapon.damage,
+                speed: weapon.attack_speed,
+                wear: rules.weapon_wear,
+            },
+            None => Weapon {
+                damage: rules.fist_damage,
+                speed: rules.fist_speed,
+                wear: if durable { rules.tool_wear } else { 0 },
+            },
+        }
+    }
+}
+
+/// Where a box stands: the middle of its base.
+fn base(aabb: &Aabb) -> DVec3 {
+    DVec3::new(
+        (aabb.min.x + aabb.max.x) / 2.0,
+        aabb.min.y,
+        (aabb.min.z + aabb.max.z) / 2.0,
+    )
+}

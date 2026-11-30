@@ -33,7 +33,7 @@ pub use block::{
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
-pub use entity::{DroppedItemDef, EntityDef, EntityType, ModelBox, XpOrbDef};
+pub use entity::{DroppedItemDef, DummyDef, EntityDef, EntityType, ModelBox, XpOrbDef};
 pub use facing::{FRONTS, Facing};
 pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
 pub use fluid::{

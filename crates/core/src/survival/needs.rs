@@ -64,6 +64,8 @@ pub struct Exertion {
     pub swum: f32,
     pub mined: u16,
     pub dashes: u8,
+    /// Blows given.
+    pub attacks: u8,
 }
 
 /// What the body around the needs is like this tick.
@@ -144,12 +146,14 @@ impl Needs {
             + f32::from(effort.jumps) * hunger.jump
             + f32::from(effort.sprint_jumps) * hunger.sprint_jump
             + effort.swum * hunger.swim
-            + f32::from(effort.mined) * hunger.mine;
+            + f32::from(effort.mined) * hunger.mine
+            + f32::from(effort.attacks) * rules.combat.exhaustion;
         self.add_exhaustion(exhaustion * factor, rules, &context.options);
         let stamina = &rules.stamina;
         let spent = f32::from(effort.sprint_ticks) * stamina.sprint
             + f32::from(effort.jumps + effort.sprint_jumps) * stamina.jump
-            + f32::from(effort.dashes) * stamina.dash;
+            + f32::from(effort.dashes) * stamina.dash
+            + f32::from(effort.attacks) * rules.combat.stamina;
         if spent > 0.0 && context.options.stamina {
             self.stamina = (self.stamina - spent).max(0.0);
             self.rest = 0;

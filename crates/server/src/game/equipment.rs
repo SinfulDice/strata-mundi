@@ -1,10 +1,10 @@
 //! What the player wears, each tick: armour slows, and equipment gives its movement
 //! abilities (double jump, dash, climbing) unless the world turns them off. Worked out
-//! again only when a worn slot changes (`WornCache`).
+//! again only when a worn slot changes (`WornCache`). Hits wear the armour.
 
 use super::Game;
 use std::sync::Arc;
-use strata_core::inventory::worn_slots;
+use strata_core::inventory::{ARMOR, wear_slot, worn_slots};
 use strata_core::physics::Mobility;
 use strata_core::worn::{Equipment, worn_stats};
 
@@ -36,6 +36,26 @@ impl Game {
                 Mobility::default()
             };
         }
+    }
+
+    /// Survival: a hit of `amount` that armour lessens wears every armour piece worn.
+    pub(super) fn wear_armor(&mut self, amount: f32) {
+        if self.is_creative() {
+            return;
+        }
+        let per = self.rules.survival.rules.armor.wear_per_damage.max(0.1);
+        let uses = ((amount / per).floor() as u16).max(1);
+        let mode = self.durability;
+        self.with_inventory(|inventory, rules| {
+            for slot in ARMOR {
+                let armour = (inventory.slots.get(slot))
+                    .and_then(|stack| rules.items().get(stack.item))
+                    .is_some_and(|item| item.gear.armor.is_some());
+                if armour {
+                    wear_slot(&mut inventory.slots.slots[slot], uses, mode);
+                }
+            }
+        });
     }
 
     /// World option: equipment may give movement abilities.

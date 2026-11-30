@@ -1,0 +1,8 @@
+// A training dummy: put down like a boat, it takes blows, tells the damage dealt and is
+// whole again after a few quiet seconds; it never dies. Sneak and hit to take it down.
+Entity(
+    model: "strata:training_dummy",
+    texture: "strata:training_dummy_cloth",
+    size: (0.75, 1.875),
+    dummy: Some(Dummy(health: 1000.0, heal_after: 100, knockback_resistance: 0.8)),
+)

@@ -16,7 +16,7 @@ pub use messages::{
     ActionId, BiomeInfo, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState,
     MAX_PENDING_ACTIONS, NetEntity, ServerMessage, WorldAction,
 };
-pub use vitals::{EffectView, ExperienceView, HurtView, TemperatureView, VitalsView};
+pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};
 
 /// Bounds of `ClientMessage::ViewDistance`, in columns: the client asks for a little

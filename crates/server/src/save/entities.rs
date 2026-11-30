@@ -1,5 +1,5 @@
 //! `entities/<namespace>/<dimension>.ron`: the entities of one dimension (boats, items
-//! on the ground, experience orbs).
+//! on the ground, experience orbs, training dummies).
 //! A world saved before entities existed simply has no such file.
 
 use super::stacks::SavedStack;
@@ -18,6 +18,18 @@ pub struct EntitiesData {
     pub items: Vec<SavedDrop>,
     #[serde(default)]
     pub orbs: Vec<SavedOrb>,
+    #[serde(default)]
+    pub dummies: Vec<SavedDummy>,
+}
+
+/// A training dummy by type identifier.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename = "Dummy")]
+pub struct SavedDummy {
+    pub kind: Identifier,
+    pub position: [f64; 3],
+    #[serde(default)]
+    pub yaw: f32,
 }
 
 /// An experience orb, with its age.
