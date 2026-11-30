@@ -14,7 +14,7 @@ Theme(
     field: "#151412",
     gauge: "#8a7444",
     shade: "#00000080",
-    // Text of a price one can pay (and the experience level), and of one one cannot.
+    // Text of a price one can pay, and of one one cannot.
     good: "#8fd14f",
     bad: "#e86050",
     // HUD bars: health red, stamina green, mana blue, food brown, thirst light blue;
@@ -32,6 +32,8 @@ Theme(
         "temperature_hot": "#e0a040",
         "temperature_scorching": "#c8402e",
         "experience": "#8fd14f",
+        // The experience level beside the bar: brighter than the bar and the prices.
+        "level": "#e2ff6a",
         "use": "#f2efe8",
     },
     hurt: "#c0201870",

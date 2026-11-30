@@ -1,5 +1,5 @@
 # Experience (v0.3, milestone 9)
-hud-level = <c:good>{ $level }</c>
+hud-level = { $level }
 subtitle-xp-pickup = SHINY BALLZ GOT
 subtitle-level-up = LEVL UP!!
 feedback-anvil-too-expensive = U NEEDZ { $levels ->

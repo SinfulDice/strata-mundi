@@ -205,5 +205,5 @@ fn experience_is_added_set_and_queried() {
         cycle: DayCycle::default(),
     };
     assert_eq!(console.run("xp add 1").feedback.key, "command-not-allowed");
-    assert_eq!(game.experience().points, 0);
+    assert_eq!(game.experience(game.player).points, 0);
 }

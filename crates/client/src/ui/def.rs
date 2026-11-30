@@ -60,6 +60,13 @@ pub enum Node {
         /// Width beyond which the text goes on to the next line (none: one line).
         #[serde(default)]
         wrap: Option<u32>,
+        /// The point of the label put on the anchor point (the same as `anchor` if none):
+        /// `Right` keeps its right edge in place whatever the text's length.
+        #[serde(default)]
+        origin: Option<Anchor>,
+        /// Text colour, by name among the theme's HUD colours (`bars`).
+        #[serde(default)]
+        color: Option<String>,
     },
     /// `text` as for labels; `@name` gives buttons whose caption changes (on/off, modes).
     Button {

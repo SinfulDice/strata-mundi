@@ -3,7 +3,7 @@
 use super::anvil_tests::{RESULT, at_anvil, click, item, request, stack, upgrade_index};
 use super::tests::{World, block, hold, mine, wait, world};
 use super::*;
-use strata_core::cooking::{FURNACE_OUTPUT, FurnaceState};
+use strata_core::cooking::FurnaceState;
 use strata_core::experience::XpCost;
 use strata_core::inventory::{Click, SlotRef};
 use strata_core::physics::ItemBody;
@@ -43,11 +43,11 @@ fn diamond_ore_leaves_orbs_that_fly_to_the_player() {
     let pickaxe = item(&w, "strata:iron_pickaxe");
     hold(&mut w, Some(pickaxe));
     assert!(!mine(&mut w, ore).is_empty());
-    let left: u32 = orb_points(&w).iter().sum::<u32>() + w.game.experience().points;
+    let left: u32 = orb_points(&w).iter().sum::<u32>() + w.game.experience(w.game.player).points;
     assert!((3..=7).contains(&left), "{left}");
     wait(&mut w, 40);
     assert!((w.game.ecs.orbs.len() == 0), "taken");
-    assert_eq!(w.game.experience().points, left);
+    assert_eq!(w.game.experience(w.game.player).points, left);
 }
 
 #[test]
@@ -63,7 +63,7 @@ fn no_orb_without_the_right_tool_or_in_creative() {
     assert!(!mine(&mut w, ore).is_empty());
     wait(&mut w, 40);
     assert_eq!(
-        w.game.experience().points,
+        w.game.experience(w.game.player).points,
         0,
         "a stone pickaxe harvests nothing"
     );
@@ -124,34 +124,6 @@ fn orbs_expire_and_stay_within_the_limit() {
 }
 
 #[test]
-fn taking_cooked_iron_gives_the_furnace_experience() {
-    let mut w = survival();
-    let spot = BlockPos::new(10, 64, 10);
-    assert!(
-        w.loader
-            .set_block(spot, block(&w.content, "strata:furnace"))
-    );
-    assert!(w.game.open_block(&w.loader, spot));
-    let ingots = stack(&w, "strata:iron_ingot", 3);
-    let entity = w.game.block_entities.get_mut(&spot).unwrap();
-    entity.container.slots[FURNACE_OUTPUT] = Some(ingots);
-    entity.furnace = Some(FurnaceState {
-        experience: 2.1,
-        ..FurnaceState::default()
-    });
-    let output = SlotRef::open(FURNACE_OUTPUT);
-    click(&mut w, output, Click::Secondary);
-    let half = w.game.experience().points;
-    assert!((1..=2).contains(&half), "two thirds of 2.1: {half}");
-    click(&mut w, SlotRef::player(20), Click::Primary);
-    click(&mut w, output, Click::Primary);
-    let all = w.game.experience().points;
-    assert!((1..=3).contains(&all), "2.1 in all: {all}");
-    let state = w.game.block_entities[&spot].furnace.clone().unwrap();
-    assert_eq!(state.experience, 0.0);
-}
-
-#[test]
 fn a_broken_furnace_leaves_its_experience() {
     let mut w = survival();
     let spot = BlockPos::new(10, 64, 10);
@@ -168,7 +140,7 @@ fn a_broken_furnace_leaves_its_experience() {
     let pickaxe = item(&w, "strata:iron_pickaxe");
     hold(&mut w, Some(pickaxe));
     assert!(!mine(&mut w, spot).is_empty());
-    let left: u32 = orb_points(&w).iter().sum::<u32>() + w.game.experience().points;
+    let left: u32 = orb_points(&w).iter().sum::<u32>() + w.game.experience(w.game.player).points;
     assert_eq!(left, 9);
 }
 
@@ -181,9 +153,9 @@ fn the_anvil_takes_levels_and_refuses_without_them() {
     let sharpening = upgrade_index(&w, "strata:sharpening");
     request(&mut w, InventoryRequest::ChooseUpgrade(Some(sharpening)));
     let rules = std::sync::Arc::clone(&w.game.rules.experience);
-    let mut poor = w.game.experience();
+    let mut poor = w.game.experience(w.game.player);
     poor.set_level(1, 0.5, &rules);
-    w.game.set_experience(poor);
+    w.game.set_experience(w.game.player, poor);
     w.game.take_messages();
     click(&mut w, RESULT, Click::Primary);
     let messages = w.game.take_messages();
@@ -191,14 +163,14 @@ fn the_anvil_takes_levels_and_refuses_without_them() {
         |m| matches!(m, ServerMessage::Feedback(f) if f.key == "feedback-anvil-too-expensive"),
     );
     assert!(refused, "a message says why");
-    assert_eq!(w.game.experience(), poor, "nothing paid");
+    assert_eq!(w.game.experience(w.game.player), poor, "nothing paid");
     assert!(w.game.inventory().cursor.is_none(), "nothing taken");
-    w.game.grant_xp(30);
-    let level = w.game.experience().level(&rules);
+    w.game.grant_xp(w.game.player, 30);
+    let level = w.game.experience(w.game.player).level(&rules);
     click(&mut w, RESULT, Click::Primary);
     assert!(w.game.inventory().cursor.is_some(), "taken");
     assert_eq!(
-        w.game.experience().level(&rules),
+        w.game.experience(w.game.player).level(&rules),
         level - 2,
         "two levels paid"
     );
@@ -207,10 +179,63 @@ fn the_anvil_takes_levels_and_refuses_without_them() {
 #[test]
 fn creative_pays_nothing() {
     let mut w = world();
-    assert!(w.game.can_pay_xp(XpCost::Levels(1000)));
-    assert!(w.game.pay_xp(XpCost::Levels(1000)));
-    assert_eq!(w.game.experience().points, 0);
+    assert!(w.game.can_pay_xp(w.game.player, XpCost::Levels(1000)));
+    assert!(w.game.pay_xp(w.game.player, XpCost::Levels(1000)));
+    assert_eq!(w.game.experience(w.game.player).points, 0);
     w.game.set_mode(GameMode::Survival);
-    assert!(!w.game.can_pay_xp(XpCost::Levels(1)));
-    assert!(!w.game.pay_xp(XpCost::Points(1)));
+    assert!(!w.game.can_pay_xp(w.game.player, XpCost::Levels(1)));
+    assert!(!w.game.pay_xp(w.game.player, XpCost::Points(1)));
+}
+
+#[test]
+fn a_failed_take_at_the_anvil_costs_nothing() {
+    let w = world();
+    let sword = stack(&w, "strata:iron_sword", 1);
+    let copper = stack(&w, "strata:copper_ingot", 2);
+    let mut w = at_anvil(sword, Some(copper));
+    let sharpening = upgrade_index(&w, "strata:sharpening");
+    request(&mut w, InventoryRequest::ChooseUpgrade(Some(sharpening)));
+    let dirt = stack(&w, "strata:dirt", 5);
+    w.game
+        .with_inventory(|inventory, _| inventory.slots.slots[20] = Some(dirt));
+    click(&mut w, SlotRef::player(20), Click::Primary);
+    let before = w.game.experience(w.game.player);
+    click(&mut w, RESULT, Click::Primary);
+    let inventory = w.game.inventory();
+    let held = inventory.cursor.map(|stack| stack.item);
+    assert_eq!(
+        held,
+        Some(item(&w, "strata:dirt")),
+        "the result is not taken"
+    );
+    assert_eq!(w.game.experience(w.game.player), before, "nothing paid");
+}
+
+#[test]
+fn orbs_left_with_a_delay_wait_and_the_dead_take_nothing() {
+    let mut w = survival();
+    let near = DVec3::new(8.5, 64.0, 8.5);
+    w.game.spawn_xp_after(5, near, 20);
+    wait(&mut w, 10);
+    assert_eq!(orb_points(&w).iter().sum::<u32>(), 5, "still waiting");
+    wait(&mut w, 20);
+    assert_eq!(w.game.experience(w.game.player).points, 5);
+    let player = w.game.player;
+    w.game.ecs.healths.get_mut(player).unwrap().current = 0.0;
+    lay_orbs(&mut w, &[(3, near)]);
+    wait(&mut w, 1);
+    assert_eq!(orb_points(&w), vec![3], "a dead player takes no orb");
+}
+
+#[test]
+fn without_an_orb_entity_the_points_go_straight_to_the_player() {
+    let mut w = super::tests::world_with(|content| {
+        for (_, _, entity) in content.entities.iter_mut() {
+            entity.xp_orb = None;
+        }
+    });
+    w.game.set_mode(GameMode::Survival);
+    w.game.spawn_xp(12, FAR);
+    assert_eq!(w.game.ecs.orbs.len(), 0);
+    assert_eq!(w.game.experience(w.game.player).points, 12);
 }

@@ -33,7 +33,7 @@ pub struct VitalsView {
     pub experience: ExperienceView,
 }
 
-/// The experience bar: level, the bar's filling (in hundredths) and all the points.
+/// The experience bar: level, the bar's filling (0 to 1) and all the points.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct ExperienceView {
     pub level: u32,

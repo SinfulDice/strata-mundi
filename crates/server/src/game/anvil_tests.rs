@@ -40,7 +40,7 @@ pub(super) fn stack(w: &World, name: &str, count: u16) -> ItemStack {
 pub(super) fn at_anvil(item: ItemStack, material: Option<ItemStack>) -> World {
     let mut w = world();
     w.game.set_mode(GameMode::Survival);
-    w.game.grant_xp(1395);
+    w.game.grant_xp(w.game.player, 1395);
     assert!(w.loader.set_block(SPOT, block(&w.content, "strata:anvil")));
     assert!(w.game.open_block(&w.loader, SPOT));
     put(&mut w, 9, item);

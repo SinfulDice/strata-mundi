@@ -215,31 +215,30 @@ impl Console<'_> {
     /// `query`; points unless `levels` is said.
     fn experience(&mut self, args: &[&str]) -> Option<Feedback> {
         let rules = std::sync::Arc::clone(&self.game.rules.experience);
-        let mut xp = self.game.experience();
+        let player = self.game.player;
+        let mut xp = self.game.experience(player);
         match args {
             [] | ["query"] => {}
-            ["add" | "set", amount, unit @ ..] => {
+            [op @ ("add" | "set"), amount, unit @ ..] => {
                 let amount = amount.parse::<i64>().ok()?;
                 let levels = match unit {
                     [] | ["points"] => false,
                     ["levels"] => true,
                     _ => return None,
                 };
-                let add = args.first() == Some(&"add");
-                match (add, levels) {
+                let points = |n: i64| n.clamp(0, i64::from(u32::MAX)) as u32;
+                match (*op == "add", levels) {
                     (true, true) => xp.add_levels(amount, &rules),
-                    (true, false) if amount < 0 => {
-                        xp.remove_points(amount.unsigned_abs().min(u64::from(u32::MAX)) as u32)
-                    }
-                    (true, false) => xp.add_points(amount.min(i64::from(u32::MAX)) as u32, &rules),
-                    (false, true) => xp.set_level(amount.max(0) as u32, 0.0, &rules),
-                    (false, false) => xp.points = amount.clamp(0, i64::from(u32::MAX)) as u32,
+                    (true, false) if amount < 0 => xp.remove_points(points(-amount)),
+                    (true, false) => xp.add_points(points(amount), &rules),
+                    (false, true) => xp.set_level(points(amount), 0.0, &rules),
+                    (false, false) => xp.points = points(amount),
                 }
-                self.game.set_experience(xp);
+                self.game.set_experience(player, xp);
             }
             _ => return None,
         }
-        let xp = self.game.experience();
+        let xp = self.game.experience(player);
         let args = [
             ("level", xp.level(&rules).to_string()),
             ("points", xp.points.to_string()),

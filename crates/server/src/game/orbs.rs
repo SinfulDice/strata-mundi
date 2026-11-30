@@ -21,16 +21,34 @@ const SPRING: f64 = 0.1;
 impl Game {
     /// Leaves `points` as orbs at `position`, split into the pack's orb values.
     pub fn spawn_xp(&mut self, points: u32, position: DVec3) {
+        self.spawn_xp_after(points, position, 0);
+    }
+
+    /// `spawn_xp`, the orbs waiting `pickup_delay` ticks before they can be taken (what a
+    /// player who died leaves). Without an orb entity in the packs, the player gets the
+    /// points straight away.
+    pub fn spawn_xp_after(&mut self, points: u32, position: DVec3, pickup_delay: u32) {
+        if self.rules.xp_orb_entity().is_none() {
+            self.grant_xp(self.player, points);
+            return;
+        }
         let values = self.rules.experience.split_orbs(points);
         for (index, value) in values.into_iter().enumerate() {
             let angle = index as f64 * 2.4;
             let push = DVec3::new(angle.cos() * SPRING, SPRING * 2.0, angle.sin() * SPRING);
-            self.spawn_orb(value, ItemBody::at(position, push), 0);
+            let body = ItemBody::at(position, push);
+            self.spawn_orb(value, body, (0, pickup_delay));
         }
     }
 
-    /// One orb; past the limit, its points join the nearest orb instead.
-    fn spawn_orb(&mut self, points: u32, body: ItemBody, age: u32) -> Option<Entity> {
+    /// One orb of `age` and pickup delay; past the limit, its points join the nearest orb
+    /// instead.
+    fn spawn_orb(
+        &mut self,
+        points: u32,
+        body: ItemBody,
+        (age, delay): (u32, u32),
+    ) -> Option<Entity> {
         let (kind, def) = self.rules.xp_orb_entity()?;
         if points == 0 || !body.position.is_finite() || !body.velocity.is_finite() {
             return None;
@@ -45,6 +63,7 @@ impl Game {
             points,
             body,
             age,
+            pickup_delay: delay,
             sent,
         };
         self.ecs.orbs.insert(entity, orb);
@@ -75,7 +94,7 @@ impl Game {
             return;
         };
         let lifetime = u64::from(def.lifetime) * u64::from(TICKS_PER_SECOND);
-        let eyes = self.player_body().map(|body| body.eyes());
+        let eyes = (self.player_body().filter(|_| self.player_alive())).map(|body| body.eyes());
         let terrain = WorldTerrain {
             loader,
             rules: &self.rules,
@@ -84,16 +103,18 @@ impl Game {
         let (mut expired, mut moved) = (Vec::new(), Vec::new());
         for (entity, orb) in self.ecs.orbs.iter_mut() {
             orb.age = orb.age.saturating_add(1);
+            orb.pickup_delay = orb.pickup_delay.saturating_sub(1);
             if lifetime > 0 && u64::from(orb.age) >= lifetime {
                 expired.push(entity);
                 continue;
             }
-            if let Some(eyes) = eyes {
+            if !super::drops::column_loaded(&terrain, orb.body.position) {
+                continue;
+            }
+            if let Some(eyes) = eyes.filter(|_| orb.pickup_delay == 0) {
                 attract(&mut orb.body, eyes, &def);
             }
-            if super::drops::column_loaded(&terrain, orb.body.position)
-                && step_item(&mut orb.body, ORB_SIZE, &terrain)
-            {
+            if step_item(&mut orb.body, ORB_SIZE, &terrain) {
                 moved.push(entity);
             }
         }
@@ -172,13 +193,14 @@ impl Game {
         true
     }
 
-    /// Orbs within reach of the player's body give their points.
+    /// Orbs within reach of the living player's body give their points.
     fn take_orbs(&mut self, radius: f64) {
-        let Some(body) = self.player_body().copied() else {
+        let Some(body) = self.player_body().copied().filter(|_| self.player_alive()) else {
             return;
         };
         let reach = body.aabb();
         let near: Vec<(Entity, u32)> = (self.ecs.orbs.iter())
+            .filter(|(_, orb)| orb.pickup_delay == 0)
             .filter(|(_, orb)| {
                 let centre = orb.body.position + DVec3::Y * (ORB_SIZE / 2.0);
                 centre.clamp(reach.min, reach.max).distance(centre) <= radius
@@ -186,9 +208,13 @@ impl Game {
             .map(|(entity, orb)| (entity, orb.points))
             .collect();
         for (entity, points) in near {
-            self.grant_xp(points);
+            self.grant_xp(self.player, points);
             self.remove_orb(entity);
         }
+    }
+
+    fn player_alive(&self) -> bool {
+        (self.ecs.healths.get(self.player)).is_none_or(|health| !health.is_dead())
     }
 
     fn remove_orb(&mut self, entity: Entity) {
@@ -206,7 +232,7 @@ impl Game {
 
     pub fn restore_orbs(&mut self, orbs: Vec<(u32, ItemBody, u32)>) {
         for (points, body, age) in orbs {
-            self.spawn_orb(points, body, age);
+            self.spawn_orb(points, body, (age, 0));
         }
     }
 }

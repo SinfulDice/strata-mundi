@@ -4,20 +4,20 @@
 use crate::game::{BlockEntities, BlockEntity, Game};
 use crate::loader::ColumnLoader;
 use crate::save::{
-    BlockEntitiesData, EntitiesData, PlayerData, SavedBlockEntity, SavedBoat, SavedDrop,
-    SavedInventory, SavedOrb, SavedVitals, WorldFolder, WorldMeta, back_up,
+    BlockEntitiesData, PlayerData, SavedBlockEntity, SavedInventory, SavedVitals, WorldFolder,
+    WorldMeta, back_up,
 };
 use glam::DVec3;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 use strata_core::content::Content;
-use strata_core::content::{EntityTypeId, RecipeId};
+use strata_core::content::RecipeId;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
 use strata_core::inventory::{HOTBAR, ItemStack, PlayerInventory};
-use strata_core::physics::{BoatBody, Body, ItemBody};
+use strata_core::physics::Body;
 
 const MAX_ICON_BYTES: usize = 256 * 1024;
 
@@ -135,45 +135,6 @@ impl Persistence {
         }
     }
 
-    /// Boats saved in `dimension`; those whose type is gone (pack removed) are dropped.
-    pub fn boats(&self, dimension: &DimensionId) -> Vec<Option<(EntityTypeId, BoatBody)>> {
-        let data = self.entities_data(dimension);
-        let entities = &self.content.entities;
-        data.boats
-            .into_iter()
-            .map(|boat| {
-                let kind = entities.key(&boat.kind)?;
-                let position = DVec3::from_array(boat.position);
-                let usable = position.is_finite() && boat.yaw.is_finite();
-                usable.then(|| (kind, BoatBody::at(position, boat.yaw)))
-            })
-            .collect()
-    }
-
-    /// Items on the ground saved in `dimension`; unknown items are dropped.
-    pub fn drops(&self, dimension: &DimensionId) -> Vec<(ItemStack, ItemBody, u32)> {
-        let items = &self.content.items;
-        self.entities_data(dimension)
-            .items
-            .into_iter()
-            .filter_map(|drop| {
-                let position = DVec3::from_array(drop.position);
-                let stack = drop.stack.to_stack(items)?;
-                Some((stack, ItemBody::at(position, DVec3::ZERO), drop.age))
-            })
-            .collect()
-    }
-
-    /// Experience orbs saved in `dimension`: points, body, age.
-    pub fn orbs(&self, dimension: &DimensionId) -> Vec<(u32, ItemBody, u32)> {
-        let orbs = self.entities_data(dimension).orbs.into_iter();
-        orbs.map(|orb| {
-            let body = ItemBody::at(DVec3::from_array(orb.position), DVec3::ZERO);
-            (orb.points, body, orb.age)
-        })
-        .collect()
-    }
-
     /// Container contents saved in `dimension`.
     pub fn block_entities(&self, dimension: &DimensionId) -> BlockEntities {
         let Some(folder) = &self.folder else {
@@ -200,16 +161,6 @@ impl Persistence {
                 (BlockPos::new(x, y, z), entity)
             })
             .collect()
-    }
-
-    fn entities_data(&self, dimension: &DimensionId) -> EntitiesData {
-        let Some(folder) = &self.folder else {
-            return EntitiesData::default();
-        };
-        folder.read_entities(dimension).unwrap_or_else(|error| {
-            tracing::error!(%error, "entities unreadable: none loaded");
-            EntitiesData::default()
-        })
     }
 
     /// Folder of the modified columns of `dimension`, if the world is saved.
@@ -278,7 +229,7 @@ impl Persistence {
                 .chain(game.unknown_recipes.iter().cloned())
                 .collect(),
             vitals: game.saved_vitals(),
-            experience: game.experience().points,
+            experience: game.experience(game.player).points,
         })
     }
 
@@ -305,48 +256,6 @@ impl Persistence {
         BlockEntitiesData { entities }
     }
 
-    fn entities_to_save(&self, game: &Game) -> (EntitiesData, Option<usize>) {
-        let (boats, seat) = game.saved_boats();
-        let entities = &self.content.entities;
-        let boats = boats
-            .into_iter()
-            .filter_map(|(kind, body)| {
-                Some(SavedBoat {
-                    kind: entities.identifier(kind)?.clone(),
-                    position: body.position.to_array(),
-                    yaw: body.yaw,
-                })
-            })
-            .collect();
-        let items = &self.content.items;
-        let drops = game
-            .saved_drops()
-            .into_iter()
-            .filter_map(|(stack, body, age)| {
-                Some(SavedDrop {
-                    stack: crate::save::SavedStack::from_stack(&stack, items)?,
-                    position: body.position.to_array(),
-                    age,
-                })
-            })
-            .collect();
-        let orbs = (game.saved_orbs().into_iter())
-            .map(|(points, body, age)| SavedOrb {
-                points,
-                position: body.position.to_array(),
-                age,
-            })
-            .collect();
-        (
-            EntitiesData {
-                boats,
-                items: drops,
-                orbs,
-            },
-            seat,
-        )
-    }
-
     /// The saved inventory; a world from before v0.3 gets its hotbar back, one of each
     /// item. Items that no longer exist (pack removed) leave an empty slot.
     fn inventory_from(&self, player: &PlayerData) -> PlayerInventory {
@@ -369,6 +278,8 @@ impl Persistence {
 fn is_small_png(bytes: &[u8]) -> bool {
     bytes.len() <= MAX_ICON_BYTES && bytes.starts_with(b"\x89PNG\r\n\x1a\n")
 }
+
+mod entities;
 
 #[cfg(test)]
 #[path = "persistence_tests.rs"]

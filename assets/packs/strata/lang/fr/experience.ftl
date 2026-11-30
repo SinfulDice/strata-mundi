@@ -1,5 +1,5 @@
 # Expérience (v0.3, jalon 9)
-hud-level = <c:good>{ $level }</c>
+hud-level = { $level }
 subtitle-xp-pickup = Expérience ramassée
 subtitle-level-up = Niveau supérieur
 feedback-anvil-too-expensive = Il vous faut { $levels ->

@@ -5,7 +5,7 @@
 use crate::models::{ModelKind, ModelPose};
 use glam::DVec3;
 use std::collections::HashMap;
-use strata_core::content::{EntityTypeId, ItemId};
+use strata_core::content::{Content, EntityTypeId, ItemId};
 use strata_core::physics::TICK;
 use strata_protocol::{EntityState, NetEntity};
 
@@ -76,13 +76,11 @@ pub struct ClientEntities {
 }
 
 impl ClientEntities {
-    pub fn spawn(&mut self, state: EntityState) {
-        self.spawn_as(state, false);
-    }
-
-    /// An experience orb (or anything else that floats and glows).
-    pub fn spawn_glowing(&mut self, state: EntityState) {
-        self.spawn_as(state, true);
+    /// A new entity; experience orbs (by their type in `content`) float and glow.
+    pub fn spawn_from(&mut self, state: EntityState, content: &Content) {
+        let entities = &content.entities;
+        let glows = entities.get(state.kind).is_some_and(|e| e.xp_orb.is_some());
+        self.spawn_as(state, glows);
     }
 
     fn spawn_as(&mut self, state: EntityState, glows: bool) {
@@ -166,7 +164,7 @@ mod tests {
     #[test]
     fn moves_are_spread_over_one_tick() {
         let mut entities = ClientEntities::default();
-        entities.spawn(state(0.0, 0.0));
+        entities.spawn_as(state(0.0, 0.0), false);
         entities.moved(NetEntity(1), [1.0, 64.0, 0.0], 0.5);
         entities.advance(TICK / 2.0);
         let halfway = entities.pose(NetEntity(1)).unwrap();
@@ -181,7 +179,7 @@ mod tests {
     #[test]
     fn orbs_bob_and_twinkle() {
         let mut entities = ClientEntities::default();
-        entities.spawn_glowing(state(0.0, 0.0));
+        entities.spawn_as(state(0.0, 0.0), true);
         let glows: Vec<u8> = (0..8)
             .map(|_| {
                 entities.advance(0.1);
@@ -197,7 +195,7 @@ mod tests {
             })
             .collect();
         assert!(heights.iter().any(|&y| y > 64.0), "it bobs");
-        entities.spawn(state(1.0, 0.0));
+        entities.spawn_as(state(1.0, 0.0), false);
         assert!(
             entities.models().next().unwrap().2.is_none(),
             "a boat does not glow"

@@ -36,7 +36,9 @@ impl Game {
             return;
         };
         let cost = self.anvil_outcome_now().map(|outcome| outcome.xp);
-        if let Some(levels) = cost.filter(|&levels| !self.can_pay_xp(XpCost::Levels(levels))) {
+        if let Some(levels) =
+            cost.filter(|&levels| !self.can_pay_xp(self.player, XpCost::Levels(levels)))
+        {
             let feedback = Feedback::error(
                 "feedback-anvil-too-expensive",
                 &[("levels", levels.to_string())],
@@ -58,7 +60,8 @@ impl Game {
             take_outcome(window, outcome, click, rules).then_some(xp)
         });
         if let Some(levels) = paid {
-            self.pay_xp(XpCost::Levels(levels));
+            let done = self.pay_xp(self.player, XpCost::Levels(levels));
+            debug_assert!(done, "the price was checked before the result was taken");
         }
     }
 

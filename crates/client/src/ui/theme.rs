@@ -67,7 +67,7 @@ fn heat_orange() -> HexColor {
     HexColor(strata_core::texture::Rgba([255, 140, 48, 112]))
 }
 
-/// A translucent red, for themes written before the survival gauges.
+/// Defaults for themes written before experience.
 fn good_green() -> HexColor {
     HexColor(strata_core::texture::Rgba([143, 209, 79, 255]))
 }
@@ -76,6 +76,7 @@ fn bad_red() -> HexColor {
     HexColor(strata_core::texture::Rgba([232, 96, 80, 255]))
 }
 
+/// A translucent red, for themes written before the survival gauges.
 fn hurt_red() -> HexColor {
     HexColor(strata_core::texture::Rgba([192, 32, 24, 112]))
 }

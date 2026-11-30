@@ -84,15 +84,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             yaw: entity.yaw,
             item,
         };
-        if content
-            .entities
-            .get(kind)
-            .is_some_and(|e| e.xp_orb.is_some())
-        {
-            world.entities.spawn_glowing(state);
-        } else {
-            world.entities.spawn(state);
-        }
+        world.entities.spawn_from(state, content);
     }
     Ok(world)
 }

@@ -310,6 +310,9 @@ mod anvil_tests;
 mod experience_tests;
 
 #[cfg(test)]
+mod experience_furnace_tests;
+
+#[cfg(test)]
 mod hammer_tests;
 
 #[cfg(test)]

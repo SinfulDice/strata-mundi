@@ -7,6 +7,7 @@ use crate::save;
 use std::path::Path;
 use strata_core::inventory::{DataValue, OFFHAND};
 use strata_core::pack::PackSet;
+use strata_core::physics::BoatBody;
 use strata_protocol::{GameMode, NewWorld};
 
 pub(super) fn content() -> Arc<Content> {

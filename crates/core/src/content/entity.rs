@@ -215,12 +215,13 @@ fn valid_orb(orb: &XpOrbDef, source: &Path, errors: &mut Vec<PackError>) -> bool
         .all(|r| r.is_finite() && (0.0..=16.0).contains(r))
         && orb.attract_speed.is_finite()
         && (0.0..=1.0).contains(&orb.attract_speed)
-        && orb.merge_period > 0;
+        && orb.merge_period > 0
+        && orb.max_count > 0;
     if !valid {
         errors.push(PackError::invalid(
             source,
             "experience orb: radii between 0 and 16, attract_speed between 0 and 1, \
-             merge_period above 0",
+             merge_period and max_count above 0",
         ));
     }
     valid

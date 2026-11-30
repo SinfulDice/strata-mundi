@@ -94,9 +94,12 @@ impl IntegratedServer {
         if let Some(vitals) = start.vitals {
             game.restore_vitals(vitals);
         }
-        game.set_experience(strata_core::experience::Experience {
-            points: start.experience,
-        });
+        game.set_experience(
+            game.player,
+            strata_core::experience::Experience {
+                points: start.experience,
+            },
+        );
         game.unknown_recipes = game.adopt_moved_recipes(start.unknown_recipes);
         game.give_back(start.grid);
         game.set_look(start.look);

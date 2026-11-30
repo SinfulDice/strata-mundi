@@ -3,7 +3,7 @@ use std::sync::Arc;
 use strata_core::bag::Bags;
 use strata_core::content::{
     BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, FurnaceDef, Item,
-    ItemAction, ItemId, ItemKind, Registry, StationDef,
+    ItemAction, ItemId, ItemKind, Registry, StationDef, XpOrbDef,
 };
 use strata_core::cooking::{Cooking, KitDef, KitTarget};
 use strata_core::crafting::{Benches, Recipes};
@@ -55,6 +55,7 @@ pub struct BlockRules {
     pub survival: Arc<Survival>,
     /// The level curve and the orbs.
     pub experience: Arc<strata_core::experience::ExperienceRules>,
+    xp_orb: Option<(EntityTypeId, XpOrbDef)>,
 }
 
 impl BlockRules {
@@ -119,6 +120,7 @@ impl BlockRules {
             bags: Arc::new(content.bags.clone()),
             survival: Arc::new(content.survival.clone()),
             experience: Arc::new(content.experience.clone()),
+            xp_orb: xp_orb_entity(content),
             updates: Arc::new(UpdateRules::new(content)),
             mining: Arc::new(MiningRules::new(content)),
         }
@@ -219,13 +221,8 @@ impl BlockRules {
     }
 
     /// The first entity type for experience orbs, if a pack has one.
-    pub fn xp_orb_entity(&self) -> Option<(EntityTypeId, strata_core::content::XpOrbDef)> {
-        self.entities
-            .iter()
-            .enumerate()
-            .find_map(|(index, entity)| {
-                Some((EntityTypeId(u16::try_from(index).ok()?), entity.xp_orb?))
-            })
+    pub fn xp_orb_entity(&self) -> Option<(EntityTypeId, XpOrbDef)> {
+        self.xp_orb
     }
 
     /// A block that has an item can be placed (survival also needs it in hand).
@@ -341,4 +338,11 @@ fn block_items(content: &Content) -> Vec<Option<ItemId>> {
 
 fn flag(flags: &[bool], block: BlockId) -> bool {
     flags.get(usize::from(block.0)).copied().unwrap_or(false)
+}
+
+fn xp_orb_entity(content: &Content) -> Option<(EntityTypeId, XpOrbDef)> {
+    content
+        .entities
+        .iter()
+        .find_map(|(id, _, entity)| Some((id, entity.xp_orb?)))
 }

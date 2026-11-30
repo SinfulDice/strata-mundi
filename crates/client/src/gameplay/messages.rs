@@ -95,13 +95,7 @@ impl Gameplay {
             }
             ServerMessage::Feedback(feedback) => self.feedback.push(feedback),
             ServerMessage::EntitySpawned(state) => {
-                let entities = &self.info.content.entities;
-                let orb = entities.get(state.kind).is_some_and(|e| e.xp_orb.is_some());
-                if orb {
-                    self.view.world.entities.spawn_glowing(state);
-                } else {
-                    self.view.world.entities.spawn(state);
-                }
+                (self.view.world.entities).spawn_from(state, &self.info.content);
             }
             ServerMessage::EntityMoved { id, position, yaw } => {
                 self.view.world.entities.moved(id, position, yaw);

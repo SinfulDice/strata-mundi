@@ -12,6 +12,8 @@ pub(super) fn label(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         dim,
         size,
         wrap,
+        origin,
+        color,
     } = node
     else {
         return;
@@ -42,9 +44,15 @@ pub(super) fn label(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
     let line_height = d.painter.line_height() * size;
     let dims = (width + 2 * pad, line_height * lines.len() as u32 + pad);
     let rect = parent.place(*anchor, d.ctx.offset(id, *at), dims);
+    let rect = origin.map_or(rect, |origin| rect.pinned(*anchor, origin));
     let theme = d.theme();
     let (panel, light, dark) = (theme.panel.0, theme.panel_light.0, theme.panel_dark.0);
-    let color = if *dim { theme.text_dim.0 } else { theme.text.0 };
+    let named = color.as_ref().and_then(|name| theme.bars.get(name));
+    let color = match (named, *dim) {
+        (Some(named), _) => named.0,
+        (None, true) => theme.text_dim.0,
+        (None, false) => theme.text.0,
+    };
     let shadow = theme.text_shadow.0;
     if *boxed {
         d.painter.fill(rect, panel);

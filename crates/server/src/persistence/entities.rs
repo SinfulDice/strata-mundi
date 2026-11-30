@@ -1,0 +1,103 @@
+//! The entities of a dimension in its save: boats, items on the ground, experience orbs.
+
+use super::Persistence;
+use crate::game::Game;
+use crate::save::{EntitiesData, SavedBoat, SavedDrop, SavedOrb};
+use glam::DVec3;
+use strata_core::content::EntityTypeId;
+use strata_core::dimension::DimensionId;
+use strata_core::inventory::ItemStack;
+use strata_core::physics::{BoatBody, ItemBody};
+
+impl Persistence {
+    /// Boats saved in `dimension`; those whose type is gone (pack removed) are dropped.
+    pub fn boats(&self, dimension: &DimensionId) -> Vec<Option<(EntityTypeId, BoatBody)>> {
+        let data = self.entities_data(dimension);
+        let entities = &self.content.entities;
+        data.boats
+            .into_iter()
+            .map(|boat| {
+                let kind = entities.key(&boat.kind)?;
+                let position = DVec3::from_array(boat.position);
+                let usable = position.is_finite() && boat.yaw.is_finite();
+                usable.then(|| (kind, BoatBody::at(position, boat.yaw)))
+            })
+            .collect()
+    }
+
+    /// Items on the ground saved in `dimension`; unknown items are dropped.
+    pub fn drops(&self, dimension: &DimensionId) -> Vec<(ItemStack, ItemBody, u32)> {
+        let items = &self.content.items;
+        self.entities_data(dimension)
+            .items
+            .into_iter()
+            .filter_map(|drop| {
+                let position = DVec3::from_array(drop.position);
+                let stack = drop.stack.to_stack(items)?;
+                Some((stack, ItemBody::at(position, DVec3::ZERO), drop.age))
+            })
+            .collect()
+    }
+
+    /// Experience orbs saved in `dimension`: points, body, age.
+    pub fn orbs(&self, dimension: &DimensionId) -> Vec<(u32, ItemBody, u32)> {
+        let orbs = self.entities_data(dimension).orbs.into_iter();
+        orbs.map(|orb| {
+            let body = ItemBody::at(DVec3::from_array(orb.position), DVec3::ZERO);
+            (orb.points, body, orb.age)
+        })
+        .collect()
+    }
+
+    fn entities_data(&self, dimension: &DimensionId) -> EntitiesData {
+        let Some(folder) = &self.folder else {
+            return EntitiesData::default();
+        };
+        folder.read_entities(dimension).unwrap_or_else(|error| {
+            tracing::error!(%error, "entities unreadable: none loaded");
+            EntitiesData::default()
+        })
+    }
+
+    pub(super) fn entities_to_save(&self, game: &Game) -> (EntitiesData, Option<usize>) {
+        let (boats, seat) = game.saved_boats();
+        let entities = &self.content.entities;
+        let boats = boats
+            .into_iter()
+            .filter_map(|(kind, body)| {
+                Some(SavedBoat {
+                    kind: entities.identifier(kind)?.clone(),
+                    position: body.position.to_array(),
+                    yaw: body.yaw,
+                })
+            })
+            .collect();
+        let items = &self.content.items;
+        let drops = game
+            .saved_drops()
+            .into_iter()
+            .filter_map(|(stack, body, age)| {
+                Some(SavedDrop {
+                    stack: crate::save::SavedStack::from_stack(&stack, items)?,
+                    position: body.position.to_array(),
+                    age,
+                })
+            })
+            .collect();
+        let orbs = (game.saved_orbs().into_iter())
+            .map(|(points, body, age)| SavedOrb {
+                points,
+                position: body.position.to_array(),
+                age,
+            })
+            .collect();
+        (
+            EntitiesData {
+                boats,
+                items: drops,
+                orbs,
+            },
+            seat,
+        )
+    }
+}

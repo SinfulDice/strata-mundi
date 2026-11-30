@@ -56,7 +56,7 @@ fn experience_and_orbs_come_back() {
     let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
     let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
     let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Survival);
-    game.grant_xp(123);
+    game.grant_xp(game.player, 123);
     let orb = strata_core::physics::ItemBody::at(DVec3::new(40.5, 70.0, 0.5), DVec3::ZERO);
     game.restore_orbs(vec![(17, orb, 30)]);
     persistence.save(&game, &mut loader(), &dimension, None);

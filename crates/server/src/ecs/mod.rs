@@ -60,6 +60,8 @@ pub struct XpOrb {
     pub body: ItemBody,
     /// Ticks on the ground.
     pub age: u32,
+    /// Ticks left before it can be taken (left by a player who died).
+    pub pickup_delay: u32,
     /// Position last sent to clients.
     pub sent: glam::DVec3,
 }
