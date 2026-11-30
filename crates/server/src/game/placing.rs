@@ -45,6 +45,7 @@ impl Game {
         let mut changes = Vec::new();
         if let (true, Some(variant)) = (allowed, variant) {
             self.set_block(loader, target, variant, &mut changes);
+            self.count_block("placed", variant);
             if let Some((pos, half)) = head.flatten() {
                 self.set_block(loader, pos, half, &mut changes);
             }

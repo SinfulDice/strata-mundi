@@ -87,6 +87,16 @@ const CODE_KEYS: &[&str] = &[
     "bed-leave",
     "tomb-not-yours",
     "tomb-recovered",
+    "ui-statistics-general",
+    "ui-statistics-blocks",
+    "ui-statistics-items",
+    "ui-statistics-empty",
+    "ui-statistics-title",
+    "stat-value-blocks",
+    "stat-value-km",
+    "stat-value-time",
+    "stat-value-hearts",
+    "stat-value-mined-placed",
 ];
 
 mod tests {
@@ -111,6 +121,8 @@ mod tests {
         keys.extend(crate::debug_overlay::translation_keys());
         keys.extend(super::super::console::translation_keys());
         keys.extend(content.survival.death_message_keys());
+        let stats = content.statistics.list.iter();
+        keys.extend(stats.map(|(id, _)| id.translation_key("stat")));
         let missing = content.translations.missing(&keys);
         assert!(missing.is_empty(), "missing translations: {missing:#?}");
     }

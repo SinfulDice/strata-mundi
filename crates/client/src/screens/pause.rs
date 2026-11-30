@@ -12,6 +12,10 @@ impl ScreenModel for PauseModel<'_> {
         let effect = match id {
             "resume" => Effect::CloseAll,
             "options" => Effect::Push(Menu::Options(Default::default())),
+            "statistics" => {
+                self.shared.effects.extend(Effect::statistics());
+                return;
+            }
             "save_quit" => Effect::Action(UiAction::SaveAndQuit),
             _ => return,
         };

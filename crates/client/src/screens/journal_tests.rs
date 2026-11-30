@@ -113,7 +113,7 @@ fn opened_alone_the_book_only_shows_recipes() {
     model.activate("list", 0);
     model.activate("fill_all", 0);
     assert!(effects_empty(&model));
-    assert_eq!(model.tabs("tabs").len(), 1);
+    assert_eq!(model.tabs("tabs").len(), 2, "recipes, then the statistics");
 }
 
 /// Recipes listed, by name.

@@ -1,0 +1,2 @@
+// Distance swum.
+Statistic(unit: Distance, order: 100)

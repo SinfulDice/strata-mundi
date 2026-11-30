@@ -28,6 +28,7 @@ mod orbs;
 mod placing;
 mod player;
 mod policy;
+mod stats;
 mod storage;
 mod temperature;
 mod terrain;
@@ -129,6 +130,8 @@ pub struct Game {
     bed: Option<BlockPos>,
     /// The night was slept through: the server moves the time to the morning.
     morning_due: bool,
+    /// What the player has done.
+    stats: strata_core::stats::Statistics,
 }
 
 impl Game {
@@ -184,6 +187,7 @@ impl Game {
             last_harm: None,
             bed: None,
             morning_due: false,
+            stats: Default::default(),
         };
         game.fresh_vitals();
         game
@@ -227,6 +231,7 @@ impl Game {
             rules: &self.rules,
             border,
         };
+        let before = self.player_body().map(|body| body.position);
         let dismounts = player_movement(&mut self.ecs, &terrain);
         for rider in dismounts {
             self.dismount(loader, rider);
@@ -238,6 +243,7 @@ impl Game {
         };
         let moved = boat_movement(&mut self.ecs, &self.rules, &terrain);
         self.report_moves(&moved);
+        self.count_moves(before);
         self.drops_tick(loader);
         self.orbs_tick(loader);
         self.dummies_tick(loader);
@@ -385,3 +391,6 @@ mod bed_tests;
 
 #[cfg(test)]
 mod tomb_tests;
+
+#[cfg(test)]
+mod stats_tests;

@@ -1,0 +1,2 @@
+// Items crafted, by item.
+Statistic(unit: Count, per: Some(Item), order: 220)

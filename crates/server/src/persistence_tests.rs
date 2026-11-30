@@ -191,6 +191,7 @@ fn a_world_from_before_inventories_keeps_its_hotbar() {
         experience: 0,
         death: None,
         bed: None,
+        statistics: Default::default(),
     };
     folder.write_player(&old).unwrap();
     let path = saves.join(&folder.id).join("player.ron");

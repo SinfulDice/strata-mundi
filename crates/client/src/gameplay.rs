@@ -72,6 +72,8 @@ pub struct Gameplay {
     pub crafting: ClientCrafting,
     /// Survival gauges, hits and eating.
     pub vitals: ClientVitals,
+    /// The statistics the server last sent.
+    pub statistics: Option<strata_core::stats::Statistics>,
     /// In bed: the screen fades to black.
     pub sleeping: bool,
     /// The last blow landed and the seconds since.
@@ -113,6 +115,7 @@ impl Gameplay {
             death: None,
             last_strike: None,
             sleeping: false,
+            statistics: None,
         }
     }
 

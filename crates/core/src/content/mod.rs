@@ -124,6 +124,8 @@ pub struct Content {
     pub tooltips: describe::TooltipCache,
     /// The two halves of each bed (`beds/`).
     pub beds: Beds,
+    /// The statistics shown (`statistics/`).
+    pub statistics: crate::stats::StatisticDefs,
 }
 
 /// The benches blocks open.
@@ -190,6 +192,7 @@ impl Content {
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
         let experience = crate::experience::load_experience(packs, &mut errors);
         let beds = bed::load_beds(packs, &blocks, &mut errors);
+        let statistics = crate::stats::StatisticDefs::load(packs, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         let translations = Translations::load(&presentation, &mut errors);
@@ -224,6 +227,7 @@ impl Content {
             experience,
             tooltips: Default::default(),
             beds,
+            statistics,
         };
         content.cache_tooltips();
         (content, errors)

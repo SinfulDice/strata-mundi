@@ -103,6 +103,8 @@ impl Game {
         let push = knockback(body.position, to, charge, resistance, &rules);
         let total = self.dummy_struck(target, dealt, push);
         self.wear_held(weapon.wear);
+        self.count("blows", 1);
+        self.count_health("damage_dealt", dealt);
         self.messages.push(ServerMessage::Struck(StrikeView {
             target: NetEntity(target.to_bits()),
             amount: dealt,

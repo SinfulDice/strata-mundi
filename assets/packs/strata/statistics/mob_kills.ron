@@ -1,0 +1,2 @@
+// Creatures defeated (counted from v0.4, when creatures come).
+Statistic(unit: Count, order: 20)

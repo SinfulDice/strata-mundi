@@ -24,6 +24,7 @@ pub mod physics;
 pub mod raycast;
 pub mod rng;
 pub mod sky;
+pub mod stats;
 pub mod storage;
 pub mod survival;
 pub mod texture;

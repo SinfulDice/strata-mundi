@@ -18,6 +18,9 @@ impl Screens {
             Some(death) if !shown => {
                 self.stack.clear();
                 self.stack.push(Menu::Death(Box::new(death.clone())));
+                if death.hardcore {
+                    self.stack.push(Menu::Statistics(Default::default()));
+                }
                 self.reset_focus();
             }
             None if shown => {
@@ -77,6 +80,10 @@ impl ScreenModel for DeathModel<'_> {
         let effect = match id {
             "respawn" if !self.death.hardcore => Effect::Action(UiAction::Respawn),
             "title_screen" => Effect::Action(UiAction::SaveAndQuit),
+            "statistics" => {
+                self.shared.effects.extend(Effect::statistics());
+                return;
+            }
             _ => return,
         };
         self.shared.effects.push(effect);

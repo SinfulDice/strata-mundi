@@ -162,6 +162,10 @@ impl Game {
             take_result(window, &recipes, click, rules)
         });
         if let Some(crafted) = crafted {
+            if let Some(recipe) = recipes.get(crafted.recipe) {
+                let made = u64::from(recipe.count) * u64::from(crafted.times);
+                self.count_item("crafted", recipe.result, made);
+            }
             self.learn(crafted.recipe);
             self.throw_all(crafted.thrown);
         }

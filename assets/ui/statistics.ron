@@ -1,0 +1,22 @@
+// Statistics: general ones, then blocks (mined, placed) and items (crafted), one row
+// each. 11 rows at once (`VISIBLE_ROWS` in screens/statistics.rs). Opened from the pause
+// menu, the journal and the death screen (at once after a hardcore death).
+Screen(
+    root: [
+        Shade,
+        Panel(
+            id: "window",
+            anchor: Center,
+            at: (0, 0),
+            size: (316, 200),
+            children: [
+                Label(id: "title", anchor: TopLeft, at: (8, 4), text: "ui-statistics-title"),
+                Tabs(id: "tabs", anchor: TopLeft, at: (8, 17), size: (300, 13)),
+                OptionList(id: "rows", anchor: TopLeft, at: (8, 34), size: (300, 143), row_height: 13),
+                Label(id: "empty", anchor: Top, at: (0, 90), text: "@empty", dim: true),
+                Label(id: "help", anchor: BottomLeft, at: (8, -8), text: "ui-statistics-help", dim: true),
+                Button(id: "back", anchor: BottomRight, at: (-8, -5), size: (70, 16), text: "ui-back"),
+            ],
+        ),
+    ],
+)

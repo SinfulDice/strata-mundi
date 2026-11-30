@@ -55,10 +55,11 @@ pub struct ScreenDefs {
     pub console: ScreenDef,
     pub journal: ScreenDef,
     pub death: ScreenDef,
+    pub statistics: ScreenDef,
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 17] {
+    fn all(&self) -> [&ScreenDef; 18] {
         [
             &self.hud,
             &self.inventory,
@@ -77,6 +78,7 @@ impl ScreenDefs {
             &self.console,
             &self.journal,
             &self.death,
+            &self.statistics,
         ]
     }
 }
@@ -121,6 +123,7 @@ impl UiAssets {
             console: read("console")?,
             journal: read("journal")?,
             death: read("death")?,
+            statistics: read("statistics")?,
         };
         let theme = read_or_report(&ui_dir.join("theme.ron"), errors);
         let font = FontSource::load(packs, "pixel", errors);

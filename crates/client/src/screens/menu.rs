@@ -54,6 +54,7 @@ pub enum Menu {
     Journal(JournalState),
     /// The player died.
     Death(Box<strata_protocol::DeathView>),
+    Statistics(super::statistics::StatisticsState),
 }
 
 impl Menu {
@@ -74,6 +75,7 @@ impl Menu {
             Self::Console(_) => &defs.console,
             Self::Journal(_) => &defs.journal,
             Self::Death(_) => &defs.death,
+            Self::Statistics(_) => &defs.statistics,
         }
     }
 
@@ -100,6 +102,16 @@ pub enum Effect {
     Paste(String),
 }
 
+impl Effect {
+    /// Opens the statistics screen, asking the server for them.
+    pub fn statistics() -> [Self; 2] {
+        [
+            Self::Push(Menu::Statistics(Default::default())),
+            Self::Action(UiAction::AskStatistics),
+        ]
+    }
+}
+
 /// Requests only the session can carry out (they need the launcher or the server).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UiAction {
@@ -116,6 +128,8 @@ pub enum UiAction {
     PlayCinematic(Identifier),
     /// Back from the death screen.
     Respawn,
+    /// The statistics screen opened: ask the server for them.
+    AskStatistics,
 }
 
 /// What every model may read or change besides its own state.
@@ -142,6 +156,8 @@ pub struct Shared<'a> {
     /// Resource packs that can be enabled.
     pub packs: &'a [String],
     pub generation: &'a GenerationSources,
+    /// The player's statistics, once the server sent them.
+    pub statistics: Option<&'a strata_core::stats::Statistics>,
     pub effects: &'a mut Vec<Effect>,
 }
 
@@ -165,6 +181,7 @@ pub struct GameParts<'a> {
     pub container: Option<&'a OpenedContainer>,
     pub crafting: Option<&'a ClientCrafting>,
     pub levels: Option<u32>,
+    pub statistics: Option<&'a strata_core::stats::Statistics>,
 }
 
 /// The parts of the game the menus use: the inventory, the open container, crafting.
@@ -177,6 +194,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
                 inventory: Some(&mut game.inventory),
                 container: game.container.as_ref(),
                 crafting: Some(&game.crafting),
+                statistics: game.statistics.as_ref(),
             }
         }
         None => GameParts {
@@ -184,6 +202,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             container: None,
             crafting: None,
             levels: None,
+            statistics: None,
         },
     }
 }
@@ -243,6 +262,11 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             None => Box::new(Empty),
         },
         Menu::Death(death) => Box::new(DeathModel { death, shared }),
+        Menu::Statistics(state) => Box::new(super::statistics::StatisticsModel {
+            state,
+            stats: shared.statistics,
+            shared,
+        }),
         Menu::Journal(state) => Box::new(JournalModel::new(
             state,
             shared.inventory,

@@ -1,0 +1,2 @@
+// Damage dealt by blows (tenths of a point).
+Statistic(unit: Health, order: 30)

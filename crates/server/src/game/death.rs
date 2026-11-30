@@ -66,6 +66,10 @@ impl Game {
             tomb,
             hardcore: self.hardcore,
         };
+        self.count("deaths", 1);
+        if self.hardcore {
+            self.send_statistics();
+        }
         self.messages
             .push(ServerMessage::Died(Box::new(view.clone())));
         self.dead = Some(view);

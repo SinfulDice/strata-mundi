@@ -170,6 +170,7 @@ impl Game {
         let mut changes = Vec::new();
         let area = self.area_left(loader, pos);
         let mut heap = self.drop_broken(block, pos);
+        self.count_block("mined", block);
         self.stop_break();
         self.set_block(loader, pos, BlockId::AIR, &mut changes);
         match area {

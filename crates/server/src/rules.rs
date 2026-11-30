@@ -59,6 +59,8 @@ pub struct BlockRules {
     /// The two halves of each bed.
     pub beds: Arc<strata_core::content::Beds>,
     gravestone: Option<BlockId>,
+    /// The name of each block's family (statistics).
+    block_names: Arc<Vec<Option<strata_core::id::Identifier>>>,
 }
 
 impl BlockRules {
@@ -125,6 +127,11 @@ impl BlockRules {
             experience: Arc::new(content.experience.clone()),
             xp_orb: xp_orb_entity(content),
             beds: Arc::new(content.beds.clone()),
+            block_names: Arc::new(
+                (content.blocks.iter())
+                    .map(|(id, _, _)| content.block_name(id).cloned())
+                    .collect(),
+            ),
             gravestone: (content.survival.rules.gravestone.as_ref())
                 .and_then(|id| content.blocks.key(id)),
             updates: Arc::new(UpdateRules::new(content)),
@@ -279,6 +286,11 @@ impl BlockRules {
             .map_or(strata_core::physics::DEFAULT_SLIPPERINESS, |&s| {
                 f64::from(s)
             })
+    }
+
+    /// The name of `block`'s family (a lying log is a log).
+    pub fn block_name(&self, block: BlockId) -> Option<&strata_core::id::Identifier> {
+        self.block_names.get(usize::from(block.0))?.as_ref()
     }
 
     /// The block keeping a dead player's belongings, if the packs name one.

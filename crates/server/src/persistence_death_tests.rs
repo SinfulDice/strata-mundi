@@ -47,6 +47,10 @@ fn a_gravestone_the_bed_and_a_death_in_progress_come_back() {
         hardcore: true,
     };
     game.restore_death(death.clone());
+    let mut stats = strata_core::stats::Statistics::default();
+    stats.add(&engine("jumps"), 7);
+    stats.add_for(&engine("mined"), &"strata:stone".parse().unwrap(), 3);
+    game.set_statistics(stats.clone());
     persistence.save(&game, &mut loader(), &dimension, None);
 
     let reopened = Persistence::new(
@@ -62,5 +66,6 @@ fn a_gravestone_the_bed_and_a_death_in_progress_come_back() {
     let start = reopened.player_start(&dimension, || DVec3::ZERO);
     assert_eq!(start.bed, Some(BlockPos::new(1, 64, 1)));
     assert_eq!(start.death, Some(death));
+    assert_eq!(start.statistics, stats);
     std::fs::remove_dir_all(saves).unwrap();
 }

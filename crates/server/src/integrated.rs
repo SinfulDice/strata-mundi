@@ -114,6 +114,7 @@ impl IntegratedServer {
         game.restore_dummies(persistence.dummies(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));
         game.set_bed(start.bed);
+        game.set_statistics(start.statistics);
         if let Some(death) = start.death {
             game.restore_death(death);
         }
@@ -225,6 +226,7 @@ impl IntegratedServer {
                 return false;
             }
             ClientMessage::Command(line) => self.run_command(&line),
+            ClientMessage::AskStatistics => self.game.send_statistics(),
             ClientMessage::Respawn => {
                 self.game.respawn(&self.loader);
             }

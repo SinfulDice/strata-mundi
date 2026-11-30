@@ -66,6 +66,7 @@ impl Fixture {
             console: &self.console,
             packs: &[],
             generation: &self.generation,
+            statistics: None,
             effects: &mut Vec::new(),
         };
         let mut model = menu::model(&mut self.menu, shared);
@@ -101,6 +102,7 @@ impl Fixture {
             console: &self.console,
             packs: &[],
             generation: &self.generation,
+            statistics: None,
             effects: &mut Vec::new(),
         };
         let model = menu::model(&mut self.menu, shared);

@@ -104,6 +104,7 @@ impl Game {
         }
         if slept >= needed {
             self.morning_due = true;
+            self.count("nights_slept", 1);
             self.wake_up();
         }
     }

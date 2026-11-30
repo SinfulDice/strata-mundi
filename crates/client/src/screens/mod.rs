@@ -23,6 +23,7 @@ mod pointer;
 mod slot_input;
 mod slots;
 mod station_lists;
+mod statistics;
 mod storage_panel;
 mod system;
 mod title;
@@ -313,6 +314,7 @@ impl Screens {
             console: &self.console,
             packs: &self.available_packs,
             generation: &self.generation,
+            statistics: parts.statistics,
             effects: &mut self.effects,
         };
         let mut model = menu::model(menu, shared);

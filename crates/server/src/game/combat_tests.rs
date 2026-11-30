@@ -13,7 +13,7 @@ use strata_protocol::{NetEntity, ServerMessage, StrikeView};
 /// Two blocks north of the player, who looks north.
 const DUMMY_AT: DVec3 = DVec3::new(8.5, 64.0, 6.5);
 
-fn dummy(w: &mut World) -> Entity {
+pub(super) fn dummy(w: &mut World) -> Entity {
     let kind = w
         .content
         .entities
@@ -24,7 +24,7 @@ fn dummy(w: &mut World) -> Entity {
     dummy
 }
 
-fn strike(w: &mut World, target: Entity) -> Option<StrikeView> {
+pub(super) fn strike(w: &mut World, target: Entity) -> Option<StrikeView> {
     w.game.attack_entity(&w.loader, NetEntity(target.to_bits()));
     w.game
         .take_messages()

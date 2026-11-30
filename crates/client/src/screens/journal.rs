@@ -267,10 +267,9 @@ impl<'a> JournalModel<'a> {
 
 impl ScreenModel for JournalModel<'_> {
     fn tabs(&self, _: &str) -> Vec<String> {
-        JournalSection::ALL
-            .iter()
-            .map(|section| self.tr(section.title_key()))
-            .collect()
+        let sections = JournalSection::ALL.iter().map(|s| self.tr(s.title_key()));
+        // The last tab opens the statistics screen.
+        sections.chain([self.tr("ui-statistics-title")]).collect()
     }
 
     fn selected(&self, id: &str) -> Option<usize> {
@@ -362,11 +361,10 @@ impl ScreenModel for JournalModel<'_> {
 
     fn activate(&mut self, id: &str, index: usize) {
         match id {
-            "tabs" => {
-                if let Some(&section) = JournalSection::ALL.get(index) {
-                    self.state.section = section;
-                }
-            }
+            "tabs" => match JournalSection::ALL.get(index) {
+                Some(&section) => self.state.section = section,
+                None => self.effects.extend(Effect::statistics()),
+            },
             "craftable" => {
                 self.state.craftable = !self.state.craftable;
                 self.state.scroll = 0;

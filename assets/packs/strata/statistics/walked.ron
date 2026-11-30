@@ -1,0 +1,2 @@
+// Distance walked (centimetres).
+Statistic(unit: Distance, order: 70)

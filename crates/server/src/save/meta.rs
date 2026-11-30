@@ -127,6 +127,9 @@ pub struct PlayerData {
     /// The foot of the bed the player comes back to.
     #[serde(default)]
     pub bed: Option<[i32; 3]>,
+    /// What the player has done (v0.3).
+    #[serde(default)]
+    pub statistics: strata_core::stats::Statistics,
 }
 
 /// The survival gauges of a player as saved.

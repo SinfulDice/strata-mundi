@@ -174,6 +174,7 @@ impl Screens {
                 console: &self.console,
                 packs: &self.available_packs,
                 generation: &self.generation,
+                statistics: parts.statistics,
                 effects: &mut Vec::new(),
             };
             let def = menu.def(&self.assets.screens);

@@ -43,6 +43,8 @@ pub enum ClientMessage {
     Command(String),
     /// The dead player asks to come back (death screen).
     Respawn,
+    /// The statistics screen opened: the server sends them.
+    AskStatistics,
 }
 
 /// Clicks the server keeps waiting for their turn; the client predicts no more clicks
@@ -243,6 +245,8 @@ pub enum ServerMessage {
     Sleeping(bool),
     /// The player is back, at their bed or the world's spawn point.
     Respawned,
+    /// The player's statistics (asked for, or with a hardcore death).
+    Statistics(Box<strata_core::stats::Statistics>),
     /// A short line over the hotbar (and in the console): a bed, a gravestone…
     Notice(Feedback),
 }

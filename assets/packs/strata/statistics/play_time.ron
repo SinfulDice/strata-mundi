@@ -1,0 +1,2 @@
+// Time played (ticks).
+Statistic(unit: Time, order: 0)

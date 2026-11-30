@@ -147,6 +147,12 @@ impl Session {
                 }
                 return Ok(());
             }
+            UiAction::AskStatistics => {
+                if let Stage::Playing(world) = &self.stage {
+                    world.connection.send(ClientMessage::AskStatistics);
+                }
+                return Ok(());
+            }
             UiAction::Respawn => {
                 if let Stage::Playing(world) = &self.stage {
                     world.connection.send(ClientMessage::Respawn);
