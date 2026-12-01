@@ -116,7 +116,7 @@ impl RuleKind {
     pub fn expected(self) -> String {
         match self {
             Self::Number { min, max, word } => {
-                let range = format!("{min}–{max}");
+                let range = format!("{min}..{max}");
                 word.map_or_else(|| range.clone(), |word| format!("{range}, {word}"))
             }
             other => other.suggestions().join(", "),

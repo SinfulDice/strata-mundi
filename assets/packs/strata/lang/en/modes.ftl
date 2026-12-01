@@ -17,9 +17,9 @@ ui-new-world-monsters = Monsters: { $on ->
         [on] yes
        *[off] no
     }
-ui-new-world-items-default = Items on the ground: usual time
-ui-new-world-items-forever = Items on the ground: stay forever
-ui-new-world-items-minutes = Items on the ground: vanish after { $minutes } min
+ui-new-world-items-default = Ground items: usual
+ui-new-world-items-forever = Ground items: forever
+ui-new-world-items-minutes = Ground items: { $minutes } min
 ui-new-world-away-death = On death outside Terra: { $mode ->
         [tomb] gravestone
        *[drop] everything stays there
@@ -52,3 +52,4 @@ command-gamerule-usage = /gamerule [rule] [value]
 command-gamerule-help = With no argument, lists the world's rules; with a rule, reads it; with a value, changes it (saved with the world).
 tag-strata-adventure_breakable = blocks breakable in adventure
 tag-strata-adventure_placeable = blocks placeable in adventure
+ui-pause-commands = Commands

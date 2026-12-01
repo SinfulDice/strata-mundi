@@ -3,9 +3,10 @@
 //! `/cinematic` are answered here.
 
 use super::Screens;
+use super::keyboard::Keyboard;
 use super::menu::{Effect, Menu, Shared, UiAction};
 use crate::gameplay::Gameplay;
-use crate::input::{Action, InputState};
+use crate::input::{Action, InputDevice, InputState};
 use crate::ui::{LogLine, ScreenModel, Tone};
 use std::collections::VecDeque;
 use strata_core::content::Content;
@@ -47,7 +48,7 @@ impl ConsoleLog {
         self.lines.push_back(LogLine { text, tone });
     }
 
-    /// A server answer, in the player's language.
+    /// A server answer, in the player's language (one log line per line of text).
     pub fn feedback(&mut self, feedback: &Feedback, content: &Content, language: &str) {
         let text = feedback_text(feedback, content, language);
         let tone = if feedback.error {
@@ -55,7 +56,9 @@ impl ConsoleLog {
         } else {
             Tone::Normal
         };
-        self.push(text, tone);
+        for line in text.lines() {
+            self.push(line.to_owned(), tone);
+        }
     }
 
     fn remember(&mut self, line: &str) {
@@ -84,6 +87,8 @@ pub struct ConsoleState {
     pub line: String,
     /// Position in the history while browsing it with up/down.
     browsing: Option<usize>,
+    /// With a gamepad, the on-screen keyboard opens (again) at the next frame.
+    wants_keyboard: bool,
 }
 
 impl ConsoleState {
@@ -91,12 +96,13 @@ impl ConsoleState {
         Self {
             line: "/".to_owned(),
             browsing: None,
+            wants_keyboard: true,
         }
     }
 }
 
 pub struct ConsoleModel<'a> {
-    pub state: &'a ConsoleState,
+    pub state: &'a mut ConsoleState,
     pub log: &'a ConsoleLog,
     pub shared: Shared<'a>,
 }
@@ -115,6 +121,17 @@ impl ScreenModel for ConsoleModel<'_> {
 
     fn log_lines(&self, _: &str) -> Vec<LogLine> {
         self.log.lines.iter().cloned().collect()
+    }
+
+    /// From the on-screen keyboard (`\u{8}` erases).
+    fn type_text(&mut self, _: &str, text: &str) {
+        for ch in text.chars() {
+            if ch == '\u{8}' {
+                self.state.line.pop();
+            } else {
+                self.state.line.push(ch);
+            }
+        }
     }
 }
 
@@ -226,6 +243,15 @@ impl Screens {
         let Some(Menu::Console(state)) = self.stack.last_mut() else {
             return;
         };
+        let pad = self.device == InputDevice::Gamepad;
+        if pad
+            && (std::mem::take(&mut state.wants_keyboard)
+                || input.just_pressed(Action::MenuSecondary))
+        {
+            self.keyboard = Some(Keyboard::new("line".to_owned()));
+            self.focus = None;
+            return;
+        }
         if input.just_pressed(Action::MenuBack) {
             self.effects.push(Effect::Pop);
             return;
@@ -245,6 +271,7 @@ impl Screens {
         if input.just_pressed(Action::MenuConfirm) {
             let line = std::mem::replace(&mut state.line, "/".to_owned());
             state.browsing = None;
+            state.wants_keyboard = true;
             self.submit(&line, game.is_some(), content);
         }
     }

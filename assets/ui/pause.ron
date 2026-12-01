@@ -1,4 +1,5 @@
-// Pause menu: the world stops while it is open.
+// Pause menu: the world stops while it is open. « Commands » opens the console (the way
+// in with a gamepad, which then types on the on-screen keyboard).
 Screen(
     root: [
         Shade,
@@ -6,13 +7,14 @@ Screen(
             id: "window",
             anchor: Center,
             at: (0, 0),
-            size: (160, 114),
+            size: (160, 136),
             children: [
                 Label(id: "title", anchor: Top, at: (0, 6), text: "ui-pause-title"),
                 Button(id: "resume", anchor: Top, at: (0, 22), size: (140, 18), text: "ui-pause-resume"),
                 Button(id: "options", anchor: Top, at: (0, 44), size: (140, 18), text: "ui-pause-options"),
                 Button(id: "statistics", anchor: Top, at: (0, 66), size: (140, 18), text: "ui-pause-statistics"),
-                Button(id: "save_quit", anchor: Top, at: (0, 88), size: (140, 18), text: "ui-pause-save-quit"),
+                Button(id: "commands", anchor: Top, at: (0, 88), size: (140, 18), text: "ui-pause-commands"),
+                Button(id: "save_quit", anchor: Top, at: (0, 110), size: (140, 18), text: "ui-pause-save-quit"),
             ],
         ),
     ],

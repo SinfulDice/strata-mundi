@@ -29,11 +29,11 @@ impl Game {
         }
     }
 
-    /// Creative only: the player flies at the destination, kept inside the border and the
+    /// Creative and spectator only: the player flies at the destination, kept inside the border and the
     /// world height.
     pub fn teleport(&mut self, feet: [f64; 3]) -> bool {
         let border = f64::from(self.border) - 1.0;
-        if !feet.iter().all(|c| c.is_finite()) || !self.is_creative() {
+        if !feet.iter().all(|c| c.is_finite()) || !self.mode().can_fly() {
             return false;
         }
         self.leave_boat(self.player);

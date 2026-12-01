@@ -17,9 +17,9 @@ ui-new-world-monsters = SCARY THINGZ: { $on ->
         [on] YESH
        *[off] NOPE
     }
-ui-new-world-items-default = STUFFZ ON FLOOR: NORMAL TIEM
-ui-new-world-items-forever = STUFFZ ON FLOOR: STAY 4EVR
-ui-new-world-items-minutes = STUFFZ ON FLOOR: GO POOF AFTR { $minutes } MIN
+ui-new-world-items-default = FLOOR STUFFZ: NORMAL
+ui-new-world-items-forever = FLOOR STUFFZ: 4EVR
+ui-new-world-items-minutes = FLOOR STUFFZ: { $minutes } MIN
 ui-new-world-away-death = DED NOT IN TERRA: { $mode ->
         [tomb] SLEEPY ROCK
        *[drop] ALL STAYZ THAR
@@ -52,3 +52,4 @@ command-gamerule-usage = /gamerule [rule] [value]
 command-gamerule-help = NO WORDZ: LISTZ TEH WURLD RULZ. WIF RULE: SAYZ IT. WIF VALUE: CHANGEZ IT (SAVD WIF WURLD).
 tag-strata-adventure_breakable = BLOKZ U CAN BREAK IN ADVENCHUR
 tag-strata-adventure_placeable = BLOKZ U CAN PUT IN ADVENCHUR
+ui-pause-commands = COMMANDZ

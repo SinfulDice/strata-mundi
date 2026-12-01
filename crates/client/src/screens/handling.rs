@@ -80,10 +80,10 @@ impl Screens {
                 };
             };
             self.effects.push(Effect::Push(menu));
-        } else if matches!(self.stack.last(), Some(Menu::Console(_))) {
-            self.handle_console(input, game.as_deref_mut(), content);
         } else if self.keyboard.is_some() {
             self.handle_keyboard(input, game.as_deref_mut(), content);
+        } else if matches!(self.stack.last(), Some(Menu::Console(_))) {
+            self.handle_console(input, game.as_deref_mut(), content);
         } else if self.editing.is_some() {
             if self.handle_typing(input, game.as_deref_mut(), content) {
                 self.handle_menu(input, game.as_deref_mut(), content, frame_seconds);

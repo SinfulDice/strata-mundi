@@ -14,6 +14,8 @@ use strata_protocol::gamerules::find_rule;
 
 /// `/give` hands out at most a full inventory of stacks of 64.
 const MAX_GIVE: u16 = 64 * 36;
+/// `/gamerule` lists the rules a few per console line.
+const RULES_PER_LINE: usize = 3;
 /// More liquid updates than this per tick would not hold 20 ticks per second.
 const MAX_FLUID_BUDGET: u32 = 65_536;
 
@@ -141,9 +143,13 @@ impl Console<'_> {
         let Some((name, value)) = args.split_first() else {
             let all = gamerules::read_all(self.meta);
             let listed: Vec<String> = all.iter().map(|(n, v)| format!("{n} = {v}")).collect();
+            let lines: Vec<String> = listed
+                .chunks(RULES_PER_LINE)
+                .map(|c| c.join(", "))
+                .collect();
             return Some(Feedback::ok(
                 "command-gamerule-list",
-                &[("rules", listed.join(", "))],
+                &[("rules", lines.join("\n"))],
             ));
         };
         let Some(rule) = find_rule(name) else {

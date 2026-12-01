@@ -17,9 +17,9 @@ ui-new-world-monsters = Monstres : { $on ->
         [on] oui
        *[off] non
     }
-ui-new-world-items-default = Objets au sol : durée normale
-ui-new-world-items-forever = Objets au sol : restent pour toujours
-ui-new-world-items-minutes = Objets au sol : disparaissent après { $minutes } min
+ui-new-world-items-default = Objets au sol : normal
+ui-new-world-items-forever = Objets au sol : toujours
+ui-new-world-items-minutes = Objets au sol : { $minutes } min
 ui-new-world-away-death = À la mort hors de Terra : { $mode ->
         [tomb] tombe
        *[drop] tout reste sur place
@@ -52,3 +52,4 @@ command-gamerule-usage = /gamerule [règle] [valeur]
 command-gamerule-help = Sans argument, liste les règles du monde ; avec une règle, la lit ; avec une valeur, la change (sauvegardé avec le monde).
 tag-strata-adventure_breakable = blocs cassables en aventure
 tag-strata-adventure_placeable = blocs posables en aventure
+ui-pause-commands = Commandes
