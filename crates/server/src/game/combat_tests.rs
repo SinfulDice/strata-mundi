@@ -194,3 +194,39 @@ fn hits_that_armour_lessens_wear_it() {
     w.game.hurt(w.game.player, &engine("starvation"), 1.0);
     assert_eq!(worn(&w), Some(before - 2));
 }
+
+#[test]
+fn no_critical_hit_in_water() {
+    let mut w = sword();
+    let target = dummy(&mut w);
+    put_block(&mut w, BlockPos::new(8, 64, 8), "strata:water");
+    let body = w.game.ecs.bodies.get_mut(w.game.player).unwrap();
+    body.on_ground = false;
+    body.velocity.y = -0.1;
+    assert!(!strike(&mut w, target).unwrap().critical);
+}
+
+#[test]
+fn a_blow_held_back_neither_pushes_nor_wears() {
+    let mut w = sword();
+    let target = dummy(&mut w);
+    let before = held_durability(&w).unwrap();
+    strike(&mut w, target).unwrap();
+    wait(&mut w, 3);
+    let at = w.game.ecs.dummies.get(target).unwrap().body.velocity;
+    let held = strike(&mut w, target).unwrap();
+    assert_eq!(held.amount, 0.0, "still invulnerable");
+    assert_eq!(held_durability(&w), Some(before - 1));
+    assert_eq!(w.game.ecs.dummies.get(target).unwrap().body.velocity, at);
+}
+
+#[test]
+fn another_hotbar_slot_starts_the_recharge_over() {
+    let mut w = sword();
+    let target = dummy(&mut w);
+    wait(&mut w, 40);
+    super::storage_tests::request(&mut w, strata_protocol::InventoryRequest::Select(0));
+    wait(&mut w, 6);
+    let blow = strike(&mut w, target).unwrap();
+    assert!(blow.amount < full_damage(&w) * 0.6, "{blow:?}");
+}

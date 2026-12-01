@@ -7,13 +7,15 @@ use crate::input::{Action, InputState};
 use crate::inventory::ClientInventory;
 use crate::mining::{Mining, MiningInput};
 use crate::world::ClientWorld;
-use glam::DVec3;
+use entity::aim_entity;
 use std::sync::Arc;
 use strata_core::content::{BlockId, Content, HitBox, ItemAction, ItemId, ItemKind, ToolDef};
-use strata_core::physics::{Aabb, LiquidCell};
-use strata_core::raycast::{RayHit, ray_box, raycast};
+use strata_core::physics::LiquidCell;
+use strata_core::raycast::{RayHit, raycast};
 use strata_core::updates::UpdateRules;
 use strata_protocol::{InventoryRequest, NetEntity, WorldAction};
+
+mod entity;
 
 /// Creative reach, in blocks from the eyes.
 const REACH: f64 = 5.0;
@@ -304,7 +306,6 @@ impl Interaction {
         let message = if input.just_pressed(Action::Use) {
             WorldAction::Interact(entity)
         } else if input.just_pressed(Action::Attack) {
-            self.since_blow = 0.0;
             WorldAction::Attack(entity)
         } else {
             return None;
@@ -312,61 +313,6 @@ impl Interaction {
         self.cooldown = REPEAT_DELAY;
         Some(message)
     }
-}
-
-impl Interaction {
-    /// How charged the next blow is, 0 to 1, with the held weapon (or a fist).
-    pub fn blow_charge(&self, hotbar: &ClientInventory, content: &Content) -> f32 {
-        let combat = &content.survival.rules.combat;
-        let speed = held_gear(hotbar, content)
-            .weapon()
-            .map_or(combat.fist_speed, |weapon| weapon.attack_speed);
-        let ticks = (self.since_blow * 20.0) as u64;
-        strata_core::survival::charge(ticks, speed)
-    }
-}
-
-/// The closest entity the view ray crosses within reach, if no block is closer.
-fn aim_entity(
-    camera: &Camera,
-    world: &ClientWorld,
-    info: &BlockInfo,
-    block: Option<RayHit>,
-    mount: Option<NetEntity>,
-) -> Option<NetEntity> {
-    let direction = camera.forward().as_dvec3().try_normalize()?;
-    let origin = camera.position;
-    let block_distance = block
-        .and_then(|hit| {
-            let shape = info.hit_box(world.block_at(hit.block))?;
-            let corner = DVec3::new(
-                f64::from(hit.block.x),
-                f64::from(hit.block.y),
-                f64::from(hit.block.z),
-            );
-            let (min, max) = (
-                corner + DVec3::from(shape.min),
-                corner + DVec3::from(shape.max),
-            );
-            ray_box(origin, direction, min, max, REACH)
-        })
-        .unwrap_or(REACH);
-    world
-        .entities
-        .iter()
-        .filter(|(id, _, _)| Some(*id) != mount)
-        .filter_map(|(id, kind, pose)| {
-            let entity = info.content.entities.get(kind)?;
-            if entity.dropped_item.is_some() || entity.xp_orb.is_some() {
-                return None;
-            }
-            let size = entity.size;
-            let aabb = Aabb::standing(pose.position, size.width, size.height);
-            let distance = ray_box(origin, direction, aabb.min, aabb.max, REACH)?;
-            (distance < block_distance).then_some((distance, id))
-        })
-        .min_by(|a, b| a.0.total_cmp(&b.0))
-        .map(|(_, id)| id)
 }
 
 /// Buckets: a full one pours against what is aimed at, an empty one takes the source;

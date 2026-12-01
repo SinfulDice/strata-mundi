@@ -41,7 +41,22 @@ impl Game {
             self.take_down_dummy(entity);
             return true;
         }
-        self.strike(entity)
+        let swimming = self.in_liquid(loader);
+        self.strike(entity, swimming)
+    }
+
+    /// Some of the player's body is in a liquid (no critical hit there).
+    fn in_liquid(&self, loader: &ColumnLoader) -> bool {
+        let Some(body) = self.player_body() else {
+            return false;
+        };
+        let terrain = self.terrain(loader);
+        let (min, max) = (body.aabb().min, body.aabb().max);
+        let (x, z) = (
+            body.position.x.floor() as i32,
+            body.position.z.floor() as i32,
+        );
+        (min.y.floor() as i32..=max.y.floor() as i32).any(|y| terrain.liquid(x, y, z).is_some())
     }
 
     /// The box of a living entity that can be struck.
@@ -78,7 +93,7 @@ impl Game {
         wall.is_none()
     }
 
-    fn strike(&mut self, target: Entity) -> bool {
+    fn strike(&mut self, target: Entity, swimming: bool) -> bool {
         let rules = self.rules.survival.rules.combat.clone();
         let weapon = self.held_weapon(&rules);
         let tick = self.tick;
@@ -94,15 +109,22 @@ impl Game {
         let Some(body) = self.player_body().copied() else {
             return false;
         };
-        let falling = !body.on_ground && !body.flying && body.velocity.y < 0.0;
+        let falling = !body.on_ground && !body.flying && !swimming && body.velocity.y < 0.0;
         let critical = is_critical(charge, falling, &rules);
         let amount = blow_damage(weapon.damage, charge, critical, &rules);
         let dealt = self.hurt(target, &engine("attack"), amount);
         let resistance = self.dummy_resistance(target).unwrap_or(0.0);
         let to = self.target_box(target).map_or(body.position, |b| base(&b));
-        let push = knockback(body.position, to, charge, resistance, &rules);
+        let landed = dealt > 0.0;
+        let push = if landed {
+            knockback(body.position, to, charge, resistance, &rules)
+        } else {
+            DVec3::ZERO
+        };
         let total = self.dummy_struck(target, dealt, push);
-        self.wear_held(weapon.wear);
+        if landed {
+            self.wear_held(weapon.wear);
+        }
         self.count("blows", 1);
         self.count_health("damage_dealt", dealt);
         self.messages.push(ServerMessage::Struck(StrikeView {
@@ -112,6 +134,14 @@ impl Game {
             total,
         }));
         true
+    }
+
+    /// Another hotbar slot: the next blow charges from now (as the client counts it).
+    pub(super) fn restart_recharge(&mut self) {
+        let tick = self.tick;
+        if let Some(control) = self.ecs.controls.get_mut(self.player) {
+            control.last_attack = Some(tick);
+        }
     }
 
     /// The held stack as a weapon: its damage and speed, or a fist's (a tool still wears).

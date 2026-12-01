@@ -98,8 +98,11 @@ impl StatisticsModel<'_> {
                     .items
                     .key(item)
                     .map_or_else(|| item.to_string(), |id| content.item_name(id, language));
+                let stat = self.shared.tr(&stat.translation_key("stat"));
                 OptionRow {
-                    label: format!("{name} — {}", self.shared.tr(&stat.translation_key("stat"))),
+                    label: self
+                        .shared
+                        .tr_with("stat-per-item", &[("item", name), ("stat", stat)]),
                     value: count.to_string(),
                     ..OptionRow::default()
                 }

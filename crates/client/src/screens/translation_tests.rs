@@ -98,6 +98,7 @@ const CODE_KEYS: &[&str] = &[
     "stat-value-time",
     "stat-value-hearts",
     "stat-value-mined-placed",
+    "stat-per-item",
 ];
 
 mod tests {

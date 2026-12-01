@@ -47,6 +47,9 @@ impl Game {
     /// by how they went (boat, flight, swimming, sprint, sneaking, walking, falling).
     pub(super) fn count_moves(&mut self, before: Option<DVec3>) {
         self.count("play_time", 1);
+        if self.is_dead() {
+            return;
+        }
         let (Some(before), Some(body)) = (before, self.player_body().copied()) else {
             return;
         };

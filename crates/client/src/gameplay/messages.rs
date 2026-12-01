@@ -128,7 +128,10 @@ impl Gameplay {
             ServerMessage::Respawned => self.death = None,
             ServerMessage::Sleeping(sleeping) => self.sleeping = sleeping,
             ServerMessage::Statistics(stats) => self.statistics = Some(*stats),
-            ServerMessage::Struck(strike) => self.last_strike = Some((strike, 0.0)),
+            ServerMessage::Struck(strike) => {
+                self.interaction.blow_landed();
+                self.last_strike = Some((strike, 0.0));
+            }
             ServerMessage::Notice(notice) => {
                 self.feedback.push(notice.clone());
                 self.vitals.notice(notice);

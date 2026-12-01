@@ -29,3 +29,4 @@ stat-value-km = { $value } km
 stat-value-time = { $hours } h { $minutes } min
 stat-value-hearts = { $value } hearts
 stat-value-mined-placed = mined { $mined } · placed { $placed }
+stat-per-item = { $item }: { $stat }

@@ -84,6 +84,7 @@ impl Game {
             InventoryRequest::Select(slot) => {
                 if usize::from(slot) < HOTBAR.end {
                     self.with_inventory(|inventory, _| inventory.selected = slot);
+                    self.restart_recharge();
                 }
             }
             InventoryRequest::Click {

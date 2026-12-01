@@ -67,3 +67,15 @@ fn blows_damage_and_deaths_are_counted() {
     w.game.tick(&mut w.loader);
     assert_eq!(stat(&w, "deaths"), 1);
 }
+
+#[test]
+fn the_dead_only_count_time() {
+    let mut w = survival();
+    w.game.hurt(w.game.player, &engine("fall"), 1000.0);
+    w.game.tick(&mut w.loader);
+    let fallen = stat(&w, "fallen");
+    w.game.ecs.bodies.get_mut(w.game.player).unwrap().position.y = 80.0;
+    wait(&mut w, 30);
+    assert_eq!(stat(&w, "fallen"), fallen);
+    assert_eq!(stat(&w, "play_time"), 31);
+}
