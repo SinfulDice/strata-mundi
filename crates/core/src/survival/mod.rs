@@ -16,7 +16,7 @@ mod sleep;
 pub mod temperature;
 
 pub use combat::{CombatRules, blow_damage, charge, is_critical, knockback};
-pub use death::{DeathItems, death_message_key};
+pub use death::{AwayDeath, DeathItems, death_message_key};
 pub use defs::{
     ConsumeDef, ContactDef, DamageType, EffectGrant, FillDef, Periodic, PeriodicDamage,
     StatusEffectDef,

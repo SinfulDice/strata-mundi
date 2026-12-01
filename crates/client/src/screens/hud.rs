@@ -27,6 +27,8 @@ pub struct HudModel<'a> {
     pub temperature_hint: Option<String>,
     /// How the level over the experience bar is written (`hud-level`).
     pub level_text: &'a dyn Fn(u32) -> String,
+    /// Spectator: only the subtitles and messages stay.
+    pub spectator: bool,
 }
 
 /// How full each bar of the HUD is.
@@ -82,7 +84,14 @@ impl Bars<'_> {
     }
 }
 
+/// What a spectator still sees of the HUD.
+const SPECTATOR_HUD: [&str; 2] = ["subtitles", "notice"];
+
 impl ScreenModel for HudModel<'_> {
+    fn hidden(&self, id: &str) -> bool {
+        self.spectator && !SPECTATOR_HUD.contains(&id)
+    }
+
     fn text(&self, id: &str) -> Option<String> {
         match id {
             "target" => self.target.clone(),
@@ -179,7 +188,7 @@ pub fn aimed_block_name(game: &Gameplay, content: &Content, language: &str) -> O
 /// The effects on the player, translated: « Saignement 12 s · Soin 4 s ».
 /// Made again only when the gauges change.
 pub fn effect_line(game: &Gameplay, content: &Content, language: &str) -> Option<String> {
-    let view = game.vitals.view.as_ref().filter(|_| !game.is_creative())?;
+    let view = (game.vitals.view.as_ref()).filter(|_| !game.mode().invulnerable())?;
     game.vitals
         .effects_line(language, || effects_text(view, content, language))
 }
@@ -207,9 +216,9 @@ fn effects_text(
     (!parts.is_empty()).then(|| parts.join(&separator))
 }
 
-/// The survival bars of the player (none in creative).
+/// The survival bars of the player (none in creative or spectator).
 pub fn player_bars<'a>(game: &'a Gameplay, content: &Content, empty_mana: bool) -> Bars<'a> {
-    let survival = !game.is_creative();
+    let survival = !game.mode().invulnerable();
     Bars {
         vitals: game.vitals.view.as_ref().filter(|_| survival),
         using: game.vitals.use_progress(content).filter(|_| survival),

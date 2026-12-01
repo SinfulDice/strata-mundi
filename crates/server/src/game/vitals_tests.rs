@@ -263,6 +263,7 @@ fn world_options_turn_hunger_and_thirst_off() {
         thirst: false,
         stamina: true,
         temperature: true,
+        fall_damage: true,
         rate: 100,
     });
     needs(&mut w).food = 3.0;

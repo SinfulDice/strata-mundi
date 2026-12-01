@@ -1,0 +1,143 @@
+//! « More options » of the new world menu: survival gauges, world rules and what is
+//! learnt by playing. Every button turns one option or steps through its values.
+
+use super::{CreateForm, Page};
+use crate::screens::menu::Shared;
+use crate::ui::ScreenModel;
+use strata_core::inventory::DurabilityMode;
+use strata_core::survival::{AwayDeath, SurvivalOptions};
+
+/// Seconds items stay on the ground, offered in turn (`None`: as the packs say, 0:
+/// forever).
+const ITEM_LIFETIMES: [Option<u32>; 5] = [None, Some(60), Some(900), Some(3600), Some(0)];
+
+pub struct WorldOptionsModel<'a> {
+    pub form: &'a mut CreateForm,
+    pub shared: Shared<'a>,
+}
+
+/// The value after `current` in `all`, back to the first after the last.
+pub(super) fn next<T: Copy + PartialEq>(all: &[T], current: T) -> T {
+    let at = all.iter().position(|&v| v == current).unwrap_or(0);
+    all.get((at + 1) % all.len().max(1))
+        .copied()
+        .unwrap_or(current)
+}
+
+impl WorldOptionsModel<'_> {
+    fn toggle(&self, key: &str, arg: &str, on: bool) -> String {
+        let value = if on { "on" } else { "off" };
+        self.shared.tr_with(key, &[(arg, value.to_owned())])
+    }
+
+    fn item_lifetime(&self) -> String {
+        match self.form.item_lifetime {
+            None => self.shared.tr("ui-new-world-items-default"),
+            Some(0) => self.shared.tr("ui-new-world-items-forever"),
+            Some(seconds) => self.shared.tr_with(
+                "ui-new-world-items-minutes",
+                &[("minutes", (seconds / 60).to_string())],
+            ),
+        }
+    }
+
+    /// The on/off option behind a button.
+    fn flag(&mut self, id: &str) -> Option<&mut bool> {
+        let form = &mut *self.form;
+        Some(match id {
+            "fluids" => &mut form.fluids,
+            "day_cycle" => &mut form.day_cycle,
+            "fire_spread" => &mut form.fire_spread,
+            "fire_destroy" => &mut form.fire_destroy,
+            "recipes" => &mut form.discover_recipes,
+            "stats" => &mut form.discovery.stats,
+            "spells" => &mut form.discovery.spells,
+            "bestiary" => &mut form.discovery.bestiary,
+            "lore" => &mut form.discovery.lore,
+            "gear_mobility" => &mut form.gear_mobility,
+            "storage_magnets" => &mut form.storage_magnets,
+            "monsters" => &mut form.monsters,
+            "hunger" => &mut form.survival.hunger,
+            "thirst" => &mut form.survival.thirst,
+            "stamina" => &mut form.survival.stamina,
+            "temperature" => &mut form.survival.temperature,
+            "fall_damage" => &mut form.survival.fall_damage,
+            _ => return None,
+        })
+    }
+}
+
+impl ScreenModel for WorldOptionsModel<'_> {
+    fn text(&self, id: &str) -> Option<String> {
+        let form = &self.form;
+        let discovery = form.discovery;
+        let survival = form.survival;
+        Some(match id {
+            "fluids" => self.toggle("ui-new-world-fluids", "flow", form.fluids),
+            "day_cycle" => self.toggle("ui-new-world-day-cycle", "cycle", form.day_cycle),
+            "fire_spread" => self.toggle("ui-new-world-fire-spread", "spread", form.fire_spread),
+            "fire_destroy" => {
+                self.toggle("ui-new-world-fire-destroy", "destroy", form.fire_destroy)
+            }
+            "recipes" => self.toggle("ui-new-world-recipes", "discover", form.discover_recipes),
+            "stats" => self.toggle("ui-new-world-stats", "discover", discovery.stats),
+            "spells" => self.toggle("ui-new-world-spells", "discover", discovery.spells),
+            "bestiary" => self.toggle("ui-new-world-bestiary", "discover", discovery.bestiary),
+            "lore" => self.toggle("ui-new-world-lore", "discover", discovery.lore),
+            "durability" => {
+                let keep = form.durability == DurabilityMode::KeepBroken;
+                self.toggle("ui-new-world-durability", "keep", keep)
+            }
+            "gear_mobility" => {
+                self.toggle("ui-new-world-gear-mobility", "allowed", form.gear_mobility)
+            }
+            "storage_magnets" => {
+                self.toggle("ui-new-world-magnets", "allowed", form.storage_magnets)
+            }
+            "monsters" => self.toggle("ui-new-world-monsters", "on", form.monsters),
+            "hunger" => self.toggle("ui-new-world-hunger", "on", survival.hunger),
+            "thirst" => self.toggle("ui-new-world-thirst", "on", survival.thirst),
+            "stamina" => self.toggle("ui-new-world-stamina", "on", survival.stamina),
+            "temperature" => self.toggle("ui-new-world-temperature", "on", survival.temperature),
+            "fall_damage" => self.toggle("ui-new-world-fall-damage", "on", survival.fall_damage),
+            "survival_rate" => self.shared.tr_with(
+                "ui-new-world-survival-rate",
+                &[("rate", survival.rate.to_string())],
+            ),
+            "item_lifetime" => self.item_lifetime(),
+            "away_death" => self.shared.tr_with(
+                "ui-new-world-away-death",
+                &[("mode", form.away_death.name().to_owned())],
+            ),
+            _ => return None,
+        })
+    }
+
+    fn activate(&mut self, id: &str, _: usize) {
+        if let Some(flag) = self.flag(id) {
+            *flag = !*flag;
+            return;
+        }
+        let form = &mut *self.form;
+        match id {
+            "survival_rate" => {
+                form.survival.rate = next(&SurvivalOptions::RATES, form.survival.rate);
+            }
+            "item_lifetime" => form.item_lifetime = next(&ITEM_LIFETIMES, form.item_lifetime),
+            "away_death" => form.away_death = next(&AwayDeath::ALL, form.away_death),
+            "durability" => {
+                form.durability = match form.durability {
+                    DurabilityMode::Break => DurabilityMode::KeepBroken,
+                    DurabilityMode::KeepBroken => DurabilityMode::Break,
+                };
+            }
+            "done" => form.open_page(Page::Main, self.shared.effects),
+            _ => {}
+        }
+    }
+
+    fn back(&mut self) -> bool {
+        self.form.open_page(Page::Main, self.shared.effects);
+        true
+    }
+}

@@ -17,6 +17,7 @@
         "mechanics/death": [(version: "0.3.0", change: Added)],
         "mechanics/statistics": [(version: "0.3.0", change: Added)],
         "commands/xp": [(version: "0.3.0", change: Added)],
+        "commands/gamerule": [(version: "0.3.0", change: Added)],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed": [(version: "0.3.0", change: Added)],
         "blocks/strata/gravestone": [(version: "0.3.0", change: Added)],
@@ -197,6 +198,7 @@
         "commands/gamemode": [
             (version: "0.1.0", change: Added),
             (version: "0.3.0", change: Changed(fr: "La survie se choisit.", en: "Survival can be chosen.", lol: "U CAN PIK SURVIVL.")),
+            (version: "0.3.0", change: Changed(fr: "Modes aventure et spectateur ; le mode est propre à chaque joueur.", en: "Adventure and spectator modes; each player has their own mode.", lol: "ADVENCHUR AN LOOKR MOADZ; EACH KITTEH HAZ OWN MOAD.")),
         ],
         "commands/daycycle": [(version: "0.2.0", change: Added)],
         "commands/fire": [(version: "0.2.0", change: Added)],
@@ -229,6 +231,7 @@
         "mechanics/game-modes": [
             (version: "0.1.0", change: Added),
             (version: "0.3.0", change: Changed(fr: "La survie arrive : blocs tirés de l'inventaire, objets lâchés à la casse.", en: "Survival arrives: blocks come from the inventory, broken ones drop their item.", lol: "SURVIVL IZ HEER: BLOKZ COM FROM UR STUFFZ, BROKD WUNZ DROP DEMSELVZ.")),
+            (version: "0.3.0", change: Changed(fr: "Aventure, spectateur, options du monde à la carte, commandes autorisées et monde marqué, hardcore verrouillé.", en: "Adventure, spectator, world options à la carte, allowed commands and marked worlds, locked hardcore.", lol: "ADVENCHUR, LOOKR, PIK UR WURLD RULZ, COMMANDZ OK OR NOT AN MARKD WURLDZ, HARDCOR LOKD.")),
         ],
         "mechanics/harvesting": [(version: "0.3.0", change: Added)],
         "mechanics/inventory": [(version: "0.3.0", change: Added)],

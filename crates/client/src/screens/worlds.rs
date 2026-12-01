@@ -2,7 +2,7 @@
 
 use super::creation::CreateForm;
 use super::menu::{Effect, Menu, Shared, UiAction};
-use crate::ui::{ListRow, ScreenModel};
+use crate::ui::{Badge, ListRow, ScreenModel};
 use strata_protocol::{GameMode, WorldStatus, WorldSummary};
 
 /// Rows of the list visible at once (matches `worlds.ron`).
@@ -39,6 +39,7 @@ impl WorldsModel<'_> {
             icon: self.shared.icons.get(index).copied().flatten(),
             dim: world.status != WorldStatus::Ready,
             item: None,
+            badges: badges(world),
         }
     }
 }
@@ -153,10 +154,25 @@ pub fn edit(field: &mut String, text: &str, max: usize, allowed: impl Fn(char) -
     }
 }
 
+/// Hardcore (or over), commands used.
+fn badges(world: &WorldSummary) -> Vec<Badge> {
+    let heart = match (world.hardcore, world.locked) {
+        (_, true) => Some(Badge::Locked),
+        (true, false) => Some(Badge::Hardcore),
+        (false, false) => None,
+    };
+    heart
+        .into_iter()
+        .chain(world.cheated.then_some(Badge::Commands))
+        .collect()
+}
+
 pub fn mode_key(mode: GameMode) -> &'static str {
     match mode {
         GameMode::Creative => "ui-mode-creative",
         GameMode::Survival => "ui-mode-survival",
+        GameMode::Adventure => "ui-mode-adventure",
+        GameMode::Spectator => "ui-mode-spectator",
     }
 }
 

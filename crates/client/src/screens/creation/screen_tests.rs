@@ -175,6 +175,22 @@ fn every_element_of_the_creation_pages_is_reachable() {
     let hits = fixture.hits(&mut menu);
     assert!(ids(&hits).is_superset(&BTreeSet::from(["world_type", "customize", "create"])));
     assert_all_reachable(&hits, "main page");
+    assert!(ids(&hits).is_superset(&BTreeSet::from(["mode", "commands", "more"])));
+
+    if let Menu::CreateWorld(form) = &mut menu {
+        form.page = Page::Options;
+    }
+    let hits = fixture.hits(&mut menu);
+    let options = [
+        "hunger",
+        "fall_damage",
+        "item_lifetime",
+        "away_death",
+        "lore",
+        "done",
+    ];
+    assert!(ids(&hits).is_superset(&BTreeSet::from(options)));
+    assert_all_reachable(&hits, "more options");
 
     let Menu::CreateWorld(form) = &mut menu else {
         unreachable!()
@@ -214,4 +230,22 @@ fn every_element_of_the_creation_pages_is_reachable() {
     assert!(ids(&hits).contains("biomes"));
     assert!(!ids(&hits).contains("layers"));
     assert_all_reachable(&hits, "single biome");
+}
+
+#[test]
+fn the_mode_decides_commands_and_hardcore() {
+    let mut form = fixture().form();
+    assert_eq!(form.mode, GameMode::Survival);
+    assert!(!form.commands, "off by default in survival");
+    form.hardcore = true;
+    form.next_mode();
+    assert_eq!(form.mode, GameMode::Creative);
+    assert!(form.commands && !form.hardcore);
+    form.next_mode();
+    assert_eq!(form.mode, GameMode::Adventure);
+    assert!(!form.commands);
+    form.next_mode();
+    assert_eq!(form.mode, GameMode::Survival);
+    let world = form.world();
+    assert_eq!((world.mode, world.commands), (GameMode::Survival, false));
 }

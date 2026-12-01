@@ -78,6 +78,7 @@ impl Game {
         swing_cells(pos, swing.face, (swing.area, swing.yaw), tool, blocks)
             .into_iter()
             .filter(|at| at.is_valid(self.border))
+            .filter(|&at| loader.block(at).is_some_and(|b| self.may_break(b)))
             .collect()
     }
 

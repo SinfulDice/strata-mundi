@@ -80,6 +80,8 @@ pub struct Gameplay {
     pub last_strike: Option<(strata_protocol::StrikeView, f32)>,
     /// The player died: the death screen stays until the server says they are back.
     pub death: Option<strata_protocol::DeathView>,
+    /// What is still learnt by playing (milestone 13 reads it for the item statistics).
+    pub discovery: strata_core::discovery::Discovery,
 }
 
 impl Gameplay {
@@ -113,6 +115,7 @@ impl Gameplay {
             crafting: ClientCrafting::default(),
             vitals: ClientVitals::default(),
             death: None,
+            discovery: Default::default(),
             last_strike: None,
             sleeping: false,
             statistics: None,
@@ -143,13 +146,16 @@ impl Gameplay {
             return;
         }
         apply_look(&mut self.camera, input, dt, &self.controls);
-        self.select_hotbar(input);
-        if input.just_pressed(Action::Drop) {
+        let acts = self.mode.interacts();
+        if acts {
+            self.select_hotbar(input);
+        }
+        if acts && input.just_pressed(Action::Drop) {
             let whole = input.is_held(Action::Sprint);
             self.inventory
                 .request(InventoryRequest::DropSelected { whole });
         }
-        if input.just_pressed(Action::Backpack) {
+        if acts && input.just_pressed(Action::Backpack) {
             let back = u16::try_from(strata_core::inventory::BACK).unwrap_or(u16::MAX);
             self.inventory.request(InventoryRequest::OpenBag(back));
         }
@@ -174,22 +180,26 @@ impl Gameplay {
             0
         };
         self.camera.shake = self.vitals.shake(shake);
-        let intent = self.interaction.update(
-            dt,
-            &self.camera,
-            &self.view.world,
-            &self.info,
-            input,
-            &mut self.inventory,
-        );
+        let intent = if acts {
+            self.interaction.update(
+                dt,
+                &self.camera,
+                &self.view.world,
+                &self.info,
+                input,
+                &mut self.inventory,
+            )
+        } else {
+            None
+        };
         self.vitals.advance(dt, &self.info.content);
         self.vitals.fade_sleep(dt, self.sleeping);
         if let Some((_, age)) = &mut self.last_strike {
             *age += dt;
         }
         let intent = intent
-            .or_else(|| self.fill_or_drink(input))
-            .or_else(|| self.use_consumable(input));
+            .or_else(|| acts.then(|| self.fill_or_drink(input)).flatten())
+            .or_else(|| acts.then(|| self.use_consumable(input)).flatten());
         if let Some(action) = intent {
             self.send_action(action, connection);
         }
@@ -324,6 +334,30 @@ impl Gameplay {
 
     pub fn is_creative(&self) -> bool {
         self.mode == GameMode::Creative
+    }
+
+    pub fn mode(&self) -> GameMode {
+        self.mode
+    }
+
+    /// The server changed the mode: flight, going through blocks, what may be touched.
+    pub(crate) fn set_mode(&mut self, mode: GameMode) {
+        self.mode = mode;
+        self.inventory.creative = mode.is_creative();
+        self.interaction.adventure = mode == GameMode::Adventure;
+        if !mode.interacts() {
+            self.interaction.target = None;
+            self.interaction.mining.clear();
+        }
+        if let Some(player) = &mut self.player {
+            player.movement.can_fly = mode.can_fly();
+            player.movement.no_clip = mode == GameMode::Spectator;
+            player.body.flying = match mode {
+                GameMode::Spectator => true,
+                GameMode::Creative => player.body.flying,
+                GameMode::Survival | GameMode::Adventure => false,
+            };
+        }
     }
 
     /// Scripted camera (benchmarks): the player is teleported along so the world streams.

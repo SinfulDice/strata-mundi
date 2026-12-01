@@ -24,6 +24,7 @@ mod inventory;
 mod kits;
 mod magnets;
 mod mining;
+mod modes;
 mod orbs;
 mod placing;
 mod player;
@@ -134,6 +135,12 @@ pub struct Game {
     morning_due: bool,
     /// What the player has done.
     stats: strata_core::stats::Statistics,
+    /// Hardcore and dead: the player only watches, as a spectator.
+    locked: bool,
+    /// World options: what is learnt by playing besides recipes.
+    discovery: strata_core::discovery::Discovery,
+    /// World option: seconds items stay on the ground (`None`: the packs').
+    item_lifetime: Option<u32>,
 }
 
 impl Game {
@@ -147,7 +154,8 @@ impl Game {
         ecs.recipes
             .insert(player, rules.recipes.starting().collect());
         let movement = MovementSettings {
-            can_fly: mode == GameMode::Creative,
+            can_fly: mode.can_fly(),
+            no_clip: mode == GameMode::Spectator,
             ..MovementSettings::default()
         };
         ecs.controls
@@ -191,6 +199,9 @@ impl Game {
             bed_check: false,
             morning_due: false,
             stats: Default::default(),
+            locked: false,
+            discovery: Default::default(),
+            item_lifetime: None,
         };
         game.fresh_vitals();
         game
@@ -280,27 +291,6 @@ impl Game {
             .controls
             .get(self.player)
             .map_or(0, |c| c.last_sequence)
-    }
-
-    /// Validated break: within reach, an actual block the player may break (in survival,
-    /// hit long enough since `StartBreak`). The changes
-    /// also hold the neighbours' reactions (a plant losing its ground); empty when refused.
-    pub fn break_block(&mut self, loader: &mut ColumnLoader, pos: BlockPos) -> Vec<BlockChange> {
-        if !pos.is_valid(self.border) {
-            return Vec::new();
-        }
-        let Some(current) = loader.block(pos) else {
-            return Vec::new();
-        };
-        let allowed = current != BlockId::AIR
-            && (self.is_creative()
-                || (self.rules.is_breakable(current) && self.hit_long_enough(pos, current)))
-            && self.in_reach(pos)
-            && self.take_action();
-        if !allowed {
-            return Vec::new();
-        }
-        self.finish_break(loader, pos, current)
     }
 
     pub(super) fn set_block(
@@ -398,3 +388,6 @@ mod tomb_tests;
 
 #[cfg(test)]
 mod stats_tests;
+
+#[cfg(test)]
+mod modes_tests;

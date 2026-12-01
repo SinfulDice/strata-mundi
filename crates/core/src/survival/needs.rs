@@ -19,6 +19,9 @@ pub struct SurvivalOptions {
     pub stamina: bool,
     #[serde(default = "yes")]
     pub temperature: bool,
+    /// Falling from high hurts.
+    #[serde(default = "yes")]
+    pub fall_damage: bool,
     /// Percent of the normal speed at which hunger and thirst go down.
     #[serde(default = "hundred")]
     pub rate: u16,
@@ -39,6 +42,7 @@ impl Default for SurvivalOptions {
             thirst: true,
             stamina: true,
             temperature: true,
+            fall_damage: true,
             rate: 100,
         }
     }

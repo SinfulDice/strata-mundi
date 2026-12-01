@@ -17,7 +17,7 @@ pub use atlas::{ICON_SIZE, UiAtlas, item_icon};
 pub use def::{Node, ScreenDef};
 pub use focus::{Direction, navigate};
 pub use model::{
-    Hit, HitKind, ListRow, LogLine, OptionRow, ScreenModel, SlotMark, SlotPress, Tone,
+    Badge, Hit, HitKind, ListRow, LogLine, OptionRow, ScreenModel, SlotMark, SlotPress, Tone,
 };
 pub use painter::{Painter, UiVertex, auto_scale};
 pub use pointer::{RowPart, SLIDER_KNOB, row_part, row_zones, track_fraction, wheel_adjusts};
@@ -45,6 +45,7 @@ pub struct ScreenDefs {
     pub worlds: ScreenDef,
     pub create_world: ScreenDef,
     pub world_generation: ScreenDef,
+    pub world_options: ScreenDef,
     pub confirm_delete: ScreenDef,
     pub pause: ScreenDef,
     pub options: ScreenDef,
@@ -59,7 +60,7 @@ pub struct ScreenDefs {
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 18] {
+    fn all(&self) -> [&ScreenDef; 19] {
         [
             &self.hud,
             &self.inventory,
@@ -68,6 +69,7 @@ impl ScreenDefs {
             &self.worlds,
             &self.create_world,
             &self.world_generation,
+            &self.world_options,
             &self.confirm_delete,
             &self.pause,
             &self.options,
@@ -113,6 +115,7 @@ impl UiAssets {
             worlds: read("worlds")?,
             create_world: read("create_world")?,
             world_generation: read("world_generation")?,
+            world_options: read("world_options")?,
             confirm_delete: read("confirm_delete")?,
             pause: read("pause")?,
             options: read("options")?,

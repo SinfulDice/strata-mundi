@@ -1,10 +1,9 @@
-//! The player's inputs, look, mode, reach and action rate.
+//! The player's inputs, look, reach and action rate.
 
 use super::{ACTION_TICKS, Game, MAX_QUEUED_INPUTS, MAX_REACH};
 use glam::DVec3;
 use strata_core::coords::{BlockPos, WORLD_HEIGHT};
 use strata_core::physics::MoveInput;
-use strata_protocol::{GameMode, ServerMessage};
 
 impl Game {
     pub fn queue_input(&mut self, sequence: u32, mut input: MoveInput) {
@@ -73,36 +72,8 @@ impl Game {
         }
     }
 
-    pub fn set_mode(&mut self, mode: GameMode) {
-        if let Some(control) = self.ecs.controls.get_mut(self.player) {
-            control.mode = mode;
-            control.movement.can_fly = mode == GameMode::Creative;
-            self.messages.push(ServerMessage::Mode(mode));
-            self.recipes_changed();
-            if mode != GameMode::Creative
-                && let Some(body) = self.ecs.bodies.get_mut(self.player)
-            {
-                body.flying = false;
-            }
-        }
-    }
-
-    pub fn mode(&self) -> GameMode {
-        self.ecs
-            .controls
-            .get(self.player)
-            .map_or(GameMode::Creative, |c| c.mode)
-    }
-
     pub fn set_view_distance(&mut self, distance: u32) {
         self.view_distance = distance;
-    }
-
-    pub fn is_creative(&self) -> bool {
-        self.ecs
-            .controls
-            .get(self.player)
-            .is_some_and(|c| c.mode == GameMode::Creative)
     }
 
     /// Rate limit shared by breaking and placing; consumes the action when allowed.

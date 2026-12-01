@@ -213,9 +213,11 @@ impl Game {
         }
     }
 
-    /// Neither on the death screen nor at 0 health (dying this tick).
+    /// Neither on the death screen nor at 0 health (dying this tick), nor a spectator:
+    /// may pick things up.
     pub(super) fn player_alive(&self) -> bool {
         !self.is_dead()
+            && self.mode().interacts()
             && (self.ecs.healths.get(self.player)).is_none_or(|health| !health.is_dead())
     }
 

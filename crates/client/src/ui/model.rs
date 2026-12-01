@@ -62,6 +62,10 @@ pub trait ScreenModel {
     fn shown(&self, _id: &str) -> bool {
         true
     }
+    /// An element of any kind left out (the HUD of a spectator).
+    fn hidden(&self, _id: &str) -> bool {
+        false
+    }
     /// Where the picture of an `Image` is in the interface atlas.
     fn image(&self, _id: &str) -> Option<Rect> {
         None
@@ -140,6 +144,19 @@ pub struct ListRow {
     pub item: Option<ItemId>,
     /// Shown greyed (a world that cannot be opened).
     pub dim: bool,
+    /// Small marks after the title (a hardcore world, commands used).
+    pub badges: Vec<Badge>,
+}
+
+/// A small mark drawn after a list row's title.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Badge {
+    /// One life only: a red heart.
+    Hardcore,
+    /// Hardcore and over: a grey heart (it can only be watched).
+    Locked,
+    /// A cheating command was used: a golden prompt.
+    Commands,
 }
 
 /// One line of an `OptionList`: a name, its current value and, for ranges, a gauge.

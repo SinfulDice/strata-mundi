@@ -75,15 +75,12 @@ impl IntegratedServer {
             BlockRules::new(&config.content),
             meta.border,
             start.body,
-            meta.mode,
+            start.mode.unwrap_or(meta.mode),
         );
-        game.set_recipe_discovery(meta.discover_recipes);
-        game.durability = meta.durability;
-        game.set_gear_mobility(meta.gear_mobility);
-        game.set_storage_magnets(meta.storage_magnets);
-        game.set_survival_options(meta.survival);
-        game.set_death_items(meta.on_death);
-        game.set_hardcore(meta.hardcore);
+        crate::gamerules::apply(&mut game, meta);
+        if meta.locked {
+            game.lock();
+        }
         game.set_spawn(spawn);
         game.set_biomes(
             biome_infos(&config.generator)
@@ -105,8 +102,6 @@ impl IntegratedServer {
         game.unknown_recipes = game.adopt_moved_recipes(start.unknown_recipes);
         game.give_back(start.grid);
         game.set_look(start.look);
-        game.set_fluid_settings(meta.fluids);
-        game.set_fire_settings(meta.fire);
         game.set_world_seed(meta.seed, &config.dimension);
         game.restore_boats(persistence.boats(&config.dimension), start.boat);
         game.restore_drops(persistence.drops(&config.dimension));

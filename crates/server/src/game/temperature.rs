@@ -27,7 +27,9 @@ impl Game {
     pub(super) fn temperature_strain(&self, entity: Entity) -> Strain {
         let rules = &self.rules.survival.temperature;
         match self.ecs.temperatures.get(entity) {
-            Some(body) if self.survival_options.temperature && !self.is_creative_entity(entity) => {
+            Some(body)
+                if self.survival_options.temperature && !self.is_invulnerable_entity(entity) =>
+            {
                 rules.strain(body.zone(rules))
             }
             _ => Strain::NONE,

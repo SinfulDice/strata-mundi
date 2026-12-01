@@ -3,10 +3,12 @@
 
 mod editor;
 mod layers;
+mod options;
 mod preview;
 mod screen;
 
 pub use editor::GenerationEditor;
+pub use options::WorldOptionsModel;
 pub use preview::{Preview, PreviewImage};
 pub use screen::GenerationModel;
 
@@ -19,9 +21,10 @@ use std::hash::{BuildHasher, RandomState};
 use std::sync::Arc;
 use strata_core::content::{Content, ItemKind};
 use strata_core::coords::DEFAULT_WORLD_BORDER;
+use strata_core::discovery::Discovery;
 use strata_core::id::Identifier;
 use strata_core::inventory::DurabilityMode;
-use strata_core::survival::{DeathItems, SurvivalOptions};
+use strata_core::survival::{AwayDeath, DeathItems, SurvivalOptions};
 use strata_protocol::{GameMode, NewWorld};
 
 const MAX_NAME: usize = 32;
@@ -51,6 +54,8 @@ pub enum CodeStatus {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     Main,
+    /// Survival, world and knowledge options (« More options »).
+    Options,
     Generation,
 }
 
@@ -74,6 +79,13 @@ pub struct CreateForm {
     pub survival: SurvivalOptions,
     pub on_death: DeathItems,
     pub hardcore: bool,
+    pub away_death: AwayDeath,
+    pub monsters: bool,
+    /// Seconds items stay on the ground; `None`: as the packs say.
+    pub item_lifetime: Option<u32>,
+    pub discovery: Discovery,
+    /// Cheating commands allowed (on by default in creative only).
+    pub commands: bool,
     pub editor: GenerationEditor,
     pub page: Page,
     pub tab: usize,
@@ -97,7 +109,7 @@ impl CreateForm {
             seed: String::new(),
             random_seed: random_seed(),
             border: DEFAULT_WORLD_BORDER.to_string(),
-            mode: GameMode::Creative,
+            mode: GameMode::Survival,
             fluids: true,
             day_cycle: true,
             fire_spread: true,
@@ -109,6 +121,11 @@ impl CreateForm {
             survival: SurvivalOptions::default(),
             on_death: DeathItems::default(),
             hardcore: false,
+            away_death: AwayDeath::default(),
+            monsters: true,
+            item_lifetime: None,
+            discovery: Discovery::default(),
+            commands: false,
             editor: GenerationEditor::new(catalog, blocks),
             page: Page::Main,
             tab: 0,
@@ -157,7 +174,24 @@ impl CreateForm {
             generation: self.editor.settings.clone(),
             on_death: self.on_death,
             hardcore: self.hardcore && self.mode == GameMode::Survival,
+            away_death: self.away_death,
+            monsters: self.monsters,
+            item_lifetime: self.item_lifetime,
+            discovery: self.discovery,
+            commands: self.commands,
         }
+    }
+
+    /// Survival, creative, adventure (spectator is only reached by command); commands
+    /// follow the mode (allowed in creative), hardcore is for survival only.
+    fn next_mode(&mut self) {
+        self.mode = match self.mode {
+            GameMode::Survival => GameMode::Creative,
+            GameMode::Creative => GameMode::Adventure,
+            GameMode::Adventure | GameMode::Spectator => GameMode::Survival,
+        };
+        self.commands = self.mode == GameMode::Creative;
+        self.hardcore &= self.mode == GameMode::Survival;
     }
 
     pub fn map_request(&self, quality: MapPreview) -> Option<MapRequest> {
@@ -257,42 +291,12 @@ impl ScreenModel for CreateModel<'_> {
                 "ui-new-world-mode",
                 &[("mode", self.shared.tr(mode_key(form.mode)))],
             )),
-            "fluids" => Some(self.toggle("ui-new-world-fluids", "flow", form.fluids)),
-            "day_cycle" => Some(self.toggle("ui-new-world-day-cycle", "cycle", form.day_cycle)),
-            "fire_spread" => {
-                Some(self.toggle("ui-new-world-fire-spread", "spread", form.fire_spread))
-            }
-            "fire_destroy" => {
-                Some(self.toggle("ui-new-world-fire-destroy", "destroy", form.fire_destroy))
-            }
-            "recipes" => {
-                Some(self.toggle("ui-new-world-recipes", "discover", form.discover_recipes))
-            }
-            "durability" => {
-                let keep = form.durability == DurabilityMode::KeepBroken;
-                Some(self.toggle("ui-new-world-durability", "keep", keep))
-            }
-            "gear_mobility" => {
-                Some(self.toggle("ui-new-world-gear-mobility", "allowed", form.gear_mobility))
-            }
-            "storage_magnets" => {
-                Some(self.toggle("ui-new-world-magnets", "allowed", form.storage_magnets))
-            }
-            "hunger" => Some(self.toggle("ui-new-world-hunger", "on", form.survival.hunger)),
-            "thirst" => Some(self.toggle("ui-new-world-thirst", "on", form.survival.thirst)),
-            "stamina" => Some(self.toggle("ui-new-world-stamina", "on", form.survival.stamina)),
-            "temperature" => {
-                Some(self.toggle("ui-new-world-temperature", "on", form.survival.temperature))
-            }
+            "commands" => Some(self.toggle("ui-new-world-commands", "on", form.commands)),
             "on_death" => Some(self.shared.tr_with(
                 "ui-new-world-on-death",
                 &[("mode", form.on_death.name().to_owned())],
             )),
             "hardcore" => Some(self.toggle("ui-new-world-hardcore", "on", form.hardcore)),
-            "survival_rate" => Some(self.shared.tr_with(
-                "ui-new-world-survival-rate",
-                &[("rate", form.survival.rate.to_string())],
-            )),
             _ => None,
         }
     }
@@ -320,55 +324,21 @@ impl ScreenModel for CreateModel<'_> {
 
     fn activate(&mut self, id: &str, _: usize) {
         let form = &mut *self.form;
-        let flag = match id {
-            "fluids" => Some(&mut form.fluids),
-            "day_cycle" => Some(&mut form.day_cycle),
-            "fire_spread" => Some(&mut form.fire_spread),
-            "fire_destroy" => Some(&mut form.fire_destroy),
-            "recipes" => Some(&mut form.discover_recipes),
-            "gear_mobility" => Some(&mut form.gear_mobility),
-            "storage_magnets" => Some(&mut form.storage_magnets),
-            "hunger" => Some(&mut form.survival.hunger),
-            "thirst" => Some(&mut form.survival.thirst),
-            "stamina" => Some(&mut form.survival.stamina),
-            "temperature" => Some(&mut form.survival.temperature),
-            "hardcore" => Some(&mut form.hardcore),
-            _ => None,
-        };
-        if let Some(flag) = flag {
-            *flag = !*flag;
-            return;
-        }
-        if id == "survival_rate" {
-            let rates = SurvivalOptions::RATES;
-            let at = rates
-                .iter()
-                .position(|&r| r == form.survival.rate)
-                .unwrap_or(0);
-            form.survival.rate = rates.get((at + 1) % rates.len()).copied().unwrap_or(100);
-            return;
-        }
-        if id == "on_death" {
-            let all = DeathItems::ALL;
-            let at = all.iter().position(|&m| m == form.on_death).unwrap_or(0);
-            form.on_death = all.get((at + 1) % all.len()).copied().unwrap_or_default();
-            return;
-        }
-        if id == "durability" {
-            form.durability = match form.durability {
-                DurabilityMode::Break => DurabilityMode::KeepBroken,
-                DurabilityMode::KeepBroken => DurabilityMode::Break,
-            };
-            return;
-        }
         let effect = match id {
-            "customize" => {
-                form.open_page(Page::Generation, self.shared.effects);
+            "mode" => return form.next_mode(),
+            "commands" => return form.commands = !form.commands,
+            "hardcore" => {
+                form.hardcore = !form.hardcore && form.mode == GameMode::Survival;
                 return;
             }
+            "on_death" => {
+                form.on_death = options::next(&DeathItems::ALL, form.on_death);
+                return;
+            }
+            "customize" => return form.open_page(Page::Generation, self.shared.effects),
+            "more" => return form.open_page(Page::Options, self.shared.effects),
             "create" => Effect::Action(UiAction::Create(form.world())),
             "back" => Effect::Pop,
-            // Survival arrives in v0.3: creative is the only mode for now ("mode").
             _ => return,
         };
         self.shared.effects.push(effect);

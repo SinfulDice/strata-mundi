@@ -16,6 +16,7 @@ fn the_gauges_and_the_survival_options_come_back() {
         thirst: false,
         stamina: true,
         temperature: false,
+        fall_damage: true,
         rate: 50,
     };
     folder.write_meta(&meta).unwrap();

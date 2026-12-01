@@ -77,7 +77,7 @@ impl Game {
         request: InventoryRequest,
         names: &dyn Fn(ItemId, &str) -> String,
     ) {
-        if self.is_dead() {
+        if self.is_dead() || !self.mode().interacts() {
             return;
         }
         match request {

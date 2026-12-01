@@ -34,6 +34,32 @@ impl DeathItems {
     }
 }
 
+/// World option: what becomes of the belongings of a player dying in another dimension
+/// than Terra (stored now, used once other dimensions exist).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AwayDeath {
+    /// Everything stays where the body fell.
+    #[default]
+    Drop,
+    /// Everything goes into a gravestone.
+    Tomb,
+}
+
+impl AwayDeath {
+    pub const ALL: [Self; 2] = [Self::Drop, Self::Tomb];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Drop => "drop",
+            Self::Tomb => "tomb",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|mode| mode.name() == name)
+    }
+}
+
 /// The translation key of message `variant` (from 1) for `cause`, generic when `None`.
 pub fn death_message_key(cause: Option<&Identifier>, variant: u8) -> String {
     match cause {

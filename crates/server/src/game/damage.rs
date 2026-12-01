@@ -11,10 +11,10 @@ use strata_core::worn::Equipment;
 use strata_protocol::{HurtView, ServerMessage};
 
 impl Game {
-    /// Hurts `entity` with `amount` of `kind`; returns the health taken. Creative players
-    /// are never hurt.
+    /// Hurts `entity` with `amount` of `kind`; returns the health taken. Creative and
+    /// spectator players are never hurt.
     pub fn hurt(&mut self, entity: Entity, kind: &Identifier, amount: f32) -> f32 {
-        if self.is_creative_entity(entity) {
+        if self.is_invulnerable_entity(entity) {
             return 0.0;
         }
         let survival = Arc::clone(&self.rules.survival);
@@ -54,9 +54,11 @@ impl Game {
 
     /// A player in creative mode (mobs never are).
     pub(super) fn is_creative_entity(&self, entity: Entity) -> bool {
-        self.ecs
-            .controls
-            .get(entity)
-            .is_some_and(|c| c.mode == strata_protocol::GameMode::Creative)
+        (self.ecs.controls.get(entity)).is_some_and(|c| c.mode.is_creative())
+    }
+
+    /// A player nothing hurts and whose needs stay (creative, spectator).
+    pub(super) fn is_invulnerable_entity(&self, entity: Entity) -> bool {
+        (self.ecs.controls.get(entity)).is_some_and(|c| c.mode.invulnerable())
     }
 }

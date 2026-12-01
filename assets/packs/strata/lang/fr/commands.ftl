@@ -6,8 +6,6 @@ command-cinematic-unknown = Cinématique inconnue.
 command-tp-done = Téléporté en { $x } { $y } { $z }.
 command-give-done = { $count } × { $item } dans l'inventaire.
 command-give-unknown = Objet inconnu : { $item }
-command-gamemode-done = Mode créatif.
-command-gamemode-survival = Mode survie.
 command-time-now = Heure : { $ticks } sur { $length } (jour { $day }).
 command-daycycle-now = Cycle jour/nuit : { $cycle ->
         [on] l'heure avance
@@ -32,7 +30,7 @@ command-tp-usage = /tp <x> <y> <z>  (~ = votre position)
 command-tp-help = Téléporte (~5 = 5 blocs plus loin).
 command-give-usage = /give <objet> [nombre]
 command-give-help = Donne des objets (ce qui ne tient pas tombe au sol).
-command-gamemode-usage = /gamemode <creative|survival>
+command-gamemode-usage = /gamemode <survival|creative|adventure|spectator>
 command-gamemode-help = Change le mode de jeu.
 command-time-usage = /time <set|add|query> [valeur]
 command-time-help = Règle l'heure : set va jusqu'au prochain day, noon, night, midnight ou nombre de ticks ; add avance de ce nombre de ticks.

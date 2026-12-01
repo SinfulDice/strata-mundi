@@ -65,7 +65,9 @@ impl Screens {
             }
             let menu = if input.just_pressed(Action::Pause) {
                 Menu::Pause
-            } else if input.just_pressed(Action::Inventory) {
+            } else if input.just_pressed(Action::Inventory)
+                && game.as_deref().is_none_or(|g| g.mode().interacts())
+            {
                 Self::inventory_menu(game.as_deref())
             } else if input.just_pressed(Action::Journal) {
                 Menu::Journal(Default::default())

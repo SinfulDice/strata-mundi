@@ -149,13 +149,20 @@ impl Game {
     }
 
     /// Back from the death screen at the bed (or the world's spawn point), with full
-    /// gauges. Refused in hardcore.
+    /// gauges. In hardcore the world is locked instead: the player stays where they
+    /// fell, as a spectator for good.
     pub fn respawn(&mut self, loader: &ColumnLoader) -> bool {
-        if !self.is_dead() || self.hardcore {
+        if !self.is_dead() {
             return false;
         }
         self.dead = None;
         self.last_harm = None;
+        if self.hardcore {
+            self.restore_gauges();
+            self.lock();
+            self.messages.push(ServerMessage::Respawned);
+            return true;
+        }
         let spawn = self.respawn_point(loader);
         if let Some(body) = self.ecs.bodies.get_mut(self.player) {
             body.position = spawn;

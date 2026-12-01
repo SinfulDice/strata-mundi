@@ -115,6 +115,9 @@ pub fn draw_screen(
 }
 
 fn draw_node(node: &Node, parent: Rect, d: &mut Draw<'_, '_>) {
+    if node.id().is_some_and(|id| d.model.hidden(id)) {
+        return;
+    }
     match node {
         Node::Shade => {
             let shade = d.theme().shade.0;

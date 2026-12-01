@@ -236,6 +236,7 @@ impl<'a> JournalModel<'a> {
             icon: None,
             item: Some(recipe.result),
             dim: !makeable,
+            badges: Vec::new(),
         })
     }
 

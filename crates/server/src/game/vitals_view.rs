@@ -15,7 +15,7 @@ const TICK_STEP: u16 = 5;
 impl Game {
     /// Sprinting needs stamina and food; the client's prediction is told with the gauges.
     pub(super) fn refresh_sprint(&mut self) {
-        let creative = self.is_creative();
+        let creative = self.mode().invulnerable();
         let rules = &self.rules.survival.rules;
         let options = self.survival_options;
         let allowed = creative
@@ -36,7 +36,7 @@ impl Game {
         let equipment = self.equipment();
         let rules = &self.rules.survival.rules;
         let options = self.survival_options;
-        let survival = !self.is_creative();
+        let survival = !self.mode().invulnerable();
         let shown = |on: bool, value: f32| (survival && on).then_some(value.round());
         let max_breath = breath_ticks(rules, equipment.stats.get(WornStat::Breath));
         let max_stamina = Needs::max_stamina(rules, equipment.stats.burden.stamina);

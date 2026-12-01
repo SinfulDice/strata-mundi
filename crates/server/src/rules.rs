@@ -59,6 +59,8 @@ pub struct BlockRules {
     /// The two halves of each bed.
     pub beds: Arc<strata_core::content::Beds>,
     gravestone: Option<BlockId>,
+    /// What adventure mode lets a player break and place.
+    pub adventure: Arc<strata_core::content::AdventureRights>,
     /// The name of each block's family (statistics).
     block_names: Arc<Vec<Option<strata_core::id::Identifier>>>,
 }
@@ -126,6 +128,7 @@ impl BlockRules {
             survival: Arc::new(content.survival.clone()),
             experience: Arc::new(content.experience.clone()),
             xp_orb: xp_orb_entity(content),
+            adventure: Arc::new(strata_core::content::AdventureRights::new(content)),
             beds: Arc::new(content.beds.clone()),
             block_names: Arc::new(
                 (content.blocks.iter())

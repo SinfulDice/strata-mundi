@@ -157,10 +157,16 @@ fn the_dead_neither_move_nor_act_until_they_respawn_with_full_gauges() {
 fn hardcore_has_no_coming_back() {
     let mut w = survival();
     w.game.set_hardcore(true);
+    let fell_at = w.game.player_body().unwrap().position;
     kill(&mut w);
     assert!(died(&mut w).unwrap().hardcore);
-    assert!(!w.game.respawn(&w.loader));
-    assert!(w.game.is_dead());
+    assert!(w.game.respawn(&w.loader), "watching instead");
+    assert!(!w.game.is_dead());
+    assert!(w.game.is_locked());
+    assert_eq!(w.game.mode(), strata_protocol::GameMode::Spectator);
+    assert_eq!(w.game.player_body().unwrap().position, fell_at);
+    assert!(!w.game.set_mode(strata_protocol::GameMode::Survival));
+    assert_eq!(w.game.mode(), strata_protocol::GameMode::Spectator);
 }
 
 #[test]

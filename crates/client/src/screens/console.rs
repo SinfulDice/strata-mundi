@@ -10,6 +10,7 @@ use crate::ui::{LogLine, ScreenModel, Tone};
 use std::collections::VecDeque;
 use strata_core::content::Content;
 use strata_protocol::commands::{Arg, COMMANDS, Feedback, Runs, TIME_PRESETS, find, words};
+use strata_protocol::gamerules::{GAME_RULES, find_rule};
 
 const MAX_LINES: usize = 100;
 const MAX_HISTORY: usize = 50;
@@ -67,9 +68,10 @@ impl ConsoleLog {
     }
 }
 
-/// The `usage` argument is a translation key (`command-tp-usage`), shown translated.
+/// The `usage` and `mode` arguments are translation keys (`command-tp-usage`,
+/// `ui-mode-creative`), shown translated.
 fn translated_arg(name: &str, value: &str, content: &Content, language: &str) -> String {
-    if name == "usage" {
+    if name == "usage" || name == "mode" {
         content.translations.text(language, value)
     } else {
         value.to_owned()
@@ -168,6 +170,14 @@ fn candidates_for(arg: Arg, first: Option<&str>, content: &Content) -> Vec<Strin
             .collect(),
         Arg::Cinematic => content.cinematics.keys().map(ToString::to_string).collect(),
         Arg::Command => COMMANDS.iter().map(|c| c.name.to_owned()).collect(),
+        Arg::GameRule => GAME_RULES.iter().map(|r| r.name.to_owned()).collect(),
+        Arg::RuleValue => first
+            .and_then(find_rule)
+            .map(|rule| rule.kind.suggestions())
+            .unwrap_or_default()
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
         Arg::Choice(choices) => choices.iter().map(|c| (*c).to_owned()).collect(),
         Arg::Number if first == Some("set") => {
             TIME_PRESETS.iter().map(|t| (*t).to_owned()).collect()
@@ -319,8 +329,13 @@ pub fn translation_keys() -> Vec<String> {
         "command-tp-done",
         "command-give-done",
         "command-give-unknown",
-        "command-gamemode-done",
-        "command-gamemode-survival",
+        "command-gamemode-now",
+        "command-world-locked",
+        "command-gamerule-list",
+        "command-gamerule-unknown",
+        "command-gamerule-is",
+        "command-gamerule-set",
+        "command-gamerule-value",
         "command-time-now",
         "command-seed-is",
     ];

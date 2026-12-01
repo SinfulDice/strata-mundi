@@ -4,6 +4,7 @@ mod clock;
 mod commands;
 mod ecs;
 mod game;
+mod gamerules;
 mod generation;
 mod integrated;
 mod loader;

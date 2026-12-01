@@ -27,6 +27,28 @@ pub fn long_enough(elapsed: u64, needed: u32) -> bool {
 }
 
 impl Game {
+    /// Validated break: within reach, an actual block the player may break (in survival,
+    /// hit long enough since `StartBreak`). The changes
+    /// also hold the neighbours' reactions (a plant losing its ground); empty when refused.
+    pub fn break_block(&mut self, loader: &mut ColumnLoader, pos: BlockPos) -> Vec<BlockChange> {
+        if !pos.is_valid(self.border) {
+            return Vec::new();
+        }
+        let Some(current) = loader.block(pos) else {
+            return Vec::new();
+        };
+        let allowed = current != BlockId::AIR
+            && self.may_break(current)
+            && (self.is_creative()
+                || (self.rules.is_breakable(current) && self.hit_long_enough(pos, current)))
+            && self.in_reach(pos)
+            && self.take_action();
+        if !allowed {
+            return Vec::new();
+        }
+        self.finish_break(loader, pos, current)
+    }
+
     /// Survival: the player starts hitting the block at `pos` on `face` (a start on the
     /// block already being hit, with the same item, changes nothing). Creative breaks at
     /// once. A hammer's hit takes as long as the hardest block of its area.
@@ -41,7 +63,8 @@ impl Game {
         if self.is_creative() || !pos.is_valid(self.border) || !self.in_reach(pos) {
             return;
         }
-        let Some(block) = block.filter(|_| self.face_seen(loader, pos, face)) else {
+        let seen = |&block: &BlockId| self.may_break(block) && self.face_seen(loader, pos, face);
+        let Some(block) = block.filter(seen) else {
             return;
         };
         let tool = self.held_tool();

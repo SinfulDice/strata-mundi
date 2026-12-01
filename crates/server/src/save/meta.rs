@@ -22,6 +22,7 @@ pub struct WorldMeta {
     pub seed: u64,
     /// As typed by the player (shown by `/seed`).
     pub seed_text: String,
+    /// The mode new players start in (each player's own is in `player.ron`).
     pub mode: GameMode,
     pub border: i32,
     /// Seconds since the Unix epoch.
@@ -72,6 +73,24 @@ pub struct WorldMeta {
     /// World option: one life only (the world can no longer be played after a death).
     #[serde(default)]
     pub hardcore: bool,
+    /// Hardcore, and its player died: it can only be watched as a spectator.
+    #[serde(default)]
+    pub locked: bool,
+    /// A cheating command was used (shown in the world list; progress still counts).
+    #[serde(default)]
+    pub commands_used: bool,
+    /// World option: what becomes of the belongings at death outside Terra (v0.10).
+    #[serde(default)]
+    pub away_death: strata_core::survival::AwayDeath,
+    /// World option: hostile creatures appear (v0.4).
+    #[serde(default = "yes")]
+    pub monsters: bool,
+    /// World option: seconds items stay on the ground (`None`: the packs', 0: forever).
+    #[serde(default)]
+    pub item_lifetime: Option<u32>,
+    /// World options: what is learnt by playing besides recipes.
+    #[serde(default)]
+    pub discovery: strata_core::discovery::Discovery,
 }
 
 fn yes() -> bool {
@@ -130,6 +149,9 @@ pub struct PlayerData {
     /// What the player has done (v0.3).
     #[serde(default)]
     pub statistics: strata_core::stats::Statistics,
+    /// The player's own mode; older worlds use the world's.
+    #[serde(default)]
+    pub mode: Option<GameMode>,
 }
 
 /// The survival gauges of a player as saved.

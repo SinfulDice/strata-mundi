@@ -1,0 +1,40 @@
+// New world, « More options »: survival gauges, world rules, what is learnt by playing.
+// Opened from create_world.ron; every button turns one option (screens/creation/options.rs).
+Screen(
+    root: [
+        Panel(
+            id: "window",
+            anchor: Center,
+            at: (0, 0),
+            size: (316, 214),
+            children: [
+                Label(id: "title", anchor: TopLeft, at: (8, 4), text: "ui-new-world-options-title"),
+                Label(id: "survival_label", anchor: TopLeft, at: (8, 15), text: "ui-new-world-section-survival", dim: true),
+                Button(id: "hunger", anchor: TopLeft, at: (8, 24), size: (98, 14), text: "@hunger"),
+                Button(id: "thirst", anchor: TopLeft, at: (109, 24), size: (98, 14), text: "@thirst"),
+                Button(id: "stamina", anchor: TopLeft, at: (210, 24), size: (98, 14), text: "@stamina"),
+                Button(id: "temperature", anchor: TopLeft, at: (8, 39), size: (149, 14), text: "@temperature"),
+                Button(id: "fall_damage", anchor: TopLeft, at: (159, 39), size: (149, 14), text: "@fall_damage"),
+                Button(id: "survival_rate", anchor: TopLeft, at: (8, 54), size: (149, 14), text: "@survival_rate"),
+                Button(id: "monsters", anchor: TopLeft, at: (159, 54), size: (149, 14), text: "@monsters"),
+                Label(id: "world_label", anchor: TopLeft, at: (8, 70), text: "ui-new-world-section-world", dim: true),
+                Button(id: "fluids", anchor: TopLeft, at: (8, 79), size: (149, 14), text: "@fluids"),
+                Button(id: "day_cycle", anchor: TopLeft, at: (159, 79), size: (149, 14), text: "@day_cycle"),
+                Button(id: "fire_spread", anchor: TopLeft, at: (8, 94), size: (149, 14), text: "@fire_spread"),
+                Button(id: "fire_destroy", anchor: TopLeft, at: (159, 94), size: (149, 14), text: "@fire_destroy"),
+                Button(id: "durability", anchor: TopLeft, at: (8, 109), size: (300, 14), text: "@durability"),
+                Button(id: "gear_mobility", anchor: TopLeft, at: (8, 124), size: (149, 14), text: "@gear_mobility"),
+                Button(id: "storage_magnets", anchor: TopLeft, at: (159, 124), size: (149, 14), text: "@storage_magnets"),
+                Button(id: "item_lifetime", anchor: TopLeft, at: (8, 139), size: (300, 14), text: "@item_lifetime"),
+                Button(id: "away_death", anchor: TopLeft, at: (8, 154), size: (300, 14), text: "@away_death"),
+                Label(id: "discovery_label", anchor: TopLeft, at: (8, 170), text: "ui-new-world-section-discovery", dim: true),
+                Button(id: "recipes", anchor: TopLeft, at: (8, 179), size: (98, 14), text: "@recipes"),
+                Button(id: "stats", anchor: TopLeft, at: (109, 179), size: (98, 14), text: "@stats"),
+                Button(id: "spells", anchor: TopLeft, at: (210, 179), size: (98, 14), text: "@spells"),
+                Button(id: "bestiary", anchor: TopLeft, at: (8, 194), size: (98, 14), text: "@bestiary"),
+                Button(id: "lore", anchor: TopLeft, at: (109, 194), size: (98, 14), text: "@lore"),
+                Button(id: "done", anchor: TopLeft, at: (210, 194), size: (98, 14), text: "ui-gen-done"),
+            ],
+        ),
+    ],
+)

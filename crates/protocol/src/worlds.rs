@@ -1,6 +1,7 @@
 //! Worlds as the menus see them: listing, creating, opening.
 
 use serde::{Deserialize, Serialize};
+use strata_core::discovery::Discovery;
 use strata_core::generation::WorldgenSettings;
 use strata_core::inventory::DurabilityMode;
 use strata_core::survival::SurvivalOptions;
@@ -12,6 +13,52 @@ pub enum GameMode {
     Creative,
     /// Blocks come from the inventory and go back into it when broken.
     Survival,
+    /// Survival rules, but only blocks marked by the packs may be broken or placed.
+    Adventure,
+    /// Flies through blocks, unseen, touches nothing.
+    Spectator,
+}
+
+impl GameMode {
+    pub const ALL: [Self; 4] = [
+        Self::Survival,
+        Self::Creative,
+        Self::Adventure,
+        Self::Spectator,
+    ];
+
+    /// As typed after `/gamemode` and in translation keys.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Creative => "creative",
+            Self::Survival => "survival",
+            Self::Adventure => "adventure",
+            Self::Spectator => "spectator",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|mode| mode.name() == name)
+    }
+
+    pub fn can_fly(self) -> bool {
+        matches!(self, Self::Creative | Self::Spectator)
+    }
+
+    /// Nothing hurts, and the needs stay as they are.
+    pub fn invulnerable(self) -> bool {
+        matches!(self, Self::Creative | Self::Spectator)
+    }
+
+    /// Blocks without counting, instant breaking, every recipe and statistic known.
+    pub fn is_creative(self) -> bool {
+        self == Self::Creative
+    }
+
+    /// Acts on the world at all (breaks, places, uses, picks up).
+    pub fn interacts(self) -> bool {
+        self != Self::Spectator
+    }
 }
 
 /// What the player chose on the "new world" screen.
@@ -47,6 +94,16 @@ pub struct NewWorld {
     pub on_death: strata_core::survival::DeathItems,
     /// One life only.
     pub hardcore: bool,
+    /// What becomes of the belongings at death outside Terra (used from v0.10).
+    pub away_death: strata_core::survival::AwayDeath,
+    /// Hostile creatures appear (used from v0.4).
+    pub monsters: bool,
+    /// Seconds items stay on the ground (`None`: as the packs say, 0: forever).
+    pub item_lifetime: Option<u32>,
+    /// What is learnt by playing besides recipes.
+    pub discovery: Discovery,
+    /// Cheating commands (`/gamemode`, `/gamerule`, `/give`…) may be used.
+    pub commands: bool,
 }
 
 /// Whether a saved world can be opened by this version of the game.
@@ -74,4 +131,10 @@ pub struct WorldSummary {
     /// PNG captured at the last save.
     pub icon: Option<Vec<u8>>,
     pub status: WorldStatus,
+    /// A cheating command was used in it.
+    pub cheated: bool,
+    /// One life only.
+    pub hardcore: bool,
+    /// Hardcore and its player died: it can only be watched.
+    pub locked: bool,
 }

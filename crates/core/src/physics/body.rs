@@ -67,6 +67,9 @@ pub struct MovementSettings {
     /// Off when out of stamina or too hungry (survival gauges): sprinting walks.
     #[serde(default = "yes")]
     pub can_sprint: bool,
+    /// Spectator: always flying, through blocks and liquids.
+    #[serde(default)]
+    pub no_clip: bool,
 }
 
 fn full_speed() -> f64 {
@@ -87,6 +90,7 @@ impl Default for MovementSettings {
             gear_mobility: true,
             mobility: Mobility::default(),
             can_sprint: true,
+            no_clip: false,
         }
     }
 }
@@ -131,7 +135,10 @@ pub fn step(
     if !settings.can_fly {
         body.flying = false;
     }
-    let solid = |x, y, z| terrain.solid(x, y, z);
+    if settings.no_clip {
+        body.flying = true;
+    }
+    let solid = |x, y, z| !settings.no_clip && terrain.solid(x, y, z);
     let liquid = if body.flying {
         None
     } else {
@@ -184,7 +191,7 @@ fn after_dry_move(
     if blocked && may_jump && faces_one_block_step(body, wish, solid) {
         body.velocity.y = JUMP_SPEED;
     }
-    if body.flying && body.on_ground {
+    if body.flying && body.on_ground && !settings.no_clip {
         body.flying = false;
     }
 }

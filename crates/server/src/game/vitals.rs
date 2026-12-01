@@ -57,7 +57,7 @@ impl Game {
         let living: Vec<Entity> = self.ecs.needs.iter().map(|(e, _)| e).collect();
         for entity in living {
             let (effort, fallen) = self.take_effort(entity);
-            if self.is_creative_entity(entity) || (entity == self.player && self.is_dead()) {
+            if self.is_invulnerable_entity(entity) || (entity == self.player && self.is_dead()) {
                 continue;
             }
             let around = self.surroundings(entity, loader);
@@ -66,7 +66,7 @@ impl Game {
             self.effects_tick(entity, around.wet);
             self.hazards_tick(entity, &around, fallen);
         }
-        if !self.is_creative() {
+        if !self.mode().invulnerable() {
             self.feed_from_bags();
         }
         self.use_tick();
@@ -143,7 +143,7 @@ impl Game {
         let suffocation = rules.suffocation_damage;
         let every = u64::from(rules.suffocation_every);
         let (void_below, void_damage) = (rules.void_below, rules.void_damage);
-        if fall > 0.0 {
+        if fall > 0.0 && self.survival_options.fall_damage {
             self.hurt(entity, &engine("fall"), fall);
         }
         let below = self.ecs.bodies.get(entity).map_or(0.0, |b| b.position.y);

@@ -8,7 +8,7 @@ use strata_core::pack::PackSet;
 use strata_core::physics::Body;
 use strata_core::updates::{FireSettings, FluidSettings};
 
-fn setup() -> (Game, WorldMeta, Content) {
+pub(super) fn setup() -> (Game, WorldMeta, Content) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     let (content, _) = Content::load(&packs, &PackSet::default());

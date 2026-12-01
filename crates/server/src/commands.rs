@@ -2,6 +2,7 @@
 //! translation keys so the client shows them in the player's language.
 
 use crate::game::Game;
+use crate::gamerules;
 use crate::save::WorldMeta;
 use strata_core::content::Content;
 use strata_core::id::Identifier;
@@ -9,6 +10,7 @@ use strata_core::inventory::{ItemRules, ItemStack};
 use strata_core::sky::{DayCycle, Moment};
 use strata_protocol::GameMode;
 use strata_protocol::commands::{Feedback, TIME_PRESETS, find, words};
+use strata_protocol::gamerules::find_rule;
 
 /// `/give` hands out at most a full inventory of stacks of 64.
 const MAX_GIVE: u16 = 64 * 36;
@@ -43,13 +45,23 @@ impl Console<'_> {
             Some(spec) => Feedback::error("command-usage", &[("usage", spec.usage_key())]),
             None => Feedback::error("command-unknown", &[("name", name.to_owned())]),
         };
-        if find(name).is_some_and(|spec| spec.cheat) && !self.meta.commands_allowed() {
+        let cheat = find(name).is_some_and(|spec| spec.cheat);
+        if cheat && !self.meta.commands_allowed() {
             return Feedback::error("command-not-allowed", &[]).into();
         }
-        let ran = match name {
+        let ran: Ran = self.dispatch(name, args).unwrap_or_else(usage).into();
+        if cheat && !ran.feedback.error {
+            self.meta.commands_used = true;
+        }
+        ran
+    }
+
+    fn dispatch(&mut self, name: &str, args: &[&str]) -> Option<Feedback> {
+        match name {
             "tp" => self.teleport(args),
-            "give" => return self.give(args).unwrap_or_else(|| usage().into()),
+            "give" => self.give(args),
             "gamemode" => self.gamemode(args),
+            "gamerule" => self.gamerule(args),
             "time" => self.time(args),
             "seed" => Some(self.seed()),
             "fluids" => self.fluids(args),
@@ -57,8 +69,7 @@ impl Console<'_> {
             "fire" => self.fire(args),
             "xp" => self.experience(args),
             _ => None,
-        };
-        ran.unwrap_or_else(usage).into()
+        }
     }
 
     fn teleport(&mut self, args: &[&str]) -> Option<Feedback> {
@@ -83,14 +94,14 @@ impl Console<'_> {
         Some(Feedback::ok("command-tp-done", &args))
     }
 
-    fn give(&mut self, args: &[&str]) -> Option<Ran> {
+    fn give(&mut self, args: &[&str]) -> Option<Feedback> {
         let [name, rest @ ..] = args else {
             return None;
         };
         let id = identifier(name)?;
         let Some(item) = self.content.items.key(&id) else {
             let unknown = Feedback::error("command-give-unknown", &[("item", id.to_string())]);
-            return Some(unknown.into());
+            return Some(unknown);
         };
         let count = match rest {
             [] => 1,
@@ -108,23 +119,57 @@ impl Console<'_> {
             }
         }
         let args = [("item", id.to_string()), ("count", count.to_string())];
-        Some(Feedback::ok("command-give-done", &args).into())
+        Some(Feedback::ok("command-give-done", &args))
     }
 
+    /// The player's own mode; the world's default stays (new players start in it).
     fn gamemode(&mut self, args: &[&str]) -> Option<Feedback> {
-        match args {
-            ["creative"] => {
-                self.meta.mode = GameMode::Creative;
-                self.game.set_mode(GameMode::Creative);
-                Some(Feedback::ok("command-gamemode-done", &[]))
-            }
-            ["survival"] => {
-                self.meta.mode = GameMode::Survival;
-                self.game.set_mode(GameMode::Survival);
-                Some(Feedback::ok("command-gamemode-survival", &[]))
-            }
-            _ => None,
+        let [name] = args else {
+            return None;
+        };
+        let mode = GameMode::from_name(name)?;
+        if !self.game.set_mode(mode) {
+            return Some(Feedback::error("command-world-locked", &[]));
         }
+        let mode = ("mode", format!("ui-mode-{}", mode.name()));
+        Some(Feedback::ok("command-gamemode-now", &[mode]))
+    }
+
+    /// No argument lists the rules and their values, a rule alone reads it, a rule and a
+    /// value changes it (saved with the world, applied at once).
+    fn gamerule(&mut self, args: &[&str]) -> Option<Feedback> {
+        let Some((name, value)) = args.split_first() else {
+            let all = gamerules::read_all(self.meta);
+            let listed: Vec<String> = all.iter().map(|(n, v)| format!("{n} = {v}")).collect();
+            return Some(Feedback::ok(
+                "command-gamerule-list",
+                &[("rules", listed.join(", "))],
+            ));
+        };
+        let Some(rule) = find_rule(name) else {
+            let rule = ("rule", (*name).to_owned());
+            return Some(Feedback::error("command-gamerule-unknown", &[rule]));
+        };
+        let shown = match value {
+            [] => gamerules::read(self.meta, rule)?,
+            [value] => match gamerules::write(self.meta, rule, value) {
+                Some(shown) => {
+                    gamerules::apply(self.game, self.meta);
+                    let args = [("rule", rule.name.to_owned()), ("value", shown)];
+                    return Some(Feedback::ok("command-gamerule-set", &args));
+                }
+                None => {
+                    let args = [
+                        ("rule", rule.name.to_owned()),
+                        ("values", rule.kind.expected()),
+                    ];
+                    return Some(Feedback::error("command-gamerule-value", &args));
+                }
+            },
+            _ => return None,
+        };
+        let args = [("rule", rule.name.to_owned()), ("value", shown)];
+        Some(Feedback::ok("command-gamerule-is", &args))
     }
 
     /// `set` moves forward to the next moment asked for: time never goes back, so the
@@ -304,3 +349,7 @@ fn next_time_of_day(cycle: &DayCycle, now: u64, target: u64) -> u64 {
 #[cfg(test)]
 #[path = "commands_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "gamerule_tests.rs"]
+mod gamerule_tests;

@@ -1,5 +1,6 @@
 //! Game content loaded from packs: blocks, items, textures, translations and cinematics.
 
+mod adventure;
 mod attached;
 mod bed;
 mod block;
@@ -28,6 +29,7 @@ mod turned;
 mod worked;
 
 pub use crate::cooking::FurnaceDef;
+pub use adventure::{ADVENTURE_BREAKABLE, ADVENTURE_PLACEABLE, AdventureRights};
 pub use attached::{AttachedSides, Attachment};
 pub use bed::{BedHalf, BedPart, Beds};
 pub use block::{

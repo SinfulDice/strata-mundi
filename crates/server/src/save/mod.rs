@@ -176,6 +176,9 @@ fn summary(saves: &Path, id: &str) -> WorldSummary {
             .map_or(0, |m| m.play_ticks / u64::from(crate::TICKS_PER_SECOND)),
         icon,
         status,
+        cheated: meta.as_ref().is_some_and(|m| m.commands_used),
+        hardcore: meta.as_ref().is_some_and(|m| m.hardcore),
+        locked: meta.as_ref().is_some_and(|m| m.locked),
     }
 }
 
@@ -217,7 +220,7 @@ pub fn create(
             spread: new.fire_spread,
             destroy: new.fire_destroy,
         },
-        commands: Some(new.mode == strata_protocol::GameMode::Creative),
+        commands: Some(new.commands),
         discover_recipes: new.discover_recipes,
         durability: new.durability,
         gear_mobility: new.gear_mobility,
@@ -227,6 +230,12 @@ pub fn create(
         generation: new.generation.clone().bounded(),
         on_death: new.on_death,
         hardcore: new.hardcore && new.mode == strata_protocol::GameMode::Survival,
+        locked: false,
+        commands_used: false,
+        away_death: new.away_death,
+        monsters: new.monsters,
+        item_lifetime: new.item_lifetime,
+        discovery: new.discovery,
     };
     folder.write_meta(&meta)?;
     Ok((folder, meta))
@@ -318,6 +327,11 @@ mod tests {
             generation: Default::default(),
             on_death: Default::default(),
             hardcore: false,
+            away_death: Default::default(),
+            monsters: true,
+            item_lifetime: None,
+            discovery: Default::default(),
+            commands: true,
         }
     }
 

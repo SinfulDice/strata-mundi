@@ -1,5 +1,6 @@
-//! The death screen: what happened, the score, where the belongings went; respawn (not
-//! in hardcore), the statistics, or back to the title screen. Back does not close it.
+//! The death screen: what happened, the score, where the belongings went; respawn (in
+//! hardcore: watch as a spectator), the statistics, or back to the title screen. Back
+//! does not close it.
 
 use super::Screens;
 use super::menu::{Effect, Menu, Shared, UiAction};
@@ -70,7 +71,11 @@ impl ScreenModel for DeathModel<'_> {
     }
 
     fn shown(&self, id: &str) -> bool {
-        id != "alive" || !self.death.hardcore
+        match id {
+            "alive" => !self.death.hardcore,
+            "hardcore" => self.death.hardcore,
+            _ => true,
+        }
     }
 
     fn back(&mut self) -> bool {
@@ -80,6 +85,8 @@ impl ScreenModel for DeathModel<'_> {
     fn activate(&mut self, id: &str, _: usize) {
         let effect = match id {
             "respawn" if !self.death.hardcore => Effect::Action(UiAction::Respawn),
+            // The server locks the world and leaves the player watching where they fell.
+            "spectate" if self.death.hardcore => Effect::Action(UiAction::Respawn),
             "title_screen" => Effect::Action(UiAction::SaveAndQuit),
             "statistics" => {
                 self.shared.effects.extend(Effect::statistics());

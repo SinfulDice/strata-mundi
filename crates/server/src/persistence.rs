@@ -54,6 +54,8 @@ pub struct PlayerStart {
     /// The player's bed: its dimension and foot.
     pub bed: Option<(Identifier, BlockPos)>,
     pub statistics: strata_core::stats::Statistics,
+    /// The player's own mode (`None`: the world's).
+    pub mode: Option<strata_protocol::GameMode>,
 }
 
 pub struct Persistence {
@@ -131,6 +133,7 @@ impl Persistence {
                     (bed.dimension, BlockPos::new(x, y, z))
                 }),
                 statistics: player.statistics,
+                mode: player.mode,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -145,6 +148,7 @@ impl Persistence {
                 death: None,
                 bed: None,
                 statistics: Default::default(),
+                mode: None,
             },
         }
     }
@@ -205,6 +209,7 @@ impl Persistence {
         };
         let started = std::time::Instant::now();
         self.meta.last_played = chrono::Utc::now().timestamp();
+        self.meta.locked |= game.is_locked();
         let mut results = vec![loader.save(), folder.write_meta(&self.meta)];
         let (entities, seat) = self.entities_to_save(game);
         results.push(folder.write_entities(dimension, &entities));
@@ -252,6 +257,7 @@ impl Persistence {
                     foot: [pos.x, pos.y, pos.z],
                 }),
             statistics: game.statistics().clone(),
+            mode: Some(game.mode()),
         })
     }
 
@@ -326,6 +332,10 @@ mod bag_tests;
 #[cfg(test)]
 #[path = "persistence_vitals_tests.rs"]
 mod vitals_tests;
+
+#[cfg(test)]
+#[path = "persistence_modes_tests.rs"]
+mod modes_tests;
 
 /// A furnace saved before upgrade slots had their own place kept its modules after its
 /// input, fuel and output: they move to its upgrade slots.

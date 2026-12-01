@@ -1,0 +1,4 @@
+// Adventure mode: the blocks a player may still place (maps made by others add theirs).
+Tag(items: [
+    "strata:torch",
+])

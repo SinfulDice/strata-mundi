@@ -37,6 +37,11 @@ fn a_saved_player_comes_back_as_left() {
         generation: Default::default(),
         on_death: Default::default(),
         hardcore: false,
+        away_death: Default::default(),
+        monsters: true,
+        item_lifetime: None,
+        discovery: Default::default(),
+        commands: true,
     };
     let (folder, meta) = save::create(&saves, &new, 9, 100).unwrap();
     let settings = |meta| WorldSettings {
@@ -102,6 +107,11 @@ fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
         generation: Default::default(),
         on_death: Default::default(),
         hardcore: false,
+        away_death: Default::default(),
+        monsters: true,
+        item_lifetime: None,
+        discovery: Default::default(),
+        commands: true,
     };
     let (folder, meta) = save::create(&saves, &new, 9, 100).unwrap();
     let settings = |meta| WorldSettings {
@@ -157,6 +167,11 @@ pub(super) fn new_world(name: &str) -> (std::path::PathBuf, save::WorldFolder, W
         generation: Default::default(),
         on_death: Default::default(),
         hardcore: false,
+        away_death: Default::default(),
+        monsters: true,
+        item_lifetime: None,
+        discovery: Default::default(),
+        commands: true,
     };
     let (folder, meta) = save::create(&saves, &new, 9, 100).unwrap();
     (saves, folder, meta)
@@ -192,6 +207,7 @@ fn a_world_from_before_inventories_keeps_its_hotbar() {
         death: None,
         respawn_bed: None,
         statistics: Default::default(),
+        mode: None,
     };
     folder.write_player(&old).unwrap();
     let path = saves.join(&folder.id).join("player.ron");

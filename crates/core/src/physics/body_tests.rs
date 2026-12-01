@@ -179,3 +179,31 @@ fn landing_ends_flight() {
     );
     assert!(!body.flying && body.on_ground);
 }
+
+#[test]
+fn going_through_blocks_ignores_walls_and_floors() {
+    let mut body = Body::at(DVec3::new(0.5, 0.0, 0.5));
+    let settings = MovementSettings {
+        no_clip: true,
+        ..settings()
+    };
+    let east = MoveInput {
+        wish: [1.0, 0.0],
+        sneak: true,
+        ..MoveInput::default()
+    };
+    for _ in 0..80 {
+        step(&mut body, &east, &settings, &world);
+    }
+    assert!(body.flying);
+    assert!(
+        body.position.x > 6.0,
+        "through the wall: {}",
+        body.position.x
+    );
+    assert!(
+        body.position.y < -1.0,
+        "through the floor: {}",
+        body.position.y
+    );
+}

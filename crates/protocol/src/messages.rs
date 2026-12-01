@@ -199,8 +199,10 @@ pub enum ServerMessage {
     EntityRemoved(NetEntity),
     /// The player now rides this entity (a boat), or walks again (`None`).
     Mounted(Option<NetEntity>),
-    /// The game mode changed (`/gamemode`).
+    /// The game mode changed (`/gamemode`, or a hardcore death watched as a spectator).
     Mode(GameMode),
+    /// What is learnt by playing in this world for this player (all known in creative).
+    Discovery(strata_core::discovery::Discovery),
     /// Answer to `ClientMessage::Save`: everything is on disk.
     Saved,
     /// The player's inventory after a click, a pickup or `/give`.

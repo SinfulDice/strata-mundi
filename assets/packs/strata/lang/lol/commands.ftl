@@ -6,8 +6,6 @@ command-cinematic-unknown = NO SUCH MOOVEE.
 command-tp-done = ZOOPED 2 { $x } { $y } { $z }.
 command-give-done = { $count } × { $item } IN UR STUFFZ. U WELCOME.
 command-give-unknown = WUT IZ { $item }?
-command-gamemode-done = CRAYTIV MODE.
-command-gamemode-survival = SURVIVL MODE. GUD LUK.
 command-time-now = TIEM: { $ticks } OF { $length } (DAI { $day }).
 command-daycycle-now = DAI AN NITE: { $cycle ->
         [on] TIEM GOEZ ON
@@ -32,7 +30,7 @@ command-tp-usage = /tp <x> <y> <z>  (~ = WER U R)
 command-tp-help = ZOOPZ U (~5 = 5 BLOKZ MOAR).
 command-give-usage = /give <item> [HOW MANY]
 command-give-help = GIVEZ STUFFZ (TOO MUCH FALLZ ON TEH FLOOR).
-command-gamemode-usage = /gamemode <creative|survival>
+command-gamemode-usage = /gamemode <survival|creative|adventure|spectator>
 command-gamemode-help = CHANGEZ TEH GAEM MODE.
 command-time-usage = /time <set|add|query> [value]
 command-time-help = SETZ TEH TIEM: set GOEZ 2 NEXT day, noon, night, midnight OR TICKZ; add SKIPZ DAT MANY TICKZ.

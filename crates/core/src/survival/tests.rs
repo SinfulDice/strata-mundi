@@ -143,6 +143,7 @@ fn options_turn_needs_off_and_change_their_speed() {
         thirst: false,
         stamina: false,
         temperature: false,
+        fall_damage: true,
         rate: 100,
     };
     let sprint = Exertion {

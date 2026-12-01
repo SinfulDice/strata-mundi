@@ -38,6 +38,7 @@ impl Game {
             .is_some_and(|item| self.rules.block_item(block) == Some(item));
         let head = variant.and_then(|variant| self.bed_head(loader, target, variant));
         let allowed = ((self.rules.is_placeable(block) && held) || bag)
+            && self.may_place(block)
             && self.in_reach(target)
             && !self.blocks_a_player(target, block)
             && head.is_some()

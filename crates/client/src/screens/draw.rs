@@ -104,6 +104,7 @@ impl Screens {
                         &self.assets.theme,
                     ),
                     level_text: &level_text,
+                    spectator: !game.mode().interacts(),
                 },
                 None => HudModel {
                     hotbar: &sample,
@@ -121,11 +122,12 @@ impl Screens {
                     temperature: temperature_text(&sample_temperature(), content, &language),
                     temperature_hint: None,
                     level_text: &level_text,
+                    spectator: false,
                 },
             };
             if let Some(game) = game.as_deref()
                 && self.settings.interface.temperature_edges
-                && !game.is_creative()
+                && !game.mode().invulnerable()
             {
                 let theme = &self.assets.theme;
                 let reduced = self.settings.interface.reduce_camera_effects;

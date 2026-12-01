@@ -60,7 +60,7 @@ pub fn temperature_hint(
 }
 
 fn player_temperature(game: &Gameplay) -> Option<TemperatureView> {
-    let view = game.vitals.view.as_ref().filter(|_| !game.is_creative())?;
+    let view = (game.vitals.view.as_ref()).filter(|_| !game.mode().invulnerable())?;
     view.temperature
 }
 

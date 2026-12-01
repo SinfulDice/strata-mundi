@@ -32,6 +32,8 @@ pub struct BlockInfo {
     sources: Vec<bool>,
     /// Which blocks need support, to predict placements as the server judges them.
     pub updates: UpdateRules,
+    /// What adventure mode may break and place.
+    adventure: strata_core::content::AdventureRights,
 }
 
 impl BlockInfo {
@@ -55,6 +57,7 @@ impl BlockInfo {
             .collect();
         Self {
             updates: UpdateRules::new(&content),
+            adventure: strata_core::content::AdventureRights::new(&content),
             content,
             solid,
             hit_boxes,
@@ -136,6 +139,8 @@ pub struct Interaction {
     /// starts the recharge over, as the server counts it from the last blow).
     since_blow: f32,
     blow_slot: usize,
+    /// Adventure mode: only the blocks the packs mark are broken or placed.
+    pub adventure: bool,
 }
 
 impl Interaction {
@@ -176,6 +181,7 @@ impl Interaction {
             return self.use_bag(bag.placed, input, hotbar);
         }
         let action = held.and_then(|item| info.content.items.get(item)?.action);
+        let action = action.filter(|&action| !(self.adventure && changes_blocks(action)));
         if let (Some(item), Some(action), true) = (held, action, triggered(Action::Use)) {
             let action = use_item(camera, world, info, item, action);
             if action.is_some() {
@@ -209,6 +215,9 @@ impl Interaction {
             Some(WorldAction::Break { pos: target.block })
         } else if triggered(Action::Use) {
             let block = hotbar.selected().and_then(|item| info.block_of(item))?;
+            if self.adventure && !info.adventure.may_place(block) {
+                return None;
+            }
             Some(WorldAction::Place {
                 against: target.block,
                 face: target.face,
@@ -241,7 +250,11 @@ impl Interaction {
         let mining = MiningInput {
             world,
             info,
-            target: self.target.filter(|_| input.is_held(Action::Attack)),
+            target: self.target.filter(|hit| {
+                let block = world.block_at(hit.block);
+                input.is_held(Action::Attack)
+                    && (!self.adventure || info.adventure.may_break(block))
+            }),
             held: swing.held,
             gear: swing.gear,
             yaw: swing.yaw,
@@ -353,4 +366,12 @@ fn aim(
     raycast(camera.position, direction, REACH, |pos| {
         hit_box(world.block_at(pos))
     })
+}
+
+/// Items that pour, take up or light: refused in adventure mode.
+fn changes_blocks(action: ItemAction) -> bool {
+    matches!(
+        action,
+        ItemAction::PlaceFluid(_) | ItemAction::TakeFluid | ItemAction::Ignite(_)
+    )
 }

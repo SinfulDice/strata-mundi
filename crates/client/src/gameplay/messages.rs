@@ -34,7 +34,6 @@ impl Gameplay {
                 self.border = border;
                 (self.camera.yaw, self.camera.pitch) = (look[0], look[1]);
                 self.inventory.restore(*inventory);
-                self.inventory.creative = mode == GameMode::Creative;
                 movement.auto_jump = self.controls.auto_jump;
                 movement.step_up = self.controls.step_up;
                 connection.send(ClientMessage::MovementPreferences {
@@ -42,6 +41,7 @@ impl Gameplay {
                     step_up: movement.step_up,
                 });
                 self.player = Some(LocalPlayer::new(*body, *movement));
+                self.set_mode(mode);
             }
             ServerMessage::PlayerState { sequence, body } => {
                 let (view, info, border) = (&self.view, &self.info, self.border);
@@ -104,10 +104,8 @@ impl Gameplay {
                 self.view.world.entities.remove(id);
                 self.interaction.mining.forget(id);
             }
-            ServerMessage::Mode(mode) => {
-                self.mode = mode;
-                self.inventory.creative = mode == GameMode::Creative;
-            }
+            ServerMessage::Mode(mode) => self.set_mode(mode),
+            ServerMessage::Discovery(discovery) => self.discovery = discovery,
             ServerMessage::Mounted(mount) => {
                 self.interaction.mount = mount;
                 if let Some(player) = &mut self.player {

@@ -2,7 +2,9 @@
 //! answering for each one.
 
 use super::console::{ConsoleLog, ConsoleModel, ConsoleState};
-use super::creation::{CreateForm, CreateModel, GenerationModel, GenerationSources, Page};
+use super::creation::{
+    CreateForm, CreateModel, GenerationModel, GenerationSources, Page, WorldOptionsModel,
+};
 use super::death::DeathModel;
 use super::editor::EditorModel;
 use super::inventory::{InventoryModel, InventoryState};
@@ -62,8 +64,11 @@ impl Menu {
         match self {
             Self::Title => &defs.title,
             Self::Worlds { .. } => &defs.worlds,
-            Self::CreateWorld(form) if form.page == Page::Generation => &defs.world_generation,
-            Self::CreateWorld(_) => &defs.create_world,
+            Self::CreateWorld(form) => match form.page {
+                Page::Generation => &defs.world_generation,
+                Page::Options => &defs.world_options,
+                Page::Main => &defs.create_world,
+            },
             Self::ConfirmDelete { .. } => &defs.confirm_delete,
             Self::Pause => &defs.pause,
             Self::Options(_) => &defs.options,
@@ -222,6 +227,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
         }),
         Menu::CreateWorld(form) => match form.page {
             Page::Generation => Box::new(GenerationModel { form, shared }),
+            Page::Options => Box::new(WorldOptionsModel { form, shared }),
             Page::Main => Box::new(CreateModel { form, shared }),
         },
         Menu::ConfirmDelete { id, name } => Box::new(ConfirmModel { id, name, shared }),

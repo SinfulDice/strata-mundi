@@ -59,8 +59,14 @@ pub(super) fn list(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
             (None, None) => d.painter.fill(icon_rect, dark),
         }
         let text_x = icon_rect.x + icon_w as i32 + 4;
-        d.painter
+        let title_w = d
+            .painter
             .text(text_x, line.y + 1, &row.title, title_color, shadow);
+        let mut badge_x = text_x + title_w as i32 + 3;
+        for &badge in &row.badges {
+            draw_badge(d, badge, badge_x, line.y + 2);
+            badge_x += BADGE_WIDTH + 2;
+        }
         let detail_y = line.y + d.painter.line_height() as i32 + 1;
         d.painter.text(text_x, detail_y, &row.detail, dim, shadow);
         if focused {
@@ -69,6 +75,33 @@ pub(super) fn list(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
             d.painter.bevel(line, accent, accent);
         }
         d.hit(id, index, line, HitKind::Button);
+    }
+}
+
+const BADGE_WIDTH: i32 = 7;
+const HEART: [&str; 6] = [
+    ".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X...",
+];
+const PROMPT: [&str; 6] = [
+    "X......", ".X.....", "..X....", ".X.....", "X......", "...XXXX",
+];
+
+/// A pixel-art mark, in the theme's colours.
+fn draw_badge(d: &mut Draw<'_, '_>, badge: crate::ui::model::Badge, x: i32, y: i32) {
+    use crate::ui::model::Badge;
+    let theme = d.theme();
+    let (pixels, color) = match badge {
+        Badge::Hardcore => (HEART, theme.bad.0),
+        Badge::Locked => (HEART, theme.text_dim.0),
+        Badge::Commands => (PROMPT, theme.accent.0),
+    };
+    for (row, line) in pixels.iter().enumerate() {
+        for (column, pixel) in line.chars().enumerate() {
+            if pixel == 'X' {
+                let at = Rect::new(x + column as i32, y + row as i32, 1, 1);
+                d.painter.fill(at, color);
+            }
+        }
     }
 }
 

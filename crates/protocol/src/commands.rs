@@ -15,6 +15,10 @@ pub enum Arg {
     Cinematic,
     /// A command name (for `/help`).
     Command,
+    /// A world option of `/gamerule`.
+    GameRule,
+    /// A value of the world option typed before it.
+    RuleValue,
     Choice(&'static [&'static str]),
 }
 
@@ -48,7 +52,7 @@ impl CommandSpec {
 
 pub const TIME_PRESETS: [&str; 4] = ["day", "noon", "night", "midnight"];
 
-pub const COMMANDS: [CommandSpec; 11] = [
+pub const COMMANDS: [CommandSpec; 12] = [
     CommandSpec {
         name: "help",
         args: &[Arg::Command],
@@ -69,7 +73,18 @@ pub const COMMANDS: [CommandSpec; 11] = [
     },
     CommandSpec {
         name: "gamemode",
-        args: &[Arg::Choice(&["creative", "survival"])],
+        args: &[Arg::Choice(&[
+            "survival",
+            "creative",
+            "adventure",
+            "spectator",
+        ])],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "gamerule",
+        args: &[Arg::GameRule, Arg::RuleValue],
         runs: Runs::Server,
         cheat: true,
     },

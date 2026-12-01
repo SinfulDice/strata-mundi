@@ -69,6 +69,12 @@ impl GameLauncher {
             generation: self.args.world_code.clone().unwrap_or_default(),
             on_death: Default::default(),
             hardcore: false,
+            locked: false,
+            commands_used: false,
+            away_death: Default::default(),
+            monsters: true,
+            item_lifetime: None,
+            discovery: Default::default(),
         };
         self.start(meta, None)
     }

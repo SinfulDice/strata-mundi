@@ -9,6 +9,7 @@ pub mod cooking;
 pub mod coords;
 pub mod crafting;
 pub mod dimension;
+pub mod discovery;
 pub mod experience;
 pub mod files;
 pub mod font;

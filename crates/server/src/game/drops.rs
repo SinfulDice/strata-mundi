@@ -103,7 +103,8 @@ impl Game {
         let Some((_, def)) = self.rules.dropped_item_entity() else {
             return;
         };
-        let lifetime = u64::from(def.lifetime) * u64::from(TICKS_PER_SECOND);
+        let seconds = self.item_lifetime.unwrap_or(def.lifetime);
+        let lifetime = u64::from(seconds) * u64::from(TICKS_PER_SECOND);
         let terrain = WorldTerrain {
             loader,
             rules: &self.rules,
