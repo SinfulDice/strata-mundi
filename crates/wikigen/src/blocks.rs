@@ -119,10 +119,19 @@ fn facts(ctx: &Ctx<'_>, id: &Identifier, block: &Block, key: &str) -> Vec<(Strin
             ctx.tr("wiki-fact-flammable"),
             escape(&yes_no(block.flammability.is_some())),
         ),
+        (ctx.tr("wiki-fact-overhang"), escape(&overhang(ctx, block))),
         (ctx.tr("wiki-fact-id"), format!("<code>{id}</code>")),
         (ctx.tr("wiki-fact-added"), escape(&ctx.added_in(key))),
     ]);
     rows
+}
+
+/// How far it reaches out before falling, or that it never falls.
+fn overhang(ctx: &Ctx<'_>, block: &Block) -> String {
+    match block.overhang.filter(|_| block.solid) {
+        Some(span) => span.to_string(),
+        None => ctx.tr("wiki-overhang-fixed"),
+    }
 }
 
 /// Where the world generation puts this block, read from the generation content.

@@ -237,6 +237,7 @@
             (version: "0.3.0", change: Changed(fr: "Aventure, spectateur, options du monde à la carte, commandes autorisées et monde marqué, hardcore verrouillé.", en: "Adventure, spectator, world options à la carte, allowed commands and marked worlds, locked hardcore.", lol: "ADVENCHUR, LOOKR, PIK UR WURLD RULZ, COMMANDZ OK OR NOT AN MARKD WURLDZ, HARDCOR LOKD.")),
         ],
         "mechanics/harvesting": [(version: "0.3.0", change: Added)],
+        "mechanics/structural-integrity": [(version: "0.3.0", change: Added)],
         "mechanics/inventory": [(version: "0.3.0", change: Added)],
         "mechanics/saving": [(version: "0.1.0", change: Added)],
         "mechanics/sounds": [

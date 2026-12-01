@@ -420,6 +420,28 @@ Feu de camp : 3 bûches + 3 bâtons + 1 charbon (de bois) → 1 ; lumière 15 ; 
 | Sommeil | lumière du jour ≤ 0,3, aucun danger à 8 blocs, 100 ticks | |
 | Mort, « tout lâcher » | XP lâchée = 7 × niveau, 100 au plus (`experience.ron`) | délai de ramassage des objets (40 ticks) |
 
+## Intégrité structurelle (v0.3, jalon 11b, champ `overhang` des blocs)
+
+Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide depuis son appui (0 à 16). Sans champ : bloc fixe (ne tombe jamais).
+
+| Blocs | Portée |
+|---|---|
+| Sable, sable rouge, gravier | 0 |
+| Boue | 1 |
+| Terre, herbe, herbe enneigée, podzol, mycélium, terre labourée ; verre | 2 |
+| Grès, bibliothèque | 3 |
+| Bûches et planches (5 essences), grès taillé | 4 |
+| Pavés, terre cuite (toutes couleurs) | 5 |
+| Pierre, pierre profonde, roches (ferreuse, vert-de-gris), minerais, pierre polie, bloc d'or | 6 |
+| Briques de pierre (taillées, à motifs) | 7 |
+| Obsidienne | 8 |
+| Bloc de cuivre | 9 |
+| Bloc de diamant | 10 |
+| Bloc de fer (« acier » en attendant l'acier) | 12 |
+| Fixes : feuilles, glace, neige, roche-mère, champignons géants, pierre lumineuse, conteneurs, établis, fours, lits, sacs posés, tombe | — |
+
+Budget : 8 192 blocs examinés par tick (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre.
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 - **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.
