@@ -1,24 +1,39 @@
 ## Principle
 
-The game mode decides a world's rules. It's chosen at creation, on the "New world" screen, and then shown in the world list. Two modes exist: **creative** and **survival**. For now, a world goes to survival with `/gamemode survival`; choosing it at creation comes later in v0.3.
+The game mode decides the rules. It is chosen when the world is created ("New world" screen), then each player has their own, changed by `/gamemode`. The world list shows each world's starting mode.
 
-## Creative mode
+## Survival
 
-The no-strings-attached sandbox, to build and explore in complete freedom:
-- **every block** is available in the creative inventory, with tabs and search;
-- you **break blocks instantly**, even bedrock;
+The gauges (health, hunger, thirst, stamina, temperature) count, placed blocks come from the inventory, breaking takes time and sometimes the right tool, a broken block drops its item.
+
+## Creative
+
+- **every block** is in the creative inventory, never running out;
+- you **break instantly**, even bedrock;
 - you **fly** by double-tapping jump;
-- every console **command** is allowed;
-- **all knowledge** is known in advance: there's nothing to discover before you can build.
+- **no damage**, the gauges stay full;
+- **all knowledge** is known (recipes, statistics…).
 
-## Survival (coming soon)
+## Adventure
 
-No more flying, placed blocks are taken from the inventory and a broken block leaves its item on the ground, picked up by walking over it. Bedrock stays unbreakable. The survival inventory has 27 slots, the hotbar, armour and the off hand (see the Inventory page). Harvesting with tools, hunger and the other rules arrive during v0.3.
+Survival rules, but you **only break and place the blocks the map allows** (the base game only allows placing torches). Buckets and flint and steel do nothing. Chests, beds and workbenches still work. It's the mode for maps made by other players.
 
-## Changing mode
+## Spectator
 
-The `/gamemode creative` and `/gamemode survival` commands change the mode; the change is saved with the world.
+You **fly through blocks**, nothing hurts you, you touch nothing (no breaking, placing, picking up or inventory) and the screen keeps only subtitles and messages. It isn't chosen at creation: `/gamemode spectator`, or the end of a hardcore world.
+
+## World options
+
+At creation, the **More options…** page sets each point: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, monsters, liquids, day and night, fire, worn-out items, equipment mobility, storage magnets, how long items stay on the ground, belongings at death outside Terra, and what is **to discover** or **all known** (recipes, statistics, spells, bestiary, history). In game, `/gamerule` reads and changes these options.
+
+## Allowed commands
+
+A creation option: off by default in survival, allowed in creative. Once a cheating command has been used, the world shows a small **golden prompt** in the world list; progress still counts.
+
+## Hardcore
+
+One life only (survival only). At death you can only **watch the world as a spectator** or leave: the world is over. A **red heart** marks a hardcore world in the list, a **grey heart** a finished one.
 
 ## Discovery in game
 
-The "New world" screen shows the chosen mode, the world list recalls each world's mode, and `/help gamemode` describes the command.
+The "New world" screen shows every option, the world list their marks, and `/help gamemode`, `/help gamerule` describe the commands.

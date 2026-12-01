@@ -1,19 +1,21 @@
 ## Description
 
-`/gamemode` change le mode de jeu du monde en cours : **créatif** ou **survie**.
+`/gamemode` change **votre** mode de jeu : **survie**, **créatif**, **aventure** ou **spectateur**.
 
 ## Syntaxe
 
-`/gamemode <creative|survival>`
+`/gamemode <survival|creative|adventure|spectator>`
 
 ## Exemples
 
-- `/gamemode creative` : passe en mode créatif (vol, inventaire créatif).
-- `/gamemode survival` : passe en survie (blocs tirés de l'inventaire, objets lâchés à la casse).
+- `/gamemode creative` : vol, inventaire créatif, aucun dégât.
+- `/gamemode survival` : retour aux jauges et aux règles de la survie.
+- `/gamemode adventure` : on ne casse et ne pose que les blocs autorisés par la carte.
+- `/gamemode spectator` : on vole à travers les blocs sans rien toucher.
 
 ## Comportement
 
-Exécutée par le serveur. Le mode choisi est enregistré avec le monde et apparaît dans la liste des mondes. En passant en survie, on cesse de voler.
+Exécutée par le serveur, là où les commandes sont autorisées. Le mode est propre à chaque joueur et sauvegardé ; le mode du monde (celui des nouveaux joueurs, affiché dans la liste des mondes) ne change pas. Dans un monde hardcore terminé, on reste spectateur.
 
 ## Conseils
 
@@ -21,4 +23,4 @@ Voir la page sur les modes de jeu pour savoir ce que change chaque mode.
 
 ## Découverte en jeu
 
-`/help gamemode` rappelle la syntaxe ; Tab propose les deux choix possibles. Le mode actuel de chaque monde s'affiche dans la liste des mondes.
+`/help gamemode` rappelle la syntaxe ; Tab propose les quatre modes.

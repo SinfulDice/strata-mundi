@@ -15,7 +15,7 @@ Beside your **bed** if you used one (a right click on it is enough), at the worl
 
 ## Hardcore
 
-World option: one life only. On death the full statistics screen opens and there is no respawn button.
+World option: one life only. On death the full statistics screen opens and there is no respawn button: you can only **watch the world as a spectator** (where you fell, through blocks) or leave. The world is then over, marked with a grey heart in the world list.
 
 ## For pack makers
 

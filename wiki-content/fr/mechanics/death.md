@@ -15,7 +15,7 @@ Option de monde **« À la mort »** :
 
 ## Hardcore
 
-Option de monde : une seule vie. À la mort, l'écran complet des statistiques s'ouvre et il n'y a pas de bouton pour réapparaître.
+Option de monde : une seule vie. À la mort, l'écran complet des statistiques s'ouvre et il n'y a pas de bouton pour réapparaître : on peut seulement **regarder le monde en spectateur** (sur place, à travers les blocs) ou quitter. Le monde est alors terminé, marqué d'un cœur gris dans la liste des mondes.
 
 ## Pour les créateurs de packs
 

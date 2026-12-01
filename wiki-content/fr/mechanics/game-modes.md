@@ -1,24 +1,39 @@
 ## Principe
 
-Le mode de jeu décide des règles d'un monde. Il se choisit à la création, dans l'écran « Nouveau monde », et s'affiche ensuite dans la liste des mondes. Deux modes existent : le **créatif** et la **survie**. Pour l'instant, un monde passe en survie avec `/gamemode survival` ; le choix à la création arrive plus tard dans la v0.3.
+Le mode de jeu décide des règles. Il se choisit à la création du monde (écran « Nouveau monde ») et chaque joueur a ensuite le sien, que `/gamemode` change. La liste des mondes montre le mode de départ de chaque monde.
 
-## Le mode créatif
+## Survie
 
-Le bac à sable sans contrainte, pour construire et explorer en toute liberté :
-- **tous les blocs** sont disponibles dans l'inventaire créatif, avec onglets et recherche ;
+Les jauges (vie, faim, soif, endurance, température) comptent, les blocs posés sont pris dans l'inventaire, casser prend du temps et demande parfois le bon outil, un bloc cassé laisse son objet au sol.
+
+## Créatif
+
+- **tous les blocs** sont dans l'inventaire créatif, sans jamais s'épuiser ;
 - on **casse instantanément**, même le socle ;
 - on **vole** d'un double appui sur saut ;
-- toutes les **commandes** de la console sont permises ;
-- **tout le savoir** est connu d'avance : rien n'est à découvrir pour pouvoir construire.
+- **aucun dégât**, les jauges ne baissent pas ;
+- **tout le savoir** est connu (recettes, statistiques…).
 
-## La survie
+## Aventure
 
-On ne vole plus, les blocs posés sont pris dans l'inventaire et un bloc cassé laisse son objet au sol, à ramasser en passant dessus. Le socle reste incassable. L'inventaire de survie a 27 cases, la barre rapide, l'armure et la main secondaire (voir la page Inventaire). La récolte avec outils, la faim et les autres règles arrivent au fil de la v0.3.
+Les règles de la survie, mais on **ne casse et ne pose que les blocs autorisés** par la carte (le jeu de base n'autorise que la torche à poser). Seaux et briquet ne servent pas. Coffres, lits et établis restent utilisables. C'est le mode des cartes créées par d'autres joueurs.
 
-## Changer de mode
+## Spectateur
 
-Les commandes `/gamemode creative` et `/gamemode survival` changent le mode ; le changement est enregistré avec le monde.
+On **vole à travers les blocs**, on ne subit rien, on ne touche à rien (ni casse, ni pose, ni ramassage, ni inventaire) et l'écran ne garde que les sous-titres et les messages. Il ne se choisit pas à la création : `/gamemode spectator`, ou la fin d'un monde hardcore.
+
+## Options du monde
+
+À la création, la page **Plus d'options…** règle chaque point : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, monstres, fluides, jour et nuit, feu, objets usés, mobilité de l'équipement, aimants de rangement, durée des objets au sol, affaires à la mort hors de Terra, et ce qui est **à découvrir** ou **tout connu** (recettes, statistiques, sorts, bestiaire, histoire). En jeu, `/gamerule` lit et change ces options.
+
+## Commandes autorisées
+
+Une option de la création : interdites par défaut en survie, autorisées en créatif. Quand une commande de triche a servi, le monde porte une petite **invite dorée** dans la liste des mondes ; les progrès comptent quand même.
+
+## Hardcore
+
+Une seule vie (survie seulement). À la mort, on peut seulement **regarder le monde en spectateur** ou quitter : le monde est terminé. Un **cœur rouge** marque un monde hardcore dans la liste, un **cœur gris** un monde hardcore terminé.
 
 ## Découverte en jeu
 
-L'écran « Nouveau monde » montre le mode choisi, la liste des mondes rappelle celui de chaque monde, et `/help gamemode` décrit la commande.
+L'écran « Nouveau monde » montre chaque option, la liste des mondes leurs marques, et `/help gamemode`, `/help gamerule` décrivent les commandes.

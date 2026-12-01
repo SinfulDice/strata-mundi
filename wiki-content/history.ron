@@ -14,7 +14,10 @@
         "mechanics/temperature": [(version: "0.3.0", change: Added)],
         "mechanics/experience": [(version: "0.3.0", change: Added)],
         "mechanics/combat": [(version: "0.3.0", change: Added)],
-        "mechanics/death": [(version: "0.3.0", change: Added)],
+        "mechanics/death": [
+            (version: "0.3.0", change: Added),
+            (version: "0.3.0", change: Changed(fr: "Hardcore : on regarde le monde en spectateur, le monde est verrouillé.", en: "Hardcore: you watch the world as a spectator, the world is locked.", lol: "HARDCOR: U LOOK AS LOOKR, WURLD IZ LOKD.")),
+        ],
         "mechanics/statistics": [(version: "0.3.0", change: Added)],
         "commands/xp": [(version: "0.3.0", change: Added)],
         "commands/gamerule": [(version: "0.3.0", change: Added)],
