@@ -18,8 +18,10 @@ use crate::coords::BlockPos;
 use crate::updates::{BlockAccess, Cell, cell};
 use region::Survey;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
+/// Blocks looked at around a change: a mine room twice as wide still caves in.
+pub const DEFAULT_RADIUS: u16 = 16;
 /// Smallest budget of a tick, whatever the world file says.
 const MIN_CELLS_PER_TICK: u32 = 64;
 /// Cells looked at by one preview of the reach left.
@@ -33,6 +35,9 @@ pub struct StructureSettings {
     /// Blocks looked at per tick at most; a larger structure is looked at over several
     /// ticks.
     pub cells_per_tick: u32,
+    /// Blocks farther than this from a change (in every direction) count as held: a
+    /// stroke of the pickaxe never brings a whole cave system down.
+    pub radius: u16,
 }
 
 impl Default for StructureSettings {
@@ -40,6 +45,7 @@ impl Default for StructureSettings {
         Self {
             enabled: true,
             cells_per_tick: 8_192,
+            radius: DEFAULT_RADIUS,
         }
     }
 }
@@ -166,12 +172,13 @@ pub fn reach(
     rules: &StructureRules,
     pos: BlockPos,
     block: BlockId,
+    radius: u16,
 ) -> Option<Reach> {
     let span = rules.span(block)?;
     let placed = Placed { world, pos, block };
     let mut survey = Survey::default();
     let mut budget = PREVIEW_BUDGET;
-    survey.begin(&placed, rules, [pos]);
+    survey.begin(&placed, rules, [(pos, pos)], radius);
     if !survey.explore(&placed, rules, &mut budget) {
         survey.hold_frontier();
     }
@@ -191,9 +198,12 @@ fn below(pos: BlockPos) -> BlockPos {
 #[derive(Default)]
 pub struct Integrity {
     settings: StructureSettings,
-    changed: BTreeSet<BlockPos>,
+    /// Each with the change it comes from (itself, or the first change of a cave-in).
+    changed: BTreeMap<BlockPos, BlockPos>,
     /// The changes the survey in progress started from (empty: none in progress).
-    surveying: BTreeSet<BlockPos>,
+    surveying: BTreeMap<BlockPos, BlockPos>,
+    /// Blocks falling now: their changes come from this one.
+    cascade: Option<BlockPos>,
     /// Kept between looks to reuse its memory.
     survey: Survey,
 }
@@ -215,29 +225,41 @@ impl Integrity {
     /// `pos` went from `old` to `new`: kept when it may hold or lose a structure.
     pub fn note(&mut self, rules: &StructureRules, pos: BlockPos, old: BlockId, new: BlockId) {
         if self.settings.enabled && rules.kind(old) != rules.kind(new) {
-            self.changed.insert(pos);
+            let origin = self.cascade.unwrap_or(pos);
+            self.changed.entry(pos).or_insert(origin);
         }
     }
 
-    pub fn is_enabled(&self) -> bool {
-        self.settings.enabled
+    /// The changes noted until `None` come from the cave-in started at `origin`: the
+    /// radius stays around it however far the cave-in goes.
+    pub fn cascade_from(&mut self, origin: Option<BlockPos>) {
+        self.cascade = origin;
+    }
+
+    pub fn settings(&self) -> StructureSettings {
+        self.settings
     }
 
     pub fn is_idle(&self) -> bool {
         self.changed.is_empty() && self.surveying.is_empty()
     }
 
-    /// The blocks around the changes that must fall, lowest first. A structure larger
+    /// The blocks around the changes that must fall, lowest first, each with the change
+    /// it comes from. A structure larger
     /// than the budget of a tick is looked at over several ticks, and started again when
     /// a change touches it meanwhile; nothing falls before it is looked at whole.
-    pub fn fallers(&mut self, world: &impl BlockAccess, rules: &StructureRules) -> Vec<BlockPos> {
+    pub fn fallers(
+        &mut self,
+        world: &impl BlockAccess,
+        rules: &StructureRules,
+    ) -> Vec<(BlockPos, BlockPos)> {
         if self.surveying.is_empty() {
             if self.changed.is_empty() {
                 return Vec::new();
             }
             self.surveying = std::mem::take(&mut self.changed);
             self.begin(world, rules);
-        } else if self.changed.iter().any(|&pos| self.survey.touches(pos)) {
+        } else if self.changed.keys().any(|&pos| self.survey.touches(pos)) {
             self.surveying.append(&mut self.changed);
             self.begin(world, rules);
         }
@@ -247,15 +269,19 @@ impl Integrity {
         }
         self.surveying.clear();
         self.survey.measure(world, rules);
-        self.survey.fallers(world, rules)
+        let fallers = self.survey.fallers(world, rules);
+        (fallers.into_iter())
+            .filter_map(|pos| Some((pos, self.survey.origin(pos)?)))
+            .collect()
     }
 
     fn begin(&mut self, world: &impl BlockAccess, rules: &StructureRules) {
-        let starts = self
-            .surveying
-            .iter()
-            .flat_map(|&pos| std::iter::once(pos).chain(Face::ALL.map(|face| pos.neighbour(face))));
-        self.survey.begin(world, rules, starts);
+        let starts = self.surveying.iter().flat_map(|(&pos, &origin)| {
+            let around = Face::ALL.map(|face| (pos.neighbour(face), origin));
+            std::iter::once((pos, origin)).chain(around)
+        });
+        self.survey
+            .begin(world, rules, starts, self.settings.radius);
     }
 }
 

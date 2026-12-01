@@ -132,8 +132,8 @@ impl BlockUpdates {
         self.integrity.set_settings(settings);
     }
 
-    pub fn structure_enabled(&self) -> bool {
-        self.integrity.is_enabled()
+    pub fn structure_settings(&self) -> StructureSettings {
+        self.integrity.settings()
     }
 
     /// Blocks taken away that leave their item, since the last call.
@@ -217,23 +217,36 @@ impl BlockUpdates {
     /// Blocks left out of reach by the changes fall straight down.
     fn collapse(&mut self, world: &mut impl BlockAccess, changes: &mut Vec<BlockChange>) {
         let rules = Arc::clone(&self.rules);
-        for pos in self.integrity.fallers(world, rules.structure()) {
-            let Some(block) = world.block(pos) else {
-                continue;
-            };
-            let Some(landing) = structure::landing(world, rules.structure(), pos) else {
-                continue;
-            };
-            if !self.set_block(world, pos, BlockId::AIR, changes) {
-                continue;
-            }
-            let crushed = world
-                .block(landing)
-                .filter(|&b| rules.structure().is_crushed(b));
-            if self.set_block(world, landing, block, changes) {
-                self.popped.extend(crushed.map(|b| (landing, b)));
-                self.landed.push(landing);
-            }
+        for (pos, origin) in self.integrity.fallers(world, rules.structure()) {
+            self.integrity.cascade_from(Some(origin));
+            self.fall(world, pos, changes);
+        }
+        self.integrity.cascade_from(None);
+    }
+
+    /// The block at `pos` falls straight down; what it crushes leaves its item.
+    fn fall(
+        &mut self,
+        world: &mut impl BlockAccess,
+        pos: BlockPos,
+        changes: &mut Vec<BlockChange>,
+    ) {
+        let rules = Arc::clone(&self.rules);
+        let Some(block) = world.block(pos) else {
+            return;
+        };
+        let Some(landing) = structure::landing(world, rules.structure(), pos) else {
+            return;
+        };
+        if !self.set_block(world, pos, BlockId::AIR, changes) {
+            return;
+        }
+        let crushed = world
+            .block(landing)
+            .filter(|&b| rules.structure().is_crushed(b));
+        if self.set_block(world, landing, block, changes) {
+            self.popped.extend(crushed.map(|b| (landing, b)));
+            self.landed.push(landing);
         }
     }
 

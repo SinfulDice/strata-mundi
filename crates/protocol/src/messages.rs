@@ -203,9 +203,9 @@ pub enum ServerMessage {
     Mode(GameMode),
     /// What is learnt by playing in this world for this player (all known in creative).
     Discovery(strata_core::discovery::Discovery),
-    /// Whether blocks out of reach of a support fall in this world (the placing preview
-    /// shows the reach left only then).
-    StructuralIntegrity(bool),
+    /// Whether blocks out of reach of a support fall in this world, and how far around a
+    /// change they are looked at (the placing preview shows the reach left only then).
+    StructuralIntegrity(Option<u16>),
     /// Answer to `ClientMessage::Save`: everything is on disk.
     Saved,
     /// The player's inventory after a click, a pickup or `/give`.

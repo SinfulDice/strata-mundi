@@ -45,9 +45,9 @@ fn surface(loader: &ColumnLoader, x: i32, z: i32) -> i32 {
         .unwrap_or(0)
 }
 
-/// The first blocks to fall once the cave's ceiling is broken at a corner, and the ticks
-/// it took to look at the whole structure.
-fn cave_in(cells_per_tick: u32) -> (Vec<(BlockPos, BlockId)>, u32) {
+/// The blocks changed once the cave's ceiling is broken at a corner (only the first to
+/// fall, or all of them once everything `settled`), and the ticks it took.
+fn cave_in(cells_per_tick: u32, settled: bool) -> (Vec<(BlockPos, BlockId)>, u32) {
     let mut loader = loaded_terrain();
     let top = (0..ROOM)
         .map(|x| surface(&loader, x, x))
@@ -70,6 +70,7 @@ fn cave_in(cells_per_tick: u32) -> (Vec<(BlockPos, BlockId)>, u32) {
     sim.set_structure_settings(StructureSettings {
         enabled: true,
         cells_per_tick,
+        ..StructureSettings::default()
     });
     let mut world = Bounded {
         loader: &mut loader,
@@ -84,7 +85,11 @@ fn cave_in(cells_per_tick: u32) -> (Vec<(BlockPos, BlockId)>, u32) {
     );
     let broken = changes.len();
     let mut ticks = 0;
-    while changes.len() == broken && ticks < 1000 {
+    let busy = |sim: &BlockUpdates, changes: &Vec<_>| match settled {
+        true => sim.active() > 0,
+        false => changes.len() == broken,
+    };
+    while busy(&sim, &changes) && ticks < 20_000 {
         sim.tick(&mut world, &mut changes);
         ticks += 1;
     }
@@ -93,12 +98,24 @@ fn cave_in(cells_per_tick: u32) -> (Vec<(BlockPos, BlockId)>, u32) {
 
 #[test]
 fn a_wide_cave_under_generated_terrain_caves_in_alike_with_any_budget() {
-    let (whole, quick) = cave_in(1_000_000);
-    let (spread, slow) = cave_in(2_000);
+    let (whole, quick) = cave_in(1_000_000, false);
+    let (spread, slow) = cave_in(2_000, false);
     assert!(
         whole.iter().any(|(pos, _)| (pos.x, pos.z) == (7, 7)),
         "its middle falls"
     );
     assert!(slow > quick, "{slow} ticks against {quick}");
     assert_eq!(whole, spread, "the same cave-in over several ticks");
+}
+
+#[test]
+fn a_stroke_under_generated_terrain_only_brings_down_its_surroundings() {
+    let (changes, ticks) = cave_in(8_192, true);
+    assert!(ticks < 20_000, "settles");
+    let reach = i32::from(strata_core::structure::DEFAULT_RADIUS) + 1;
+    let far = changes
+        .iter()
+        .filter(|(pos, _)| pos.x.abs() > reach || pos.z.abs() > reach)
+        .count();
+    assert_eq!(far, 0, "{} changes, {far} far away", changes.len());
 }

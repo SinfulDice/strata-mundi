@@ -233,18 +233,20 @@ impl Game {
     }
 
     pub fn set_structure_settings(&mut self, settings: strata_core::structure::StructureSettings) {
-        let changed = settings.enabled != self.updates.structure_enabled();
+        let told = |s: strata_core::structure::StructureSettings| s.enabled.then_some(s.radius);
+        let changed = told(settings) != told(self.updates.structure_settings());
         self.updates.set_structure_settings(settings);
         if changed {
             self.send_structure();
         }
     }
 
-    /// Tells the client whether blocks fall in this world (on arrival and on change).
+    /// Tells the client whether blocks fall in this world, and how far around a change
+    /// they are looked at (on arrival and on change).
     pub fn send_structure(&mut self) {
-        let enabled = self.updates.structure_enabled();
-        self.messages
-            .push(ServerMessage::StructuralIntegrity(enabled));
+        let settings = self.updates.structure_settings();
+        let told = settings.enabled.then_some(settings.radius);
+        self.messages.push(ServerMessage::StructuralIntegrity(told));
     }
 
     pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {

@@ -17,9 +17,11 @@ struct Node {
     reach: u8,
     /// Never moves (no overhang of its own).
     rigid: bool,
-    /// Rests on a column reaching the ground: held.
+    /// Rests on a column reaching the ground, or lies beyond the radius: held.
     held: bool,
     distance: Option<u8>,
+    /// The change it was found from.
+    origin: BlockPos,
 }
 
 #[derive(Default)]
@@ -36,22 +38,27 @@ pub(super) struct Survey {
     columns: HashMap<BlockPos, bool>,
     /// Blocks of the column being read (kept to reuse its memory).
     walked: Vec<BlockPos>,
+    /// Blocks farther than this from the change they were found from count as held.
+    radius: u16,
 }
 
 impl Survey {
-    /// Forgets the last survey and starts from `starts`.
+    /// Forgets the last survey and starts from `starts` (each with the change it comes
+    /// from), looking no farther than `radius` from that change.
     pub(super) fn begin(
         &mut self,
         world: &impl BlockAccess,
         rules: &StructureRules,
-        starts: impl IntoIterator<Item = BlockPos>,
+        starts: impl IntoIterator<Item = (BlockPos, BlockPos)>,
+        radius: u16,
     ) {
         self.nodes.clear();
         self.order.clear();
         self.queue.clear();
         self.columns.clear();
-        for pos in starts {
-            self.discover(world, rules, pos);
+        self.radius = radius;
+        for (pos, origin) in starts {
+            self.discover(world, rules, pos, origin);
         }
     }
 
@@ -67,6 +74,14 @@ impl Survey {
             let Some(pos) = self.queue.pop_front() else {
                 return true;
             };
+            let Some(origin) = self.nodes.get(&pos).map(|node| node.origin) else {
+                continue;
+            };
+            if chebyshev(pos, origin) > u32::from(self.radius) {
+                *budget -= 1;
+                self.hold(pos);
+                continue;
+            }
             let (grounded, reads) = self.grounded(world, rules, pos);
             *budget = budget.saturating_sub(1 + reads);
             if grounded {
@@ -74,7 +89,7 @@ impl Survey {
                 continue;
             }
             for face in Face::ALL {
-                self.discover(world, rules, pos.neighbour(face));
+                self.discover(world, rules, pos.neighbour(face), origin);
             }
         }
         self.queue.is_empty()
@@ -128,7 +143,13 @@ impl Survey {
                 .any(|&face| self.nodes.contains_key(&pos.neighbour(face)))
     }
 
-    fn discover(&mut self, world: &impl BlockAccess, rules: &StructureRules, pos: BlockPos) {
+    fn discover(
+        &mut self,
+        world: &impl BlockAccess,
+        rules: &StructureRules,
+        pos: BlockPos,
+        origin: BlockPos,
+    ) {
         if self.nodes.contains_key(&pos) {
             return;
         }
@@ -141,6 +162,7 @@ impl Survey {
             rigid: kind == Kind::Rigid,
             held: false,
             distance: None,
+            origin,
         };
         self.nodes.insert(pos, node);
         self.order.push(pos);
@@ -207,6 +229,11 @@ impl Survey {
         true
     }
 
+    /// The change `pos` was found from.
+    pub(super) fn origin(&self, pos: BlockPos) -> Option<BlockPos> {
+        self.nodes.get(&pos).map(|node| node.origin)
+    }
+
     pub(super) fn distance(&self, pos: BlockPos) -> Option<u8> {
         self.nodes.get(&pos).and_then(|node| node.distance)
     }
@@ -235,4 +262,11 @@ fn leans_on_anchor(world: &impl BlockAccess, rules: &StructureRules, pos: BlockP
         .iter()
         .chain(&[Face::Up])
         .any(|&face| rules.kind_at(world, pos.neighbour(face)) == Kind::Fixed)
+}
+
+fn chebyshev(a: BlockPos, b: BlockPos) -> u32 {
+    let dx = a.x.abs_diff(b.x);
+    let dy = a.y.abs_diff(b.y);
+    let dz = a.z.abs_diff(b.z);
+    dx.max(dy).max(dz)
 }

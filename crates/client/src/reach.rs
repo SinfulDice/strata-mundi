@@ -44,6 +44,7 @@ pub struct Aim<'a> {
     pub world: &'a ClientWorld,
     pub info: &'a BlockInfo,
     pub border: i32,
+    pub radius: u16,
     pub target: Option<RayHit>,
     pub held: Option<BlockId>,
 }
@@ -73,7 +74,8 @@ impl ReachPreview {
             world: aim.world,
             border: aim.border,
         };
-        self.reach = reach(&seen, aim.info.updates.structure(), pos, block);
+        let rules = aim.info.updates.structure();
+        self.reach = reach(&seen, rules, pos, block, aim.radius);
     }
 
     pub fn clear(&mut self) {

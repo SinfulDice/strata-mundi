@@ -312,23 +312,40 @@ fn the_preview_tells_the_reach_left() {
     site.post_and_beam(68, 2);
     let rules = StructureRules::new(content());
     let planks = id("strata:oak_planks");
-    let reach = |x| super::reach(&site.world, &rules, at(x, 68, 0), planks).unwrap();
+    let reach =
+        |x| super::reach(&site.world, &rules, at(x, 68, 0), planks, DEFAULT_RADIUS).unwrap();
     assert_eq!(reach(3).left(), Some(1));
     assert_eq!(reach(3).distance, Some(3));
-    let resting = super::reach(&site.world, &rules, at(2, 69, 0), planks).unwrap();
+    let resting = super::reach(&site.world, &rules, at(2, 69, 0), planks, DEFAULT_RADIUS).unwrap();
     assert_eq!(resting.left(), Some(2));
-    let hanging = super::reach(&site.world, &rules, at(2, 67, 0), planks).unwrap();
+    let hanging = super::reach(&site.world, &rules, at(2, 67, 0), planks, DEFAULT_RADIUS).unwrap();
     assert_eq!(hanging.left(), Some(1));
     assert_eq!(reach(1).left(), Some(3));
-    let on_ground = super::reach(&site.world, &rules, at(5, GROUND, 5), planks).unwrap();
+    let on_ground = super::reach(
+        &site.world,
+        &rules,
+        at(5, GROUND, 5),
+        planks,
+        DEFAULT_RADIUS,
+    )
+    .unwrap();
     assert_eq!(on_ground.left(), Some(4));
     assert!(
-        super::reach(&site.world, &rules, at(9, 70, 9), planks)
+        super::reach(&site.world, &rules, at(9, 70, 9), planks, DEFAULT_RADIUS)
             .unwrap()
             .left()
             .is_none()
     );
-    assert!(super::reach(&site.world, &rules, at(9, 70, 9), id("strata:chest")).is_none());
+    assert!(
+        super::reach(
+            &site.world,
+            &rules,
+            at(9, 70, 9),
+            id("strata:chest"),
+            DEFAULT_RADIUS
+        )
+        .is_none()
+    );
 }
 
 #[test]
@@ -359,6 +376,7 @@ fn deep_cave_in(cells_per_tick: u32) -> (HashMap<BlockPos, BlockId>, u32) {
     site.sim.set_structure_settings(StructureSettings {
         enabled: true,
         cells_per_tick,
+        ..StructureSettings::default()
     });
     for (x, z) in (0..15).flat_map(|x| (0..15).map(move |z| (x, z))) {
         for y in 20..24 {
@@ -455,8 +473,28 @@ fn the_preview_tells_a_block_that_would_rest_out_of_reach() {
     site.post_and_beam(68, 4);
     let rules = StructureRules::new(content());
     let glass = id("strata:glass");
-    let on_beam = super::reach(&site.world, &rules, at(4, 69, 0), glass).unwrap();
+    let on_beam = super::reach(&site.world, &rules, at(4, 69, 0), glass, DEFAULT_RADIUS).unwrap();
     assert!(on_beam.left().is_none() && on_beam.resting);
-    let beside = super::reach(&site.world, &rules, at(5, 68, 0), glass).unwrap();
+    let beside = super::reach(&site.world, &rules, at(5, 68, 0), glass, DEFAULT_RADIUS).unwrap();
     assert!(beside.left().is_none() && !beside.resting);
+}
+
+#[test]
+fn a_huge_cave_only_caves_in_around_the_stroke() {
+    let mut site = Site::new(true);
+    for (x, z) in (0..61).flat_map(|x| (0..61).map(move |z| (x, z))) {
+        for y in 50..54 {
+            site.world.set_block(at(x, y, z), BlockId::AIR);
+        }
+    }
+    site.set(at(0, 54, 0), "air");
+    tick_until_idle(&mut site);
+    let radius = i32::from(DEFAULT_RADIUS);
+    let near = |pos: &BlockPos| pos.x <= radius && pos.z <= radius;
+    assert!(site.changes.len() > 2, "something fell");
+    assert!(site.changes.iter().all(|(pos, _)| near(pos)));
+    assert!(
+        site.is(at(30, 54, 30), "strata:stone"),
+        "the middle stays up"
+    );
 }

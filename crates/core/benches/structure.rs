@@ -5,7 +5,7 @@ use std::sync::Arc;
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::pack::PackSet;
-use strata_core::structure::{StructureSettings, reach};
+use strata_core::structure::{DEFAULT_RADIUS, StructureSettings, reach};
 use strata_core::updates::{BlockAccess, BlockUpdates, FluidSettings, UpdateRules};
 
 const GROUND: i32 = 64;
@@ -147,6 +147,7 @@ fn collapse(c: &mut Criterion) {
                 rules.structure(),
                 BlockPos::new(9, GROUND + 4, 4),
                 planks,
+                DEFAULT_RADIUS,
             )
         });
     });

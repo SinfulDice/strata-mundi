@@ -83,8 +83,9 @@ pub struct Gameplay {
     pub death: Option<strata_protocol::DeathView>,
     /// What is still learnt by playing (milestone 13 reads it for the item statistics).
     pub discovery: strata_core::discovery::Discovery,
-    /// The world makes blocks out of reach fall (the HUD shows the reach left).
-    pub structural_integrity: bool,
+    /// The world makes blocks out of reach fall (the HUD shows the reach left), looked at
+    /// this far around a change.
+    pub structural_integrity: Option<u16>,
     /// The reach left by the block about to be placed.
     pub reach: crate::reach::ReachPreview,
 }
@@ -121,7 +122,7 @@ impl Gameplay {
             vitals: ClientVitals::default(),
             death: None,
             discovery: Default::default(),
-            structural_integrity: false,
+            structural_integrity: None,
             reach: Default::default(),
             last_strike: None,
             sleeping: false,
@@ -214,12 +215,11 @@ impl Gameplay {
     }
 
     fn refresh_reach(&mut self) {
-        let shown =
-            self.controls.reach_preview && self.structural_integrity && self.mode.interacts();
-        if !shown {
+        let shown = self.controls.reach_preview && self.mode.interacts();
+        let Some(radius) = self.structural_integrity.filter(|_| shown) else {
             self.reach.clear();
             return;
-        }
+        };
         let held = self
             .inventory
             .selected()
@@ -228,6 +228,7 @@ impl Gameplay {
             world: &self.view.world,
             info: &self.info,
             border: self.border,
+            radius,
             target: self.interaction.target,
             held,
         });

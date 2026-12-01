@@ -113,7 +113,7 @@ fn the_client_is_told_on_arrival_and_on_change() {
     w.game.take_messages();
     w.game.send_structure();
     let told = w.game.take_messages();
-    assert!(told.contains(&ServerMessage::StructuralIntegrity(true)));
+    assert!(told.contains(&ServerMessage::StructuralIntegrity(Some(16))));
     w.game
         .set_structure_settings(StructureSettings::older_world());
     w.game
@@ -121,7 +121,7 @@ fn the_client_is_told_on_arrival_and_on_change() {
     let told = w.game.take_messages();
     let count = told
         .iter()
-        .filter(|m| **m == ServerMessage::StructuralIntegrity(false))
+        .filter(|m| **m == ServerMessage::StructuralIntegrity(None))
         .count();
     assert_eq!(count, 1);
 }

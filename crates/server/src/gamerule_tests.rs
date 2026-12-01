@@ -35,6 +35,8 @@ fn gamerule_lists_reads_and_writes_the_world_options() {
     console.run("gamerule item_lifetime 30");
     console.run("gamerule discover_stats false");
     console.run("gamerule structural_integrity false");
+    console.run("gamerule structural_radius 24");
+    assert!(console.run("gamerule structural_radius 2").feedback.error);
     assert!(
         console.run("gamerule needs_rate 5").feedback.error,
         "under 10"
@@ -48,8 +50,9 @@ fn gamerule_lists_reads_and_writes_the_world_options() {
     assert!(!meta.survival.hunger && !meta.storage_magnets && !meta.discovery.stats);
     assert_eq!(meta.item_lifetime, Some(30));
     assert!(!meta.structure.enabled);
+    assert_eq!(meta.structure.radius, 24);
     let told = game.take_messages();
-    assert!(told.contains(&strata_protocol::ServerMessage::StructuralIntegrity(false)));
+    assert!(told.contains(&strata_protocol::ServerMessage::StructuralIntegrity(None)));
     assert!(!game.discovery().stats, "creative knows everything anyway");
     console_default_lifetime(&mut game, &mut meta, &content);
 }
