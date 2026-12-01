@@ -7,7 +7,11 @@ Avec l'**intégrité structurelle**, un bloc ne tient pas en l'air n'importe com
 - Un bloc **posé sur une colonne** qui descend jusqu'au sol tient toujours.
 - Un bloc posé sur un autre bloc prend la distance de celui-ci : une tour posée au bout d'une poutre est aussi loin de son appui que le bout de la poutre.
 - À côté d'un appui (ou **pendu** sous un bloc), on compte un bloc de plus.
-- Les blocs **sans portée** (feuilles, glace, coffres, établis, roche-mère…) ne tombent jamais et portent ce qui s'appuie sur eux.
+- Les blocs **sans portée** (feuilles, glace, coffres, établis, fours…) ne bougent jamais et gardent leur contenu ; ils portent ce qui s'appuie sur eux **tant qu'ils sont eux-mêmes soutenus**. Privé de tout appui, un établi reste en l'air mais ne porte plus rien.
+- La **roche-mère** porte tout, à n'importe quelle distance. Un bloc qui tombe s'arrête au-dessus d'un portail.
+- Une fleur ou une torche sur laquelle un bloc tombe laisse son objet ; une torche posée sur un bloc qui tombe aussi. Ce qui se trouvait là (vous, un objet) est remonté sur le bloc.
+
+L'aperçu dit aussi **« Tiendra, sans rien porter »** quand le bloc serait hors de portée mais posé sur un bloc solide.
 
 ## Portées du jeu de base
 

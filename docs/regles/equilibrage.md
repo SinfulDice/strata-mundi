@@ -422,7 +422,7 @@ Feu de camp : 3 bûches + 3 bâtons + 1 charbon (de bois) → 1 ; lumière 15 ; 
 
 ## Intégrité structurelle (v0.3, jalon 11b, champ `overhang` des blocs)
 
-Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide depuis son appui (0 à 16). Sans champ : bloc fixe (ne tombe jamais).
+Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide depuis son appui (0 à 16). Sans champ : bloc rigide.
 
 | Blocs | Portée |
 |---|---|
@@ -438,9 +438,10 @@ Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide d
 | Bloc de cuivre | 9 |
 | Bloc de diamant | 10 |
 | Bloc de fer (« acier » en attendant l'acier) | 12 |
-| Fixes : feuilles, glace, neige, roche-mère, champignons géants, pierre lumineuse, conteneurs, établis, fours, lits, sacs posés, tombe | — |
+| Rigides (ne bougent jamais, portent comme 16 tant qu'ils sont soutenus) : feuilles, glace, neige, champignons géants, pierre lumineuse, conteneurs, établis, fours, lits, sacs posés, tombe | — |
+| Ancres (`anchor: true`, portent tout) : roche-mère ; portail (jamais écrasé) | — |
 
-Budget : 8 192 blocs examinés par tick (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre.
+Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une grande structure est examinée sur plusieurs ticks) (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre.
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 

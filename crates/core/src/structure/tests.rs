@@ -448,3 +448,15 @@ fn a_torch_on_a_falling_block_pops() {
     assert!(site.is(at(4, GROUND, 0), "strata:oak_planks"));
     assert!(site.sim.take_popped().contains(&(at(5, 67, 0), torch)));
 }
+
+#[test]
+fn the_preview_tells_a_block_that_would_rest_out_of_reach() {
+    let mut site = Site::new(true);
+    site.post_and_beam(68, 4);
+    let rules = StructureRules::new(content());
+    let glass = id("strata:glass");
+    let on_beam = super::reach(&site.world, &rules, at(4, 69, 0), glass).unwrap();
+    assert!(on_beam.left().is_none() && on_beam.resting);
+    let beside = super::reach(&site.world, &rules, at(5, 68, 0), glass).unwrap();
+    assert!(beside.left().is_none() && !beside.resting);
+}

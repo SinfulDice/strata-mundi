@@ -7,7 +7,11 @@ With **structural integrity**, a block cannot hang in the air just anyhow. Each 
 - A block **standing on a column** that goes down to the ground always holds.
 - A block standing on another block takes its distance: a tower built at the end of a beam is as far from its support as the end of the beam.
 - Beside a support (or **hanging** under a block), count one block more.
-- Blocks **without a reach** (leaves, ice, chests, work stations, bedrock…) never fall and hold what leans on them.
+- Blocks **without a reach** (leaves, ice, chests, work stations, furnaces…) never move and keep their contents; they hold what leans on them **as long as they are held themselves**. With no support at all, a crafting table stays in the air but holds nothing.
+- **Bedrock** holds anything, at any distance. A falling block stops above a portal.
+- A flower or a torch a block falls on leaves its item; so does a torch set on a falling block. Whatever stood there (you, an item) is lifted on top of the block.
+
+The preview also says **"Will stay, holding nothing"** when the block would be out of reach but resting on a solid block.
 
 ## Reaches of the base game
 
