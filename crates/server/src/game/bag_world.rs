@@ -80,7 +80,7 @@ impl Game {
     /// A bag with a magnet upgrade draws the items around the player at its period
     /// (world option « magnets »), as if the player walked over them.
     pub(super) fn bag_magnets_tick(&mut self) {
-        if self.magnets.disabled || self.ecs.drops.len() == 0 {
+        if self.magnets.disabled || self.ecs.drops.len() == 0 || !self.player_alive() {
             return;
         }
         let Some((radius, period)) = self.bag_magnet() else {

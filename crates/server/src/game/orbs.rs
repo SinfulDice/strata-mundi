@@ -213,8 +213,10 @@ impl Game {
         }
     }
 
-    fn player_alive(&self) -> bool {
-        (self.ecs.healths.get(self.player)).is_none_or(|health| !health.is_dead())
+    /// Neither on the death screen nor at 0 health (dying this tick).
+    pub(super) fn player_alive(&self) -> bool {
+        !self.is_dead()
+            && (self.ecs.healths.get(self.player)).is_none_or(|health| !health.is_dead())
     }
 
     fn remove_orb(&mut self, entity: Entity) {

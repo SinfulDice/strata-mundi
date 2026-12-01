@@ -188,3 +188,24 @@ fn creative_players_never_die() {
     kill(&mut w);
     assert!(!w.game.is_dead());
 }
+
+#[test]
+fn the_dead_pick_nothing_up_even_after_a_reload_on_the_death_screen() {
+    let mut w = loaded();
+    let before = totals(&w);
+    kill(&mut w);
+    let drops = w.game.ecs.drops.len();
+    let orbs = orb_points(&w);
+    super::tests::wait(&mut w, 100);
+    assert!(w.game.inventory().slots.slots.iter().all(Option::is_none));
+    assert_eq!((w.game.ecs.drops.len(), orb_points(&w)), (drops, orbs));
+    assert_eq!(w.game.experience(w.game.player).points, 0);
+    assert_eq!(totals(&w), before);
+    // Reloaded on the death screen: full health from the save, still dead.
+    let death = w.game.death().cloned().unwrap();
+    w.game.ecs.healths.get_mut(w.game.player).unwrap().current = 20.0;
+    w.game.restore_death(death);
+    super::tests::wait(&mut w, 100);
+    assert!(w.game.inventory().slots.slots.iter().all(Option::is_none));
+    assert_eq!(w.game.ecs.drops.len(), drops);
+}

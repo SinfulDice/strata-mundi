@@ -215,7 +215,7 @@ impl Game {
 
     /// Items within reach of the player's body go into the inventory (what fits).
     fn pick_up(&mut self, radius: f64) {
-        let Some(body) = self.player_body().copied() else {
+        let Some(body) = self.player_body().copied().filter(|_| self.player_alive()) else {
             return;
         };
         let reach = body.aabb();
