@@ -39,8 +39,8 @@ Sous le viseur, quand vous tenez un bloc : **« Portée : 2 / 4 »** dit combien
 
 ## Le monde tel qu'il est généré
 
-Rien n'est vérifié au chargement : grottes, falaises et arbres restent comme le générateur les a faits. Seuls les blocs **autour d'un changement** (bloc posé, cassé, brûlé) sont examinés.
+Rien n'est vérifié au chargement : grottes, falaises et arbres restent comme le générateur les a faits. Seuls les blocs **autour d'un changement** (bloc posé, cassé, brûlé) sont examinés, à **16 blocs** au plus : une immense grotte naturelle ne s'effondre qu'autour de votre coup de pioche, jamais toute la région.
 
 ## Réglages
 
-Option de monde **Intégrité structurelle** (page « Plus d'options » à la création, activée par défaut), modifiable avec `/gamerule structural_integrity true|false`. Les mondes créés avant cette version la gardent **désactivée**, pour ne pas faire tomber leurs constructions.
+Option de monde **Intégrité structurelle** (page « Plus d'options » à la création, activée par défaut), modifiable avec `/gamerule structural_integrity true|false` ; la distance examinée se règle avec `/gamerule structural_radius` (4 à 64, 16 par défaut). Les mondes créés avant cette version la gardent **désactivée**, pour ne pas faire tomber leurs constructions.

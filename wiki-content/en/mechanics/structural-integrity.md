@@ -39,8 +39,8 @@ Under the crosshair, while you hold a block: **"Reach: 2 / 4"** tells how many m
 
 ## The world as generated
 
-Nothing is checked when the world loads: caves, cliffs and trees stay as the generator made them. Only the blocks **around a change** (a block placed, broken, burnt) are looked at.
+Nothing is checked when the world loads: caves, cliffs and trees stay as the generator made them. Only the blocks **around a change** (a block placed, broken, burnt) are looked at, **16 blocks** away at most: a huge natural cave only caves in around your pickaxe stroke, never the whole area.
 
 ## Settings
 
-World option **Structural integrity** ("More options" page when creating a world, on by default), changed with `/gamerule structural_integrity true|false`. Worlds created before this version keep it **off**, so that their buildings stay up.
+World option **Structural integrity** ("More options" page when creating a world, on by default), changed with `/gamerule structural_integrity true|false`; the distance looked at is set with `/gamerule structural_radius` (4 to 64, 16 by default). Worlds created before this version keep it **off**, so that their buildings stay up.

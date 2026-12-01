@@ -44,6 +44,8 @@ graph TD
 
 Rien n'est calculé au chargement : grottes, falaises et arbres restent comme le générateur les a faits. `BlockUpdates` note chaque bloc dont la nature change (solide ↔ non solide, ou portée différente) ; à la fin du tick, `Integrity::fallers` examine la structure reliée à ces blocs, en s'arrêtant aux blocs posés sur une colonne qui touche le sol. Dans la roche pleine, presque tout est « posé » : l'examen s'arrête tout de suite. Les blocs qui tombent sont de nouveaux changements, examinés au tick suivant : un grand effondrement se fait couche par couche.
 
+L'examen ne va **pas plus loin qu'un rayon** autour du changement d'où il part (16 blocs par défaut dans chaque direction, `/gamerule structural_radius`) : au-delà, les blocs comptent comme tenus. Un effondrement garde l'origine du premier changement : les blocs qui tombent ne déplacent pas ce rayon, si bien qu'un coup de pioche dans une grotte naturelle immense ne fait céder que les environs du coup, alors qu'une salle de mine trop large (jusqu'à ~30 blocs) ou une construction s'effondrent entièrement.
+
 Le coût est **borné** : au plus `cells_per_tick` unités par tick (8 192 par défaut, 64 au moins, champ `structure` de `world.ron`), une par bloc examiné et une par bloc lu en descendant une colonne (chaque colonne n'est lue qu'une fois par examen). Une structure plus grande est examinée **sur plusieurs ticks** ; rien ne tombe avant qu'elle soit vue en entier, et l'examen recommence si un changement la touche entre-temps. Le résultat ne dépend donc pas du budget (testé sur un vrai terrain généré, au-dessus d'une grotte large à 40 blocs de profondeur). Mesures (`cargo bench -p strata-core --bench structure`) : casser un bloc dans la pierre ~65 µs, casser un mur de maison en planches ~150 µs, premier tick de l'effondrement d'une salle de 15 × 15 sous 10 blocs de pierre ~1 ms, aperçu ~6 µs.
 
 ### La chute
@@ -67,5 +69,5 @@ Le client a les mêmes règles (`UpdateRules::structure`) et calcule, pour le bl
 
 - Pas d'animation de chute : le bloc disparaît et réapparaît en bas dans le même tick. Une entité « bloc qui tombe » pourrait venir plus tard.
 - Pas de poids : une tour posée au bout d'une poutre ne la fait pas céder.
-- Un grand effondrement réexamine toute la structure à chaque couche : sous un terrain creusé de grottes, il peut prendre plusieurs secondes de jeu (coût borné par tick).
+- Un effondrement réexamine la structure (dans le rayon) à chaque couche ; il dure quelques ticks.
 - Un tronc coupé à la base glisse d'un bloc vers le bas (les bûches ont une portée, les feuilles sont rigides et ne portent que si elles sont soutenues).

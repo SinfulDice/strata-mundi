@@ -441,7 +441,7 @@ Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide d
 | Rigides (ne bougent jamais, portent comme 16 tant qu'ils sont soutenus) : feuilles, glace, neige, champignons géants, pierre lumineuse, conteneurs, établis, fours, lits, sacs posés, tombe | — |
 | Ancres (`anchor: true`, portent tout) : roche-mère ; portail (jamais écrasé) | — |
 
-Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une grande structure est examinée sur plusieurs ticks) (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre.
+Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une grande structure est examinée sur plusieurs ticks) (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre. Rayon d'examen : 16 blocs autour du changement d'origine (`/gamerule structural_radius`, 4 à 64) ; au-delà, tenu.
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
