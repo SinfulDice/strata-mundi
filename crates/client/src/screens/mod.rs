@@ -12,6 +12,7 @@ mod effects;
 mod handling;
 mod hud;
 mod hud_combat;
+mod hud_reach;
 mod hud_temperature;
 mod inventory;
 mod journal;

@@ -202,3 +202,5 @@ ui-gen-copied = Code copied.
 ui-gen-no-clipboard = Clipboard unavailable: copy the code by hand.
 decimal-separator = .
 hud-hammer-area = Hammer area: { $width }×{ $height } (<key:HammerArea>)
+hud-reach = Reach: { $left } / { $span }
+hud-reach-falls = Would fall!

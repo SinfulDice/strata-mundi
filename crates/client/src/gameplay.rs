@@ -82,6 +82,8 @@ pub struct Gameplay {
     pub death: Option<strata_protocol::DeathView>,
     /// What is still learnt by playing (milestone 13 reads it for the item statistics).
     pub discovery: strata_core::discovery::Discovery,
+    /// The world makes blocks out of reach fall (the HUD shows the reach left).
+    pub structural_integrity: bool,
 }
 
 impl Gameplay {
@@ -116,6 +118,7 @@ impl Gameplay {
             vitals: ClientVitals::default(),
             death: None,
             discovery: Default::default(),
+            structural_integrity: false,
             last_strike: None,
             sleeping: false,
             statistics: None,

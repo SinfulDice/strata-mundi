@@ -230,10 +230,8 @@ impl Game {
 
     pub fn set_structure_settings(&mut self, settings: strata_core::structure::StructureSettings) {
         self.updates.set_structure_settings(settings);
-    }
-
-    pub fn structure_settings(&self) -> strata_core::structure::StructureSettings {
-        self.updates.structure_settings()
+        self.messages
+            .push(ServerMessage::StructuralIntegrity(settings.enabled));
     }
 
     pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {

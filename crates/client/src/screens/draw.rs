@@ -90,6 +90,7 @@ impl Screens {
                     area: crate::hammer::area_line(&game.inventory, content, &language),
                     target: aimed_block_name(game, content, &language),
                     mount: game_hint(game, content, &language),
+                    reach: super::hud_reach::reach_line(game, content, &language),
                     subtitles: subtitle_lines(subtitles, content, &language),
                     bars: player_bars(game, content, self.settings.interface.show_empty_mana),
                     effects: effect_line(game, content, &language),
@@ -112,6 +113,7 @@ impl Screens {
                     area: None,
                     target: Some(content.translations.text(&language, "ui-editor-sample")),
                     mount: Some(content.translations.text(&language, "hud-dismount")),
+                    reach: Some(super::hud_reach::sample_line(content, &language)),
                     subtitles: subtitle_lines(&sample_subtitles(), content, &language),
                     bars: Bars {
                         sample: true,

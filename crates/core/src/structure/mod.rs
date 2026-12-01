@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
 /// Cells looked at by one preview of the reach left.
-const PREVIEW_BUDGET: u32 = 4096;
+const PREVIEW_BUDGET: u32 = 1024;
 
 /// World option: blocks may fall, and how much work a tick may spend on it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,10 +158,6 @@ impl Integrity {
             settings,
             changed: BTreeSet::new(),
         }
-    }
-
-    pub fn settings(&self) -> StructureSettings {
-        self.settings
     }
 
     /// Turning it off forgets the changes waiting: nothing falls any more.

@@ -125,10 +125,6 @@ impl BlockUpdates {
         self.integrity.set_settings(settings);
     }
 
-    pub fn structure_settings(&self) -> StructureSettings {
-        self.integrity.settings()
-    }
-
     pub fn set_seed(&mut self, world_seed: u64, dimension: &DimensionId) {
         self.seed = world_seed ^ stable_hash(&dimension.to_string());
     }

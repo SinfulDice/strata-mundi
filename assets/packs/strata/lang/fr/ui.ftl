@@ -202,3 +202,5 @@ ui-gen-copied = Code copié.
 ui-gen-no-clipboard = Presse-papiers indisponible : recopiez le code.
 decimal-separator = ,
 hud-hammer-area = Zone du marteau : { $width }×{ $height } (<key:HammerArea>)
+hud-reach = Portée : { $left } / { $span }
+hud-reach-falls = Tomberait !

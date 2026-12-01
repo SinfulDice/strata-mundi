@@ -202,3 +202,5 @@ ui-gen-copied = CODE COPEED.
 ui-gen-no-clipboard = NO CLIPBORD: WRITE TEH CODE BY PAW.
 decimal-separator = .
 hud-hammer-area = BONK SIZE: { $width }×{ $height } (<key:HammerArea>)
+hud-reach = REECH: { $left } / { $span }
+hud-reach-falls = WUD FALL DOWN!!

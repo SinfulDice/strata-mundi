@@ -60,6 +60,7 @@ pub enum Setting {
     PauseInMenus,
     BlockName,
     AttackIndicator,
+    ReachPreview,
     EditHud,
     MouseSensitivity,
     StickSensitivity,
@@ -229,6 +230,7 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::PauseInMenus => (on_off(shared, i.pause_in_menus), None),
         Setting::BlockName => (on_off(shared, c.show_block_name), None),
         Setting::AttackIndicator => (on_off(shared, c.attack_indicator), None),
+        Setting::ReachPreview => (on_off(shared, c.reach_preview), None),
         Setting::EditHud | Setting::ResetKeys => (String::new(), None),
         Setting::MouseSensitivity => (
             format!("{} %", c.mouse_sensitivity),
@@ -348,6 +350,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::PauseInMenus => i.pause_in_menus = !i.pause_in_menus,
         Setting::BlockName => c.show_block_name = !c.show_block_name,
         Setting::AttackIndicator => c.attack_indicator = !c.attack_indicator,
+        Setting::ReachPreview => c.reach_preview = !c.reach_preview,
         Setting::InvertY => c.invert_y = !c.invert_y,
         Setting::AutoJump => c.auto_jump = !c.auto_jump,
         Setting::StepUp => c.step_up = !c.step_up,

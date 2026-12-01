@@ -14,6 +14,8 @@ pub struct HudModel<'a> {
     pub target: Option<String>,
     /// How to get off the boat, while riding.
     pub mount: Option<String>,
+    /// How far the block about to be placed may still reach out.
+    pub reach: Option<String>,
     /// Sounds heard lately, oldest first.
     pub subtitles: Vec<LogLine>,
     /// The survival bars (none in creative); sample values in the editor.
@@ -97,6 +99,7 @@ impl ScreenModel for HudModel<'_> {
             "target" => self.target.clone(),
             "mount" => self.mount.clone(),
             "area" => self.area.clone(),
+            "reach" => self.reach.clone(),
             "effects" => self.effects.clone(),
             "notice" => self.notice.clone(),
             "temperature" => self.temperature.clone(),

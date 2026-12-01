@@ -130,7 +130,7 @@ pub fn predicted_change(
     }
 }
 
-fn predicted_placement(
+pub(crate) fn predicted_placement(
     info: &BlockInfo,
     world: &ClientWorld,
     against: BlockPos,

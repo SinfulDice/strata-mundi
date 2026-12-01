@@ -33,6 +33,7 @@ Screen(
         Label(id: "temperature_hint", anchor: Top, at: (0, 22), text: "@temperature_hint", boxed: true, wrap: Some(220)),
         Label(id: "mount", anchor: Bottom, at: (0, -48), text: "@mount", boxed: true),
         Label(id: "area", anchor: Bottom, at: (0, -62), text: "@area", boxed: true),
+        Label(id: "reach", anchor: Center, at: (0, 22), text: "@reach", boxed: true),
         Label(id: "notice", anchor: Center, at: (0, -36), text: "@notice", boxed: true),
         Log(id: "subtitles", anchor: BottomRight, at: (-2, -2), size: (150, 72)),
     ],

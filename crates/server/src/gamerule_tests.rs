@@ -49,7 +49,9 @@ fn gamerule_lists_reads_and_writes_the_world_options() {
     assert!(!meta.survival.hunger && !meta.storage_magnets && !meta.discovery.stats);
     assert_eq!(meta.item_lifetime, Some(30));
     assert!(meta.hardcore);
-    assert!(!meta.structure.enabled && !game.structure_settings().enabled);
+    assert!(!meta.structure.enabled);
+    let told = game.take_messages();
+    assert!(told.contains(&strata_protocol::ServerMessage::StructuralIntegrity(false)));
     assert!(!game.discovery().stats, "creative knows everything anyway");
     console_default_lifetime(&mut game, &mut meta, &content);
 }

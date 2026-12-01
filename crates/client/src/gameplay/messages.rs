@@ -106,6 +106,7 @@ impl Gameplay {
             }
             ServerMessage::Mode(mode) => self.set_mode(mode),
             ServerMessage::Discovery(discovery) => self.discovery = discovery,
+            ServerMessage::StructuralIntegrity(on) => self.structural_integrity = on,
             ServerMessage::Mounted(mount) => {
                 self.interaction.mount = mount;
                 if let Some(player) = &mut self.player {
