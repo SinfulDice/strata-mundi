@@ -53,7 +53,7 @@ ui-new-world-stamina = HUFF PUFF: { $on ->
         [on] YUS
        *[off] NOPE
     }
-ui-new-world-survival-rate = HUNGRY N THIRSTY: { $rate } % FAST
+ui-new-world-survival-rate = HUNGRY SPEED: { $rate } %
 option-hurt-shake = SHAKEZ WHEN OUCH
 option-hurt-shake-help = TEH VIEW WOBBLEZ WHEN U GET HIT (OFF WIF "LESS WOBBLEZ").
 option-hurt-flash = RED FLASH WHEN OUCH

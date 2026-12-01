@@ -23,6 +23,9 @@ impl Game {
         let Some(worked) = self.rules.mining.worked(block, self.held_tool().as_ref()) else {
             return changes;
         };
+        if !self.may_break(block) || !self.may_place(worked.into) {
+            return changes;
+        }
         let covered =
             worked.open_above && loader.block(pos.neighbour(Face::Up)) != Some(BlockId::AIR);
         if covered || !pos.is_valid(self.border) || !self.in_reach(pos) || !self.take_action() {

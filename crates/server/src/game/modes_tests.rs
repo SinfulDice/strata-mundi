@@ -73,17 +73,74 @@ fn adventure_breaks_and_places_only_what_the_packs_mark() {
     assert!(place(&mut w, BESIDE, Face::Up, stone).is_empty());
     wait(&mut w, 3);
     assert!(
-        !place(&mut w, BESIDE, Face::Up, torch).is_empty(),
-        "torches are in strata:adventure_placeable"
+        place(&mut w, BESIDE, Face::Up, torch).is_empty(),
+        "nothing is marked"
     );
 
     let marked = |content: &mut strata_core::content::Content| {
-        let stone = content.items.key(&"strata:stone".parse().unwrap()).unwrap();
-        let tag: Identifier = "strata:adventure_breakable".parse().unwrap();
-        content.tags.insert(tag, vec![stone]);
+        mark(content, "strata:adventure_breakable", "strata:stone");
+        mark(content, "strata:adventure_placeable", "strata:torch");
     };
     let mut w = in_mode(world_with(marked), GameMode::Adventure);
+    assert!(
+        !place(&mut w, BESIDE, Face::Up, torch).is_empty(),
+        "a map marked torches"
+    );
+    wait(&mut w, 3);
     assert!(!mine(&mut w, BESIDE).is_empty(), "a map marked stone");
+}
+
+fn mark(content: &mut strata_core::content::Content, tag: &str, item: &str) {
+    let item = content.items.key(&item.parse().unwrap()).unwrap();
+    let tag: Identifier = tag.parse().unwrap();
+    content.tags.insert(tag, vec![item]);
+}
+
+fn hold_named(w: &mut World, name: &str) -> strata_core::content::ItemId {
+    let item = w.content.items.key(&name.parse().unwrap()).unwrap();
+    super::tests::hold(w, Some(item));
+    item
+}
+
+#[test]
+fn adventure_neither_tills_nor_upgrades_unmarked_blocks() {
+    let mut w = in_mode(world(), GameMode::Adventure);
+    let grass = block(&w.content, "strata:grass_block");
+    assert!(w.loader.set_block(BESIDE, grass));
+    let hoe = hold_named(&mut w, "strata:wooden_hoe");
+    assert!(
+        w.game
+            .use_item(&mut w.loader, hoe, BESIDE, Face::Up)
+            .is_empty()
+    );
+    assert_eq!(w.loader.block(BESIDE), Some(grass));
+
+    let furnace = block(&w.content, "strata:furnace");
+    assert!(w.loader.set_block(BESIDE, furnace));
+    hold_named(&mut w, "strata:iron_furnace_kit");
+    wait(&mut w, 3);
+    assert!(w.game.use_block(&mut w.loader, BESIDE).is_empty());
+    assert_eq!(w.loader.block(BESIDE), Some(furnace));
+
+    let mut w = in_mode(world(), GameMode::Survival);
+    assert!(w.loader.set_block(BESIDE, grass));
+    let hoe = hold_named(&mut w, "strata:wooden_hoe");
+    assert!(
+        !w.game
+            .use_item(&mut w.loader, hoe, BESIDE, Face::Up)
+            .is_empty(),
+        "survival tills"
+    );
+}
+
+#[test]
+fn becoming_a_spectator_lets_go_of_everything() {
+    let mut w = in_mode(world(), GameMode::Survival);
+    w.game
+        .queue_input(1, strata_core::physics::MoveInput::default());
+    w.game.set_mode(GameMode::Spectator);
+    let control = w.game.ecs.controls.get(w.game.player).unwrap();
+    assert!(control.pending.is_empty() && control.using.is_none());
 }
 
 #[test]

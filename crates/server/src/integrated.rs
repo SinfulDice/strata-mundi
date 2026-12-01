@@ -291,7 +291,8 @@ impl IntegratedServer {
             self.send_day_time();
         }
         self.send_game_messages();
-        if self.persistence.count_tick() {
+        let due = self.game.take_save_due();
+        if self.persistence.count_tick() || due {
             self.save(None);
         }
         if self.tick.is_multiple_of(DAY_TIME_PERIOD) {

@@ -68,6 +68,9 @@ impl Game {
         };
         self.count("deaths", 1);
         if self.hardcore {
+            // Locked at once and saved at once: quitting now cannot undo the death.
+            self.locked = true;
+            self.save_due = true;
             self.send_statistics();
         }
         self.messages

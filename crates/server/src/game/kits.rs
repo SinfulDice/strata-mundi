@@ -62,6 +62,9 @@ impl Game {
             self.kit_feedback(kit.on, KitNews::WrongTier);
             return Some(changes);
         };
+        if !self.may_break(block) || !self.may_place(upgraded) {
+            return Some(changes);
+        }
         if !self.holds_kits(halves.len()) {
             self.kit_feedback(kit.on, KitNews::NeedsTwo);
             return Some(changes);

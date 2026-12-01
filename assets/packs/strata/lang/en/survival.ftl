@@ -53,7 +53,7 @@ ui-new-world-stamina = Stamina: { $on ->
         [on] on
        *[off] off
     }
-ui-new-world-survival-rate = Hunger and thirst: { $rate } % speed
+ui-new-world-survival-rate = Needs speed: { $rate } %
 option-hurt-shake = Shake when hurt
 option-hurt-shake-help = The view trembles for a moment at each hit (off with "Reduce camera effects").
 option-hurt-flash = Red flash when hurt

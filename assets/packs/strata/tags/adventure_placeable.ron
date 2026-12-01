@@ -1,4 +1,3 @@
-// Adventure mode: the blocks a player may still place (maps made by others add theirs).
-Tag(items: [
-    "strata:torch",
-])
+// Adventure mode: the blocks a player may still place. Empty in the base game: a map made
+// for adventure says itself what may be placed (its pack adds to this tag).
+Tag(items: [])

@@ -29,14 +29,25 @@ impl Game {
             };
         }
         if !mode.interacts() {
-            self.stop_break();
-            self.close_container();
-            self.leave_boat(self.player);
+            self.let_go();
         }
         self.messages.push(ServerMessage::Mode(mode));
         self.recipes_changed();
         self.send_discovery();
         true
+    }
+
+    /// Lets go of everything in hand or under way, as at death: a spectator touches
+    /// nothing.
+    fn let_go(&mut self) {
+        self.close_container();
+        self.leave_boat(self.player);
+        self.wake_up();
+        self.stop_break();
+        if let Some(control) = self.ecs.controls.get_mut(self.player) {
+            control.using = None;
+            control.pending.clear();
+        }
     }
 
     pub fn mode(&self) -> GameMode {
@@ -58,6 +69,12 @@ impl Game {
 
     pub fn is_locked(&self) -> bool {
         self.locked
+    }
+
+    /// Something that must reach the disk at once happened (a hardcore death): `true`
+    /// once, then the server saves.
+    pub fn take_save_due(&mut self) -> bool {
+        std::mem::take(&mut self.save_due)
     }
 
     /// World options: what is learnt by playing besides recipes.

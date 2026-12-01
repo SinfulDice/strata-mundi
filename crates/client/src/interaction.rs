@@ -181,9 +181,9 @@ impl Interaction {
             return self.use_bag(bag.placed, input, hotbar);
         }
         let action = held.and_then(|item| info.content.items.get(item)?.action);
-        let action = action.filter(|&action| !(self.adventure && changes_blocks(action)));
         if let (Some(item), Some(action), true) = (held, action, triggered(Action::Use)) {
-            let action = use_item(camera, world, info, item, action);
+            let action = use_item(camera, world, info, item, action)
+                .filter(|&used| !self.adventure || adventure_may_use(world, info, used));
             if action.is_some() {
                 self.cooldown = REPEAT_DELAY;
             }
@@ -368,10 +368,23 @@ fn aim(
     })
 }
 
-/// Items that pour, take up or light: refused in adventure mode.
-fn changes_blocks(action: ItemAction) -> bool {
-    matches!(
-        action,
-        ItemAction::PlaceFluid(_) | ItemAction::TakeFluid | ItemAction::Ignite(_)
-    )
+/// Adventure mode, as the server judges it: no pouring, taking up or lighting; a hoe or
+/// a chisel only works a block that may be broken into one that may be placed.
+fn adventure_may_use(world: &ClientWorld, info: &BlockInfo, used: WorldAction) -> bool {
+    let WorldAction::Use { item, against, .. } = used else {
+        return true;
+    };
+    match info.content.items.get(item).and_then(|entry| entry.action) {
+        Some(ItemAction::PlaceFluid(_) | ItemAction::TakeFluid | ItemAction::Ignite(_)) => false,
+        Some(ItemAction::Work) => {
+            let block = world.block_at(against);
+            let tool = info.content.items.get(item).and_then(|e| e.tool.as_ref());
+            let worked =
+                tool.and_then(|tool| info.content.blocks.get(block)?.worked_by(&tool.kinds));
+            worked.is_some_and(|w| {
+                info.adventure.may_break(block) && info.adventure.may_place(w.into)
+            })
+        }
+        _ => true,
+    }
 }

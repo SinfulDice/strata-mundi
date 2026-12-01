@@ -52,7 +52,7 @@ impl Console<'_> {
             return Feedback::error("command-not-allowed", &[]).into();
         }
         let ran: Ran = self.dispatch(name, args).unwrap_or_else(usage).into();
-        if cheat && !ran.feedback.error {
+        if cheat && !ran.feedback.error && !is_query(name, args) {
             self.meta.commands_used = true;
         }
         ran
@@ -158,6 +158,10 @@ impl Console<'_> {
         };
         let shown = match value {
             [] => gamerules::read(self.meta, rule)?,
+            [_] if rule.read_only => {
+                let rule = ("rule", rule.name.to_owned());
+                return Some(Feedback::error("command-gamerule-read-only", &[rule]));
+            }
             [value] => match gamerules::write(self.meta, rule, value) {
                 Some(shown) => {
                     gamerules::apply(self.game, self.meta);
@@ -304,6 +308,16 @@ impl Console<'_> {
             self.meta.seed_text.clone()
         };
         Feedback::ok("command-seed-is", &[("seed", shown)])
+    }
+}
+
+/// Reading the world's state (a rule, the time, the experience) is no cheat: it does
+/// not mark the world.
+fn is_query(name: &str, args: &[&str]) -> bool {
+    match name {
+        "gamerule" => args.len() < 2,
+        "time" | "fluids" | "daycycle" | "fire" | "xp" => matches!(args, [] | ["query"]),
+        _ => false,
     }
 }
 

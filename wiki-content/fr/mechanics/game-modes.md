@@ -16,7 +16,7 @@ Les jauges (vie, faim, soif, endurance, température) comptent, les blocs posés
 
 ## Aventure
 
-Les règles de la survie, mais on **ne casse et ne pose que les blocs autorisés** par la carte (le jeu de base n'autorise que la torche à poser). Seaux et briquet ne servent pas. Coffres, lits et établis restent utilisables. C'est le mode des cartes créées par d'autres joueurs.
+Les règles de la survie, mais on **ne casse et ne pose que les blocs autorisés** par la carte (le jeu de base n'en autorise aucun : chaque carte dit ce qu'on peut casser ou poser). Seaux et briquet ne servent pas. Coffres, lits et établis restent utilisables. C'est le mode des cartes créées par d'autres joueurs.
 
 ## Spectateur
 

@@ -53,3 +53,4 @@ command-gamerule-help = NO WORDZ: LISTZ TEH WURLD RULZ. WIF RULE: SAYZ IT. WIF V
 tag-strata-adventure_breakable = BLOKZ U CAN BREAK IN ADVENCHUR
 tag-strata-adventure_placeable = BLOKZ U CAN PUT IN ADVENCHUR
 ui-pause-commands = COMMANDZ
+command-gamerule-read-only = { $rule } IZ PIKD WEN U MAEK TEH WURLD. NO CHANGEZ.

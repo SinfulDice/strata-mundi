@@ -16,7 +16,7 @@ The gauges (health, hunger, thirst, stamina, temperature) count, placed blocks c
 
 ## Adventure
 
-Survival rules, but you **only break and place the blocks the map allows** (the base game only allows placing torches). Buckets and flint and steel do nothing. Chests, beds and workbenches still work. It's the mode for maps made by other players.
+Survival rules, but you **only break and place the blocks the map allows** (the base game allows none: each map says what may be broken or placed). Buckets and flint and steel do nothing. Chests, beds and workbenches still work. It's the mode for maps made by other players.
 
 ## Spectator
 

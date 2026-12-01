@@ -53,3 +53,4 @@ command-gamerule-help = With no argument, lists the world's rules; with a rule, 
 tag-strata-adventure_breakable = blocks breakable in adventure
 tag-strata-adventure_placeable = blocks placeable in adventure
 ui-pause-commands = Commands
+command-gamerule-read-only = { $rule } is chosen when the world is created and never changes.

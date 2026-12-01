@@ -25,7 +25,7 @@ pub enum ClientMessage {
     ViewDistance(u32),
     /// Comfort options from the client's settings.
     MovementPreferences { auto_jump: bool, step_up: bool },
-    /// Creative only: move the player instantly (benchmarks, `/tp` from milestone 8).
+    /// Creative or spectator only (flying modes): move the player instantly (benchmarks).
     Teleport { feet: [f64; 3] },
     /// A click in the world, numbered: the server answers each one with `ActionDone`,
     /// in the order of the numbers, once it is done or refused, so the client can drop

@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death (here and outside Terra), hardcore, monsters, storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, spells, bestiary, history), equipment mobility, worn-out items, day/night cycle, liquids and fire.
+`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death (here and outside Terra), hardcore (read only: chosen at creation), monsters, storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, spells, bestiary, history), equipment mobility, worn-out items, day/night cycle, liquids and fire.
 
 ## Syntax
 

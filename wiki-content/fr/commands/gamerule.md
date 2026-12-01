@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort (ici et hors de Terra), hardcore, monstres, aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, sorts, bestiaire, histoire), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides et feu.
+`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort (ici et hors de Terra), hardcore (lecture seule : il se choisit à la création), monstres, aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, sorts, bestiaire, histoire), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides et feu.
 
 ## Syntaxe
 

@@ -21,12 +21,23 @@ pub enum RuleKind {
 pub struct RuleSpec {
     pub name: &'static str,
     pub kind: RuleKind,
+    /// Shown by `/gamerule` but never changed by it (hardcore: one life is a promise
+    /// made at creation).
+    pub read_only: bool,
 }
 
 const fn flag(name: &'static str) -> RuleSpec {
     RuleSpec {
         name,
         kind: RuleKind::Flag,
+        read_only: false,
+    }
+}
+
+const fn read_only_flag(name: &'static str) -> RuleSpec {
+    RuleSpec {
+        read_only: true,
+        ..flag(name)
     }
 }
 
@@ -34,6 +45,7 @@ const fn choice(name: &'static str, values: &'static [&'static str]) -> RuleSpec
     RuleSpec {
         name,
         kind: RuleKind::Choice(values),
+        read_only: false,
     }
 }
 
@@ -52,10 +64,11 @@ pub const GAME_RULES: [RuleSpec; 24] = [
             max: 1000,
             word: None,
         },
+        read_only: false,
     },
     choice("on_death", &["drop", "tomb", "keep"]),
     choice("away_death", &["drop", "tomb"]),
-    flag("hardcore"),
+    read_only_flag("hardcore"),
     flag("monsters"),
     flag("storage_magnets"),
     RuleSpec {
@@ -65,6 +78,7 @@ pub const GAME_RULES: [RuleSpec; 24] = [
             max: 86_400,
             word: Some("default"),
         },
+        read_only: false,
     },
     flag("discover_recipes"),
     flag("discover_stats"),

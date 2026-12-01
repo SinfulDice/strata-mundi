@@ -21,7 +21,7 @@ Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu
 
 ### Blocs autorisés en aventure
 
-Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut casser) et `tags/adventure_placeable.ron` (ce qu'on peut poser). Le pack `strata` n'autorise que la torche à poser. Une carte créée par quelqu'un d'autre ajoute ses propres blocs dans son pack (les tags s'additionnent d'un pack à l'autre). Un bloc compte par son objet : une bûche couchée compte comme la bûche.
+Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut casser) et `tags/adventure_placeable.ron` (ce qu'on peut poser). Le pack `strata` n'en autorise aucun : chaque carte dit elle-même ce qu'on peut casser ou poser. Une houe, un burin ou une trousse d'amélioration ne changent un bloc que s'il est cassable et que son résultat est posable. Une carte créée par quelqu'un d'autre ajoute ses propres blocs dans son pack (les tags s'additionnent d'un pack à l'autre). Un bloc compte par son objet : une bûche couchée compte comme la bûche.
 
 ### L'écran de création
 
@@ -42,7 +42,7 @@ Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut c
 
 ### Hardcore
 
-Une seule vie. À la mort, l'écran propose **Regarder (spectateur)** au lieu de Réapparaître : le joueur reste là où il est tombé, en spectateur, et le monde est **verrouillé** (`locked` dans `world.ron`) : `/gamemode` est refusé, et à la réouverture on est encore spectateur. La liste des mondes montre un **cœur rouge** pour un monde hardcore, **gris** une fois verrouillé.
+Une seule vie, sans commandes de triche (les deux s'excluent à la création ; `/gamerule hardcore` est en lecture seule). Dès la mort, le monde est **verrouillé** et sauvegardé aussitôt : quitter ne l'annule pas. L'écran propose **Regarder (spectateur)** au lieu de Réapparaître : le joueur reste là où il est tombé, en spectateur, et le monde est **verrouillé** (`locked` dans `world.ron`) : `/gamemode` est refusé, et à la réouverture on est encore spectateur. La liste des mondes montre un **cœur rouge** pour un monde hardcore, **gris** une fois verrouillé.
 
 ### Savoir à découvrir
 

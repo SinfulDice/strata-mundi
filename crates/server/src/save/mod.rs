@@ -199,6 +199,8 @@ pub fn create(
         id,
     };
     std::fs::create_dir_all(&folder.dir).map_err(|e| SaveError::io(&folder.dir, e))?;
+    // Hardcore is survival without cheating commands.
+    let hardcore = new.hardcore && new.mode == strata_protocol::GameMode::Survival;
     let meta = WorldMeta {
         format: FORMAT_VERSION,
         game_version: env!("CARGO_PKG_VERSION").to_owned(),
@@ -220,7 +222,7 @@ pub fn create(
             spread: new.fire_spread,
             destroy: new.fire_destroy,
         },
-        commands: Some(new.commands),
+        commands: Some(new.commands && !hardcore),
         discover_recipes: new.discover_recipes,
         durability: new.durability,
         gear_mobility: new.gear_mobility,
@@ -229,7 +231,7 @@ pub fn create(
         spawn: None,
         generation: new.generation.clone().bounded(),
         on_death: new.on_death,
-        hardcore: new.hardcore && new.mode == strata_protocol::GameMode::Survival,
+        hardcore,
         locked: false,
         commands_used: false,
         away_death: new.away_death,
@@ -365,6 +367,20 @@ mod tests {
         assert_eq!(open(&saves, &folder.id).unwrap().1, meta);
         delete(&saves, &folder.id).unwrap();
         assert!(list(&saves).is_empty());
+        std::fs::remove_dir_all(saves).unwrap();
+    }
+
+    #[test]
+    fn hardcore_is_survival_without_commands() {
+        let saves = temp("hardcore");
+        let mut new = new_world("One life");
+        new.hardcore = true;
+        let (_, creative) = create(&saves, &new, 1, 0).unwrap();
+        assert!(!creative.hardcore, "not in creative");
+        new.mode = GameMode::Survival;
+        let (_, mut survival) = create(&saves, &new, 1, 0).unwrap();
+        assert!(survival.hardcore);
+        assert!(!survival.commands_allowed(), "no cheating in hardcore");
         std::fs::remove_dir_all(saves).unwrap();
     }
 

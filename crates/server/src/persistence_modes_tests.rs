@@ -70,6 +70,42 @@ fn a_hardcore_world_stays_locked_once_its_player_died() {
 }
 
 #[test]
+fn a_hardcore_death_is_on_disk_at_once() {
+    let (saves, folder, mut meta) = new_world("hardcore-death");
+    meta.hardcore = true;
+    folder.write_meta(&meta).unwrap();
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let meta = folder.read_meta().unwrap();
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Survival);
+    game.set_hardcore(true);
+    let mut loader = loader();
+    game.hurt(game.player, &strata_core::survival::engine("fall"), 1000.0);
+    game.tick(&mut loader);
+    assert!(game.is_dead() && game.is_locked());
+    assert!(game.take_save_due(), "the server saves right away");
+    assert!(
+        !game.set_mode(GameMode::Creative),
+        "locked even before watching"
+    );
+    persistence.save(&game, &mut loader, &dimension, None);
+
+    let summary = &crate::save::list(&saves)[0];
+    assert!(summary.hardcore && summary.locked, "grey heart");
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
+    assert!(reopened.meta.locked);
+    assert!(
+        reopened
+            .player_start(&dimension, || DVec3::ZERO)
+            .death
+            .is_some()
+    );
+    std::fs::remove_dir_all(saves).unwrap();
+}
+
+#[test]
 fn older_worlds_open_with_the_default_options() {
     let old: crate::save::WorldMeta = ron::from_str(
         r#"World(format: 1, game_version: "0.2.1", name: "old", seed: 7, seed_text: "",

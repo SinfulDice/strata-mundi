@@ -329,9 +329,15 @@ impl ScreenModel for CreateModel<'_> {
         let form = &mut *self.form;
         let effect = match id {
             "mode" => return form.next_mode(),
-            "commands" => return form.commands = !form.commands,
+            // Hardcore is survival without cheats: one excludes the other.
+            "commands" => {
+                form.commands = !form.commands;
+                form.hardcore &= !form.commands;
+                return;
+            }
             "hardcore" => {
                 form.hardcore = !form.hardcore && form.mode == GameMode::Survival;
+                form.commands &= !form.hardcore;
                 return;
             }
             "on_death" => {

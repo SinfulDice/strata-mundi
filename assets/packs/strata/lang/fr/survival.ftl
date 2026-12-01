@@ -53,7 +53,7 @@ ui-new-world-stamina = Endurance : { $on ->
         [on] oui
        *[off] non
     }
-ui-new-world-survival-rate = Faim et soif : vitesse { $rate } %
+ui-new-world-survival-rate = Vitesse des besoins : { $rate } %
 option-hurt-shake = Secousse quand on est blessé
 option-hurt-shake-help = La vue tremble un instant à chaque coup reçu (coupée avec « Réduire les effets caméra »).
 option-hurt-flash = Éclair rouge quand on est blessé

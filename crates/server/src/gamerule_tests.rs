@@ -34,7 +34,6 @@ fn gamerule_lists_reads_and_writes_the_world_options() {
     console.run("gamerule storage_magnets false");
     console.run("gamerule item_lifetime 30");
     console.run("gamerule discover_stats false");
-    console.run("gamerule hardcore true");
     console.run("gamerule structural_integrity false");
     assert!(
         console.run("gamerule needs_rate 5").feedback.error,
@@ -48,7 +47,6 @@ fn gamerule_lists_reads_and_writes_the_world_options() {
     assert_eq!(meta.on_death, DeathItems::Keep);
     assert!(!meta.survival.hunger && !meta.storage_magnets && !meta.discovery.stats);
     assert_eq!(meta.item_lifetime, Some(30));
-    assert!(meta.hardcore);
     assert!(!meta.structure.enabled);
     let told = game.take_messages();
     assert!(told.contains(&strata_protocol::ServerMessage::StructuralIntegrity(false)));
@@ -106,4 +104,26 @@ fn commands_stay_off_where_not_allowed_and_locked_worlds_keep_watching() {
         "command-world-locked"
     );
     assert_eq!(game.mode(), GameMode::Spectator);
+}
+
+#[test]
+fn reading_does_not_mark_the_world_and_hardcore_cannot_be_undone() {
+    let (mut game, mut meta, content) = setup();
+    meta.hardcore = true;
+    let mut console = open(&mut game, &mut meta, &content);
+    for read in [
+        "gamerule",
+        "gamerule hunger",
+        "time query",
+        "xp",
+        "fluids query",
+    ] {
+        assert!(!console.run(read).feedback.error, "{read}");
+    }
+    assert!(!console.meta.commands_used, "reading is no cheat");
+    let refused = console.run("gamerule hardcore false").feedback;
+    assert_eq!(refused.key, "command-gamerule-read-only");
+    assert!(console.meta.hardcore && !console.meta.commands_used);
+    console.run("gamerule hunger false");
+    assert!(meta.commands_used, "a change marks");
 }

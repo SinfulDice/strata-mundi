@@ -141,6 +141,8 @@ pub struct Game {
     discovery: strata_core::discovery::Discovery,
     /// World option: seconds items stay on the ground (`None`: the packs').
     item_lifetime: Option<u32>,
+    /// The world must be saved now (a hardcore death).
+    save_due: bool,
 }
 
 impl Game {
@@ -202,6 +204,7 @@ impl Game {
             locked: false,
             discovery: Default::default(),
             item_lifetime: None,
+            save_due: false,
         };
         game.fresh_vitals();
         game
