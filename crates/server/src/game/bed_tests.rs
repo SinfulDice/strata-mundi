@@ -2,7 +2,7 @@
 
 use super::storage_tests::{item, put, survival};
 use super::tests::{World, block, mine, wait};
-use super::vitals_tests::{put_block, set_health};
+use super::vitals_tests::{id, put_block, set_health};
 use super::*;
 use strata_core::content::Face;
 use strata_core::survival::engine;
@@ -20,6 +20,7 @@ fn bedroom() -> World {
     let bed = block(&w.content, "strata:red_bed");
     w.game
         .place_block(&mut w.loader, BlockPos::new(8, 63, 6), Face::Up, bed);
+    wait(&mut w, 2);
     w.game.take_messages();
     w
 }
@@ -113,6 +114,7 @@ fn a_hit_or_a_step_gets_the_sleeper_up() {
     w.game.use_block(&mut w.loader, FOOT);
     w.game.hurt(w.game.player, &engine("attack"), 1.0);
     assert!(!sleeping(&w));
+    wait(&mut w, 2);
     w.game.use_block(&mut w.loader, FOOT);
     let step = strata_core::physics::MoveInput {
         wish: [0.0, 1.0],
@@ -120,6 +122,16 @@ fn a_hit_or_a_step_gets_the_sleeper_up() {
     };
     w.game.queue_input(1, step);
     assert!(!sleeping(&w));
+    wait(&mut w, 2);
+    w.game.use_block(&mut w.loader, FOOT);
+    assert!(sleeping(&w));
+    let start = strata_protocol::WorldAction::StartBreak {
+        pos: BlockPos::new(9, 63, 9),
+        face: Face::Up,
+    };
+    w.game
+        .request_action(&mut w.loader, strata_protocol::ActionId(1), start);
+    assert!(!sleeping(&w), "hitting a block gets the sleeper up");
 }
 
 #[test]
@@ -147,6 +159,7 @@ fn danger_close_by_keeps_the_player_awake() {
         .key(&"strata:training_dummy".parse().unwrap())
         .unwrap();
     w.game.spawn_dummy(kind, at, 0.0).unwrap();
+    wait(&mut w, 2);
     w.game.use_block(&mut w.loader, FOOT);
     assert!(sleeping(&w));
 }
@@ -157,7 +170,9 @@ fn breaking_a_half_takes_the_bed_and_the_player_comes_back_at_the_spawn() {
     w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
     w.game.use_block(&mut w.loader, FOOT);
     put(&mut w, 0, "strata:diamond_axe", 1);
+    assert_eq!(w.game.bed(), Some(FOOT));
     mine(&mut w, HEAD);
+    assert_eq!(w.game.bed(), None, "forgotten at once");
     assert_eq!(w.loader.block(FOOT), Some(BlockId::AIR));
     assert_eq!(w.loader.block(HEAD), Some(BlockId::AIR));
     let bed_item = item(&w, "strata:red_bed");
@@ -169,8 +184,43 @@ fn breaking_a_half_takes_the_bed_and_the_player_comes_back_at_the_spawn() {
     w.game.take_messages();
     let back = die_and_respawn(&mut w);
     assert_eq!(back, DVec3::new(2.5, 64.0, 2.5));
-    assert!(notices(&mut w).contains(&"bed-missing".to_owned()));
     assert_eq!(w.game.bed(), None);
+}
+
+#[test]
+fn a_bed_out_of_the_loaded_world_is_checked_once_its_column_arrives() {
+    let mut w = bedroom();
+    w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
+    let far = BlockPos::new(40, 70, 8);
+    w.game
+        .set_world_seed(1, &strata_core::dimension::DimensionId(id("strata:terra")));
+    w.game.set_bed(Some((id("strata:terra"), far)));
+    let back = die_and_respawn(&mut w);
+    assert_eq!(back, DVec3::new(40.5, 71.0, 8.5), "waits on the bed");
+    let empty = strata_core::chunk::Column::empty(far.column());
+    w.loader.insert(empty);
+    w.game.take_messages();
+    wait(&mut w, 1);
+    assert!(notices(&mut w).contains(&"bed-missing".to_owned()));
+    let at = w.game.player_body().unwrap().position;
+    assert!((at.x - 2.5).abs() < 0.5 && (at.z - 2.5).abs() < 0.5, "{at}");
+    assert_eq!(w.game.bed(), None);
+}
+
+#[test]
+fn a_bed_of_another_dimension_is_not_where_the_player_comes_back() {
+    let mut w = bedroom();
+    w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
+    w.game
+        .set_world_seed(1, &strata_core::dimension::DimensionId(id("strata:terra")));
+    w.game.set_bed(Some((id("strata:elsewhere"), FOOT)));
+    assert_eq!(w.game.bed(), None);
+    assert_eq!(die_and_respawn(&mut w), DVec3::new(2.5, 64.0, 2.5));
+    assert_eq!(
+        w.game.respawn_bed(),
+        Some((id("strata:elsewhere"), FOOT)),
+        "kept"
+    );
 }
 
 #[test]

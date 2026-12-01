@@ -36,7 +36,7 @@ fn a_gravestone_the_bed_and_a_death_in_progress_come_back() {
     tomb.data.0.insert(engine("experience"), DataValue::Int(35));
     let pos = BlockPos::new(3, 64, 3);
     game.block_entities.insert(pos, tomb.clone());
-    game.set_bed(Some(BlockPos::new(1, 64, 1)));
+    game.set_bed(Some((engine("terra"), BlockPos::new(1, 64, 1))));
     let death = DeathView {
         message: "death-strata-lava-1".into(),
         cause: Some(engine("lava")),
@@ -64,7 +64,7 @@ fn a_gravestone_the_bed_and_a_death_in_progress_come_back() {
         "slots by index, owner, experience"
     );
     let start = reopened.player_start(&dimension, || DVec3::ZERO);
-    assert_eq!(start.bed, Some(BlockPos::new(1, 64, 1)));
+    assert_eq!(start.bed, Some((engine("terra"), BlockPos::new(1, 64, 1))));
     assert_eq!(start.death, Some(death));
     assert_eq!(start.statistics, stats);
     std::fs::remove_dir_all(saves).unwrap();

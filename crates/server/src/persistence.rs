@@ -51,8 +51,8 @@ pub struct PlayerStart {
     pub experience: u32,
     /// Saved on the death screen.
     pub death: Option<strata_protocol::DeathView>,
-    /// The foot of the player's bed.
-    pub bed: Option<BlockPos>,
+    /// The player's bed: its dimension and foot.
+    pub bed: Option<(Identifier, BlockPos)>,
     pub statistics: strata_core::stats::Statistics,
 }
 
@@ -126,7 +126,10 @@ impl Persistence {
                 vitals: player.vitals,
                 experience: player.experience,
                 death: player.death,
-                bed: player.bed.map(|[x, y, z]| BlockPos::new(x, y, z)),
+                bed: player.respawn_bed.map(|bed| {
+                    let [x, y, z] = bed.foot;
+                    (bed.dimension, BlockPos::new(x, y, z))
+                }),
                 statistics: player.statistics,
             },
             None => PlayerStart {
@@ -242,7 +245,12 @@ impl Persistence {
             vitals: game.saved_vitals(),
             experience: game.experience(game.player).points,
             death: game.death().cloned(),
-            bed: game.bed().map(|pos| [pos.x, pos.y, pos.z]),
+            respawn_bed: game
+                .respawn_bed()
+                .map(|(dimension, pos)| crate::save::SavedBed {
+                    dimension,
+                    foot: [pos.x, pos.y, pos.z],
+                }),
             statistics: game.statistics().clone(),
         })
     }

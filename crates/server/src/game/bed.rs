@@ -7,6 +7,7 @@ use crate::loader::{Bounded, ColumnLoader};
 use glam::DVec3;
 use strata_core::content::{BedHalf, BlockId, Face};
 use strata_core::coords::BlockPos;
+use strata_core::id::Identifier;
 use strata_core::updates::BlockChange;
 use strata_protocol::ServerMessage;
 use strata_protocol::commands::Feedback;
@@ -14,13 +15,20 @@ use strata_protocol::commands::Feedback;
 const SIDES: [Face; 4] = [Face::North, Face::South, Face::East, Face::West];
 
 impl Game {
-    /// The bed the player comes back to (its foot).
+    /// The foot of the bed the player comes back to, if it lies in this dimension.
     pub fn bed(&self) -> Option<BlockPos> {
-        self.bed
+        let (dimension, foot) = self.bed.as_ref()?;
+        (*dimension == self.dimension).then_some(*foot)
     }
 
-    pub fn set_bed(&mut self, bed: Option<BlockPos>) {
-        self.bed = bed;
+    /// The bed to save: its dimension and foot (none in a world without dimension).
+    pub fn respawn_bed(&self) -> Option<(Identifier, BlockPos)> {
+        let (dimension, foot) = self.bed.as_ref()?;
+        Some((dimension.clone()?, *foot))
+    }
+
+    pub fn set_bed(&mut self, bed: Option<(Identifier, BlockPos)>) {
+        self.bed = bed.map(|(dimension, foot)| (Some(dimension), foot));
     }
 
     fn notice(&mut self, key: &str) {
@@ -43,8 +51,11 @@ impl Game {
             self.notice("bed-too-far");
             return true;
         }
-        if self.bed != Some(foot) {
-            self.bed = Some(foot);
+        if !self.take_action() {
+            return true;
+        }
+        if self.bed() != Some(foot) {
+            self.bed = Some((self.dimension.clone(), foot));
             self.notice("bed-set");
         }
         if self.daylight > rules.max_daylight {
@@ -128,15 +139,22 @@ impl Game {
             .is_some_and(|other| self.rules.beds.is_whole(block, other))
     }
 
-    /// Where the player comes back: beside their bed if it is whole and has room (an
-    /// unloaded bed is trusted), at the world's spawn point otherwise (with a message).
+    /// Where the player comes back: beside their bed if it is whole and has room, at the
+    /// world's spawn point otherwise (with a message). A bed whose column is not loaded
+    /// yet is checked once it arrives (`check_bed_arrival`): the player waits on it.
     pub(super) fn respawn_point(&mut self, loader: &ColumnLoader) -> DVec3 {
-        let Some(foot) = self.bed else {
+        let Some(foot) = self.bed() else {
             return self.spawn;
         };
         if loader.block(foot).is_none() {
+            self.bed_check = true;
             return feet_on(foot.neighbour(Face::Up));
         }
+        self.spot_by_bed(loader, foot)
+    }
+
+    /// Beside the whole bed at `foot`, or the spawn point (the bed forgotten, a message).
+    fn spot_by_bed(&mut self, loader: &ColumnLoader, foot: BlockPos) -> DVec3 {
         let spot = self
             .bed_whole(loader, foot)
             .then(|| self.room_around_bed(loader, foot))
@@ -148,6 +166,24 @@ impl Game {
                 self.notice("bed-missing");
                 self.spawn
             }
+        }
+    }
+
+    /// The player came back on a bed out of the loaded world: once its column is there,
+    /// they move beside it, or to the spawn point if it is gone or obstructed.
+    pub(super) fn check_bed_arrival(&mut self, loader: &ColumnLoader) {
+        let Some(foot) = self.bed().filter(|_| self.bed_check) else {
+            self.bed_check = false;
+            return;
+        };
+        if loader.block(foot).is_none() {
+            return;
+        }
+        self.bed_check = false;
+        let spot = self.spot_by_bed(loader, foot);
+        if let Some(body) = self.ecs.bodies.get_mut(self.player) {
+            body.position = spot;
+            body.velocity = DVec3::ZERO;
         }
     }
 
@@ -213,8 +249,12 @@ impl Game {
             for side in SIDES {
                 let near = pos.neighbour(side);
                 let half: Option<BedHalf> = loader.block(near).and_then(|b| beds.get(b));
-                if half.is_some_and(|half| half.other_pos(near) == pos) {
-                    orphans.push(near);
+                let Some(half) = half.filter(|half| half.other_pos(near) == pos) else {
+                    continue;
+                };
+                orphans.push(near);
+                if self.bed() == Some(half.foot(near)) {
+                    self.bed = None;
                 }
             }
         }

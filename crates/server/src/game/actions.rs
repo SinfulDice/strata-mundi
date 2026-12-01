@@ -88,6 +88,12 @@ impl Game {
             self.answer(loader, id, action, &[]);
             return Vec::new();
         }
+        if !matches!(
+            action,
+            WorldAction::UseBlock { .. } | WorldAction::StopBreak | WorldAction::StopUse
+        ) {
+            self.wake_up();
+        }
         let changes = match action {
             WorldAction::StartBreak { pos, face } => {
                 self.start_break(loader, pos, face);

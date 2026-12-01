@@ -124,9 +124,9 @@ pub struct PlayerData {
     /// Saved while the death screen was up: still dead at the next opening.
     #[serde(default)]
     pub death: Option<strata_protocol::DeathView>,
-    /// The foot of the bed the player comes back to.
+    /// The bed the player comes back to: its dimension and foot.
     #[serde(default)]
-    pub bed: Option<[i32; 3]>,
+    pub respawn_bed: Option<SavedBed>,
     /// What the player has done (v0.3).
     #[serde(default)]
     pub statistics: strata_core::stats::Statistics,
@@ -141,4 +141,12 @@ pub struct SavedVitals {
     pub effects: strata_core::survival::StatusEffects,
     #[serde(default)]
     pub temperature: strata_core::survival::temperature::BodyTemperature,
+}
+
+/// A bed in a save: the dimension it stands in and its foot.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename = "Bed")]
+pub struct SavedBed {
+    pub dimension: Identifier,
+    pub foot: [i32; 3],
 }

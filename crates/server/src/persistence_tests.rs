@@ -190,7 +190,7 @@ fn a_world_from_before_inventories_keeps_its_hotbar() {
         vitals: None,
         experience: 0,
         death: None,
-        bed: None,
+        respawn_bed: None,
         statistics: Default::default(),
     };
     folder.write_player(&old).unwrap();

@@ -20,7 +20,7 @@ mod stacks;
 pub use backup::back_up;
 pub use block_entities::{BlockEntitiesData, SavedBlockEntity};
 pub use entities::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
-pub use meta::{FORMAT_VERSION, PlayerData, SavedVitals, WorldMeta};
+pub use meta::{FORMAT_VERSION, PlayerData, SavedBed, SavedVitals, WorldMeta};
 pub use region::{BlockNames, REGION_SIZE, RegionStore};
 pub use stacks::{SavedData, SavedInventory, SavedStack, load_slots, save_slots};
 pub use strata_core::files::write_atomic;

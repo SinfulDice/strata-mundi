@@ -126,8 +126,10 @@ pub struct Game {
     dead: Option<strata_protocol::DeathView>,
     /// The last kind of harm the player took (the death message tells it).
     last_harm: Option<strata_core::id::Identifier>,
-    /// The foot of the bed the player comes back to.
-    bed: Option<BlockPos>,
+    /// The bed the player comes back to: its dimension and foot.
+    bed: Option<(Option<strata_core::id::Identifier>, BlockPos)>,
+    /// Came back on a bed not loaded yet: checked once its column arrives.
+    bed_check: bool,
     /// The night was slept through: the server moves the time to the morning.
     morning_due: bool,
     /// What the player has done.
@@ -186,6 +188,7 @@ impl Game {
             dead: None,
             last_harm: None,
             bed: None,
+            bed_check: false,
             morning_due: false,
             stats: Default::default(),
         };
@@ -252,6 +255,7 @@ impl Game {
         self.vitals_tick(loader);
         changes.extend(self.death_check(loader));
         self.sleep_tick(loader);
+        self.check_bed_arrival(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
         let arrived = loader.take_arrived();
