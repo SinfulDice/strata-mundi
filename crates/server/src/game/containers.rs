@@ -365,6 +365,7 @@ impl Game {
                     continue;
                 }
                 self.spill_furnace_xp(entity.furnace.as_ref(), pos);
+                self.spill_grave_xp(&entity, pos);
                 let mut stacks = entity.container.drain();
                 stacks.extend(entity.upgrades.drain());
                 for stack in stacks {

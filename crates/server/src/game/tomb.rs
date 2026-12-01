@@ -32,14 +32,18 @@ fn experience_key() -> Identifier {
 
 impl Game {
     /// Puts everything the player carries (and `extra`) into a gravestone near
-    /// `position`; gives `extra` back when there is no gravestone or no room for one.
+    /// `position` (none when there is nothing to keep); gives `extra` back when there is
+    /// no gravestone or no room for one.
     pub(super) fn bury(
         &mut self,
         loader: &mut ColumnLoader,
         extra: Vec<ItemStack>,
         position: DVec3,
         changes: &mut Vec<BlockChange>,
-    ) -> Result<BlockPos, Vec<ItemStack>> {
+    ) -> Result<Option<BlockPos>, Vec<ItemStack>> {
+        if extra.is_empty() && !self.has_belongings() {
+            return Ok(None);
+        }
         let tomb = self.rules.gravestone();
         let Some((tomb, pos)) = tomb.zip(self.grave_cell(loader, position)) else {
             return Err(extra);
@@ -70,11 +74,33 @@ impl Game {
         let args = [("x", pos.x), ("y", pos.y), ("z", pos.z)].map(|(k, v)| (k, v.to_string()));
         self.messages
             .push(ServerMessage::Notice(Feedback::ok("death-tomb", &args)));
-        Ok(pos)
+        Ok(Some(pos))
     }
 
-    /// The free cell nearest `position`: straight up first (out of lava, water or the
-    /// void), then a little around.
+    /// Something to lose: an item carried or experience that would drop.
+    fn has_belongings(&self) -> bool {
+        let points = (self.experience(self.player)).death_drop(&self.rules.experience);
+        let carries = self
+            .ecs
+            .inventories
+            .get(self.player)
+            .is_some_and(|inventory| {
+                inventory.cursor.is_some() || inventory.slots.slots.iter().any(Option::is_some)
+            });
+        carries || points > 0
+    }
+
+    /// A gravestone broken in creative leaves its experience as orbs.
+    pub(super) fn spill_grave_xp(&mut self, entity: &BlockEntity, pos: BlockPos) {
+        if let Some(DataValue::Int(points)) = entity.data.0.get(&experience_key()) {
+            let centre = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
+            let points = u32::try_from(*points).unwrap_or(0);
+            self.spawn_xp(points, centre + 0.5);
+        }
+    }
+
+    /// The free cell nearest `position`: around it at its height, one above, one below,
+    /// then up the columns (out of lava, water or the void).
     fn grave_cell(&self, loader: &ColumnLoader, position: DVec3) -> Option<BlockPos> {
         let y = (position.y.floor() as i32).clamp(1, WORLD_HEIGHT - 2);
         let (x, z) = (position.x.floor() as i32, position.z.floor() as i32);
@@ -90,11 +116,16 @@ impl Game {
                 .flat_map(move |dx| (-r..=r).map(move |dz| (dx, dz)))
                 .filter(move |(dx, dz)| dx.abs().max(dz.abs()) == r)
         });
-        rings
-            .flat_map(|(dx, dz)| {
-                (y..WORLD_HEIGHT - 1).map(move |y| BlockPos::new(x + dx, y, z + dz))
-            })
-            .find(|&pos| free(pos))
+        let rings: Vec<(i32, i32)> = rings.collect();
+        let near = [0, 1, -1].into_iter().flat_map(|dy| {
+            let ring = rings.clone();
+            ring.into_iter()
+                .map(move |(dx, dz)| BlockPos::new(x + dx, y + dy, z + dz))
+        });
+        let up = rings.iter().flat_map(|&(dx, dz)| {
+            (y..WORLD_HEIGHT - 1).map(move |y| BlockPos::new(x + dx, y, z + dz))
+        });
+        near.chain(up).find(|&pos| free(pos))
     }
 
     /// Right click on a gravestone: its owner gets everything back; `None` if it is no
@@ -105,8 +136,14 @@ impl Game {
         pos: BlockPos,
     ) -> Option<Vec<BlockChange>> {
         let mut changes = Vec::new();
-        if loader.block(pos) != self.rules.gravestone() || self.rules.gravestone().is_none() {
+        let sneaking = (self.ecs.controls.get(self.player)).is_some_and(|c| c.sneaking);
+        let grave =
+            self.rules.gravestone().is_some() && loader.block(pos) == self.rules.gravestone();
+        if !grave || sneaking {
             return None;
+        }
+        if !self.in_reach(pos) || !self.take_action() {
+            return Some(changes);
         }
         let owned = (self.block_entities.get(&pos))
             .and_then(|entity| entity.data.0.get(&owner_key()))
@@ -116,9 +153,6 @@ impl Game {
                 "tomb-not-yours",
                 &[],
             )));
-            return Some(changes);
-        }
-        if !self.in_reach(pos) || !self.take_action() {
             return Some(changes);
         }
         let Some(entity) = self.block_entities.remove(&pos) else {

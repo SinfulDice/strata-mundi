@@ -45,6 +45,7 @@ impl DeathModel<'_> {
         let feet = self.death.position.map(|c| c.floor() as i32);
         match (self.death.items, self.death.tomb) {
             (DeathItems::Keep, _) => self.shared.tr("death-kept"),
+            (DeathItems::Tomb, None) => self.shared.tr("death-nothing"),
             (DeathItems::Tomb, Some(tomb)) => self
                 .shared
                 .tr_with("death-tomb", &at([tomb.x, tomb.y, tomb.z])),

@@ -77,6 +77,7 @@ const CODE_KEYS: &[&str] = &[
     "death-tomb",
     "death-dropped",
     "death-kept",
+    "death-nothing",
     "hud-dummy-blow",
     "hud-dummy-critical",
     "bed-set",

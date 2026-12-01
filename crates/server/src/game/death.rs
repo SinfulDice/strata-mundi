@@ -90,7 +90,7 @@ impl Game {
                 (None, DeathItems::Keep)
             }
             DeathItems::Tomb => match self.bury(loader, left, position, changes) {
-                Ok(tomb) => (Some(tomb), DeathItems::Tomb),
+                Ok(tomb) => (tomb, DeathItems::Tomb),
                 Err(left) => {
                     self.spill_everything(left, position);
                     (None, DeathItems::Drop)

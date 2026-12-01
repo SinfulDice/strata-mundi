@@ -9,6 +9,7 @@ death-title-screen = Title screen
 death-statistics = Statistics
 death-tomb = Your things rest in a gravestone at { $x } { $y } { $z }.
 death-dropped = Your things fell at { $x } { $y } { $z }.
+death-nothing = You had nothing to lose.
 death-kept = You kept all your things.
 death-generic-1 = You died. It happens to the best of us.
 death-generic-2 = You left this world a little too soon.

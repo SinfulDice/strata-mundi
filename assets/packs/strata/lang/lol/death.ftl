@@ -9,6 +9,7 @@ death-title-screen = TITUL SCREEN
 death-statistics = NUMBRZ
 death-tomb = UR STUFF IZ IN A SLEEPY ROCK AT { $x } { $y } { $z }.
 death-dropped = UR STUFF FELLED AT { $x } { $y } { $z }.
+death-nothing = U HAD NOTHIN 2 LOSE.
 death-kept = U KEEPED ALL UR STUFF.
 death-generic-1 = U DIED. HAPPENZ 2 TEH BEST KITTEHS.
 death-generic-2 = U LEFTED DIS WURLD 2 SOON.

@@ -103,18 +103,55 @@ fn only_its_owner_opens_it_and_nothing_breaks_it() {
 }
 
 #[test]
-fn a_gravestone_rises_out_of_lava_and_the_void() {
+fn a_gravestone_goes_beside_lava_or_rises_out_of_a_lava_lake_and_the_void() {
     let mut w = buried();
     put_block(&mut w, GRAVE, "strata:lava");
-    put_block(
-        &mut w,
-        GRAVE.neighbour(strata_core::content::Face::Up),
-        "strata:lava",
-    );
+    kill(&mut w);
+    let tomb = died(&mut w).unwrap().tomb.unwrap();
+    assert_eq!(tomb.y, 64);
+    assert!((tomb.x - 8).abs() <= 1 && (tomb.z - 8).abs() <= 1 && tomb != GRAVE);
+    let mut w = buried();
+    for (x, y, z) in
+        (6..=10).flat_map(|x| (63..=65).flat_map(move |y| (6..=10).map(move |z| (x, y, z))))
+    {
+        put_block(&mut w, BlockPos::new(x, y, z), "strata:lava");
+    }
     kill(&mut w);
     assert_eq!(died(&mut w).unwrap().tomb, Some(BlockPos::new(8, 66, 8)));
     let mut w = buried();
     place_body(&mut w, DVec3::new(8.5, -40.0, 8.5));
     kill(&mut w);
     assert_eq!(died(&mut w).unwrap().tomb, Some(GRAVE));
+}
+
+#[test]
+fn nothing_to_keep_means_no_gravestone() {
+    let mut w = super::storage_tests::survival();
+    w.game.set_death_items(DeathItems::Tomb);
+    kill(&mut w);
+    let view = died(&mut w).unwrap();
+    assert_eq!((view.items, view.tomb), (DeathItems::Tomb, None));
+    assert_eq!(w.loader.block(GRAVE), Some(BlockId::AIR));
+}
+
+#[test]
+fn a_gravestone_broken_in_creative_leaves_its_experience() {
+    let mut w = buried();
+    kill(&mut w);
+    w.game.respawn(&w.loader);
+    w.game.set_mode(strata_protocol::GameMode::Creative);
+    super::tests::wait(&mut w, 2);
+    assert!(!w.game.break_block(&mut w.loader, GRAVE).is_empty());
+    assert!(w.game.ecs.orbs.iter().map(|(_, o)| o.points).sum::<u32>() > 0);
+    assert!(w.game.ecs.drops.len() > 0);
+}
+
+#[test]
+fn sneaking_places_against_a_gravestone_instead_of_opening_it() {
+    let mut w = buried();
+    kill(&mut w);
+    w.game.respawn(&w.loader);
+    w.game.ecs.controls.get_mut(w.game.player).unwrap().sneaking = true;
+    w.game.use_block(&mut w.loader, GRAVE);
+    assert_eq!(w.loader.block(GRAVE), Some(gravestone(&w)));
 }

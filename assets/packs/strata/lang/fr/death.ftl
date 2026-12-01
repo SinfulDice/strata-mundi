@@ -9,6 +9,7 @@ death-title-screen = Menu principal
 death-statistics = Statistiques
 death-tomb = Vos affaires reposent dans une tombe en { $x } { $y } { $z }.
 death-dropped = Vos affaires sont tombées en { $x } { $y } { $z }.
+death-nothing = Vous n'aviez rien à perdre.
 death-kept = Vous avez gardé toutes vos affaires.
 death-generic-1 = Vous êtes mort. Ça arrive aux meilleurs.
 death-generic-2 = Vous avez quitté ce monde un peu trop tôt.
