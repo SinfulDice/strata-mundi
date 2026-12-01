@@ -38,13 +38,15 @@ ui-new-world-day-cycle = Day and night: { $cycle ->
         [on] on
        *[off] time stands still
     }
-ui-new-world-fire-spread = Fire: { $spread ->
-        [on] spreads
+ui-new-world-fire = Fire: { $fire ->
+        [all] spreads, destroys
+        [spread] spreads only
+        [destroy] destroys only
        *[off] contained
     }
-ui-new-world-fire-destroy = Burning: { $destroy ->
-        [on] destroys
-       *[off] harmless
+ui-new-world-structure = Structural integrity: { $on ->
+        [on] on
+       *[off] off
     }
 ui-new-world-recipes = Recipes: { $discover ->
         [on] to discover

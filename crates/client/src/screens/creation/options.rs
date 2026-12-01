@@ -11,6 +11,9 @@ use strata_core::survival::{AwayDeath, SurvivalOptions};
 /// forever).
 const ITEM_LIFETIMES: [Option<u32>; 5] = [None, Some(60), Some(900), Some(3600), Some(0)];
 
+/// Fire spreads, fire destroys: the states of the one fire button, in turn.
+const FIRE_STATES: [(bool, bool); 4] = [(true, true), (true, false), (false, true), (false, false)];
+
 pub struct WorldOptionsModel<'a> {
     pub form: &'a mut CreateForm,
     pub shared: Shared<'a>,
@@ -30,6 +33,15 @@ impl WorldOptionsModel<'_> {
         self.shared.tr_with(key, &[(arg, value.to_owned())])
     }
 
+    fn fire(&self) -> &'static str {
+        match (self.form.fire_spread, self.form.fire_destroy) {
+            (true, true) => "all",
+            (true, false) => "spread",
+            (false, true) => "destroy",
+            (false, false) => "off",
+        }
+    }
+
     fn item_lifetime(&self) -> String {
         match self.form.item_lifetime {
             None => self.shared.tr("ui-new-world-items-default"),
@@ -47,8 +59,7 @@ impl WorldOptionsModel<'_> {
         Some(match id {
             "fluids" => &mut form.fluids,
             "day_cycle" => &mut form.day_cycle,
-            "fire_spread" => &mut form.fire_spread,
-            "fire_destroy" => &mut form.fire_destroy,
+            "structure" => &mut form.structural_integrity,
             "recipes" => &mut form.discover_recipes,
             "stats" => &mut form.discovery.stats,
             "spells" => &mut form.discovery.spells,
@@ -75,10 +86,10 @@ impl ScreenModel for WorldOptionsModel<'_> {
         Some(match id {
             "fluids" => self.toggle("ui-new-world-fluids", "flow", form.fluids),
             "day_cycle" => self.toggle("ui-new-world-day-cycle", "cycle", form.day_cycle),
-            "fire_spread" => self.toggle("ui-new-world-fire-spread", "spread", form.fire_spread),
-            "fire_destroy" => {
-                self.toggle("ui-new-world-fire-destroy", "destroy", form.fire_destroy)
-            }
+            "fire" => self
+                .shared
+                .tr_with("ui-new-world-fire", &[("fire", self.fire().to_owned())]),
+            "structure" => self.toggle("ui-new-world-structure", "on", form.structural_integrity),
             "recipes" => self.toggle("ui-new-world-recipes", "discover", form.discover_recipes),
             "stats" => self.toggle("ui-new-world-stats", "discover", discovery.stats),
             "spells" => self.toggle("ui-new-world-spells", "discover", discovery.spells),
@@ -124,6 +135,10 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 form.survival.rate = next(&SurvivalOptions::RATES, form.survival.rate);
             }
             "item_lifetime" => form.item_lifetime = next(&ITEM_LIFETIMES, form.item_lifetime),
+            "fire" => {
+                let (spread, destroy) = next(&FIRE_STATES, (form.fire_spread, form.fire_destroy));
+                (form.fire_spread, form.fire_destroy) = (spread, destroy);
+            }
             "away_death" => form.away_death = next(&AwayDeath::ALL, form.away_death),
             "durability" => {
                 form.durability = match form.durability {

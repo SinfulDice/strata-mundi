@@ -86,6 +86,8 @@ pub struct NewWorld {
     pub gear_mobility: bool,
     /// Magnet upgrades of chests and barrels draw the items lying around.
     pub storage_magnets: bool,
+    /// Blocks reaching out too far from their support fall.
+    pub structural_integrity: bool,
     /// Hunger, thirst and stamina, and how fast they go down.
     pub survival: SurvivalOptions,
     /// World type, sliders of the generation.

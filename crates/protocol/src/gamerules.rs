@@ -39,7 +39,7 @@ const fn choice(name: &'static str, values: &'static [&'static str]) -> RuleSpec
 
 pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
-pub const GAME_RULES: [RuleSpec; 23] = [
+pub const GAME_RULES: [RuleSpec; 24] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -77,6 +77,7 @@ pub const GAME_RULES: [RuleSpec; 23] = [
     flag("fluids"),
     flag("fire_spread"),
     flag("fire_destroy"),
+    flag("structural_integrity"),
 ];
 
 pub fn find_rule(name: &str) -> Option<&'static RuleSpec> {

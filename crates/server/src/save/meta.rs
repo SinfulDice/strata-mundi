@@ -4,6 +4,7 @@ use strata_core::generation::WorldgenSettings;
 use strata_core::id::Identifier;
 use strata_core::inventory::DurabilityMode;
 use strata_core::physics::Body;
+use strata_core::structure::StructureSettings;
 use strata_core::survival::SurvivalOptions;
 use strata_core::updates::{FireSettings, FluidSettings};
 use strata_protocol::GameMode;
@@ -91,6 +92,10 @@ pub struct WorldMeta {
     /// World options: what is learnt by playing besides recipes.
     #[serde(default)]
     pub discovery: strata_core::discovery::Discovery,
+    /// World option: blocks reaching out too far from their support fall. Off in worlds
+    /// made before it existed, so that their buildings stay up.
+    #[serde(default = "StructureSettings::older_world")]
+    pub structure: StructureSettings,
 }
 
 fn yes() -> bool {

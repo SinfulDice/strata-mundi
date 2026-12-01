@@ -75,6 +75,7 @@ impl GameLauncher {
             monsters: true,
             item_lifetime: None,
             discovery: Default::default(),
+            structure: Default::default(),
         };
         self.start(meta, None)
     }

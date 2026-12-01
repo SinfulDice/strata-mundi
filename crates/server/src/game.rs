@@ -228,6 +228,14 @@ impl Game {
         self.updates.set_fire_settings(settings);
     }
 
+    pub fn set_structure_settings(&mut self, settings: strata_core::structure::StructureSettings) {
+        self.updates.set_structure_settings(settings);
+    }
+
+    pub fn structure_settings(&self) -> strata_core::structure::StructureSettings {
+        self.updates.structure_settings()
+    }
+
     pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {
         self.updates.set_seed(seed, dimension);
         self.dimension = Some(dimension.0.clone());
@@ -391,3 +399,7 @@ mod stats_tests;
 
 #[cfg(test)]
 mod modes_tests;
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod structure_tests;

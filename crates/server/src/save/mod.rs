@@ -236,6 +236,10 @@ pub fn create(
         monsters: new.monsters,
         item_lifetime: new.item_lifetime,
         discovery: new.discovery,
+        structure: strata_core::structure::StructureSettings {
+            enabled: new.structural_integrity,
+            ..Default::default()
+        },
     };
     folder.write_meta(&meta)?;
     Ok((folder, meta))
@@ -323,6 +327,7 @@ mod tests {
             durability: Default::default(),
             gear_mobility: true,
             storage_magnets: true,
+            structural_integrity: true,
             survival: Default::default(),
             generation: Default::default(),
             on_death: Default::default(),

@@ -38,13 +38,15 @@ ui-new-world-day-cycle = Cycle jour/nuit : { $cycle ->
         [on] activé
        *[off] heure figée
     }
-ui-new-world-fire-spread = Feu : { $spread ->
-        [on] se propage
+ui-new-world-fire = Feu : { $fire ->
+        [all] se propage, détruit
+        [spread] se propage
+        [destroy] détruit
        *[off] contenu
     }
-ui-new-world-fire-destroy = Brûle : { $destroy ->
+ui-new-world-structure = Intégrité structurelle : { $on ->
         [on] oui
-       *[off] rien
+       *[off] non
     }
 ui-new-world-recipes = Recettes : { $discover ->
         [on] à découvrir

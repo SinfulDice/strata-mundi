@@ -38,13 +38,15 @@ ui-new-world-day-cycle = DAI AN NITE: { $cycle ->
         [on] YES PLZ
        *[off] TIEM IZ STUCK
     }
-ui-new-world-fire-spread = HOT FIRE: { $spread ->
-        [on] GOEZ EVRYWHER
+ui-new-world-fire = HOT FIRE: { $fire ->
+        [all] SPREDZ N NOMZ
+        [spread] SPREDZ
+        [destroy] NOMZ
        *[off] STAYZ PUT
     }
-ui-new-world-fire-destroy = BURNY: { $destroy ->
-        [on] NOMZ BLOKZ
-       *[off] NO NOMZ
+ui-new-world-structure = BLOKZ FALL DOWN: { $on ->
+        [on] YUS
+       *[off] NOPE
     }
 ui-new-world-recipes = HOW 2 MAEK: { $discover ->
         [on] FIND URSELF

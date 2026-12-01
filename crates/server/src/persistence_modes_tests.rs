@@ -10,6 +10,8 @@ use strata_protocol::GameMode;
 #[test]
 fn world_options_and_the_players_mode_come_back() {
     let (saves, folder, mut meta) = new_world("modes");
+    assert!(meta.structure.enabled, "on in new worlds");
+    meta.structure.enabled = false;
     meta.monsters = false;
     meta.away_death = AwayDeath::Tomb;
     meta.item_lifetime = Some(0);
@@ -30,6 +32,7 @@ fn world_options_and_the_players_mode_come_back() {
     let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
     let meta = &reopened.meta;
     assert!(!meta.monsters && !meta.discovery.bestiary && !meta.survival.fall_damage);
+    assert!(!meta.structure.enabled);
     assert_eq!(
         (meta.away_death, meta.item_lifetime),
         (AwayDeath::Tomb, Some(0))
@@ -84,4 +87,20 @@ fn older_worlds_open_with_the_default_options() {
     )
     .unwrap();
     assert_eq!(player.mode, None, "the world's mode then");
+}
+
+#[test]
+fn worlds_older_than_structural_integrity_keep_it_off() {
+    let (saves, _, meta) = new_world("older-structure");
+    let text = ron::to_string(&meta).unwrap();
+    let start = text.find("structure:").unwrap();
+    let end = start + text[start..].find(')').unwrap() + 1;
+    let older = format!("{}{}", &text[..start], &text[end..]).replace(",,", ",");
+    let older: crate::save::WorldMeta = ron::from_str(&older).unwrap();
+    assert!(!older.structure.enabled);
+    assert_eq!(
+        meta.structure,
+        strata_core::structure::StructureSettings::default()
+    );
+    std::fs::remove_dir_all(saves).unwrap();
 }
