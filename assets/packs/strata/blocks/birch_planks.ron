@@ -5,4 +5,5 @@ Block(
     sound: Some("strata:wood"),
     category: Some("strata:building"),
     flammability: Some((catch: 5, burn: 20)),
+    overhang: Some(4),
 )

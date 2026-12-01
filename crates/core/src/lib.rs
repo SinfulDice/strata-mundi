@@ -27,6 +27,7 @@ pub mod rng;
 pub mod sky;
 pub mod stats;
 pub mod storage;
+pub mod structure;
 pub mod survival;
 pub mod texture;
 pub mod updates;

@@ -5,4 +5,5 @@ Block(
     tool: Some(BlockTool(kind: "strata:pickaxe", level: 2, required: true)),
     sound: Some("strata:metal"),
     category: Some("strata:building"),
+    overhang: Some(6),
 )

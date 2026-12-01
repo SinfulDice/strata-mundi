@@ -173,6 +173,7 @@ fn digest(changes: &[BlockChange]) -> u64 {
 fn forest_fire(seed: u64, dimension: &str) -> Vec<BlockChange> {
     let mut world = forest();
     let mut sim = updates();
+    sim.set_structure_settings(crate::structure::StructureSettings::older_world());
     sim.set_seed(
         seed,
         &crate::dimension::DimensionId(dimension.parse().unwrap()),

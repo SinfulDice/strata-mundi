@@ -6,4 +6,5 @@ Block(
     category: Some("strata:natural"),
     placement: Axis,
     flammability: Some((catch: 5, burn: 5)),
+    overhang: Some(4),
 )

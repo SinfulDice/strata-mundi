@@ -4,4 +4,5 @@ Block(
     tool: Some(BlockTool(kind: "strata:shovel")),
     sound: Some("strata:gravel"),
     category: Some("strata:natural"),
+    overhang: Some(0),
 )

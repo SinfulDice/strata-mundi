@@ -5,4 +5,5 @@ Block(
     sound: Some("strata:dirt"),
     category: Some("strata:natural"),
     worked: {"strata:hoe": Worked(into: "strata:farmland", open_above: true)},
+    overhang: Some(2),
 )

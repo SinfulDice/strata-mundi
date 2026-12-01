@@ -6,4 +6,5 @@ Block(
     loot: Some("strata:nothing"),
     sound: Some("strata:glass"),
     category: Some("strata:building"),
+    overhang: Some(2),
 )

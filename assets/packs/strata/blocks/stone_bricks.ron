@@ -6,4 +6,5 @@ Block(
     sound: Some("strata:stone"),
     category: Some("strata:building"),
     worked: {"strata:chisel": Worked(into: "strata:chiseled_stone_bricks")},
+    overhang: Some(7),
 )

@@ -22,6 +22,7 @@ pub use rules::{Cell, UpdateRules};
 use crate::content::{BlockId, Face};
 use crate::coords::BlockPos;
 use crate::dimension::DimensionId;
+use crate::structure::{self, Integrity, StructureSettings};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
@@ -84,8 +85,10 @@ pub struct BlockUpdates {
     planned: HashMap<BlockPos, (u64, u64)>,
     next_order: u64,
     now: u64,
-    /// Changes still to propagate, kept to reuse its memory.
-    pending: Vec<BlockChange>,
+    /// Changes still to propagate (with the block they replaced), kept to reuse its
+    /// memory.
+    pending: Vec<(BlockPos, BlockId, BlockId)>,
+    integrity: Integrity,
 }
 
 impl BlockUpdates {
@@ -101,6 +104,7 @@ impl BlockUpdates {
             next_order: 0,
             now: 0,
             pending: Vec::new(),
+            integrity: Integrity::default(),
         }
     }
 
@@ -117,13 +121,21 @@ impl BlockUpdates {
         self.fire = settings;
     }
 
+    pub fn set_structure_settings(&mut self, settings: StructureSettings) {
+        self.integrity.set_settings(settings);
+    }
+
+    pub fn structure_settings(&self) -> StructureSettings {
+        self.integrity.settings()
+    }
+
     pub fn set_seed(&mut self, world_seed: u64, dimension: &DimensionId) {
         self.seed = world_seed ^ stable_hash(&dimension.to_string());
     }
 
-    /// Blocks waiting for an update.
+    /// Blocks waiting for an update (a structure to look at counts as one).
     pub fn active(&self) -> usize {
-        self.queue.len()
+        self.queue.len() + usize::from(!self.integrity.is_idle())
     }
 
     /// Sets a block and lets its neighbours react; every change made is appended to
@@ -135,19 +147,21 @@ impl BlockUpdates {
         block: BlockId,
         changes: &mut Vec<BlockChange>,
     ) -> bool {
+        let old = world.block(pos).unwrap_or(BlockId::AIR);
         if !world.set_block(pos, block) {
             return false;
         }
         let mut pending = std::mem::take(&mut self.pending);
-        pending.push((pos, block));
-        while let Some((pos, block)) = pending.pop() {
+        pending.push((pos, old, block));
+        while let Some((pos, old, block)) = pending.pop() {
             changes.push((pos, block));
+            self.integrity.note(self.rules.structure(), pos, old, block);
             self.fire_ages.remove(&pos);
             self.plan_block(pos, block);
             for face in Face::ALL {
                 let neighbour = pos.neighbour(face);
-                if let Some(dropped) = self.react(world, neighbour) {
-                    pending.push((neighbour, dropped));
+                if let Some((old, dropped)) = self.react(world, neighbour) {
+                    pending.push((neighbour, old, dropped));
                 }
             }
         }
@@ -180,18 +194,35 @@ impl BlockUpdates {
                 }
             }
         }
+        self.collapse(world, changes);
+    }
+
+    /// Blocks left out of reach by the changes fall straight down.
+    fn collapse(&mut self, world: &mut impl BlockAccess, changes: &mut Vec<BlockChange>) {
+        let rules = Arc::clone(&self.rules);
+        for pos in self.integrity.fallers(world, rules.structure()) {
+            let Some(block) = world.block(pos) else {
+                continue;
+            };
+            let Some(landing) = structure::landing(world, rules.structure(), pos) else {
+                continue;
+            };
+            if self.set_block(world, pos, BlockId::AIR, changes) {
+                self.set_block(world, landing, block, changes);
+            }
+        }
     }
 
     /// A neighbour changed: liquids and fires wake up, unsupported blocks drop and fires
-    /// without fuel or next to water go out (returns AIR, already written).
-    fn react(&mut self, world: &mut impl BlockAccess, pos: BlockPos) -> Option<BlockId> {
+    /// without fuel or next to water go out (returns the block and AIR, already written).
+    fn react(&mut self, world: &mut impl BlockAccess, pos: BlockPos) -> Option<(BlockId, BlockId)> {
         let Cell::Block(block) = cell(world, pos) else {
             return None;
         };
         self.plan_block(pos, block);
         if self.rules.fire(block).is_some() {
             let out = self.fire_can_stay(world, pos) == Some(false);
-            return (out && world.set_block(pos, BlockId::AIR)).then_some(BlockId::AIR);
+            return (out && world.set_block(pos, BlockId::AIR)).then_some((block, BlockId::AIR));
         }
         if !self.rules.has_support_rule(block) {
             return None;
@@ -199,7 +230,7 @@ impl BlockUpdates {
         let supported = self
             .rules
             .is_supported(block, |side| cell(world, pos.neighbour(side)))?;
-        (!supported && world.set_block(pos, BlockId::AIR)).then_some(BlockId::AIR)
+        (!supported && world.set_block(pos, BlockId::AIR)).then_some((block, BlockId::AIR))
     }
 
     fn plan_block(&mut self, pos: BlockPos, block: BlockId) {

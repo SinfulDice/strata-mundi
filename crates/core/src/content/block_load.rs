@@ -77,6 +77,14 @@ pub(super) fn load_blocks(
                 "a block cannot be both rooted and hanging",
             ));
         }
+        let keeps_contents =
+            value.container.is_some() || value.station.is_some() || value.furnace.is_some();
+        if value.overhang.is_some() && (keeps_contents || !value.solid) {
+            errors.push(PackError::invalid(
+                &source,
+                "only solid blocks without contents may have an overhang (they fall)",
+            ));
+        }
         let block_particles =
             particle::block_particles(&value.particles, particles, &source, &mut *errors);
         let fluid_def = value.fluid;
@@ -121,6 +129,7 @@ pub(super) fn load_blocks(
             facing: None,
             furnace: value.furnace,
             worked: Vec::new(),
+            overhang: value.overhang.map(|span| span.min(MAX_OVERHANG)),
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         let lit = facing::lit_look(&placement, textures, &source, errors);

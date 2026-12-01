@@ -2,6 +2,7 @@ use crate::content::{
     Attachment, BlockId, Content, Face, FireDef, Flammability, Fluid, FluidLevel, FluidState,
     Orientation, Support,
 };
+use crate::structure::StructureRules;
 use std::collections::BTreeMap;
 
 /// What block updates need to know about each block, indexed by `BlockId`.
@@ -9,6 +10,7 @@ use std::collections::BTreeMap;
 pub struct UpdateRules {
     traits: Vec<Traits>,
     fluids: BTreeMap<BlockId, Fluid>,
+    structure: StructureRules,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -64,6 +66,7 @@ impl UpdateRules {
         Self {
             traits,
             fluids: content.fluids.clone(),
+            structure: StructureRules::new(content),
         }
     }
 
@@ -72,6 +75,10 @@ impl UpdateRules {
             .get(usize::from(block.0))
             .copied()
             .unwrap_or_default()
+    }
+
+    pub fn structure(&self) -> &StructureRules {
+        &self.structure
     }
 
     pub fn is_solid(&self, block: BlockId) -> bool {

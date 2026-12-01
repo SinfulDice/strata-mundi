@@ -5,4 +5,5 @@ Block(
     sound: Some("strata:stone"),
     category: Some("strata:natural"),
     loot: Some("strata:cobblestone_from_stone"),
+    overhang: Some(6),
 )

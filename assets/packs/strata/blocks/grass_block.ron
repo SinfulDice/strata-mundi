@@ -7,4 +7,5 @@ Block(
     category: Some("strata:natural"),
     worked: {"strata:hoe": Worked(into: "strata:farmland", open_above: true)},
     tint: (kind: Grass, faces: TopFringe),
+    overhang: Some(2),
 )

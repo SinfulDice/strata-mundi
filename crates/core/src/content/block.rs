@@ -173,6 +173,9 @@ impl BlockTextures {
     }
 }
 
+/// Longest overhang a pack may give: bounds the structural integrity search.
+pub const MAX_OVERHANG: u8 = 16;
+
 /// A block as written in `blocks/<name>.ron`. Every field but `textures` has a default.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename = "Block", deny_unknown_fields)]
@@ -255,6 +258,10 @@ pub struct BlockDef {
     /// chisel carves stone bricks.
     #[serde(default)]
     pub worked: std::collections::BTreeMap<Identifier, super::WorkedDef>,
+    /// Structural integrity: how many blocks it may reach out from a support (0: needs
+    /// one right beneath, like sand). Absent, it never falls and holds what leans on it.
+    #[serde(default)]
+    pub overhang: Option<u8>,
 }
 
 fn default_slipperiness() -> f32 {
@@ -311,6 +318,7 @@ pub struct Block {
     pub furnace: Option<super::FurnaceDef>,
     /// By tool kind (see `worked_by`).
     pub worked: Vec<(Identifier, super::Worked)>,
+    pub overhang: Option<u8>,
 }
 
 impl Block {
@@ -345,6 +353,7 @@ impl Block {
             facing: None,
             furnace: None,
             worked: Vec::new(),
+            overhang: None,
         }
     }
 

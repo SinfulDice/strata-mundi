@@ -6,4 +6,5 @@ Block(
     loot: Some("strata:dirt_from_grass"),
     sound: Some("strata:dirt"),
     category: Some("strata:natural"),
+    overhang: Some(2),
 )

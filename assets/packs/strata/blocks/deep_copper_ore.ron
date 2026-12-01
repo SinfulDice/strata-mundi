@@ -4,4 +4,5 @@ Block(
     tool: Some(BlockTool(kind: "strata:pickaxe", level: 1, required: true)),
     sound: Some("strata:stone"),
     category: Some("strata:natural"),
+    overhang: Some(6),
 )
