@@ -24,13 +24,26 @@ fn id(name: &str) -> BlockId {
 }
 
 /// Stone below y = 64, air above; what the generator made is written straight in.
-#[derive(Default)]
+/// Columns at `loaded` or more blocks from the origin (in x) are not loaded.
 struct Plane {
     blocks: HashMap<BlockPos, BlockId>,
+    loaded: i32,
+}
+
+impl Default for Plane {
+    fn default() -> Self {
+        Self {
+            blocks: HashMap::new(),
+            loaded: i32::MAX,
+        }
+    }
 }
 
 impl BlockAccess for Plane {
     fn block(&self, pos: BlockPos) -> Option<BlockId> {
+        if pos.x.abs() >= self.loaded {
+            return None;
+        }
         let default = if pos.y < GROUND {
             id("strata:stone")
         } else {
@@ -40,8 +53,11 @@ impl BlockAccess for Plane {
     }
 
     fn set_block(&mut self, pos: BlockPos, block: BlockId) -> bool {
-        self.blocks.insert(pos, block);
-        true
+        let loaded = pos.x.abs() < self.loaded;
+        if loaded {
+            self.blocks.insert(pos, block);
+        }
+        loaded
     }
 }
 
@@ -188,13 +204,53 @@ fn sand_needs_a_block_beneath() {
 }
 
 #[test]
-fn blocks_without_overhang_never_fall() {
+fn rigid_blocks_never_move_and_hold_only_while_held() {
     let mut site = Site::new(true);
     site.set(at(3, 80, 3), "strata:oak_leaves");
     site.set(at(4, 80, 3), "strata:oak_planks");
     site.settle();
     assert!(site.is(at(3, 80, 3), "strata:oak_leaves"));
-    assert!(site.is(at(4, 80, 3), "strata:oak_planks"));
+    assert!(site.is(at(4, GROUND, 3), "strata:oak_planks"));
+}
+
+#[test]
+fn a_crafting_table_passes_support_on_until_its_pillar_goes() {
+    let mut site = Site::new(true);
+    site.post_and_beam(67, 0);
+    site.set(at(1, 67, 0), "strata:crafting_table");
+    for x in 2..=4 {
+        site.set(at(x, 67, 0), "strata:oak_planks");
+    }
+    site.settle();
+    assert!(site.is(at(4, 67, 0), "strata:oak_planks"));
+    for y in (GROUND..=67).rev() {
+        site.set(at(0, y, 0), "air");
+    }
+    site.settle();
+    assert!(
+        site.is(at(1, 67, 0), "strata:crafting_table"),
+        "never moves"
+    );
+    assert!((2..=4).all(|x| site.is(at(x, GROUND, 0), "strata:oak_planks")));
+}
+
+#[test]
+fn only_the_bottom_of_the_world_holds() {
+    let mut site = Site::new(true);
+    let top = crate::coords::WORLD_HEIGHT - 1;
+    site.set(at(0, top, 0), "strata:oak_planks");
+    site.settle();
+    assert!(
+        site.is(at(0, GROUND, 0), "strata:oak_planks"),
+        "the top holds nothing"
+    );
+    for y in 0..4 {
+        site.world.set_block(at(5, y, 5), BlockId::AIR);
+    }
+    site.set(at(5, 0, 5), "strata:oak_planks");
+    site.set(at(5, 1, 5), "strata:sand");
+    site.settle();
+    assert!(site.is(at(5, 1, 5), "strata:sand"), "the bottom holds");
 }
 
 #[test]
@@ -224,7 +280,12 @@ fn a_mine_too_wide_caves_in_at_its_middle() {
     let mut site = Site::new(true);
     wide_room(&mut site);
     site.set(at(0, 54, 0), "air");
-    site.sim.tick(&mut site.world, &mut site.changes);
+    for _ in 0..20 {
+        if site.is(at(7, 50, 7), "strata:stone") {
+            break;
+        }
+        site.sim.tick(&mut site.world, &mut site.changes);
+    }
     assert!(site.is(at(7, 50, 7), "strata:stone"));
     assert!(site.is(at(7, 54, 7), "air"));
     assert!(site.is(at(5, 54, 5), "strata:stone"));
@@ -279,4 +340,111 @@ fn a_falling_block_goes_through_plants_and_water() {
     site.set(at(1, 67, 0), "strata:gravel");
     site.settle();
     assert!(site.is(at(1, GROUND, 0), "strata:gravel"));
+}
+
+fn tick_until_idle(site: &mut Site) -> u32 {
+    for ticks in 0..100_000 {
+        if site.sim.active() == 0 {
+            return ticks;
+        }
+        site.sim.tick(&mut site.world, &mut site.changes);
+    }
+    panic!("still busy");
+}
+
+/// The room of `wide_room` under 40 blocks of stone, its ceiling broken at a corner,
+/// looked at with `cells_per_tick`; the world afterwards.
+fn deep_cave_in(cells_per_tick: u32) -> (HashMap<BlockPos, BlockId>, u32) {
+    let mut site = Site::new(true);
+    site.sim.set_structure_settings(StructureSettings {
+        enabled: true,
+        cells_per_tick,
+    });
+    for (x, z) in (0..15).flat_map(|x| (0..15).map(move |z| (x, z))) {
+        for y in 20..24 {
+            site.world.set_block(at(x, y, z), BlockId::AIR);
+        }
+    }
+    site.set(at(0, 24, 0), "air");
+    let ticks = tick_until_idle(&mut site);
+    (site.world.blocks, ticks)
+}
+
+#[test]
+fn a_structure_beyond_the_budget_is_looked_at_over_several_ticks() {
+    let (whole, quick) = deep_cave_in(1_000_000);
+    let (spread, slow) = deep_cave_in(500);
+    assert!(slow > quick, "{slow} ticks against {quick}");
+    assert!(
+        whole
+            .get(&at(7, 20, 7))
+            .is_some_and(|&b| b == id("strata:stone"))
+    );
+    assert_eq!(whole, spread);
+}
+
+#[test]
+fn a_budget_of_zero_still_ends() {
+    let (world, _) = deep_cave_in(0);
+    assert!(
+        world
+            .get(&at(7, 20, 7))
+            .is_some_and(|&b| b == id("strata:stone"))
+    );
+}
+
+#[test]
+fn an_unloaded_neighbour_holds() {
+    let mut site = Site::new(true);
+    site.world.loaded = 16;
+    site.set(at(15, 70, 0), "strata:oak_planks");
+    site.settle();
+    assert!(site.is(at(15, 70, 0), "strata:oak_planks"));
+    site.set(at(10, 70, 0), "strata:oak_planks");
+    site.settle();
+    assert!(site.is(at(10, GROUND, 0), "strata:oak_planks"));
+}
+
+#[test]
+fn a_falling_block_crushes_plants_and_stops_above_a_portal() {
+    let mut site = Site::new(true);
+    site.world.set_block(at(1, GROUND, 0), id("strata:poppy"));
+    site.world.set_block(at(3, GROUND, 0), id("strata:portal"));
+    site.post_and_beam(67, 0);
+    site.sim.take_popped();
+    site.set(at(1, 67, 0), "strata:gravel");
+    site.set(at(3, 67, 0), "strata:gravel");
+    site.settle();
+    assert!(site.is(at(1, GROUND, 0), "strata:gravel"));
+    assert!(site.is(at(3, GROUND, 0), "strata:portal"));
+    assert!(site.is(at(3, GROUND + 1, 0), "strata:gravel"));
+    assert_eq!(
+        site.sim.take_popped(),
+        vec![(at(1, GROUND, 0), id("strata:poppy"))]
+    );
+    let landed = site.sim.take_landed();
+    assert!(landed.contains(&at(1, GROUND, 0)) && landed.contains(&at(3, GROUND + 1, 0)));
+}
+
+#[test]
+fn a_torch_on_a_falling_block_pops() {
+    let mut site = Site::new(true);
+    site.post_and_beam(67, 4);
+    let torch = content()
+        .blocks
+        .iter()
+        .find(|(_, name, block)| {
+            name.to_string().starts_with("strata:torch")
+                && block
+                    .attachment
+                    .is_some_and(|a| a.support == crate::content::Face::West)
+        })
+        .map(|(key, _, _)| key)
+        .unwrap();
+    site.world.set_block(at(5, 67, 0), torch);
+    site.sim.take_popped();
+    site.set(at(1, 67, 0), "air");
+    site.settle();
+    assert!(site.is(at(4, GROUND, 0), "strata:oak_planks"));
+    assert!(site.sim.take_popped().contains(&(at(5, 67, 0), torch)));
 }

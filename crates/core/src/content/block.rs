@@ -259,9 +259,14 @@ pub struct BlockDef {
     #[serde(default)]
     pub worked: std::collections::BTreeMap<Identifier, super::WorkedDef>,
     /// Structural integrity: how many blocks it may reach out from a support (0: needs
-    /// one right beneath, like sand). Absent, it never falls and holds what leans on it.
+    /// one right beneath, like sand). Absent, it never falls, and holds what leans on it
+    /// only while it is held itself.
     #[serde(default)]
     pub overhang: Option<u8>,
+    /// Structural integrity: holds anything at any distance and never moves (bedrock);
+    /// a falling block stops above it.
+    #[serde(default)]
+    pub anchor: bool,
 }
 
 fn default_slipperiness() -> f32 {
@@ -319,6 +324,7 @@ pub struct Block {
     /// By tool kind (see `worked_by`).
     pub worked: Vec<(Identifier, super::Worked)>,
     pub overhang: Option<u8>,
+    pub anchor: bool,
 }
 
 impl Block {
@@ -354,6 +360,7 @@ impl Block {
             furnace: None,
             worked: Vec::new(),
             overhang: None,
+            anchor: false,
         }
     }
 

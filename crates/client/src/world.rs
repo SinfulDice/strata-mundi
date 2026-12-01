@@ -47,11 +47,18 @@ pub struct ClientWorld {
     /// Fog colour factor of each biome, linear (read every frame).
     biome_fog: Vec<glam::Vec3>,
     tints: TintCache,
+    /// Counts the changes of blocks, to know when a cached look is stale.
+    revision: u64,
 }
 
 impl ClientWorld {
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
     pub fn insert(&mut self, column: Column, biomes: BiomeMap) {
         let pos = column.pos;
+        self.revision += 1;
         self.columns.insert(pos, Arc::new(column));
         self.biomes.insert(pos, Arc::new(biomes));
         self.forget_tints_around(pos);
@@ -60,6 +67,7 @@ impl ClientWorld {
     }
 
     pub fn remove(&mut self, pos: ColumnPos) {
+        self.revision += 1;
         self.columns.remove(&pos);
         self.biomes.remove(&pos);
         self.tints.forget(pos);
@@ -183,6 +191,7 @@ impl ClientWorld {
             .entry(pos)
             .or_insert_with(|| Arc::new(Column::empty(pos)));
         Arc::make_mut(column).set(local(x), y, local(z), block);
+        self.revision += 1;
         self.refresh_top(pos);
     }
 

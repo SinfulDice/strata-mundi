@@ -1,6 +1,7 @@
 use super::tests::{block, wait, world};
 use super::*;
 use strata_core::content::Face;
+use strata_core::inventory::ItemStack;
 use strata_core::structure::StructureSettings;
 
 fn planks(w: &tests::World) -> BlockId {
@@ -56,4 +57,71 @@ fn a_placed_block_beyond_its_reach_falls() {
     wait(&mut w, 1);
     assert_eq!(w.loader.block(BlockPos::new(7, 66, 8)), Some(BlockId::AIR));
     assert_eq!(w.loader.block(BlockPos::new(7, 64, 8)), Some(planks));
+}
+
+#[test]
+fn a_falling_block_lifts_the_player_and_the_items_beneath() {
+    let mut w = world();
+    let planks = planks(&w);
+    w.game.spawn_drop(
+        ItemStack::new(w.game.rules.block_item(planks).unwrap(), 1, &w.game.rules),
+        DVec3::new(6.5, 64.0, 8.5),
+        DVec3::ZERO,
+    );
+    let mut changes = Vec::new();
+    w.game
+        .set_block(&mut w.loader, BlockPos::new(8, 67, 8), planks, &mut changes);
+    w.game
+        .set_block(&mut w.loader, BlockPos::new(6, 66, 8), planks, &mut changes);
+    w.game.tick(&mut w.loader);
+    assert_eq!(w.loader.block(BlockPos::new(8, 64, 8)), Some(planks));
+    assert!(w.game.player_body().unwrap().position.y >= 65.0);
+    assert_eq!(w.loader.block(BlockPos::new(6, 64, 8)), Some(planks));
+    let lifted = w
+        .game
+        .ecs
+        .drops
+        .iter()
+        .all(|(_, d)| d.body.position.y >= 65.0);
+    assert!(lifted);
+}
+
+#[test]
+fn a_crushed_flower_leaves_its_item() {
+    let mut w = world();
+    let poppy = block(&w.content, "strata:poppy");
+    w.loader.set_block(BlockPos::new(4, 64, 4), poppy);
+    let mut changes = Vec::new();
+    let gravel = block(&w.content, "strata:gravel");
+    w.game
+        .set_block(&mut w.loader, BlockPos::new(4, 68, 4), gravel, &mut changes);
+    w.game.tick(&mut w.loader);
+    assert_eq!(w.loader.block(BlockPos::new(4, 64, 4)), Some(gravel));
+    let item = w.game.rules.block_item(poppy);
+    assert!(
+        w.game
+            .ecs
+            .drops
+            .iter()
+            .any(|(_, d)| Some(d.stack.item) == item)
+    );
+}
+
+#[test]
+fn the_client_is_told_on_arrival_and_on_change() {
+    let mut w = world();
+    w.game.take_messages();
+    w.game.send_structure();
+    let told = w.game.take_messages();
+    assert!(told.contains(&ServerMessage::StructuralIntegrity(true)));
+    w.game
+        .set_structure_settings(StructureSettings::older_world());
+    w.game
+        .set_structure_settings(StructureSettings::older_world());
+    let told = w.game.take_messages();
+    let count = told
+        .iter()
+        .filter(|m| **m == ServerMessage::StructuralIntegrity(false))
+        .count();
+    assert_eq!(count, 1);
 }

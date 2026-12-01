@@ -8,4 +8,5 @@ Block(
     hardness: 0.0,
     sound: Some("strata:glass"),
     category: Some("strata:building"),
+    anchor: true,
 )

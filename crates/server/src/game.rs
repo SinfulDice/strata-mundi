@@ -18,6 +18,7 @@ mod drops;
 mod dummy;
 mod equipment;
 mod experience;
+mod falls;
 mod furnaces;
 mod hammer;
 mod inventory;
@@ -232,9 +233,18 @@ impl Game {
     }
 
     pub fn set_structure_settings(&mut self, settings: strata_core::structure::StructureSettings) {
+        let changed = settings.enabled != self.updates.structure_enabled();
         self.updates.set_structure_settings(settings);
+        if changed {
+            self.send_structure();
+        }
+    }
+
+    /// Tells the client whether blocks fall in this world (on arrival and on change).
+    pub fn send_structure(&mut self) {
+        let enabled = self.updates.structure_enabled();
         self.messages
-            .push(ServerMessage::StructuralIntegrity(settings.enabled));
+            .push(ServerMessage::StructuralIntegrity(enabled));
     }
 
     pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {
@@ -288,6 +298,7 @@ impl Game {
         let mut world = Bounded { loader, border };
         let ticked = changes.len();
         self.updates.tick(&mut world, &mut changes);
+        self.settle_falls(loader);
         self.settle_beds(loader, ticked, &mut changes);
         self.forget_heat(&changes, !arrived.is_empty());
         wake_boats(&mut self.ecs, &self.rules, &changes);
@@ -313,6 +324,7 @@ impl Game {
         let before = changes.len();
         let mut world = Bounded { loader, border };
         self.updates.set_block(&mut world, pos, block, changes);
+        self.settle_falls(loader);
         self.settle_beds(loader, before, changes);
         wake_boats(&mut self.ecs, &self.rules, changes);
         self.settle_block_entities(loader, &changes[before..]);

@@ -85,6 +85,8 @@ pub struct Gameplay {
     pub discovery: strata_core::discovery::Discovery,
     /// The world makes blocks out of reach fall (the HUD shows the reach left).
     pub structural_integrity: bool,
+    /// The reach left by the block about to be placed.
+    pub reach: crate::reach::ReachPreview,
 }
 
 impl Gameplay {
@@ -120,6 +122,7 @@ impl Gameplay {
             death: None,
             discovery: Default::default(),
             structural_integrity: false,
+            reach: Default::default(),
             last_strike: None,
             sleeping: false,
             statistics: None,
@@ -207,6 +210,27 @@ impl Gameplay {
         if let Some(action) = intent {
             self.send_action(action, connection);
         }
+        self.refresh_reach();
+    }
+
+    fn refresh_reach(&mut self) {
+        let shown =
+            self.controls.reach_preview && self.structural_integrity && self.mode.interacts();
+        if !shown {
+            self.reach.clear();
+            return;
+        }
+        let held = self
+            .inventory
+            .selected()
+            .and_then(|item| self.info.block_of(item));
+        self.reach.refresh(crate::reach::Aim {
+            world: &self.view.world,
+            info: &self.info,
+            border: self.border,
+            target: self.interaction.target,
+            held,
+        });
     }
 
     fn advance_player(&mut self, dt: f32, input: MoveInput, connection: &ClientConnection) {

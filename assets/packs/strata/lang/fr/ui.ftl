@@ -204,3 +204,4 @@ decimal-separator = ,
 hud-hammer-area = Zone du marteau : { $width }×{ $height } (<key:HammerArea>)
 hud-reach = Portée : { $left } / { $span }
 hud-reach-falls = Tomberait !
+hud-reach-rests = Tiendra, sans rien porter

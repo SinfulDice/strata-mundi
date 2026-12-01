@@ -89,6 +89,11 @@ pub struct BlockUpdates {
     /// memory.
     pending: Vec<(BlockPos, BlockId, BlockId)>,
     integrity: Integrity,
+    /// Blocks taken away by the simulation that leave their item (a torch without its
+    /// wall, a plant crushed by a falling block), until the game lays the items.
+    popped: Vec<(BlockPos, BlockId)>,
+    /// Where falling blocks came to rest, until the game moves what stood there.
+    landed: Vec<BlockPos>,
 }
 
 impl BlockUpdates {
@@ -105,6 +110,8 @@ impl BlockUpdates {
             now: 0,
             pending: Vec::new(),
             integrity: Integrity::default(),
+            popped: Vec::new(),
+            landed: Vec::new(),
         }
     }
 
@@ -123,6 +130,20 @@ impl BlockUpdates {
 
     pub fn set_structure_settings(&mut self, settings: StructureSettings) {
         self.integrity.set_settings(settings);
+    }
+
+    pub fn structure_enabled(&self) -> bool {
+        self.integrity.is_enabled()
+    }
+
+    /// Blocks taken away that leave their item, since the last call.
+    pub fn take_popped(&mut self) -> Vec<(BlockPos, BlockId)> {
+        std::mem::take(&mut self.popped)
+    }
+
+    /// Where blocks fell to, since the last call.
+    pub fn take_landed(&mut self) -> Vec<BlockPos> {
+        std::mem::take(&mut self.landed)
     }
 
     pub fn set_seed(&mut self, world_seed: u64, dimension: &DimensionId) {
@@ -203,8 +224,15 @@ impl BlockUpdates {
             let Some(landing) = structure::landing(world, rules.structure(), pos) else {
                 continue;
             };
-            if self.set_block(world, pos, BlockId::AIR, changes) {
-                self.set_block(world, landing, block, changes);
+            if !self.set_block(world, pos, BlockId::AIR, changes) {
+                continue;
+            }
+            let crushed = world
+                .block(landing)
+                .filter(|&b| rules.structure().is_crushed(b));
+            if self.set_block(world, landing, block, changes) {
+                self.popped.extend(crushed.map(|b| (landing, b)));
+                self.landed.push(landing);
             }
         }
     }
@@ -226,7 +254,11 @@ impl BlockUpdates {
         let supported = self
             .rules
             .is_supported(block, |side| cell(world, pos.neighbour(side)))?;
-        (!supported && world.set_block(pos, BlockId::AIR)).then_some((block, BlockId::AIR))
+        let popped = !supported && world.set_block(pos, BlockId::AIR);
+        if popped {
+            self.popped.push((pos, block));
+        }
+        popped.then_some((block, BlockId::AIR))
     }
 
     fn plan_block(&mut self, pos: BlockPos, block: BlockId) {

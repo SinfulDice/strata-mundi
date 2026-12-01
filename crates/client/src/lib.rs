@@ -27,6 +27,7 @@ pub mod particles;
 mod player;
 mod prediction;
 pub mod preview;
+pub mod reach;
 pub mod render;
 mod screens;
 pub mod screenshot;

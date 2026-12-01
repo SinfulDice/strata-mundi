@@ -4,20 +4,24 @@
 //! generated (caves, cliffs, trees) stands until someone digs or builds next to it.
 //!
 //! The distance of a block to its support: 0 when it rests on a column reaching the
-//! ground or a fixed block (no overhang in its pack), the distance of the block it rests
-//! on, or one more than a neighbour beside or above it (hanging).
+//! ground or an anchor (bedrock), the distance of the block it rests on, or one more than
+//! a neighbour beside or above it (hanging). Solid blocks without an overhang (chests,
+//! leaves, ice) are rigid: they never move, and pass support on like the longest overhang
+//! while they are held themselves.
 
 mod region;
 #[cfg(test)]
 mod tests;
 
-use crate::content::{BlockId, Content, MAX_OVERHANG};
+use crate::content::{BlockId, Content, Face, MAX_OVERHANG};
 use crate::coords::BlockPos;
 use crate::updates::{BlockAccess, Cell, cell};
 use region::Survey;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
+/// Smallest budget of a tick, whatever the world file says.
+const MIN_CELLS_PER_TICK: u32 = 64;
 /// Cells looked at by one preview of the reach left.
 const PREVIEW_BUDGET: u32 = 1024;
 
@@ -26,7 +30,8 @@ const PREVIEW_BUDGET: u32 = 1024;
 #[serde(default)]
 pub struct StructureSettings {
     pub enabled: bool,
-    /// Blocks looked at per tick at most; what lies beyond is taken as held.
+    /// Blocks looked at per tick at most; a larger structure is looked at over several
+    /// ticks.
     pub cells_per_tick: u32,
 }
 
@@ -52,13 +57,29 @@ impl StructureSettings {
 /// How a block takes part in structures.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Kind {
-    /// Not solid: holds nothing, and a falling block goes through it.
+    /// Not solid: holds nothing, a falling block crushes it (its item drops).
     #[default]
-    Loose,
-    /// Solid without an overhang: never falls, holds what leans on it.
+    Open,
+    /// Not solid but never crushed (contents, portal): a falling block stops above it.
+    Firm,
+    /// An anchor (bedrock, the bottom of the world, an unloaded column): holds anything.
     Fixed,
+    /// Solid without an overhang: never moves, holds while held.
+    Rigid,
     /// Solid with an overhang.
     Span(u8),
+}
+
+impl Kind {
+    /// The reach of a block taking part in structures (rigid ones pass support on like
+    /// the longest overhang).
+    fn reach(self) -> Option<u8> {
+        match self {
+            Self::Span(span) => Some(span),
+            Self::Rigid => Some(MAX_OVERHANG),
+            _ => None,
+        }
+    }
 }
 
 /// The overhang of every block, indexed by `BlockId`.
@@ -72,10 +93,17 @@ impl StructureRules {
         let kinds = content
             .blocks
             .iter()
-            .map(|(_, _, block)| match (block.solid, block.overhang) {
-                (false, _) => Kind::Loose,
-                (true, None) => Kind::Fixed,
-                (true, Some(span)) => Kind::Span(span.min(MAX_OVERHANG)),
+            .map(|(_, _, block)| {
+                let keeps =
+                    block.container.is_some() || block.station.is_some() || block.furnace.is_some();
+                match (block.solid, block.anchor, block.overhang) {
+                    (false, true, _) => Kind::Firm,
+                    (false, false, _) if keeps => Kind::Firm,
+                    (false, false, _) => Kind::Open,
+                    (true, true, _) => Kind::Fixed,
+                    (true, false, None) => Kind::Rigid,
+                    (true, false, Some(span)) => Kind::Span(span.min(MAX_OVERHANG)),
+                }
             })
             .collect();
         Self { kinds }
@@ -96,17 +124,19 @@ impl StructureRules {
         }
     }
 
-    fn cell_kind(&self, cell: Cell) -> Kind {
-        match cell {
-            Cell::Unloaded | Cell::Wall => Kind::Fixed,
-            Cell::Block(block) => self.kind(block),
-        }
+    /// A falling block crushes `block` (its item drops).
+    pub fn is_crushed(&self, block: BlockId) -> bool {
+        block != BlockId::AIR && self.kind(block) == Kind::Open
     }
 
-    fn cell_span(&self, cell: Cell) -> Option<u8> {
-        match self.cell_kind(cell) {
-            Kind::Span(span) => Some(span),
-            _ => None,
+    /// How the cell at `pos` takes part: below the world and unloaded columns hold
+    /// anything; the top of the world and its border hold nothing.
+    fn kind_at(&self, world: &impl BlockAccess, pos: BlockPos) -> Kind {
+        match cell(world, pos) {
+            Cell::Unloaded => Kind::Fixed,
+            Cell::Wall if pos.y < 0 => Kind::Fixed,
+            Cell::Wall => Kind::Firm,
+            Cell::Block(block) => self.kind(block),
         }
     }
 }
@@ -115,12 +145,14 @@ impl StructureRules {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Reach {
     pub span: u8,
-    /// `None`: nothing holds it close enough, it would fall.
+    /// `None`: nothing holds it close enough.
     pub distance: Option<u8>,
+    /// Something solid lies beneath: out of reach, it stays but holds nothing.
+    pub resting: bool,
 }
 
 impl Reach {
-    /// Blocks it could still reach out beyond itself; `None` when it would fall.
+    /// Blocks it could still reach out beyond itself; `None` when out of reach.
     pub fn left(self) -> Option<u8> {
         self.distance
             .filter(|&d| d <= self.span)
@@ -137,34 +169,46 @@ pub fn reach(
 ) -> Option<Reach> {
     let span = rules.span(block)?;
     let placed = Placed { world, pos, block };
+    let mut survey = Survey::default();
     let mut budget = PREVIEW_BUDGET;
-    let survey = Survey::new(&placed, rules, [pos], &mut budget);
+    survey.begin(&placed, rules, [pos]);
+    if !survey.explore(&placed, rules, &mut budget) {
+        survey.hold_frontier();
+    }
+    survey.measure(&placed, rules);
     Some(Reach {
         span,
         distance: survey.distance(pos),
+        resting: rules.kind_at(world, below(pos)) != Kind::Open,
     })
 }
 
-/// Blocks changed since the last tick, whose surroundings are looked at again.
-#[derive(Debug, Default)]
+fn below(pos: BlockPos) -> BlockPos {
+    BlockPos::new(pos.x, pos.y - 1, pos.z)
+}
+
+/// Blocks changed since the last look, and the look in progress.
+#[derive(Default)]
 pub struct Integrity {
     settings: StructureSettings,
     changed: BTreeSet<BlockPos>,
+    /// The changes the survey in progress started from (empty: none in progress).
+    surveying: BTreeSet<BlockPos>,
+    /// Kept between looks to reuse its memory.
+    survey: Survey,
 }
 
 impl Integrity {
-    pub fn new(settings: StructureSettings) -> Self {
-        Self {
-            settings,
-            changed: BTreeSet::new(),
-        }
-    }
-
     /// Turning it off forgets the changes waiting: nothing falls any more.
+    /// The budget of a tick is at least `MIN_CELLS_PER_TICK`, so that every look ends.
     pub fn set_settings(&mut self, settings: StructureSettings) {
-        self.settings = settings;
+        self.settings = StructureSettings {
+            cells_per_tick: settings.cells_per_tick.max(MIN_CELLS_PER_TICK),
+            ..settings
+        };
         if !settings.enabled {
             self.changed.clear();
+            self.surveying.clear();
         }
     }
 
@@ -175,41 +219,59 @@ impl Integrity {
         }
     }
 
-    pub fn is_idle(&self) -> bool {
-        self.changed.is_empty()
+    pub fn is_enabled(&self) -> bool {
+        self.settings.enabled
     }
 
-    /// The blocks around the changes that must fall, lowest first; the changes are
-    /// forgotten.
+    pub fn is_idle(&self) -> bool {
+        self.changed.is_empty() && self.surveying.is_empty()
+    }
+
+    /// The blocks around the changes that must fall, lowest first. A structure larger
+    /// than the budget of a tick is looked at over several ticks, and started again when
+    /// a change touches it meanwhile; nothing falls before it is looked at whole.
     pub fn fallers(&mut self, world: &impl BlockAccess, rules: &StructureRules) -> Vec<BlockPos> {
-        let changed = std::mem::take(&mut self.changed);
-        if changed.is_empty() {
+        if self.surveying.is_empty() {
+            if self.changed.is_empty() {
+                return Vec::new();
+            }
+            self.surveying = std::mem::take(&mut self.changed);
+            self.begin(world, rules);
+        } else if self.changed.iter().any(|&pos| self.survey.touches(pos)) {
+            self.surveying.append(&mut self.changed);
+            self.begin(world, rules);
+        }
+        let mut budget = self.settings.cells_per_tick;
+        if !self.survey.explore(world, rules, &mut budget) {
             return Vec::new();
         }
-        let starts = changed.iter().flat_map(|&pos| {
-            std::iter::once(pos).chain(crate::content::Face::ALL.map(|face| pos.neighbour(face)))
-        });
-        let mut budget = self.settings.cells_per_tick;
-        Survey::new(world, rules, starts, &mut budget).fallers(world, rules)
+        self.surveying.clear();
+        self.survey.measure(world, rules);
+        self.survey.fallers(world, rules)
+    }
+
+    fn begin(&mut self, world: &impl BlockAccess, rules: &StructureRules) {
+        let starts = self
+            .surveying
+            .iter()
+            .flat_map(|&pos| std::iter::once(pos).chain(Face::ALL.map(|face| pos.neighbour(face))));
+        self.survey.begin(world, rules, starts);
     }
 }
 
 /// Where a block falling from `pos` comes to rest: the lowest of the open cells below
-/// it, `None` when it cannot move (resting, or above an unloaded column).
+/// it, `None` when it cannot move. It stops above anything solid, anything never
+/// crushed, the bottom of the world and unloaded columns.
 pub fn landing(
     world: &impl BlockAccess,
     rules: &StructureRules,
     pos: BlockPos,
 ) -> Option<BlockPos> {
     let mut at = pos;
-    loop {
-        let below = BlockPos::new(at.x, at.y - 1, at.z);
-        match cell(world, below) {
-            Cell::Block(block) if rules.kind(block) == Kind::Loose => at = below,
-            Cell::Unloaded => return None,
-            _ => return (at != pos).then_some(at),
-        }
+    while rules.kind_at(world, below(at)) == Kind::Open {
+        at = below(at);
     }
+    (at != pos).then_some(at)
 }
 
 /// `world` with one block put in, for previews.

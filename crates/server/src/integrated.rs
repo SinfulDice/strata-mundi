@@ -129,6 +129,7 @@ impl IntegratedServer {
                 },
                 biomes: biome_infos(&config.generator),
             });
+            game.send_structure();
             for message in game.take_messages() {
                 connection.send(message);
             }

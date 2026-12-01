@@ -204,3 +204,4 @@ decimal-separator = .
 hud-hammer-area = Hammer area: { $width }×{ $height } (<key:HammerArea>)
 hud-reach = Reach: { $left } / { $span }
 hud-reach-falls = Would fall!
+hud-reach-rests = Will stay, holding nothing

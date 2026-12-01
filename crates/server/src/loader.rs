@@ -326,3 +326,8 @@ impl BlockAccess for Bounded<'_> {
 
 #[cfg(test)]
 pub mod tests;
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+#[path = "structure_terrain_tests.rs"]
+mod structure_terrain_tests;

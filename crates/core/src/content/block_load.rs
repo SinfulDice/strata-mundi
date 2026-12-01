@@ -79,10 +79,16 @@ pub(super) fn load_blocks(
         }
         let keeps_contents =
             value.container.is_some() || value.station.is_some() || value.furnace.is_some();
-        if value.overhang.is_some() && (keeps_contents || !value.solid) {
+        if value.overhang.is_some_and(|span| span > MAX_OVERHANG) {
             errors.push(PackError::invalid(
                 &source,
-                "only solid blocks without contents may have an overhang (they fall)",
+                format!("overhang above {MAX_OVERHANG}: {MAX_OVERHANG} used"),
+            ));
+        }
+        if value.overhang.is_some() && (keeps_contents || !value.solid || value.anchor) {
+            errors.push(PackError::invalid(
+                &source,
+                "only solid blocks without contents nor anchor may have an overhang (they fall)",
             ));
         }
         let block_particles =
@@ -130,6 +136,7 @@ pub(super) fn load_blocks(
             furnace: value.furnace,
             worked: Vec::new(),
             overhang: value.overhang.map(|span| span.min(MAX_OVERHANG)),
+            anchor: value.anchor,
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         let lit = facing::lit_look(&placement, textures, &source, errors);
