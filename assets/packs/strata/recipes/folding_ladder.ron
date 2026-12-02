@@ -1,0 +1,6 @@
+// Two rails of sticks, rungs between them, and a rope for the hinges.
+Shaped(
+    pattern: ["S S", "SRS", "S S"],
+    key: {'S': Item("strata:stick"), 'R': Item("strata:rope")},
+    result: Result(item: "strata:folding_ladder", count: 1),
+)

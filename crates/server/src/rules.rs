@@ -33,6 +33,8 @@ pub struct BlockRules {
     /// The item of each block (what breaking it gives back).
     block_items: Vec<Option<ItemId>>,
     liquids: Vec<Option<LiquidCell>>,
+    climbable: Vec<bool>,
+    unrolls: Vec<Option<strata_core::content::Unroll>>,
     slipperiness: Vec<f32>,
     entities: Vec<EntityType>,
     updates: Arc<UpdateRules>,
@@ -82,6 +84,8 @@ impl BlockRules {
             items: Arc::new(content.items.clone()),
             block_items: block_items(content),
             liquids: content.liquids(),
+            climbable: content.climbable(),
+            unrolls: content.blocks.iter().map(|(_, _, b)| b.unrolls).collect(),
             slipperiness: content
                 .blocks
                 .iter()
@@ -283,6 +287,15 @@ impl BlockRules {
     }
 
     /// Fraction of a sliding speed kept per tick on top of the block.
+    pub fn is_climbable(&self, block: BlockId) -> bool {
+        self.climbable.get(usize::from(block.0)) == Some(&true)
+    }
+
+    /// A rope or a folding ladder: how it lays itself out.
+    pub fn unrolls(&self, block: BlockId) -> Option<strata_core::content::Unroll> {
+        self.unrolls.get(usize::from(block.0)).copied().flatten()
+    }
+
     pub fn slipperiness(&self, block: BlockId) -> f64 {
         self.slipperiness
             .get(usize::from(block.0))

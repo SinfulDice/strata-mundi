@@ -104,7 +104,19 @@ impl UpdateRules {
         if support.chains && cell == Cell::Block(block) {
             return Some(true);
         }
-        self.cell_is_solid(cell)
+        let held = self.cell_is_solid(cell);
+        if !support.walls || held == Some(true) {
+            return held;
+        }
+        let mut walls = Some(false);
+        for side in [Face::North, Face::South, Face::East, Face::West] {
+            match self.cell_is_solid(neighbour(side)) {
+                Some(true) => return Some(true),
+                None => walls = None,
+                Some(false) => {}
+            }
+        }
+        walls.and(held)
     }
 
     /// The variant set when `block` is placed against the `clicked` face of a block, if it

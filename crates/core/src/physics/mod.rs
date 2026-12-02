@@ -31,6 +31,11 @@ pub trait Terrain {
     fn slipperiness(&self, _x: i32, _y: i32, _z: i32) -> f64 {
         DEFAULT_SLIPPERINESS
     }
+
+    /// A rope or a ladder: a body inside climbs.
+    fn climbable(&self, _x: i32, _y: i32, _z: i32) -> bool {
+        false
+    }
 }
 
 /// A plain solidity test is a world without liquids.
@@ -40,17 +45,23 @@ impl<F: Fn(i32, i32, i32) -> bool> Terrain for F {
     }
 }
 
-/// A world given by two lookups: solidity and liquids.
-pub struct TerrainFns<S, L> {
+/// A world given by three lookups: solidity, liquids and what is climbed.
+pub struct TerrainFns<S, L, C> {
     pub solid: S,
     pub liquid: L,
+    pub climbable: C,
 }
 
-impl<S, L> Terrain for TerrainFns<S, L>
+impl<S, L, C> Terrain for TerrainFns<S, L, C>
 where
     S: Fn(i32, i32, i32) -> bool,
     L: Fn(i32, i32, i32) -> Option<LiquidCell>,
+    C: Fn(i32, i32, i32) -> bool,
 {
+    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
+        (self.climbable)(x, y, z)
+    }
+
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {
         (self.solid)(x, y, z)
     }

@@ -195,6 +195,9 @@ impl Game {
         let mut heap = self.drop_broken(block, pos);
         self.count_block("mined", block);
         self.stop_break();
+        if let Some(rolled) = self.roll_up(loader, pos, block, &mut changes) {
+            heap.push((rolled.item, rolled.count));
+        }
         self.set_block(loader, pos, BlockId::AIR, &mut changes);
         match area {
             Some((cells, tool)) => self.break_area(loader, (cells, &tool), &mut heap, &mut changes),

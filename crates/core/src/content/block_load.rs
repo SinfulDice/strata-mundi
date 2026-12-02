@@ -91,6 +91,17 @@ pub(super) fn load_blocks(
                 "only solid blocks without contents nor anchor may have an overhang (they fall)",
             ));
         }
+        let unrolls = value.unrolls.filter(|unroll| {
+            let valid = !(value.solid || value.rooted || value.hanging)
+                && unroll.length.is_none_or(|n| n > 0);
+            if !valid {
+                errors.push(PackError::invalid(
+                    &source,
+                    "unrolls: neither solid, rooted nor hanging, and a length above 0",
+                ));
+            }
+            valid
+        });
         let block_particles =
             particle::block_particles(&value.particles, particles, &source, &mut *errors);
         let fluid_def = value.fluid;
@@ -137,6 +148,8 @@ pub(super) fn load_blocks(
             worked: Vec::new(),
             overhang: value.overhang.map(|span| span.min(MAX_OVERHANG)),
             anchor: value.anchor,
+            climbable: value.climbable,
+            unrolls,
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         let lit = facing::lit_look(&placement, textures, &source, errors);

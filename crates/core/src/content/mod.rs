@@ -34,7 +34,7 @@ pub use attached::{AttachedSides, Attachment};
 pub use bed::{BedHalf, BedPart, Beds};
 pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, MAX_OVERHANG, Orientation, Placement,
-    RenderKind,
+    RenderKind, Unroll,
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
@@ -285,6 +285,14 @@ impl Content {
         self.blocks
             .iter()
             .map(|(_, _, block)| block.solid)
+            .collect()
+    }
+
+    /// Whether each block (by `BlockId`) is climbed (ropes, ladders).
+    pub fn climbable(&self) -> Vec<bool> {
+        self.blocks
+            .iter()
+            .map(|(_, _, block)| block.climbable)
             .collect()
     }
 

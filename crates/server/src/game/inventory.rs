@@ -215,6 +215,12 @@ impl Game {
             .map(|stack| stack.item)
     }
 
+    /// How many items the selected hotbar slot holds.
+    pub(super) fn held_stack_count(&self) -> Option<u16> {
+        let inventory = self.ecs.inventories.get(self.player)?;
+        inventory.selected_stack().map(|stack| stack.count)
+    }
+
     /// Survival: one held item is used up (a block placed, a boat put down).
     pub(super) fn consume_held(&mut self) {
         if self.is_creative() {

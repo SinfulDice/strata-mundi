@@ -30,6 +30,7 @@ mod orbs;
 mod placing;
 mod player;
 mod policy;
+mod rope;
 mod stats;
 mod storage;
 mod temperature;
@@ -378,6 +379,9 @@ mod input_order_tests;
 
 #[cfg(test)]
 mod storage_tests;
+
+#[cfg(test)]
+mod rope_tests;
 
 #[cfg(test)]
 mod storage_rule_tests;

@@ -1,0 +1,27 @@
+// A hanging rope: one twisted hemp strand down the middle (drawn crossed, like a plant).
+Sprite(
+    colors: {
+        'o': ("rope", 0),
+        'r': ("rope", 1),
+        'R': ("rope", 2),
+        'W': ("rope", 3),
+    },
+    rows: [
+        "......oRrWo.....",
+        "......orRro.....",
+        "......oWrRo.....",
+        "......orRro.....",
+        "......oRrWo.....",
+        "......orRro.....",
+        "......oWrRo.....",
+        "......orRro.....",
+        "......oRrWo.....",
+        "......orRro.....",
+        "......oWrRo.....",
+        "......orRro.....",
+        "......oRrWo.....",
+        "......orRro.....",
+        "......oWrRo.....",
+        "......orRro.....",
+    ],
+)

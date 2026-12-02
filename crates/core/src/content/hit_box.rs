@@ -54,16 +54,28 @@ impl HitBox {
 }
 
 /// What holds a block up: the neighbour on `side` must be solid (or the same block when
-/// `chains`).
+/// `chains`), or, with `walls`, any solid neighbour beside it (a rope tied to a wall).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Support {
     pub side: Face,
     pub chains: bool,
+    pub walls: bool,
 }
 
 impl Support {
     pub(super) const fn new(side: Face, chains: bool) -> Self {
-        Self { side, chains }
+        Self {
+            side,
+            chains,
+            walls: false,
+        }
+    }
+
+    pub(super) const fn or_walls(self) -> Self {
+        Self {
+            walls: true,
+            ..self
+        }
     }
 }
 

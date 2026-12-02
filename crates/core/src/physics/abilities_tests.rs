@@ -188,3 +188,53 @@ fn swimming_or_flying_ends_a_dash() {
     run(&mut body, input(false, false, false), &settings, 1);
     assert_eq!(body.abilities.dash_left, 0);
 }
+
+/// A rope hanging in the column x = 0, z = 0 from y = 0 to y = 20, over a floor at -1.
+struct RopeWell;
+
+impl crate::physics::Terrain for RopeWell {
+    fn solid(&self, _x: i32, y: i32, _z: i32) -> bool {
+        y < -1
+    }
+
+    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
+        x == 0 && z == 0 && (0..20).contains(&y)
+    }
+}
+
+fn on_rope(input: MoveInput, ticks: u32) -> Body {
+    let mut body = Body::at(DVec3::new(0.5, 10.0, 0.5));
+    for _ in 0..ticks {
+        step(&mut body, &input, &MovementSettings::default(), &RopeWell);
+    }
+    body
+}
+
+#[test]
+fn a_rope_is_climbed_held_and_slid_down_slowly() {
+    let up = on_rope(input(true, false, false), 20);
+    assert!(up.position.y > 11.8, "climbed to {}", up.position.y);
+    let held = on_rope(
+        MoveInput {
+            sneak: true,
+            ..MoveInput::default()
+        },
+        20,
+    );
+    assert!(
+        (held.position.y - 10.0).abs() < 0.1,
+        "held at {}",
+        held.position.y
+    );
+    let slid = on_rope(MoveInput::default(), 20);
+    assert!(
+        slid.position.y < 9.0 && slid.position.y > 7.5,
+        "slid to {}",
+        slid.position.y
+    );
+    assert!(
+        slid.velocity.y >= -2.0,
+        "no faster than a slide: {}",
+        slid.velocity.y
+    );
+}

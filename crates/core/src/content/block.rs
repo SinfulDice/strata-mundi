@@ -267,6 +267,35 @@ pub struct BlockDef {
     /// a falling block stops above it.
     #[serde(default)]
     pub anchor: bool,
+    /// Bodies inside it climb (up while moving or jumping, held while sneaking, sliding
+    /// down slowly otherwise): ropes, ladders.
+    #[serde(default)]
+    pub climbable: bool,
+    /// A rope or a folding ladder: placed, it unrolls down (or unfolds up); see `Unroll`.
+    #[serde(default)]
+    pub unrolls: Option<Unroll>,
+}
+
+/// How a rope or a folding ladder lays itself out. Each length is held by the solid
+/// block or the length it hangs from (or stands on), or by a solid wall beside it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Unroll {
+    /// Unfolds upward from where it is put (a ladder), instead of hanging down (a rope).
+    #[serde(default)]
+    pub upward: bool,
+    /// `None`: one item per length, as far as the held stack goes, and breaking a length
+    /// takes back the ones beyond it (a rope). `Some(n)`: one item unfolds up to `n`
+    /// lengths, and breaking any of them folds the whole thing back into one item.
+    #[serde(default)]
+    pub length: Option<u16>,
+}
+
+impl Unroll {
+    /// The side it grows toward.
+    pub const fn toward(self) -> Face {
+        if self.upward { Face::Up } else { Face::Down }
+    }
 }
 
 fn default_slipperiness() -> f32 {
@@ -325,6 +354,8 @@ pub struct Block {
     pub worked: Vec<(Identifier, super::Worked)>,
     pub overhang: Option<u8>,
     pub anchor: bool,
+    pub climbable: bool,
+    pub unrolls: Option<Unroll>,
 }
 
 impl Block {
@@ -361,6 +392,8 @@ impl Block {
             worked: Vec::new(),
             overhang: None,
             anchor: false,
+            climbable: false,
+            unrolls: None,
         }
     }
 
@@ -378,6 +411,9 @@ impl Block {
     /// Side of the neighbour that must stay solid under it, and whether the same block may
     /// stand in for it (vines hang from vines).
     pub fn support(&self) -> Option<Support> {
+        if let Some(unroll) = self.unrolls {
+            return Some(Support::new(unroll.toward().opposite(), true).or_walls());
+        }
         match (self.attachment, self.rooted, self.hanging) {
             (Some(a), _, _) => Some(Support::new(a.support, false)),
             (None, true, _) => Some(Support::new(Face::Down, false)),

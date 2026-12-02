@@ -29,6 +29,7 @@ pub struct BlockInfo {
     hit_boxes: Vec<Option<HitBox>>,
     items: Vec<Option<ItemId>>,
     liquids: Vec<Option<LiquidCell>>,
+    climbable: Vec<bool>,
     sources: Vec<bool>,
     /// Which blocks need support, to predict placements as the server judges them.
     pub updates: UpdateRules,
@@ -50,6 +51,7 @@ impl BlockInfo {
             .map(|(key, _, _)| content.block_name(key).and_then(|id| content.items.key(id)))
             .collect();
         let liquids = content.liquids();
+        let content_climbable = content.climbable();
         let sources = content
             .blocks
             .iter()
@@ -63,6 +65,7 @@ impl BlockInfo {
             hit_boxes,
             items,
             liquids,
+            climbable: content_climbable,
             sources,
         }
     }
@@ -76,6 +79,10 @@ impl BlockInfo {
 
     pub fn hit_box(&self, block: BlockId) -> Option<HitBox> {
         self.hit_boxes.get(usize::from(block.0)).copied().flatten()
+    }
+
+    pub fn is_climbable(&self, block: BlockId) -> bool {
+        self.climbable.get(usize::from(block.0)) == Some(&true)
     }
 
     pub fn liquid(&self, block: BlockId) -> Option<LiquidCell> {

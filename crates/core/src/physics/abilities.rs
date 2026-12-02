@@ -107,6 +107,30 @@ pub(super) fn climb(
     };
 }
 
+/// Blocks per second up a rope or a ladder (the speed of climbing walls), and the
+/// slowest slide down it: slower than a fall (`FALLING_SPEED`), so no fall damage.
+const ROPE_CLIMB_SPEED: f64 = 2.4;
+const ROPE_SLIDE_SPEED: f64 = 2.0;
+
+/// After moving on dry land, inside a rope or a ladder: jumping or moving forward climbs,
+/// sneaking holds on, anything else slides down slowly.
+pub(super) fn climb_rope(
+    body: &mut Body,
+    input: &MoveInput,
+    climbable: &impl Fn(i32, i32, i32) -> bool,
+) {
+    if !body.aabb().collides(climbable) {
+        return;
+    }
+    body.velocity.y = if input.jump || input.wish[1] > 0.0 {
+        body.velocity.y.max(ROPE_CLIMB_SPEED)
+    } else if input.sneak {
+        0.0
+    } else {
+        body.velocity.y.max(-ROPE_SLIDE_SPEED)
+    };
+}
+
 fn against_wall(body: &Body, wish: DVec2, solid: &impl Fn(i32, i32, i32) -> bool) -> bool {
     let ahead = wish.normalize_or_zero() * 0.1;
     if ahead == DVec2::ZERO {

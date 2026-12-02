@@ -25,6 +25,11 @@ impl Terrain for WorldTerrain<'_> {
         self.rules.liquid(block)
     }
 
+    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
+        (self.loader.block(BlockPos::new(x, y, z)))
+            .is_some_and(|block| self.rules.is_climbable(block))
+    }
+
     fn slipperiness(&self, x: i32, y: i32, z: i32) -> f64 {
         self.loader
             .block(BlockPos::new(x, y, z))

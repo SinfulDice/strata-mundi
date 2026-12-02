@@ -1,0 +1,6 @@
+// Three plant fibres twisted end to end.
+Shaped(
+    pattern: ["F", "F", "F"],
+    key: {'F': Item("strata:plant_fiber")},
+    result: Result(item: "strata:rope", count: 4),
+)

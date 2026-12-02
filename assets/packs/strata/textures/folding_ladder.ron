@@ -1,0 +1,26 @@
+// Side of a folding ladder: two rails and a rung every four pixels, open between.
+Sprite(
+    colors: {
+        'o': ("oak_wood", 0),
+        'r': ("oak_wood", 2),
+        'R': ("oak_wood", 3),
+    },
+    rows: [
+        "oR............Ro",
+        "oRrrrrrrrrrrrrRo",
+        "oRooooooooooooRo",
+        "oR............Ro",
+        "oR............Ro",
+        "oRrrrrrrrrrrrrRo",
+        "oRooooooooooooRo",
+        "oR............Ro",
+        "oR............Ro",
+        "oRrrrrrrrrrrrrRo",
+        "oRooooooooooooRo",
+        "oR............Ro",
+        "oR............Ro",
+        "oRrrrrrrrrrrrrRo",
+        "oRooooooooooooRo",
+        "oR............Ro",
+    ],
+)

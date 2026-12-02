@@ -1,0 +1,18 @@
+// Folding ladder: one item unfolds up to four blocks high against anything; climbed like
+// a rope; breaking any rung folds the whole ladder back into one item, so it is put up
+// and taken down in a moment.
+Block(
+    textures: Column(end: "strata:folding_ladder_top", side: "strata:folding_ladder"),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    tool: Some(BlockTool(kind: "strata:axe")),
+    loot: Some("strata:nothing"),
+    sound: Some("strata:wood"),
+    category: Some("strata:tools"),
+    max_stack: 16,
+    climbable: true,
+    unrolls: Some(Unroll(upward: true, length: Some(4))),
+    flammability: Some((catch: 5, burn: 20)),
+)

@@ -167,6 +167,8 @@ pub fn step(
             after_dry_move(body, input, settings, wish, blocked, &solid);
             if walking && !body.flying {
                 abilities::climb(body, input, &settings.mobility, wish, &solid);
+                let climbable = |x, y, z| !settings.no_clip && terrain.climbable(x, y, z);
+                abilities::climb_rope(body, input, &climbable);
             }
         }
         Some(motion) => {

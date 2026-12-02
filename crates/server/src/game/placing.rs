@@ -20,9 +20,12 @@ impl Game {
         face: Face,
         block: BlockId,
     ) -> Vec<BlockChange> {
-        let Some(target) = self.placement_target(loader, against, face) else {
+        let extended = self.rope_end(loader, against, block);
+        let target = extended.or_else(|| self.placement_target(loader, against, face));
+        let Some(target) = target else {
             return Vec::new();
         };
+        let reached = if extended.is_some() { against } else { target };
         let world = Bounded {
             loader,
             border: self.border,
@@ -39,9 +42,10 @@ impl Game {
         let head = variant.and_then(|variant| self.bed_head(loader, target, variant));
         let allowed = ((self.rules.is_placeable(block) && held) || bag)
             && self.may_place(block)
-            && self.in_reach(target)
+            && self.in_reach(reached)
             && !self.blocks_a_player(target, block)
             && head.is_some()
+            && self.may_unroll_at(loader, target, block)
             && self.take_action();
         let mut changes = Vec::new();
         if let (true, Some(variant)) = (allowed, variant) {
@@ -55,6 +59,7 @@ impl Game {
             } else {
                 self.consume_held();
             }
+            self.unroll(loader, target, variant, &mut changes);
         }
         changes
     }

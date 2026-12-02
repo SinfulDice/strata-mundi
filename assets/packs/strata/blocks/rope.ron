@@ -1,0 +1,14 @@
+// Rope: put against a wall or under a block, it unrolls down to the ground (one rope per
+// block) and is climbed like a ladder; breaking a length rolls up everything below it.
+Block(
+    textures: All("strata:rope"),
+    render: Cross,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.3,
+    sound: Some("strata:wool"),
+    category: Some("strata:tools"),
+    climbable: true,
+    unrolls: Some(Unroll()),
+    flammability: Some((catch: 15, burn: 60)),
+)
