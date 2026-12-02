@@ -168,11 +168,13 @@ fn draw_node(node: &Node, parent: Rect, d: &mut Draw<'_, '_>) {
             anchor,
             at,
             size,
+            color,
         } => {
             let rect = parent.place(*anchor, d.ctx.offset(id, *at), *size);
             let theme = d.theme();
             let (light, dark) = (theme.panel_light.0, theme.panel_dark.0);
-            let fill = d.model.color(id).unwrap_or(light);
+            let named = color.as_ref().and_then(|name| theme.bars.get(name));
+            let fill = (d.model.color(id)).unwrap_or(named.map_or(light, |c| c.0));
             d.painter.fill(rect, fill);
             d.painter.bevel(rect, light, dark);
         }

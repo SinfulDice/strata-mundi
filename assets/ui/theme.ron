@@ -40,7 +40,8 @@ Theme(
         // a blanket, the spawn point gold.
         "landmark_bed": "#e05040",
         "landmark_spawn": "#f2cf45",
-        // Text written on a book's page.
+        // A book's page and the text written on it.
+        "paper": "#e8dcbc",
         "ink": "#2a2018",
     },
     hurt: "#c0201870",

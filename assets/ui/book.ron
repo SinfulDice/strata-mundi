@@ -12,7 +12,7 @@ Screen(
             children: [
                 Label(id: "heading", anchor: Top, at: (0, 5), text: "@heading"),
                 Label(id: "author", anchor: Top, at: (0, 15), text: "@author", dim: true),
-                Band(id: "paper", anchor: Top, at: (0, 27), size: (180, 130)),
+                Band(id: "paper", anchor: Top, at: (0, 27), size: (180, 130), color: Some("paper")),
                 Label(id: "page_text", anchor: TopLeft, at: (14, 31), text: "@page_text", wrap: Some(168), color: Some("ink")),
                 Button(id: "previous", anchor: TopLeft, at: (8, 160), size: (20, 14), text: "ui-book-previous"),
                 Label(id: "page_number", anchor: Top, at: (0, 163), text: "@page_number", dim: true),
