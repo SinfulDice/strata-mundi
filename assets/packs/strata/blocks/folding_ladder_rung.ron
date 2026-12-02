@@ -1,0 +1,15 @@
+// The lengths of a folding ladder above its foot: they stand only on the length below
+// and give nothing back on their own (the foot holds the item).
+Block(
+    textures: Column(end: "strata:folding_ladder_top", side: "strata:folding_ladder"),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    tool: Some(BlockTool(kind: "strata:axe")),
+    loot: Some("strata:nothing"),
+    sound: Some("strata:wood"),
+    has_item: false,
+    climbable: true,
+    flammability: Some((catch: 5, burn: 20)),
+)

@@ -60,3 +60,4 @@ ui-book-title = BUK NAEM…
 ui-book-confirm = SIGN AN CLOZE
 ui-book-cancel = NOPE
 ui-book-close = CLOZE
+block-strata-folding_ladder_rung = FOLDY CLIMBR

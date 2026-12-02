@@ -60,3 +60,4 @@ ui-book-title = Book title…
 ui-book-confirm = Sign and close
 ui-book-cancel = Cancel
 ui-book-close = Close
+block-strata-folding_ladder_rung = Folding Ladder

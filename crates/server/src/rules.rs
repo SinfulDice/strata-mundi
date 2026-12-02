@@ -34,7 +34,7 @@ pub struct BlockRules {
     block_items: Vec<Option<ItemId>>,
     liquids: Vec<Option<LiquidCell>>,
     climbable: Vec<bool>,
-    unrolls: Vec<Option<strata_core::content::Unroll>>,
+    unrolls: Vec<Option<strata_core::content::Unrolled>>,
     sleeping_spots: Vec<Option<strata_core::content::SleepingSpot>>,
     slipperiness: Vec<f32>,
     entities: Vec<EntityType>,
@@ -304,7 +304,7 @@ impl BlockRules {
     }
 
     /// A rope or a folding ladder: how it lays itself out.
-    pub fn unrolls(&self, block: BlockId) -> Option<strata_core::content::Unroll> {
+    pub fn unrolls(&self, block: BlockId) -> Option<strata_core::content::Unrolled> {
         self.unrolls.get(usize::from(block.0)).copied().flatten()
     }
 

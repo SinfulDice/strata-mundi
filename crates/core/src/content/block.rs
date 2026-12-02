@@ -273,46 +273,15 @@ pub struct BlockDef {
     pub climbable: bool,
     /// A rope or a folding ladder: placed, it unrolls down (or unfolds up); see `Unroll`.
     #[serde(default)]
-    pub unrolls: Option<Unroll>,
+    pub unrolls: Option<super::Unroll>,
     /// Slept in like a bed (at night, no danger near) without setting the respawn point:
     /// tents, sleeping bags.
     #[serde(default)]
-    pub sleeping_spot: Option<SleepingSpot>,
+    pub sleeping_spot: Option<super::SleepingSpot>,
     /// Its item lights around the player holding it (hand or off hand), 1 to 15: a
     /// lantern, a torch.
     #[serde(default)]
     pub held_light: Option<u8>,
-}
-
-/// A tent or a sleeping bag.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SleepingSpot {
-    /// Rolled up into the sleeper's inventory when the morning comes (a sleeping bag).
-    #[serde(default)]
-    pub pack_up: bool,
-}
-
-/// How a rope or a folding ladder lays itself out. Each length is held by the solid
-/// block or the length it hangs from (or stands on), or by a solid wall beside it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Unroll {
-    /// Unfolds upward from where it is put (a ladder), instead of hanging down (a rope).
-    #[serde(default)]
-    pub upward: bool,
-    /// `None`: one item per length, as far as the held stack goes, and breaking a length
-    /// takes back the ones beyond it (a rope). `Some(n)`: one item unfolds up to `n`
-    /// lengths, and breaking any of them folds the whole thing back into one item.
-    #[serde(default)]
-    pub length: Option<u16>,
-}
-
-impl Unroll {
-    /// The side it grows toward.
-    pub const fn toward(self) -> Face {
-        if self.upward { Face::Up } else { Face::Down }
-    }
 }
 
 fn default_slipperiness() -> f32 {
@@ -372,8 +341,9 @@ pub struct Block {
     pub overhang: Option<u8>,
     pub anchor: bool,
     pub climbable: bool,
-    pub unrolls: Option<Unroll>,
-    pub sleeping_spot: Option<SleepingSpot>,
+    /// Resolved once every block is known (`utility_block::resolve_unrolls`).
+    pub unrolls: Option<super::Unrolled>,
+    pub sleeping_spot: Option<super::SleepingSpot>,
     pub held_light: Option<u8>,
 }
 
@@ -433,7 +403,11 @@ impl Block {
     /// stand in for it (vines hang from vines).
     pub fn support(&self) -> Option<Support> {
         if let Some(unroll) = self.unrolls {
-            return Some(Support::new(unroll.toward().opposite(), true).or_walls());
+            let side = unroll.toward().opposite();
+            return Some(match unroll.part {
+                super::UnrollPart::Foot => Support::new(side, true).or_walls(),
+                super::UnrollPart::Rest => Support::new(side, true).or(unroll.foot),
+            });
         }
         match (self.attachment, self.rooted, self.hanging) {
             (Some(a), _, _) => Some(Support::new(a.support, false)),

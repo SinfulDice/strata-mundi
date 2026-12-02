@@ -54,12 +54,14 @@ impl HitBox {
 }
 
 /// What holds a block up: the neighbour on `side` must be solid (or the same block when
-/// `chains`), or, with `walls`, any solid neighbour beside it (a rope tied to a wall).
+/// `chains`, or the block `or`: a ladder's length on its foot), or, with `walls`, any
+/// solid neighbour beside it (a rope tied to a wall).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Support {
     pub side: Face,
     pub chains: bool,
     pub walls: bool,
+    pub or: Option<super::BlockId>,
 }
 
 impl Support {
@@ -68,6 +70,14 @@ impl Support {
             side,
             chains,
             walls: false,
+            or: None,
+        }
+    }
+
+    pub(super) const fn or(self, block: super::BlockId) -> Self {
+        Self {
+            or: Some(block),
+            ..self
         }
     }
 

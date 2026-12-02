@@ -7,6 +7,7 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "blocks/strata/folding_ladder_rung": [(version: "0.3.0", change: Added)],
         "mechanics/orientation": [(version: "0.3.0", change: Added)],
         "items/strata/written_book": [(version: "0.3.0", change: Added)],
         "items/strata/writable_book": [(version: "0.3.0", change: Added)],

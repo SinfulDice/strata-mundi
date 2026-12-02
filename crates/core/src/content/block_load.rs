@@ -19,6 +19,7 @@ pub(super) struct Presented<'a> {
 pub(super) struct BlockRefs {
     pub(super) loot: Vec<(Identifier, PathBuf)>,
     pub(super) worked: WorkedRefs,
+    pub(super) unrolls: super::utility_block::UnrollRefs,
 }
 
 pub(super) fn load_blocks(
@@ -91,7 +92,7 @@ pub(super) fn load_blocks(
                 "only solid blocks without contents nor anchor may have an overhang (they fall)",
             ));
         }
-        let unrolls = value.unrolls.filter(|unroll| {
+        let unrolls = value.unrolls.clone().filter(|unroll| {
             let valid = !(value.solid || value.rooted || value.hanging)
                 && unroll.length.is_none_or(|n| n > 0);
             if !valid {
@@ -149,11 +150,13 @@ pub(super) fn load_blocks(
             overhang: value.overhang.map(|span| span.min(MAX_OVERHANG)),
             anchor: value.anchor,
             climbable: value.climbable,
-            unrolls,
+            unrolls: None,
             sleeping_spot: value.sleeping_spot,
             held_light: value.held_light.map(|light| light.clamp(1, 15)),
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
+        refs.unrolls
+            .extend(unrolls.map(|unroll| (id.clone(), unroll, source.clone())));
         let lit = facing::lit_look(&placement, textures, &source, errors);
         let inserted = match (fluid_def, &placement) {
             (Some(def), Placement::Fixed) => {

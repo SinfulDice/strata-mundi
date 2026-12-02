@@ -101,7 +101,8 @@ impl UpdateRules {
             return Some(true);
         };
         let cell = neighbour(support.side);
-        if support.chains && cell == Cell::Block(block) {
+        let chained = support.chains && cell == Cell::Block(block);
+        if chained || support.or.is_some_and(|other| cell == Cell::Block(other)) {
             return Some(true);
         }
         let held = self.cell_is_solid(cell);

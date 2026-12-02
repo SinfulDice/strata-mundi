@@ -2,7 +2,7 @@
 
 use super::storage_tests::{item, survival};
 use super::tests::{World, block, mine, wait};
-use super::vitals_tests::give_hand;
+use super::vitals_tests::{give_hand, put_block};
 use super::*;
 use strata_core::content::Face;
 
@@ -119,9 +119,12 @@ fn a_rope_needs_a_wall_or_something_above() {
 }
 
 fn ladders_at(w: &World, x: i32, z: i32) -> usize {
-    let ladder = block(&w.content, "strata:folding_ladder");
+    let lengths = [
+        block(&w.content, "strata:folding_ladder"),
+        block(&w.content, "strata:folding_ladder_rung"),
+    ];
     (0..80)
-        .filter(|&y| w.loader.block(BlockPos::new(x, y, z)) == Some(ladder))
+        .filter(|&y| lengths.contains(&w.loader.block(BlockPos::new(x, y, z)).unwrap()))
         .count()
 }
 
@@ -171,4 +174,96 @@ fn a_folding_ladder_stops_under_a_ceiling_and_never_joins_another() {
     let beside = BlockPos::new(10, 65, 8);
     let on_top = w.game.place_block(&mut w.loader, beside, Face::Up, ladder);
     assert!(on_top.is_empty(), "the ladder is no block to lean on");
+}
+
+fn put_up_ladder(w: &mut World) {
+    give_hand(w, "strata:folding_ladder", 1);
+    let ladder = block(&w.content, "strata:folding_ladder");
+    let ground = BlockPos::new(10, 63, 8);
+    assert!(!(w.game.place_block(&mut w.loader, ground, Face::Up, ladder)).is_empty());
+    assert_eq!(ladders_at(w, 10, 8), 4);
+    wait(w, 2);
+}
+
+/// The ladder as items, plus one if its foot still stands.
+fn ladder_worth(w: &World) -> u32 {
+    let foot = block(&w.content, "strata:folding_ladder");
+    let standing = (60..70).any(|y| w.loader.block(BlockPos::new(10, y, 8)) == Some(foot));
+    ladders_owned(w) + u32::from(standing)
+}
+
+#[test]
+fn only_the_foot_of_a_ladder_holds_its_item() {
+    let mut w = survival();
+    put_up_ladder(&mut w);
+    let foot = block(&w.content, "strata:folding_ladder");
+    let rung = block(&w.content, "strata:folding_ladder_rung");
+    assert_eq!(w.loader.block(BlockPos::new(10, 64, 8)), Some(foot));
+    assert_eq!(w.loader.block(BlockPos::new(10, 67, 8)), Some(rung));
+    assert_eq!(ladder_worth(&w), 1);
+}
+
+#[test]
+fn a_hammer_through_a_ladder_gives_one_ladder_back() {
+    let mut w = survival();
+    put_up_ladder(&mut w);
+    give_hand(&mut w, "strata:iron_hammer", 1);
+    let tool = w.game.held_tool().unwrap();
+    let cells: Vec<BlockPos> = (64..68).rev().map(|y| BlockPos::new(10, y, 8)).collect();
+    let (mut heap, mut changes) = (Vec::new(), Vec::new());
+    w.game
+        .break_area(&mut w.loader, (cells, &tool), &mut heap, &mut changes);
+    w.game.spawn_loot(heap, BlockPos::new(10, 64, 8));
+    wait(&mut w, 40);
+    assert_eq!(ladders_at(&w, 10, 8), 0);
+    assert_eq!(ladder_worth(&w), 1);
+}
+
+#[test]
+fn a_ladder_losing_its_ground_drops_one_ladder() {
+    let mut w = survival();
+    put_up_ladder(&mut w);
+    let mut changes = Vec::new();
+    w.game.set_block(
+        &mut w.loader,
+        BlockPos::new(10, 63, 8),
+        BlockId::AIR,
+        &mut changes,
+    );
+    wait(&mut w, 60);
+    assert_eq!(ladders_at(&w, 10, 8), 0, "every length falls with its foot");
+    assert_eq!(ladder_worth(&w), 1);
+}
+
+#[test]
+fn a_burning_ladder_never_makes_more_than_one() {
+    let mut w = survival();
+    put_up_ladder(&mut w);
+    put_block(&mut w, BlockPos::new(11, 64, 8), "strata:fire");
+    for _ in 0..30 {
+        wait(&mut w, 100);
+        assert!(ladder_worth(&w) <= 1);
+        let rungs = ladders_at(&w, 10, 8);
+        assert!(
+            rungs == 0 || ladder_worth(&w) == 1,
+            "no length without its foot"
+        );
+    }
+}
+
+#[test]
+fn a_hammer_through_a_rope_keeps_one_item_per_length() {
+    let mut w = ravine();
+    unroll(&mut w, 6);
+    give_hand(&mut w, "strata:iron_hammer", 1);
+    let tool = w.game.held_tool().unwrap();
+    let cells = vec![TOP, BlockPos::new(10, 61, 8)];
+    let (mut heap, mut changes) = (Vec::new(), Vec::new());
+    w.game
+        .break_area(&mut w.loader, (cells, &tool), &mut heap, &mut changes);
+    w.game.spawn_loot(heap, TOP);
+    wait(&mut w, 200);
+    let standing = u32::try_from(ropes_at(&w)).unwrap();
+    assert_eq!(standing, 4, "the walls hold the rest");
+    assert_eq!(ropes_owned(&w) + standing, 6);
 }

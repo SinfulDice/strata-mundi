@@ -60,3 +60,4 @@ ui-book-title = Titre du livre…
 ui-book-confirm = Signer et fermer
 ui-book-cancel = Annuler
 ui-book-close = Fermer
+block-strata-folding_ladder_rung = Échelle pliante

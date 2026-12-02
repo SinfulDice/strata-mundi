@@ -26,6 +26,7 @@ mod textures;
 mod tint;
 mod tool;
 mod turned;
+mod utility_block;
 mod worked;
 
 pub use crate::cooking::FurnaceDef;
@@ -34,7 +35,7 @@ pub use attached::{AttachedSides, Attachment};
 pub use bed::{BedHalf, BedPart, Beds};
 pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, MAX_OVERHANG, Orientation, Placement,
-    RenderKind, SleepingSpot, Unroll,
+    RenderKind,
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
@@ -66,6 +67,7 @@ pub use tags::{ItemTags, TagDef};
 pub use textures::{MAX_LAYERS, TextureLayout, TextureLibrary, missing_id, position_hash};
 pub use tint::{BiomeTints, BlockTint, Tint, TintFaces, TintKind, UNTINTED_ALPHA};
 pub use tool::{BlockTool, TICKS_PER_SECOND, ToolDef, crack_progress, crack_stage};
+pub use utility_block::{SleepingSpot, Unroll, UnrollPart, Unrolled};
 pub use worked::{Worked, WorkedDef};
 
 use crate::audio::{self, Sounds};
@@ -201,6 +203,7 @@ impl Content {
         let statistics = crate::stats::StatisticDefs::load(packs, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
+        utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
         let translations = Translations::load(&presentation, &mut errors);
         let crack_stages = cracks::load_cracks(&presentation, &textures, &mut errors);
         let cinematics = cinematic::load(packs, &mut errors);
