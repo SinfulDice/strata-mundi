@@ -45,6 +45,10 @@ pub struct ResultDef {
     pub item: Identifier,
     #[serde(default = "one")]
     pub count: u16,
+    /// A copy: the grid's item of the result's kind (a signed book) stays in the grid,
+    /// and the results get its book (`book::Book`), one copy generation further.
+    #[serde(default)]
+    pub copy: bool,
 }
 
 fn one() -> u16 {
@@ -103,6 +107,8 @@ pub struct Recipe {
     pub count: u16,
     /// Known from the start of a game, before any discovery.
     pub starting: bool,
+    /// The result copies the book of the grid's item of its kind, which stays.
+    pub copies: bool,
 }
 
 impl Recipe {
@@ -215,6 +221,7 @@ fn resolve(
         result: item,
         count: result.count.clamp(1, max),
         starting,
+        copies: result.copy,
     })
 }
 

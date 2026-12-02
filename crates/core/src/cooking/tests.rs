@@ -44,6 +44,7 @@ fn items() -> Registry<ItemId, Item> {
             kit: None,
             upgrade: module,
             bag: None,
+            utility: Default::default(),
             gear: Default::default(),
         };
         items.insert(id(name), item);

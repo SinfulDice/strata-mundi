@@ -197,6 +197,7 @@ mod tests {
                 kit: None,
                 upgrade: None,
                 bag: None,
+                utility: Default::default(),
                 gear: Default::default(),
             };
             items.insert(format!("strata:{name}").parse().unwrap(), item);

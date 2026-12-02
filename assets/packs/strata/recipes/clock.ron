@@ -1,0 +1,6 @@
+// A gold case around copper works.
+Shaped(
+    pattern: [" G ", "GCG", " G "],
+    key: {'G': Item("strata:gold_ingot"), 'C': Item("strata:copper_ingot")},
+    result: Result(item: "strata:clock", count: 1),
+)

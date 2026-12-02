@@ -55,6 +55,10 @@ pub struct InterfaceSettings {
     pub temperature_edges: bool,
     /// The mana bar shows, empty, before there is any magic.
     pub show_empty_mana: bool,
+    /// The heading strip at the top of the screen (points, bed, spawn point).
+    pub heading_strip: bool,
+    /// The coordinates of the feet in a corner of the HUD.
+    pub show_coordinates: bool,
     /// Stop the world in every menu, not only in the pause menu (off, like Minecraft).
     pub pause_in_menus: bool,
     /// HUD elements moved in the editor: offset from their anchor, by element id.
@@ -73,6 +77,8 @@ impl Default for InterfaceSettings {
             hurt_flash: true,
             temperature_edges: true,
             show_empty_mana: false,
+            heading_strip: true,
+            show_coordinates: false,
             pause_in_menus: false,
             hud: BTreeMap::new(),
         }

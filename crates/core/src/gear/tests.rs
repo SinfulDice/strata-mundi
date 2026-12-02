@@ -149,6 +149,7 @@ fn armor_items() -> (Registry<ItemId, Item>, ItemId, ItemId) {
             kit: None,
             upgrade: None,
             bag: None,
+            utility: Default::default(),
             gear: resolved.gear,
         };
         items.insert(id(name), item).unwrap()

@@ -133,6 +133,15 @@ pub struct BiomeInfo {
     pub tints: BiomeTints,
 }
 
+/// A place the heading strip and the compass can point at. Kinds name what it is
+/// (`strata:spawn`, `strata:bed`; beacons and quests later), so new ones need no new
+/// message.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Landmark {
+    pub kind: Identifier,
+    pub position: [f64; 3],
+}
+
 /// State broadcast by the server.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum ServerMessage {
@@ -254,6 +263,8 @@ pub enum ServerMessage {
     Statistics(Box<strata_core::stats::Statistics>),
     /// A short line over the hotbar (and in the console): a bed, a gravestone…
     Notice(Feedback),
+    /// The player's landmarks in their dimension (on arrival and when one changes).
+    Landmarks(Vec<Landmark>),
 }
 
 #[cfg(test)]

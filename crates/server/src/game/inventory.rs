@@ -104,6 +104,7 @@ impl Game {
             }
             InventoryRequest::OpenBag(slot) => self.open_bag(loader, slot),
             InventoryRequest::Tank => self.tank_click(loader),
+            InventoryRequest::TurnCompass { slot, target } => self.turn_compass(slot, target),
             InventoryRequest::Click { slot, click } if self.touches_pinned(slot, click) => {}
             InventoryRequest::Click { slot, click } => {
                 // A shift click from the inventory sends items into the storage; by hand,

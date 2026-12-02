@@ -37,6 +37,7 @@ pub(super) fn items() -> Registry<ItemId, Item> {
             kit: None,
             upgrade: None,
             bag: None,
+            utility: Default::default(),
             gear: Default::default(),
         };
         items.insert(id(name), item);
@@ -58,6 +59,7 @@ fn shaped(width: usize, cells: Vec<Option<Ingredient>>, result: ItemId, count: u
         result,
         count,
         starting: true,
+        copies: false,
     }
 }
 
@@ -71,6 +73,7 @@ fn recipes() -> Recipes {
                 result: OAK,
                 count: 4,
                 starting: true,
+                copies: false,
             },
         ),
         (
@@ -93,6 +96,7 @@ fn recipes() -> Recipes {
                 result: MUD,
                 count: 2,
                 starting: false,
+                copies: false,
             },
         ),
     ];

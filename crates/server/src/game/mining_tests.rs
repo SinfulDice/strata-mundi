@@ -37,6 +37,7 @@ pub(super) fn add_pickaxe(content: &mut Content) {
         kit: None,
         upgrade: None,
         bag: None,
+        utility: Default::default(),
         gear: Default::default(),
     };
     content

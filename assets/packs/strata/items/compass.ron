@@ -1,0 +1,3 @@
+// Points to the spawn point or the bed (a right click in the air turns it from one to
+// the other); its line shows over the hotbar while it is in either hand.
+Item(texture: "strata:compass", max_stack: 1, category: Some("strata:tools"), utility: (instrument: Some(Compass)))

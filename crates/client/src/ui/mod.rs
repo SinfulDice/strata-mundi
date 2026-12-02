@@ -17,7 +17,8 @@ pub use atlas::{ICON_SIZE, UiAtlas, item_icon};
 pub use def::{Node, ScreenDef};
 pub use focus::{Direction, navigate};
 pub use model::{
-    Badge, Hit, HitKind, ListRow, LogLine, OptionRow, ScreenModel, SlotMark, SlotPress, Tone,
+    Badge, HeadingMark, Hit, HitKind, ListRow, LogLine, MarkLook, OptionRow, ScreenModel, SlotMark,
+    SlotPress, Tone,
 };
 pub use painter::{Painter, UiVertex, auto_scale};
 pub use pointer::{RowPart, SLIDER_KNOB, row_part, row_zones, track_fraction, wheel_adjusts};

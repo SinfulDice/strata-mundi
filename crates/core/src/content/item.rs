@@ -58,6 +58,54 @@ pub struct ItemDef {
     /// Makes it a bag that carries items (a backpack, a pouch); such an item never stacks.
     #[serde(default)]
     pub bag: Option<crate::bag::BagDef>,
+    /// What it shows or does in hand (compass, clock, book, lantern).
+    #[serde(default)]
+    pub utility: UtilityDef,
+}
+
+/// What a utility item shows or does while held, as written.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UtilityDef {
+    #[serde(default)]
+    pub instrument: Option<Instrument>,
+    #[serde(default)]
+    pub book: Option<BookDef>,
+    /// Light around the player holding it (hand or off hand), 1 to 15 (a lantern).
+    #[serde(default)]
+    pub held_light: Option<u8>,
+}
+
+/// An instrument read while held.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum Instrument {
+    /// Points to the world's spawn point or the player's bed (chosen by using it).
+    Compass,
+    /// Tells the time of day.
+    Clock,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub enum BookDef {
+    /// Written in by the player; signing it makes it this item (no longer changed).
+    Writable(Identifier),
+    /// Signed: read only, copied with a recipe.
+    Written,
+}
+
+/// What a utility item does, resolved.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ItemUtility {
+    pub instrument: Option<Instrument>,
+    pub book: Option<BookKind>,
+    pub held_light: Option<u8>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BookKind {
+    /// Signing it makes it this item.
+    Writable(ItemId),
+    Written,
 }
 
 /// Where a worn item goes: an armour slot, an accessory slot (two rings, an amulet, a
@@ -126,6 +174,7 @@ pub struct Item {
     pub bag: Option<crate::bag::BagDef>,
     /// Tier, weapon and armour stats.
     pub gear: ItemGear,
+    pub utility: ItemUtility,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -176,11 +225,13 @@ pub(super) fn load_items(
                 kit: None,
                 upgrade: None,
                 bag: None,
+                utility: Default::default(),
                 gear: ItemGear::default(),
             },
         );
     }
     let mut remainders = Vec::new();
+    let mut books = Vec::new();
     for (id, Sourced { value, source }) in packs.layered::<ItemDef>("items", errors) {
         let texture = textures.layer(&value.texture).unwrap_or_else(|| {
             errors.push(PackError::invalid(
@@ -222,15 +273,24 @@ pub(super) fn load_items(
             upgrade: value.upgrade,
             bag: value.bag,
             gear: resolved.gear,
+            utility: ItemUtility {
+                instrument: value.utility.instrument,
+                book: None,
+                held_light: value.utility.held_light.map(|light| light.clamp(1, 15)),
+            },
         };
         match items.insert(id.clone(), item) {
-            Some(key) => remainders.extend(value.remainder.map(|left| (key, left, source))),
+            Some(key) => {
+                remainders.extend(value.remainder.map(|left| (key, left, source.clone())));
+                books.extend(value.utility.book.map(|book| (key, book, source)));
+            }
             None => errors.push(PackError::invalid(
                 &source,
                 format!("`{id}` is already a block item"),
             )),
         }
     }
+    resolve_books(&mut items, books, errors);
     for (key, left, source) in remainders {
         let found = items.key(&left);
         if found.is_none() {
@@ -244,6 +304,32 @@ pub(super) fn load_items(
         }
     }
     items
+}
+
+/// Books name the item they become once signed: resolved once every item is known.
+fn resolve_books(
+    items: &mut Registry<ItemId, Item>,
+    books: Vec<(ItemId, BookDef, std::path::PathBuf)>,
+    errors: &mut Vec<PackError>,
+) {
+    for (key, book, source) in books {
+        let kind = match book {
+            BookDef::Written => Some(BookKind::Written),
+            BookDef::Writable(signed) => {
+                let found = items.key(&signed);
+                if found.is_none() {
+                    errors.push(PackError::invalid(
+                        &source,
+                        format!("book: unknown signed item `{signed}`"),
+                    ));
+                }
+                found.map(BookKind::Writable)
+            }
+        };
+        if let Some(item) = items.get_mut(key) {
+            item.utility.book = kind;
+        }
+    }
 }
 
 fn item_action(

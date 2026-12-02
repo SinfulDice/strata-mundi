@@ -179,6 +179,13 @@ pub enum Node {
         at: (i32, i32),
         size: (u32, u32),
     },
+    /// A heading strip: the model's marks (points, ticks, landmarks) across its width.
+    Heading {
+        id: String,
+        anchor: Anchor,
+        at: (i32, i32),
+        size: (u32, u32),
+    },
 }
 
 fn one() -> u32 {
@@ -205,6 +212,7 @@ impl Node {
             | Self::Crosshair { at, .. }
             | Self::Gauge { at, .. }
             | Self::Band { at, .. }
+            | Self::Heading { at, .. }
             | Self::Log { at, .. } => Some(*at),
         }
     }
@@ -230,6 +238,7 @@ impl Node {
             | Self::Crosshair { id, .. }
             | Self::Gauge { id, .. }
             | Self::Band { id, .. }
+            | Self::Heading { id, .. }
             | Self::Log { id, .. } => Some(id),
         }
     }

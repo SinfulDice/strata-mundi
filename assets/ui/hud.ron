@@ -5,13 +5,18 @@
 // colours are in theme.ron. No armour bar: protection shows in the inventory. The
 // temperature is a scale (cold to hot, comfortable in the middle third) with a marker; its
 // label shows away from comfort, its hint for a few seconds when it gets worse. Under the
-// crosshair, the recharge of the next blow while it is not full (option).
+// crosshair, the recharge of the next blow while it is not full (option). At the top, the
+// heading strip (option) over the aimed block's name; the coordinates (option) in the top
+// right corner; a compass's or a clock's line over the hotbar while one is held.
 Screen(
     root: [
         Crosshair(id: "crosshair", anchor: Center, at: (0, 0)),
         Gauge(id: "use", anchor: Center, at: (0, 12), size: (32, 4), optional: true),
         Gauge(id: "attack", anchor: Center, at: (0, 10), size: (20, 3), optional: true),
-        Label(id: "target", anchor: Top, at: (0, 4), text: "@target", boxed: true),
+        Heading(id: "heading", anchor: Top, at: (0, 2), size: (200, 12)),
+        Label(id: "target", anchor: Top, at: (0, 17), text: "@target", boxed: true),
+        Label(id: "coordinates", anchor: TopRight, at: (-4, 4), text: "@coordinates", boxed: true),
+        Label(id: "instrument", anchor: Bottom, at: (0, -76), text: "@instrument", boxed: true),
         Gauge(id: "health", anchor: TopLeft, at: (4, 4), size: (104, 8), optional: true),
         Gauge(id: "stamina", anchor: TopLeft, at: (4, 14), size: (84, 5), optional: true),
         Gauge(id: "mana", anchor: TopLeft, at: (4, 21), size: (84, 5), optional: true),
@@ -30,7 +35,7 @@ Screen(
             (1.0, "temperature_scorching"),
         ]),
         Label(id: "temperature_label", anchor: Bottom, at: (-46, -52), text: "@temperature"),
-        Label(id: "temperature_hint", anchor: Top, at: (0, 22), text: "@temperature_hint", boxed: true, wrap: Some(220)),
+        Label(id: "temperature_hint", anchor: Top, at: (0, 33), text: "@temperature_hint", boxed: true, wrap: Some(220)),
         Label(id: "mount", anchor: Bottom, at: (0, -48), text: "@mount", boxed: true),
         Label(id: "area", anchor: Bottom, at: (0, -62), text: "@area", boxed: true),
         Label(id: "reach", anchor: Center, at: (0, 22), text: "@reach", boxed: true),

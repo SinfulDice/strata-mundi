@@ -36,6 +36,10 @@ Theme(
         "level": "#e2ff6a",
         "use": "#f2efe8",
         "attack": "#e8dcc0",
+        // Landmarks on the heading strip, by kind (`landmark_<name>`): the bed red like
+        // a blanket, the spawn point gold.
+        "landmark_bed": "#e05040",
+        "landmark_spawn": "#f2cf45",
     },
     hurt: "#c0201870",
     // The screen fading out while sleeping in a bed.

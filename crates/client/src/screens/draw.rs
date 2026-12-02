@@ -4,6 +4,7 @@
 use super::hud::{
     Bars, HudModel, aimed_block_name, effect_line, player_bars, sample_subtitles, subtitle_lines,
 };
+use super::hud_orientation::{coordinates_line, heading_marks, instrument_line};
 use super::hud_temperature::{
     edge_strength, paint_edges, temperature_hint, temperature_line, temperature_text,
 };
@@ -106,6 +107,11 @@ impl Screens {
                     ),
                     level_text: &level_text,
                     spectator: !game.mode().interacts(),
+                    heading: (self.settings.interface.heading_strip)
+                        .then(|| heading_marks(game, content, &language)),
+                    coordinates: (self.settings.interface.show_coordinates)
+                        .then(|| coordinates_line(game, content, &language)),
+                    instrument: instrument_line(game, content, &language),
                 },
                 None => HudModel {
                     hotbar: &sample,
@@ -125,6 +131,13 @@ impl Screens {
                     temperature_hint: None,
                     level_text: &level_text,
                     spectator: false,
+                    heading: None,
+                    coordinates: Some(content.translations.text_with(
+                        &language,
+                        "hud-coordinates",
+                        &[("x", "12".into()), ("y", "64".into()), ("z", "-40".into())],
+                    )),
+                    instrument: Some(content.translations.text(&language, "clock-sample")),
                 },
             };
             if let Some(game) = game.as_deref()

@@ -1,0 +1,28 @@
+// A gold clock: two dark hands on a pale face.
+Sprite(
+    colors: {
+        'o': ("gold", 0),
+        'G': ("gold", 3),
+        'k': ("gold", 1),
+        'w': ("paper", 3),
+        'D': ("coal", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        ".....oooooo.....",
+        "....oGGGGGGo....",
+        "...oGwwwwwwko...",
+        "..oGwwwwDwwwko..",
+        "..oGwwwwDwwwko..",
+        "..oGwwwwDwwwko..",
+        "..oGwwwwDDDwko..",
+        "..oGwwwwwwwwko..",
+        "..oGwwwwwwwwko..",
+        "...oGwwwwwwko...",
+        "....okkkkkko....",
+        ".....oooooo.....",
+        "................",
+        "................",
+    ],
+)

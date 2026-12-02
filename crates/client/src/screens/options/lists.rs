@@ -50,6 +50,8 @@ pub const INTERFACE: &[Setting] = &[
     Setting::HurtFlash,
     Setting::TemperatureEdges,
     Setting::ShowMana,
+    Setting::HeadingStrip,
+    Setting::Coordinates,
     Setting::PauseInMenus,
     Setting::BlockName,
     Setting::AttackIndicator,

@@ -62,6 +62,12 @@ pub enum InventoryRequest {
     /// The open bag's tank and the carried bucket: a full one pours in, an empty one
     /// fills.
     Tank,
+    /// The compass in this player slot (the hand or the off hand) points to this kind of
+    /// landmark from now on.
+    TurnCompass {
+        slot: u16,
+        target: strata_core::id::Identifier,
+    },
 }
 
 /// A container the player opened, as the screen shows it.

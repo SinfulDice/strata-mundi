@@ -1,0 +1,2 @@
+// Tells the day and the time while it is in either hand.
+Item(texture: "strata:clock", max_stack: 1, category: Some("strata:tools"), utility: (instrument: Some(Clock)))

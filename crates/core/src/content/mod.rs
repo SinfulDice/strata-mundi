@@ -45,7 +45,10 @@ pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
 pub use hit_box::{HitBox, Support};
-pub use item::{EquipSlot, Item, ItemAction, ItemActionDef, ItemDef, ItemKind};
+pub use item::{
+    BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,
+    ItemUtility, UtilityDef,
+};
 pub use liquid::{LiquidMotion, LiquidView, SurfaceAnimation, surface_sixteenths};
 pub use loot::{
     EntryDef, LootCondition, LootContext, LootDrop, LootEntry, LootPool, LootTable, LootTableDef,

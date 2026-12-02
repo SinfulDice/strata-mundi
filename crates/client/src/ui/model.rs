@@ -54,6 +54,10 @@ pub trait ScreenModel {
     fn color(&self, _id: &str) -> Option<Rgba> {
         None
     }
+    /// The marks of a heading strip (`None`: not drawn).
+    fn heading(&self, _id: &str) -> Option<Vec<HeadingMark>> {
+        None
+    }
     /// Tooltip for an element (item names).
     fn tooltip(&self, _id: &str, _index: usize) -> Option<String> {
         None
@@ -97,6 +101,24 @@ pub trait ScreenModel {
     fn paste(&mut self, _id: &str, _text: Option<&str>) {}
     /// Whether the text of an `Effect::Copy` reached the clipboard.
     fn copied(&mut self, _done: bool) {}
+}
+
+/// One mark of a `Heading` strip.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HeadingMark {
+    /// -1 at the left edge, 1 at the right.
+    pub at: f32,
+    pub look: MarkLook,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum MarkLook {
+    /// A letter of a point; `major` for the four cardinal ones (brighter).
+    Label { text: String, major: bool },
+    /// A short line between the points.
+    Tick,
+    /// A diamond of a colour of the theme's `bars` (a landmark).
+    Diamond(String),
 }
 
 /// How the pointer or a button acted on an inventory slot.

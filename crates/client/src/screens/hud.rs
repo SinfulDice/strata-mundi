@@ -31,6 +31,12 @@ pub struct HudModel<'a> {
     pub level_text: &'a dyn Fn(u32) -> String,
     /// Spectator: only the subtitles and messages stay.
     pub spectator: bool,
+    /// The heading strip's marks (none when turned off).
+    pub heading: Option<Vec<crate::ui::HeadingMark>>,
+    /// Where the player stands (option).
+    pub coordinates: Option<String>,
+    /// The line of a compass or a clock in hand.
+    pub instrument: Option<String>,
 }
 
 /// How full each bar of the HUD is.
@@ -105,12 +111,18 @@ impl ScreenModel for HudModel<'_> {
             "temperature" => self.temperature.clone(),
             "temperature_hint" => self.temperature_hint.clone(),
             "level" => self.bars.level().map(|level| (self.level_text)(level)),
+            "coordinates" => self.coordinates.clone(),
+            "instrument" => self.instrument.clone(),
             _ => None,
         }
     }
 
     fn gauge(&self, id: &str) -> Option<f32> {
         self.bars.gauge(id)
+    }
+
+    fn heading(&self, id: &str) -> Option<Vec<crate::ui::HeadingMark>> {
+        (id == "heading").then(|| self.heading.clone()).flatten()
     }
 
     fn items(&self, id: &str) -> Vec<Option<ItemId>> {

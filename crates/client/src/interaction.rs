@@ -187,6 +187,13 @@ impl Interaction {
             self.cooldown = REPEAT_DELAY;
             return self.use_bag(bag.placed, input, hotbar);
         }
+        if input.just_pressed(Action::Use)
+            && self.target.is_none()
+            && crate::instruments::turn_compass(hotbar, &info.content)
+        {
+            self.cooldown = REPEAT_DELAY;
+            return None;
+        }
         let action = held.and_then(|item| info.content.items.get(item)?.action);
         if let (Some(item), Some(action), true) = (held, action, triggered(Action::Use)) {
             let action = use_item(camera, world, info, item, action)

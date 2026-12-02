@@ -1,0 +1,29 @@
+// A copper compass: a red needle over a pale dial.
+Sprite(
+    colors: {
+        'o': ("copper_ore", 0),
+        'C': ("copper_ore", 3),
+        'k': ("copper_ore", 1),
+        'w': ("paper", 3),
+        'R': ("poppy", 2),
+        'I': ("iron", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        ".....oooooo.....",
+        "....oCCCCCCo....",
+        "...oCwwwwwwko...",
+        "..oCwwwwwRwwko..",
+        "..oCwwwwRRwwko..",
+        "..oCwwwRRwwwko..",
+        "..oCwwwIwwwwko..",
+        "..oCwwIwwwwwko..",
+        "..oCwwIwwwwwko..",
+        "...oCwwwwwwko...",
+        "....okkkkkko....",
+        ".....oooooo.....",
+        "................",
+        "................",
+    ],
+)

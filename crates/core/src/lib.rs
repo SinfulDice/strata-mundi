@@ -2,6 +2,7 @@
 
 pub mod audio;
 pub mod bag;
+pub mod book;
 pub mod chunk;
 pub mod cinematic;
 pub mod content;

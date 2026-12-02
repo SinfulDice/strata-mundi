@@ -16,6 +16,7 @@ fn items() -> Registry<ItemId, Item> {
             kit: None,
             upgrade: None,
             bag: None,
+            utility: Default::default(),
             gear: Default::default(),
         };
         items.insert(format!("test:{name}").parse().unwrap(), item);
@@ -33,6 +34,7 @@ fn shaped(pattern: &[&str], result: &str, count: u16) -> RecipeDef {
         result: ResultDef {
             item: result.parse().unwrap(),
             count,
+            copy: false,
         },
         starting: false,
     }

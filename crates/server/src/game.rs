@@ -22,8 +22,10 @@ mod experience;
 mod falls;
 mod furnaces;
 mod hammer;
+mod instruments;
 mod inventory;
 mod kits;
+mod landmarks;
 mod magnets;
 mod mining;
 mod modes;
@@ -118,6 +120,8 @@ pub struct Game {
     biomes: Vec<strata_core::id::Identifier>,
     /// The gauges as the client last knew them.
     vitals_sent: Option<strata_protocol::VitalsView>,
+    /// The landmarks as the client last knew them.
+    landmarks_sent: Option<Vec<strata_protocol::Landmark>>,
     /// 0 at night, 1 by day (temperature).
     daylight: f32,
     /// The dimension simulated (temperature shifts by dimension).
@@ -194,6 +198,7 @@ impl Game {
             spawn: spawn_point,
             biomes: Vec::new(),
             vitals_sent: None,
+            landmarks_sent: None,
             daylight: 1.0,
             dimension: None,
             death_items: Default::default(),
@@ -287,6 +292,7 @@ impl Game {
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
+        self.send_landmarks();
         changes.extend(self.death_check(loader));
         changes.extend(self.sleep_tick(loader));
         self.check_bed_arrival(loader);
@@ -386,6 +392,9 @@ mod rope_tests;
 
 #[cfg(test)]
 mod camp_tests;
+
+#[cfg(test)]
+mod instruments_tests;
 
 #[cfg(test)]
 mod storage_rule_tests;

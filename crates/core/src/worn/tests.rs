@@ -45,6 +45,7 @@ fn piece(equip: EquipSlot, worn: Vec<Effect>, protection: u16) -> Item {
         kit: None,
         upgrade: None,
         bag: None,
+        utility: Default::default(),
         gear: ItemGear {
             armor,
             worn,

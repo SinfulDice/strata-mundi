@@ -14,7 +14,7 @@ pub use death::DeathView;
 pub use inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
 pub use local::{ClientConnection, Disconnected, ServerConnection, local_pair};
 pub use messages::{
-    ActionId, BiomeInfo, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState,
+    ActionId, BiomeInfo, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState, Landmark,
     MAX_PENDING_ACTIONS, NetEntity, ServerMessage, WorldAction,
 };
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};

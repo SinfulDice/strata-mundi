@@ -88,6 +88,8 @@ pub struct Gameplay {
     pub structural_integrity: Option<u16>,
     /// The reach left by the block about to be placed.
     pub reach: crate::reach::ReachPreview,
+    /// The spawn point and the bed, as the server last told them (heading strip, compass).
+    pub landmarks: Vec<strata_protocol::Landmark>,
 }
 
 impl Gameplay {
@@ -127,6 +129,7 @@ impl Gameplay {
             last_strike: None,
             sleeping: false,
             statistics: None,
+            landmarks: Vec::new(),
         }
     }
 

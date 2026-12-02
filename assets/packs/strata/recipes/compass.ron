@@ -1,0 +1,6 @@
+// A copper case around an iron needle.
+Shaped(
+    pattern: [" C ", "CNC", " C "],
+    key: {'C': Item("strata:copper_ingot"), 'N': Item("strata:iron_nugget")},
+    result: Result(item: "strata:compass", count: 1),
+)

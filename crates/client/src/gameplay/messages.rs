@@ -135,6 +135,7 @@ impl Gameplay {
                 self.feedback.push(notice.clone());
                 self.vitals.notice(notice);
             }
+            ServerMessage::Landmarks(landmarks) => self.landmarks = landmarks,
             ServerMessage::Tick { .. } | ServerMessage::Saved => {}
         }
     }

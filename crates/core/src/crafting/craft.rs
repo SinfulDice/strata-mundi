@@ -2,7 +2,8 @@
 //! the inventory (shift click). Each craft uses one item of every filled cell.
 
 use super::matching::{GridItems, Recipes};
-use crate::content::RecipeId;
+use crate::book::Book;
+use crate::content::{ItemId, RecipeId};
 use crate::inventory::{Click, CraftGrid, HOTBAR, ItemRules, ItemStack, MAIN, Window, clear_empty};
 
 /// Crafts in one shift click at most (a full grid of full stacks).
@@ -26,14 +27,33 @@ pub fn grid_recipe(recipes: &Recipes, grid: &CraftGrid) -> Option<RecipeId> {
     })
 }
 
-/// What the grid would make now.
+/// What the grid would make now (nothing for a copy of a book copied too often).
 pub fn grid_result(
     recipes: &Recipes,
     grid: &CraftGrid,
     rules: &impl ItemRules,
 ) -> Option<ItemStack> {
     let recipe = recipes.get(grid_recipe(recipes, grid)?)?;
-    Some(ItemStack::new(recipe.result, recipe.count, rules))
+    let mut made = ItemStack::new(recipe.result, recipe.count, rules);
+    if recipe.copies {
+        let original = copied_stack(grid, recipe.result)?;
+        let mut book = Book::read(&original.data);
+        if !book.copyable() {
+            return None;
+        }
+        book.generation += 1;
+        book.write(&mut made.data);
+    }
+    Some(made)
+}
+
+/// The grid's stack a copy recipe copies (it stays in the grid).
+fn copied_stack(grid: &CraftGrid, item: ItemId) -> Option<&ItemStack> {
+    grid.slots
+        .slots
+        .iter()
+        .flatten()
+        .find(|stack| stack.item == item)
 }
 
 /// A click on the result slot. `None` when nothing was crafted.
@@ -46,13 +66,14 @@ pub fn take_result(
     let grid = window.craft.as_deref()?;
     let recipe = grid_recipe(recipes, grid)?;
     let made = grid_result(recipes, grid, rules)?;
+    let kept = (recipes.get(recipe)).and_then(|r| r.copies.then_some(r.result));
     let mut thrown = Vec::new();
     let times = match click {
         Click::Primary | Click::Secondary => {
             if !into_cursor(window, made, rules) {
                 return None;
             }
-            consume(window, rules, &mut thrown);
+            consume(window, rules, kept, &mut thrown);
             1
         }
         Click::Transfer => {
@@ -65,7 +86,7 @@ pub fn take_result(
                     == Some(recipe)
                 && into_inventory(window, made.clone(), rules)
             {
-                consume(window, rules, &mut thrown);
+                consume(window, rules, kept, &mut thrown);
                 times += 1;
             }
             times
@@ -122,9 +143,15 @@ pub(crate) fn into_inventory(
     window.player.give(made, rules).is_none()
 }
 
-/// One item off every filled cell; a remainder takes the emptied cell, or goes to the
-/// inventory when the cell still holds something.
-fn consume(window: &mut Window<'_>, rules: &impl ItemRules, thrown: &mut Vec<ItemStack>) {
+/// One item off every filled cell but the copied one (`kept`, a copy recipe); a
+/// remainder takes the emptied cell, or goes to the inventory when the cell still holds
+/// something.
+fn consume(
+    window: &mut Window<'_>,
+    rules: &impl ItemRules,
+    mut kept: Option<ItemId>,
+    thrown: &mut Vec<ItemStack>,
+) {
     let Some(grid) = window.craft.as_deref_mut() else {
         return;
     };
@@ -133,6 +160,10 @@ fn consume(window: &mut Window<'_>, rules: &impl ItemRules, thrown: &mut Vec<Ite
         let Some(stack) = slot.as_mut() else {
             continue;
         };
+        if kept == Some(stack.item) {
+            kept = None;
+            continue;
+        }
         let item = stack.item;
         stack.count -= 1;
         clear_empty(slot);
