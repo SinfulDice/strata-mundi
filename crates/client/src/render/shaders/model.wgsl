@@ -34,6 +34,6 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     if texel.a < 0.5 {
         discard;
     }
-    let color = texel.rgb * input.shade * light_color(input.light.x, input.light.y);
+    let color = texel.rgb * input.shade * light_color(input.light.x, with_held(input.light.y, input.relative));
     return vec4<f32>(fogged(color, input.relative), 1.0);
 }

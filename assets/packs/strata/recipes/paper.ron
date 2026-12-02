@@ -1,0 +1,6 @@
+// Plant fibres pressed side by side.
+Shaped(
+    pattern: ["FFF"],
+    key: {'F': Item("strata:plant_fiber")},
+    result: Result(item: "strata:paper", count: 3),
+)

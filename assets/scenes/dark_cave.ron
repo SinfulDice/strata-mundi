@@ -1,0 +1,12 @@
+// A closed cave without any light, for the held lantern (`--scene dark_cave --hold
+// strata:lantern`): only what the player carries lights it.
+(
+    fills: [
+        (from: (-12, 0, -12), to: (12, 0, 12), block: "strata:bedrock"),
+        (from: (-12, 1, -12), to: (12, 14, 12), block: "strata:stone"),
+        (from: (-8, 3, -8), to: (8, 8, 8), block: "strata:air"),
+        (from: (-3, 3, -6), to: (-2, 4, -5), block: "strata:iron_ore"),
+        (from: (3, 3, -4), to: (3, 3, -4), block: "strata:coal_ore"),
+        (from: (-6, 3, 0), to: (-6, 5, 2), block: "strata:cobblestone"),
+    ],
+)

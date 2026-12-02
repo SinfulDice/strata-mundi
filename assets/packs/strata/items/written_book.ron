@@ -1,0 +1,3 @@
+// A signed book: title, author and pages, read with a right click, copied onto a
+// writable book (the original stays).
+Item(texture: "strata:written_book", max_stack: 16, category: Some("strata:tools"), utility: (book: Some(Written)))

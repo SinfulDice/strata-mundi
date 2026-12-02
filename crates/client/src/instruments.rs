@@ -1,5 +1,6 @@
-//! Right click in the air with a compass: it turns to the next kind of landmark (the
-//! spawn point, then the bed), a choice kept in the item by the server.
+//! Right click with an instrument in hand: a compass (aiming at nothing) turns to the next
+//! kind of landmark (the spawn point, then the bed), a choice kept in the item by the
+//! server; a book opens.
 
 use crate::inventory::ClientInventory;
 use strata_core::book::compass_target;
@@ -29,6 +30,13 @@ pub fn turn_compass(hotbar: &mut ClientInventory, content: &Content) -> bool {
         target,
     });
     true
+}
+
+/// The hotbar slot in hand, if it holds a book (opened by a right click).
+pub fn book_in_hand(hotbar: &ClientInventory, content: &Content) -> Option<usize> {
+    let slot = hotbar.selected_index();
+    let item = hotbar.stack(slot)?.item;
+    content.items.get(item)?.utility.book.map(|_| slot)
 }
 
 /// The kind after `current` in `COMPASS_TARGETS` (the second when never turned).

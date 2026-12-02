@@ -9,4 +9,5 @@ Block(
     sound: Some("strata:metal"),
     category: Some("strata:building"),
     placement: Attached(ceiling: true, ceiling_texture: Some("strata:lantern_hanging")),
+    held_light: Some(14),
 )

@@ -26,6 +26,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::Vegetation,
     Setting::Particles,
     Setting::ItemDistance,
+    Setting::HeldLight,
     Setting::MapPreview,
     Setting::MeshThreads,
     Setting::WorldThreads,

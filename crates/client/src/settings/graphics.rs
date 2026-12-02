@@ -169,6 +169,9 @@ pub struct GraphicsSettings {
     /// How far items lying on the ground are drawn, in blocks.
     #[serde(default = "default_item_distance")]
     pub item_distance: u32,
+    /// How far a lantern or a torch in hand lights.
+    #[serde(default)]
+    pub held_light: crate::held_light::HeldLightMode,
     pub map_preview: MapPreview,
     /// Background threads for meshing.
     pub worker_threads: usize,
@@ -249,6 +252,11 @@ impl GraphicsSettings {
                 Preset::Medium => 24,
                 Preset::High => 32,
                 Preset::Ultra => 48,
+            },
+            held_light: match preset {
+                Preset::VeryLow => crate::held_light::HeldLightMode::Off,
+                Preset::Low | Preset::Ds => crate::held_light::HeldLightMode::Reduced,
+                _ => crate::held_light::HeldLightMode::Full,
             },
             map_preview: match preset {
                 Preset::VeryLow | Preset::Low | Preset::Ds => MapPreview::Coarse,

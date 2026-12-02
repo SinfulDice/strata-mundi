@@ -1,0 +1,3 @@
+// A book and its quill: the player writes in it (right click), then signs it, which makes
+// it a written book (read only, copied with a recipe).
+Item(texture: "strata:writable_book", max_stack: 1, category: Some("strata:tools"), utility: (book: Some(Writable("strata:written_book"))))

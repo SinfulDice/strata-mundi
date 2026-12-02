@@ -29,3 +29,34 @@ option-coordinates = WER I IZ NUMBRZ
 option-coordinates-help = SHOWZ WER UR FEETZ R IN TEH CORNR.
 item-strata-compass = POINTY THING
 item-strata-clock = TICK TOCK
+option-held-light = SHINY IN PAW
+option-held-light-help = A GLOWY BOX OR FIRE STIK IN UR PAW MAEKS LITE. SUM: SMOL CIRCL. NONE: NO LITE.
+held-light-off = NOPE
+held-light-reduced = SUM
+held-light-full = ALL TEH LITE
+item-strata-paper = FLAT GRAS SHEET
+item-strata-book = BUK
+item-strata-writable_book = BUK AN SCRIBBL STIK
+item-strata-written_book = RITTEN BUK
+book-anonymous = SUM KITTEH
+book-title-line = "{ $title }"
+book-author-line = BY { $author }
+book-generation-0 = TEH REAL 1
+book-generation-1 = COPY
+book-generation-2 = COPY OV A COPY
+book-pages-line = { $pages ->
+    [one] 1 PAEG
+   *[other] { $pages } PAEGZ
+}
+ui-book-heading = BUK AN SCRIBBL STIK
+ui-book-author = BY { $author }
+ui-book-page = PAEG { $page } / { $pages }
+ui-book-previous = <
+ui-book-next = >
+ui-book-write = RITE HERE…
+ui-book-sign = SIGN
+ui-book-done = DUN
+ui-book-title = BUK NAEM…
+ui-book-confirm = SIGN AN CLOZE
+ui-book-cancel = NOPE
+ui-book-close = CLOZE

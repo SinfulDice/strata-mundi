@@ -3,6 +3,7 @@
 mod anvil;
 mod bag_panel;
 mod bench;
+mod book;
 mod console;
 mod creation;
 mod death;

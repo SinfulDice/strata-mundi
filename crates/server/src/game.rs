@@ -397,6 +397,9 @@ mod camp_tests;
 mod instruments_tests;
 
 #[cfg(test)]
+mod book_tests;
+
+#[cfg(test)]
 mod storage_rule_tests;
 
 #[cfg(test)]

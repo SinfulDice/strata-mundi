@@ -83,6 +83,10 @@ impl SlotsModel<'_> {
             text.push('\n');
             text.push_str(&line);
         }
+        for line in self.content.book_stack_lines(stack, self.language) {
+            text.push('\n');
+            text.push_str(&line);
+        }
         let equipment = self.inventory.equipment(self.content);
         let sets = (self.content).set_lines(stack.item, &equipment.stats, self.language);
         for line in self

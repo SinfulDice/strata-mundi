@@ -1,0 +1,2 @@
+// Pressed plant fibre: pages for books.
+Item(texture: "strata:paper", category: Some("strata:materials"))

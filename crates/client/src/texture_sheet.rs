@@ -45,6 +45,7 @@ pub fn write_texture_sheet(
         sky: SkyFrame::default(),
         particles: Default::default(),
         cracks: Vec::new(),
+        held_light: 0,
     };
     let scene = render_image(content, preview, &view)?;
     sheet.draw(&scene, GAP, GAP + rows * (TILE + GAP));

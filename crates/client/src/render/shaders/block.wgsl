@@ -180,7 +180,7 @@ fn rippled(uv: vec2<f32>, wave: f32) -> vec2<f32> {
 
 // Far terrain fades into the sky, hiding where the loaded world stops.
 fn lit(input: VertexOutput) -> vec3<f32> {
-    return input.shade * light_color(input.light.x, input.light.y);
+    return input.shade * light_color(input.light.x, with_held(input.light.y, input.relative));
 }
 
 // Opaque and cutout blocks: pixels are either kept or dropped (leaves, glass frames).

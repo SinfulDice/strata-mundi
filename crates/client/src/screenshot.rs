@@ -48,6 +48,8 @@ pub struct View {
     /// Blocks drawn cracked, with their stage (from 0, see the packs' `cracks.ron`), as
     /// while breaking them.
     pub cracks: Vec<(BlockPos, usize)>,
+    /// The level of a light held by the camera's player (a lantern), 0 for none.
+    pub held_light: u8,
 }
 
 /// Particles frozen at one moment: a block broken at the start, then `seconds` of
@@ -163,6 +165,11 @@ pub fn render_image(
     view.particles.run(&mut particles, world, camera);
     particles.write_instances(camera.position, world, &mut renderer.particles.instances);
     renderer.immersion = world.immersion(camera.position, content);
+    let hand = camera.position - glam::DVec3::Y * 0.5;
+    renderer.held_light = (
+        hand,
+        f32::from(view.graphics.held_light.level(view.held_light)),
+    );
     renderer.overlays.cracks = crack_draws(content, world, &view.cracks, camera.position);
     let target = OffscreenTarget::new(&gpu, size);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());

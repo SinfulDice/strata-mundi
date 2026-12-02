@@ -1,0 +1,28 @@
+// A leather book, a gold square on its cover, pages showing at the side.
+Sprite(
+    colors: {
+        'L': ("leather", 0),
+        'l': ("leather", 2),
+        'Y': ("gold", 2),
+        'w': ("paper", 3),
+        'W': ("paper", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "...LLLLLLLLLL...",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LllYYYYllLLw..",
+        "..LllYllYllLLw..",
+        "..LllYYYYllLLw..",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LLLLLLLLLLLw..",
+        "...wwwwwwwwwwW..",
+        "................",
+        "................",
+    ],
+)

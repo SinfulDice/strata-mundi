@@ -1,0 +1,26 @@
+// A sheet of plant paper, its edges a little darker.
+Sprite(
+    colors: {
+        'p': ("paper", 0),
+        'W': ("paper", 2),
+        'w': ("paper", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "...ppppppppp....",
+        "...pWWWWWWWWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWwwwwwwWp...",
+        "...pWWWWWWWWp...",
+        "....ppppppppp...",
+        "................",
+        "................",
+    ],
+)

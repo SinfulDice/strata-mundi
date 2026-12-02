@@ -14,6 +14,7 @@ mod gameplay;
 pub mod generation;
 mod hammer;
 mod heading;
+pub mod held_light;
 pub mod input;
 mod instruments;
 mod interaction;

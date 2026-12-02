@@ -137,6 +137,43 @@ pub fn set_compass_target(data: &mut ItemData, target: Identifier) {
     }
 }
 
+impl crate::content::Content {
+    /// Tooltip lines of a book stack: title, author and copy for a written one, the
+    /// pages written for the others.
+    pub fn book_stack_lines(
+        &self,
+        stack: &crate::inventory::ItemStack,
+        language: &str,
+    ) -> Vec<String> {
+        let Some(kind) = self.items.get(stack.item).and_then(|i| i.utility.book) else {
+            return Vec::new();
+        };
+        let book = Book::read(&stack.data);
+        let tr =
+            |key: &str, args: &[(&str, String)]| self.translations.text_with(language, key, args);
+        let mut lines = Vec::new();
+        if kind == crate::content::BookKind::Written {
+            lines.extend(
+                book.title
+                    .map(|title| tr("book-title-line", &[("title", title)])),
+            );
+            lines.extend(
+                book.author
+                    .map(|author| tr("book-author-line", &[("author", author)])),
+            );
+            lines.push(tr(&format!("book-generation-{}", book.generation), &[]));
+        }
+        let written = book.pages.iter().filter(|page| !page.is_empty()).count();
+        if written > 0 {
+            lines.push(tr(
+                "book-pages-line",
+                &[("pages", book.pages.len().to_string())],
+            ));
+        }
+        lines
+    }
+}
+
 #[cfg(test)]
 #[path = "book_tests.rs"]
 mod tests;

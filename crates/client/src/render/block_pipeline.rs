@@ -17,6 +17,9 @@ pub struct CameraUniform {
     /// x: sky light factor (1 = day, lower at night); y: brightness (0-1); z: light of
     /// the darkest places.
     pub light: [f32; 4],
+    /// A light held by the player: xyz its place relative to the camera, w its level
+    /// (0: none).
+    pub held: [f32; 4],
 }
 
 /// Per draw: the section origin relative to the camera (`vec4<f32>`), then in the world

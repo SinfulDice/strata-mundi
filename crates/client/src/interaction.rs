@@ -148,6 +148,8 @@ pub struct Interaction {
     blow_slot: usize,
     /// Adventure mode: only the blocks the packs mark are broken or placed.
     pub adventure: bool,
+    /// A book in this hotbar slot was right-clicked: its screen opens.
+    pub open_book: Option<usize>,
 }
 
 impl Interaction {
@@ -186,6 +188,13 @@ impl Interaction {
         {
             self.cooldown = REPEAT_DELAY;
             return self.use_bag(bag.placed, input, hotbar);
+        }
+        if input.just_pressed(Action::Use)
+            && let Some(slot) = crate::instruments::book_in_hand(hotbar, &info.content)
+        {
+            self.open_book = Some(slot);
+            self.cooldown = REPEAT_DELAY;
+            return None;
         }
         if input.just_pressed(Action::Use)
             && self.target.is_none()

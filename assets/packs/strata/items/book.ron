@@ -1,0 +1,2 @@
+// Paper bound in leather: becomes a book to write in with a quill and ink.
+Item(texture: "strata:book", category: Some("strata:materials"))

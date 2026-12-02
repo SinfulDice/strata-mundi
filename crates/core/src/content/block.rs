@@ -278,6 +278,10 @@ pub struct BlockDef {
     /// tents, sleeping bags.
     #[serde(default)]
     pub sleeping_spot: Option<SleepingSpot>,
+    /// Its item lights around the player holding it (hand or off hand), 1 to 15: a
+    /// lantern, a torch.
+    #[serde(default)]
+    pub held_light: Option<u8>,
 }
 
 /// A tent or a sleeping bag.
@@ -370,6 +374,7 @@ pub struct Block {
     pub climbable: bool,
     pub unrolls: Option<Unroll>,
     pub sleeping_spot: Option<SleepingSpot>,
+    pub held_light: Option<u8>,
 }
 
 impl Block {
@@ -409,6 +414,7 @@ impl Block {
             climbable: false,
             unrolls: None,
             sleeping_spot: None,
+            held_light: None,
         }
     }
 

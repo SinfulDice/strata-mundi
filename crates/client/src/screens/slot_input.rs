@@ -36,11 +36,12 @@ impl Screens {
 
     /// Keeps inventory screens in step with the server: a newly opened container shows,
     /// a container gone closes its screen, a closed screen gives the carried stack back.
-    pub(super) fn follow_inventory(&mut self, game: Option<&mut Gameplay>) {
+    pub(super) fn follow_inventory(&mut self, game: Option<&mut Gameplay>, content: &Content) {
         let Some(game) = game else {
             self.slot_input = SlotInput::default();
             return;
         };
+        self.follow_book(game, content);
         let station = std::mem::take(&mut game.crafting.station_opened);
         if std::mem::take(&mut game.container_opened) || station {
             let shown =

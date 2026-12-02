@@ -199,8 +199,24 @@ fn screenshot(
             .iter()
             .map(|&[x, y, z, stage]| (BlockPos::new(x, y, z), stage.unsigned_abs() as usize))
             .collect(),
+        held_light: held_light(&loaded.content, args.hold.as_ref()),
     };
     Ok(capture(&loaded.content, &mut world, &view, path)?)
+}
+
+/// The light of the item `--hold` names (0 without one, or for an item giving none).
+fn held_light(
+    content: &strata_core::content::Content,
+    item: Option<&strata_core::id::Identifier>,
+) -> u8 {
+    item.and_then(|id| {
+        content
+            .items
+            .get(content.items.key(id)?)?
+            .utility
+            .held_light
+    })
+    .unwrap_or(0)
 }
 
 fn load_bench(

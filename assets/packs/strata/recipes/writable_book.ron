@@ -1,0 +1,5 @@
+// A book, a stick for a quill and coal for ink.
+Shapeless(
+    ingredients: [Item("strata:book"), Item("strata:stick"), Tag("strata:coals")],
+    result: Result(item: "strata:writable_book", count: 1),
+)

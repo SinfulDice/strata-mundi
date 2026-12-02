@@ -1,0 +1,6 @@
+// Copying a signed book onto a writable one: the original stays in the grid, the copy
+// comes out (a copy of a copy cannot be copied again).
+Shapeless(
+    ingredients: [Item("strata:written_book"), Item("strata:writable_book")],
+    result: Result(item: "strata:written_book", count: 1, copy: true),
+)

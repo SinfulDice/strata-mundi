@@ -1,0 +1,30 @@
+// A book with a stick quill dipped in charcoal ink laid across it.
+Sprite(
+    colors: {
+        'L': ("leather", 0),
+        'l': ("leather", 2),
+        'Y': ("gold", 2),
+        'w': ("paper", 3),
+        'W': ("paper", 1),
+        'f': ("stick", 2),
+        'd': ("coal", 1),
+    },
+    rows: [
+        "..............f.",
+        ".............fW.",
+        "...LLLLLLLLLfW..",
+        "..LlllllllldfLw.",
+        "..LlllllllfdlLw.",
+        "..LllYYYYfllLLw.",
+        "..LllYllflllLLw.",
+        "..LllYYdYllLLLw.",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LlllllllllLw..",
+        "..LLLLLLLLLLLw..",
+        "...wwwwwwwwwwW..",
+        "................",
+        "................",
+    ],
+)

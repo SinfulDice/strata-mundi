@@ -1,0 +1,5 @@
+// Three sheets bound in leather.
+Shapeless(
+    ingredients: [Item("strata:paper"), Item("strata:paper"), Item("strata:paper"), Item("strata:leather")],
+    result: Result(item: "strata:book", count: 1),
+)

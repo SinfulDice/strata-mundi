@@ -1,0 +1,28 @@
+// A signed book: red cover, a gold title and seal.
+Sprite(
+    colors: {
+        'R': ("red_terracotta", 0),
+        'r': ("red_terracotta", 2),
+        'Y': ("gold", 2),
+        'w': ("paper", 3),
+        'W': ("paper", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "...RRRRRRRRRR...",
+        "..RrrrrrrrrrRw..",
+        "..RrYYYYYYrrRw..",
+        "..RrrrrrrrrrRw..",
+        "..RrYYYYYrrrRw..",
+        "..RrrrrrrrrrRw..",
+        "..RrrrrYYrrrRw..",
+        "..RrrrYrrYrrRw..",
+        "..RrrrrYYrrrRw..",
+        "..RrrrrrrrrrRw..",
+        "..RRRRRRRRRRRw..",
+        "...wwwwwwwwwwW..",
+        "................",
+        "................",
+    ],
+)

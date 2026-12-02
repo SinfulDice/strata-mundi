@@ -57,6 +57,8 @@ pub enum Menu {
     /// The player died.
     Death(Box<strata_protocol::DeathView>),
     Statistics(super::statistics::StatisticsState),
+    /// A book in hand, read or written.
+    Book(super::book::BookState),
 }
 
 impl Menu {
@@ -81,6 +83,7 @@ impl Menu {
             Self::Journal(_) => &defs.journal,
             Self::Death(_) => &defs.death,
             Self::Statistics(_) => &defs.statistics,
+            Self::Book(_) => &defs.book,
         }
     }
 
@@ -273,6 +276,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             stats: shared.statistics,
             shared,
         }),
+        Menu::Book(state) => Box::new(super::book::BookModel { state, shared }),
         Menu::Journal(state) => Box::new(JournalModel::new(
             state,
             shared.inventory,

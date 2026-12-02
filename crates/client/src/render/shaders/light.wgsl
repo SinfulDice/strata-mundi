@@ -14,6 +14,8 @@ struct Camera {
     effects: vec4<f32>,
     // x: sky light factor (1 by day); y: brightness (0-1); z: light of the darkest places.
     light: vec4<f32>,
+    // A light held by the player: xyz relative to the camera, w its level (0: none).
+    held: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -39,6 +41,13 @@ fn light_curve(level: f32) -> f32 {
     let dark = 1.0 - base;
     let bright = 1.0 - dark * dark * dark * dark;
     return mix(base, bright, camera.light.y * camera.light.y);
+}
+
+// Block light at `relative` with the held light counted: one level less per block from
+// it, like block light (as `held_light::light_at`).
+fn with_held(block: f32, relative: vec3<f32>) -> f32 {
+    let held = clamp((camera.held.w - distance(relative, camera.held.xyz)) / 15.0, 0.0, 1.0);
+    return max(block, held);
 }
 
 // Color factor for sky and block light from 0 to 1; full daylight leaves colors unchanged.

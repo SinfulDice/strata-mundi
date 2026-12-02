@@ -8,4 +8,5 @@ Block(
     sound: Some("strata:wood"),
     category: Some("strata:building"),
     placement: Attached(wall: true),
+    held_light: Some(12),
 )

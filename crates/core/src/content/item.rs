@@ -225,7 +225,10 @@ pub(super) fn load_items(
                 kit: None,
                 upgrade: None,
                 bag: None,
-                utility: Default::default(),
+                utility: ItemUtility {
+                    held_light: block.held_light,
+                    ..ItemUtility::default()
+                },
                 gear: ItemGear::default(),
             },
         );

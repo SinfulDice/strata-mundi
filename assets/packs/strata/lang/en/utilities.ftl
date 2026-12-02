@@ -29,3 +29,34 @@ option-coordinates = Coordinates
 option-coordinates-help = Shows where your feet are in the corner of the screen.
 item-strata-compass = Compass
 item-strata-clock = Clock
+option-held-light = Held light
+option-held-light-help = A lantern or a torch in hand lights around you. Reduced: a smaller circle; off: no light.
+held-light-off = Off
+held-light-reduced = Reduced
+held-light-full = Full
+item-strata-paper = Paper
+item-strata-book = Book
+item-strata-writable_book = Book and Quill
+item-strata-written_book = Written Book
+book-anonymous = Anonymous
+book-title-line = “{ $title }”
+book-author-line = by { $author }
+book-generation-0 = Original
+book-generation-1 = Copy
+book-generation-2 = Copy of a copy
+book-pages-line = { $pages ->
+    [one] 1 page
+   *[other] { $pages } pages
+}
+ui-book-heading = Book and Quill
+ui-book-author = by { $author }
+ui-book-page = Page { $page } / { $pages }
+ui-book-previous = <
+ui-book-next = >
+ui-book-write = Write here…
+ui-book-sign = Sign
+ui-book-done = Done
+ui-book-title = Book title…
+ui-book-confirm = Sign and close
+ui-book-cancel = Cancel
+ui-book-close = Close

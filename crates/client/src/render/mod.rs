@@ -69,6 +69,8 @@ pub struct Renderer {
     pub options: RenderOptions,
     /// Liquid the camera's eyes are in, if any.
     pub immersion: Option<Immersion>,
+    /// A light held by the player: its place in the world and its level (0: none).
+    pub held_light: (DVec3, f32),
     /// Seconds since start (wrapped), for animated liquids.
     time: f32,
     /// Seconds wrapped on a full turn: stars twinkle at whole multiples of it, so the
@@ -133,6 +135,7 @@ impl Renderer {
             vertical_distance: u32::MAX,
             options: RenderOptions::default(),
             immersion: None,
+            held_light: (DVec3::ZERO, 0.0),
             time: 0.0,
             star_time: 0.0,
             sky: SkyFrame::default(),
@@ -187,7 +190,7 @@ impl Renderer {
 
     /// Fog over the horizontal distance into the sky, or a thick full-distance fog of the
     /// liquid's color with the eyes inside one.
-    fn camera_uniform(&self, view_proj: [[f32; 4]; 4]) -> CameraUniform {
+    fn camera_uniform(&self, view_proj: [[f32; 4]; 4], eyes: DVec3) -> CameraUniform {
         let (fog, color, full) = match self.immersion {
             Some(liquid) => {
                 let end = liquid.distance.max(0.5);
@@ -220,7 +223,15 @@ impl Renderer {
                 MIN_AMBIENT,
                 0.0,
             ],
+            held: self.held_uniform(eyes),
         }
+    }
+
+    /// The held light relative to the camera of this frame.
+    fn held_uniform(&self, eyes: DVec3) -> [f32; 4] {
+        let (place, level) = self.held_light;
+        let relative = (place - eyes).as_vec3();
+        [relative.x, relative.y, relative.z, level]
     }
 
     pub fn render(
@@ -235,7 +246,7 @@ impl Renderer {
         let aspect = target.size.0 as f32 / target.size.1.max(1) as f32;
         let view_projection = camera.view_projection(aspect);
         let frustum = Frustum::from_view_projection(view_projection);
-        let uniform = self.camera_uniform(view_projection.to_cols_array_2d());
+        let uniform = self.camera_uniform(view_projection.to_cols_array_2d(), camera.position);
         self.blocks.write_camera(&gpu.queue, &uniform);
         self.models.prepare(gpu, camera, &frustum);
         self.particles.prepare(gpu);

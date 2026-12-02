@@ -1,0 +1,17 @@
+// Ropes, folding ladders, a tent and a sleeping bag for captures (`--scene ravine`): a
+// ravine cut into grassland, a rope unrolled down its west wall to the floor, a folding
+// ladder standing on the floor, a tent and a sleeping bag pitched on the edge.
+(
+    fills: [
+        (from: (-16, 0, -16), to: (16, 0, 16), block: "strata:bedrock"),
+        (from: (-16, 1, -16), to: (16, 10, 16), block: "strata:stone"),
+        (from: (-16, 11, -16), to: (16, 11, 16), block: "strata:dirt"),
+        (from: (-16, 12, -16), to: (16, 12, 16), block: "strata:grass_block"),
+        (from: (-1, 2, -16), to: (1, 12, 16), block: "strata:air"),
+        (from: (-1, 2, 0), to: (-1, 12, 0), block: "strata:rope"),
+        (from: (1, 2, -4), to: (1, 5, -4), block: "strata:folding_ladder"),
+        (from: (4, 13, -3), to: (4, 13, -3), block: "strata:tent__south"),
+        (from: (6, 13, -3), to: (6, 13, -3), block: "strata:sleeping_bag"),
+        (from: (3, 13, 1), to: (3, 13, 1), block: "strata:torch"),
+    ],
+)

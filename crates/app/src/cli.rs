@@ -51,6 +51,10 @@ pub struct Args {
     #[arg(long, value_name = "SECONDS")]
     pub particles: Option<f32>,
 
+    /// Screenshot: the item held by the camera's player (a lantern lights around it).
+    #[arg(long, value_name = "ITEM")]
+    pub hold: Option<Identifier>,
+
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]
     pub scene: String,

@@ -293,6 +293,11 @@ impl Session {
                     .view
                     .world
                     .immersion(world.game.camera.position, &self.content);
+                self.renderer.held_light = crate::held_light::held_light_at(
+                    &world.game,
+                    &self.content,
+                    self.applied.graphics.held_light,
+                );
                 let body = world.game.player_body();
                 let daylight = world.game.daylight();
                 let place = MusicPlace::World(world.game.dimension.clone());

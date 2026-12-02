@@ -40,6 +40,8 @@ Theme(
         // a blanket, the spawn point gold.
         "landmark_bed": "#e05040",
         "landmark_spawn": "#f2cf45",
+        // Text written on a book's page.
+        "ink": "#2a2018",
     },
     hurt: "#c0201870",
     // The screen fading out while sleeping in a bed.

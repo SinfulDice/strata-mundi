@@ -2,6 +2,7 @@
 
 use super::super::menu::Shared;
 use super::ranges::{cycle, cycle_threads, range_slot};
+use crate::held_light::HeldLightMode;
 use crate::settings::{
     ANISOTROPY, BIOME_BLEND, BRIGHTNESS, DEAD_ZONE, FOV, ITEM_DISTANCE, RENDER_DISTANCE,
     RENDER_SCALE, SENSITIVITY, VERTICAL_DISTANCE, VOLUME,
@@ -31,6 +32,7 @@ pub enum Setting {
     TextureVariants,
     BiomeBlend,
     ItemDistance,
+    HeldLight,
     Stars,
     Clouds,
     Mipmaps,
@@ -170,6 +172,10 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
             None,
         ),
         Setting::Particles => (shared.tr(&format!("particles-{}", g.particles.id())), None),
+        Setting::HeldLight => (
+            shared.tr(&format!("held-light-{}", g.held_light.id())),
+            None,
+        ),
         Setting::MapPreview => (
             shared.tr(&format!("map-preview-{}", g.map_preview.id())),
             None,
@@ -325,6 +331,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::Anisotropy => g.anisotropy = cycle(&ANISOTROPY, g.anisotropy, step),
         Setting::Vegetation => g.vegetation = cycle(&Vegetation::ALL, g.vegetation, step),
         Setting::Particles => g.particles = cycle(&ParticleMode::ALL, g.particles, step),
+        Setting::HeldLight => g.held_light = cycle(&HeldLightMode::ALL, g.held_light, step),
         Setting::MapPreview => g.map_preview = cycle(&MapPreview::ALL, g.map_preview, step),
         Setting::MeshThreads => g.worker_threads = cycle_threads(g.worker_threads, cores, step),
         Setting::WorldThreads => {

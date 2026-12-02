@@ -1,0 +1,36 @@
+// A book: its page on paper, page arrows below. A writable book has a line to write on
+// (the keyboard, or the on-screen keyboard with a gamepad) and « Sign », which asks for a
+// title; a written one shows its title and author and is only read.
+Screen(
+    root: [
+        Shade,
+        Panel(
+            id: "window",
+            anchor: Center,
+            at: (0, 0),
+            size: (196, 214),
+            children: [
+                Label(id: "heading", anchor: Top, at: (0, 5), text: "@heading"),
+                Label(id: "author", anchor: Top, at: (0, 15), text: "@author", dim: true),
+                Band(id: "paper", anchor: Top, at: (0, 27), size: (180, 130)),
+                Label(id: "page_text", anchor: TopLeft, at: (14, 31), text: "@page_text", wrap: Some(168), color: Some("ink")),
+                Button(id: "previous", anchor: TopLeft, at: (8, 160), size: (20, 14), text: "ui-book-previous"),
+                Label(id: "page_number", anchor: Top, at: (0, 163), text: "@page_number", dim: true),
+                Button(id: "next", anchor: TopRight, at: (-8, 160), size: (20, 14), text: "ui-book-next"),
+                Group(id: "writing", children: [
+                    TextField(id: "page", anchor: Bottom, at: (0, -22), size: (180, 12), placeholder: "ui-book-write"),
+                    Button(id: "sign", anchor: BottomLeft, at: (8, -4), size: (88, 16), text: "ui-book-sign"),
+                    Button(id: "done", anchor: BottomRight, at: (-8, -4), size: (88, 16), text: "ui-book-done"),
+                ]),
+                Group(id: "signing", children: [
+                    TextField(id: "title", anchor: Bottom, at: (0, -22), size: (180, 12), placeholder: "ui-book-title"),
+                    Button(id: "confirm", anchor: BottomLeft, at: (8, -4), size: (88, 16), text: "ui-book-confirm"),
+                    Button(id: "cancel", anchor: BottomRight, at: (-8, -4), size: (88, 16), text: "ui-book-cancel"),
+                ]),
+                Group(id: "reading", children: [
+                    Button(id: "close", anchor: Bottom, at: (0, -4), size: (120, 16), text: "ui-book-close"),
+                ]),
+            ],
+        ),
+    ],
+)

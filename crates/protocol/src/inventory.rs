@@ -68,6 +68,20 @@ pub enum InventoryRequest {
         slot: u16,
         target: strata_core::id::Identifier,
     },
+    /// The pages of the writable book in this player slot (the hand or the off hand);
+    /// with `sign`, it is signed and becomes read only. The server bounds the text.
+    WriteBook {
+        slot: u16,
+        pages: Vec<String>,
+        sign: Option<BookSignature>,
+    },
+}
+
+/// What signing a book adds to it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BookSignature {
+    pub title: String,
+    pub author: String,
 }
 
 /// A container the player opened, as the screen shows it.

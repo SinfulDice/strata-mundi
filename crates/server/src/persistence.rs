@@ -337,6 +337,10 @@ mod vitals_tests;
 #[path = "persistence_modes_tests.rs"]
 mod modes_tests;
 
+#[cfg(test)]
+#[path = "persistence_utility_tests.rs"]
+mod utility_tests;
+
 /// A furnace saved before upgrade slots had their own place kept its modules after its
 /// input, fuel and output: they move to its upgrade slots.
 fn migrate_furnace_modules(entity: &mut BlockEntity) {
