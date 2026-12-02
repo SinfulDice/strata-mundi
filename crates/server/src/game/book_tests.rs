@@ -4,13 +4,10 @@ use super::storage_tests::{click, item, put, request, survival};
 use super::tests::World;
 use strata_core::book::Book;
 use strata_core::inventory::{Area, Click, ItemStack, SlotRef};
-use strata_protocol::{BookSignature, InventoryRequest};
+use strata_protocol::InventoryRequest;
 
 fn write(w: &mut World, pages: &[&str], sign: Option<&str>) {
-    let sign = sign.map(|title| BookSignature {
-        title: title.into(),
-        author: "Moi".into(),
-    });
+    let sign = sign.map(str::to_owned);
     request(
         w,
         InventoryRequest::WriteBook {
@@ -28,6 +25,7 @@ fn held(w: &World) -> ItemStack {
 #[test]
 fn a_book_is_written_then_signed_and_no_longer_changed() {
     let mut w = survival();
+    w.game.set_player_name("  Moi\n");
     put(&mut w, 0, "strata:writable_book", 1);
     write(&mut w, &["Il était une fois", "la fin"], None);
     assert_eq!(held(&w).item, item(&w, "strata:writable_book"));
@@ -123,4 +121,28 @@ fn copying_a_signed_book_keeps_the_original_and_stops_at_a_copy_of_a_copy() {
         None,
         "a copy of a copy is not copied"
     );
+}
+
+#[test]
+fn a_book_is_signed_by_the_server_with_a_name_never_blank() {
+    let mut w = survival();
+    w.game.set_player_name("   ");
+    assert_eq!(w.game.player_name(), "Player");
+    put(&mut w, 0, "strata:writable_book", 1);
+    write(&mut w, &["x"], Some("T"));
+    assert_eq!(Book::read(&held(&w).data).author.as_deref(), Some("Player"));
+}
+
+#[test]
+fn several_books_in_one_slot_are_not_written() {
+    let mut w = survival();
+    put(&mut w, 0, "strata:writable_book", 1);
+    w.game.with_inventory(|inventory, _| {
+        if let Some(stack) = inventory.slots.slots[0].as_mut() {
+            stack.count = 2;
+        }
+    });
+    write(&mut w, &["x"], Some("T"));
+    assert_eq!(held(&w).item, item(&w, "strata:writable_book"));
+    assert!(held(&w).data.is_empty());
 }

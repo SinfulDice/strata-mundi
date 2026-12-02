@@ -7,7 +7,7 @@ use crate::ui::ScreenModel;
 use strata_core::book::{Book, MAX_PAGE_CHARS, MAX_PAGES, MAX_TITLE_CHARS};
 use strata_core::content::{BookKind, Content};
 use strata_core::inventory::ItemStack;
-use strata_protocol::{BookSignature, InventoryRequest};
+use strata_protocol::InventoryRequest;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BookState {
@@ -68,14 +68,14 @@ impl BookState {
     }
 
     /// The request that saves the pages (and signs with `title`), if any is due.
-    fn request(&self, title: Option<String>, author: String) -> Option<InventoryRequest> {
+    fn request(&self, title: Option<String>) -> Option<InventoryRequest> {
         if self.read_only || (!self.changed && title.is_none()) {
             return None;
         }
         Some(InventoryRequest::WriteBook {
             slot: u16::try_from(self.slot).ok()?,
             pages: self.book.pages.clone(),
-            sign: title.map(|title| BookSignature { title, author }),
+            sign: title,
         })
     }
 }
@@ -93,24 +93,14 @@ fn edit(line: &mut String, text: &str, max: usize) -> bool {
     *line != before
 }
 
-/// The signature's author: the name of the session on this computer (the multiplayer
-/// accounts of v1.0 will replace it), or « Anonymous ».
-fn author_name(shared: &Shared<'_>) -> String {
-    ["USER", "USERNAME"]
-        .into_iter()
-        .find_map(|name| std::env::var(name).ok().filter(|v| !v.trim().is_empty()))
-        .unwrap_or_else(|| shared.tr("book-anonymous"))
-}
-
 impl super::Screens {
     /// A book right-clicked in hand opens its screen.
     pub(super) fn follow_book(&mut self, game: &mut crate::gameplay::Gameplay, content: &Content) {
         let Some(slot) = game.interaction.open_book.take() else {
             return;
         };
-        let state =
-            (game.inventory.stack(slot)).and_then(|stack| BookState::open(slot, stack, content));
-        if let Some(state) = state {
+        let stack = game.inventory.stack(slot);
+        if let Some(state) = stack.and_then(|stack| BookState::open(slot, stack, content)) {
             self.stack.push(super::menu::Menu::Book(state));
             self.reset_focus();
         }
@@ -124,7 +114,7 @@ pub struct BookModel<'a> {
 
 impl BookModel<'_> {
     fn send(&mut self, title: Option<String>) {
-        let request = self.state.request(title, author_name(&self.shared));
+        let request = self.state.request(title);
         if let (Some(request), Some(inventory)) = (request, self.shared.inventory.as_mut()) {
             inventory.request(request);
         }

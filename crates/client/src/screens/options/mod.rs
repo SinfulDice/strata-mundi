@@ -29,6 +29,7 @@ const TABS: [&str; 7] = [
     "option-tab-packs",
 ];
 const KEYS_TAB: usize = 4;
+const GAME_TAB: usize = 5;
 const PACKS_TAB: usize = 6;
 
 /// Actions the player can rebind (menu navigation keeps fixed keys so menus always work).
@@ -191,8 +192,12 @@ impl ScreenModel for OptionsModel<'_> {
             .collect()
     }
 
-    /// `description`: what the focused row does (and costs).
+    /// `description`: what the focused row does (and costs); `player_name`: the name
+    /// typed (game tab).
     fn text(&self, id: &str) -> Option<String> {
+        if id == "player_name" {
+            return Some(self.shared.settings.game.player_name.clone());
+        }
         let (focus_id, index) = self.shared.focus.as_ref()?;
         if id != "description" || focus_id != "options" {
             return None;
@@ -204,6 +209,25 @@ impl ScreenModel for OptionsModel<'_> {
             Row::Pack(_) => self.shared.tr("option-pack-help"),
             Row::NoPacks => self.shared.tr("option-packs-none-help"),
         })
+    }
+
+    fn shown(&self, id: &str) -> bool {
+        id != "player" || self.state.tab == GAME_TAB
+    }
+
+    fn type_text(&mut self, id: &str, text: &str) {
+        if id != "player_name" {
+            return;
+        }
+        let name = &mut self.shared.settings.game.player_name;
+        for ch in text.chars() {
+            if ch == '\u{8}' {
+                name.pop();
+            } else if !ch.is_control() && name.chars().count() < crate::settings::MAX_PLAYER_NAME {
+                name.push(ch);
+            }
+        }
+        self.shared.effects.push(Effect::SettingsChanged);
     }
 
     fn scroll(&mut self, _: &str, rows: i32) {

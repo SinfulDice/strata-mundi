@@ -213,6 +213,7 @@ impl IntegratedServer {
                 self.game.inventory_request(&self.loader, request, &names);
             }
             ClientMessage::Pause(paused) => self.paused = paused,
+            ClientMessage::PlayerName(name) => self.game.set_player_name(&name),
             ClientMessage::Save { icon } => {
                 self.save(icon.as_deref());
                 self.connection.send(ServerMessage::Saved);

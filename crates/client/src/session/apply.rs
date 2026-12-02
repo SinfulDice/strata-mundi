@@ -26,6 +26,19 @@ impl Session {
         if self.applied.game.resource_packs != old.game.resource_packs {
             self.apply_resource_packs(&old);
         }
+        let named = |s: &Settings| (s.game.player_name.clone(), s.interface.language.clone());
+        if named(&self.applied) != named(&old) {
+            self.send_player_name();
+        }
+    }
+
+    /// The name signed on books, for the server of the world being played.
+    pub(super) fn send_player_name(&self) {
+        if let Stage::Playing(world) = &self.stage {
+            let language = &self.applied.interface.language;
+            let name = (self.applied.game).player_name(&self.content.translations, language);
+            world.connection.send(ClientMessage::PlayerName(name));
+        }
     }
 
     /// World types and the map source, with the generation threads just set.

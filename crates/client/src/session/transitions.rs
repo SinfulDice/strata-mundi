@@ -103,6 +103,7 @@ impl Session {
         game.camera_effects = !self.applied.interface.reduce_camera_effects;
         game.hurt_shake = self.applied.interface.hurt_shake;
         self.stage = Stage::Playing(Box::new(InWorld::new(running, game)));
+        self.send_player_name();
         self.screens.enter_world();
         Ok(())
     }

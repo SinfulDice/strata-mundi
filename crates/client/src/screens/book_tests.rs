@@ -42,19 +42,16 @@ fn turning_past_the_end_adds_a_page_only_to_a_writable_book() {
 #[test]
 fn the_pages_go_to_the_server_only_when_changed_or_signed() {
     let mut state = writable();
-    assert_eq!(state.request(None, "me".into()), None);
+    assert_eq!(state.request(None), None);
     state.type_page("Hi");
-    let sent = state.request(None, "me".into());
+    let sent = state.request(None);
     assert!(matches!(
         sent,
         Some(InventoryRequest::WriteBook { slot: 2, ref pages, sign: None }) if pages == &["Hi"]
     ));
-    let signed = state.request(Some("Diary".into()), "me".into());
-    let Some(InventoryRequest::WriteBook {
-        sign: Some(sign), ..
-    }) = signed
-    else {
+    let signed = state.request(Some("Diary".into()));
+    let Some(InventoryRequest::WriteBook { sign, .. }) = signed else {
         panic!("signed: {signed:?}");
     };
-    assert_eq!((sign.title.as_str(), sign.author.as_str()), ("Diary", "me"));
+    assert_eq!(sign.as_deref(), Some("Diary"));
 }

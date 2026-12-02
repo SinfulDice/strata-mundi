@@ -11,7 +11,7 @@ mod sound;
 
 pub use api::GraphicsApi;
 pub use controls::{ControlSettings, DEAD_ZONE, SENSITIVITY};
-pub use game::GameSettings;
+pub use game::{GameSettings, MAX_PLAYER_NAME};
 pub use graphics::{
     ANISOTROPY, AUTO_THREADS, BIOME_BLEND, BRIGHTNESS, CloudMode, DEFAULT_BRIGHTNESS, FOV,
     GraphicsSettings, ITEM_DISTANCE, Lighting, MapPreview, ParticleMode, Preset, RENDER_DISTANCE,

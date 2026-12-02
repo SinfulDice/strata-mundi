@@ -274,3 +274,18 @@ fn survival_messages_survive_serialization() {
         assert_eq!(round_trip(&message), message);
     }
 }
+
+#[test]
+fn a_book_message_keeps_at_most_the_pages_a_book_holds() {
+    let request = crate::InventoryRequest::WriteBook {
+        slot: 0,
+        pages: vec!["page".to_owned(); 500],
+        sign: None,
+    };
+    let bytes = postcard::to_stdvec(&request).unwrap();
+    let back: crate::InventoryRequest = postcard::from_bytes(&bytes).unwrap();
+    let crate::InventoryRequest::WriteBook { pages, .. } = back else {
+        panic!("{back:?}");
+    };
+    assert_eq!(pages.len(), strata_core::book::MAX_PAGES);
+}

@@ -2,6 +2,7 @@
 //! (`strata_core::inventory`) and sends the new state back.
 
 use serde::{Deserialize, Serialize};
+use strata_core::book::MAX_PAGES;
 use strata_core::content::{BlockId, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{Area, Click, Container, ItemStack, SlotRef, SortOrder};
@@ -69,19 +70,47 @@ pub enum InventoryRequest {
         target: strata_core::id::Identifier,
     },
     /// The pages of the writable book in this player slot (the hand or the off hand);
-    /// with `sign`, it is signed and becomes read only. The server bounds the text.
+    /// with a title, it is signed (the server writes the player's name as its author)
+    /// and becomes read only. At most `MAX_PAGES` pages are read; the server bounds the
+    /// rest of the text.
     WriteBook {
         slot: u16,
+        #[serde(deserialize_with = "bounded_pages")]
         pages: Vec<String>,
-        sign: Option<BookSignature>,
+        sign: Option<String>,
     },
 }
 
-/// What signing a book adds to it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BookSignature {
-    pub title: String,
-    pub author: String,
+/// The first `MAX_PAGES` pages of a message; the others are read without being kept,
+/// so a forged message cannot make the server hold an unbounded book.
+fn bounded_pages<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<String>, D::Error> {
+    struct Pages;
+    impl<'de> serde::de::Visitor<'de> for Pages {
+        type Value = Vec<String>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("the pages of a book")
+        }
+
+        fn visit_seq<A: serde::de::SeqAccess<'de>>(
+            self,
+            mut seq: A,
+        ) -> Result<Self::Value, A::Error> {
+            let mut pages = Vec::new();
+            while pages.len() < MAX_PAGES {
+                match seq.next_element::<String>()? {
+                    Some(page) => pages.push(page),
+                    None => return Ok(pages),
+                }
+            }
+            // Read and let go one by one (formats like postcard cannot skip unread).
+            while seq.next_element::<String>()?.is_some() {}
+            Ok(pages)
+        }
+    }
+    deserializer.deserialize_seq(Pages)
 }
 
 /// A container the player opened, as the screen shows it.

@@ -45,6 +45,9 @@ pub enum ClientMessage {
     Respawn,
     /// The statistics screen opened: the server sends them.
     AskStatistics,
+    /// The player's name (from the settings), written as the author of the books they
+    /// sign; bounded by the server.
+    PlayerName(String),
 }
 
 /// Clicks the server keeps waiting for their turn; the client predicts no more clicks

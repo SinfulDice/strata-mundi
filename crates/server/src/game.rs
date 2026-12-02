@@ -122,6 +122,8 @@ pub struct Game {
     vitals_sent: Option<strata_protocol::VitalsView>,
     /// The landmarks as the client last knew them.
     landmarks_sent: Option<Vec<strata_protocol::Landmark>>,
+    /// Signed on books (the client's setting).
+    player_name: String,
     /// 0 at night, 1 by day (temperature).
     daylight: f32,
     /// The dimension simulated (temperature shifts by dimension).
@@ -199,6 +201,7 @@ impl Game {
             biomes: Vec::new(),
             vitals_sent: None,
             landmarks_sent: None,
+            player_name: String::new(),
             daylight: 1.0,
             dimension: None,
             death_items: Default::default(),
