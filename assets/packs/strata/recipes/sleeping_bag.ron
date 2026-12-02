@@ -1,0 +1,6 @@
+// Cloth stuffed with wool.
+Shaped(
+    pattern: ["CCC", "WWW"],
+    key: {'C': Item("strata:cloth"), 'W': Item("strata:wool")},
+    result: Result(item: "strata:sleeping_bag", count: 1),
+)

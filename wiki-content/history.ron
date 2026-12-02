@@ -7,6 +7,8 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "blocks/strata/sleeping_bag": [(version: "0.3.0", change: Added)],
+        "blocks/strata/tent": [(version: "0.3.0", change: Added)],
         "blocks/strata/folding_ladder": [(version: "0.3.0", change: Added)],
         "blocks/strata/rope": [(version: "0.3.0", change: Added)],
         "mechanics/furnaces": [(version: "0.3.0", change: Added)],

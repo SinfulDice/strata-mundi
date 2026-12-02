@@ -1,0 +1,29 @@
+// Side of a tent: a canvas gable on a ridge pole.
+Sprite(
+    colors: {
+        'c': ("cloth", 2),
+        'C': ("cloth", 3),
+        'd': ("cloth", 1),
+        'D': ("cloth", 0),
+        's': ("stick", 1),
+        'S': ("stick", 0),
+    },
+    rows: [
+        ".......SS.......",
+        ".......DD.......",
+        "......DcdD......",
+        "......DdcD......",
+        ".....DdcccD.....",
+        ".....DccccD.....",
+        "....DccccdcD....",
+        "....DcccdccD....",
+        "...DcccdccccD...",
+        "...DccdccccdD...",
+        "..DccdccccdccD..",
+        "..DcdccccdcccD..",
+        ".DcdccccdccccdD.",
+        ".DdccccdccccdcD.",
+        "DdccccdccccdcccD",
+        "DccccdccccdccccD",
+    ],
+)

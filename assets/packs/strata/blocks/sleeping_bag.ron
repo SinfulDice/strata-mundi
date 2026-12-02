@@ -1,0 +1,15 @@
+// Sleeping bag: put down for one night, slept in like a bed without moving the respawn
+// point, and rolled back into the inventory by itself in the morning.
+Block(
+    textures: TopBottomSides(top: "strata:sleeping_bag_top", bottom: "strata:sleeping_bag_top", sides: "strata:sleeping_bag_side"),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.1,
+    sound: Some("strata:wool"),
+    category: Some("strata:tools"),
+    max_stack: 1,
+    rooted: true,
+    sleeping_spot: Some(SleepingSpot(pack_up: true)),
+    flammability: Some((catch: 30, burn: 60)),
+)

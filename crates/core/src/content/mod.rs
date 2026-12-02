@@ -34,7 +34,7 @@ pub use attached::{AttachedSides, Attachment};
 pub use bed::{BedHalf, BedPart, Beds};
 pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, MAX_OVERHANG, Orientation, Placement,
-    RenderKind, Unroll,
+    RenderKind, SleepingSpot, Unroll,
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};

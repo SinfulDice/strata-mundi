@@ -1,0 +1,28 @@
+// Side of a sleeping bag: a low padded roll on the ground.
+Sprite(
+    colors: {
+        'w': ("wool", 2),
+        'W': ("wool", 3),
+        'g': ("grass", 1),
+        'G': ("grass", 2),
+        'k': ("grass", 0),
+    },
+    rows: [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "kGGGGGGGGGGGGGGk",
+        "kGgGGGgGGGgGGGGk",
+        "kGGGGGGGGGGGGGGk",
+        "kggggggggggggggk",
+        "kkkkkkkkkkkkkkkk",
+        "kkkkkkkkkkkkkkkk",
+    ],
+)

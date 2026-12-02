@@ -150,6 +150,7 @@ pub(super) fn load_blocks(
             anchor: value.anchor,
             climbable: value.climbable,
             unrolls,
+            sleeping_spot: value.sleeping_spot,
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         let lit = facing::lit_look(&placement, textures, &source, errors);

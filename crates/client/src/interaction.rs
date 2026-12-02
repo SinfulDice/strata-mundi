@@ -274,7 +274,8 @@ impl Interaction {
         action
     }
 
-    /// Right click on a container or a work station opens it, on a bed sleeps (sneaking
+    /// Right click on a container or a work station opens it, on a bed, a tent or a
+    /// sleeping bag sleeps (sneaking
     /// places against it instead).
     fn container_action(
         &mut self,
@@ -285,7 +286,7 @@ impl Interaction {
         let target = self.target?;
         let id = world.block_at(target.block);
         let block = info.content.blocks.get(id)?;
-        let bed = info.content.beds.get(id).is_some();
+        let bed = info.content.beds.get(id).is_some() || block.sleeping_spot.is_some();
         let opens = (block.container.is_some()
             || block.station.is_some()
             || block.furnace.is_some()

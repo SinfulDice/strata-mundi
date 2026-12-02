@@ -35,6 +35,7 @@ pub struct BlockRules {
     liquids: Vec<Option<LiquidCell>>,
     climbable: Vec<bool>,
     unrolls: Vec<Option<strata_core::content::Unroll>>,
+    sleeping_spots: Vec<Option<strata_core::content::SleepingSpot>>,
     slipperiness: Vec<f32>,
     entities: Vec<EntityType>,
     updates: Arc<UpdateRules>,
@@ -86,6 +87,9 @@ impl BlockRules {
             liquids: content.liquids(),
             climbable: content.climbable(),
             unrolls: content.blocks.iter().map(|(_, _, b)| b.unrolls).collect(),
+            sleeping_spots: (content.blocks.iter())
+                .map(|(_, _, b)| b.sleeping_spot)
+                .collect(),
             slipperiness: content
                 .blocks
                 .iter()
@@ -289,6 +293,14 @@ impl BlockRules {
     /// Fraction of a sliding speed kept per tick on top of the block.
     pub fn is_climbable(&self, block: BlockId) -> bool {
         self.climbable.get(usize::from(block.0)) == Some(&true)
+    }
+
+    /// A tent or a sleeping bag.
+    pub fn sleeping_spot(&self, block: BlockId) -> Option<strata_core::content::SleepingSpot> {
+        self.sleeping_spots
+            .get(usize::from(block.0))
+            .copied()
+            .flatten()
     }
 
     /// A rope or a folding ladder: how it lays itself out.

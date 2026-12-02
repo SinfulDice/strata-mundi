@@ -8,6 +8,7 @@ mod bed;
 mod bench;
 mod boat;
 mod bucket;
+mod camp;
 mod combat;
 mod consume;
 mod containers;
@@ -287,7 +288,7 @@ impl Game {
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
         changes.extend(self.death_check(loader));
-        self.sleep_tick(loader);
+        changes.extend(self.sleep_tick(loader));
         self.check_bed_arrival(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
@@ -382,6 +383,9 @@ mod storage_tests;
 
 #[cfg(test)]
 mod rope_tests;
+
+#[cfg(test)]
+mod camp_tests;
 
 #[cfg(test)]
 mod storage_rule_tests;

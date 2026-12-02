@@ -1,0 +1,6 @@
+// Canvas over a ridge pole and two stakes.
+Shaped(
+    pattern: [" C ", "CSC", "C C"],
+    key: {'C': Item("strata:cloth"), 'S': Item("strata:stick")},
+    result: Result(item: "strata:tent", count: 1),
+)

@@ -274,6 +274,19 @@ pub struct BlockDef {
     /// A rope or a folding ladder: placed, it unrolls down (or unfolds up); see `Unroll`.
     #[serde(default)]
     pub unrolls: Option<Unroll>,
+    /// Slept in like a bed (at night, no danger near) without setting the respawn point:
+    /// tents, sleeping bags.
+    #[serde(default)]
+    pub sleeping_spot: Option<SleepingSpot>,
+}
+
+/// A tent or a sleeping bag.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SleepingSpot {
+    /// Rolled up into the sleeper's inventory when the morning comes (a sleeping bag).
+    #[serde(default)]
+    pub pack_up: bool,
 }
 
 /// How a rope or a folding ladder lays itself out. Each length is held by the solid
@@ -356,6 +369,7 @@ pub struct Block {
     pub anchor: bool,
     pub climbable: bool,
     pub unrolls: Option<Unroll>,
+    pub sleeping_spot: Option<SleepingSpot>,
 }
 
 impl Block {
@@ -394,6 +408,7 @@ impl Block {
             anchor: false,
             climbable: false,
             unrolls: None,
+            sleeping_spot: None,
         }
     }
 

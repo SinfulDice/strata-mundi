@@ -31,7 +31,7 @@ impl Game {
         self.bed = bed.map(|(dimension, foot)| (Some(dimension), foot));
     }
 
-    fn notice(&mut self, key: &str) {
+    pub(super) fn notice(&mut self, key: &str) {
         self.messages
             .push(ServerMessage::Notice(Feedback::ok(key, &[])));
     }
@@ -42,30 +42,40 @@ impl Game {
             return false;
         };
         let foot = half.foot(pos);
-        let rules = self.rules.survival.rules.sleep.clone();
-        let near = self.player_body().is_some_and(|body| {
-            let centre = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z)) + 0.5;
-            body.eyes().distance(centre) <= rules.reach + 0.5
-        });
-        if !near {
-            self.notice("bed-too-far");
-            return true;
-        }
-        if !self.take_action() {
+        if !self.near_sleeping_place(pos) || !self.take_action() {
             return true;
         }
         if self.bed() != Some(foot) {
             self.bed = Some((self.dimension.clone(), foot));
             self.notice("bed-set");
         }
+        self.try_sleep(foot);
+        true
+    }
+
+    /// Within reach of a bed, a tent or a sleeping bag at `pos` (a message otherwise).
+    pub(super) fn near_sleeping_place(&mut self, pos: BlockPos) -> bool {
+        let reach = self.rules.survival.rules.sleep.reach;
+        let near = self.player_body().is_some_and(|body| {
+            let centre = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z)) + 0.5;
+            body.eyes().distance(centre) <= reach + 0.5
+        });
+        if !near {
+            self.notice("bed-too-far");
+        }
+        near
+    }
+
+    /// Sleeps at `at` if it is night and nothing dangerous is near (a message otherwise).
+    pub(super) fn try_sleep(&mut self, at: BlockPos) {
+        let rules = self.rules.survival.rules.sleep.clone();
         if self.daylight > rules.max_daylight {
             self.notice("bed-too-early");
-        } else if self.danger_near(foot, rules.danger_radius) {
+        } else if self.danger_near(at, rules.danger_radius) {
             self.notice("bed-danger");
         } else if !self.is_creative() {
-            self.fall_asleep(foot);
+            self.fall_asleep(at);
         }
-        true
     }
 
     /// A hostile creature (any living body but players and dummies) close to `at`.
@@ -98,25 +108,32 @@ impl Game {
     }
 
     /// Counts the night in bed; once every player has slept long enough, the morning is
-    /// due (`take_morning`) and they wake. The bed gone wakes the sleeper.
-    pub(super) fn sleep_tick(&mut self, loader: &ColumnLoader) {
+    /// due (`take_morning`) and they wake (a sleeping bag rolls itself up). The bed gone
+    /// wakes the sleeper.
+    pub(super) fn sleep_tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         let needed = self.rules.survival.rules.sleep.ticks;
         let Some((foot, slept)) = self.ecs.controls.get(self.player).and_then(|c| c.sleeping)
         else {
-            return;
+            return Vec::new();
         };
-        if !self.bed_whole(loader, foot) {
+        let spot = loader.block(foot).and_then(|b| self.rules.sleeping_spot(b));
+        if spot.is_none() && !self.bed_whole(loader, foot) {
             self.wake_up();
-            return;
+            return Vec::new();
         }
         let slept = slept.saturating_add(1);
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             control.sleeping = Some((foot, slept));
         }
-        if slept >= needed {
-            self.morning_due = true;
-            self.count("nights_slept", 1);
-            self.wake_up();
+        if slept < needed {
+            return Vec::new();
+        }
+        self.morning_due = true;
+        self.count("nights_slept", 1);
+        self.wake_up();
+        match spot {
+            Some(spot) if spot.pack_up => self.pack_up(loader, foot),
+            _ => Vec::new(),
         }
     }
 
