@@ -21,3 +21,7 @@ Une lanterne éclaire un peu plus loin qu'une torche : pratique au centre d'une 
 ## Découverte en jeu
 
 Elle attend dans l'onglet Construction. Visez-la pour lire son nom en haut de l'écran.
+
+## En main
+
+Tenue dans une main ou l'autre, elle **éclaire autour de vous** (niveau 14, un de moins par bloc), sans rien poser. Réglage **Graphismes → Lumière tenue** : complète, réduite (DS) ou désactivée.

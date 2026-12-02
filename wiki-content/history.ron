@@ -7,6 +7,7 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "mechanics/orientation": [(version: "0.3.0", change: Added)],
         "items/strata/written_book": [(version: "0.3.0", change: Added)],
         "items/strata/writable_book": [(version: "0.3.0", change: Added)],
         "items/strata/book": [(version: "0.3.0", change: Added)],
@@ -127,6 +128,7 @@
         "blocks/strata/lantern": [
             (version: "0.2.0", change: Added),
             (version: "0.2.1", change: Changed(fr: "Se suspend aussi sous un bloc, et tombe si on casse ce bloc.", en: "Can also hang under a block, and drops if that block is broken.", lol: "CAN ALSO HANG UNDR A BLOK, AN FALLZ IF U BREAK TEH BLOK.")),
+            (version: "0.3.0", change: Changed(fr: "Éclaire autour du joueur qui la tient.", en: "Lights around the player holding it.", lol: "MAEKS LITE IN UR PAW.")),
         ],
         "blocks/strata/sand": [(version: "0.1.0", change: Added)],
         "blocks/strata/sandstone": [(version: "0.1.0", change: Added)],
@@ -169,6 +171,7 @@
         "blocks/strata/torch": [
             (version: "0.2.0", change: Added),
             (version: "0.2.1", change: Changed(fr: "Se pose aussi contre un mur, et tombe si on casse ce mur.", en: "Can also be placed against a wall, and drops if that wall is broken.", lol: "CAN ALSO STIK ON WALLZ, AN FALLZ IF U BREAK TEH WALL.")),
+            (version: "0.3.0", change: Changed(fr: "Éclaire autour du joueur qui la tient.", en: "Lights around the player holding it.", lol: "MAEKS LITE IN UR PAW.")),
         ],
         "blocks/strata/fire": [(version: "0.2.0", change: Added)],
         "blocks/strata/portal": [(version: "0.2.0", change: Added)],

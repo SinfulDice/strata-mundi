@@ -215,3 +215,4 @@ wiki-mechanic-combat = BONKIN: BONKZ, CHARJ, SUPR BONKZ, BONK BUDDY
 wiki-mechanic-death = DED: SCREEN, STUFF, SLEEPY ROCK, BED, HARDCOR
 wiki-mechanic-statistics = NUMBRZ: WAT U DID
 wiki-mechanic-structural-integrity = BLOKZ FALL DOWN: HOW FAR U CAN STICK EM OUT
+wiki-mechanic-orientation = FIND UR WAI: STRIP, POINTY THING, TICK TOCK AN USEFUL STUFFS

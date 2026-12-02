@@ -21,3 +21,7 @@ One torch every ten to twelve blocks keeps a tunnel well lit. Placed at the edge
 ## Discovery in game
 
 It's waiting for you in the Building tab. Aim at it to read its name at the top of the screen.
+
+## In hand
+
+Held in either hand, it **lights around you** (level 12, one less per block). Setting **Graphics → Held light**.

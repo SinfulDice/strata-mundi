@@ -21,3 +21,7 @@ A lantern reaches a little further than a torch: handy in the middle of a large 
 ## Discovery in game
 
 It's waiting for you in the Building tab. Aim at it to read its name at the top of the screen.
+
+## In hand
+
+Held in either hand, it **lights around you** (level 14, one less per block) without putting anything down. Setting **Graphics → Held light**: full, reduced (DS) or off.

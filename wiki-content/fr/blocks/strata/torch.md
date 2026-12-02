@@ -21,3 +21,7 @@ Une torche tous les dix à douze blocs suffit à garder un tunnel bien éclairé
 ## Découverte en jeu
 
 Elle attend dans l'onglet Construction. Visez-la pour lire son nom en haut de l'écran.
+
+## En main
+
+Tenue dans une main ou l'autre, elle **éclaire autour de vous** (niveau 12, un de moins par bloc). Réglage **Graphismes → Lumière tenue**.

@@ -215,3 +215,4 @@ wiki-mechanic-combat = Combat : coups, recharge, critiques, mannequin
 wiki-mechanic-death = Mort : écran, affaires, tombe, lit, hardcore
 wiki-mechanic-statistics = Statistiques : ce que vous avez fait
 wiki-mechanic-structural-integrity = Intégrité structurelle : portée en surplomb, blocs qui tombent
+wiki-mechanic-orientation = Orientation : bande de cap, boussole, horloge, coordonnées et utilitaires

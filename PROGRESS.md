@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 12 — Orientation et utilitaires
+- **Jalon en cours** : 13 — Savoir et journal
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -38,7 +38,8 @@
     - Note pour J11b : ajouter la règle `structural_integrity` en une ligne dans `protocol::gamerules::GAME_RULES` et une dans `server::gamerules::FIELDS` (+ bouton dans `assets/ui/world_options.ron`, bloc « Monde », la page est pleine : regrouper ou passer `away_death` en demi-largeur). Note pour J13 : `Content::stats_known` doit consulter `Discovery::stats_known` (le client a `Gameplay::discovery`, le serveur `Game::discovery()`, tout connu en créatif). Note pour v0.4 : `WorldMeta::monsters` et les spectateurs invisibles pour les mobs. Note pour v0.10 : `WorldMeta::away_death`.
     - [x] J11b intégrité structurelle (portée `overhang` par bloc en pack, examen borné autour des changements, chute comme du sable, option de monde à la création et `/gamerule structural_integrity`, désactivée dans les anciens mondes, aperçu « Portée : n / m » sous le viseur avec réglage, portée dans le wiki des blocs, un seul bouton pour le feu, benchmark `structure`, D113, `docs/explications/integrite-structurelle.md`, wiki « Intégrité structurelle »)
     - Note : sur « Plus d'options », le bouton « Faim et soif : vitesse 100 % » déborde en anglais sous 800 × 480 (antérieur au J11b).
-  - [ ] J12 Orientation et utilitaires
+  - [x] J12 Orientation et utilitaires : cordes qui se déroulent dans un ravin et échelles pliantes de 4 blocs (grimpables, reprises sans duplication, `unrolls`/`climbable`), tente et sac de couchage (sommeil sans changer la réapparition, sac roulé au matin, `sleeping_spot`), lanterne et torche tenues (lumière dans le shader, réglage complète/réduite/désactivée), livres écrits, signés et copiés (bornés, écran clavier et manette), boussole (spawn ou lit, choix dans l'objet), horloge, coordonnées en option, bande de cap avec repères (`Landmarks`), D114-D118, `docs/explications/orientation-et-utilitaires.md`, wiki « Orientation »
+    - Note pour J13 : aucune recette du J12 n'est connue d'emblée (corde, échelle, tente, sac, papier, livre, livre et plume, copie, boussole, horloge) ; l'infobulle des livres passe par `Content::book_stack_lines`. Note pour J14 : la tente ne change pas le point de réapparition (D115) ; la tente du camp doit être le premier point de réapparition par un mécanisme à part. Note pour v0.7 : nouvelles sortes de repères (balises, quêtes) = nouvelles entrées de `Game::landmarks` et une couleur `landmark_<nom>` dans le thème. Note : tente et sac dessinés en plans croisés faute de modèles de blocs ; la lumière tenue traverse les murs (D116).
   - [ ] J13 Savoir et journal
   - [ ] J14 Camp de départ
   - [ ] J15 Arbre de progrès
