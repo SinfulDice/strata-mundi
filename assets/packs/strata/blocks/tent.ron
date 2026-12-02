@@ -1,17 +1,16 @@
-// Tent: canvas on a ridge pole. Slept in like a bed (at night, no danger near) without
-// moving the respawn point, so a camp far away never replaces home.
+// Tent: canvas on a ridge pole, drawn crossed like a plant so it reads as a tent from
+// every side. Slept in like a bed (at night, no danger near) without moving the respawn
+// point, so a camp far away never replaces home.
 Block(
-    textures: Faces(
-        up: "strata:tent_top", down: "strata:tent_top", north: "strata:tent_front",
-        south: "strata:tent_side", east: "strata:tent_side", west: "strata:tent_side",
-    ),
-    render: Cutout,
+    textures: All("strata:tent"),
+    render: Cross,
+    solid: false,
     light_opacity: 0,
     hardness: 0.8,
     tool: Some(BlockTool(kind: "strata:axe")),
     sound: Some("strata:wool"),
     category: Some("strata:tools"),
-    placement: Facing(),
+    rooted: true,
     sleeping_spot: Some(SleepingSpot()),
     flammability: Some((catch: 30, burn: 60)),
 )

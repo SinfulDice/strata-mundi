@@ -1,4 +1,4 @@
-// Side of a sleeping bag: a low padded roll on the ground.
+// A sleeping bag rolled out on a cloth mat, its wool pillow at one end (drawn crossed).
 Sprite(
     colors: {
         'w': ("wool", 2),
@@ -6,6 +6,8 @@ Sprite(
         'g': ("grass", 1),
         'G': ("grass", 2),
         'k': ("grass", 0),
+        'c': ("cloth", 1),
+        'C': ("cloth", 2),
     },
     rows: [
         "................",
@@ -17,12 +19,12 @@ Sprite(
         "................",
         "................",
         "................",
-        "................",
-        "kGGGGGGGGGGGGGGk",
-        "kGgGGGgGGGgGGGGk",
-        "kGGGGGGGGGGGGGGk",
-        "kggggggggggggggk",
-        "kkkkkkkkkkkkkkkk",
-        "kkkkkkkkkkkkkkkk",
+        "..kkkkkkkkkkk...",
+        ".kGGGgGGGGkWWw..",
+        ".kGgGGGGgGkWWWw.",
+        ".kGGGGgGGGkWWWw.",
+        ".kgggggggggkwww.",
+        "..kkkkkkkkkkkk..",
+        "CCCCCCCCCCCCCCCC",
     ],
 )

@@ -1,8 +1,9 @@
 // Sleeping bag: put down for one night, slept in like a bed without moving the respawn
-// point, and rolled back into the inventory by itself in the morning.
+// point, and rolled back into the inventory by itself in the morning. Drawn crossed, low
+// on the ground.
 Block(
-    textures: TopBottomSides(top: "strata:sleeping_bag_top", bottom: "strata:sleeping_bag_top", sides: "strata:sleeping_bag_side"),
-    render: Cutout,
+    textures: All("strata:sleeping_bag"),
+    render: Cross,
     solid: false,
     light_opacity: 0,
     hardness: 0.1,

@@ -1,12 +1,13 @@
-// Front of a tent: the canvas gable, its door flap open.
+// A tent: a canvas gable on its ridge pole, the door flap open (drawn crossed, so it
+// reads as a tent from every side).
 Sprite(
     colors: {
         'c': ("cloth", 2),
         'C': ("cloth", 3),
         'd': ("cloth", 1),
         'D': ("cloth", 0),
-        's': ("stick", 1),
         'S': ("stick", 0),
+        's': ("stick", 2),
     },
     rows: [
         ".......SS.......",
@@ -18,12 +19,12 @@ Sprite(
         "....DccccdcD....",
         "....DcccdccD....",
         "...DcccdccccD...",
-        "...DccdccccdD...",
-        "..Dccd....dccD..",
+        "...Dccd..ccdD...",
+        "..Dccdc..cdccD..",
         "..Dcdc....cccD..",
-        ".Dcdc......ccdD.",
+        ".Dcdcc....cccdD.",
         ".Ddcc......cdcD.",
-        "Ddcc........cccD",
+        "Ddccc......dcccD",
         "Dccc........cccD",
     ],
 )
