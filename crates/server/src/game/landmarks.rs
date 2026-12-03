@@ -4,10 +4,10 @@
 use super::Game;
 use glam::DVec3;
 use strata_core::id::Identifier;
-use strata_protocol::{Landmark, ServerMessage};
+use strata_protocol::{COMPASS_TARGETS, Landmark, ServerMessage};
 
-pub const SPAWN: (&str, &str) = ("strata", "spawn");
-pub const BED: (&str, &str) = ("strata", "bed");
+const SPAWN: (&str, &str) = COMPASS_TARGETS[0];
+const BED: (&str, &str) = COMPASS_TARGETS[1];
 
 impl Game {
     /// The player's landmarks in their dimension.
@@ -15,7 +15,9 @@ impl Game {
         let bed = self
             .bed()
             .map(|foot| DVec3::new(f64::from(foot.x), f64::from(foot.y), f64::from(foot.z)) + 0.5);
-        let places = [(SPAWN, Some(self.spawn)), (BED, bed)];
+        let spawn_here = self.spawn_dimension.is_none() || self.spawn_dimension == self.dimension;
+        let spawn = spawn_here.then_some(self.spawn);
+        let places = [(SPAWN, spawn), (BED, bed)];
         places
             .into_iter()
             .filter_map(|((space, name), at)| {
@@ -27,8 +29,12 @@ impl Game {
             .collect()
     }
 
-    /// Sends the landmarks if they changed since the client last had them.
+    /// Sends the landmarks if the spawn point, the bed or the dimension moved and they
+    /// changed since the client last had them.
     pub(super) fn send_landmarks(&mut self) {
+        if !std::mem::take(&mut self.landmarks_stale) {
+            return;
+        }
         let now = self.landmarks();
         if self.landmarks_sent.as_ref() != Some(&now) {
             self.messages.push(ServerMessage::Landmarks(now.clone()));

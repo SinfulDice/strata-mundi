@@ -34,6 +34,7 @@ impl Game {
     pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {
         self.updates.set_seed(seed, dimension);
         self.dimension = Some(dimension.0.clone());
+        self.landmarks_stale = true;
         let dimension = strata_core::hash::fnv1a(dimension.0.to_string().as_bytes());
         self.loot_seed = seed ^ dimension.rotate_left(17);
     }

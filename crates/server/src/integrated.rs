@@ -69,6 +69,9 @@ impl IntegratedServer {
             ]
         });
         let spawn = DVec3::from_array(spawn);
+        let spawn_dimension = (persistence.meta.spawn_dimension)
+            .get_or_insert_with(|| config.dimension.0.clone())
+            .clone();
         let start = persistence.player_start(&config.dimension, || spawn);
         let meta = &persistence.meta;
         let mut game = Game::new(
@@ -82,6 +85,7 @@ impl IntegratedServer {
             game.lock();
         }
         game.set_spawn(spawn);
+        game.set_spawn_dimension(spawn_dimension);
         game.set_biomes(
             biome_infos(&config.generator)
                 .into_iter()

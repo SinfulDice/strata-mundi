@@ -229,6 +229,7 @@ pub fn create(
         storage_magnets: new.storage_magnets,
         survival: new.survival,
         spawn: None,
+        spawn_dimension: None,
         generation: new.generation.clone().bounded(),
         on_death: new.on_death,
         hardcore,

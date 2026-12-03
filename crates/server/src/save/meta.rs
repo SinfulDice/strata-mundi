@@ -62,6 +62,9 @@ pub struct WorldMeta {
     /// older worlds find it at their next opening.
     #[serde(default)]
     pub spawn: Option<[f64; 3]>,
+    /// The dimension the spawn point stands in; older worlds take the one they open in.
+    #[serde(default)]
+    pub spawn_dimension: Option<strata_core::id::Identifier>,
     /// World options: hunger, thirst and stamina, and how fast they go down.
     #[serde(default)]
     pub survival: SurvivalOptions,

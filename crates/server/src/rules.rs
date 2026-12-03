@@ -290,7 +290,7 @@ impl BlockRules {
         self.liquids.get(usize::from(block.0)).copied().flatten()
     }
 
-    /// Fraction of a sliding speed kept per tick on top of the block.
+    /// Ropes and ladders: a body inside climbs instead of falling.
     pub fn is_climbable(&self, block: BlockId) -> bool {
         self.climbable.get(usize::from(block.0)) == Some(&true)
     }
@@ -308,6 +308,7 @@ impl BlockRules {
         self.unrolls.get(usize::from(block.0)).copied().flatten()
     }
 
+    /// Fraction of a sliding speed kept per tick on top of the block.
     pub fn slipperiness(&self, block: BlockId) -> f64 {
         self.slipperiness
             .get(usize::from(block.0))

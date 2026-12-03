@@ -2,18 +2,19 @@
 //! kept in the item's data.
 
 use super::Game;
-use super::landmarks::{BED, SPAWN};
 use strata_core::book::{Book, set_compass_target};
 use strata_core::content::{BookKind, Instrument};
 use strata_core::id::Identifier;
 use strata_core::inventory::OFFHAND;
+use strata_protocol::commands::Feedback;
+use strata_protocol::{COMPASS_TARGETS, ServerMessage};
 
 impl Game {
     /// The compass in `slot` (the hand or the off hand) points to `target` from now on;
     /// anything else is ignored.
     pub(super) fn turn_compass(&mut self, slot: u16, target: Identifier) {
         let slot = usize::from(slot);
-        let known = [SPAWN, BED]
+        let known = COMPASS_TARGETS
             .into_iter()
             .any(|(space, name)| target.namespace() == space && target.name() == name);
         let in_hand = slot == self.selected() || slot == OFFHAND;
@@ -27,11 +28,14 @@ impl Game {
         if compass != Some(Instrument::Compass) {
             return;
         }
+        let place = format!("landmark-{}-{}", target.namespace(), target.name());
         self.with_inventory(|inventory, _| {
             if let Some(Some(stack)) = inventory.slots.slots.get_mut(slot) {
                 set_compass_target(&mut stack.data, target);
             }
         });
+        let notice = Feedback::ok("compass-turned", &[("place", place)]);
+        self.messages.push(ServerMessage::Notice(notice));
     }
 }
 

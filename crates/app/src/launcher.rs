@@ -66,6 +66,7 @@ impl GameLauncher {
             storage_magnets: true,
             survival: Default::default(),
             spawn: None,
+            spawn_dimension: None,
             generation: self.args.world_code.clone().unwrap_or_default(),
             on_death: Default::default(),
             hardcore: false,

@@ -27,9 +27,10 @@ graph TD
     C -- non --> E[Fin]
 ```
 
-- Une longueur tient si le bloc au-dessus (corde) ou en dessous (échelle) est solide ou de la même sorte, **ou** si un mur solide la touche sur le côté (`Support::walls`). C'est ce qui permet d'attacher une corde au bord d'un ravin.
+- Une longueur de corde tient si le bloc au-dessus est solide ou une autre corde, **ou** si un mur solide la touche sur le côté (`Support::walls`). C'est ce qui permet d'attacher une corde au bord d'un ravin.
+- L'échelle a deux blocs : le **pied** (`strata:folding_ladder`, qui tient comme une corde et seul rend l'objet) et les **barreaux** au-dessus (`strata:folding_ladder_rung`, butin `nothing`), qui ne tiennent que par la longueur juste en dessous. Marteau, feu ou appui perdu : les barreaux tombent sans rien rendre, le pied rend une échelle, jamais plus.
 - Cliquer une corde avec des cordes la rallonge par le bas (la portée se mesure à la corde visée).
-- **Casser** : le serveur retire d'abord les longueurs au-delà (du bout vers celle cassée, pour qu'aucune ne tombe seule et ne lâche son objet), puis rend le compte : une corde par longueur, une seule échelle pour toute la colonne. Les objets tombent là où l'on a cassé. Deux échelles pliantes ne se touchent jamais (pose et dépliage refusés), donc une colonne = une échelle : pas de duplication possible.
+- **Casser à la main** : le serveur retire d'abord les longueurs au-delà, de la plus éloignée de l'appui vers celle cassée (aucune ne tombe seule), puis rend une corde par longueur, une seule échelle pour toute la colonne. Les objets tombent là où l'on a cassé. Deux échelles pliantes ne se touchent jamais (pose et dépliage refusés).
 - **Grimper** (physique partagée client et serveur, `abilities::climb_rope`) : dans une case `climbable`, sauter ou avancer fait monter à 2,4 blocs/s, s'accroupir fait tenir, sinon on glisse à 2 blocs/s, sous le seuil d'une chute : aucun dégât.
 
 ## Tente et sac de couchage
@@ -38,13 +39,13 @@ Mêmes règles que le lit (nuit, pas de danger à moins de 8 blocs, réveil au m
 
 ## Lumière tenue
 
-Rien n'est remaillé : le rendu passe au shader la place de la main et le niveau de lumière (`CameraUniform::held`). Chaque pixel prend `max(lumière du bloc, (niveau − distance) / 15)`, la même pente que la lumière des blocs. **Coût** : une addition par pixel et un uniforme par image, rien côté CPU (pas de banc CPU possible, le GPU seul travaille). **Limite** : la lumière traverse les murs (pas de propagation) ; c'est un compromis assumé pour ne pas reconstruire les sections à chaque pas. Réglage **Graphismes → Lumière tenue** : complète, réduite (5 niveaux de moins, préréglages Bas et DS) ou désactivée (Très bas).
+Rien n'est remaillé : le rendu passe au shader la place de la main et le niveau de lumière (`CameraUniform::held`). Chaque pixel prend `max(lumière du bloc, (niveau − distance) / 15)`, la même pente que la lumière des blocs. **Coût** : une addition par pixel et un uniforme par image, rien côté CPU (pas de banc CPU possible, le GPU seul travaille). **Limite** : cette lumière est **seulement visuelle** : elle traverse les murs (pas de propagation) et n'empêche pas les monstres d'apparaître (le serveur ne la connaît pas ; pour protéger un lieu, il faut poser une lanterne ou une torche). C'est un compromis assumé pour ne pas reconstruire les sections à chaque pas. Le défaut suit le préréglage enregistré, même pour des réglages écrits avant l'option. Réglage **Graphismes → Lumière tenue** : complète, réduite (5 niveaux de moins, préréglages Bas et DS) ou désactivée (Très bas).
 
 ## Bande de cap, boussole, horloge
 
-- Le serveur envoie les **repères** (`ServerMessage::Landmarks`) à l'arrivée et à chaque changement : le point d'apparition (`strata:spawn`) et le lit (`strata:bed`). Un repère est une sorte (identifiant) et une position : les balises et quêtes s'y ajouteront sans nouveau message.
+- Le serveur envoie les **repères** (`ServerMessage::Landmarks`) à l'arrivée et quand le point d'apparition, le lit ou la dimension change : le point d'apparition (`strata:spawn`, seulement dans sa dimension, enregistrée avec le monde) et le lit (`strata:bed`, idem). Un repère est une sorte (identifiant) et une position : les balises et quêtes s'y ajouteront sans nouveau message.
 - Le client calcule (`heading.rs`, fonctions pures testées) le cap de chaque repère (0 = nord, sens horaire), sa place sur la bande (±90° autour du regard), et pour la boussole la distance et le côté où tourner (devant, à gauche, à droite, derrière, par quarts).
-- La cible de la boussole est **dans l'objet** (`strata:compass_target`) : clic droit dans le vide → requête `TurnCompass`, que le serveur vérifie (boussole en main, sorte connue).
+- La cible de la boussole est **dans l'objet** (`strata:compass_target`) : clic droit dans le vide → requête `TurnCompass`, que le serveur vérifie (boussole en main, sorte connue) et confirme par un message « La boussole indique désormais : … ». La liste des cibles est une seule constante, `protocol::COMPASS_TARGETS`, partagée par le client et le serveur.
 - L'horloge lit l'heure du cycle de la dimension : lever du soleil à 6 h, 24 heures par cycle.
 - La bande (160 pixels d'interface, lisible en DS) se masque par **Interface → Bande de cap** ; les **coordonnées** (pieds, bloc entier) s'affichent par **Interface → Coordonnées** (désactivées par défaut).
 
@@ -52,7 +53,9 @@ Rien n'est remaillé : le rendu passe au shader la place de la main et le niveau
 
 - Le texte vit dans les données de la pile (`core::book::Book`) : pages, titre, auteur, génération. **Bornes** appliquées par le serveur : 50 pages de 256 caractères et 14 lignes, titre et auteur de 32 caractères, pas de caractère de contrôle.
 - L'écran (`assets/ui/book.ron`) écrit page par page (clavier, ou clavier à l'écran à la manette), tourne les pages, et envoie les pages en fermant (`WriteBook`). **Signer** demande un titre non vide : le serveur change l'objet en livre écrit, qui ne se modifie plus.
-- **Auteur** : le nom de la session de l'ordinateur (`USER`), sinon « Anonyme » ; les comptes du multijoueur (v1.0) le remplaceront.
+- **Auteur** : jamais fourni par la requête. Le client envoie à la connexion le réglage **Jeu → Nom du joueur** (`ClientMessage::PlayerName`, vide = « Joueur » traduit) ; le serveur le nettoie (sans caractère de contrôle, 32 caractères, jamais vide) et signe avec. Les comptes du multijoueur (v1.0) le remplaceront.
+- Seul un livre seul dans sa case s'écrit ou se signe (pas de pile de deux). Le message `WriteBook` ne garde que 50 pages dès son décodage.
+- Un livre en main ne s'ouvre pas quand on vise un lit, une tente, un sac, un coffre ou un poste : le bloc passe d'abord.
 - **Copie** : livre écrit + livre et plume → une copie (génération + 1), l'original reste dans la grille ; une copie de copie ne se copie plus.
 
 ## Tests

@@ -37,6 +37,13 @@ impl Game {
     /// The world's spawn point: where players start, and come back without a bed.
     pub fn set_spawn(&mut self, spawn: DVec3) {
         self.spawn = spawn;
+        self.landmarks_stale = true;
+    }
+
+    /// The dimension the spawn point stands in: elsewhere, the compass cannot find it.
+    pub fn set_spawn_dimension(&mut self, dimension: strata_core::id::Identifier) {
+        self.spawn_dimension = Some(dimension);
+        self.landmarks_stale = true;
     }
 
     /// Gives the player full gauges (a new character, or one from an older world).

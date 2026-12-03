@@ -6,10 +6,7 @@ use crate::inventory::ClientInventory;
 use strata_core::book::compass_target;
 use strata_core::content::{Content, Instrument};
 use strata_core::id::Identifier;
-use strata_protocol::InventoryRequest;
-
-/// The landmarks a compass can point to, in turning order (the first by default).
-pub const COMPASS_TARGETS: [(&str, &str); 2] = [("strata", "spawn"), ("strata", "bed")];
+use strata_protocol::{COMPASS_TARGETS, InventoryRequest};
 
 /// Turns the compass in hand, if one is held; `true` when it did.
 pub fn turn_compass(hotbar: &mut ClientInventory, content: &Content) -> bool {

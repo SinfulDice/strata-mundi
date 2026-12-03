@@ -76,7 +76,7 @@ impl ConsoleLog {
 /// The `usage` and `mode` arguments are translation keys (`command-tp-usage`,
 /// `ui-mode-creative`), shown translated.
 fn translated_arg(name: &str, value: &str, content: &Content, language: &str) -> String {
-    if name == "usage" || name == "mode" {
+    if matches!(name, "usage" | "mode" | "place") {
         content.translations.text(language, value)
     } else {
         value.to_owned()

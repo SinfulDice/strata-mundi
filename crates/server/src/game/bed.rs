@@ -29,6 +29,7 @@ impl Game {
 
     pub fn set_bed(&mut self, bed: Option<(Identifier, BlockPos)>) {
         self.bed = bed.map(|(dimension, foot)| (Some(dimension), foot));
+        self.landmarks_stale = true;
     }
 
     pub(super) fn notice(&mut self, key: &str) {
@@ -47,6 +48,7 @@ impl Game {
         }
         if self.bed() != Some(foot) {
             self.bed = Some((self.dimension.clone(), foot));
+            self.landmarks_stale = true;
             self.notice("bed-set");
         }
         self.try_sleep(foot);
@@ -180,6 +182,7 @@ impl Game {
             Some(spot) => feet_on(spot),
             None => {
                 self.bed = None;
+                self.landmarks_stale = true;
                 self.notice("bed-missing");
                 self.spawn
             }
@@ -272,6 +275,7 @@ impl Game {
                 orphans.push(near);
                 if self.bed() == Some(half.foot(near)) {
                     self.bed = None;
+                    self.landmarks_stale = true;
                 }
             }
         }

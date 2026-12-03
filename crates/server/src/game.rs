@@ -122,6 +122,10 @@ pub struct Game {
     vitals_sent: Option<strata_protocol::VitalsView>,
     /// The landmarks as the client last knew them.
     landmarks_sent: Option<Vec<strata_protocol::Landmark>>,
+    /// Something a landmark depends on moved since they were last sent.
+    landmarks_stale: bool,
+    /// The dimension the spawn point stands in (any, until known).
+    spawn_dimension: Option<strata_core::id::Identifier>,
     /// Signed on books (the client's setting).
     player_name: String,
     /// 0 at night, 1 by day (temperature).
@@ -201,6 +205,8 @@ impl Game {
             biomes: Vec::new(),
             vitals_sent: None,
             landmarks_sent: None,
+            landmarks_stale: true,
+            spawn_dimension: None,
             player_name: String::new(),
             daylight: 1.0,
             dimension: None,

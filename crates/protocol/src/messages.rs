@@ -136,6 +136,10 @@ pub struct BiomeInfo {
     pub tints: BiomeTints,
 }
 
+/// The landmarks a compass can point to, in turning order (the first by default): the
+/// world's spawn point and the player's bed.
+pub const COMPASS_TARGETS: [(&str, &str); 2] = [("strata", "spawn"), ("strata", "bed")];
+
 /// A place the heading strip and the compass can point at. Kinds name what it is
 /// (`strata:spawn`, `strata:bed`; beacons and quests later), so new ones need no new
 /// message.

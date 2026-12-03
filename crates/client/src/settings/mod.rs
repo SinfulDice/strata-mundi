@@ -58,11 +58,24 @@ impl Settings {
             tracing::warn!(path = %path.display(), %error, "settings ignored");
             Self::default()
         });
+        settings.fill_new_graphics(&text);
         settings.interface.sanitize();
         settings.graphics.sanitize();
         settings.controls.sanitize();
         settings.sound.sanitize();
         settings
+    }
+
+    /// Settings saved before an option existed take it from their preset (a DS keeps a
+    /// light setting), not from the default one.
+    fn fill_new_graphics(&mut self, text: &str) {
+        let saved = toml::from_str::<toml::Table>(text).ok();
+        let graphics = saved.as_ref().and_then(|t| t.get("graphics")?.as_table());
+        let has = |key: &str| graphics.is_some_and(|g| g.contains_key(key));
+        let preset = GraphicsSettings::for_preset(self.preset.unwrap_or(Preset::High));
+        if !has("held_light") {
+            self.graphics.held_light = preset.held_light;
+        }
     }
 
     pub fn save(&self, path: &Path) {
@@ -90,6 +103,17 @@ impl Settings {
 #[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ds_saved_before_the_held_light_gets_a_reduced_one() {
+        let dir = std::env::temp_dir().join(format!("strata-held-{}", std::process::id()));
+        let path = dir.join("settings.toml");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(&path, "preset = \"ds\"\n[graphics]\nfov = 80\n").unwrap();
+        let held = Settings::load(&path).graphics.held_light;
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(held, crate::held_light::HeldLightMode::Reduced);
+    }
 
     #[test]
     fn settings_round_trip_through_toml() {

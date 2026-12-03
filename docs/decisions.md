@@ -974,7 +974,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - Champ de bloc `unrolls: Some(Unroll(upward, length))` : `length: None` = corde (une longueur par objet tant que la pile dure, vers le bas) ; `length: Some(n)` = échelle pliante (un objet déplie `n` longueurs vers le haut). Champ `climbable` séparé (une échelle fixe du J16 pourra grimper sans se déployer).
 - **Appui** : `Support::walls` en plus de la face d'appui : une longueur tient par le bloc au-dessus (corde) ou en dessous (échelle), par sa propre sorte, ou par un mur solide sur le côté. Écarté : des variantes murales façon torche (une corde n'a pas de face « avant »).
-- **Pas de duplication** : casser retire les longueurs au-delà depuis le bout (aucune ne se détache seule en lâchant son objet), la corde rend une corde par longueur, l'échelle un seul objet pour sa colonne ; deux échelles ne se touchent jamais (la pose et le dépliage s'arrêtent avant), table de butin `nothing` pour l'échelle. Corde déroulée au plus 512 longueurs.
+- **Pas de duplication** : casser retire les longueurs au-delà depuis le bout (aucune ne se détache seule en lâchant son objet), la corde rend une corde par longueur, l'échelle un seul objet pour sa colonne ; deux échelles ne se touchent jamais (la pose et le dépliage s'arrêtent avant), barreaux à butin `nothing` (voir « Revue du J12 » en D118). Corde déroulée au plus 512 longueurs.
 - **Grimper** dans la physique partagée : 2,4 blocs/s en montée (saut ou avancer), tenue accroupi, glissade à 2 blocs/s (sous le seuil de chute de 3 blocs/s, donc sans dégâts).
 - **Échelle portable choisie** : échelle pliante de 4 blocs (un objet, posée et reprise d'un coup), plutôt qu'une échelle à poser barreau par barreau (prévue au J16 avec les échelles fixes).
 
@@ -991,7 +991,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 ## D117 — Repères, bande de cap, boussole, horloge, coordonnées (v0.3, jalon 12)
 
-- `ServerMessage::Landmarks(Vec<Landmark { kind, position }>)` envoyé quand il change (comparé chaque tick) : `strata:spawn` et `strata:bed` ; d'autres sortes (balises, quêtes) s'ajouteront sans message nouveau. Couleur par sorte dans le thème (`landmark_<nom>`).
+- `ServerMessage::Landmarks(Vec<Landmark { kind, position }>)` envoyé quand il change (recalculé quand le lit, le point d'apparition ou la dimension change) : `strata:spawn` et `strata:bed` ; d'autres sortes (balises, quêtes) s'ajouteront sans message nouveau. Couleur par sorte dans le thème (`landmark_<nom>`).
 - Nouveau nœud d'interface `Heading` (bande, points cardinaux traduits, traits, losanges), marques calculées par des fonctions pures (`client/heading.rs`). Bande de 160 pixels d'interface (tient à côté des barres et des coordonnées en 800 × 480). Réglages d'interface `heading_strip` (activé) et `show_coordinates` (désactivé).
 - **Boussole** : cible gardée dans l'objet (`strata:compass_target`), changée par un clic droit dans le vide (`InventoryRequest::TurnCompass`, vérifié par le serveur) ; défaut : point d'apparition. Choisie plutôt qu'un réglage global : deux boussoles peuvent viser deux lieux. **Horloge** : jour et heure (lever à 6 h). Les deux s'affichent tenus dans l'une ou l'autre main.
 
@@ -999,7 +999,14 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - Contenu dans les données de la pile (`core::book::Book` : pages, titre, auteur, génération), borné par le serveur (50 pages × 256 caractères, 14 lignes, titre et auteur de 32). `InventoryRequest::WriteBook { slot, pages, sign }` ; signer exige un titre non vide et change l'objet en son livre signé (`book: Some(Writable("strata:written_book"))`), ensuite en lecture seule.
 - **Copie** par recette ordinaire avec `Result(copy: true)` : l'objet du résultat présent dans la grille y reste, son livre passe au résultat avec une génération de plus ; une copie de copie (génération 2) ne se copie plus.
-- **Auteur** : nom de session (`USER`/`USERNAME`), sinon « Anonyme » traduit ; à remplacer par le compte en v1.0.
+- **Auteur** : nom du joueur fixé par le serveur (voir « Revue du J12 ») ; à remplacer par le compte en v1.0.
 - Écran `book.ron` : page sur papier, ligne d'écriture (clavier ou clavier à l'écran), Signer/Terminé, Fermer en lecture ; les pages partent à la fermeture. Nouveau champ `color` des `Band` (couleur nommée du thème).
 - **Découverte** : aucune des recettes du jalon n'est connue d'emblée (le J13 garde sa liste de départ) ; toutes s'apprennent par expérimentation.
 - **Tests** : `core/book_tests.rs`, `server/game/book_tests.rs` (écrire, signer, lecture seule, bornes, copie et original gardé, copie de copie refusée), `server/persistence_utility_tests.rs` (livres, boussole, cordes et échelles sauvegardées), `client/screens/book_tests.rs`. Captures `screenshots/v0.3-{rope-ravine,tent,lantern-held,lantern-night,heading-hud,book-write,book-read}-{ultra,ds}.png` (ultra en français, DS en anglais ; HUD et livre sous Xvfb).
+
+- **Revue du J12** :
+  - Échelle en deux blocs (pied avec l'objet, barreaux `nothing` qui ne tiennent que sur la longueur dessous) : la seule garde « deux échelles ne se touchent pas » laissait le marteau, le feu et l'appui perdu dupliquer ou perdre l'objet.
+  - Auteur fixé par le serveur à partir du réglage « Nom du joueur » (`ClientMessage::PlayerName`) au lieu de `USER` envoyé dans la requête ; `WriteBook.sign` ne porte que le titre ; une pile de deux livres ne s'écrit pas ; pages bornées au décodage.
+  - Repères recalculés seulement quand le lit, le point d'apparition ou la dimension change ; point d'apparition rattaché à sa dimension (`spawn_dimension` dans la méta du monde, les anciens mondes prennent celle où ils s'ouvrent).
+  - Cibles de boussole dans `protocol::COMPASS_TARGETS` ; message `compass-turned` envoyé par le serveur.
+  - Lumière tenue : un fichier de réglages antérieur prend la valeur de son préréglage (DS → réduite).
