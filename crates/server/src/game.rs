@@ -43,6 +43,7 @@ mod vitals;
 mod vitals_save;
 mod vitals_view;
 mod work;
+mod world_settings;
 
 pub use containers::{BlockEntities, BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
@@ -56,11 +57,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
-use strata_core::dimension::DimensionId;
 use strata_core::inventory::{DurabilityMode, PlayerInventory};
 use strata_core::physics::{Body, MovementSettings};
 pub use strata_core::updates::BlockChange;
-use strata_core::updates::{BlockUpdates, FireSettings, FluidSettings};
+use strata_core::updates::{BlockUpdates, FluidSettings};
 use strata_protocol::{FurnaceView, GameMode, MIN_VIEW_DISTANCE, ServerMessage};
 
 /// Farthest a player may break or place, measured from the eyes to the block centre
@@ -234,38 +234,6 @@ impl Game {
         self.ecs.controls.get(self.player).map(|c| c.movement)
     }
 
-    pub fn set_fluid_settings(&mut self, settings: FluidSettings) {
-        self.updates.set_settings(settings);
-    }
-
-    pub fn set_fire_settings(&mut self, settings: FireSettings) {
-        self.updates.set_fire_settings(settings);
-    }
-
-    pub fn set_structure_settings(&mut self, settings: strata_core::structure::StructureSettings) {
-        let told = |s: strata_core::structure::StructureSettings| s.enabled.then_some(s.radius);
-        let changed = told(settings) != told(self.updates.structure_settings());
-        self.updates.set_structure_settings(settings);
-        if changed {
-            self.send_structure();
-        }
-    }
-
-    /// Tells the client whether blocks fall in this world, and how far around a change
-    /// they are looked at (on arrival and on change).
-    pub fn send_structure(&mut self) {
-        let settings = self.updates.structure_settings();
-        let told = settings.enabled.then_some(settings.radius);
-        self.messages.push(ServerMessage::StructuralIntegrity(told));
-    }
-
-    pub fn set_world_seed(&mut self, seed: u64, dimension: &DimensionId) {
-        self.updates.set_seed(seed, dimension);
-        self.dimension = Some(dimension.0.clone());
-        let dimension = strata_core::hash::fnv1a(dimension.0.to_string().as_bytes());
-        self.loot_seed = seed ^ dimension.rotate_left(17);
-    }
-
     /// Runs one tick of player and boat physics, liquids and fire; returns the blocks changed.
     pub fn tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         self.tick += 1;
@@ -345,99 +313,68 @@ impl Game {
 }
 
 #[cfg(test)]
-mod tests;
-
+mod anvil_tests;
 #[cfg(test)]
-mod inventory_tests;
-
+mod bag_tests;
+#[cfg(test)]
+mod bag_upkeep_tests;
+#[cfg(test)]
+mod bed_tests;
+#[cfg(test)]
+mod book_tests;
+#[cfg(test)]
+mod camp_tests;
+#[cfg(test)]
+mod combat_tests;
 #[cfg(test)]
 mod conservation_tests;
-
 #[cfg(test)]
-mod mining_tests;
-
+mod consume_tests;
 #[cfg(test)]
 mod crafting_tests;
-
 #[cfg(test)]
-mod furnace_tests;
-
-#[cfg(test)]
-mod gear_tests;
-
-#[cfg(test)]
-mod anvil_tests;
-
-#[cfg(test)]
-mod experience_tests;
-
-#[cfg(test)]
-mod experience_furnace_tests;
-
-#[cfg(test)]
-mod hammer_tests;
-
+mod death_tests;
 #[cfg(test)]
 mod equipment_tests;
-
 #[cfg(test)]
-mod mobility_tests;
-
+mod experience_furnace_tests;
+#[cfg(test)]
+mod experience_tests;
+#[cfg(test)]
+mod furnace_tests;
+#[cfg(test)]
+mod gear_tests;
+#[cfg(test)]
+mod hammer_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod input_order_tests;
-
-#[cfg(test)]
-mod storage_tests;
-
-#[cfg(test)]
-mod rope_tests;
-
-#[cfg(test)]
-mod camp_tests;
-
 #[cfg(test)]
 mod instruments_tests;
-
 #[cfg(test)]
-mod book_tests;
-
+mod inventory_tests;
 #[cfg(test)]
-mod storage_rule_tests;
-
+mod mining_tests;
 #[cfg(test)]
-mod bag_tests;
-
-#[cfg(test)]
-mod bag_upkeep_tests;
-
-#[cfg(test)]
-mod vitals_tests;
-
-#[cfg(test)]
-mod consume_tests;
-
-#[cfg(test)]
-mod temperature_tests;
-
-#[cfg(test)]
-mod death_tests;
-
-#[cfg(test)]
-mod combat_tests;
-
-#[cfg(test)]
-mod bed_tests;
-
-#[cfg(test)]
-mod tomb_tests;
-
-#[cfg(test)]
-mod stats_tests;
-
+mod mobility_tests;
 #[cfg(test)]
 mod modes_tests;
-
+#[cfg(test)]
+mod rope_tests;
+#[cfg(test)]
+mod stats_tests;
+#[cfg(test)]
+mod storage_rule_tests;
+#[cfg(test)]
+mod storage_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod structure_tests;
+#[cfg(test)]
+mod temperature_tests;
+#[cfg(test)]
+mod tests;
+#[cfg(test)]
+mod tomb_tests;
+#[cfg(test)]
+mod vitals_tests;

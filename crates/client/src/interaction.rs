@@ -9,13 +9,20 @@ use crate::mining::{Mining, MiningInput};
 use crate::world::ClientWorld;
 use entity::aim_entity;
 use std::sync::Arc;
-use strata_core::content::{BlockId, Content, HitBox, ItemAction, ItemId, ItemKind, ToolDef};
+use strata_core::content::{BlockId, Content, HitBox, ItemId, ItemKind, ToolDef};
 use strata_core::physics::LiquidCell;
-use strata_core::raycast::{RayHit, raycast};
+use strata_core::raycast::RayHit;
 use strata_core::updates::UpdateRules;
 use strata_protocol::{InventoryRequest, NetEntity, WorldAction};
 
+mod aim;
 mod entity;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod usable_tests;
+
+pub(crate) use aim::aim_source;
+use aim::{adventure_may_use, aim, use_item};
 
 /// Creative reach, in blocks from the eyes.
 const REACH: f64 = 5.0;
@@ -83,6 +90,17 @@ impl BlockInfo {
 
     pub fn is_climbable(&self, block: BlockId) -> bool {
         self.climbable.get(usize::from(block.0)) == Some(&true)
+    }
+
+    /// Containers, work stations, furnaces and places to sleep: right click uses them.
+    pub fn is_usable(&self, block: BlockId) -> bool {
+        let bed = self.content.beds.get(block).is_some();
+        self.content.blocks.get(block).is_some_and(|def| {
+            bed || def.sleeping_spot.is_some()
+                || def.container.is_some()
+                || def.station.is_some()
+                || def.furnace.is_some()
+        })
     }
 
     pub fn liquid(&self, block: BlockId) -> Option<LiquidCell> {
@@ -189,7 +207,11 @@ impl Interaction {
             self.cooldown = REPEAT_DELAY;
             return self.use_bag(bag.placed, input, hotbar);
         }
+        let aims_usable = self
+            .target
+            .is_some_and(|hit| info.is_usable(world.block_at(hit.block)));
         if input.just_pressed(Action::Use)
+            && !aims_usable
             && let Some(slot) = crate::instruments::book_in_hand(hotbar, &info.content)
         {
             self.open_book = Some(slot);
@@ -301,14 +323,8 @@ impl Interaction {
     ) -> Option<WorldAction> {
         let target = self.target?;
         let id = world.block_at(target.block);
-        let block = info.content.blocks.get(id)?;
-        let bed = info.content.beds.get(id).is_some() || block.sleeping_spot.is_some();
-        let opens = (block.container.is_some()
-            || block.station.is_some()
-            || block.furnace.is_some()
-            || bed)
-            && input.just_pressed(Action::Use)
-            && !input.is_held(Action::Sneak);
+        let opens =
+            info.is_usable(id) && input.just_pressed(Action::Use) && !input.is_held(Action::Sneak);
         if !opens {
             return None;
         }
@@ -349,66 +365,5 @@ impl Interaction {
         };
         self.cooldown = REPEAT_DELAY;
         Some(message)
-    }
-}
-
-/// Buckets: a full one pours against what is aimed at, an empty one takes the source;
-/// flint and steel lights the aimed face; boats go on the aimed liquid or block; hoes
-/// and chisels work the aimed block.
-fn use_item(
-    camera: &Camera,
-    world: &ClientWorld,
-    info: &BlockInfo,
-    item: ItemId,
-    action: ItemAction,
-) -> Option<WorldAction> {
-    let target = match action {
-        ItemAction::PlaceFluid(_) | ItemAction::Ignite(_) | ItemAction::Work => {
-            aim(camera, world, |block| info.hit_box(block))
-        }
-        ItemAction::TakeFluid => aim(camera, world, |block| info.bucket_hit_box(block)),
-        ItemAction::PlaceEntity(_) => aim(camera, world, |block| info.boat_hit_box(block)),
-    }?;
-    Some(WorldAction::Use {
-        item,
-        against: target.block,
-        face: target.face,
-    })
-}
-
-/// The liquid source (or block) aimed at, as an empty bucket or bottle sees it.
-pub(crate) fn aim_source(camera: &Camera, world: &ClientWorld, info: &BlockInfo) -> Option<RayHit> {
-    aim(camera, world, |block| info.bucket_hit_box(block))
-}
-
-fn aim(
-    camera: &Camera,
-    world: &ClientWorld,
-    hit_box: impl Fn(BlockId) -> Option<HitBox>,
-) -> Option<RayHit> {
-    let direction = camera.forward().as_dvec3();
-    raycast(camera.position, direction, REACH, |pos| {
-        hit_box(world.block_at(pos))
-    })
-}
-
-/// Adventure mode, as the server judges it: no pouring, taking up or lighting; a hoe or
-/// a chisel only works a block that may be broken into one that may be placed.
-fn adventure_may_use(world: &ClientWorld, info: &BlockInfo, used: WorldAction) -> bool {
-    let WorldAction::Use { item, against, .. } = used else {
-        return true;
-    };
-    match info.content.items.get(item).and_then(|entry| entry.action) {
-        Some(ItemAction::PlaceFluid(_) | ItemAction::TakeFluid | ItemAction::Ignite(_)) => false,
-        Some(ItemAction::Work) => {
-            let block = world.block_at(against);
-            let tool = info.content.items.get(item).and_then(|e| e.tool.as_ref());
-            let worked =
-                tool.and_then(|tool| info.content.blocks.get(block)?.worked_by(&tool.kinds));
-            worked.is_some_and(|w| {
-                info.adventure.may_break(block) && info.adventure.may_place(w.into)
-            })
-        }
-        _ => true,
     }
 }

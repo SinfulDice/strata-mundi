@@ -5,6 +5,7 @@ mod attached;
 mod bed;
 mod block;
 mod block_load;
+mod block_textures;
 mod container;
 mod cracks;
 mod describe;
