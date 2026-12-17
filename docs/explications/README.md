@@ -56,6 +56,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 45. [Orientation et utilitaires](orientation-et-utilitaires.md) : bande de cap et repères, boussole, horloge, coordonnées ; corde et échelle pliante, lumière tenue (shader), tente et sac de couchage, livres écrits, signés et copiés.
 46. [Savoir et journal](savoir-et-journal.md) : statistiques découvertes par l'usage, pages de recettes, table d'étude, sections du journal.
 47. [Camp de départ](camp-de-depart.md) : camp posé près du point d'apparition, coffre, tente de réapparition, notes signées et onglet Notes, carte vers un gisement, cuisson sur le feu de camp.
+48. [Arbre de progrès](arbre-de-progres.md) : progrès en pack (onglets, parents, conditions génériques, récompenses), évaluation par événements, écran en arbre, annonces, sauvegarde par joueur.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

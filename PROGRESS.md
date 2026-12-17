@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 15 — Arbre de progrès
+- **Jalon en cours** : 16 — Construction et décoration
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -46,7 +46,8 @@
   - [x] J14 Camp de départ : camp en pack (`start_camp.ron`) posé une fois par le serveur près du point d'apparition (terrain plat et sec, déterministe, bois des sièges selon le biome), option de monde « Camp de départ » (survie et aventure, pas en créatif), coffre (pain, pommes, outils en bois, torches, pages survie/bivouac/orientation, note de Sanatrix, carte griffonnée vers le gisement de fer ou cuivre le plus proche), tente = réapparition sans lit, messages signés (`signers/`, `messages/`, notes lisibles gardées, onglet Notes du journal, lignes au réveil dont une de Somnifer), repères camp et lieu marqué, cuisson sur le feu de camp (`grills/`), D123-D126, `docs/explications/camp-de-depart.md`, wiki « Camp de départ »
     - Note pour J15 : progrès possibles « lire une note », « cuire sur un feu de camp », « dormir dans un lit » (remplace la tente du camp). Note pour v0.7 : la cible de la carte (`hint` de `start_camp.ron`) peut devenir le premier village ; textes du camp et des notes `[LORE À ÉCRIRE]` (emplacements.md). Note : la nourriture posée sur un feu n'est pas dessinée ; la capture ultra du coffre précède la ligne « Clic droit en main » de l'infobulle (visible sur la DS) ; taper la graine sous Xvfb n'a pas marché (captures sur graines au hasard).
     - Revue du J14 faite (voir « Revue du J14 » sous D126) : `camp_laid`, meilleur emplacement et feuilles coupées, provisions dans le sac sans emplacement, tente optionnelle vérifiée à l'arrivée, carte avec dimension, gril robuste, modules < 400 lignes. Note pour v1.0 : camp rangé au niveau du monde (dette multijoueur, D124).
-  - [ ] J15 Arbre de progrès
+  - [x] J15 Arbre de progrès : progrès en pack (`advancement_tabs/`, `advancements/`, 48 progrès dans l'onglet Survie, deux racines : premier bois et note du camp), conditions génériques (objet/tag obtenu, fabriqué, posé, cassé, cuit, grillé, consommé, porté, étudié, note lue, recette apprise, biome(s), dimension, hauteur, sommeil, amélioration, set, niveau, frapper/vaincre, statistique), parents validés (cycles, autre onglet), cachés, récompenses uniques ; évaluation serveur par événements + contrôle d'une seconde seulement si une condition périodique attend ; écran en arbre (zoom, défilement, clavier/souris/manette), touche L et onglet du journal, encart d'annonce (réglage), règle `advancements`, créatif tout visible sans état, sauvegarde par joueur (anciens mondes vides), wiki « Progrès », D127-D130, `docs/explications/arbre-de-progres.md`
+    - Note pour v0.4 : appeler `progress(Event::Defeated(kind))` à la mort d'un mob (aucun appelant aujourd'hui) ; ajouter les onglets Aventure, Mécanique, Magie, Dimensions par fichiers `advancement_tabs/`. Note : pas de commande `/advancement` ; l'encart n'apparaît pas en spectateur ; « dormir dans un lit » ne dépend pas de la tente du camp (abri = `Sleep(Shelter)`).
   - [ ] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
   - [ ] J17 Outils d'équilibrage (crate `balance`)
   - [ ] J18 Clôture

@@ -1082,3 +1082,30 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
   - Modules ramenés sous 400 lignes : `game/setup.rs`, `game/block_entities.rs`, `rules/{kits,tables}.rs`, `save/tests.rs`, `client/gameplay/setup.rs`.
   - Symboles des signataires marqués `[À VALIDER]` dans les trois langues.
   - Tests ajoutés : camp jamais reposé (tente cassée), jungle dense (feuilles coupées, trois graines), aucun sol sec (provisions au point d'apparition), carte jamais sous la mer, colonnes réutilisées, provisions dans le sac en piles pleines, tente hors du monde chargé (debout ou disparue), camp sans tente, carte lue dans une autre dimension, gril ramené à ses places, pièce sans recette.
+
+## D127 — Progrès en pack, conditions génériques (v0.3, jalon 15)
+
+- `advancement_tabs/` (icône, ordre) et `advancements/` (onglet, parent du même onglet, icône, conditions, `any`, `hidden`, récompense, ordre). Titre et indice en Fluent (`advancement-<ns>-<nom>`, `…-hint`). Onglets sans progrès masqués : Aventure, Mécanique, Magie et Dimensions viendront comme simples fichiers.
+- Conditions par briques (`Criterion`) : objet/tag obtenu, fabriqué, posé, cassé, cuit (four), grillé (feu de camp), consommé, porté, étudié ; note lue ; recette apprise ; biome, nombre de biomes, dimension ; sous/au-dessus d'une hauteur ; sommeil (lit, abri, partout) ; amélioration, bonus de set, niveau ; frapper/vaincre une entité ; statistique ≥ seuil (réutilise J10).
+- Validation au chargement : parent inconnu, d'un autre onglet ou cycle → erreur de pack, progrès écarté.
+- Les conditions remplies avant le parent comptent ; le progrès s'accomplit en cascade dès que le parent l'est. Récompense donnée une seule fois, à l'accomplissement (objets jetés si le sac est plein, expérience, recettes apprises par le savoir de J13).
+- `Defeat` est prêt mais sans appelant : à brancher sur la mort des mobs en v0.4.
+
+## D128 — Évaluation par événements (v0.3, jalon 15)
+
+- Index `Trigger` → conditions qui l'écoutent ; un événement ne touche que les conditions encore en attente de ce type. L'inventaire n'est relu que s'il a changé et qu'une condition `Obtain`/`Wear` attend.
+- Hauteur, biome, dimension, niveau, statistiques et sets : contrôle une fois par seconde, et plus du tout quand aucune condition de ces types n'attend (test de coût dans `server/game/advancement_tests.rs`).
+
+## D129 — Modes, options et sauvegarde des progrès (v0.3, jalon 15)
+
+- Survie et aventure seulement. Créatif : arbre entièrement visible, sans état, rien ne s'accomplit ; spectateur : rien, pas d'encart.
+- Règle de monde `advancements` (oui par défaut, `world.ron`), réglage d'interface « Annonce des progrès ». Pas de commande `/advancement` pour l'instant.
+- Sauvegarde dans `PlayerData.progress` (par nom : accomplis, conditions remplies, biomes visités), champ par défaut : les anciens mondes commencent vide.
+- Le client reçoit `ServerMessage::Progress` (vue complète, envoyée seulement si elle change) et `AdvancementMade` (encart, file de 8, 4 s chacun).
+
+## D130 — Écran en arbre (v0.3, jalon 15)
+
+- Nœud d'interface générique `Tree` (`TreeView` du modèle) : une colonne par génération, une ligne par feuille, coudes parent → enfant, trois zooms, défilement (molette, flèches, stick), la vue suit la case choisie.
+- Les cases hors de la vue ont une zone de clic vide : clavier et manette les atteignent (la vue se déplace), la souris non.
+- Accès par la touche L (`Action::Advancements`, réglable) et par l'onglet Progrès du journal.
+- **Tests (J15)** : `core/advancement/tests.rs` (pack Survie chargé et traduit, parents et cycles, chaque condition, parent requis, `any`, caché, sauvegarde par nom, coût), `server/game/advancement_tests.rs` (déclenchement, parent, récompense unique, créatif et règle, actions dans le monde, sauvegarde, coût par tick), `server/persistence_progress_tests.rs` (fichier, ancien joueur), `client/screens/advancements_tests.rs`, `client/gameplay/toasts.rs`, `client/ui/widgets/tree.rs`. Captures `screenshots/v0.3-advancements-{tree,toast}-{ultra,ds}.png`.
