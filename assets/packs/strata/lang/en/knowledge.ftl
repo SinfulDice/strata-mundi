@@ -31,5 +31,5 @@ ui-journal-bestiary-empty = No creature written down yet. (Coming)
 ui-journal-places-empty = No place written down.
 ui-journal-place-here = Here
 ui-journal-place-distance = { $distance } blocks away
-ui-inventory-protection-partial = { $known } + ?
+ui-inventory-protection-partial = { $known }+?
 knowledge-unknown-number = ?

@@ -31,5 +31,5 @@ ui-journal-bestiary-empty = NO CRITTRZ WRITED YET. (COMIN SOON)
 ui-journal-places-empty = NO PLAECS WRITED.
 ui-journal-place-here = RITE HERE
 ui-journal-place-distance = { $distance } BLOKZ AWAI
-ui-inventory-protection-partial = { $known } + ???
+ui-inventory-protection-partial = { $known }+???
 knowledge-unknown-number = ?

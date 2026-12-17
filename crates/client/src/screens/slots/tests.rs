@@ -224,7 +224,7 @@ fn an_unknown_piece_hides_the_protection_total_and_its_uses() {
         .unwrap()
         .protection;
     let text = model.text("protection").unwrap();
-    assert!(text.contains(&format!("{cap_points} + ?")), "{text}");
+    assert!(text.contains(&format!("{cap_points}+?")), "{text}");
     let tunic_tip = model.tooltip("armor", 1).unwrap();
     assert!(!tunic_tip.contains("Uses:"), "{tunic_tip}");
     let cap_tip = model.tooltip("armor", 0).unwrap();
