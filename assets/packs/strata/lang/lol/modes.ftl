@@ -20,9 +20,9 @@ ui-new-world-monsters = SCARY THINGZ: { $on ->
 ui-new-world-items-default = FLOOR STUFFZ: NORMAL
 ui-new-world-items-forever = FLOOR STUFFZ: 4EVR
 ui-new-world-items-minutes = FLOOR STUFFZ: { $minutes } MIN
-ui-new-world-away-death = DED NOT IN TERRA: { $mode ->
+ui-new-world-away-death = DED OUT TERRA: { $mode ->
         [tomb] SLEEPY ROCK
-       *[drop] ALL STAYZ THAR
+       *[drop] STAYZ THAR
     }
 ui-new-world-stats = NUMBRZ: { $discover ->
         [on] FIND

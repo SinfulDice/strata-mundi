@@ -20,9 +20,9 @@ ui-new-world-monsters = Monstres : { $on ->
 ui-new-world-items-default = Objets au sol : normal
 ui-new-world-items-forever = Objets au sol : toujours
 ui-new-world-items-minutes = Objets au sol : { $minutes } min
-ui-new-world-away-death = À la mort hors de Terra : { $mode ->
+ui-new-world-away-death = Mort hors Terra : { $mode ->
         [tomb] tombe
-       *[drop] tout reste sur place
+       *[drop] sur place
     }
 ui-new-world-stats = Stats : { $discover ->
         [on] à découvrir

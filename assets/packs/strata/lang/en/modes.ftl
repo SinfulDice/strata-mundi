@@ -20,9 +20,9 @@ ui-new-world-monsters = Monsters: { $on ->
 ui-new-world-items-default = Ground items: usual
 ui-new-world-items-forever = Ground items: forever
 ui-new-world-items-minutes = Ground items: { $minutes } min
-ui-new-world-away-death = On death outside Terra: { $mode ->
+ui-new-world-away-death = Death off Terra: { $mode ->
         [tomb] gravestone
-       *[drop] everything stays there
+       *[drop] left there
     }
 ui-new-world-stats = Stats: { $discover ->
         [on] to discover

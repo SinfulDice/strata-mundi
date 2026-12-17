@@ -78,6 +78,7 @@ impl Content {
                 (false, true) => {}
             }
             lines.extend(self.page_line(item, language));
+            lines.extend(self.use_line(entry, language));
             lines.extend(self.made_at_line(item, language));
         }
         lines.join("\n")
@@ -144,6 +145,20 @@ impl Content {
             lines.push(tr.text_with(language, "gear-upgrade-line", &slots));
         }
         lines
+    }
+
+    /// How a note is read, or what a grill (campfire) does.
+    fn use_line(&self, entry: &super::Item, language: &str) -> Option<String> {
+        let grill = match entry.kind {
+            ItemKind::Block(id) => self.cooking.grill(id).is_some(),
+            ItemKind::Flat(_) => false,
+        };
+        let key = match (entry.utility.note, grill) {
+            (true, _) => "note-line",
+            (false, true) => "grill-line",
+            (false, false) => return None,
+        };
+        Some(self.translations.text(language, key))
     }
 
     /// « Teaches: Compass, Clock » on a recipe page.

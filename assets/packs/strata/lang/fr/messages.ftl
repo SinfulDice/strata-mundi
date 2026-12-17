@@ -23,3 +23,5 @@ ui-new-world-start-camp = Camp de départ : { $on ->
         [on] oui
        *[off] non
     }
+note-line = Clic droit en main : la lire (recopiée dans le journal)
+grill-line = Allumé, cuit la nourriture posée dessus (clic droit), sans combustible

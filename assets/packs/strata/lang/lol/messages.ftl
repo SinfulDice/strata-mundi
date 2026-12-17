@@ -23,3 +23,5 @@ ui-new-world-start-camp = STARTIN CAMP: { $on ->
         [on] YUS
        *[off] NOPE
     }
+note-line = RITE CLIK IN PAW: REED IT (COPYD IN JURNAL)
+grill-line = WEN HOT, COOKZ NOMZ PUT ON IT (RITE CLIK), NO FUEL

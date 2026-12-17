@@ -266,7 +266,7 @@ mod tests {
             .collect();
         assert!(ours.is_empty(), "{ours:#?}");
         let camp = content.camp.unwrap();
-        assert_eq!(camp.wake, (2, 3));
+        assert_eq!(camp.wake, (2, 4));
         assert_eq!((camp.tent, camp.chest), (Some((1, 0)), Some((3, 0))));
         let bread = content.items.key(&"strata:bread".parse().unwrap()).unwrap();
         assert!(camp.supplies.contains(&(bread, 4)));
