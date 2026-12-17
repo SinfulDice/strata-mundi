@@ -1,24 +1,28 @@
 //! Where the starting camp goes: the nearest spot to the spawn point, in rings, where
-//! every cell of the layout stands on dry solid ground (no tree, no water, no lava, no
-//! cave or ravine opening under it) at one height, give or take a block filled in.
+//! every cell of the layout stands on dry solid ground of the relief (no trunk, no
+//! water, no lava, no cave or ravine opening under it). Leaves above are cut. Ground
+//! within a block of the highest is filled in; when no such spot exists, the one with
+//! the smallest step is levelled, up to `MAX_STEP`.
 
 use crate::rules::BlockRules;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use strata_core::camp::{CampCell, StartCamp};
 use strata_core::chunk::Column;
 use strata_core::content::BlockId;
-use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE, WORLD_HEIGHT};
+use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_worldgen::{Feature, Generator};
 
 /// Air needed above the ground for the camp's blocks and the sleeper.
 const HEADROOM: i32 = 3;
 /// Caves may not open this many blocks under a cell.
 const CAVE_MARGIN: i32 = 4;
+/// Highest step between cells levelled when no flatter spot exists.
+const MAX_STEP: i32 = 4;
 
 /// The camp laid out on the terrain: every block to set, and where things are.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CampPlan {
-    /// Ground filled in, plants cleared and the camp's blocks, in order.
+    /// Ground filled in, plants and leaves cleared and the camp's blocks, in order.
     pub blocks: Vec<(BlockPos, BlockId)>,
     /// The cell the player's feet stand in on waking.
     pub wake: BlockPos,
@@ -27,6 +31,9 @@ pub struct CampPlan {
     /// The place the scribbled map marks (the ground above a deposit).
     pub hint: Option<BlockPos>,
 }
+
+/// The columns generated while searching, reused to build the camp.
+pub type Generated = HashMap<ColumnPos, Column>;
 
 /// The top of the ground at a column: its height and block.
 #[derive(Debug, Clone, Copy)]
@@ -39,11 +46,32 @@ struct Ground {
 struct Terrain<'a> {
     generator: &'a Generator,
     rules: &'a BlockRules,
-    columns: HashMap<ColumnPos, Column>,
+    /// Leaves and vines of the trees: cut away above the camp.
+    cuttable: HashSet<BlockId>,
+    columns: Generated,
     grounds: HashMap<(i32, i32), Option<Ground>>,
 }
 
-impl Terrain<'_> {
+impl<'a> Terrain<'a> {
+    fn new(generator: &'a Generator, rules: &'a BlockRules) -> Self {
+        let trees = generator.content().features.iter();
+        let cuttable = trees
+            .filter_map(|feature| match feature {
+                Feature::Tree(tree) => Some([Some(tree.leaves), tree.vines]),
+                _ => None,
+            })
+            .flatten()
+            .flatten()
+            .collect();
+        Self {
+            generator,
+            rules,
+            cuttable,
+            columns: HashMap::new(),
+            grounds: HashMap::new(),
+        }
+    }
+
     fn block(&mut self, x: i32, y: i32, z: i32) -> BlockId {
         let pos = BlockPos::new(x, y, z);
         let generator = self.generator;
@@ -54,14 +82,16 @@ impl Terrain<'_> {
         column.get(lx as u32, y, lz as u32)
     }
 
-    /// Clear air or a plant, never a liquid.
-    fn clear(&mut self, x: i32, y: i32, z: i32) -> bool {
+    /// Air, a plant or leaves: cleared for the camp. Never a liquid or a trunk.
+    fn clearable(&mut self, x: i32, y: i32, z: i32) -> bool {
         let block = self.block(x, y, z);
         let rules = self.rules;
-        rules.liquid(block).is_none() && (block == BlockId::AIR || rules.is_replaceable(block))
+        rules.liquid(block).is_none()
+            && (block == BlockId::AIR
+                || rules.is_replaceable(block)
+                || self.cuttable.contains(&block))
     }
 
-    /// Dry solid ground with room above it, as the relief made it (no tree on top).
     fn ground(&mut self, x: i32, z: i32) -> Option<Ground> {
         if let Some(&known) = self.grounds.get(&(x, z)) {
             return known;
@@ -71,64 +101,82 @@ impl Terrain<'_> {
         found
     }
 
+    /// Dry solid ground of the relief, with room above it once leaves are cut.
     fn find_ground(&mut self, x: i32, z: i32) -> Option<Ground> {
         let generator = self.generator;
-        let y = (1..WORLD_HEIGHT - HEADROOM)
-            .rev()
-            .find(|&y| !self.clear(x, y, z))?;
+        let y = generator.surface_height(x, z);
         let block = self.block(x, y, z);
         let dry = y >= generator.content().terrain.sea_level
             && self.rules.is_solid(block)
-            && self.rules.liquid(block).is_none();
-        let relief = y == generator.surface_height(x, z);
-        let room = (1..=HEADROOM).all(|up| self.clear(x, y + up, z));
+            && self.rules.liquid(block).is_none()
+            && !self.cuttable.contains(&block);
+        let room = (1..=HEADROOM).all(|up| self.clearable(x, y + up, z));
         let sound = !generator.near_open_ravine(x, z)
             && !generator.tunnel_may_open(x, z, y - CAVE_MARGIN..=y);
-        (dry && relief && room && sound).then_some(Ground { y, block })
+        (dry && room && sound).then_some(Ground { y, block })
     }
 }
 
-/// The camp near `spawn`, or `None` when no spot within its search radius will do.
+/// The camp near `spawn` and the columns generated for it, or `None` when no spot
+/// within its search radius will do.
 pub fn plan(
     generator: &Generator,
     camp: &StartCamp,
     spawn: BlockPos,
     rules: &BlockRules,
-) -> Option<CampPlan> {
-    let mut terrain = Terrain {
-        generator,
-        rules,
-        columns: HashMap::new(),
-        grounds: HashMap::new(),
-    };
+) -> Option<(CampPlan, Generated)> {
+    let mut terrain = Terrain::new(generator, rules);
     let (wx, wz) = camp.wake;
-    rings(camp.search_radius)
-        .map(|(dx, dz)| (spawn.x + dx - wx, spawn.z + dz - wz))
-        .find_map(|origin| lay_out(&mut terrain, camp, origin))
-        .map(|mut plan| {
-            plan.hint = hint(generator, camp, plan.wake);
-            plan
-        })
+    let mut best: Option<(i32, (i32, i32))> = None;
+    for (dx, dz) in rings(camp.search_radius) {
+        let origin = (spawn.x + dx - wx, spawn.z + dz - wz);
+        let Some(step) = step(&mut terrain, camp, origin) else {
+            continue;
+        };
+        if best.is_none_or(|(least, _)| step < least) {
+            best = Some((step, origin));
+        }
+        if step <= 1 {
+            break;
+        }
+    }
+    let (_, origin) = best.filter(|&(step, _)| step <= MAX_STEP)?;
+    let mut plan = lay_out(&mut terrain, camp, origin)?;
+    plan.hint = super::hint::hint(generator, camp, plan.wake);
+    Some((plan, terrain.columns))
 }
 
-/// The camp with its north-west corner at `origin`, if the ground there will do.
+/// The cells at `origin` with their ground, if every one has some.
+fn grounds(
+    terrain: &mut Terrain<'_>,
+    camp: &StartCamp,
+    origin: (i32, i32),
+) -> Option<Vec<(i32, i32, CampCell, Ground)>> {
+    (camp.cells.iter())
+        .map(|&(dx, dz, cell)| {
+            let (x, z) = (origin.0 + dx, origin.1 + dz);
+            Some((x, z, cell, terrain.ground(x, z)?))
+        })
+        .collect()
+}
+
+/// The difference between the highest and the lowest ground under the camp.
+fn step(terrain: &mut Terrain<'_>, camp: &StartCamp, origin: (i32, i32)) -> Option<i32> {
+    let grounds = grounds(terrain, camp, origin)?;
+    let heights = grounds.iter().map(|(.., g)| g.y);
+    Some(heights.clone().max()? - heights.min()?)
+}
+
+/// The camp with its north-west corner at `origin`, ground levelled to the highest.
 fn lay_out(terrain: &mut Terrain<'_>, camp: &StartCamp, origin: (i32, i32)) -> Option<CampPlan> {
-    let at = |dx: i32, dz: i32| (origin.0 + dx, origin.1 + dz);
-    let mut grounds = Vec::with_capacity(camp.cells.len());
-    for &(dx, dz, cell) in &camp.cells {
-        let (x, z) = at(dx, dz);
-        grounds.push((x, z, cell, terrain.ground(x, z)?));
-    }
+    let grounds = grounds(terrain, camp, origin)?;
     let level = grounds.iter().map(|(.., g)| g.y).max()?;
-    if grounds.iter().any(|(.., g)| g.y < level - 1) {
-        return None;
-    }
-    let (wx, wz) = at(camp.wake.0, camp.wake.1);
+    let (wx, wz) = (origin.0 + camp.wake.0, origin.1 + camp.wake.1);
     let biome = &terrain.generator.sample(wx, wz).1.id;
     let mut blocks = Vec::new();
     for &(x, z, cell, ground) in &grounds {
-        if ground.y < level {
-            blocks.push((BlockPos::new(x, level, z), ground.block));
+        for y in ground.y + 1..=level {
+            blocks.push((BlockPos::new(x, y, z), ground.block));
         }
         for up in 1..=HEADROOM {
             if terrain.block(x, level + up, z) != BlockId::AIR {
@@ -139,10 +187,7 @@ fn lay_out(terrain: &mut Terrain<'_>, camp: &StartCamp, origin: (i32, i32)) -> O
             blocks.push((BlockPos::new(x, level + 1, z), camp.block(ch, biome)?));
         }
     }
-    let cell = |(dx, dz): (i32, i32)| {
-        let (x, z) = at(dx, dz);
-        BlockPos::new(x, level + 1, z)
-    };
+    let cell = |(dx, dz): (i32, i32)| BlockPos::new(origin.0 + dx, level + 1, origin.1 + dz);
     Some(CampPlan {
         blocks,
         wake: cell(camp.wake),
@@ -161,26 +206,4 @@ fn rings(radius: i32) -> impl Iterator<Item = (i32, i32)> {
             sides.into_iter().chain(ends.into_iter().flatten())
         })
     }))
-}
-
-/// The ground above the nearest deposit of the hint's ores.
-fn hint(generator: &Generator, camp: &StartCamp, from: BlockPos) -> Option<BlockPos> {
-    let hint = camp.hint.as_ref()?;
-    let r = hint.radius;
-    let features = &generator.content().features;
-    let veins = generator.deposits_near((from.x - r, from.z - r), (from.x + r, from.z + r));
-    let distance = |pos: BlockPos| {
-        let (dx, dz) = (i64::from(pos.x - from.x), i64::from(pos.z - from.z));
-        dx * dx + dz * dz
-    };
-    let nearest = (veins.iter())
-        .filter(|vein| match features.get(vein.feature) {
-            Some(Feature::Deposit(deposit)) => hint.ores.contains(&deposit.ore),
-            _ => false,
-        })
-        .map(|vein| vein.center)
-        .filter(|&center| distance(center) <= i64::from(r) * i64::from(r))
-        .min_by_key(|&center| (distance(center), center.x, center.z))?;
-    let y = generator.surface_height(nearest.x, nearest.z) + 1;
-    Some(BlockPos::new(nearest.x, y, nearest.z))
 }

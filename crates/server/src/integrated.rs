@@ -76,7 +76,9 @@ impl IntegratedServer {
             .clone();
         let rules = BlockRules::new(&config.content);
         let camp = Self::lay_out_camp(&mut persistence, generator, &config.dimension, &rules);
-        let wake = camp.as_ref().map(|(_, plan)| plan.wake);
+        let wake = (camp.as_ref())
+            .filter(|(_, plan, _)| !plan.blocks.is_empty())
+            .map(|(_, plan, _)| plan.wake);
         let start = persistence.player_start(&config.dimension, || {
             wake.map_or(spawn, |w| {
                 DVec3::new(f64::from(w.x) + 0.5, f64::from(w.y), f64::from(w.z) + 0.5)
@@ -134,9 +136,9 @@ impl IntegratedServer {
             Some(dir) => RegionStore::on_disk(dir, names),
             None => RegionStore::in_memory(names),
         };
-        if let Some((camp, plan)) = &camp {
-            start_camp::build(plan, &config.generator, &mut store);
-            start_camp::welcome(&mut game, camp, plan);
+        if let Some((camp, plan, columns)) = camp {
+            start_camp::build(&plan, columns, &mut store);
+            start_camp::welcome(&mut game, &camp, &plan);
         }
         if let (Some(body), Some(movement)) = (game.player_body(), game.movement()) {
             connection.send(ServerMessage::Welcome {
@@ -183,15 +185,15 @@ impl IntegratedServer {
         generator: &Generator,
         dimension: &DimensionId,
         rules: &BlockRules,
-    ) -> Option<(Arc<StartCamp>, start_camp::CampPlan)> {
+    ) -> Option<(Arc<StartCamp>, start_camp::CampPlan, start_camp::Generated)> {
         let new_player = !persistence.has_player();
         if !start_camp::wanted(&persistence.meta, new_player) {
             return None;
         }
         let camp = rules.camp.clone()?;
         let meta = &mut persistence.meta;
-        let plan = start_camp::found(meta, generator, &camp, rules, &dimension.0)?;
-        Some((camp, plan))
+        let (plan, columns) = start_camp::found(meta, generator, &camp, rules, &dimension.0)?;
+        Some((camp, plan, columns))
     }
 
     fn run(mut self) {

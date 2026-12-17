@@ -6,6 +6,7 @@ use super::vitals_tests::{id, place_body, put_block};
 use super::*;
 use strata_core::content::Face;
 use strata_core::dimension::DimensionId;
+use strata_core::inventory::ItemRules;
 use strata_core::messages::{note_mark, note_message};
 use strata_core::survival::engine;
 use strata_protocol::InventoryRequest;
@@ -23,7 +24,7 @@ fn camp_world() -> World {
     put_block(&mut w, CHEST, "strata:chest");
     w.game.set_camp(Some(CampSite {
         dimension: id("strata:terra"),
-        tent: TENT,
+        tent: Some(TENT),
         wake: WAKE,
     }));
     let camp = w.content.camp.clone().unwrap();
@@ -167,4 +168,85 @@ fn a_blank_note_is_not_read() {
     put(&mut w, 0, "strata:moon_note", 1);
     request(&mut w, InventoryRequest::ReadNote { slot: 0 });
     assert!(w.game.journal().is_empty());
+}
+
+#[test]
+fn without_a_chest_the_supplies_go_into_the_bag_in_full_stacks() {
+    let mut w = survival();
+    let mut camp = w.content.camp.clone().unwrap();
+    let (torch, pickaxe) = (item(&w, "strata:torch"), item(&w, "strata:wooden_pickaxe"));
+    camp.supplies = vec![(torch, 150), (pickaxe, 3)];
+    w.game.stock_camp(&camp, None, Some(HINT));
+    let stacks: Vec<_> = w
+        .game
+        .inventory()
+        .slots
+        .slots
+        .into_iter()
+        .flatten()
+        .collect();
+    let most = w.game.rules.max_stack(torch);
+    let torches: Vec<u16> = (stacks.iter())
+        .filter(|s| s.item == torch)
+        .map(|s| s.count)
+        .collect();
+    assert_eq!(torches.iter().sum::<u16>(), 150);
+    assert!(torches.iter().all(|&count| count <= most), "{torches:?}");
+    assert_eq!(stacks.iter().filter(|s| s.item == pickaxe).count(), 3);
+    let map = item(&w, "strata:scribbled_map");
+    assert!(stacks.iter().any(|s| s.item == map));
+    assert_eq!(w.game.journal().len(), camp.journal.len());
+}
+
+/// A camp in column (1, 0), not loaded; `tent` says whether its tent stands there.
+fn far_camp_column(w: &mut World, tent: bool) {
+    let stone = block(&w.content, "strata:stone");
+    let mut column =
+        strata_core::chunk::Column::empty(strata_core::coords::ColumnPos { x: 1, z: 0 });
+    for (x, y, z) in
+        (0..16).flat_map(|x| (0..64).flat_map(move |y| (0..16).map(move |z| (x, y, z))))
+    {
+        column.set(x, y, z, stone);
+    }
+    if tent {
+        column.set(4, 64, 4, block(&w.content, "strata:tent"));
+    }
+    w.loader.insert(column);
+}
+
+#[test]
+fn a_camp_out_of_the_loaded_world_is_checked_once_its_tent_arrives() {
+    for standing in [true, false] {
+        let mut w = camp_world();
+        let (tent, wake) = (BlockPos::new(20, 64, 4), BlockPos::new(20, 64, 6));
+        w.game.set_camp(Some(CampSite {
+            dimension: id("strata:terra"),
+            tent: Some(tent),
+            wake,
+        }));
+        let back = die_and_respawn(&mut w);
+        assert!(back.distance(DVec3::new(20.5, 64.0, 6.5)) < 0.01, "{back}");
+        far_camp_column(&mut w, standing);
+        w.game.tick(&mut w.loader);
+        let at = w.game.player_body().unwrap().position;
+        if standing {
+            assert!(w.game.camp().is_some());
+            assert!(at.distance(DVec3::new(20.5, 64.0, 6.5)) < 0.5, "{at}");
+        } else {
+            assert!(w.game.camp().is_none(), "a tent gone is forgotten");
+            assert!(at.distance(DVec3::new(12.5, 64.0, 12.5)) < 0.5, "{at}");
+        }
+    }
+}
+
+#[test]
+fn a_camp_without_a_tent_is_no_way_back() {
+    let mut w = camp_world();
+    w.game.set_camp(Some(CampSite {
+        dimension: id("strata:terra"),
+        tent: None,
+        wake: WAKE,
+    }));
+    let back = die_and_respawn(&mut w);
+    assert!(back.distance(DVec3::new(12.5, 64.0, 12.5)) < 0.01, "{back}");
 }

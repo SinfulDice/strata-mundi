@@ -21,7 +21,7 @@ fn the_camp_the_journal_marks_and_food_on_the_fire_are_saved() {
     game.set_world_seed(1, &dimension);
     let site = CampSite {
         dimension: terra.clone(),
-        tent: BlockPos::new(3, 64, 1),
+        tent: Some(BlockPos::new(3, 64, 1)),
         wake: BlockPos::new(4, 64, 4),
     };
     game.set_camp(Some(site.clone()));

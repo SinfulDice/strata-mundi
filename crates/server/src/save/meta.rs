@@ -106,14 +106,19 @@ pub struct WorldMeta {
     /// The starting camp, once laid out: its tent is the respawn point until a bed is.
     #[serde(default)]
     pub camp: Option<SavedCamp>,
+    /// The starting camp was laid out (or tried) once: never again, even when its tent
+    /// is gone and `camp` forgotten.
+    #[serde(default)]
+    pub camp_laid: bool,
 }
 
-/// The starting camp in a save: the dimension, its tent and where the player wakes.
+/// The starting camp in a save: the dimension, its tent (if the camp has one) and where
+/// the player wakes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename = "Camp")]
 pub struct SavedCamp {
     pub dimension: Identifier,
-    pub tent: [i32; 3],
+    pub tent: Option<[i32; 3]>,
     pub wake: [i32; 3],
 }
 

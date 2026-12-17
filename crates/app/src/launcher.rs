@@ -79,6 +79,7 @@ impl GameLauncher {
             structure: Default::default(),
             start_camp: false,
             camp: None,
+            camp_laid: false,
         };
         self.start(meta, None)
     }

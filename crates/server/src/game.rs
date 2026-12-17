@@ -37,6 +37,7 @@ mod placing;
 mod player;
 mod policy;
 mod rope;
+mod setup;
 mod start_camp;
 mod stats;
 mod storage;
@@ -54,20 +55,21 @@ pub use containers::{BlockEntities, BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use start_camp::CampSite;
 
-use crate::ecs::{Ecs, Entity, PlayerControl};
+use crate::ecs::{Ecs, Entity};
 use crate::loader::{Bounded, ColumnLoader};
 use crate::rules::BlockRules;
 use crate::systems::{boat_movement, player_movement, wake_boats};
 use glam::DVec3;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::Arc;
 use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
-use strata_core::inventory::{DurabilityMode, PlayerInventory};
+use strata_core::inventory::DurabilityMode;
 use strata_core::physics::{Body, MovementSettings};
 pub use strata_core::updates::BlockChange;
-use strata_core::updates::{BlockUpdates, FluidSettings};
-use strata_protocol::{FurnaceView, GameMode, MIN_VIEW_DISTANCE, ServerMessage};
+use strata_core::updates::BlockUpdates;
+#[cfg(test)]
+use strata_protocol::GameMode;
+use strata_protocol::{FurnaceView, ServerMessage};
 
 /// Farthest a player may break or place, measured from the eyes to the block centre
 /// (a little more than the client's reach, for rounding).
@@ -172,83 +174,11 @@ pub struct Game {
     marks: Vec<(Option<strata_core::id::Identifier>, BlockPos)>,
     /// The starting camp, whose tent is the respawn point until a bed is.
     camp: Option<start_camp::CampSite>,
+    /// Came back to a camp whose tent is not loaded yet: checked once it arrives.
+    camp_check: bool,
 }
 
 impl Game {
-    pub fn new(rules: BlockRules, border: i32, spawn: Body, mode: GameMode) -> Self {
-        let mut ecs = Ecs::default();
-        let player = ecs.entities.spawn();
-        ecs.bodies.insert(player, spawn);
-        ecs.inventories.insert(player, PlayerInventory::default());
-        ecs.crafts.insert(player, CraftWindow::default());
-        ecs.experiences.insert(player, Default::default());
-        ecs.recipes
-            .insert(player, rules.recipes.starting().collect());
-        ecs.studies.insert(player, Default::default());
-        let movement = MovementSettings {
-            can_fly: mode.can_fly(),
-            no_clip: mode == GameMode::Spectator,
-            ..MovementSettings::default()
-        };
-        ecs.controls
-            .insert(player, PlayerControl::new(movement, mode));
-        let updates = BlockUpdates::new(Arc::clone(rules.updates()), FluidSettings::default());
-        let spawn_point = spawn.position;
-        let mut game = Self {
-            ecs,
-            player,
-            rules,
-            border,
-            view_distance: MIN_VIEW_DISTANCE,
-            updates,
-            tick: 0,
-            messages: Vec::new(),
-            block_entities: BlockEntities::default(),
-            inventory_dirty: false,
-            loot_seed: 0,
-            craft_dirty: false,
-            discover_recipes: true,
-            durability: DurabilityMode::default(),
-            unknown_recipes: Vec::new(),
-            unknown_studies: Default::default(),
-            furnaces: BTreeMap::new(),
-            waiting_furnaces: HashMap::new(),
-            grills: Default::default(),
-            stats_cache: Default::default(),
-            worn_cache: Default::default(),
-            furnace_view: None,
-            magnets: Default::default(),
-            bag_magnet: None,
-            survival_options: Default::default(),
-            spawn: spawn_point,
-            biomes: Vec::new(),
-            vitals_sent: None,
-            landmarks_sent: None,
-            landmarks_stale: true,
-            spawn_dimension: None,
-            player_name: String::new(),
-            daylight: 1.0,
-            dimension: None,
-            death_items: Default::default(),
-            hardcore: false,
-            dead: None,
-            last_harm: None,
-            bed: None,
-            bed_check: false,
-            morning_due: false,
-            stats: Default::default(),
-            locked: false,
-            discovery: Default::default(),
-            item_lifetime: None,
-            save_due: false,
-            journal: Vec::new(),
-            marks: Vec::new(),
-            camp: None,
-        };
-        game.fresh_vitals();
-        game
-    }
-
     /// The player left: their entity and all its components go away.
     pub fn remove_player(&mut self) {
         self.ecs.despawn(self.player);
@@ -296,6 +226,7 @@ impl Game {
         changes.extend(self.death_check(loader));
         changes.extend(self.sleep_tick(loader));
         self.check_bed_arrival(loader);
+        self.check_camp_arrival(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
         self.grills_tick(loader);

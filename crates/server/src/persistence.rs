@@ -227,7 +227,7 @@ impl Persistence {
         self.meta.locked |= game.is_locked();
         self.meta.camp = game.camp().map(|camp| crate::save::SavedCamp {
             dimension: camp.dimension.clone(),
-            tent: [camp.tent.x, camp.tent.y, camp.tent.z],
+            tent: camp.tent.map(|t| [t.x, t.y, t.z]),
             wake: [camp.wake.x, camp.wake.y, camp.wake.z],
         });
         let mut results = vec![loader.save(), folder.write_meta(&self.meta)];
