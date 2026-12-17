@@ -41,8 +41,10 @@ pub fn read_page(hotbar: &mut ClientInventory, content: &Content) -> bool {
     let slot = hotbar.selected_index();
     let page =
         (hotbar.stack(slot)).is_some_and(|stack| content.knowledge.page(stack.item).is_some());
+    let Ok(slot) = u16::try_from(slot) else {
+        return false;
+    };
     if page {
-        let slot = u16::try_from(slot).unwrap_or(0);
         hotbar.request(InventoryRequest::ReadPage { slot });
     }
     page

@@ -9,13 +9,6 @@ use super::death::DeathModel;
 use super::editor::EditorModel;
 use super::inventory::{InventoryModel, InventoryState};
 use super::journal::{JournalModel, JournalParts, JournalState, Place};
-use strata_core::knowledge::ItemKnowledge;
-
-/// Outside a game (and in tests), nothing is hidden.
-static ALL_KNOWN: ItemKnowledge = ItemKnowledge {
-    studied: std::collections::BTreeSet::new(),
-    all: true,
-};
 use super::options::{OptionsModel, OptionsState};
 use super::pause::{CrashModel, NoticeModel, PauseModel};
 use super::slots::{SlotsModel, SlotsState};
@@ -29,7 +22,14 @@ use crate::settings::Settings;
 use crate::ui::{Rect, ScreenDef, ScreenDefs, ScreenModel};
 use strata_core::content::Content;
 use strata_core::id::Identifier;
+use strata_core::knowledge::ItemKnowledge;
 use strata_protocol::{NewWorld, OpenedContainer, WorldSummary};
+
+/// Outside a game (and in tests), nothing is hidden.
+static ALL_KNOWN: ItemKnowledge = ItemKnowledge {
+    studied: std::collections::BTreeSet::new(),
+    all: true,
+};
 
 pub enum Menu {
     Title,
@@ -175,8 +175,8 @@ pub struct Shared<'a> {
     pub statistics: Option<&'a strata_core::stats::Statistics>,
     /// The items whose statistics show.
     pub knowledge: Option<&'a ItemKnowledge>,
-    /// The landmarks and how far they are (the journal's places).
-    pub places: Vec<Place>,
+    /// The landmarks and where the player is (the journal's places).
+    pub places: Places<'a>,
     pub effects: &'a mut Vec<Effect>,
 }
 
@@ -202,7 +202,15 @@ pub struct GameParts<'a> {
     pub levels: Option<u32>,
     pub statistics: Option<&'a strata_core::stats::Statistics>,
     pub knowledge: Option<&'a ItemKnowledge>,
-    pub places: Vec<Place>,
+    pub places: Places<'a>,
+}
+
+/// The landmarks and the player's position: their distances are worked out only while
+/// the journal is open.
+#[derive(Clone, Copy, Default)]
+pub struct Places<'a> {
+    pub landmarks: &'a [strata_protocol::Landmark],
+    pub from: glam::DVec3,
 }
 
 /// The parts of the game the menus use: the inventory, the open container, crafting.
@@ -210,10 +218,12 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
     match game {
         Some(game) => {
             let level = game.vitals.view.as_ref().map_or(0, |v| v.experience.level);
-            let places = Place::all(&game.landmarks, game.camera.position);
             GameParts {
                 knowledge: Some(&game.knowledge),
-                places,
+                places: Places {
+                    landmarks: &game.landmarks,
+                    from: game.camera.position,
+                },
                 levels: (!game.is_creative()).then_some(level),
                 inventory: Some(&mut game.inventory),
                 container: game.container.as_ref(),
@@ -228,7 +238,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             levels: None,
             statistics: None,
             knowledge: None,
-            places: Vec::new(),
+            places: Places::default(),
         },
     }
 }
@@ -302,7 +312,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 inventory: shared.inventory,
                 crafting: shared.crafting,
                 knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
-                places: shared.places,
+                places: Place::all(shared.places.landmarks, shared.places.from),
             },
             shared.content,
             &shared.settings.interface.language,

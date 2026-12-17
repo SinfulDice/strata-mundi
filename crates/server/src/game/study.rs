@@ -25,10 +25,12 @@ impl Game {
             .collect();
         let studied = self.studies().studied.contains(&item);
         let hidden = (self.rules.items().get(item)).is_some_and(|entry| entry.has_hidden_stats());
+        // A rare item is only given up for a recipe: its numbers alone come by use.
+        let consumed = self.rules.knowledge.consumed_by_study(item) && !recipes.is_empty();
         StudyView {
             recipes,
             stats: hidden && !self.all_stats_known() && !studied,
-            consumed: self.rules.knowledge.consumed_by_study(item),
+            consumed,
         }
     }
 
@@ -47,7 +49,8 @@ impl Game {
         }
     }
 
-    /// « Study »: the recipes and statistics revealed; a rare item is used up. Nothing
+    /// « Study »: the recipes and statistics revealed; a rare item that teaches a recipe
+    /// is used up. Nothing
     /// happens (and nothing is destroyed) when there is nothing new to learn.
     pub(super) fn study(&mut self, loader: &ColumnLoader) {
         self.check_station(loader);
@@ -59,8 +62,7 @@ impl Game {
             return;
         }
         self.learn_recipes(&view.recipes);
-        let stats = self.study_item(item);
-        if stats {
+        if view.stats && self.study_item(item) {
             self.studies_changed();
         }
         if view.consumed {

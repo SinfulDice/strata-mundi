@@ -45,12 +45,15 @@ pub(crate) fn load_knowledge(
         rules.uses_to_learn = def.uses_to_learn.max(1);
         rules.worn_ticks_per_use = def.worn_ticks_per_use.max(20);
         for (id, uses) in def.item_uses {
-            match known.items.key(&id) {
-                Some(item) => {
-                    rules.item_uses.insert(item, uses.max(1));
-                }
-                None => errors.push(unknown(&path, "item", &id)),
+            let Some(item) = known.items.key(&id) else {
+                errors.push(unknown(&path, "item", &id));
+                continue;
+            };
+            if !known.items.get(item).is_some_and(Item::has_hidden_stats) {
+                let message = format!("`{id}` hides no statistics: its uses count for nothing");
+                errors.push(PackError::invalid(&path, message));
             }
+            rules.item_uses.insert(item, uses.max(1));
         }
         if let Some(tag) = def.consumed_by_study {
             match known.tags.get(&tag) {

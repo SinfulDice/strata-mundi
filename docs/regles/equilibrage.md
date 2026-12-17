@@ -448,7 +448,7 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Valeur | Base | Pourquoi |
 |---|---|---|
 | Utilisations avant de comprendre un objet | 20 | une petite séance de minage ou de combat |
-| Outils en bois | 10 | le premier outil se comprend vite |
+| Épée et houe en bois | 10 | la première arme se comprend vite (pioche, hache et pelle n'ont pas de chiffres cachés) |
 | Pièce portée | 1 utilisation par minute | un accessoire se comprend en ~20 min de jeu |
 | Bonus d'ensemble atteint | pièces portées comprises aussitôt | l'effet s'est montré |
 | Table d'étude | gratuite ; détruit le tag `strata:rare` (diamant) | la recette d'un objet rare a un prix |

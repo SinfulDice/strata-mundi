@@ -151,7 +151,7 @@ fn the_study_table_reveals_a_common_item_and_keeps_it() {
     assert!(w.game.crafting_view().unwrap().result.is_none());
     request(&mut w, InventoryRequest::Study);
     assert!(w.game.knows(recipe(&w, "strata:compass")));
-    assert!(studied(&w, "strata:compass"));
+    assert!(!studied(&w, "strata:compass"), "nothing hidden to study");
     assert!(cell(&w).is_some(), "kept");
     let again = w.game.crafting_view().unwrap().study.unwrap();
     assert!(!again.reveals_anything());
@@ -168,18 +168,70 @@ fn the_study_table_destroys_a_rare_item() {
     assert!(cell(&w).is_none(), "destroyed");
 }
 
-#[test]
-fn a_set_bonus_reached_reveals_its_pieces() {
-    let mut w = survival();
-    let set = w.content.worn.sets.first().unwrap().clone();
-    let pieces: Vec<ItemId> = set.pieces.clone();
-    let slots = strata_core::inventory::ARMOR;
-    for (slot, &piece) in slots.zip(pieces.iter()) {
-        let stack = ItemStack::new(piece, 1, &w.game.rules);
+fn wear_pieces(w: &mut World, names: &[&str]) {
+    for (slot, name) in strata_core::inventory::ARMOR.zip(names) {
+        let stack = ItemStack::new(item(w, name), 1, &w.game.rules);
         w.game
             .with_inventory(|inventory, _| inventory.slots.slots[slot] = Some(stack));
     }
+}
+
+#[test]
+fn a_set_bonus_reached_reveals_exactly_its_pieces_worn() {
+    let mut w = survival();
+    wear_pieces(&mut w, &["strata:leather_cap"]);
     wait(&mut w, 40);
-    let studies = w.game.studies();
-    assert!(pieces.iter().take(4).any(|p| studies.studied.contains(p)));
+    assert!(
+        !studied(&w, "strata:leather_cap"),
+        "one piece: no bonus yet"
+    );
+    wear_pieces(&mut w, &["strata:leather_cap", "strata:leather_tunic"]);
+    wait(&mut w, 40);
+    assert!(studied(&w, "strata:leather_cap") && studied(&w, "strata:leather_tunic"));
+    assert!(!studied(&w, "strata:leather_pants"), "not worn");
+    assert!(!studied(&w, "strata:iron_mail_coif"), "another set");
+}
+
+#[test]
+fn a_rare_item_whose_recipe_is_known_stays_whole() {
+    let mut w = survival();
+    w.game.learn_recipes(&[recipe(&w, "strata:diamond_sword")]);
+    open_study_table(&mut w, "strata:diamond_sword");
+    let view = w.game.crafting_view().unwrap().study.unwrap();
+    assert!(
+        view.stats && !view.consumed,
+        "only a recipe costs a rare item"
+    );
+    request(&mut w, InventoryRequest::Study);
+    assert!(studied(&w, "strata:diamond_sword"));
+    assert!(cell(&w).is_some(), "kept");
+}
+
+#[test]
+fn only_a_piece_held_in_the_off_hand_counts_as_worn() {
+    let mut w = survival();
+    let per = w.content.knowledge.worn_ticks_per_use;
+    for (name, uses) in [("strata:leather_cap", 1), ("strata:iron_sword", 0)] {
+        let held = item(&w, name);
+        let stack = ItemStack::new(held, 1, &w.game.rules);
+        w.game.with_inventory(|inventory, _| {
+            inventory.slots.slots[strata_core::inventory::OFFHAND] = Some(stack)
+        });
+        wait(&mut w, per);
+        assert_eq!(w.game.studies().uses(held), uses, "{name}");
+    }
+}
+
+#[test]
+fn reading_a_page_while_all_is_known_says_so() {
+    let mut w = survival();
+    w.game.set_mode(GameMode::Creative);
+    w.game.take_messages();
+    let page = item(&w, "strata:recipe_page_orientation");
+    hold(&mut w, Some(page));
+    let slot = u16::try_from(w.game.selected()).unwrap();
+    request(&mut w, InventoryRequest::ReadPage { slot });
+    let told = (w.game.take_messages().iter())
+        .any(|m| matches!(m, ServerMessage::Notice(n) if n.key == "knowledge-page-known"));
+    assert!(told);
 }

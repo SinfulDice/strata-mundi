@@ -3,6 +3,7 @@
 //! again only when a worn slot changes (`WornCache`). Hits wear the armour.
 
 use super::Game;
+use std::collections::BTreeSet;
 use std::sync::Arc;
 use strata_core::inventory::{ARMOR, wear_slot, worn_slots};
 use strata_core::physics::Mobility;
@@ -45,11 +46,14 @@ impl Game {
         }
         let per = self.rules.survival.rules.armor.wear_per_damage.max(0.1);
         let uses = ((amount / per).floor() as u16).max(1);
-        let worn: Vec<_> = (self.ecs.inventories.get(self.player).into_iter())
-            .flat_map(|inventory| ARMOR.filter_map(|slot| inventory.slots.get(slot)))
-            .map(|stack| stack.item)
-            .collect();
-        self.count_uses(&worn);
+        if !self.all_stats_known() {
+            let worn: BTreeSet<_> = (self.ecs.inventories.get(self.player).into_iter())
+                .flat_map(|inventory| ARMOR.filter_map(|slot| inventory.slots.get(slot)))
+                .filter(|stack| !stack.is_broken())
+                .map(|stack| stack.item)
+                .collect();
+            self.count_uses(worn);
+        }
         let mode = self.durability;
         self.with_inventory(|inventory, rules| {
             for slot in ARMOR {

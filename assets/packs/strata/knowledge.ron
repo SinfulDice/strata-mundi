@@ -8,9 +8,6 @@ Knowledge(
     uses_to_learn: 20,
     item_uses: {
         "strata:wooden_sword": 10,
-        "strata:wooden_pickaxe": 10,
-        "strata:wooden_axe": 10,
-        "strata:wooden_shovel": 10,
         "strata:wooden_hoe": 10,
     },
     worn_ticks_per_use: 1200,

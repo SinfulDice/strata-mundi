@@ -24,7 +24,7 @@ Planks, sticks, crafting table, wooden and stone tools, torches, chest, furnace,
 
 An item's damage, protection, worn effects, upgrade slots and set bonuses stay hidden ("Statistics unknown") until you understand it:
 
-- by using it: 20 uses (10 for wooden tools) — a blow, a block mined, a hit taken by armour, or a minute worn for armour or an accessory;
+- by using it: 20 uses (10 for the wooden sword and hoe) — a blow, a block mined, a hit taken by armour, or a minute worn for armour or an accessory;
 - when its set bonus triggers: every worn piece of the set is understood;
 - on a study table, at once.
 

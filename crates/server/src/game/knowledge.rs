@@ -5,11 +5,17 @@
 use super::Game;
 use crate::save::SavedStudies;
 use std::collections::BTreeSet;
-use strata_core::content::{ItemId, ItemKind, RecipeId};
+use strata_core::content::{EquipSlot, ItemId, ItemKind, RecipeId};
 use strata_core::inventory::{OFFHAND, clear_empty, worn_slots};
 use strata_core::knowledge::Studies;
 use strata_protocol::ServerMessage;
 use strata_protocol::commands::Feedback;
+
+/// The studies of a player not there (none).
+static NO_STUDIES: Studies = Studies {
+    studied: BTreeSet::new(),
+    uses: std::collections::BTreeMap::new(),
+};
 
 /// Ticks between two looks at the set bonuses reached.
 const SET_CHECK_TICKS: u64 = 20;
@@ -20,8 +26,8 @@ impl Game {
         !self.discovery().stats
     }
 
-    pub fn studies(&self) -> Studies {
-        (self.ecs.studies.get(self.player).cloned()).unwrap_or_default()
+    pub fn studies(&self) -> &Studies {
+        self.ecs.studies.get(self.player).unwrap_or(&NO_STUDIES)
     }
 
     /// The studies as saved; items of packs gone are kept aside to be saved again.
@@ -68,7 +74,7 @@ impl Game {
     }
 
     pub(super) fn studies_changed(&mut self) {
-        let studied = self.studies().studied.into_iter().collect();
+        let studied = self.studies().studied.iter().copied().collect();
         self.messages.push(ServerMessage::Studied(studied));
     }
 
@@ -102,8 +108,8 @@ impl Game {
     }
 
     /// One use of each of `items`; those it makes understood are told.
-    pub(super) fn count_uses(&mut self, items: &[ItemId]) {
-        if self.all_stats_known() || items.is_empty() {
+    pub(super) fn count_uses(&mut self, items: impl IntoIterator<Item = ItemId>) {
+        if self.all_stats_known() {
             return;
         }
         let rules = std::sync::Arc::clone(&self.rules.knowledge);
@@ -111,8 +117,7 @@ impl Game {
             return;
         };
         let items_rules = self.rules.items();
-        let learnt: Vec<ItemId> = (items.iter())
-            .copied()
+        let learnt: Vec<ItemId> = (items.into_iter())
             .filter(|&item| items_rules.get(item).is_some_and(|i| i.has_hidden_stats()))
             .filter(|&item| studies.count_use(item, &rules))
             .collect();
@@ -122,7 +127,7 @@ impl Game {
     /// The item in hand was used (a block mined, a blow).
     pub(super) fn count_held_use(&mut self) {
         let held = self.held_stack().map(|stack| stack.item);
-        self.count_uses(&held.into_iter().collect::<Vec<_>>());
+        self.count_uses(held);
     }
 
     /// Each tick: worn pieces count a use now and then, and a set whose bonus is reached
@@ -134,23 +139,28 @@ impl Game {
         let per_use = u64::from(self.rules.knowledge.worn_ticks_per_use.max(1));
         if self.tick.is_multiple_of(per_use) {
             let worn = self.worn_items();
-            self.count_uses(&worn);
+            self.count_uses(worn);
         }
         if self.tick.is_multiple_of(SET_CHECK_TICKS) {
             self.study_set_bonuses();
         }
     }
 
-    fn worn_items(&self) -> Vec<ItemId> {
+    /// Armour and accessories worn, not broken: in their slots, or a piece held in the
+    /// off hand (a torch there is not « worn »).
+    fn worn_items(&self) -> BTreeSet<ItemId> {
         let Some(inventory) = self.ecs.inventories.get(self.player) else {
-            return Vec::new();
+            return BTreeSet::new();
+        };
+        let items = self.rules.items();
+        let piece = |item: ItemId| {
+            (items.get(item)).is_some_and(|i| i.equip.is_some_and(|slot| slot != EquipSlot::Back))
         };
         let worn = worn_slots().chain([OFFHAND]);
-        let items: BTreeSet<ItemId> = (worn.filter_map(|slot| inventory.slots.get(slot)))
-            .filter(|stack| !stack.is_broken())
+        (worn.filter_map(|slot| inventory.slots.get(slot)))
+            .filter(|stack| !stack.is_broken() && piece(stack.item))
             .map(|stack| stack.item)
-            .collect();
-        items.into_iter().collect()
+            .collect()
     }
 
     fn study_set_bonuses(&mut self) {
@@ -204,7 +214,7 @@ impl Game {
     /// does every page while all recipes are known.
     pub(super) fn read_page(&mut self, slot: u16) {
         let slot = usize::from(slot);
-        if (slot != self.selected() && slot != OFFHAND) || self.all_recipes_known() {
+        if slot != self.selected() && slot != OFFHAND {
             return;
         }
         let held = (self.ecs.inventories.get(self.player))

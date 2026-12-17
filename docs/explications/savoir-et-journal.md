@@ -9,7 +9,7 @@
 | Fichier ou champ | Effet |
 |---|---|
 | `starting: true` dans une recette | connue dès le départ (planches, bâtons, établi, outils en bois et en pierre, torches, coffre, four, tannerie, métier, table d'étude) |
-| `knowledge.ron` | `uses_to_learn` (20), `item_uses` (outils en bois : 10), `worn_ticks_per_use` (1 200 ticks = une minute portée), `consumed_by_study` (tag `strata:rare`) |
+| `knowledge.ron` | `uses_to_learn` (20), `item_uses` (épée et houe en bois : 10 ; un objet sans chiffres cachés y donne un avertissement), `worn_ticks_per_use` (1 200 ticks = une minute portée), `consumed_by_study` (tag `strata:rare`) |
 | `recipe_pages/<objet>.ron` | `RecipePage(recipes: [...])` : l'objet devient une page de recettes |
 | `station: Some(Study)` | le bloc est une table d'étude |
 

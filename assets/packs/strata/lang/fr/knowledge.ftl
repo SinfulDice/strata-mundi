@@ -31,3 +31,5 @@ ui-journal-bestiary-empty = Aucune créature consignée pour l'instant. (À veni
 ui-journal-places-empty = Aucun lieu noté.
 ui-journal-place-here = Ici
 ui-journal-place-distance = À { $distance } blocs
+ui-inventory-protection-partial = { $known } + ?
+knowledge-unknown-number = ?

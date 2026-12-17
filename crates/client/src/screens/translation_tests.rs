@@ -3,6 +3,8 @@
 
 /// Interface texts chosen in code rather than in screen files.
 const CODE_KEYS: &[&str] = &[
+    "ui-inventory-protection-partial",
+    "knowledge-unknown-number",
     "ui-study-empty",
     "ui-study-reveals",
     "ui-study-recipe",

@@ -24,7 +24,7 @@ Planches, bâtons, établi, outils en bois et en pierre, torches, coffre, four, 
 
 Les dégâts, la protection, les effets portés, les emplacements d'amélioration et les bonus d'ensemble d'un objet restent cachés (« Statistiques inconnues ») jusqu'à ce que vous le compreniez :
 
-- en vous en servant : 20 utilisations (10 pour les outils en bois) — un coup, un bloc miné, un coup reçu par une armure, ou une minute portée pour une armure ou un accessoire ;
+- en vous en servant : 20 utilisations (10 pour l'épée et la houe en bois) — un coup, un bloc miné, un coup reçu par une armure, ou une minute portée pour une armure ou un accessoire ;
 - quand son bonus d'ensemble se déclenche : toutes les pièces portées de l'ensemble sont comprises ;
 - sur une table d'étude, tout de suite.
 

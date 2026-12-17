@@ -187,3 +187,46 @@ fn the_anvil_price_is_green_when_affordable_and_red_otherwise() {
         "creative"
     );
 }
+
+#[test]
+fn an_unknown_piece_hides_the_protection_total_and_its_uses() {
+    let content = content();
+    let cap = item(&content, "strata:leather_cap");
+    let tunic = item(&content, "strata:leather_tunic");
+    let mut inventory = PlayerInventory::default();
+    let armor = strata_core::inventory::ARMOR.start;
+    inventory.slots.slots[armor] = Some(ItemStack::new(cap, 1, &content.items));
+    inventory.slots.slots[armor + 1] = Some(ItemStack::new(tunic, 1, &content.items));
+    let mut hotbar = ClientInventory::default();
+    hotbar.restore(inventory);
+    let mut knowledge = strata_core::knowledge::ItemKnowledge::default();
+    knowledge.studied.insert(cap);
+    let mut state = SlotsState::default();
+    let mut effects = Vec::new();
+    let model = SlotsModel {
+        knowledge: &knowledge,
+        state: &mut state,
+        inventory: &mut hotbar,
+        container: None,
+        crafting: None,
+        levels: None,
+        effects: &mut effects,
+        content: &content,
+        language: "en",
+    };
+    let cap_points = content
+        .items
+        .get(cap)
+        .unwrap()
+        .gear
+        .armor
+        .as_ref()
+        .unwrap()
+        .protection;
+    let text = model.text("protection").unwrap();
+    assert!(text.contains(&format!("{cap_points} + ?")), "{text}");
+    let tunic_tip = model.tooltip("armor", 1).unwrap();
+    assert!(!tunic_tip.contains("Uses:"), "{tunic_tip}");
+    let cap_tip = model.tooltip("armor", 0).unwrap();
+    assert!(cap_tip.contains("Uses:"), "{cap_tip}");
+}

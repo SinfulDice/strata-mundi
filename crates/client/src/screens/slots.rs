@@ -80,10 +80,13 @@ impl SlotsModel<'_> {
         let mut text = self.item_tip(stack.item);
         let full = max_durability(stack, &self.content.items, &self.content.upgrades);
         if let (Some(left), Some(full)) = (stack.durability, full) {
-            let args = [("left", left.to_string()), ("full", full.to_string())];
-            let tr = &self.content.translations;
-            text.push('\n');
-            text.push_str(&tr.text_with(self.language, "gear-uses-line", &args));
+            // An unknown item keeps its wear bar but not its numbers (D119).
+            if known {
+                let args = [("left", left.to_string()), ("full", full.to_string())];
+                let tr = &self.content.translations;
+                text.push('\n');
+                text.push_str(&tr.text_with(self.language, "gear-uses-line", &args));
+            }
             if stack.is_broken() {
                 text.push('\n');
                 text.push_str(&self.tr("gear-broken-line"));
@@ -172,20 +175,7 @@ impl ScreenModel for SlotsModel<'_> {
     fn text(&self, id: &str) -> Option<String> {
         match id {
             "search" => Some(self.state.search.clone()),
-            "protection" => Some(
-                self.content.translations.text_with(
-                    self.language,
-                    "ui-inventory-protection",
-                    &[(
-                        "points",
-                        self.inventory
-                            .equipment(self.content)
-                            .stats
-                            .protection
-                            .to_string(),
-                    )],
-                ),
-            ),
+            "protection" => Some(self.protection_text()),
             "craft_note" => Some(self.craft_note()),
             "furnace_info" => Some(self.furnace_info()),
             "cutter_note" => Some(self.cutter_note()),
@@ -363,6 +353,7 @@ impl SlotsModel<'_> {
 }
 
 mod grids;
+mod protection;
 
 #[cfg(test)]
 mod tests;
