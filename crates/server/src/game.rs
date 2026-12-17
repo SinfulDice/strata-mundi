@@ -367,6 +367,8 @@ mod instruments_tests;
 #[cfg(test)]
 mod inventory_tests;
 #[cfg(test)]
+mod knowledge_tests;
+#[cfg(test)]
 mod mining_tests;
 #[cfg(test)]
 mod mobility_tests;

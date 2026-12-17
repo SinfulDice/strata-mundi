@@ -86,3 +86,62 @@ fn ropes_and_folding_ladders_are_saved_with_the_world() {
     assert_eq!(reopened.load(pos), Some(column));
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn studies_come_back_and_a_pack_gone_keeps_its_items() {
+    let (_saves, folder, meta) = new_world("studies");
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Survival);
+    let saved = crate::save::SavedStudies {
+        studied: vec![
+            "strata:iron_sword".parse().unwrap(),
+            "gone:relic".parse().unwrap(),
+        ],
+        uses: [
+            ("strata:leather_cap".parse().unwrap(), 7),
+            ("gone:charm".parse().unwrap(), 3),
+        ]
+        .into_iter()
+        .collect(),
+    };
+    game.restore_studies(saved.clone());
+    let sword = content
+        .items
+        .key(&"strata:iron_sword".parse().unwrap())
+        .unwrap();
+    assert!(game.studies().studied.contains(&sword));
+    persistence.save(&game, &mut loader(), &dimension, None);
+
+    let reopened = Persistence::new(
+        settings(&folder, folder.read_meta().unwrap()),
+        content.clone(),
+    );
+    let start = reopened.player_start(&dimension, || DVec3::ZERO);
+    let mut back = start.studies.clone();
+    back.studied.sort();
+    let mut expected = saved;
+    expected.studied.sort();
+    assert_eq!(back, expected);
+}
+
+#[test]
+fn a_world_from_before_studies_knows_no_item_yet() {
+    let (_saves, folder, meta) = new_world("before-studies");
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Survival);
+    persistence.save(&game, &mut loader(), &dimension, None);
+    let path = folder.dir.join("player.ron");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let start = text.find("studies").unwrap();
+    let without = format!("{})", text[..start].trim_end().trim_end_matches(','));
+    std::fs::write(&path, without).unwrap();
+    let start = persistence.player_start(&dimension, || DVec3::ZERO);
+    assert_eq!(start.studies, crate::save::SavedStudies::default());
+    assert_eq!(start.body.position, body.position, "the old file was read");
+}

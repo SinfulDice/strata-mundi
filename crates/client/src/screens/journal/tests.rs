@@ -1,6 +1,7 @@
 use super::*;
 use std::path::Path;
 use strata_core::inventory::{ItemStack, PlayerInventory};
+use strata_core::knowledge::ItemKnowledge;
 use strata_core::pack::PackSet;
 use strata_protocol::{InventoryRequest, ServerMessage};
 
@@ -183,4 +184,46 @@ fn texts_are_composed_by_the_translations() {
         "1 × coal or charcoal, 1 × Stick"
     );
     assert!(index < listed(&model).len());
+}
+
+#[test]
+fn the_items_section_lists_what_is_studied_with_its_statistics() {
+    let content = content();
+    let sword = content
+        .items
+        .key(&"strata:iron_sword".parse().unwrap())
+        .unwrap();
+    let mut knowledge = ItemKnowledge::default();
+    let hidden = content.item_tooltip(sword, "en", knowledge.stats_known(sword));
+    assert!(hidden.contains("Statistics unknown"), "{hidden}");
+    knowledge.studied.insert(sword);
+    let mut state = JournalState::default();
+    let mut effects = Vec::new();
+    let mut model = JournalModel::new(
+        &mut state,
+        parts(None, None, &knowledge),
+        &content,
+        "en",
+        &mut effects,
+    );
+    model.activate("tabs", 1);
+    assert!(model.shown("studied_section") && !model.shown("recipes_section"));
+    let rows = model.rows("studied");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].item, Some(sword));
+    model.activate("studied", 0);
+    let detail = model.text("studied_detail").unwrap();
+    assert!(!detail.contains("Statistics unknown") && detail.contains("Iron Sword"));
+    model.activate("tabs", 3);
+    assert_eq!(model.text("places_note").unwrap(), "No place written down.");
+}
+
+#[test]
+fn places_tell_how_far_the_landmarks_are() {
+    let landmarks = [strata_protocol::Landmark {
+        kind: "strata:spawn".parse().unwrap(),
+        position: [30.0, 64.0, 40.0],
+    }];
+    let places = Place::all(&landmarks, glam::DVec3::new(0.0, 80.0, 0.0));
+    assert_eq!(places[0].distance, 50.0);
 }
