@@ -1,0 +1,2 @@
+// A note sealed with a closed eye under a crescent moon: read (right click), its message goes into the journal.
+Item(texture: "strata:moon_note", max_stack: 1, category: Some("strata:materials"), utility: (note: true))

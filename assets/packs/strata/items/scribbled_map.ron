@@ -1,0 +1,2 @@
+// A path sketched on a scrap of paper: read (right click), the place it marks shows on the heading strip and in the journal's places.
+Item(texture: "strata:scribbled_map", max_stack: 1, category: Some("strata:tools"), utility: (note: true))

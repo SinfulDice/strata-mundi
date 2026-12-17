@@ -1,0 +1,28 @@
+// A folded note sealed with a symbol: a closed eye under a crescent moon (proposal, see docs/lore/fondations.md).
+Sprite(
+    colors: {
+        'p': ("paper", 0),
+        'W': ("paper", 2),
+        'w': ("paper", 3),
+        'm': ("book_spines", 1),
+        'k': ("coal", 2),
+    },
+    rows: [
+        "................",
+        "................",
+        "..pppppppppppp..",
+        "..pWwwwwwwwwWp..",
+        "..pwwwwmmmwwwp..",
+        "..pwwwmmwwwwwp..",
+        "..pwwwmmwwwwwp..",
+        "..pwwwwmmmwwwp..",
+        "..pwwwwwwwwwwp..",
+        "..pwkwwwwwwkwp..",
+        "..pwwkkkkkkwwp..",
+        "..pwwkwkwkwwwp..",
+        "..pWwwwwwwwwWp..",
+        "..pppppppppppp..",
+        "................",
+        "................",
+    ],
+)

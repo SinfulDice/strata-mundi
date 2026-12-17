@@ -74,6 +74,10 @@ pub struct UtilityDef {
     /// Light around the player holding it (hand or off hand), 1 to 15 (a lantern).
     #[serde(default)]
     pub held_light: Option<u8>,
+    /// Read with a right click: the message in its data goes into the journal, and the
+    /// place it marks onto the heading strip (`messages/`).
+    #[serde(default)]
+    pub note: bool,
 }
 
 /// An instrument read while held.
@@ -99,6 +103,7 @@ pub struct ItemUtility {
     pub instrument: Option<Instrument>,
     pub book: Option<BookKind>,
     pub held_light: Option<u8>,
+    pub note: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -280,6 +285,7 @@ pub(super) fn load_items(
                 instrument: value.utility.instrument,
                 book: None,
                 held_light: value.utility.held_light.map(|light| light.clamp(1, 15)),
+                note: value.utility.note,
             },
         };
         match items.insert(id.clone(), item) {

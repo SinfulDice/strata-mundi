@@ -137,6 +137,8 @@ pub struct Content {
     pub statistics: crate::stats::StatisticDefs,
     /// Uses before an item is understood, recipe pages, what study destroys.
     pub knowledge: crate::knowledge::KnowledgeRules,
+    /// Signers and the messages found in notes and the journal.
+    pub messages: crate::messages::Messages,
 }
 
 /// The benches blocks open.
@@ -210,6 +212,7 @@ impl Content {
             recipes: &recipes,
         };
         let knowledge = crate::knowledge::load_knowledge(packs, &knowledge_sources, &mut errors);
+        let messages = crate::messages::load_messages(packs, &items, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
@@ -247,6 +250,7 @@ impl Content {
             beds,
             statistics,
             knowledge,
+            messages,
         };
         content.cache_tooltips();
         (content, errors)

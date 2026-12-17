@@ -1,0 +1,29 @@
+// A folded note sealed with a symbol: a snake coiled around a leaf (proposal, see docs/lore/fondations.md).
+Sprite(
+    colors: {
+        'p': ("paper", 0),
+        'W': ("paper", 2),
+        'w': ("paper", 3),
+        'g': ("oak_leaves", 1),
+        'G': ("oak_leaves", 3),
+        's': ("verdigris_rock", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "..pppppppppppp..",
+        "..pWwwwwwwwwWp..",
+        "..pwwwwwGwwwwp..",
+        "..pwwwwGGgwwwp..",
+        "..pwwsGGgsswwp..",
+        "..pwswGggwwswp..",
+        "..pwswgGgwwswp..",
+        "..pwwssgsssswp..",
+        "..pwwwwgwwwwwp..",
+        "..pwwwwwwwwwwp..",
+        "..pWwwwwwwwwWp..",
+        "..pppppppppppp..",
+        "................",
+        "................",
+    ],
+)

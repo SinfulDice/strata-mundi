@@ -1,0 +1,27 @@
+// A round loaf, its crust scored and golden.
+Sprite(
+    colors: {
+        'o': ("bread", 0),
+        'b': ("bread", 1),
+        'B': ("bread", 2),
+        'W': ("bread", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....oooooo.....",
+        "...ooBBBBBBoo...",
+        "..oBBWBBBWBBBo..",
+        ".oBBBBWBBBWBBBo.",
+        ".oBBBBBWBBBWBBo.",
+        ".obBBBBBBBBBBbo.",
+        ".obbBBBBBBBBbbo.",
+        "..obbbbbbbbbbo..",
+        "...oooooooooo...",
+        "................",
+        "................",
+        "................",
+    ],
+)

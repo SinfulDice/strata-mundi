@@ -1,0 +1,2 @@
+// A round loaf from the traveller's pack, found in the starting camp (baked from wheat once fields grow, v0.4).
+Item(texture: "strata:bread", category: Some("strata:food"))

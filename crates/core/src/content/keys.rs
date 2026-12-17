@@ -71,6 +71,7 @@ impl Content {
             .chain(sounds)
             .chain(effects)
             .chain(damage)
+            .chain(self.messages.translation_keys())
             .collect();
         keys.sort();
         keys.dedup();

@@ -1,0 +1,28 @@
+// A scrap of paper with a path sketched in charcoal and a cross in red.
+Sprite(
+    colors: {
+        'p': ("paper", 0),
+        'W': ("paper", 1),
+        'w': ("paper", 2),
+        'k': ("charcoal", 1),
+        'r': ("poppy", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        ".ppppppppppppp..",
+        ".pwwwwwwwwwwwWp.",
+        ".pwkwwwwwwwrwwp.",
+        ".pwkkwwwwwwwrwp.",
+        ".pwwkwwwwwrwrwp.",
+        ".pwwkkwwwwwrwwp.",
+        ".pwwwkkkwwkwwwp.",
+        ".pwwwwwwkkwwwwp.",
+        ".pwwwwwwwwwwwwp.",
+        ".pWwwwwwwwwwwWp.",
+        "..ppppppppppppp.",
+        "................",
+        "................",
+        "................",
+    ],
+)

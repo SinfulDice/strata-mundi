@@ -1,0 +1,2 @@
+// A note sealed with a snake coiled around a leaf: read (right click), its message goes into the journal.
+Item(texture: "strata:leaf_note", max_stack: 1, category: Some("strata:materials"), utility: (note: true))

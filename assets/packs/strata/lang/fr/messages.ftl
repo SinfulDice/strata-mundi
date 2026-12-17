@@ -1,0 +1,25 @@
+# Notes trouvées, lignes du journal, camp de départ.
+item-strata-bread = Pain
+item-strata-leaf_note = Note à la feuille
+item-strata-moon_note = Note à la lune
+item-strata-scribbled_map = Carte griffonnée
+message-strata-camp_note = [LORE À ÉCRIRE] Une note bienveillante laissée dans le coffre du camp.
+message-strata-camp_dream = [LORE À ÉCRIRE] Une ligne moqueuse apparue dans le journal pendant la nuit.
+message-strata-camp_arrival = [LORE À ÉCRIRE] Les premières lignes du voyageur, au réveil dans son camp.
+message-strata-camp_map = [LORE À ÉCRIRE] Quelques mots griffonnés près de la croix de la carte.
+signer-strata-sanatrix = Signé d'un serpent enroulé autour d'une feuille
+signer-strata-somnifer = Signé d'un œil fermé sous un croissant de lune
+ui-journal-messages = Notes
+ui-journal-messages-empty = Aucune note pour l'instant. Lis une note trouvée (clic droit) pour la recopier ici.
+ui-journal-message-own = De ta main
+note-read = Recopiée dans le journal (onglet Notes).
+note-blank = Cette note est illisible.
+note-marked = Un lieu est marqué sur ta bande de cap.
+landmark-strata-camp = Camp
+landmark-strata-marked = Lieu marqué
+camp-woke = Tu te réveilles dans ton camp.
+camp-tent-missing = La tente du camp n'est plus là.
+ui-new-world-start-camp = Camp de départ : { $on ->
+        [on] oui
+       *[off] non
+    }

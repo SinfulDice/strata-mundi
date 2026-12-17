@@ -1,0 +1,2 @@
+// The note left in the starting camp's chest. Text: message-strata-camp_note.
+Message(signer: Some("strata:sanatrix"))
