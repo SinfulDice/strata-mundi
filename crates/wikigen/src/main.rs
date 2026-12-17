@@ -2,6 +2,7 @@
 //! from `wiki/index.html`. Data comes from the packs, texts from `wiki-content/`, images
 //! from `strata --render-icons` and `--render-biomes`.
 
+mod advancements;
 mod biomes;
 mod blocks;
 mod cooking;

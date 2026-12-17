@@ -8,6 +8,7 @@
     ],
     entries: {
         "mechanics/starting-camp": [(version: "0.3.0", change: Added)],
+        "mechanics/advancements": [(version: "0.3.0", change: Added)],
         "items/strata/bread": [(version: "0.3.0", change: Added)],
         "items/strata/leaf_note": [(version: "0.3.0", change: Added)],
         "items/strata/moon_note": [(version: "0.3.0", change: Added)],
