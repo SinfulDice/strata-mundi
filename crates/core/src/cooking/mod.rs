@@ -4,6 +4,7 @@
 mod cutting;
 mod defs;
 mod furnace;
+mod grill;
 mod load;
 mod slots;
 
@@ -12,6 +13,7 @@ pub use defs::{
     CookingDef, CuttingDef, DEFAULT_COOK_TIME, FuelDef, FurnaceDef, FurnaceTier, KitDef, KitTarget,
 };
 pub use furnace::{Furnace, FurnaceState, FurnaceStats, Step, step};
+pub use grill::Grill;
 pub use slots::{FURNACE_FUEL, FURNACE_INPUT, FURNACE_MODULES, FURNACE_OUTPUT, FurnaceSlots};
 
 pub(crate) use load::load_cooking;
@@ -54,6 +56,8 @@ pub struct Cooking {
     /// Ticks of the fuel cookings are counted in (coal), if a pack names one.
     reference_fuel: Option<u32>,
     tiers: BTreeMap<Identifier, FurnaceTier>,
+    /// Blocks cooking with no fuel (campfire), by block.
+    grills: BTreeMap<crate::content::BlockId, Grill>,
 }
 
 impl Cooking {
@@ -74,6 +78,7 @@ impl Cooking {
             fuels,
             reference_fuel,
             tiers,
+            grills: BTreeMap::new(),
         }
     }
 

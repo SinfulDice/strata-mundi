@@ -103,6 +103,14 @@ impl BlockInfo {
         })
     }
 
+    /// Whether `block` is a grill that cooks `held` (laid on it with a right click).
+    pub fn grills(&self, block: BlockId, held: Option<ItemId>) -> bool {
+        let cooking = &self.content.cooking;
+        let grill = cooking.grill(block);
+        held.zip(grill)
+            .is_some_and(|(item, grill)| cooking.grilled(grill, item).is_some())
+    }
+
     pub fn liquid(&self, block: BlockId) -> Option<LiquidCell> {
         self.liquids.get(usize::from(block.0)).copied().flatten()
     }
@@ -194,7 +202,7 @@ impl Interaction {
         if let Some(message) = self.entity_action(input) {
             return Some(message);
         }
-        if let Some(open) = self.container_action(world, info, input) {
+        if let Some(open) = self.container_action(world, info, input, hotbar.selected()) {
             return Some(open);
         }
         let cooldown = self.cooldown;
@@ -327,11 +335,12 @@ impl Interaction {
         world: &ClientWorld,
         info: &BlockInfo,
         input: &InputState,
+        held: Option<ItemId>,
     ) -> Option<WorldAction> {
         let target = self.target?;
         let id = world.block_at(target.block);
-        let opens =
-            info.is_usable(id) && input.just_pressed(Action::Use) && !input.is_held(Action::Sneak);
+        let usable = info.is_usable(id) || info.grills(id, held);
+        let opens = usable && input.just_pressed(Action::Use) && !input.is_held(Action::Sneak);
         if !opens {
             return None;
         }

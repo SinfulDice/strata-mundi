@@ -21,7 +21,10 @@ impl Game {
         loader: &mut ColumnLoader,
         pos: BlockPos,
     ) -> Vec<BlockChange> {
-        if self.use_bed(loader, pos) || self.use_sleeping_spot(loader, pos) {
+        if self.use_bed(loader, pos)
+            || self.use_sleeping_spot(loader, pos)
+            || self.use_grill(loader, pos)
+        {
             return Vec::new();
         }
         if let Some(changes) = self.open_grave(loader, pos) {

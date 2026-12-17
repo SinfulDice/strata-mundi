@@ -21,6 +21,7 @@ mod equipment;
 mod experience;
 mod falls;
 mod furnaces;
+mod grill;
 mod hammer;
 mod instruments;
 mod inventory;
@@ -104,6 +105,8 @@ pub struct Game {
     /// Furnaces burning or cooling: only these are stepped each tick, with their speed
     /// (computed again when `None`).
     furnaces: BTreeMap<BlockPos, Option<strata_core::cooking::FurnaceStats>>,
+    /// Grills with food cooking on them.
+    grills: std::collections::BTreeSet<BlockPos>,
     /// Active furnaces whose column unloaded, woken when it comes back.
     waiting_furnaces: HashMap<strata_core::coords::ColumnPos, Vec<BlockPos>>,
     /// Fire and cooking of the open furnace, as the client last knew them.
@@ -201,6 +204,7 @@ impl Game {
             unknown_studies: Default::default(),
             furnaces: BTreeMap::new(),
             waiting_furnaces: HashMap::new(),
+            grills: Default::default(),
             stats_cache: Default::default(),
             worn_cache: Default::default(),
             furnace_view: None,
@@ -282,6 +286,7 @@ impl Game {
         self.check_bed_arrival(loader);
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
+        self.grills_tick(loader);
         let arrived = loader.take_arrived();
         for &pos in &arrived {
             self.wake_column_furnaces(pos);
@@ -357,6 +362,8 @@ mod experience_tests;
 mod furnace_tests;
 #[cfg(test)]
 mod gear_tests;
+#[cfg(test)]
+mod grill_tests;
 #[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]

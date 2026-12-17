@@ -465,3 +465,31 @@ fn a_double_output_gives_no_more_experience() {
     run(&mut state, &mut slots, &stats("stone", &modules(&[DOUBLE])));
     assert!((state.experience - 1.0).abs() < 1e-4, "0.5 per cooking");
 }
+
+#[test]
+fn the_campfire_grills_food_three_times_slower_and_nothing_else() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+    let packs = crate::pack::PackSet::discover(&dir, &mut Vec::new());
+    let (content, _) = crate::content::Content::load(&packs, &crate::pack::PackSet::default());
+    let key = |name: &str| content.items.key(&name.parse().unwrap()).unwrap();
+    let campfire = content
+        .blocks
+        .key(&"strata:campfire".parse().unwrap())
+        .unwrap();
+    let grill = content.cooking.grill(campfire).unwrap();
+    assert_eq!(grill.slots, 4);
+    let apple = content.cooking.grilled(grill, key("strata:apple")).unwrap();
+    assert_eq!(apple.result, key("strata:baked_apple"));
+    assert_eq!(grill.cook_ticks(apple), apple.time * 3);
+    assert!(
+        content
+            .cooking
+            .grilled(grill, key("strata:iron_ore"))
+            .is_none()
+    );
+    let unlit = content
+        .blocks
+        .key(&"strata:unlit_campfire".parse().unwrap())
+        .unwrap();
+    assert!(content.cooking.grill(unlit).is_none());
+}

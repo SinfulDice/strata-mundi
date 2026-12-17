@@ -347,6 +347,7 @@ impl Game {
             self.wake_furnace(pos);
         }
         self.find_magnets();
+        self.find_grills();
     }
 
     /// A container block or a furnace that went away (broken, burnt, or replaced by a
@@ -354,6 +355,10 @@ impl Game {
     pub(super) fn settle_block_entities(&mut self, loader: &ColumnLoader, changes: &[BlockChange]) {
         for &(pos, block) in changes {
             let kept = self.block_entities.get(&pos).is_some_and(|entity| {
+                let grill = super::grill::is_grill_entity(entity);
+                if grill {
+                    return self.rules.cooking.grill(block).is_some();
+                }
                 self.rules.layout(block).is_some()
                     && entity.furnace.is_some() == self.rules.furnace(block).is_some()
             });

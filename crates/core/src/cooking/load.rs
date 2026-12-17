@@ -56,7 +56,9 @@ pub(crate) fn load_cooking(
             })
         })
         .collect();
-    Cooking::new(recipes, cuttings, fuels(packs, names, errors), tiers)
+    let mut cooking = Cooking::new(recipes, cuttings, fuels(packs, names, errors), tiers);
+    cooking.grills = super::grill::load_grills(packs, blocks, errors);
+    cooking
 }
 
 /// An item named alone wins over its tag (its own time over the tag's). Also the time of

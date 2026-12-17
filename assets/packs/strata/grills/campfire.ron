@@ -1,0 +1,2 @@
+// The campfire cooks food laid on it (right click with the food in hand), four pieces at once, with no fuel and three times slower than a furnace; the cooked food pops out on top. Put out, it lets go of what was on it.
+Grill(blocks: ["strata:campfire"], kinds: ["strata:food"], slots: 4, time: 300)
