@@ -11,7 +11,7 @@ use strata_core::content::Face;
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, ItemRules, ItemStack};
-use strata_core::messages::write_note;
+use strata_core::messages::{NoteMark, write_note};
 
 /// The camp laid out in a world: its dimension, its tent (none, no way back) and where
 /// the player wakes.
@@ -74,7 +74,11 @@ impl Game {
         }
         if let (Some(map), Some(at)) = (&camp.hint, hint) {
             let mut note = ItemStack::new(map.item, 1, &self.rules);
-            write_note(&mut note.data, &map.message, Some([at.x, at.y, at.z]));
+            let mark = NoteMark {
+                dimension: self.dimension.clone(),
+                pos: [at.x, at.y, at.z],
+            };
+            write_note(&mut note.data, &map.message, Some(&mark));
             stacks.push(note);
         }
         stacks

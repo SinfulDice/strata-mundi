@@ -93,15 +93,18 @@ impl Game {
         if !self.journal.contains(&message) {
             self.journal.push(message.clone());
         }
-        let marked =
-            note_mark(&stack.data).is_some_and(|[x, y, z]| self.mark(BlockPos::new(x, y, z)));
+        let marked = note_mark(&stack.data).is_some_and(|mark| {
+            let [x, y, z] = mark.pos;
+            let dimension = mark.dimension.or_else(|| self.dimension.clone());
+            self.mark(dimension, BlockPos::new(x, y, z))
+        });
         self.notice(if marked { "note-marked" } else { "note-read" });
         self.send_journal(Some(message));
     }
 
     /// Adds a place to the heading strip; `false` if it was already there.
-    fn mark(&mut self, pos: BlockPos) -> bool {
-        let place = (self.dimension.clone(), pos);
+    fn mark(&mut self, dimension: Option<Identifier>, pos: BlockPos) -> bool {
+        let place = (dimension, pos);
         if self.marks.contains(&place) {
             return false;
         }

@@ -47,9 +47,23 @@ fn every_message_and_signature_is_translated() {
 fn a_note_keeps_its_message_and_mark_in_its_data() {
     let mut data = ItemData::default();
     assert_eq!(note_message(&data), None);
-    write_note(&mut data, &id("strata:camp_map"), Some([120, 70, -340]));
+    let mark = NoteMark {
+        dimension: Some(id("strata:terra")),
+        pos: [120, 70, -340],
+    };
+    write_note(&mut data, &id("strata:camp_map"), Some(&mark));
     assert_eq!(note_message(&data), Some(id("strata:camp_map")));
-    assert_eq!(note_mark(&data), Some([120, 70, -340]));
+    assert_eq!(note_mark(&data), Some(mark));
+    let older = NoteMark {
+        dimension: None,
+        pos: [1, 2, 3],
+    };
+    write_note(&mut data, &id("strata:camp_map"), Some(&older));
+    assert_eq!(
+        note_mark(&data),
+        Some(older),
+        "a mark without its dimension"
+    );
     let mut plain = ItemData::default();
     write_note(&mut plain, &id("strata:camp_note"), None);
     assert_eq!(note_mark(&plain), None);

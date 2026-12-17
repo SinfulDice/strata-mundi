@@ -74,7 +74,13 @@ fn the_camp_chest_holds_food_a_tool_light_pages_a_note_and_a_map() {
         .iter()
         .find(|s| s.item == item(&w, "strata:scribbled_map"))
         .unwrap();
-    assert_eq!(note_mark(&map.data), Some([HINT.x, HINT.y, HINT.z]));
+    let mark = note_mark(&map.data).unwrap();
+    assert_eq!(mark.pos, [HINT.x, HINT.y, HINT.z]);
+    assert_eq!(
+        mark.dimension,
+        Some(id("strata:terra")),
+        "the map knows its dimension"
+    );
     let journal = w.game.journal();
     assert_eq!(
         journal,
@@ -249,4 +255,24 @@ fn a_camp_without_a_tent_is_no_way_back() {
     }));
     let back = die_and_respawn(&mut w);
     assert!(back.distance(DVec3::new(12.5, 64.0, 12.5)) < 0.01, "{back}");
+}
+
+#[test]
+fn a_map_read_in_another_dimension_marks_the_place_in_its_own() {
+    let mut w = camp_world();
+    let map = chest_items(&w)
+        .into_iter()
+        .find(|s| s.item == item(&w, "strata:scribbled_map"));
+    w.game
+        .set_world_seed(1, &DimensionId(id("strata:elsewhere")));
+    w.game
+        .with_inventory(|inventory, _| inventory.slots.slots[0] = map);
+    request(&mut w, InventoryRequest::ReadNote { slot: 0 });
+    let marks = w.game.saved_marks();
+    assert_eq!(marks.len(), 1);
+    assert_eq!(marks[0].dimension, id("strata:terra"));
+    let kinds: Vec<String> = (w.game.landmarks().iter())
+        .map(|l| l.kind.to_string())
+        .collect();
+    assert!(!kinds.contains(&"strata:marked".to_owned()), "{kinds:?}");
 }

@@ -82,10 +82,22 @@ pub fn note_message(data: &ItemData) -> Option<Identifier> {
     }
 }
 
-/// The block a note marks (a scribbled map), if any.
-pub fn note_mark(data: &ItemData) -> Option<[i32; 3]> {
+/// The place a note marks (a scribbled map): its dimension (unknown in notes written
+/// before it was kept: the reader's) and block. Kept as `[Id, Int, Int, Int]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteMark {
+    pub dimension: Option<Identifier>,
+    pub pos: [i32; 3],
+}
+
+/// The place a note marks, if any.
+pub fn note_mark(data: &ItemData) -> Option<NoteMark> {
     let DataValue::List(values) = data.get(&key(MARK)?)? else {
         return None;
+    };
+    let dimension = match values.first() {
+        Some(DataValue::Id(id)) => Some(id.clone()),
+        _ => None,
     };
     let coords: Vec<i32> = values
         .iter()
@@ -94,17 +106,22 @@ pub fn note_mark(data: &ItemData) -> Option<[i32; 3]> {
             _ => None,
         })
         .collect();
-    coords.try_into().ok()
+    let pos = coords.try_into().ok()?;
+    Some(NoteMark { dimension, pos })
 }
 
 /// Writes a message (and the place it marks) into a note's data.
-pub fn write_note(data: &mut ItemData, message: &Identifier, mark: Option<[i32; 3]>) {
+pub fn write_note(data: &mut ItemData, message: &Identifier, mark: Option<&NoteMark>) {
     if let Some(k) = key(MESSAGE) {
         data.set(k, DataValue::Id(message.clone()));
     }
     if let (Some(k), Some(mark)) = (key(MARK), mark) {
-        let values = mark.iter().map(|&v| DataValue::Int(i64::from(v))).collect();
-        data.set(k, DataValue::List(values));
+        let dimension = mark.dimension.clone().map(DataValue::Id);
+        let coords = mark.pos.iter().map(|&v| DataValue::Int(i64::from(v)));
+        data.set(
+            k,
+            DataValue::List(dimension.into_iter().chain(coords).collect()),
+        );
     }
 }
 
