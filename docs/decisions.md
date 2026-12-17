@@ -1010,3 +1010,30 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
   - Repères recalculés seulement quand le lit, le point d'apparition ou la dimension change ; point d'apparition rattaché à sa dimension (`spawn_dimension` dans la méta du monde, les anciens mondes prennent celle où ils s'ouvrent).
   - Cibles de boussole dans `protocol::COMPASS_TARGETS` ; message `compass-turned` envoyé par le serveur.
   - Lumière tenue : un fichier de réglages antérieur prend la valeur de son préréglage (DS → réduite).
+
+## D119 — Statistiques découvertes par l'usage (v0.3, jalon 13)
+
+- **Savoir par joueur** : composant ECS `studies: Studies { studied, uses }` côté serveur. Un objet est compris après `uses_needed` utilisations (`knowledge.ron` : 20 par défaut, `item_uses` par objet, 10 pour les outils en bois), quand son bonus d'ensemble est atteint (toutes les pièces portées de l'ensemble), ou à la table d'étude. Une utilisation : ce qui use l'objet en main (`wear_held` : coup, bloc miné, houe…), un coup reçu par chaque pièce d'armure (`wear_armor`), une minute portée (`worn_ticks_per_use`) pour armures et accessoires.
+- **Réseau** : les compteurs ne quittent pas le serveur ; `ServerMessage::Studied(Vec<ItemId>)` (liste complète, petite) à l'arrivée et à chaque déblocage, avec un `Notice` (« Tu comprends mieux : … », argument `names` = clés de traduction, une par ligne).
+- **Infobulles** : `item_tooltip(objet, langue, connu)` ; le cache garde les deux versions (avec et sans chiffres). Sans chiffres : ligne `knowledge-hidden-stats` si l'objet en a. Les bonus d'ensemble et les améliorations suivent le même booléen. Client : `Gameplay::knowledge: ItemKnowledge { studied, all }`, `all = !discovery.stats` (le serveur envoie déjà `Discovery::ALL_KNOWN` en créatif).
+- **Options** : `discover_stats` existant (D110) ; rien n'est compté quand tout est connu. Créatif : tout connu.
+- **Sauvegarde** : `PlayerData::studies` (`SavedStudies` par identifiant, défaut vide pour les anciens mondes : leurs objets se découvrent) ; objets de packs absents gardés et réécrits (`Game::unknown_studies`).
+- **Recettes de départ** : le champ `starting` (D069) reste la liste surchargeable ; s'y ajoute la **table d'étude**, porte d'entrée du savoir (sans elle, l'analyse demanderait d'abord une expérimentation). Les recettes d'établi spécialisé (`bench_recipes/`) restent toutes connues : leur écran les liste comme un catalogue.
+- Écarté : compter côté client (triche, et deux vérités) ; envoyer le compteur à chaque coup ; une option séparée pour l'usage.
+
+## D120 — Table d'étude : détruit seulement les objets rares (v0.3, jalon 13)
+
+- Bloc `strata:study_table` (`station: Some(Study)`, grille d'une case, jamais de résultat de craft). Le serveur calcule `StudyView { recipes, stats, consumed }` (recettes inconnues qui fabriquent l'objet, statistiques inconnues, destruction) montré avant de cliquer ; `InventoryRequest::Study` apprend le tout. Statistique `strata:items_studied`.
+- **Règle** : un objet commun reste intact ; un objet du tag désigné par `consumed_by_study` (`strata:rare` : objets en diamant, plus tard les uniques nommés) est détruit. Simple à lire (l'écran l'annonce : « Objet rare : l'étude le détruira ») et équilibré : l'usage révèle aussi les chiffres sans rien détruire, seule la recette d'un objet rare a un prix. Sans rien de nouveau à apprendre, rien n'est détruit.
+- Écarté : toujours détruire (punit l'exploration) ; jamais détruire (un objet rare trouvé donnerait sa recette gratuitement) ; un coût en XP (deux monnaies pour une même action).
+
+## D121 — Journal : sections présentes et à venir (v0.3, jalon 13)
+
+- Onglets : Recettes, Objets (étudiés, infobulle complète de l'objet choisi), Bestiaire (visible, « à venir » : l'option de monde existe déjà et la v0.4 le remplit), Lieux (repères du joueur et distance au sol, sans coordonnées pour ne pas contourner l'option « Coordonnées »), Statistiques. **Quêtes** (v0.7) et **Sorts** (v0.9) sont masqués jusqu'à leur version : un onglet vide pendant six versions encombre la barre (300 pixels de large) sans rien apprendre au joueur.
+- `screens/journal/` découpé en `mod.rs` (onglets), `recipes.rs`, `notes.rs` (objets, lieux).
+
+## D122 — Pages de recettes (v0.3, jalon 13)
+
+- Dossier de pack `recipe_pages/<objet>.ron` : `RecipePage(recipes: [...])` (objet et recettes vérifiés au chargement). Quatre pages de base, une texture commune : orientation (boussole, horloge), cordages (corde, échelle pliante), bivouac (tente, sac de couchage), écriture (papier, livre, livre et plume) — les recettes du J12 qui ne sont pas connues d'emblée.
+- Lecture : clic droit en main (`InventoryRequest::ReadPage`), la page est **consommée** si elle apprend quelque chose, gardée sinon (et gardée quand toutes les recettes sont connues). Choisi plutôt qu'une page conservée : le savoir passe dans le journal, l'objet n'a plus d'usage et s'empilerait.
+- Sources : créatif et `/give` pour l'instant ; le camp du J14 et les butins des versions suivantes en placeront. Écarté : une page unique avec la recette dans ses données (invisible en créatif, `/give` et tables de butin sans données).

@@ -54,6 +54,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 43. [Modes de jeu, options du monde et commandes](modes-et-commandes.md) : survie, créatif, aventure (blocs marqués en pack), spectateur ; écran de création et « Plus d'options » ; `/gamemode`, `/gamerule` et son registre ; commandes autorisées, monde marqué ; hardcore verrouillé ; savoir à découvrir.
 44. [Intégrité structurelle](integrite-structurelle.md) : portée en surplomb par bloc (pack), distance à l'appui, examen borné autour des changements, chute comme du sable, aperçu sous le viseur, option de monde.
 45. [Orientation et utilitaires](orientation-et-utilitaires.md) : bande de cap et repères, boussole, horloge, coordonnées ; corde et échelle pliante, lumière tenue (shader), tente et sac de couchage, livres écrits, signés et copiés.
+46. [Savoir et journal](savoir-et-journal.md) : statistiques découvertes par l'usage, pages de recettes, table d'étude, sections du journal.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

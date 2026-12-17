@@ -7,6 +7,7 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "mechanics/knowledge": [(version: "0.3.0", change: Added)],
         "blocks/strata/study_table": [(version: "0.3.0", change: Added)],
         "items/strata/recipe_page_orientation": [(version: "0.3.0", change: Added)],
         "items/strata/recipe_page_utilities": [(version: "0.3.0", change: Added)],
