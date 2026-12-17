@@ -1,0 +1,8 @@
+// Snack time: When hunger grows, hold right-click with food in hand.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_log",
+    icon: "strata:apple",
+    criteria: [Consume(Any)],
+    order: 1,
+)

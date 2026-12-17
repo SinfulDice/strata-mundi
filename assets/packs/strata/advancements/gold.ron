@@ -1,0 +1,7 @@
+// All that glitters: Gold smelts like iron; it goes mostly into jewels and upgrades.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron_pickaxe",
+    icon: "strata:gold_ingot",
+    criteria: [Obtain(Item("strata:gold_ingot"))],
+)

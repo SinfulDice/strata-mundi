@@ -1,0 +1,7 @@
+// Stone age: Dig stone with a pickaxe; bare hands get nothing out of it.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:wooden_pickaxe",
+    icon: "strata:cobblestone",
+    criteria: [Obtain(Item("strata:cobblestone"))],
+)

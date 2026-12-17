@@ -1,0 +1,7 @@
+// Top of the world: Climb above height 200.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:explore",
+    icon: "strata:snow_block",
+    criteria: [Above(200)],
+)

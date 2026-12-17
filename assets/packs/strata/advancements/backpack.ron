@@ -1,0 +1,7 @@
+// Pack it up: A backpack is worn on the back; put down, it keeps all it holds.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:chest",
+    icon: "strata:leather_backpack",
+    criteria: [Obtain(Tag("strata:backpacks"))],
+)

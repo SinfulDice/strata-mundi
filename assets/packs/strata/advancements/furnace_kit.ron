@@ -1,0 +1,7 @@
+// Hotter: An iron furnace kit, used on a placed furnace, makes it faster and thriftier.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:furnace",
+    icon: "strata:iron_furnace_kit",
+    criteria: [Craft(Item("strata:iron_furnace_kit"))],
+)

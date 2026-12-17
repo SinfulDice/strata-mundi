@@ -1,0 +1,7 @@
+// Copper glow: Copper ore turns the rock green; smelt it in a furnace.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:furnace",
+    icon: "strata:copper_ingot",
+    criteria: [Obtain(Item("strata:copper_ingot"))],
+)

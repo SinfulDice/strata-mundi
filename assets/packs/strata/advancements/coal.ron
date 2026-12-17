@@ -1,0 +1,7 @@
+// Burning bright: Look for black specks in the rock: coal keeps furnaces burning.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:stone_tools",
+    icon: "strata:coal",
+    criteria: [Obtain(Tag("strata:coals"))],
+)

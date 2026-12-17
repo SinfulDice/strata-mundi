@@ -1,0 +1,7 @@
+// A place for everything: Pouches gather one kind of item by themselves.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:backpack",
+    icon: "strata:seed_pouch",
+    criteria: [Obtain(Tag("strata:pouches"))],
+)

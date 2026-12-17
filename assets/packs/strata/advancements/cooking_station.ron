@@ -1,0 +1,8 @@
+// Specialist: The smoker cooks food, the blast furnace ores, twice as fast.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:furnace",
+    icon: "strata:smoker",
+    criteria: [Place(Item("strata:smoker")), Place(Item("strata:blast_furnace"))],
+    any: true,
+)

@@ -1,0 +1,7 @@
+// Saved by the plank: In the inventory, a log turns into planks.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_log",
+    icon: "strata:oak_planks",
+    criteria: [Craft(Tag("strata:planks"))],
+)

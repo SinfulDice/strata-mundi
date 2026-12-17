@@ -1,0 +1,8 @@
+// Thirst quencher: Fill a bottle with fresh water and drink it; salt water must be purified.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:eat",
+    icon: "strata:water_bottle",
+    criteria: [Consume(Item("strata:water_bottle")), Consume(Item("strata:waterskin_of_water"))],
+    any: true,
+)

@@ -1,0 +1,8 @@
+// En garde: A sword: two materials stacked, a stick underneath.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:wooden_sword",
+    criteria: [Obtain(Tag("strata:weapons"))],
+    order: -1,
+)

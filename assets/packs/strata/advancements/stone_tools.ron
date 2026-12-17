@@ -1,0 +1,7 @@
+// Getting an upgrade: Swap wood for stone: the pickaxe lasts longer and digs faster.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:cobblestone",
+    icon: "strata:stone_pickaxe",
+    criteria: [Obtain(Item("strata:stone_pickaxe"))],
+)

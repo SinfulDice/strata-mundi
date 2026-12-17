@@ -1,0 +1,7 @@
+// Into the deep: Go down below height 64, into the deep stone.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron_pickaxe",
+    icon: "strata:deep_stone",
+    criteria: [Below(64)],
+)

@@ -1,0 +1,3 @@
+// Survival: from the first log to diamond tools, through stations, storage, the gauges,
+// combat, orientation, knowledge and the starting camp.
+AdvancementTab(icon: "strata:campfire", order: 0)

@@ -72,6 +72,7 @@ impl Content {
             .chain(effects)
             .chain(damage)
             .chain(self.messages.translation_keys())
+            .chain(self.advancements.translation_keys())
             .collect();
         keys.sort();
         keys.dedup();

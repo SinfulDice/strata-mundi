@@ -1,0 +1,8 @@
+// See you soon: Die once. Your belongings wait where you fell.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:sword",
+    icon: "strata:bandage",
+    criteria: [Statistic(stat: "strata:deaths", at_least: 1)],
+    hidden: true,
+)

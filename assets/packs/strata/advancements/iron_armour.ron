@@ -1,0 +1,7 @@
+// Suit up: Wear a piece of iron armour: light mail or heavy plates, your choice.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:iron_plate_chestplate",
+    criteria: [Wear(Tag("strata:iron_armour"))],
+)

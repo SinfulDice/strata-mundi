@@ -1,0 +1,7 @@
+// Under the stars: Sleep in a tent or a sleeping bag.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:camp_note",
+    icon: "strata:tent",
+    criteria: [Sleep(Shelter)],
+)

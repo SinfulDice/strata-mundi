@@ -1,0 +1,7 @@
+// Anvil time: An anvil mends and upgrades items.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:anvil",
+    criteria: [Place(Item("strata:anvil"))],
+)

@@ -1,0 +1,7 @@
+// New recipe: Read a recipe page, or try an unknown pattern in the grid.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:recipe_page_survival",
+    criteria: [LearnRecipe(None)],
+)

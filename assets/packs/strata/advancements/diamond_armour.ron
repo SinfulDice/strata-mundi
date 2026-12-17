@@ -1,0 +1,8 @@
+// Cover me with diamonds: Wear a piece of diamond armour, scales or plates.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:diamond",
+    icon: "strata:diamond_plate_chestplate",
+    criteria: [Wear(Tag("strata:diamond_armour"))],
+    reward: Reward(experience: 50),
+)

@@ -1,0 +1,9 @@
+// Globetrotter: Visit five different biomes.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_log",
+    icon: "strata:compass",
+    criteria: [Biomes(5)],
+    reward: Reward(experience: 20),
+    order: 2,
+)

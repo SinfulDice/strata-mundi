@@ -1,0 +1,7 @@
+// Campfire cooking: Put raw food on a lit campfire, then wait.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:camp_note",
+    icon: "strata:campfire",
+    criteria: [Grill(Any)],
+)

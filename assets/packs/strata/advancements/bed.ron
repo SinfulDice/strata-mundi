@@ -1,0 +1,8 @@
+// Home sweet home: Make a bed and sleep in it: it becomes your respawn point.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:camp_note",
+    icon: "strata:red_bed",
+    criteria: [Sleep(Bed)],
+    reward: Reward(experience: 10),
+)

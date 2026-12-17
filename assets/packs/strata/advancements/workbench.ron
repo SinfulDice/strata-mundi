@@ -1,0 +1,8 @@
+// Benchmark: Four planks in a square make a crafting table: place it to craft bigger things.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:planks",
+    icon: "strata:crafting_table",
+    criteria: [Craft(Item("strata:crafting_table"))],
+    reward: Reward(experience: 5),
+)

@@ -1,0 +1,8 @@
+// Craftsperson: Forge, tannery, loom, jeweller: each station makes its own items.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:forge",
+    criteria: [Place(Item("strata:forge")), Place(Item("strata:tannery")), Place(Item("strata:loom")), Place(Item("strata:jeweller"))],
+    any: true,
+)

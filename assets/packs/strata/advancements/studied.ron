@@ -1,0 +1,7 @@
+// Under the magnifier: Put a found item on the study table. Rare items do not survive it.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:study_table",
+    icon: "strata:book",
+    criteria: [Study(Any)],
+)

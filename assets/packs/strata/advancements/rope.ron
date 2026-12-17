@@ -1,0 +1,7 @@
+// Learning the ropes: A rope placed at the top of a cliff unrolls to the bottom.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:rope",
+    criteria: [Obtain(Item("strata:rope"))],
+)

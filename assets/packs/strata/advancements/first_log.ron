@@ -1,0 +1,6 @@
+// Getting wood: Hit a tree trunk, holding the button, until it gives way.
+Advancement(
+    tab: "strata:survival",
+    icon: "strata:oak_log",
+    criteria: [Obtain(Tag("strata:logs"))],
+)

@@ -1,0 +1,7 @@
+// A place of my own: Eight planks around a gap make a chest.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:chest",
+    criteria: [Place(Item("strata:chest"))],
+)

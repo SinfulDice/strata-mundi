@@ -1,0 +1,8 @@
+// Perfect match: Wear enough pieces of one set to wake its bonus.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:accessory",
+    icon: "strata:gold_rings",
+    criteria: [SetBonus],
+    reward: Reward(experience: 20),
+)

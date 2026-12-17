@@ -1,0 +1,7 @@
+// Keeping course: A compass points to the spawn, or to your bed if you choose.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:rope",
+    icon: "strata:compass",
+    criteria: [Obtain(Item("strata:compass"))],
+)

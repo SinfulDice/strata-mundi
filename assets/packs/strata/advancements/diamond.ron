@@ -1,0 +1,8 @@
+// Diamonds!: They lie very deep, in the deep stone; it takes an iron pickaxe.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:deep",
+    icon: "strata:diamond",
+    criteria: [Obtain(Item("strata:diamond"))],
+    reward: Reward(experience: 50),
+)

@@ -1,0 +1,7 @@
+// Isn't it iron pick: Three ingots and two sticks: enough for the hardest ores.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:iron_pickaxe",
+    criteria: [Obtain(Item("strata:iron_pickaxe"))],
+)

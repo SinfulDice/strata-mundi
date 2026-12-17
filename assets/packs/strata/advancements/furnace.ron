@@ -1,0 +1,8 @@
+// Hot stuff: Eight stones around a gap make a furnace; place it and feed it fuel.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:stone_tools",
+    icon: "strata:furnace",
+    criteria: [Place(Item("strata:furnace"))],
+    reward: Reward(experience: 10),
+)

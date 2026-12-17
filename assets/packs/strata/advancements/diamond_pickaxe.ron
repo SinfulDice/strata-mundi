@@ -1,0 +1,8 @@
+// Nothing can stop it: A diamond pickaxe: the finest tool of survival.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:diamond",
+    icon: "strata:diamond_pickaxe",
+    criteria: [Obtain(Item("strata:diamond_pickaxe"))],
+    reward: Reward(experience: 100),
+)

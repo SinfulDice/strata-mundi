@@ -1,0 +1,7 @@
+// Training day: Hit a training dummy; wait for the weapon to recharge to hit hard.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:sword",
+    icon: "strata:training_dummy",
+    criteria: [Strike("strata:training_dummy")],
+)

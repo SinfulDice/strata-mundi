@@ -1,0 +1,7 @@
+// Pouches that gather one kind of item.
+Tag(items: [
+    "strata:ammo_pouch",
+    "strata:ore_pouch",
+    "strata:potion_pouch",
+    "strata:seed_pouch",
+])

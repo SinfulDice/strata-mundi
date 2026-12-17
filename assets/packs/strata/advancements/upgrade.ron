@@ -1,0 +1,8 @@
+// Tailor-made: Upgrade an item at the anvil; it costs experience levels.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:anvil",
+    icon: "strata:sorting_upgrade",
+    criteria: [Upgrade],
+    reward: Reward(experience: 10),
+)

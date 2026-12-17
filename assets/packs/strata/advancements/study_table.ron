@@ -1,0 +1,7 @@
+// Curiosity: A study table reveals the statistics of items.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:study_table",
+    criteria: [Place(Item("strata:study_table"))],
+)

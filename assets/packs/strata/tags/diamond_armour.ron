@@ -1,0 +1,11 @@
+// Diamond armour, scales and plates (advancements).
+Tag(items: [
+    "strata:diamond_plate_boots",
+    "strata:diamond_plate_chestplate",
+    "strata:diamond_plate_helmet",
+    "strata:diamond_plate_leggings",
+    "strata:diamond_scale_boots",
+    "strata:diamond_scale_chestplate",
+    "strata:diamond_scale_helmet",
+    "strata:diamond_scale_leggings",
+])

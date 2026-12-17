@@ -1,0 +1,8 @@
+// Light-footed: Boots or a belt can make you leap, climb or dash.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:artisan",
+    icon: "strata:leaping_boots",
+    criteria: [Obtain(Item("strata:leaping_boots")), Obtain(Item("strata:crampon_boots")), Obtain(Item("strata:dash_belt"))],
+    any: true,
+)

@@ -1,0 +1,8 @@
+// Acquire hardware: Smelt iron ore in a furnace; rusty rocks give it away.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:furnace",
+    icon: "strata:iron_ingot",
+    criteria: [Obtain(Item("strata:iron_ingot"))],
+    reward: Reward(experience: 20),
+)

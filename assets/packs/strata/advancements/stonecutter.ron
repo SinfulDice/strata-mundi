@@ -1,0 +1,7 @@
+// Cutting edge: The stonecutter turns a block into stairs, slabs and bricks without waste.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:stone_tools",
+    icon: "strata:stonecutter",
+    criteria: [Place(Item("strata:stonecutter"))],
+)

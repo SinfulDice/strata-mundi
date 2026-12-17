@@ -141,6 +141,8 @@ pub struct Content {
     pub messages: crate::messages::Messages,
     /// The camp new survival worlds start in (`start_camp.ron`).
     pub camp: Option<crate::camp::StartCamp>,
+    /// The progress tree (`advancements/`, `advancement_tabs/`).
+    pub advancements: crate::advancement::Advancements,
 }
 
 /// The benches blocks open.
@@ -221,6 +223,15 @@ impl Content {
             messages: &messages,
         };
         let camp = crate::camp::load_camp(packs, &camp_sources, &mut errors);
+        let advancement_sources = crate::advancement::AdvancementSources {
+            items: &items,
+            tags: &tags,
+            recipes: &recipes,
+            entities: &entities,
+            statistics: &statistics,
+        };
+        let advancements =
+            crate::advancement::load_advancements(packs, &advancement_sources, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
@@ -260,6 +271,7 @@ impl Content {
             knowledge,
             messages,
             camp,
+            advancements,
         };
         content.cache_tooltips();
         (content, errors)

@@ -1,0 +1,7 @@
+// Dear diary: A book and quill lets you write; sign it to keep it as it is.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:rope",
+    icon: "strata:writable_book",
+    criteria: [Obtain(Item("strata:writable_book"))],
+)

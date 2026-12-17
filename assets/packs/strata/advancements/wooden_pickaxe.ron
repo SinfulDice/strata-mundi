@@ -1,0 +1,7 @@
+// Makeshift pickaxe: At the crafting table: three planks on top, two sticks down the middle.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:wooden_pickaxe",
+    criteria: [Obtain(Item("strata:wooden_pickaxe"))],
+)

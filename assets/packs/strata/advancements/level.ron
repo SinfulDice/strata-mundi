@@ -1,0 +1,8 @@
+// Experienced: Reach level 10; ores and furnaces give experience.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_log",
+    icon: "strata:diamond",
+    criteria: [Level(10)],
+    order: 3,
+)

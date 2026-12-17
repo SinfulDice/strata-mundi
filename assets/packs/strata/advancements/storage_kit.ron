@@ -1,0 +1,7 @@
+// More room: A storage kit enlarges a placed chest or barrel, without emptying it.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:chest",
+    icon: "strata:iron_storage_kit",
+    criteria: [Craft(Item("strata:iron_storage_kit"))],
+)

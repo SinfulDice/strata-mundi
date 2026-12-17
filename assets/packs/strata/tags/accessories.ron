@@ -1,0 +1,8 @@
+// Rings, amulets, belts and cloaks.
+Tag(items: [
+    "strata:amulet_of_short_breath",
+    "strata:dash_belt",
+    "strata:ring_of_vitality",
+    "strata:vial_belt",
+    "strata:wool_cloak",
+])

@@ -1,0 +1,7 @@
+// Accessorised: Wear a ring, an amulet, a belt or a cloak.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:artisan",
+    icon: "strata:ring_of_vitality",
+    criteria: [Wear(Tag("strata:accessories"))],
+)

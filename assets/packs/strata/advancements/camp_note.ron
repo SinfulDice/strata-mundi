@@ -1,0 +1,7 @@
+// A note for you: Read a note: hold it and right-click.
+Advancement(
+    tab: "strata:survival",
+    icon: "strata:leaf_note",
+    criteria: [ReadNote(None)],
+    order: 1,
+)
