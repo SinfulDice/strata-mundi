@@ -366,7 +366,8 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17).
 |---|---|---|---|---|---|---|
 | Baies | 2 | 0,4 | — | 0,8 s | — | buisson sans faucille (1/2) |
 | Pomme | 4 | 2,4 | — | 1,6 s | — | feuilles de chêne sans cisailles (1/20) |
-| Pomme cuite | 5 | 6 | — | 1,6 s | — | fumoir / four |
+| Pomme cuite | 5 | 6 | — | 1,6 s | — | fumoir / four / feu de camp |
+| Pain | 5 | 6 | — | 1,6 s | — | coffre du camp de départ (recette avec le blé, v0.4) |
 | Champignon grillé | 4 | 4,8 | — | 1,6 s | — | champignon brun, fumoir / four |
 | Ragoût de champignons | 6 | 7,2 | — | 1,6 s | soin ×0,5, 10 s | bol + champignons brun et rouge (rend le bol) |
 | Bouteille d'eau | — | — | 6 | 1,6 s | — | bouteille remplie (eau douce) ou eau salée bouillie |
@@ -456,6 +457,15 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Pages de base | orientation, cordages, bivouac, écriture | recettes du J12 non connues d'emblée |
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
+
+## Camp de départ (v0.3, `start_camp.ron`, `grills/`)
+
+| Élément | Valeur |
+|---|---|
+| Coffre | 4 pains, 3 pommes, pioche et hache en bois, 8 torches, pages « survie », « bivouac », « orientation », 1 note signée, 1 carte griffonnée |
+| Recherche du terrain | carré de 32 blocs autour du point d'apparition, dénivelé ≤ 1 bloc (comblé) |
+| Carte | gisement de fer ou de cuivre le plus proche, 768 blocs au plus |
+| Feu de camp (gril) | 4 pièces à la fois, sans combustible, 300 % du temps de four (pomme : 30 s), nourriture seulement |
 
 - **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.
 - **Simulations** : la même crate simule des combats (dégâts par seconde contre vie et résistances, temps pour vaincre un boss avec l'équipement d'un palier) et des temps de production ; les résultats sont comparés aux cibles ci-dessus et les écarts signalés dans le rapport de version.

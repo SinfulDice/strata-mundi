@@ -1045,3 +1045,28 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
   - Usage : en main secondaire, seules les pièces d'armure et les accessoires comptent comme portés ; rien n'est compté (ni alloué) quand tout est connu ; les pièces cassées ne comptent pas. Une entrée `item_uses` sur un objet sans chiffres cachés donne un avertissement de pack (pioche, hache et pelle en bois retirées de `knowledge.ron`).
   - Une page qui n'apprend rien le dit, créatif compris ; les distances des lieux ne sont calculées que journal ouvert.
   - Tests ajoutés : rare à recette connue gardé, bonus d'ensemble strict (une pièce : rien ; deux : seulement les pièces portées), main secondaire, page en créatif, protection et utilisations cachées, mannequin.
+
+## D123 — Camp de départ posé par le serveur, une fois (v0.3, jalon 14)
+
+- **Pack** : `start_camp.ron` (grille de lettres, blocs, variantes par biome, coffre, notes, lignes du journal, indice, rayon de recherche).
+- **Placement** : planifié depuis le générateur seul (`server::start_camp::plan`, déterministe pour une graine), en anneaux autour du point d'apparition jusqu'à 32 blocs : chaque case sur le sol du relief (pas d'arbre), solide, sec, au-dessus du niveau de la mer, 3 blocs libres au-dessus, sans grotte ni ravin, dénivelé ≤ 1 (comblé). Les colonnes touchées sont générées, modifiées et rangées dans la sauvegarde ; le chargeur les relit comme des colonnes modifiées. Une passe, quelques colonnes, rien dans la génération.
+- **Quand** : option de monde `start_camp` (défaut oui, absente = non dans les anciens mondes), joueur nouveau, monde en survie ou aventure (pas en créatif ni spectateur : rien à y apprendre). Pas de terrain : pas de camp. Le camp posé est noté dans `world.ron` (`camp`) et ne l'est qu'une fois.
+- **Indice** : une carte griffonnée (note marquant un lieu) vers le gisement de fer ou de cuivre le plus proche (≤ 768 blocs) : un vrai point d'intérêt déjà généré, utile à la progression, visible en surface. Le village de la v0.7 remplacera la cible.
+- Écarté : structure dans la génération (le coffre a besoin du serveur, et l'option du monde y serait mêlée) ; panneau (pas encore de panneau écrit, J16).
+
+## D124 — La tente du camp, première réapparition (v0.3, jalon 14)
+
+- Sans lit, le joueur revient devant la tente du camp (case de réveil) ; un lit la remplace ; une tente disparue fait oublier le camp (message) et renvoie au point d'apparition. Mécanisme propre au camp (`Game::camp_respawn`), les tentes ordinaires ne changent toujours rien (D115). Repère `strata:camp` sur la bande de cap.
+
+## D125 — Messages signés : notes et lignes du journal (v0.3, jalon 14)
+
+- `signers/` : un signataire = l'objet note qui porte son symbole (`seal`), dessiné dans le journal. `messages/` : signataire ou icône ; texte en traduction. Une note garde son message (et un lieu marqué) dans ses données, comme les livres.
+- Lecture au clic droit (`InventoryRequest::ReadNote`) : message recopié dans le journal (sauvegardé par joueur, dans l'ordre lu), note **gardée** (souvenir, rien à empiler, contrairement aux pages de recettes), journal ouvert dessus (`ServerMessage::Journal { lines, open }`). Lieux marqués sauvegardés (`marks`), repère `strata:marked`.
+- Onglet **Notes** du journal (avant Statistiques). Sanatrix signe par une note dans le coffre, Somnifer par une ligne du journal : les deux voies du lore.
+
+## D126 — Cuisson sur le feu de camp (v0.3, jalon 14)
+
+- `grills/` : blocs qui cuisent sans combustible ce qu'on pose dessus (clic droit, nourriture en main). Feu de camp : 4 places, recettes `strata:food` (dont l'eau salée), 300 % du temps de four ; le cuit saute au-dessus du feu. Contenu et temps dans l'entité de bloc (données), sauvegardés ; éteint ou cassé, le feu lâche ce qui cuisait.
+- Les pièces posées ne sont pas dessinées sur le feu (pas de modèle d'objet posé) : à faire avec les modèles de blocs.
+- **Tests (J14)** : `core/camp.rs`, `core/messages/tests.rs`, `core/cooking/tests.rs` (gril) ; `server/start_camp/tests.rs` (même camp pour une graine, sol sec et solide sur six graines, carte, colonnes sauvegardées, option, créatif, anciens mondes) ; `server/game/start_camp_tests.rs` (coffre, tente puis lit, tente cassée, note lue et carte, note vierge) ; `server/game/grill_tests.rs` ; `persistence_camp_tests.rs` ; `client/screens/journal/tests.rs`. Captures `screenshots/v0.3-camp-{wake,chest,note,map}-{ultra,ds}.png`, `v0.3-camp-option-ds.png`.
+- Option « À la mort hors de Terra » raccourcie (« Mort hors Terra ») pour loger le bouton « Camp de départ ».

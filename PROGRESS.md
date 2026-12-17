@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 14 — Camp de départ
+- **Jalon en cours** : 15 — Arbre de progrès
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -43,7 +43,8 @@
     - [x] Revue du J12 corrigée : échelle pied/barreaux (marteau, feu, appui perdu sans duplication), auteur des livres fixé par le serveur (réglage « Nom du joueur »), pages bornées, repères par dimension et recalculés au changement, cibles de boussole dans `protocol`, défaut de la lumière tenue selon le préréglage, modules < 400 lignes (note dans D118).
   - [x] J13 Savoir et journal : statistiques cachées jusqu'à comprendre l'objet (20 utilisations, 10 pour le bois, une minute portée = 1, bonus d'ensemble atteint, table d'étude ; compteurs serveur jamais envoyés, `ServerMessage::Studied` au déblocage ; `knowledge.ron`), infobulles à deux versions, pages de recettes (`recipe_pages/`, lues au clic droit, consommées), table d'étude (détruit seulement le tag `strata:rare`), journal en onglets Recettes/Objets/Bestiaire (à venir)/Lieux/Statistiques, quêtes et sorts masqués, sauvegarde par joueur (`studies`, anciens mondes vides), statistique « Objets étudiés », D119-D122, `docs/explications/savoir-et-journal.md`, wiki « Savoir et journal », table d'étude et pages
     - Note pour J14 : le camp peut mettre des pages de recettes (`strata:recipe_page_*`) et une table d'étude dans son coffre ; le « journal vierge » est l'écran Journal (aucun objet journal n'existe). Note pour v0.4 : remplir l'onglet Bestiaire (`JournalSection::Bestiary`, option `discovery.bestiary`) ; compter une utilisation de l'arme sur les mobs (déjà via `wear_held`). Note pour v0.7/v0.9 : ajouter les onglets Quêtes et Sorts à `JournalSection::ALL` et `journal.ron`. Note : les lignes de l'onglet Lieux gardent une place d'icône vide (liste générique) ; la table d'étude dit encore « Étudier » sans objet posé (sans effet).
-  - [ ] J14 Camp de départ
+  - [x] J14 Camp de départ : camp en pack (`start_camp.ron`) posé une fois par le serveur près du point d'apparition (terrain plat et sec, déterministe, bois des sièges selon le biome), option de monde « Camp de départ » (survie et aventure, pas en créatif), coffre (pain, pommes, outils en bois, torches, pages survie/bivouac/orientation, note de Sanatrix, carte griffonnée vers le gisement de fer ou cuivre le plus proche), tente = réapparition sans lit, messages signés (`signers/`, `messages/`, notes lisibles gardées, onglet Notes du journal, lignes au réveil dont une de Somnifer), repères camp et lieu marqué, cuisson sur le feu de camp (`grills/`), D123-D126, `docs/explications/camp-de-depart.md`, wiki « Camp de départ »
+    - Note pour J15 : progrès possibles « lire une note », « cuire sur un feu de camp », « dormir dans un lit » (remplace la tente du camp). Note pour v0.7 : la cible de la carte (`hint` de `start_camp.ron`) peut devenir le premier village ; textes du camp et des notes `[LORE À ÉCRIRE]` (emplacements.md). Note : la nourriture posée sur un feu n'est pas dessinée ; la capture ultra du coffre précède la ligne « Clic droit en main » de l'infobulle (visible sur la DS) ; taper la graine sous Xvfb n'a pas marché (captures sur graines au hasard).
   - [ ] J15 Arbre de progrès
   - [ ] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
   - [ ] J17 Outils d'équilibrage (crate `balance`)

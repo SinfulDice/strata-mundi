@@ -4,9 +4,13 @@ Le lore de Strata s'écrit **avec l'utilisateur**, en séances dédiées. Claude
 
 | Emplacement | Version | Déclencheur de découverte | Longueur visée | Contraintes / notes | Statut |
 |---|---|---|---|---|---|
-| Camp de départ (panneau, journal vierge) | v0.3 | Début de partie | 2-3 phrases | Simple voyageur qui veut refaire sa vie ; oriente vers le premier village | À écrire |
-| Messages énigmatiques d'Sanatrix | v0.3 → v0.11 | Notes trouvées, lignes dans les journaux | 1-2 phrases chacun | Bienveillants, signés de son symbole, ne révèlent jamais qu'elle est une déesse | À écrire |
-| Messages énigmatiques d'Somnifer | v0.3 → v0.11 | Idem | 1-2 phrases chacun | Moqueurs et farceurs, signés de son symbole | À écrire |
+| Camp de départ : premières lignes du journal (`message-strata-camp_arrival`, `lang/*/messages.ftl`) | v0.3 | Réveil au camp | 2-3 phrases | Simple voyageur qui veut refaire sa vie, rien de mystérieux | À écrire |
+| Camp de départ : mots de la carte griffonnée (`message-strata-camp_map`) | v0.3 | Lecture de la carte du coffre | 1 phrase | Pointe vers un gisement (fer ou cuivre) ; plus tard vers le premier village (v0.7) | À écrire |
+| Première note de Sanatrix, dans le coffre du camp (`message-strata-camp_note`) | v0.3 | Lecture de la note à la feuille | 1-2 phrases | Bienveillante, ne révèle pas qu'elle est une déesse | À écrire |
+| Première ligne de Somnifer dans le journal du camp (`message-strata-camp_dream`) | v0.3 | Réveil au camp | 1 phrase | Moqueuse, signée de l'œil fermé | À écrire |
+| Symboles des signataires (`signer-strata-sanatrix`, `signer-strata-somnifer`) et noms des notes (« Note à la feuille », « Note à la lune ») | v0.3 | Notes lues | Quelques mots | Propositions de fondations.md, [À VALIDER] | À valider |
+| Messages énigmatiques de Sanatrix | v0.3 → v0.11 | Notes trouvées, lignes dans les journaux | 1-2 phrases chacun | Bienveillants, signés de son symbole, ne révèlent jamais qu'elle est une déesse | À écrire |
+| Messages énigmatiques de Somnifer | v0.3 → v0.11 | Idem | 1-2 phrases chacun | Moqueurs et farceurs, signés de son symbole | À écrire |
 | Journaux des champions | v0.6 → v0.11 | Journaux abandonnés | Variable | Chaque champion soutenu par un dieu ; l'un d'eux est le futur dragon (indices discrets) | À écrire |
 | Ruines de la civilisation endormie | v0.6 → v0.11 | Inscriptions, livres | Variable | Elle a voulu atteindre le ciel ; elle dort quelque part | À écrire |
 | Archives et prêches des fanatiques | v0.7 | Château, dialogues, archives | Variable | Ils vénèrent la civilisation endormie | À écrire |
