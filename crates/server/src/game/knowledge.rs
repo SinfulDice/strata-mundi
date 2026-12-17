@@ -110,8 +110,10 @@ impl Game {
         let Some(studies) = self.ecs.studies.get_mut(self.player) else {
             return;
         };
+        let items_rules = self.rules.items();
         let learnt: Vec<ItemId> = (items.iter())
             .copied()
+            .filter(|&item| items_rules.get(item).is_some_and(|i| i.has_hidden_stats()))
             .filter(|&item| studies.count_use(item, &rules))
             .collect();
         self.tell_studied(&learnt, "knowledge-studied");

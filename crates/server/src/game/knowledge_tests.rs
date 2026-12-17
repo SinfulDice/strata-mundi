@@ -143,7 +143,10 @@ fn the_study_table_reveals_a_common_item_and_keeps_it() {
     let mut w = survival();
     open_study_table(&mut w, "strata:compass");
     let view = w.game.crafting_view().unwrap().study.unwrap();
-    assert!(view.stats && !view.consumed);
+    assert!(
+        !view.stats && !view.consumed,
+        "a compass has no hidden numbers"
+    );
     assert_eq!(view.recipes, vec![recipe(&w, "strata:compass")]);
     assert!(w.game.crafting_view().unwrap().result.is_none());
     request(&mut w, InventoryRequest::Study);

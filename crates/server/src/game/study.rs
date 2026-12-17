@@ -24,9 +24,10 @@ impl Game {
             .filter(|&recipe| !self.knows(recipe))
             .collect();
         let studied = self.studies().studied.contains(&item);
+        let hidden = (self.rules.items().get(item)).is_some_and(|entry| entry.has_hidden_stats());
         StudyView {
             recipes,
-            stats: !self.all_stats_known() && !studied,
+            stats: hidden && !self.all_stats_known() && !studied,
             consumed: self.rules.knowledge.consumed_by_study(item),
         }
     }

@@ -443,6 +443,18 @@ Portée en surplomb : nombre de blocs dont un bloc peut s'avancer dans le vide d
 
 Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une grande structure est examinée sur plusieurs ticks) (`world.ron`, `structure.cells_per_tick`). Une salle de mine en pierre tient jusqu'à 13 blocs de large ; au-delà, son milieu s'effondre. Rayon d'examen : 16 blocs autour du changement d'origine (`/gamerule structural_radius`, 4 à 64) ; au-delà, tenu.
 
+## Savoir (v0.3, jalon 13, `knowledge.ron`, `recipe_pages/`)
+
+| Valeur | Base | Pourquoi |
+|---|---|---|
+| Utilisations avant de comprendre un objet | 20 | une petite séance de minage ou de combat |
+| Outils en bois | 10 | le premier outil se comprend vite |
+| Pièce portée | 1 utilisation par minute | un accessoire se comprend en ~20 min de jeu |
+| Bonus d'ensemble atteint | pièces portées comprises aussitôt | l'effet s'est montré |
+| Table d'étude | gratuite ; détruit le tag `strata:rare` (diamant) | la recette d'un objet rare a un prix |
+| Recettes de départ | planches, bâtons, établi, outils bois/pierre, torches, coffre, four, tannerie, métier, table d'étude | — |
+| Pages de base | orientation, cordages, bivouac, écriture | recettes du J12 non connues d'emblée |
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 - **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.

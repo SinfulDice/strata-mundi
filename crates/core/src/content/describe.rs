@@ -11,6 +11,20 @@ use std::collections::HashMap;
 /// once when the content loads.
 pub type TooltipCache = HashMap<(ItemId, &'static str, bool), String>;
 
+impl Item {
+    /// Whether the item has numbers the knowledge hides (weapon, armour, worn effects,
+    /// upgrade slots, a hammer's sweep, work on blocks).
+    pub fn has_hidden_stats(&self) -> bool {
+        let gear = &self.gear;
+        gear.weapon.is_some()
+            || gear.armor.is_some()
+            || !gear.worn.is_empty()
+            || !gear.upgrade_slots.is_empty()
+            || self.tool.as_ref().is_some_and(|tool| tool.sweep > 0)
+            || self.action == Some(ItemAction::Work)
+    }
+}
+
 impl Content {
     /// The item's name, then one line per fact (tool needed, tool given), joined by `\n`;
     /// its statistics only when `stats_known` (else a line saying they are still hidden).
