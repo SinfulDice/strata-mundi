@@ -3,6 +3,7 @@ block-strata-study_table = LERNIN TABUL
 item-strata-recipe_page_orientation = HOW 2 MAEK PAEJ: WHERE AM I
 item-strata-recipe_page_utilities = HOW 2 MAEK PAEJ: STRINGZ
 item-strata-recipe_page_camping = HOW 2 MAEK PAEJ: OUTSIDE NAPZ
+item-strata-recipe_page_survival = HOW 2 MAEK PAEJ: NOT DYIN
 item-strata-recipe_page_writing = HOW 2 MAEK PAEJ: SCRIBBLIN
 tag-strata-rare = A SUPR RARE THING
 knowledge-hidden-stats = NUMBRZ SEKRIT: USE IT OR LERN IT.

@@ -1,0 +1,2 @@
+// A loose page: read (right click), it adds its recipes to the journal and is used up. Found in the starting camp: the campfire, the bed and something to carry water.
+Item(texture: "strata:recipe_page", category: Some("strata:materials"))

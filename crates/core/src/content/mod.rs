@@ -139,6 +139,8 @@ pub struct Content {
     pub knowledge: crate::knowledge::KnowledgeRules,
     /// Signers and the messages found in notes and the journal.
     pub messages: crate::messages::Messages,
+    /// The camp new survival worlds start in (`start_camp.ron`).
+    pub camp: Option<crate::camp::StartCamp>,
 }
 
 /// The benches blocks open.
@@ -213,6 +215,12 @@ impl Content {
         };
         let knowledge = crate::knowledge::load_knowledge(packs, &knowledge_sources, &mut errors);
         let messages = crate::messages::load_messages(packs, &items, &mut errors);
+        let camp_sources = crate::camp::CampSources {
+            blocks: &blocks,
+            items: &items,
+            messages: &messages,
+        };
+        let camp = crate::camp::load_camp(packs, &camp_sources, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
@@ -251,6 +259,7 @@ impl Content {
             statistics,
             knowledge,
             messages,
+            camp,
         };
         content.cache_tooltips();
         (content, errors)

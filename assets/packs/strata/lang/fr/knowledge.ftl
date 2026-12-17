@@ -3,6 +3,7 @@ block-strata-study_table = Table d'étude
 item-strata-recipe_page_orientation = Page de recettes : orientation
 item-strata-recipe_page_utilities = Page de recettes : cordages
 item-strata-recipe_page_camping = Page de recettes : bivouac
+item-strata-recipe_page_survival = Page de recettes : survie
 item-strata-recipe_page_writing = Page de recettes : écriture
 tag-strata-rare = un objet rare
 knowledge-hidden-stats = Statistiques inconnues : sers-t'en ou étudie-le.
