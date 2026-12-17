@@ -111,11 +111,11 @@ impl SlotsModel<'_> {
         text
     }
 
-    fn name(&self, item: ItemId) -> String {
+    pub(super) fn name(&self, item: ItemId) -> String {
         self.content.item_name(item, self.language)
     }
 
-    fn tr(&self, key: &str) -> String {
+    pub(super) fn tr(&self, key: &str) -> String {
         self.content.translations.text(self.language, key)
     }
 
@@ -191,6 +191,7 @@ impl ScreenModel for SlotsModel<'_> {
             "cutter_note" => Some(self.cutter_note()),
             "anvil_note" => Some(self.anvil_note()),
             "bench_note" => Some(self.bench_note()),
+            "study_note" => Some(self.study_note()),
             "chest_rows" | "filter_title" | "filter_mode" => self.storage_text(id),
             "help" => Some(
                 Some(self.craft_note())
@@ -286,6 +287,7 @@ impl ScreenModel for SlotsModel<'_> {
             "table_side" => !open && matches!(station, Some(StationDef::Crafting(_))),
             "cutter_side" => !open && station == Some(StationDef::Stonecutter),
             "anvil_side" => !open && station == Some(StationDef::Anvil),
+            "study_side" => !open && station == Some(StationDef::Study),
             "anvil_scroll" => self.upgrades_scroll(),
             "player_side" => !open && station.is_none(),
             "crafting" => self.crafting.is_some(),
@@ -305,6 +307,7 @@ impl ScreenModel for SlotsModel<'_> {
             "sort_chest" => self.inventory.sort(Area::Open, SortOrder::Type, &language),
             "deposit" => self.inventory.request(InventoryRequest::QuickDeposit),
             "anvil_repair" => self.choose_repair(),
+            "study_button" => self.study(),
             "anvil_earlier" => self.scroll_upgrades(-1),
             "anvil_later" => self.scroll_upgrades(1),
             "bench_earlier" => self.scroll_bench(-1),

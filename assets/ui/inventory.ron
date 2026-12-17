@@ -74,6 +74,12 @@ Screen(
                     SlotGrid(id: "cutter_result", anchor: TopLeft, at: (150, 40), columns: 1, rows: 1),
                     Label(id: "cutter_note", anchor: TopLeft, at: (8, 100), text: "@cutter_note", dim: true, wrap: Some(180)),
                 ]),
+                Group(id: "study_side", children: [
+                    Label(id: "study_title", anchor: TopLeft, at: (8, 4), text: "@station_title"),
+                    SlotGrid(id: "study", anchor: TopLeft, at: (16, 30), columns: 1, rows: 1),
+                    Button(id: "study_button", anchor: TopLeft, at: (48, 32), size: (60, 14), text: "ui-study-button"),
+                    Label(id: "study_note", anchor: TopLeft, at: (8, 60), text: "@study_note", wrap: Some(180)),
+                ]),
                 Group(id: "anvil_side", children: [
                     Label(id: "anvil_title", anchor: TopLeft, at: (8, 4), text: "@station_title"),
                     SlotGrid(id: "anvil", anchor: TopLeft, at: (8, 24), columns: 2, rows: 1),

@@ -20,7 +20,7 @@ fn grid(id: &str) -> Option<(Area, std::ops::Range<usize>)> {
         "furnace_input" => (Area::Open, FURNACE_INPUT..FURNACE_INPUT + 1),
         "furnace_fuel" => (Area::Open, FURNACE_FUEL..FURNACE_FUEL + 1),
         "furnace_output" => (Area::Open, FURNACE_OUTPUT..FURNACE_OUTPUT + 1),
-        "craft" | "table" | "cutter" | "anvil" | "bench" | "bag_craft" => {
+        "craft" | "table" | "cutter" | "anvil" | "bench" | "study" | "bag_craft" => {
             (Area::Craft, 0..usize::from(u16::MAX))
         }
         "craft_result" | "table_result" | "cutter_result" | "anvil_result" | "bench_result"

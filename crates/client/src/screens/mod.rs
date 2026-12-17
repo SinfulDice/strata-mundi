@@ -28,6 +28,7 @@ mod slots;
 mod station_lists;
 mod statistics;
 mod storage_panel;
+mod study;
 mod system;
 mod title;
 mod worlds;

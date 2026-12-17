@@ -219,6 +219,13 @@ impl Interaction {
             return None;
         }
         if input.just_pressed(Action::Use)
+            && !aims_usable
+            && crate::instruments::read_page(hotbar, &info.content)
+        {
+            self.cooldown = REPEAT_DELAY;
+            return None;
+        }
+        if input.just_pressed(Action::Use)
             && self.target.is_none()
             && crate::instruments::turn_compass(hotbar, &info.content)
         {
