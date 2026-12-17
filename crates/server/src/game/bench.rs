@@ -17,10 +17,13 @@ impl Game {
         let Some(recipe) = self.bench_recipe() else {
             return;
         };
-        let (_, thrown) = self.with_window(loader, |window, rules| {
+        let (times, thrown) = self.with_window(loader, |window, rules| {
             take_bench(window, &recipe, click, rules)
         });
         self.throw_all(thrown);
+        if times > 0 {
+            self.progress(strata_core::advancement::Event::Crafted(recipe.result));
+        }
     }
 
     /// The recipe chosen, if the open bench makes it: its ingredients are laid from the

@@ -281,6 +281,10 @@ pub enum ServerMessage {
         lines: Vec<strata_core::id::Identifier>,
         open: Option<strata_core::id::Identifier>,
     },
+    /// The player's progress tree (on arrival and when a criterion is met).
+    Progress(Box<crate::ProgressView>),
+    /// An advancement just made (a toast tells it).
+    AdvancementMade(strata_core::id::Identifier),
 }
 
 #[cfg(test)]

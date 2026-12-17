@@ -99,6 +99,7 @@ impl Game {
             self.mark(dimension, BlockPos::new(x, y, z))
         });
         self.notice(if marked { "note-marked" } else { "note-read" });
+        self.progress(strata_core::advancement::Event::ReadNote(&message));
         self.send_journal(Some(message));
     }
 

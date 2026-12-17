@@ -377,6 +377,9 @@ impl Game {
 
     /// Entity, container and inventory news since the last call.
     pub fn take_messages(&mut self) -> Vec<ServerMessage> {
+        if self.inventory_dirty {
+            self.inventory_progress();
+        }
         if std::mem::take(&mut self.inventory_dirty) {
             let inventory = Box::new(self.inventory_view());
             self.messages.push(ServerMessage::Inventory(inventory));

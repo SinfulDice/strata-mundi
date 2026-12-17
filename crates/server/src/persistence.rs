@@ -60,6 +60,7 @@ pub struct PlayerStart {
     pub studies: crate::save::SavedStudies,
     pub journal: Vec<Identifier>,
     pub marks: Vec<crate::save::SavedPlace>,
+    pub progress: strata_core::advancement::SavedProgress,
 }
 
 pub struct Persistence {
@@ -146,6 +147,7 @@ impl Persistence {
                 studies: player.studies,
                 journal: player.journal,
                 marks: player.marks,
+                progress: player.progress,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -164,6 +166,7 @@ impl Persistence {
                 studies: Default::default(),
                 journal: Vec::new(),
                 marks: Vec::new(),
+                progress: Default::default(),
             },
         }
     }
@@ -281,6 +284,7 @@ impl Persistence {
             studies: game.saved_studies(),
             journal: game.journal().to_vec(),
             marks: game.saved_marks(),
+            progress: game.saved_progress(),
         })
     }
 
@@ -379,3 +383,7 @@ fn migrate_furnace_modules(entity: &mut BlockEntity) {
 #[cfg(test)]
 #[path = "persistence_camp_tests.rs"]
 mod camp_tests;
+
+#[cfg(test)]
+#[path = "persistence_progress_tests.rs"]
+mod progress_tests;

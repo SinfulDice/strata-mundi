@@ -110,6 +110,9 @@ pub struct WorldMeta {
     /// is gone and `camp` forgotten.
     #[serde(default)]
     pub camp_laid: bool,
+    /// World option: the progress tree is recorded.
+    #[serde(default = "yes")]
+    pub advancements: bool,
 }
 
 /// The starting camp in a save: the dimension, its tent (if the camp has one) and where
@@ -198,6 +201,10 @@ pub struct PlayerData {
     /// Places marked by the maps read.
     #[serde(default)]
     pub marks: Vec<SavedPlace>,
+    /// Advancements made and criteria met (v0.3, milestone 15); older worlds start
+    /// with none, and what the player holds or has counted is made at the first check.
+    #[serde(default)]
+    pub progress: strata_core::advancement::SavedProgress,
 }
 
 /// A player's studies by item identifier; items of a pack gone are kept as they are.

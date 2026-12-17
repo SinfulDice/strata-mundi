@@ -148,7 +148,7 @@ impl Game {
 
     /// Armour and accessories worn, not broken: in their slots, or a piece held in the
     /// off hand (a torch there is not « worn »).
-    fn worn_items(&self) -> BTreeSet<ItemId> {
+    pub(super) fn worn_items(&self) -> BTreeSet<ItemId> {
         let Some(inventory) = self.ecs.inventories.get(self.player) else {
             return BTreeSet::new();
         };
@@ -195,6 +195,9 @@ impl Game {
             .collect();
         if !new.is_empty() {
             self.recipes_changed();
+        }
+        for &recipe in &new {
+            self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
         }
         new
     }

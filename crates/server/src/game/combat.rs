@@ -126,6 +126,9 @@ impl Game {
             self.wear_held(weapon.wear);
         }
         self.count("blows", 1);
+        if let Some(kind) = self.ecs.dummies.get(target).map(|dummy| dummy.kind) {
+            self.progress(strata_core::advancement::Event::Struck(kind));
+        }
         self.count_health("damage_dealt", dealt);
         self.messages.push(ServerMessage::Struck(StrikeView {
             target: NetEntity(target.to_bits()),

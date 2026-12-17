@@ -144,6 +144,8 @@ impl Gameplay {
                 self.vitals.notice(notice);
             }
             ServerMessage::Landmarks(landmarks) => self.landmarks = landmarks,
+            ServerMessage::Progress(progress) => self.progress = *progress,
+            ServerMessage::AdvancementMade(advancement) => self.toasts.push(advancement),
             ServerMessage::Tick { .. } | ServerMessage::Saved => {}
         }
     }

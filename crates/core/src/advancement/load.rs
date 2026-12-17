@@ -131,14 +131,15 @@ impl Resolver<'_, '_> {
         }
     }
 
-    fn entity(&mut self, id: &Option<Identifier>) -> Option<Option<Identifier>> {
-        match id {
-            Some(id) if self.known.entities.key(id).is_none() => {
-                self.unknown("entity", id);
-                None
-            }
-            _ => Some(id.clone()),
+    fn entity(&mut self, id: &Option<Identifier>) -> Option<Option<EntityTypeId>> {
+        let Some(id) = id else {
+            return Some(None);
+        };
+        let kind = self.known.entities.key(id);
+        if kind.is_none() {
+            self.unknown("entity", id);
         }
+        Some(Some(kind?))
     }
 
     fn criterion(&mut self, def: &CriterionDef) -> Option<Criterion> {

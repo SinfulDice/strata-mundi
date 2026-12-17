@@ -2,7 +2,7 @@
 //! and how an event moves them on.
 
 use super::{AdvancementId, Advancements, Criterion, SleepPlace, Trigger};
-use crate::content::{ItemId, RecipeId};
+use crate::content::{EntityTypeId, ItemId, RecipeId};
 use crate::id::Identifier;
 use crate::stats::Statistics;
 use serde::{Deserialize, Serialize};
@@ -32,8 +32,8 @@ pub enum Event<'a> {
     Upgraded,
     SetBonus,
     Level(u32),
-    Struck(&'a Identifier),
-    Defeated(&'a Identifier),
+    Struck(EntityTypeId),
+    Defeated(EntityTypeId),
     Statistics(&'a Statistics),
 }
 
@@ -77,6 +77,9 @@ pub struct ProgressState {
     gone: Vec<Identifier>,
     /// Criteria looked at since the start (cost tests).
     pub checks: u64,
+    /// Goes up whenever a criterion is met or an advancement made (the server sends the
+    /// progress again).
+    pub revision: u64,
 }
 
 /// `player.ron`'s progress, by identifier.
@@ -167,6 +170,7 @@ impl Advancements {
                 .and_then(|a| a.criteria.get(usize::from(criterion)));
             if condition.is_some_and(|c| matches(c, event, &state.biomes)) {
                 state.met.entry(advancement).or_default().insert(criterion);
+                state.revision += 1;
                 touched.push(advancement);
             }
         }
@@ -178,15 +182,6 @@ impl Advancements {
     /// opened after its packs changed).
     pub fn settle_all(&self, state: &mut ProgressState) -> Vec<AdvancementId> {
         self.settle(state, (0..self.list.len()).collect())
-    }
-
-    /// Makes `advancement` at once, its criteria or parent not looked at (`/advancement`).
-    pub fn grant(&self, state: &mut ProgressState, advancement: AdvancementId) -> bool {
-        if advancement >= self.list.len() || !state.done.insert(advancement) {
-            return false;
-        }
-        state.met.remove(&advancement);
-        true
     }
 
     fn complete(&self, state: &ProgressState, advancement: AdvancementId) -> bool {
@@ -223,6 +218,7 @@ impl Advancements {
             }
             state.done.insert(advancement);
             state.met.remove(&advancement);
+            state.revision += 1;
             made.push(advancement);
             queue.extend(self.children(advancement).iter().rev());
         }
@@ -231,7 +227,6 @@ impl Advancements {
 }
 
 fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifier>) -> bool {
-    let wanted = |want: &Option<Identifier>, id: &Identifier| want.as_ref().is_none_or(|w| w == id);
     match (criterion, *event) {
         (Criterion::Obtain(m), Event::Holding(items))
         | (Criterion::Wear(m), Event::Wearing(items)) => m.any_of(items),
@@ -242,9 +237,9 @@ fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifie
         | (Criterion::Grill(m), Event::Grilled(item))
         | (Criterion::Consume(m), Event::Consumed(item))
         | (Criterion::Study(m), Event::Studied(item)) => m.matches(item),
-        (Criterion::ReadNote(want), Event::ReadNote(id))
-        | (Criterion::Strike(want), Event::Struck(id))
-        | (Criterion::Defeat(want), Event::Defeated(id)) => wanted(want, id),
+        (Criterion::ReadNote(want), Event::ReadNote(id)) => want.as_ref().is_none_or(|w| w == id),
+        (Criterion::Strike(want), Event::Struck(kind))
+        | (Criterion::Defeat(want), Event::Defeated(kind)) => want.is_none_or(|w| w == kind),
         (Criterion::LearnRecipe(want), Event::LearnedRecipe(recipe)) => {
             want.is_none_or(|w| w == recipe)
         }

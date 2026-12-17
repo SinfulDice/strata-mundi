@@ -245,6 +245,7 @@ impl Game {
         };
         for half in &window.halves {
             let output_before = self.furnace_output(*half);
+            let cooked = self.furnace_output_item(*half);
             if let Some(entity) = self.block_entities.get_mut(half) {
                 let (size, ups) = (entity.container.len(), entity.upgrades.len());
                 entity.container.slots = own.by_ref().take(size).collect();
@@ -252,6 +253,9 @@ impl Game {
             }
             if let (Some(before), Some(after)) = (output_before, self.furnace_output(*half)) {
                 self.furnace_output_taken(*half, before, after);
+                if let Some(item) = cooked.filter(|_| after < before) {
+                    self.progress(strata_core::advancement::Event::Cooked(item));
+                }
             }
             if self.rules.furnace(window.block).is_some() {
                 self.wake_furnace(*half);

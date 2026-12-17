@@ -97,6 +97,7 @@ impl Game {
             return;
         };
         self.consume(&consumable);
+        self.progress(strata_core::advancement::Event::Consumed(using.item));
         self.use_up_slot(using.slot, &consumable);
         self.stop_use();
         self.start_use(using.item, u8::try_from(using.slot).unwrap_or(u8::MAX));

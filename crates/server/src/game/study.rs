@@ -76,6 +76,7 @@ impl Game {
         let notice = Feedback::ok(key, &[("names", self.item_key(item))]);
         self.messages.push(ServerMessage::Notice(notice));
         self.count("items_studied", 1);
+        self.progress(strata_core::advancement::Event::Studied(item));
         self.craft_changed();
     }
 

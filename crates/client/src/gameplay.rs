@@ -31,6 +31,7 @@ use strata_protocol::{
 mod messages;
 mod modes;
 mod setup;
+mod toasts;
 mod vitals;
 
 pub use vitals::ClientVitals;
@@ -97,6 +98,10 @@ pub struct Gameplay {
     pub journal: Vec<strata_core::id::Identifier>,
     /// A note just read: the journal opens on it.
     pub open_note: Option<strata_core::id::Identifier>,
+    /// The progress tree as the server last sent it.
+    pub progress: strata_protocol::ProgressView,
+    /// Advancements just made, told in turn.
+    pub toasts: toasts::Toasts,
 }
 
 impl Gameplay {
@@ -171,6 +176,7 @@ impl Gameplay {
             None
         };
         self.vitals.advance(dt, &self.info.content);
+        self.toasts.advance(dt);
         self.vitals.fade_sleep(dt, self.sleeping);
         if let Some((_, age)) = &mut self.last_strike {
             *age += dt;

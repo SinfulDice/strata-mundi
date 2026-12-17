@@ -217,6 +217,7 @@ fn a_world_from_before_inventories_keeps_its_hotbar() {
         studies: Default::default(),
         journal: Vec::new(),
         marks: Vec::new(),
+        progress: Default::default(),
     };
     folder.write_player(&old).unwrap();
     let path = saves.join(&folder.id).join("player.ron");

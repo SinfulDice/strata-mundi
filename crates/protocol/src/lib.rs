@@ -7,6 +7,7 @@ pub mod gamerules;
 mod inventory;
 mod local;
 mod messages;
+mod progress;
 mod vitals;
 mod worlds;
 
@@ -19,6 +20,7 @@ pub use messages::{
     ActionId, BiomeInfo, COMPASS_TARGETS, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState,
     Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage, WorldAction,
 };
+pub use progress::ProgressView;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};
 

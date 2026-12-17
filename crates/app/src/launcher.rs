@@ -80,6 +80,7 @@ impl GameLauncher {
             start_camp: false,
             camp: None,
             camp_laid: false,
+            advancements: true,
         };
         self.start(meta, None)
     }

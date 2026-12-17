@@ -132,6 +132,11 @@ impl Game {
         }
         self.morning_due = true;
         self.count("nights_slept", 1);
+        let place = match spot {
+            Some(_) => strata_core::advancement::SleepPlace::Shelter,
+            None => strata_core::advancement::SleepPlace::Bed,
+        };
+        self.progress(strata_core::advancement::Event::Slept(place));
         self.wake_up();
         match spot {
             Some(spot) if spot.pack_up => self.pack_up(loader, foot),

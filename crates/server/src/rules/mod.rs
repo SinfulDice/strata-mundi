@@ -76,6 +76,8 @@ pub struct BlockRules {
     pub messages: Arc<strata_core::messages::Messages>,
     /// The starting camp (`start_camp.ron`).
     pub camp: Option<Arc<strata_core::camp::StartCamp>>,
+    /// The progress tree.
+    pub advancements: Arc<strata_core::advancement::Advancements>,
 }
 
 impl BlockRules {
@@ -151,6 +153,7 @@ impl BlockRules {
             beds: Arc::new(content.beds.clone()),
             messages: Arc::new(content.messages.clone()),
             camp: content.camp.clone().map(Arc::new),
+            advancements: Arc::new(content.advancements.clone()),
             block_names: Arc::new(
                 (content.blocks.iter())
                     .map(|(id, _, _)| content.block_name(id).cloned())

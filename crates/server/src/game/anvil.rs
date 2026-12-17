@@ -62,6 +62,9 @@ impl Game {
         if let Some(levels) = paid {
             let done = self.pay_xp(self.player, XpCost::Levels(levels));
             debug_assert!(done, "the price was checked before the result was taken");
+            if choice.is_some() {
+                self.progress(strata_core::advancement::Event::Upgraded);
+            }
         }
     }
 

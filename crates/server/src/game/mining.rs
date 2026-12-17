@@ -194,6 +194,9 @@ impl Game {
         let area = self.area_left(loader, pos);
         let mut heap = self.drop_broken(block, pos);
         self.count_block("mined", block);
+        if let Some(item) = self.rules.block_item(block) {
+            self.progress(strata_core::advancement::Event::Mined(item));
+        }
         self.stop_break();
         if let Some(rolled) = self.roll_up(loader, pos, block, &mut changes) {
             heap.push((rolled.item, rolled.count));

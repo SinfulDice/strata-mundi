@@ -4,6 +4,7 @@
 use super::Game;
 use crate::ecs::Entity;
 use std::sync::Arc;
+use strata_core::content::ItemId;
 use strata_core::cooking::{FURNACE_OUTPUT, FurnaceState};
 use strata_core::coords::BlockPos;
 use strata_core::experience::{Experience, XpCost, whole_points};
@@ -96,6 +97,13 @@ impl Game {
         let stored = furnace.map_or(0.0, |f| f.experience);
         let points = whole_points(stored, Rng::new(self.loot_seed(pos)).unit());
         self.spawn_xp(points, super::containers::block_centre(pos));
+    }
+
+    /// The item in the output of the furnace at `pos`, if any.
+    pub(super) fn furnace_output_item(&self, pos: BlockPos) -> Option<ItemId> {
+        let entity = self.block_entities.get(&pos)?;
+        entity.furnace.as_ref()?;
+        entity.container.get(FURNACE_OUTPUT).map(|s| s.item)
     }
 
     /// The output count of the furnace at `pos`, if it is one.

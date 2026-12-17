@@ -12,7 +12,7 @@ pub use layout::{NodePlace, TreeLayout};
 pub(crate) use load::{AdvancementSources, load_advancements};
 pub use progress::{Event, ProgressState, SavedProgress};
 
-use crate::content::{ItemId, RecipeId};
+use crate::content::{EntityTypeId, ItemId, RecipeId};
 use crate::id::Identifier;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -96,9 +96,9 @@ pub enum Criterion {
     /// This experience level reached.
     Level(u32),
     /// A blow landed on an entity (any, or this type).
-    Strike(Option<Identifier>),
+    Strike(Option<EntityTypeId>),
     /// A creature defeated (any, or this type; from v0.4).
-    Defeat(Option<Identifier>),
+    Defeat(Option<EntityTypeId>),
     /// A statistic (per block or item with `kind`) at this value or more.
     Statistic {
         stat: Identifier,

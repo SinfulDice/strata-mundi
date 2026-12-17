@@ -157,7 +157,10 @@ impl Game {
         }
         for (pos, piece) in out {
             let stack = match piece {
-                Cooked::Done(item, count) => ItemStack::new(item, count, &self.rules),
+                Cooked::Done(item, count) => {
+                    self.progress(strata_core::advancement::Event::Grilled(item));
+                    ItemStack::new(item, count, &self.rules)
+                }
                 Cooked::Raw(stack) => stack,
             };
             self.pop_out(pos, [stack]);

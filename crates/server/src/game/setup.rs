@@ -81,6 +81,9 @@ impl Game {
             marks: Vec::new(),
             camp: None,
             camp_check: false,
+            progress: Default::default(),
+            advancements_on: true,
+            progress_sent: None,
         };
         game.fresh_vitals();
         game

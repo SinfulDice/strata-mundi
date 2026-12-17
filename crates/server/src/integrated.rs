@@ -128,6 +128,7 @@ impl IntegratedServer {
         game.set_camp(meta.camp.as_ref().map(start_camp::site));
         game.restore_journal(start.journal, start.marks);
         game.set_statistics(start.statistics);
+        game.restore_progress(start.progress);
         if let Some(death) = start.death {
             game.restore_death(death);
         }

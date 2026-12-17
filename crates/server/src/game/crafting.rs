@@ -121,6 +121,7 @@ impl Game {
         };
         if known.insert(recipe) {
             self.messages.push(ServerMessage::RecipeLearned(recipe));
+            self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
         }
     }
 
@@ -172,6 +173,7 @@ impl Game {
             if let Some(recipe) = recipes.get(crafted.recipe) {
                 let made = u64::from(recipe.count) * u64::from(crafted.times);
                 self.count_item("crafted", recipe.result, made);
+                self.progress(strata_core::advancement::Event::Crafted(recipe.result));
             }
             self.learn(crafted.recipe);
             self.throw_all(crafted.thrown);

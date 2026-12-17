@@ -1,6 +1,7 @@
 //! The authoritative game state: players (ECS entities) and the blocks around them.
 
 mod actions;
+mod advancements;
 mod anvil;
 mod bag_world;
 mod bags;
@@ -177,6 +178,12 @@ pub struct Game {
     camp: Option<start_camp::CampSite>,
     /// Came back to a camp whose tent is not loaded yet: checked once it arrives.
     camp_check: bool,
+    /// The advancements made and the criteria met.
+    progress: strata_core::advancement::ProgressState,
+    /// World option: the progress tree is recorded.
+    advancements_on: bool,
+    /// The progress as the client last knew it (revision, recording).
+    progress_sent: Option<(u64, bool)>,
 }
 
 impl Game {
@@ -231,6 +238,7 @@ impl Game {
         changes.extend(self.mining_tick(loader));
         changes.extend(self.furnaces_tick(loader));
         self.grills_tick(loader);
+        self.progress_tick(loader);
         let arrived = loader.take_arrived();
         for &pos in &arrived {
             self.wake_column_furnaces(pos);
@@ -274,6 +282,8 @@ impl Game {
     }
 }
 
+#[cfg(test)]
+mod advancement_tests;
 #[cfg(test)]
 mod anvil_tests;
 #[cfg(test)]

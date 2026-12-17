@@ -186,6 +186,7 @@ fn each_kind_of_condition_is_met_by_its_event_only() {
     let stick = ItemMatch::Items([ItemId(3)].into());
     let note = id("test:note");
     let dummy = id("test:dummy");
+    let target = EntityTypeId(2);
     let desert = id("test:desert");
     let mut stats = Statistics::default();
     stats.add_for(&id("test:mined"), &id("test:stone"), 4);
@@ -278,14 +279,14 @@ fn each_kind_of_condition_is_met_by_its_event_only() {
         (Criterion::SetBonus, Event::SetBonus, Event::Upgraded),
         (Criterion::Level(10), Event::Level(12), Event::Level(9)),
         (
-            Criterion::Strike(Some(dummy.clone())),
-            Event::Struck(&dummy),
-            Event::Defeated(&dummy),
+            Criterion::Strike(Some(target)),
+            Event::Struck(target),
+            Event::Defeated(target),
         ),
         (
             Criterion::Defeat(None),
-            Event::Defeated(&dummy),
-            Event::Struck(&dummy),
+            Event::Defeated(target),
+            Event::Struck(EntityTypeId(3)),
         ),
         (
             Criterion::Statistic {
