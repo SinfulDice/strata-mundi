@@ -6,6 +6,7 @@ mod bag_world;
 mod bags;
 mod bed;
 mod bench;
+mod block_entities;
 mod boat;
 mod bucket;
 mod camp;

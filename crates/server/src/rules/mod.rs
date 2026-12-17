@@ -1,11 +1,14 @@
+mod kits;
+mod tables;
+
 use crate::mining_rules::MiningRules;
 use std::sync::Arc;
 use strata_core::bag::Bags;
 use strata_core::content::{
     BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, FurnaceDef, Item,
-    ItemAction, ItemId, ItemKind, Registry, StationDef, XpOrbDef,
+    ItemAction, ItemId, Registry, StationDef, XpOrbDef,
 };
-use strata_core::cooking::{Cooking, KitDef, KitTarget};
+use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemRules;
@@ -15,6 +18,7 @@ use strata_core::survival::Survival;
 use strata_core::updates::UpdateRules;
 use strata_core::upgrade::Upgrades;
 use strata_core::worn::Worn;
+use tables::{block_items, xp_orb_entity};
 
 /// What the server needs to know about blocks, items and entity types to judge
 /// collisions and player actions.
@@ -197,43 +201,6 @@ impl BlockRules {
         self.layouts.get(usize::from(block.0))?.as_ref()
     }
 
-    /// What `kit` makes of `block`: the block of the same family one tier up, with the
-    /// same front and light; `None` if the kit does not fit it.
-    pub fn upgraded_by(&self, block: BlockId, kit: &KitDef) -> Option<BlockId> {
-        match kit.on {
-            KitTarget::Furnace => {
-                (self.furnace(block)?.tier == kit.from).then_some(())?;
-                self.furnace_of_tier(block, &kit.to)
-            }
-            KitTarget::Storage => {
-                let from = self.container(block)?.upgradable.as_ref()?;
-                (from.tier == kit.from).then_some(())?;
-                let index = self.containers.iter().position(|other| {
-                    let up = other.as_ref().and_then(|o| o.upgradable.as_ref());
-                    up.is_some_and(|up| up.family == from.family && up.tier == kit.to)
-                })?;
-                Some(BlockId(u16::try_from(index).ok()?))
-            }
-        }
-    }
-
-    /// The block of the same furnace family and of `tier`, with the same front and light.
-    fn furnace_of_tier(&self, block: BlockId, tier: &Identifier) -> Option<BlockId> {
-        let family = &self.furnace(block)?.family;
-        let facing = self.facing(block);
-        let index = self.furnaces.iter().position(|other| {
-            other
-                .as_ref()
-                .is_some_and(|o| o.family == *family && o.tier == *tier)
-        })?;
-        let found = BlockId(u16::try_from(index).ok()?);
-        let Some(facing) = facing else {
-            return Some(found);
-        };
-        let variants = self.facing(found)?;
-        Some(variants.variant(facing.front, facing.lit))
-    }
-
     pub fn items(&self) -> &Registry<ItemId, Item> {
         &self.items
     }
@@ -371,39 +338,6 @@ impl ItemRules for BlockRules {
     }
 }
 
-/// Turned variants (a log lying down) give back the item of the upright block.
-fn block_items(content: &Content) -> Vec<Option<ItemId>> {
-    let mut items = vec![None; content.blocks.len()];
-    for (item, _, entry) in content.items.iter() {
-        if let ItemKind::Block(block) = entry.kind {
-            let mut variants = vec![block];
-            if let Some(entry) = content.blocks.get(block) {
-                variants.extend(entry.orientation.iter().flat_map(|o| o.variants));
-                variants.extend(
-                    entry
-                        .attachment
-                        .iter()
-                        .flat_map(|a| a.variants.into_iter().flatten()),
-                );
-                variants.extend(entry.facing.iter().flat_map(|f| f.variants.concat()));
-            }
-            for variant in variants {
-                if let Some(slot) = items.get_mut(usize::from(variant.0)) {
-                    *slot = Some(item);
-                }
-            }
-        }
-    }
-    items
-}
-
 fn flag(flags: &[bool], block: BlockId) -> bool {
     flags.get(usize::from(block.0)).copied().unwrap_or(false)
-}
-
-fn xp_orb_entity(content: &Content) -> Option<(EntityTypeId, XpOrbDef)> {
-    content
-        .entities
-        .iter()
-        .find_map(|(id, _, entity)| Some((id, entity.xp_orb?)))
 }

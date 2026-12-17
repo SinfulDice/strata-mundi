@@ -18,7 +18,7 @@ use crate::sky::DayClock;
 use crate::streaming::WorldView;
 use glam::DVec3;
 use strata_core::cinematic::Cinematic;
-use strata_core::coords::{BlockPos, DEFAULT_WORLD_BORDER};
+use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput, Terrain, TerrainFns, solid_at};
 use strata_core::sky::DayCycle;
@@ -30,6 +30,7 @@ use strata_protocol::{
 
 mod messages;
 mod modes;
+mod setup;
 mod vitals;
 
 pub use vitals::ClientVitals;
@@ -99,49 +100,6 @@ pub struct Gameplay {
 }
 
 impl Gameplay {
-    pub fn new(
-        view: WorldView,
-        camera: Camera,
-        info: BlockInfo,
-        controls: ControlSettings,
-    ) -> Self {
-        Self {
-            view,
-            camera,
-            inventory: ClientInventory::default(),
-            interaction: Interaction::default(),
-            info,
-            controls,
-            camera_effects: true,
-            hurt_shake: 100,
-            cinematic: None,
-            feedback: Vec::new(),
-            dimension: None,
-            day: None,
-            day_cycle: None,
-            biomes: Vec::new(),
-            mode: GameMode::Creative,
-            player: None,
-            border: DEFAULT_WORLD_BORDER,
-            container: None,
-            container_opened: false,
-            furnace_clock: Default::default(),
-            crafting: ClientCrafting::default(),
-            vitals: ClientVitals::default(),
-            death: None,
-            discovery: Default::default(),
-            knowledge: Default::default(),
-            structural_integrity: None,
-            reach: Default::default(),
-            last_strike: None,
-            sleeping: false,
-            statistics: None,
-            landmarks: Vec::new(),
-            journal: Vec::new(),
-            open_note: None,
-        }
-    }
-
     /// Starts `shot` around the player's eyes.
     pub fn play(&mut self, shot: Cinematic) {
         let origin = self.camera.position;
