@@ -7,53 +7,92 @@ use super::Game;
 use super::containers::{BlockEntity, block_centre};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use std::sync::{Arc, LazyLock};
+use strata_core::content::ItemId;
+use strata_core::cooking::{Cooking, Grill};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, DataValue, ItemStack};
 
 /// Ticks spent cooking, one per slot, in the block entity's data.
-const PROGRESS: (&str, &str) = ("strata", "grill_progress");
+static PROGRESS: LazyLock<Option<Identifier>> =
+    LazyLock::new(|| Identifier::new("strata", "grill_progress").ok());
 /// Upward push of a piece of food done.
 const POP: f64 = 0.2;
 
-fn progress_key() -> Option<Identifier> {
-    Identifier::new(PROGRESS.0, PROGRESS.1).ok()
-}
-
 /// Whether a block entity is a grill's (it keeps the ticks of its pieces).
 pub(super) fn is_grill_entity(entity: &BlockEntity) -> bool {
-    progress_key().is_some_and(|key| entity.data.get(&key).is_some())
+    (PROGRESS.as_ref()).is_some_and(|key| entity.data.get(key).is_some())
 }
 
-fn progress(entity: &BlockEntity) -> Vec<u32> {
-    let list = progress_key().and_then(|key| entity.data.get(&key).cloned());
-    let Some(DataValue::List(values)) = list else {
-        return Vec::new();
-    };
-    values
-        .into_iter()
-        .map(|value| match value {
-            DataValue::Int(ticks) => u32::try_from(ticks).unwrap_or(0),
-            _ => 0,
-        })
-        .collect()
-}
-
-fn set_progress(entity: &mut BlockEntity, ticks: &[u32]) {
-    if let Some(key) = progress_key() {
-        let values = ticks
-            .iter()
-            .map(|&t| DataValue::Int(i64::from(t)))
-            .collect();
-        entity.data.set(key, DataValue::List(values));
+/// The entity fitted to `grill`: as many slots (pieces beyond go to `out`, uncooked) and
+/// one tick count per slot, changed in place.
+fn fit<'a>(
+    entity: &'a mut BlockEntity,
+    grill: &Grill,
+    out: &mut Vec<ItemStack>,
+) -> Option<(&'a mut Container, &'a mut Vec<DataValue>)> {
+    let slots = usize::from(grill.slots);
+    if entity.container.len() != slots {
+        out.extend(entity.container.resize(slots));
     }
+    let key = PROGRESS.as_ref()?;
+    if !matches!(entity.data.get(key), Some(DataValue::List(_))) {
+        entity.data.set(key.clone(), DataValue::List(Vec::new()));
+    }
+    let BlockEntity {
+        container, data, ..
+    } = entity;
+    let Some(DataValue::List(ticks)) = data.0.get_mut(key) else {
+        return None;
+    };
+    if ticks.len() != slots {
+        ticks.resize(slots, DataValue::Int(0));
+    }
+    Some((container, ticks))
+}
+
+/// One tick of cooking: pieces done, and pieces the grill does not cook, go to `out`.
+fn cook(entity: &mut BlockEntity, grill: &Grill, cooking: &Cooking, out: &mut Vec<Cooked>) {
+    let mut uncooked = Vec::new();
+    let Some((container, ticks)) = fit(entity, grill, &mut uncooked) else {
+        return;
+    };
+    out.extend(uncooked.into_iter().map(Cooked::Raw));
+    for (slot, spent) in container.slots.iter_mut().zip(ticks.iter_mut()) {
+        let Some(stack) = slot.as_ref() else {
+            continue;
+        };
+        let Some(recipe) = cooking.grilled(grill, stack.item) else {
+            out.extend(slot.take().map(Cooked::Raw));
+            *spent = DataValue::Int(0);
+            continue;
+        };
+        let ticks = match spent {
+            DataValue::Int(t) => u32::try_from(*t).unwrap_or(0) + 1,
+            _ => 1,
+        };
+        if ticks >= grill.cook_ticks(recipe) {
+            *slot = None;
+            *spent = DataValue::Int(0);
+            out.push(Cooked::Done(recipe.result, recipe.count));
+        } else {
+            *spent = DataValue::Int(i64::from(ticks));
+        }
+    }
+}
+
+/// What leaves a grill: a piece cooked (item, count) or one let go of as it was.
+enum Cooked {
+    Done(ItemId, u16),
+    Raw(ItemStack),
 }
 
 impl Game {
     /// Right click on a grill with food it cooks: one piece is laid on a free place.
     /// `false` when the block is no grill or the hand holds nothing it cooks.
     pub(super) fn use_grill(&mut self, loader: &ColumnLoader, pos: BlockPos) -> bool {
-        let cooking = std::sync::Arc::clone(&self.rules.cooking);
+        let cooking = Arc::clone(&self.rules.cooking);
         let Some(grill) = loader.block(pos).and_then(|block| cooking.grill(block)) else {
             return false;
         };
@@ -66,73 +105,70 @@ impl Game {
         if !self.in_reach(pos) || !self.take_action() {
             return true;
         }
-        let slots = usize::from(grill.slots);
-        let entity = self.block_entities.entry(pos).or_insert_with(|| {
-            let mut entity = BlockEntity {
-                container: Container::new(slots),
-                ..BlockEntity::default()
-            };
-            set_progress(&mut entity, &vec![0; slots]);
-            entity
-        });
-        let Some(free) = entity.container.slots.iter().position(Option::is_none) else {
+        let entity = self.block_entities.entry(pos).or_default();
+        let mut excess = Vec::new();
+        let Some((container, ticks)) = fit(entity, grill, &mut excess) else {
             return true;
         };
-        let mut ticks = progress(entity);
-        ticks.resize(slots, 0);
-        ticks[free] = 0;
-        entity.container.slots[free] = Some(ItemStack::new(item, 1, &self.rules));
-        set_progress(entity, &ticks);
-        self.grills.insert(pos);
-        self.consume_held();
+        let free = container.slots.iter().position(Option::is_none);
+        if let Some(free) = free {
+            ticks[free] = DataValue::Int(0);
+            container.slots[free] = Some(ItemStack::new(item, 1, &self.rules));
+        }
+        self.pop_out(pos, excess);
+        if free.is_some() {
+            self.grills.insert(pos);
+            self.consume_held();
+        }
         true
     }
 
     /// Cooks one tick on every grill holding food whose column is loaded.
     pub(super) fn grills_tick(&mut self, loader: &ColumnLoader) {
-        let cooking = std::sync::Arc::clone(&self.rules.cooking);
-        let positions: Vec<BlockPos> = self.grills.iter().copied().collect();
-        for pos in positions {
+        if self.grills.is_empty() {
+            return;
+        }
+        let cooking = Arc::clone(&self.rules.cooking);
+        let (mut cooked, mut out, mut emptied) = (Vec::new(), Vec::new(), Vec::new());
+        for &pos in &self.grills {
             let Some(block) = loader.block(pos) else {
                 continue;
             };
             let grill = cooking.grill(block);
-            let Some(entity) = self
-                .block_entities
-                .get_mut(&pos)
-                .filter(|_| grill.is_some())
-            else {
-                self.grills.remove(&pos);
+            let (Some(grill), Some(entity)) = (grill, self.block_entities.get_mut(&pos)) else {
+                emptied.push(pos);
                 continue;
             };
-            let mut ticks = progress(entity);
-            ticks.resize(entity.container.len(), 0);
-            let mut done = Vec::new();
-            for (slot, spent) in entity.container.slots.iter_mut().zip(ticks.iter_mut()) {
-                let recipe = (slot.as_ref()).and_then(|stack| {
-                    grill.and_then(|g| Some((g, cooking.grilled(g, stack.item)?)))
-                });
-                let Some((grill, recipe)) = recipe else {
-                    *spent = 0;
-                    continue;
-                };
-                *spent += 1;
-                if *spent >= grill.cook_ticks(recipe) {
-                    *spent = 0;
-                    *slot = None;
-                    done.push((recipe.result, recipe.count));
-                }
-            }
-            set_progress(entity, &ticks);
+            cook(entity, grill, &cooking, &mut cooked);
+            out.extend(cooked.drain(..).map(|piece| (pos, piece)));
             if entity.container.is_empty() {
-                self.grills.remove(&pos);
+                emptied.push(pos);
+            }
+        }
+        for pos in emptied {
+            self.grills.remove(&pos);
+            if self
+                .block_entities
+                .get(&pos)
+                .is_some_and(|e| e.container.is_empty())
+            {
                 self.block_entities.remove(&pos);
             }
-            for (item, count) in done {
-                let stack = ItemStack::new(item, count, &self.rules);
-                let top = block_centre(pos) + DVec3::Y * 0.5;
-                self.spawn_drop(stack, top, DVec3::Y * POP);
-            }
+        }
+        for (pos, piece) in out {
+            let stack = match piece {
+                Cooked::Done(item, count) => ItemStack::new(item, count, &self.rules),
+                Cooked::Raw(stack) => stack,
+            };
+            self.pop_out(pos, [stack]);
+        }
+    }
+
+    /// Pieces leaving the grill at `pos` jump out on top of it.
+    fn pop_out(&mut self, pos: BlockPos, stacks: impl IntoIterator<Item = ItemStack>) {
+        let top = block_centre(pos) + DVec3::Y * 0.5;
+        for stack in stacks {
+            self.spawn_drop(stack, top, DVec3::Y * POP);
         }
     }
 
