@@ -1,6 +1,6 @@
 ## Principle
 
-In a new survival or adventure world, you wake up in a **small camp** near the spawn point: a tent, a campfire, two wooden seats and a chest. The camp is laid on flat, dry ground, never in water, lava or over a hole; its seats are cut from the wood of the trees around (birch, fir, acacia…).
+In a new survival or adventure world, you wake up in a **small camp** near the spawn point: a tent, a campfire, two wooden seats and a chest. The camp is laid on flat, dry ground, never in water, lava or over a hole; its seats are cut from the wood of the trees around (birch, fir, acacia…). Leaves hanging over it are cut away. If there is nowhere to lay it (out at sea), you start at the spawn point with its supplies, note and map in your bag.
 
 The **Starting camp** option (« More options » screen when creating the world) removes it. There is no camp in creative.
 

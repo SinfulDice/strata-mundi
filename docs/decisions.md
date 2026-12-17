@@ -1050,13 +1050,14 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - **Pack** : `start_camp.ron` (grille de lettres, blocs, variantes par biome, coffre, notes, lignes du journal, indice, rayon de recherche).
 - **Placement** : planifié depuis le générateur seul (`server::start_camp::plan`, déterministe pour une graine), en anneaux autour du point d'apparition jusqu'à 32 blocs : chaque case sur le sol du relief (pas d'arbre), solide, sec, au-dessus du niveau de la mer, 3 blocs libres au-dessus, sans grotte ni ravin, dénivelé ≤ 1 (comblé). Les colonnes touchées sont générées, modifiées et rangées dans la sauvegarde ; le chargeur les relit comme des colonnes modifiées. Une passe, quelques colonnes, rien dans la génération.
-- **Quand** : option de monde `start_camp` (défaut oui, absente = non dans les anciens mondes), joueur nouveau, monde en survie ou aventure (pas en créatif ni spectateur : rien à y apprendre). Pas de terrain : pas de camp. Le camp posé est noté dans `world.ron` (`camp`) et ne l'est qu'une fois.
+- **Quand** : option de monde `start_camp` (défaut oui, absente = non dans les anciens mondes), joueur nouveau, monde en survie ou aventure (pas en créatif ni spectateur : rien à y apprendre). Pas de terrain : pas de camp, les provisions vont dans le sac (voir « Revue du J14 »). Le camp posé est noté dans `world.ron` (`camp`, `camp_laid`) et ne l'est qu'une fois.
 - **Indice** : une carte griffonnée (note marquant un lieu) vers le gisement de fer ou de cuivre le plus proche (≤ 768 blocs) : un vrai point d'intérêt déjà généré, utile à la progression, visible en surface. Le village de la v0.7 remplacera la cible.
 - Écarté : structure dans la génération (le coffre a besoin du serveur, et l'option du monde y serait mêlée) ; panneau (pas encore de panneau écrit, J16).
 
 ## D124 — La tente du camp, première réapparition (v0.3, jalon 14)
 
 - Sans lit, le joueur revient devant la tente du camp (case de réveil) ; un lit la remplace ; une tente disparue fait oublier le camp (message) et renvoie au point d'apparition. Mécanisme propre au camp (`Game::camp_respawn`), les tentes ordinaires ne changent toujours rien (D115). Repère `strata:camp` sur la bande de cap.
+- **Dette multijoueur (v1.0)** : le camp est rangé au niveau du **monde** (`world.ron` : `camp`, `camp_laid`), comme le point d'apparition ; il ne sert qu'au premier joueur. En multijoueur, il faudra un camp (ou au moins sa tente comme réapparition et son coffre) par joueur, rangé dans ses données, ou un camp commun dont la tente sert à tous ceux qui n'ont pas de lit.
 
 ## D125 — Messages signés : notes et lignes du journal (v0.3, jalon 14)
 
@@ -1070,3 +1071,14 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Les pièces posées ne sont pas dessinées sur le feu (pas de modèle d'objet posé) : à faire avec les modèles de blocs.
 - **Tests (J14)** : `core/camp.rs`, `core/messages/tests.rs`, `core/cooking/tests.rs` (gril) ; `server/start_camp/tests.rs` (même camp pour une graine, sol sec et solide sur six graines, carte, colonnes sauvegardées, option, créatif, anciens mondes) ; `server/game/start_camp_tests.rs` (coffre, tente puis lit, tente cassée, note lue et carte, note vierge) ; `server/game/grill_tests.rs` ; `persistence_camp_tests.rs` ; `client/screens/journal/tests.rs`. Captures `screenshots/v0.3-camp-{wake,chest,note,map}-{ultra,ds}.png`, `v0.3-camp-option-ds.png`.
 - Option « À la mort hors de Terra » raccourcie (« Mort hors Terra ») pour loger le bouton « Camp de départ ».
+- **Revue du J14** :
+  - Le camp n'est posé **qu'une fois par monde** : marqueur `camp_laid` dans `world.ron`, distinct de `camp` (la réapparition) ; une tente cassée oublie `camp` mais ne fait plus reposer le camp par-dessus les constructions du joueur.
+  - Placement : le premier emplacement au dénivelé ≤ 1 est gardé ; sinon le **meilleur** trouvé (dénivelé le plus faible, ≤ 4, comblé jusqu'au plus haut). Les feuilles et lianes des arbres (lues dans les `Feature::Tree` des packs) au-dessus du camp sont **coupées** ; un tronc reste un refus. Aucun emplacement (océan, rayon trop petit) : le joueur se réveille au point d'apparition avec le journal, les provisions, la note et la carte **dans son sac** (`stock_camp` sans coffre) ; rien n'est rangé comme camp, pas de tente de réapparition.
+  - Les colonnes générées pendant la recherche sont réutilisées pour poser le camp (plus de double génération). Pire cas : rayon 32 + grille 5×5, soit environ 25 colonnes générées une fois, à la création du monde, plus la recherche de gisements de l'indice.
+  - La carte ne vise plus un gisement sous la mer ou un lac (sol du centre sous le niveau de la mer écarté). Le lieu marqué garde sa **dimension** : `strata:mark` = `[Id dimension, x, y, z]` (`NoteMark`) ; les anciennes cartes sans dimension marquent dans celle du lecteur.
+  - `SavedCamp.tent` et `CampSite.tent` optionnels : pas de tente dans le plan, pas de réapparition au camp. Une tente dans une colonne non chargée est vérifiée à son arrivée, comme un lit (`camp_check`) : le joueur attend au camp, puis part au point d'apparition si elle a disparu.
+  - Provisions découpées en piles selon `max_stack`.
+  - Feu de camp : une entité de gril sauvegardée avec plus de places que le pack actuel est ramenée à `grill.slots` (le surplus saute du feu, plus de panique d'index) ; les temps sont modifiés en place (pas d'allocation par tick, rien quand aucun feu ne cuit) ; une pièce que le feu ne cuit plus (pack changé) saute du feu crue.
+  - Modules ramenés sous 400 lignes : `game/setup.rs`, `game/block_entities.rs`, `rules/{kits,tables}.rs`, `save/tests.rs`, `client/gameplay/setup.rs`.
+  - Symboles des signataires marqués `[À VALIDER]` dans les trois langues.
+  - Tests ajoutés : camp jamais reposé (tente cassée), jungle dense (feuilles coupées, trois graines), aucun sol sec (provisions au point d'apparition), carte jamais sous la mer, colonnes réutilisées, provisions dans le sac en piles pleines, tente hors du monde chargé (debout ou disparue), camp sans tente, carte lue dans une autre dimension, gril ramené à ses places, pièce sans recette.

@@ -29,14 +29,15 @@ graph TD
     F --> G[Coffre rempli, journal commencé, regard vers le feu]
 ```
 
-- Le plan ne dépend que de la graine : même graine, même camp. Une seule passe, sur quelques colonnes.
+- Le plan ne dépend que de la graine : même graine, même camp. Une seule passe, sur quelques colonnes (25 au pire), réutilisées pour poser le camp.
 - Le chargeur relit ces colonnes comme n'importe quelle colonne modifiée : rien de spécial dans la génération.
-- Pas de terrain convenable : pas de camp (message dans le journal du jeu), le joueur part du point d'apparition.
-- La carte vise le gisement de fer ou de cuivre le plus proche (pierres rouillées ou vert-de-gris en surface). Le village (v0.7) pourra prendre sa place en changeant `hint`.
+- Pas de terrain convenable (océan) : pas de camp, le joueur part du point d'apparition avec les provisions, la note et la carte dans son sac.
+- Le camp n'est posé qu'une fois par monde (`camp_laid`), même si sa tente est cassée ensuite.
+- La carte vise le gisement de fer ou de cuivre le plus proche, hors de l'eau (pierres rouillées ou vert-de-gris en surface). Elle garde la dimension du lieu marqué. Le village (v0.7) pourra prendre sa place en changeant `hint`.
 
 ## Réapparition
 
-Sans lit, le joueur revient devant la tente du camp (mécanisme à part : une tente ne fixe jamais la réapparition, D115). Un lit le remplace ; une tente cassée fait oublier le camp et renvoie au point d'apparition.
+Sans lit, le joueur revient devant la tente du camp (mécanisme à part : une tente ne fixe jamais la réapparition, D115). Un lit le remplace ; une tente cassée fait oublier le camp et renvoie au point d'apparition. Si la tente est loin, hors du monde chargé, le joueur attend au camp que sa colonne arrive, puis elle est vérifiée comme un lit.
 
 ## Notes et journal
 

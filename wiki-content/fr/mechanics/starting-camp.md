@@ -1,6 +1,6 @@
 ## Principe
 
-Dans un nouveau monde en survie ou en aventure, vous vous réveillez dans un **petit camp** près du point d'apparition : une tente, un feu de camp, deux sièges en bois et un coffre. Le camp se pose sur un terrain plat et sec, jamais dans l'eau, la lave ou au-dessus d'un trou ; ses sièges sont taillés dans le bois des arbres du coin (bouleau, sapin, acacia…).
+Dans un nouveau monde en survie ou en aventure, vous vous réveillez dans un **petit camp** près du point d'apparition : une tente, un feu de camp, deux sièges en bois et un coffre. Le camp se pose sur un terrain plat et sec, jamais dans l'eau, la lave ou au-dessus d'un trou ; ses sièges sont taillés dans le bois des arbres du coin (bouleau, sapin, acacia…). Les feuilles qui le surplombent sont coupées. S'il n'y a nulle part où le poser (en pleine mer), vous partez du point d'apparition avec ses provisions, sa note et sa carte dans votre sac.
 
 L'option **Camp de départ** (écran « Plus d'options » à la création du monde) le retire. Il n'y a pas de camp en créatif.
 
