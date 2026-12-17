@@ -26,6 +26,8 @@ pub struct Signer {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
     pub signer: Option<Identifier>,
+    /// Drawn beside an unsigned message in the journal (the map it came from).
+    pub icon: Option<ItemId>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -45,9 +47,9 @@ impl Messages {
         self.signers.get(signer).map(|s| s.seal)
     }
 
-    /// The note item that carries `id`: its signer's seal, or `fallback`.
-    pub fn note_item(&self, id: &Identifier, fallback: Option<ItemId>) -> Option<ItemId> {
-        self.seal(id).or(fallback)
+    /// The item drawn beside a message: its signer's seal, or its own icon.
+    pub fn icon(&self, id: &Identifier) -> Option<ItemId> {
+        self.seal(id).or_else(|| self.get(id)?.icon)
     }
 
     /// Fluent keys of every message text and signature.

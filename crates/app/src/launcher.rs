@@ -77,6 +77,8 @@ impl GameLauncher {
             item_lifetime: None,
             discovery: Default::default(),
             structure: Default::default(),
+            start_camp: false,
+            camp: None,
         };
         self.start(meta, None)
     }

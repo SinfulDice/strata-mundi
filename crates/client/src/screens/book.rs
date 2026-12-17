@@ -107,6 +107,18 @@ impl super::Screens {
     }
 }
 
+impl super::Screens {
+    /// A note just read opens the journal on it.
+    pub(super) fn follow_note(&mut self, game: &mut crate::gameplay::Gameplay) {
+        let Some(note) = game.open_note.take() else {
+            return;
+        };
+        let state = super::journal::JournalState::at_note(note, &game.journal);
+        self.stack.push(super::menu::Menu::Journal(state));
+        self.reset_focus();
+    }
+}
+
 pub struct BookModel<'a> {
     pub state: &'a mut BookState,
     pub shared: Shared<'a>,

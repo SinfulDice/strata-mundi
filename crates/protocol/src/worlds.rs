@@ -106,6 +106,8 @@ pub struct NewWorld {
     pub discovery: Discovery,
     /// Cheating commands (`/gamemode`, `/gamerule`, `/give`…) may be used.
     pub commands: bool,
+    /// A new player wakes in a small camp (survival and adventure).
+    pub start_camp: bool,
 }
 
 /// Whether a saved world can be opened by this version of the game.

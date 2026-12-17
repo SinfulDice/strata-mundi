@@ -68,6 +68,10 @@ pub struct BlockRules {
     pub adventure: Arc<strata_core::content::AdventureRights>,
     /// The name of each block's family (statistics).
     block_names: Arc<Vec<Option<strata_core::id::Identifier>>>,
+    /// Signers and messages of the notes and the journal.
+    pub messages: Arc<strata_core::messages::Messages>,
+    /// The starting camp (`start_camp.ron`).
+    pub camp: Option<Arc<strata_core::camp::StartCamp>>,
 }
 
 impl BlockRules {
@@ -141,6 +145,8 @@ impl BlockRules {
             xp_orb: xp_orb_entity(content),
             adventure: Arc::new(strata_core::content::AdventureRights::new(content)),
             beds: Arc::new(content.beds.clone()),
+            messages: Arc::new(content.messages.clone()),
+            camp: content.camp.clone().map(Arc::new),
             block_names: Arc::new(
                 (content.blocks.iter())
                     .map(|(id, _, _)| content.block_name(id).cloned())

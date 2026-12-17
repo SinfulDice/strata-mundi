@@ -27,10 +27,10 @@ fn signed_messages_name_their_seal_and_lines_of_the_journal_none() {
     assert_eq!(messages.seal(&id("strata:camp_note")), Some(leaf));
     assert_eq!(messages.seal(&id("strata:camp_arrival")), None);
     let moon = content.items.key(&id("strata:moon_note")).unwrap();
-    assert_eq!(
-        messages.note_item(&id("strata:camp_dream"), None),
-        Some(moon)
-    );
+    assert_eq!(messages.icon(&id("strata:camp_dream")), Some(moon));
+    let map = content.items.key(&id("strata:scribbled_map")).unwrap();
+    assert_eq!(messages.icon(&id("strata:camp_map")), Some(map));
+    assert_eq!(messages.icon(&id("strata:camp_arrival")), None);
     assert!(content.items.get(leaf).unwrap().utility.note);
 }
 

@@ -18,6 +18,9 @@ struct SignerDef {
 struct MessageDef {
     #[serde(default)]
     signer: Option<Identifier>,
+    /// An item drawn beside an unsigned message (the map it came from).
+    #[serde(default)]
+    icon: Option<Identifier>,
 }
 
 pub(crate) fn load_messages(
@@ -51,8 +54,18 @@ pub(crate) fn load_messages(
             ));
             continue;
         }
+        let icon = value.icon.as_ref().and_then(|icon| {
+            let found = items.key(icon);
+            if found.is_none() {
+                errors.push(PackError::invalid(
+                    &source,
+                    format!("unknown item `{icon}`"),
+                ));
+            }
+            found
+        });
         let signer = value.signer;
-        messages.messages.insert(id, Message { signer });
+        messages.messages.insert(id, Message { signer, icon });
     }
     messages
 }

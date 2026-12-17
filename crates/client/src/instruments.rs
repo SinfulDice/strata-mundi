@@ -1,6 +1,6 @@
 //! Right click with an instrument in hand: a compass (aiming at nothing) turns to the next
 //! kind of landmark (the spawn point, then the bed), a choice kept in the item by the
-//! server; a book opens; a recipe page is read.
+//! server; a book opens; a recipe page or a note is read.
 
 use crate::inventory::ClientInventory;
 use strata_core::book::compass_target;
@@ -48,6 +48,22 @@ pub fn read_page(hotbar: &mut ClientInventory, content: &Content) -> bool {
         hotbar.request(InventoryRequest::ReadPage { slot });
     }
     page
+}
+
+/// Reads the note in hand, if one is held; `true` when it did (the server answers with
+/// the journal opened on it).
+pub fn read_note(hotbar: &mut ClientInventory, content: &Content) -> bool {
+    let slot = hotbar.selected_index();
+    let note = (hotbar.stack(slot))
+        .and_then(|stack| content.items.get(stack.item))
+        .is_some_and(|item| item.utility.note);
+    let Ok(slot) = u16::try_from(slot) else {
+        return false;
+    };
+    if note {
+        hotbar.request(InventoryRequest::ReadNote { slot });
+    }
+    note
 }
 
 /// The kind after `current` in `COMPASS_TARGETS` (the second when never turned).

@@ -205,12 +205,13 @@ pub struct GameParts<'a> {
     pub places: Places<'a>,
 }
 
-/// The landmarks and the player's position: their distances are worked out only while
-/// the journal is open.
+/// What the journal shows of the world: the landmarks and the player's position (their
+/// distances are worked out only while the journal is open), and the notes read.
 #[derive(Clone, Copy, Default)]
 pub struct Places<'a> {
     pub landmarks: &'a [strata_protocol::Landmark],
     pub from: glam::DVec3,
+    pub notes: &'a [strata_core::id::Identifier],
 }
 
 /// The parts of the game the menus use: the inventory, the open container, crafting.
@@ -223,6 +224,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
                 places: Places {
                     landmarks: &game.landmarks,
                     from: game.camera.position,
+                    notes: &game.journal,
                 },
                 levels: (!game.is_creative()).then_some(level),
                 inventory: Some(&mut game.inventory),
@@ -313,6 +315,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 crafting: shared.crafting,
                 knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
                 places: Place::all(shared.places.landmarks, shared.places.from),
+                notes: shared.places.notes,
             },
             shared.content,
             &shared.settings.interface.language,

@@ -106,6 +106,7 @@ impl Game {
             InventoryRequest::Tank => self.tank_click(loader),
             InventoryRequest::TurnCompass { slot, target } => self.turn_compass(slot, target),
             InventoryRequest::ReadPage { slot } => self.read_page(slot),
+            InventoryRequest::ReadNote { slot } => self.read_note(slot),
             InventoryRequest::Study => self.study(loader),
             InventoryRequest::WriteBook { slot, pages, sign } => {
                 self.write_book(slot, pages, sign);

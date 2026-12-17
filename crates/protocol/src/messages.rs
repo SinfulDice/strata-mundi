@@ -275,6 +275,12 @@ pub enum ServerMessage {
     /// The items whose statistics the player understands (on arrival and when one is
     /// newly understood; uses are counted by the server alone).
     Studied(Vec<ItemId>),
+    /// The messages copied into the player's journal, in the order read (on arrival and
+    /// when one is added); `open`: a note just read, shown in the journal.
+    Journal {
+        lines: Vec<strata_core::id::Identifier>,
+        open: Option<strata_core::id::Identifier>,
+    },
 }
 
 #[cfg(test)]

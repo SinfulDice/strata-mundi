@@ -92,6 +92,10 @@ pub struct Gameplay {
     pub reach: crate::reach::ReachPreview,
     /// The spawn point and the bed, as the server last told them (heading strip, compass).
     pub landmarks: Vec<strata_protocol::Landmark>,
+    /// The messages of the journal, in the order read.
+    pub journal: Vec<strata_core::id::Identifier>,
+    /// A note just read: the journal opens on it.
+    pub open_note: Option<strata_core::id::Identifier>,
 }
 
 impl Gameplay {
@@ -133,6 +137,8 @@ impl Gameplay {
             sleeping: false,
             statistics: None,
             landmarks: Vec::new(),
+            journal: Vec::new(),
+            open_note: None,
         }
     }
 

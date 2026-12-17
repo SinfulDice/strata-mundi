@@ -171,7 +171,9 @@ pub(crate) fn load_camp(
         })
         .cloned()
         .collect();
-    let hint = def.hint.and_then(|hint| resolve_hint(hint, known, &path, errors));
+    let hint = def
+        .hint
+        .and_then(|hint| resolve_hint(hint, known, &path, errors));
     Some(StartCamp {
         cells,
         blocks,
@@ -227,7 +229,9 @@ fn resolve_hint(
     errors: &mut Vec<PackError>,
 ) -> Option<CampHint> {
     let item = known.items.key(&hint.item);
-    let note = item.and_then(|i| known.items.get(i)).is_some_and(|i| i.utility.note);
+    let note = item
+        .and_then(|i| known.items.get(i))
+        .is_some_and(|i| i.utility.note);
     let message = known.messages.get(&hint.message).is_some();
     let ores: Vec<BlockId> = (hint.ores.iter())
         .filter_map(|id| known.blocks.key(id))

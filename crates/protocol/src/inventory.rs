@@ -74,6 +74,11 @@ pub enum InventoryRequest {
     ReadPage {
         slot: u16,
     },
+    /// Read the note in this player slot (the hand or the off hand): its message goes in
+    /// the journal, and the place it marks onto the heading strip. The note is kept.
+    ReadNote {
+        slot: u16,
+    },
     /// The study table: study what lies in its cell.
     Study,
     /// The pages of the writable book in this player slot (the hand or the off hand);

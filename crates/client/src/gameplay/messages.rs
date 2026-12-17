@@ -110,6 +110,10 @@ impl Gameplay {
                 self.discovery = discovery;
             }
             ServerMessage::Studied(items) => self.knowledge.studied = items.into_iter().collect(),
+            ServerMessage::Journal { lines, open } => {
+                self.journal = lines;
+                self.open_note = open.or(self.open_note.take());
+            }
             ServerMessage::StructuralIntegrity(on) => self.structural_integrity = on,
             ServerMessage::Mounted(mount) => {
                 self.interaction.mount = mount;

@@ -20,7 +20,10 @@ mod stacks;
 pub use backup::back_up;
 pub use block_entities::{BlockEntitiesData, SavedBlockEntity};
 pub use entities::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
-pub use meta::{FORMAT_VERSION, PlayerData, SavedBed, SavedStudies, SavedVitals, WorldMeta};
+pub use meta::{
+    FORMAT_VERSION, PlayerData, SavedBed, SavedCamp, SavedPlace, SavedStudies, SavedVitals,
+    WorldMeta,
+};
 pub use region::{BlockNames, REGION_SIZE, RegionStore};
 pub use stacks::{SavedData, SavedInventory, SavedStack, load_slots, save_slots};
 pub use strata_core::files::write_atomic;
@@ -243,6 +246,8 @@ pub fn create(
             enabled: new.structural_integrity,
             ..Default::default()
         },
+        start_camp: new.start_camp,
+        camp: None,
     };
     folder.write_meta(&meta)?;
     Ok((folder, meta))
@@ -340,6 +345,7 @@ mod tests {
             item_lifetime: None,
             discovery: Default::default(),
             commands: true,
+            start_camp: false,
         }
     }
 

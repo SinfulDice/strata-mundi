@@ -1,7 +1,9 @@
 //! The journal: what the player has learnt. Sections: the recipe book, the items
-//! studied, the bestiary (filled from v0.4), the places known; the last tab opens the
-//! statistics. Quests (v0.7) and spells (v0.9) get their tab with their version (D121).
+//! studied, the bestiary (filled from v0.4), the places known, the notes read; the last
+//! tab opens the statistics. Quests (v0.7) and spells (v0.9) get their tab with their
+//! version (D121).
 
+mod messages;
 mod notes;
 mod recipes;
 
@@ -13,12 +15,15 @@ use crate::crafting::ClientCrafting;
 use crate::inventory::ClientInventory;
 use crate::ui::{ListRow, ScreenModel};
 use strata_core::content::{Content, ItemId, RecipeId};
+use strata_core::id::Identifier;
 use strata_core::knowledge::ItemKnowledge;
 
 /// Rows of the recipe list visible at once (matches `journal.ron`).
 pub const VISIBLE_ROWS: usize = 5;
 /// Rows of the studied items visible at once (matches `journal.ron`).
 pub const STUDIED_ROWS: usize = 6;
+/// Rows of the notes visible at once (matches `journal.ron`).
+pub const NOTE_ROWS: usize = 6;
 const MAX_SEARCH: usize = 32;
 
 /// The tabs of the journal, before the statistics.
@@ -29,10 +34,17 @@ pub enum JournalSection {
     Studied,
     Bestiary,
     Places,
+    Notes,
 }
 
 impl JournalSection {
-    pub const ALL: [Self; 4] = [Self::Recipes, Self::Studied, Self::Bestiary, Self::Places];
+    pub const ALL: [Self; 5] = [
+        Self::Recipes,
+        Self::Studied,
+        Self::Bestiary,
+        Self::Places,
+        Self::Notes,
+    ];
 
     fn title_key(self) -> &'static str {
         match self {
@@ -40,6 +52,7 @@ impl JournalSection {
             Self::Studied => "ui-journal-studied",
             Self::Bestiary => "ui-journal-bestiary",
             Self::Places => "ui-journal-places",
+            Self::Notes => "ui-journal-messages",
         }
     }
 
@@ -49,6 +62,7 @@ impl JournalSection {
             Self::Studied => "studied_section",
             Self::Bestiary => "bestiary_section",
             Self::Places => "places_section",
+            Self::Notes => "notes_section",
         }
     }
 }
@@ -67,6 +81,8 @@ pub struct JournalState {
     studied: notes::StudiedCache,
     pub studied_scroll: usize,
     pub studied_selected: Option<ItemId>,
+    pub notes_scroll: usize,
+    pub note_selected: Option<Identifier>,
 }
 
 impl JournalState {
@@ -74,6 +90,17 @@ impl JournalState {
     pub fn for_grid() -> Self {
         Self {
             for_grid: true,
+            ..Self::default()
+        }
+    }
+
+    /// Opened on a note just read.
+    pub fn at_note(note: Identifier, notes: &[Identifier]) -> Self {
+        let at = notes.iter().position(|n| *n == note).unwrap_or(0);
+        Self {
+            section: JournalSection::Notes,
+            notes_scroll: at.saturating_sub(NOTE_ROWS - 1),
+            note_selected: Some(note),
             ..Self::default()
         }
     }
@@ -85,6 +112,7 @@ pub struct JournalParts<'a> {
     pub crafting: Option<&'a ClientCrafting>,
     pub knowledge: &'a ItemKnowledge,
     pub places: Vec<Place>,
+    pub notes: &'a [Identifier],
 }
 
 pub struct JournalModel<'a> {
@@ -93,6 +121,7 @@ pub struct JournalModel<'a> {
     crafting: Option<&'a ClientCrafting>,
     knowledge: &'a ItemKnowledge,
     places: Vec<Place>,
+    notes: &'a [Identifier],
     content: &'a Content,
     language: &'a str,
     effects: &'a mut Vec<Effect>,
@@ -112,6 +141,7 @@ impl<'a> JournalModel<'a> {
             crafting: parts.crafting,
             knowledge: parts.knowledge,
             places: parts.places,
+            notes: parts.notes,
             content,
             language,
             effects,
@@ -119,7 +149,7 @@ impl<'a> JournalModel<'a> {
         match model.state.section {
             JournalSection::Recipes => model.refresh_recipes(),
             JournalSection::Studied => model.refresh_studied(),
-            JournalSection::Bestiary | JournalSection::Places => {}
+            JournalSection::Bestiary | JournalSection::Places | JournalSection::Notes => {}
         }
         model
     }
@@ -180,6 +210,7 @@ impl ScreenModel for JournalModel<'_> {
                     .position(|&i| i == selected)?;
                 (index.checked_sub(self.state.studied_scroll)).filter(|&i| i < STUDIED_ROWS)
             }
+            "notes" => self.note_index(),
             _ => None,
         }
     }
@@ -198,6 +229,7 @@ impl ScreenModel for JournalModel<'_> {
         match id {
             "studied" => self.studied_rows(),
             "places" => self.place_rows(),
+            "notes" => self.note_rows(),
             _ => (self.state.list.entries.iter())
                 .skip(self.state.scroll)
                 .take(VISIBLE_ROWS)
@@ -227,6 +259,7 @@ impl ScreenModel for JournalModel<'_> {
             "detail" => Some(self.recipe_detail()),
             "studied_detail" => Some(self.studied_detail()),
             "places_note" => Some(self.places_note()),
+            "note_text" => Some(self.note_text()),
             _ => None,
         }
     }
@@ -246,6 +279,10 @@ impl ScreenModel for JournalModel<'_> {
     fn scroll(&mut self, id: &str, rows: i32) {
         if id == "studied" {
             self.scroll_studied(rows);
+            return;
+        }
+        if id == "notes" {
+            self.scroll_notes(rows);
             return;
         }
         let max = self.state.list.entries.len().saturating_sub(VISIBLE_ROWS) as i32;
@@ -273,6 +310,7 @@ impl ScreenModel for JournalModel<'_> {
             }
             "list" => self.pick_recipe(index),
             "studied" => self.state.studied_selected = self.studied_at(index),
+            "notes" => self.state.note_selected = self.note_at(index),
             "fill" => self.fill(false),
             "fill_all" => self.fill(true),
             "close" => self.effects.push(Effect::Pop),

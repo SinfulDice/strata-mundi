@@ -159,11 +159,11 @@ impl Game {
     }
 
     /// Where the player comes back: beside their bed if it is whole and has room, at the
-    /// world's spawn point otherwise (with a message). A bed whose column is not loaded
+    /// starting camp's tent or the world's spawn point otherwise (with a message). A bed whose column is not loaded
     /// yet is checked once it arrives (`check_bed_arrival`): the player waits on it.
     pub(super) fn respawn_point(&mut self, loader: &ColumnLoader) -> DVec3 {
         let Some(foot) = self.bed() else {
-            return self.spawn;
+            return self.camp_respawn(loader).unwrap_or(self.spawn);
         };
         if loader.block(foot).is_none() {
             self.bed_check = true;
@@ -184,7 +184,7 @@ impl Game {
                 self.bed = None;
                 self.landmarks_stale = true;
                 self.notice("bed-missing");
-                self.spawn
+                self.camp_respawn(loader).unwrap_or(self.spawn)
             }
         }
     }

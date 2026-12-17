@@ -76,6 +76,8 @@ pub struct CreateForm {
     pub durability: DurabilityMode,
     pub gear_mobility: bool,
     pub storage_magnets: bool,
+    /// A new player wakes in a small camp (survival and adventure).
+    pub start_camp: bool,
     pub structural_integrity: bool,
     pub survival: SurvivalOptions,
     pub on_death: DeathItems,
@@ -128,6 +130,7 @@ impl CreateForm {
             item_lifetime: None,
             discovery: Discovery::default(),
             commands: false,
+            start_camp: true,
             editor: GenerationEditor::new(catalog, blocks),
             page: Page::Main,
             tab: 0,
@@ -182,6 +185,7 @@ impl CreateForm {
             item_lifetime: self.item_lifetime,
             discovery: self.discovery,
             commands: self.commands,
+            start_camp: self.start_camp,
         }
     }
 

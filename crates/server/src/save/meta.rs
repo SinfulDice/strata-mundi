@@ -99,6 +99,30 @@ pub struct WorldMeta {
     /// made before it existed, so that their buildings stay up.
     #[serde(default = "StructureSettings::older_world")]
     pub structure: StructureSettings,
+    /// World option: a new player wakes in a small camp near the spawn point (survival
+    /// and adventure). Off in worlds made before it existed.
+    #[serde(default)]
+    pub start_camp: bool,
+    /// The starting camp, once laid out: its tent is the respawn point until a bed is.
+    #[serde(default)]
+    pub camp: Option<SavedCamp>,
+}
+
+/// The starting camp in a save: the dimension, its tent and where the player wakes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename = "Camp")]
+pub struct SavedCamp {
+    pub dimension: Identifier,
+    pub tent: [i32; 3],
+    pub wake: [i32; 3],
+}
+
+/// A place in a save: its dimension and block.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename = "Place")]
+pub struct SavedPlace {
+    pub dimension: Identifier,
+    pub pos: [i32; 3],
 }
 
 fn yes() -> bool {
@@ -163,6 +187,12 @@ pub struct PlayerData {
     /// Items understood and uses counted toward the others (v0.3, milestone 13).
     #[serde(default)]
     pub studies: SavedStudies,
+    /// Messages copied into the journal, in the order read (v0.3, milestone 14).
+    #[serde(default)]
+    pub journal: Vec<Identifier>,
+    /// Places marked by the maps read.
+    #[serde(default)]
+    pub marks: Vec<SavedPlace>,
 }
 
 /// A player's studies by item identifier; items of a pack gone are kept as they are.

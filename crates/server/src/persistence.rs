@@ -58,6 +58,8 @@ pub struct PlayerStart {
     pub mode: Option<strata_protocol::GameMode>,
     /// Items understood and uses counted, by identifier.
     pub studies: crate::save::SavedStudies,
+    pub journal: Vec<Identifier>,
+    pub marks: Vec<crate::save::SavedPlace>,
 }
 
 pub struct Persistence {
@@ -84,6 +86,11 @@ impl Persistence {
             autosave_ticks: settings.autosave_ticks,
             since_save: 0,
         }
+    }
+
+    /// Whether the world has a player saved (a new one starts at the spawn point).
+    pub fn has_player(&self) -> bool {
+        (self.folder.as_ref()).is_some_and(|folder| matches!(folder.read_player(), Ok(Some(_))))
     }
 
     /// Where the player starts: as saved, or standing on `spawn` the first time.
@@ -137,6 +144,8 @@ impl Persistence {
                 statistics: player.statistics,
                 mode: player.mode,
                 studies: player.studies,
+                journal: player.journal,
+                marks: player.marks,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -153,6 +162,8 @@ impl Persistence {
                 statistics: Default::default(),
                 mode: None,
                 studies: Default::default(),
+                journal: Vec::new(),
+                marks: Vec::new(),
             },
         }
     }
@@ -214,6 +225,11 @@ impl Persistence {
         let started = std::time::Instant::now();
         self.meta.last_played = chrono::Utc::now().timestamp();
         self.meta.locked |= game.is_locked();
+        self.meta.camp = game.camp().map(|camp| crate::save::SavedCamp {
+            dimension: camp.dimension.clone(),
+            tent: [camp.tent.x, camp.tent.y, camp.tent.z],
+            wake: [camp.wake.x, camp.wake.y, camp.wake.z],
+        });
         let mut results = vec![loader.save(), folder.write_meta(&self.meta)];
         let (entities, seat) = self.entities_to_save(game);
         results.push(folder.write_entities(dimension, &entities));
@@ -263,6 +279,8 @@ impl Persistence {
             statistics: game.statistics().clone(),
             mode: Some(game.mode()),
             studies: game.saved_studies(),
+            journal: game.journal().to_vec(),
+            marks: game.saved_marks(),
         })
     }
 
@@ -357,3 +375,7 @@ fn migrate_furnace_modules(entity: &mut BlockEntity) {
         entity.upgrades.slots = entity.container.slots.split_off(modules);
     }
 }
+
+#[cfg(test)]
+#[path = "persistence_camp_tests.rs"]
+mod camp_tests;

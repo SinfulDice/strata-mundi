@@ -21,6 +21,7 @@ fn parts<'a>(
         crafting,
         knowledge,
         places: Vec::new(),
+        notes: &[],
     }
 }
 
@@ -129,8 +130,8 @@ fn opened_alone_the_book_only_shows_recipes() {
     assert!(effects_empty(&model));
     assert_eq!(
         model.tabs("tabs").len(),
-        5,
-        "recipes, items, bestiary, places, then the statistics"
+        6,
+        "recipes, items, bestiary, places, notes, then the statistics"
     );
 }
 
@@ -226,4 +227,36 @@ fn places_tell_how_far_the_landmarks_are() {
     }];
     let places = Place::all(&landmarks, glam::DVec3::new(0.0, 80.0, 0.0));
     assert_eq!(places[0].distance, 50.0);
+}
+
+#[test]
+fn notes_read_show_whole_with_their_signature_and_open_on_the_last_one() {
+    let content = content();
+    let id = |name: &str| -> Identifier { name.parse().unwrap() };
+    let notes = [id("strata:camp_arrival"), id("strata:camp_note")];
+    let knowledge = ItemKnowledge::default();
+    let mut state = JournalState::at_note(id("strata:camp_note"), &notes);
+    let mut effects = Vec::new();
+    let mut journal = parts(None, None, &knowledge);
+    journal.notes = &notes;
+    let mut model = JournalModel::new(&mut state, journal, &content, "en", &mut effects);
+    assert!(model.shown("notes_section") && !model.shown("recipes_section"));
+    let rows = model.rows("notes");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].title, "In your hand");
+    let leaf = content.items.key(&id("strata:leaf_note")).unwrap();
+    assert_eq!(
+        (rows[1].item, rows[1].title.as_str()),
+        (Some(leaf), "Leaf Note")
+    );
+    assert_eq!(model.selected("notes"), Some(1));
+    let text = model.text("note_text").unwrap();
+    assert!(
+        text.contains("[LORE TO WRITE]") && text.contains("snake"),
+        "{text}"
+    );
+    model.activate("notes", 0);
+    assert!(!model.text("note_text").unwrap().contains("snake"));
+    model.activate("tabs", 5);
+    assert_eq!(effects.len(), 2, "the last tab opens the statistics");
 }

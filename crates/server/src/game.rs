@@ -31,11 +31,13 @@ mod landmarks;
 mod magnets;
 mod mining;
 mod modes;
+mod notes;
 mod orbs;
 mod placing;
 mod player;
 mod policy;
 mod rope;
+mod start_camp;
 mod stats;
 mod storage;
 mod study;
@@ -50,6 +52,7 @@ mod world_settings;
 
 pub use containers::{BlockEntities, BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
+pub use start_camp::CampSite;
 
 use crate::ecs::{Ecs, Entity, PlayerControl};
 use crate::loader::{Bounded, ColumnLoader};
@@ -163,6 +166,12 @@ pub struct Game {
     item_lifetime: Option<u32>,
     /// The world must be saved now (a hardcore death).
     save_due: bool,
+    /// Messages copied into the journal, in the order read.
+    journal: Vec<strata_core::id::Identifier>,
+    /// Places marked by the maps read: their dimension and block.
+    marks: Vec<(Option<strata_core::id::Identifier>, BlockPos)>,
+    /// The starting camp, whose tent is the respawn point until a bed is.
+    camp: Option<start_camp::CampSite>,
 }
 
 impl Game {
@@ -232,6 +241,9 @@ impl Game {
             discovery: Default::default(),
             item_lifetime: None,
             save_due: false,
+            journal: Vec::new(),
+            marks: Vec::new(),
+            camp: None,
         };
         game.fresh_vitals();
         game
@@ -383,6 +395,8 @@ mod mobility_tests;
 mod modes_tests;
 #[cfg(test)]
 mod rope_tests;
+#[cfg(test)]
+mod start_camp_tests;
 #[cfg(test)]
 mod stats_tests;
 #[cfg(test)]
