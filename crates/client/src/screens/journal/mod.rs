@@ -9,7 +9,7 @@ mod recipes;
 
 pub use notes::Place;
 
-use super::menu::Effect;
+use super::menu::{Effect, Menu};
 use super::worlds::edit;
 use crate::crafting::ClientCrafting;
 use crate::inventory::ClientInventory;
@@ -183,8 +183,12 @@ impl<'a> JournalModel<'a> {
 impl ScreenModel for JournalModel<'_> {
     fn tabs(&self, _: &str) -> Vec<String> {
         let sections = JournalSection::ALL.iter().map(|s| self.tr(s.title_key()));
-        // The last tab opens the statistics screen.
-        sections.chain([self.tr("ui-statistics-title")]).collect()
+        // The last two tabs open the progress tree and the statistics screen.
+        let screens = [
+            self.tr("ui-journal-advancements"),
+            self.tr("ui-statistics-title"),
+        ];
+        sections.chain(screens).collect()
     }
 
     fn selected(&self, id: &str) -> Option<usize> {
@@ -301,6 +305,10 @@ impl ScreenModel for JournalModel<'_> {
         match id {
             "tabs" => match JournalSection::ALL.get(index) {
                 Some(&section) => self.open(section),
+                None if index == JournalSection::ALL.len() => {
+                    self.effects
+                        .push(Effect::Push(Menu::Advancements(Default::default())));
+                }
                 None => self.effects.extend(Effect::statistics()),
             },
             "craftable" => {

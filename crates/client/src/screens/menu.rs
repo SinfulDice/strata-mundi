@@ -64,6 +64,8 @@ pub enum Menu {
     /// The player died.
     Death(Box<strata_protocol::DeathView>),
     Statistics(super::statistics::StatisticsState),
+    /// The progress tree, by tab.
+    Advancements(super::advancements::AdvancementsState),
     /// A book in hand, read or written.
     Book(super::book::BookState),
 }
@@ -90,6 +92,7 @@ impl Menu {
             Self::Journal(_) => &defs.journal,
             Self::Death(_) => &defs.death,
             Self::Statistics(_) => &defs.statistics,
+            Self::Advancements(_) => &defs.advancements,
             Self::Book(_) => &defs.book,
         }
     }
@@ -177,6 +180,8 @@ pub struct Shared<'a> {
     pub knowledge: Option<&'a ItemKnowledge>,
     /// The landmarks and where the player is (the journal's places).
     pub places: Places<'a>,
+    /// The progress tree, and whether the player is in creative (everything shows).
+    pub progress: Option<(&'a strata_protocol::ProgressView, bool)>,
     pub effects: &'a mut Vec<Effect>,
 }
 
@@ -203,6 +208,7 @@ pub struct GameParts<'a> {
     pub statistics: Option<&'a strata_core::stats::Statistics>,
     pub knowledge: Option<&'a ItemKnowledge>,
     pub places: Places<'a>,
+    pub progress: Option<(&'a strata_protocol::ProgressView, bool)>,
 }
 
 /// What the journal shows of the world: the landmarks and the player's position (their
@@ -227,6 +233,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
                     notes: &game.journal,
                 },
                 levels: (!game.is_creative()).then_some(level),
+                progress: Some((&game.progress, game.is_creative())),
                 inventory: Some(&mut game.inventory),
                 container: game.container.as_ref(),
                 crafting: Some(&game.crafting),
@@ -241,6 +248,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             statistics: None,
             knowledge: None,
             places: Places::default(),
+            progress: None,
         },
     }
 }
@@ -308,6 +316,11 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             shared,
         }),
         Menu::Book(state) => Box::new(super::book::BookModel { state, shared }),
+        Menu::Advancements(state) => Box::new(super::advancements::AdvancementsModel {
+            state,
+            progress: shared.progress,
+            shared,
+        }),
         Menu::Journal(state) => Box::new(JournalModel::new(
             state,
             JournalParts {

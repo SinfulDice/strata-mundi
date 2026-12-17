@@ -33,7 +33,7 @@ const GAME_TAB: usize = 5;
 const PACKS_TAB: usize = 6;
 
 /// Actions the player can rebind (menu navigation keeps fixed keys so menus always work).
-pub const REBINDABLE: [Action; 32] = [
+pub const REBINDABLE: [Action; 33] = [
     Action::MoveForward,
     Action::MoveBackward,
     Action::MoveLeft,
@@ -46,6 +46,7 @@ pub const REBINDABLE: [Action; 32] = [
     Action::PickBlock,
     Action::Inventory,
     Action::Journal,
+    Action::Advancements,
     Action::Drop,
     Action::HammerArea,
     Action::Dash,

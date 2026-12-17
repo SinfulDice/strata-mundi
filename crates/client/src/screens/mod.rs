@@ -1,5 +1,6 @@
 //! Everything drawn over the world: the HUD in play, menus on demand, the title screen.
 
+mod advancements;
 mod anvil;
 mod bag_panel;
 mod bench;
@@ -321,6 +322,7 @@ impl Screens {
             statistics: parts.statistics,
             knowledge: parts.knowledge,
             places: parts.places,
+            progress: parts.progress,
             effects: &mut self.effects,
         };
         let mut model = menu::model(menu, shared);

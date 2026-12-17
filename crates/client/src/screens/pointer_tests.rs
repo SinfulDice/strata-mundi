@@ -69,6 +69,7 @@ impl Fixture {
             statistics: None,
             knowledge: None,
             places: Default::default(),
+            progress: None,
             effects: &mut Vec::new(),
         };
         let mut model = menu::model(&mut self.menu, shared);
@@ -107,6 +108,7 @@ impl Fixture {
             statistics: None,
             knowledge: None,
             places: Default::default(),
+            progress: None,
             effects: &mut Vec::new(),
         };
         let model = menu::model(&mut self.menu, shared);

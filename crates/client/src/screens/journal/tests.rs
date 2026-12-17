@@ -130,8 +130,8 @@ fn opened_alone_the_book_only_shows_recipes() {
     assert!(effects_empty(&model));
     assert_eq!(
         model.tabs("tabs").len(),
-        6,
-        "recipes, items, bestiary, places, notes, then the statistics"
+        7,
+        "recipes, items, bestiary, places, notes, then progress and statistics"
     );
 }
 
@@ -257,6 +257,9 @@ fn notes_read_show_whole_with_their_signature_and_open_on_the_last_one() {
     );
     model.activate("notes", 0);
     assert!(!model.text("note_text").unwrap().contains("snake"));
+    model.activate("tabs", 6);
     model.activate("tabs", 5);
-    assert_eq!(effects.len(), 2, "the last tab opens the statistics");
+    assert_eq!(effects.len(), 3, "the statistics, then the progress tree");
+    let last = effects.last();
+    assert!(matches!(last, Some(Effect::Push(Menu::Advancements(_)))));
 }

@@ -6,6 +6,7 @@ mod heading;
 mod items;
 mod list;
 mod text;
+mod tree;
 
 use super::def::{Node, ScreenDef};
 use super::model::{Hit, HitKind, ScreenModel};
@@ -163,6 +164,7 @@ fn draw_node(node: &Node, parent: Rect, d: &mut Draw<'_, '_>) {
         Node::Log { .. } => list::log(d, node, parent),
         Node::Gauge { .. } => gauge::gauge(d, node, parent),
         Node::Heading { .. } => heading::heading(d, node, parent),
+        Node::Tree { .. } => tree::tree(d, node, parent),
         Node::Band {
             id,
             anchor,

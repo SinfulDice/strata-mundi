@@ -71,6 +71,8 @@ impl Screens {
                 Self::inventory_menu(game.as_deref())
             } else if input.just_pressed(Action::Journal) {
                 Menu::Journal(Default::default())
+            } else if input.just_pressed(Action::Advancements) {
+                Menu::Advancements(Default::default())
             } else if input.just_pressed(Action::OpenConsole) {
                 Menu::Console(ConsoleState::new())
             } else {

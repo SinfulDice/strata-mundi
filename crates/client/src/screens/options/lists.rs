@@ -53,6 +53,7 @@ pub const INTERFACE: &[Setting] = &[
     Setting::ShowMana,
     Setting::HeadingStrip,
     Setting::Coordinates,
+    Setting::AdvancementToasts,
     Setting::PauseInMenus,
     Setting::BlockName,
     Setting::AttackIndicator,

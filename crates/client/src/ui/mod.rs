@@ -17,8 +17,8 @@ pub use atlas::{ICON_SIZE, UiAtlas, item_icon};
 pub use def::{Node, ScreenDef};
 pub use focus::{Direction, navigate};
 pub use model::{
-    Badge, HeadingMark, Hit, HitKind, ListRow, LogLine, MarkLook, OptionRow, ScreenModel, SlotMark,
-    SlotPress, Tone,
+    Badge, HeadingMark, Hit, HitKind, ListRow, LogLine, MarkLook, NodeState, OptionRow,
+    ScreenModel, SlotMark, SlotPress, Tone, TreeNode, TreeView,
 };
 pub use painter::{Painter, UiVertex, auto_scale};
 pub use pointer::{RowPart, SLIDER_KNOB, row_part, row_zones, track_fraction, wheel_adjusts};
@@ -59,10 +59,11 @@ pub struct ScreenDefs {
     pub death: ScreenDef,
     pub statistics: ScreenDef,
     pub book: ScreenDef,
+    pub advancements: ScreenDef,
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 20] {
+    fn all(&self) -> [&ScreenDef; 21] {
         [
             &self.hud,
             &self.inventory,
@@ -84,6 +85,7 @@ impl ScreenDefs {
             &self.death,
             &self.statistics,
             &self.book,
+            &self.advancements,
         ]
     }
 }
@@ -131,6 +133,7 @@ impl UiAssets {
             death: read("death")?,
             statistics: read("statistics")?,
             book: read("book")?,
+            advancements: read("advancements")?,
         };
         let theme = read_or_report(&ui_dir.join("theme.ron"), errors);
         let font = FontSource::load(packs, "pixel", errors);

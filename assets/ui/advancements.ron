@@ -1,0 +1,27 @@
+// The progress tree: one tab per tab of the packs with advancements, the tree (its inside
+// is `VIEW` in screens/advancements.rs), the selected advancement described below, zoom
+// and back. Opened from the journal and with its key.
+Screen(
+    root: [
+        Shade,
+        Panel(
+            id: "window",
+            anchor: Center,
+            at: (0, 0),
+            size: (316, 212),
+            children: [
+                Label(id: "title", anchor: TopLeft, at: (8, 4), text: "ui-advancements-title"),
+                Tabs(id: "tabs", anchor: TopLeft, at: (8, 16), size: (300, 13)),
+                Tree(id: "tree", anchor: TopLeft, at: (8, 32), size: (300, 106)),
+                ItemGrid(id: "detail_icon", anchor: TopLeft, at: (8, 141), columns: 1, rows: 1),
+                Label(id: "detail_title", anchor: TopLeft, at: (32, 142), text: "@detail_title", wrap: Some(276)),
+                Label(id: "detail_status", anchor: TopLeft, at: (32, 152), text: "@detail_status", dim: true, wrap: Some(276)),
+                Label(id: "detail_hint", anchor: TopLeft, at: (8, 164), text: "@detail_hint", wrap: Some(300)),
+                Label(id: "note", anchor: BottomLeft, at: (8, -8), text: "@note", dim: true),
+                Button(id: "zoom_out", anchor: BottomRight, at: (-100, -5), size: (16, 16), text: "ui-advancements-zoom-out"),
+                Button(id: "zoom_in", anchor: BottomRight, at: (-82, -5), size: (16, 16), text: "ui-advancements-zoom-in"),
+                Button(id: "back", anchor: BottomRight, at: (-8, -5), size: (70, 16), text: "ui-back"),
+            ],
+        ),
+    ],
+)

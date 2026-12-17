@@ -112,6 +112,12 @@ impl Screens {
                     coordinates: (self.settings.interface.show_coordinates)
                         .then(|| coordinates_line(game, content, &language)),
                     instrument: instrument_line(game, content, &language),
+                    toast: super::hud::advancement_toast(
+                        game,
+                        content,
+                        &language,
+                        self.settings.interface.advancement_toasts,
+                    ),
                 },
                 None => HudModel {
                     hotbar: &sample,
@@ -138,6 +144,7 @@ impl Screens {
                         &[("x", "12".into()), ("y", "64".into()), ("z", "-40".into())],
                     )),
                     instrument: Some(content.translations.text(&language, "clock-sample")),
+                    toast: sample_toast(content, &language),
                 },
             };
             if let Some(game) = game.as_deref()
@@ -194,6 +201,7 @@ impl Screens {
                 statistics: parts.statistics,
                 knowledge: parts.knowledge,
                 places: parts.places,
+                progress: parts.progress,
                 effects: &mut Vec::new(),
             };
             let def = menu.def(&self.assets.screens);
@@ -233,6 +241,18 @@ impl Screens {
             &painter.indices,
         );
     }
+}
+
+/// What the HUD editor shows for the toast: the first advancement.
+fn sample_toast(
+    content: &Content,
+    language: &str,
+) -> Option<(strata_core::content::ItemId, String)> {
+    let entry = content.advancements.list.first()?;
+    Some((
+        entry.icon,
+        content.translations.text(language, &entry.title_key()),
+    ))
 }
 
 /// What the HUD editor shows for the temperature line.

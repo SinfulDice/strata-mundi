@@ -7,7 +7,8 @@
 // label shows away from comfort, its hint for a few seconds when it gets worse. Under the
 // crosshair, the recharge of the next blow while it is not full (option). At the top, the
 // heading strip (option) over the aimed block's name; the coordinates (option) in the top
-// right corner; a compass's or a clock's line over the hotbar while one is held.
+// right corner; a compass's or a clock's line over the hotbar while one is held. Under
+// the coordinates, a toast for a few seconds when an advancement is made (option).
 Screen(
     root: [
         Crosshair(id: "crosshair", anchor: Center, at: (0, 0)),
@@ -41,5 +42,11 @@ Screen(
         Label(id: "reach", anchor: Center, at: (0, 22), text: "@reach", boxed: true),
         Label(id: "notice", anchor: Center, at: (0, -36), text: "@notice", boxed: true),
         Log(id: "subtitles", anchor: BottomRight, at: (-2, -2), size: (150, 72)),
+        Group(id: "toast", children: [
+            Band(id: "toast_band", anchor: TopRight, at: (-4, 18), size: (168, 26)),
+            ItemGrid(id: "toast_icon", anchor: TopRight, at: (-147, 21), columns: 1, rows: 1),
+            Label(id: "toast_title", anchor: TopRight, origin: Some(TopLeft), at: (-144, 21), text: "hud-advancement-made", color: Some("level")),
+            Label(id: "toast_name", anchor: TopRight, origin: Some(TopLeft), at: (-144, 32), text: "@toast_name"),
+        ]),
     ],
 )

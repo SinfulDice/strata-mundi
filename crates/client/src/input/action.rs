@@ -60,10 +60,12 @@ pub enum Action {
     Dash,
     /// Opens the backpack worn on the back.
     Backpack,
+    /// Opens the progress tree.
+    Advancements,
 }
 
 impl Action {
-    pub const COUNT: usize = 46;
+    pub const COUNT: usize = 47;
     pub const ALL: [Action; Self::COUNT] = [
         Self::MoveForward,
         Self::MoveBackward,
@@ -111,6 +113,7 @@ impl Action {
         Self::HammerArea,
         Self::Dash,
         Self::Backpack,
+        Self::Advancements,
     ];
 
     /// Names used in `<key:…>` markup, in the order of `ALL`.
@@ -161,6 +164,7 @@ impl Action {
         "HammerArea",
         "Dash",
         "Backpack",
+        "Advancements",
     ];
 
     /// By its name in the code (`Inventory`), as written in `<key:…>` markup.

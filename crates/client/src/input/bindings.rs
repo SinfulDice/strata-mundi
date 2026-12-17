@@ -148,6 +148,7 @@ impl Default for Bindings {
                 (Key(KeyCode::KeyR), HammerArea),
                 (Key(KeyCode::KeyF), Dash),
                 (Key(KeyCode::KeyB), Backpack),
+                (Key(KeyCode::KeyL), Advancements),
                 (Key(KeyCode::Digit1), Hotbar1),
                 (Key(KeyCode::Digit2), Hotbar2),
                 (Key(KeyCode::Digit3), Hotbar3),

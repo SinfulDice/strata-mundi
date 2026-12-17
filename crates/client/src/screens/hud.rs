@@ -37,6 +37,8 @@ pub struct HudModel<'a> {
     pub coordinates: Option<String>,
     /// The line of a compass or a clock in hand.
     pub instrument: Option<String>,
+    /// The advancement just made: its icon and translated title (option).
+    pub toast: Option<(ItemId, String)>,
 }
 
 /// How full each bar of the HUD is.
@@ -100,6 +102,10 @@ impl ScreenModel for HudModel<'_> {
         self.spectator && !SPECTATOR_HUD.contains(&id)
     }
 
+    fn shown(&self, id: &str) -> bool {
+        id != "toast" || self.toast.is_some()
+    }
+
     fn text(&self, id: &str) -> Option<String> {
         match id {
             "target" => self.target.clone(),
@@ -113,6 +119,7 @@ impl ScreenModel for HudModel<'_> {
             "level" => self.bars.level().map(|level| (self.level_text)(level)),
             "coordinates" => self.coordinates.clone(),
             "instrument" => self.instrument.clone(),
+            "toast_name" => self.toast.as_ref().map(|(_, name)| name.clone()),
             _ => None,
         }
     }
@@ -128,6 +135,7 @@ impl ScreenModel for HudModel<'_> {
     fn items(&self, id: &str) -> Vec<Option<ItemId>> {
         match id {
             "hotbar" => (0..SLOTS).map(|i| self.hotbar.slot(i)).collect(),
+            "toast_icon" => vec![self.toast.as_ref().map(|&(item, _)| item)],
             _ => Vec::new(),
         }
     }
@@ -149,6 +157,22 @@ impl ScreenModel for HudModel<'_> {
             _ => Vec::new(),
         }
     }
+}
+
+/// The toast of the advancement just made, unless turned off.
+pub fn advancement_toast(
+    game: &Gameplay,
+    content: &Content,
+    language: &str,
+    on: bool,
+) -> Option<(ItemId, String)> {
+    let id = game.toasts.current().filter(|_| on)?;
+    let advancements = &content.advancements;
+    let entry = advancements.key(id).and_then(|a| advancements.get(a))?;
+    Some((
+        entry.icon,
+        content.translations.text(language, &entry.title_key()),
+    ))
 }
 
 /// Translated subtitles with their arrow; fading ones are dimmed.

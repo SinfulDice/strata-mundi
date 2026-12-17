@@ -58,6 +58,10 @@ pub trait ScreenModel {
     fn heading(&self, _id: &str) -> Option<Vec<HeadingMark>> {
         None
     }
+    /// The nodes and lines of a tree (`None`: not drawn).
+    fn tree(&self, _id: &str) -> Option<TreeView> {
+        None
+    }
     /// Tooltip for an element (item names).
     fn tooltip(&self, _id: &str, _index: usize) -> Option<String> {
         None
@@ -101,6 +105,37 @@ pub trait ScreenModel {
     fn paste(&mut self, _id: &str, _text: Option<&str>) {}
     /// Whether the text of an `Effect::Copy` reached the clipboard.
     fn copied(&mut self, _done: bool) {}
+}
+
+/// What a `Tree` widget shows: nodes on a grid of columns and rows, and their lines.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TreeView {
+    pub nodes: Vec<TreeNode>,
+    /// Parent and child, by index in `nodes`.
+    pub links: Vec<(usize, usize)>,
+    /// Pixels from one column, and one row, to the next.
+    pub step: (u32, u32),
+    /// Side of a node: a slot with its item from `SLOT` up, a coloured square below.
+    pub size: u32,
+    /// Where column 0, row 0 lies from the widget's top-left corner (panning).
+    pub offset: (i32, i32),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TreeNode {
+    pub column: u16,
+    pub row: u16,
+    pub item: ItemId,
+    pub state: NodeState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NodeState {
+    Done,
+    /// Its parent is made: it can be worked toward.
+    Open,
+    /// Its parent is not made yet.
+    Locked,
 }
 
 /// One mark of a `Heading` strip.

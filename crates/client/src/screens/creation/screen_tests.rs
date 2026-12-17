@@ -100,6 +100,7 @@ impl Fixture {
             statistics: None,
             knowledge: None,
             places: Default::default(),
+            progress: None,
             effects: &mut Vec::new(),
         };
         let ctx = UiContext {
@@ -138,6 +139,7 @@ impl Fixture {
             statistics: None,
             knowledge: None,
             places: Default::default(),
+            progress: None,
             effects: &mut Vec::new(),
         };
         CreateForm::new(&shared)
