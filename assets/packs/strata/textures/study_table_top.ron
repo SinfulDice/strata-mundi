@@ -1,0 +1,32 @@
+// The top of a study table: an open notebook and a magnifying glass on a dark board.
+Sprite(
+    colors: {
+        'D': ("oak_bark", 0),
+        'd': ("oak_bark", 1),
+        'W': ("oak_bark", 2),
+        'w': ("oak_bark", 3),
+        'p': ("paper", 2),
+        'P': ("paper", 3),
+        'k': ("coal", 1),
+        'g': ("gold", 1),
+        'G': ("glass", 1),
+    },
+    rows: [
+        "DDDDDDDDDDDDDDDD",
+        "DwWWWWWWWWWWWWdD",
+        "DWWWWWWWWWWWWWdD",
+        "DWpPPPPpPPPPpWdD",
+        "DWpPkkPpPkkPpWdD",
+        "DWpPPPPpPPPPpWdD",
+        "DWpPkkPpPkPPpWdD",
+        "DWpPPPPpPPPPpWdD",
+        "DWpPkkPpPkkPpWdD",
+        "DWpppppppppppWdD",
+        "DWWWWWWWWWgggWdD",
+        "DWWWWWWWWgGGGgdD",
+        "DWWWWWWWWgGGGgdD",
+        "DWWWWWWWgWgggWdD",
+        "DdddddddgddddddD",
+        "DDDDDDDDDDDDDDDD",
+    ],
+)

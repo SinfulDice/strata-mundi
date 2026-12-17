@@ -10,6 +10,7 @@ use crate::inventory::{ClientInventory, wear_share};
 use crate::ui::{ScreenModel, SlotMark, SlotPress};
 use strata_core::content::{Content, ItemId, StationDef};
 use strata_core::inventory::{Area, Click, ItemStack, SortOrder};
+use strata_core::knowledge::ItemKnowledge;
 use strata_core::texture::Rgba;
 use strata_core::upgrade::max_durability;
 use strata_protocol::{InventoryRequest, OpenedContainer};
@@ -40,6 +41,8 @@ pub struct SlotsModel<'a> {
     pub crafting: Option<&'a ClientCrafting>,
     /// The player's experience level; none where prices are free (creative).
     pub levels: Option<u32>,
+    /// The items whose statistics show.
+    pub knowledge: &'a ItemKnowledge,
     pub effects: &'a mut Vec<Effect>,
     pub content: &'a Content,
     pub language: &'a str,
@@ -65,9 +68,16 @@ impl SlotsModel<'_> {
         }
     }
 
+    /// The item's tooltip, its statistics if they are known.
+    pub(super) fn item_tip(&self, item: ItemId) -> String {
+        let known = self.knowledge.stats_known(item);
+        self.content.item_tooltip(item, self.language, known)
+    }
+
     /// The item's tooltip, with the uses left of this one (or that it is broken).
     fn stack_tooltip(&self, stack: &ItemStack) -> String {
-        let mut text = self.content.item_tooltip(stack.item, self.language);
+        let known = self.knowledge.stats_known(stack.item);
+        let mut text = self.item_tip(stack.item);
         let full = max_durability(stack, &self.content.items, &self.content.upgrades);
         if let (Some(left), Some(full)) = (stack.durability, full) {
             let args = [("left", left.to_string()), ("full", full.to_string())];
@@ -88,10 +98,10 @@ impl SlotsModel<'_> {
             text.push_str(&line);
         }
         let equipment = self.inventory.equipment(self.content);
-        let sets = (self.content).set_lines(stack.item, &equipment.stats, self.language);
+        let sets = (self.content).set_lines(stack.item, &equipment.stats, self.language, known);
         for line in self
             .content
-            .stack_upgrade_lines(stack, self.language)
+            .stack_upgrade_lines(stack, self.language, known)
             .into_iter()
             .chain(sets)
         {

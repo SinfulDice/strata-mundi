@@ -7,20 +7,22 @@ use crate::id::Identifier;
 use crate::lang::LANGUAGES;
 use std::collections::HashMap;
 
-/// Tooltips of every item in every language, written once when the content loads.
-pub type TooltipCache = HashMap<(ItemId, &'static str), String>;
+/// Tooltips of every item in every language, with and without its statistics, written
+/// once when the content loads.
+pub type TooltipCache = HashMap<(ItemId, &'static str, bool), String>;
 
 impl Content {
     /// The item's name, then one line per fact (tool needed, tool given), joined by `\n`;
-    /// from the cache for the game's languages.
-    pub fn item_tooltip(&self, item: ItemId, language: &str) -> String {
+    /// its statistics only when `stats_known` (else a line saying they are still hidden).
+    /// From the cache for the game's languages.
+    pub fn item_tooltip(&self, item: ItemId, language: &str, stats_known: bool) -> String {
         let cached = LANGUAGES
             .iter()
             .find(|&&known| known == language)
-            .and_then(|&known| self.tooltips.get(&(item, known)));
+            .and_then(|&known| self.tooltips.get(&(item, known, stats_known)));
         match cached {
             Some(text) => text.clone(),
-            None => self.write_tooltip(item, language),
+            None => self.write_tooltip(item, language, stats_known),
         }
     }
 
@@ -30,12 +32,13 @@ impl Content {
         let tooltips = items
             .into_iter()
             .flat_map(|item| LANGUAGES.iter().map(move |&language| (item, language)))
-            .map(|(item, language)| ((item, language), self.write_tooltip(item, language)))
+            .flat_map(|(item, language)| [(item, language, false), (item, language, true)])
+            .map(|key| (key, self.write_tooltip(key.0, key.1, key.2)))
             .collect();
         self.tooltips = tooltips;
     }
 
-    fn write_tooltip(&self, item: ItemId, language: &str) -> String {
+    fn write_tooltip(&self, item: ItemId, language: &str, stats_known: bool) -> String {
         let mut lines = vec![self.item_name(item, language)];
         if let Some(entry) = self.items.get(item) {
             let block = match entry.kind {
@@ -52,16 +55,21 @@ impl Content {
             lines.extend(upgrade.and_then(|u| self.upgrade_item_line(u, language)));
             lines.extend(self.bag_item_lines(item, language));
             lines.extend(self.survival_item_lines(item, language));
-            if self.stats_known(item) {
-                lines.extend(self.gear_lines(entry, language));
+            let gear = self.gear_lines(entry, language);
+            match (stats_known, gear.is_empty()) {
+                (true, _) => lines.extend(gear),
+                (false, false) => {
+                    lines.push(self.translations.text(language, "knowledge-hidden-stats"))
+                }
+                (false, true) => {}
             }
+            lines.extend(self.page_line(item, language));
             lines.extend(self.made_at_line(item, language));
         }
         lines.join("\n")
     }
 
-    /// « Made at: Forge » for what benches make. Bench recipes are all known until the
-    /// knowledge of milestone 13 decides here too.
+    /// « Made at: Forge » for what benches make (bench recipes are all known, D119).
     fn made_at_line(&self, item: ItemId, language: &str) -> Option<String> {
         let mut stations: Vec<String> = (self.benches.list().iter())
             .filter(|recipe| recipe.result == item)
@@ -124,10 +132,18 @@ impl Content {
         lines
     }
 
-    /// The single check of whether an item's stats (damage, protection, slots) are
-    /// known: all are until the knowledge system of milestone 13 answers here.
-    pub fn stats_known(&self, _item: ItemId) -> bool {
-        true
+    /// « Teaches: Compass, Clock » on a recipe page.
+    fn page_line(&self, item: ItemId, language: &str) -> Option<String> {
+        let recipes = self.knowledge.page(item)?;
+        let names: Vec<String> = (recipes.iter())
+            .filter_map(|&recipe| self.recipes.get(recipe))
+            .map(|recipe| self.item_name(recipe.result, language))
+            .collect();
+        let args = [("recipes", names.join(", "))];
+        Some(
+            self.translations
+                .text_with(language, "knowledge-page-line", &args),
+        )
     }
 
     /// « artisanal ×2 », one family after the other.

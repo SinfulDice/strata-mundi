@@ -192,6 +192,8 @@ impl Screens {
                 packs: &self.available_packs,
                 generation: &self.generation,
                 statistics: parts.statistics,
+                knowledge: parts.knowledge,
+                places: parts.places,
                 effects: &mut Vec::new(),
             };
             let def = menu.def(&self.assets.screens);

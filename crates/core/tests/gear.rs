@@ -215,7 +215,7 @@ fn armour_weighs_by_its_kind_and_metals_come_in_several_weights() {
 #[test]
 fn tooltips_tell_damage_protection_and_upgrades() {
     let content = game();
-    let tooltip = |name: &str, lang| content.item_tooltip(item(&content, name), lang);
+    let tooltip = |name: &str, lang| content.item_tooltip(item(&content, name), lang, true);
     let sword = tooltip("strata:iron_sword", "fr");
     assert!(sword.contains("Dégâts : 6"), "{sword}");
     assert!(sword.contains("amélioration : artisanal ×1"), "{sword}");

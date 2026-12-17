@@ -1,0 +1,8 @@
+// A table on legs with a sheet of paper: known from the start, it is how the others are
+// learnt.
+Shaped(
+    pattern: ["S S", "PPP", "P P"],
+    key: {'S': Item("strata:stick"), 'P': Tag("strata:planks")},
+    result: Result(item: "strata:study_table", count: 1),
+    starting: true,
+)

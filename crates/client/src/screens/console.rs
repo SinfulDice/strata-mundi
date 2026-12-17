@@ -76,10 +76,16 @@ impl ConsoleLog {
 /// The `usage` and `mode` arguments are translation keys (`command-tp-usage`,
 /// `ui-mode-creative`), shown translated.
 fn translated_arg(name: &str, value: &str, content: &Content, language: &str) -> String {
-    if matches!(name, "usage" | "mode" | "place") {
-        content.translations.text(language, value)
-    } else {
-        value.to_owned()
+    match name {
+        "usage" | "mode" | "place" => content.translations.text(language, value),
+        // Translation keys, one per line (items learnt).
+        "names" => {
+            let names: Vec<String> = (value.lines())
+                .map(|key| content.translations.text(language, key))
+                .collect();
+            names.join(", ")
+        }
+        _ => value.to_owned(),
     }
 }
 

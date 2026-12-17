@@ -19,6 +19,7 @@ pub mod generation;
 pub mod hash;
 pub mod id;
 pub mod inventory;
+pub mod knowledge;
 pub mod lang;
 pub mod light;
 pub mod pack;

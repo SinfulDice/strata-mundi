@@ -71,6 +71,7 @@ impl Game {
             cuts,
             chosen: window.cut,
             cost: None,
+            study: None,
         }
     }
 

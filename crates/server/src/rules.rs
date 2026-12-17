@@ -58,6 +58,8 @@ pub struct BlockRules {
     pub survival: Arc<Survival>,
     /// The level curve and the orbs.
     pub experience: Arc<strata_core::experience::ExperienceRules>,
+    /// Uses before an item is understood, recipe pages, what study destroys.
+    pub knowledge: Arc<strata_core::knowledge::KnowledgeRules>,
     xp_orb: Option<(EntityTypeId, XpOrbDef)>,
     /// The two halves of each bed.
     pub beds: Arc<strata_core::content::Beds>,
@@ -135,6 +137,7 @@ impl BlockRules {
             bags: Arc::new(content.bags.clone()),
             survival: Arc::new(content.survival.clone()),
             experience: Arc::new(content.experience.clone()),
+            knowledge: Arc::new(content.knowledge.clone()),
             xp_orb: xp_orb_entity(content),
             adventure: Arc::new(strata_core::content::AdventureRights::new(content)),
             beds: Arc::new(content.beds.clone()),

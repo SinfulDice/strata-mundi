@@ -56,6 +56,10 @@ fn with_model<R>(
 ) -> R {
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        knowledge: &strata_core::knowledge::ItemKnowledge {
+            all: true,
+            ..Default::default()
+        },
         state,
         inventory,
         container: None,

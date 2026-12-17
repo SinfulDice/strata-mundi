@@ -36,6 +36,8 @@ pub enum StationDef {
     Anvil,
     /// Four cells and a list of recipes (`bench_recipes/` naming this bench).
     Bench(crate::id::Identifier),
+    /// One cell: studying what lies in it reveals its recipes and numbers (milestone 13).
+    Study,
 }
 
 /// A crafting grid of 1 to 3 cells a side; other stations need nothing.

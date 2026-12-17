@@ -160,6 +160,18 @@ pub struct PlayerData {
     /// The player's own mode; older worlds use the world's.
     #[serde(default)]
     pub mode: Option<GameMode>,
+    /// Items understood and uses counted toward the others (v0.3, milestone 13).
+    #[serde(default)]
+    pub studies: SavedStudies,
+}
+
+/// A player's studies by item identifier; items of a pack gone are kept as they are.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SavedStudies {
+    #[serde(default)]
+    pub studied: Vec<Identifier>,
+    #[serde(default)]
+    pub uses: std::collections::BTreeMap<Identifier, u16>,
 }
 
 /// The survival gauges of a player as saved.

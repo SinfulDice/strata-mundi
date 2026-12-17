@@ -135,6 +135,8 @@ pub struct Content {
     pub beds: Beds,
     /// The statistics shown (`statistics/`).
     pub statistics: crate::stats::StatisticDefs,
+    /// Uses before an item is understood, recipe pages, what study destroys.
+    pub knowledge: crate::knowledge::KnowledgeRules,
 }
 
 /// The benches blocks open.
@@ -202,6 +204,12 @@ impl Content {
         let experience = crate::experience::load_experience(packs, &mut errors);
         let beds = bed::load_beds(packs, &blocks, &mut errors);
         let statistics = crate::stats::StatisticDefs::load(packs, &mut errors);
+        let knowledge_sources = crate::knowledge::KnowledgeSources {
+            items: &items,
+            tags: &tags,
+            recipes: &recipes,
+        };
+        let knowledge = crate::knowledge::load_knowledge(packs, &knowledge_sources, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
@@ -238,6 +246,7 @@ impl Content {
             tooltips: Default::default(),
             beds,
             statistics,
+            knowledge,
         };
         content.cache_tooltips();
         (content, errors)

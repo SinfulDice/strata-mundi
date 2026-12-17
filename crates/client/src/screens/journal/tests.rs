@@ -2,12 +2,25 @@ use super::*;
 use std::path::Path;
 use strata_core::inventory::{ItemStack, PlayerInventory};
 use strata_core::pack::PackSet;
-use strata_protocol::ServerMessage;
+use strata_protocol::{InventoryRequest, ServerMessage};
 
 fn content() -> Content {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     Content::load(&packs, &PackSet::default()).0
+}
+
+fn parts<'a>(
+    inventory: Option<&'a mut ClientInventory>,
+    crafting: Option<&'a ClientCrafting>,
+    knowledge: &'a ItemKnowledge,
+) -> JournalParts<'a> {
+    JournalParts {
+        inventory,
+        crafting,
+        knowledge,
+        places: Vec::new(),
+    }
 }
 
 fn recipe(content: &Content, name: &str) -> RecipeId {
@@ -30,10 +43,10 @@ fn the_book_lists_learnt_recipes_filters_and_fills_the_grid() {
     inventory.restore(player);
     let mut state = JournalState::for_grid();
     let mut effects = Vec::new();
+    let knowledge = ItemKnowledge::default();
     let mut model = JournalModel::new(
         &mut state,
-        Some(&mut inventory),
-        Some(&crafting),
+        parts(Some(&mut inventory), Some(&crafting), &knowledge),
         &content,
         "en",
         &mut effects,
@@ -96,10 +109,10 @@ fn opened_alone_the_book_only_shows_recipes() {
     });
     let mut state = JournalState::default();
     let mut effects = Vec::new();
+    let knowledge = ItemKnowledge::default();
     let mut model = JournalModel::new(
         &mut state,
-        None,
-        Some(&crafting),
+        parts(None, Some(&crafting), &knowledge),
         &content,
         "fr",
         &mut effects,
@@ -113,7 +126,11 @@ fn opened_alone_the_book_only_shows_recipes() {
     model.activate("list", 0);
     model.activate("fill_all", 0);
     assert!(effects_empty(&model));
-    assert_eq!(model.tabs("tabs").len(), 2, "recipes, then the statistics");
+    assert_eq!(
+        model.tabs("tabs").len(),
+        5,
+        "recipes, items, bestiary, places, then the statistics"
+    );
 }
 
 /// Recipes listed, by name.
@@ -139,10 +156,10 @@ fn texts_are_composed_by_the_translations() {
     });
     let mut state = JournalState::default();
     let mut effects = Vec::new();
+    let knowledge = ItemKnowledge::default();
     let mut model = JournalModel::new(
         &mut state,
-        None,
-        Some(&crafting),
+        parts(None, Some(&crafting), &knowledge),
         &content,
         "en",
         &mut effects,

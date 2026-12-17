@@ -7,6 +7,11 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "blocks/strata/study_table": [(version: "0.3.0", change: Added)],
+        "items/strata/recipe_page_orientation": [(version: "0.3.0", change: Added)],
+        "items/strata/recipe_page_utilities": [(version: "0.3.0", change: Added)],
+        "items/strata/recipe_page_camping": [(version: "0.3.0", change: Added)],
+        "items/strata/recipe_page_writing": [(version: "0.3.0", change: Added)],
         "blocks/strata/folding_ladder_rung": [(version: "0.3.0", change: Added)],
         "mechanics/orientation": [(version: "0.3.0", change: Added)],
         "items/strata/written_book": [(version: "0.3.0", change: Added)],

@@ -30,3 +30,4 @@ stat-value-time = { $hours } h { $minutes } min
 stat-value-hearts = { $value } cœurs
 stat-value-mined-placed = miné { $mined } · posé { $placed }
 stat-per-item = { $item } : { $stat }
+stat-strata-items_studied = Objets étudiés

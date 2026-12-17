@@ -167,6 +167,7 @@ fn inventory_messages_survive_serialization() {
             cuts: vec![(3, stack.clone())],
             chosen: Some(3),
             cost: Some(2),
+            study: None,
         })),
         ServerMessage::Furnace(FurnaceView {
             burn_left: 4,

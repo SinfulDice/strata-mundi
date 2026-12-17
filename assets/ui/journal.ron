@@ -1,6 +1,7 @@
-// The journal, one tab per section (recipes for now; objects studied, bestiary, places…
-// later). Recipe book: the recipes learnt (`VISIBLE_ROWS` rows in screens/journal.rs),
-// a search, « can be made now », the selected recipe laid in a grid.
+// The journal, one tab per section: recipes, items studied, bestiary (v0.4), places;
+// the last tab opens the statistics. Recipe book: the recipes learnt (`VISIBLE_ROWS`
+// rows in screens/journal/mod.rs), a search, « can be made now », the selected recipe
+// laid in a grid. Items studied: `STUDIED_ROWS` rows, the selected item's tooltip.
 Screen(
     root: [
         Shade,
@@ -24,8 +25,19 @@ Screen(
                         Button(id: "fill", anchor: TopLeft, at: (188, 168), size: (50, 14), text: "ui-journal-fill"),
                         Button(id: "fill_all", anchor: TopLeft, at: (242, 168), size: (50, 14), text: "ui-journal-fill-all"),
                     ]),
-                    Button(id: "close", anchor: TopLeft, at: (188, 186), size: (104, 16), text: "ui-back"),
                 ]),
+                Group(id: "studied_section", children: [
+                    List(id: "studied", anchor: TopLeft, at: (8, 36), size: (172, 156), row_height: 26),
+                    Label(id: "studied_detail", anchor: TopLeft, at: (188, 36), text: "@studied_detail", wrap: Some(104)),
+                ]),
+                Group(id: "bestiary_section", children: [
+                    Label(id: "bestiary_note", anchor: TopLeft, at: (8, 40), text: "ui-journal-bestiary-empty", dim: true, wrap: Some(280)),
+                ]),
+                Group(id: "places_section", children: [
+                    List(id: "places", anchor: TopLeft, at: (8, 36), size: (172, 156), row_height: 26),
+                    Label(id: "places_note", anchor: TopLeft, at: (188, 40), text: "@places_note", dim: true, wrap: Some(104)),
+                ]),
+                Button(id: "close", anchor: TopLeft, at: (188, 186), size: (104, 16), text: "ui-back"),
             ],
         ),
     ],

@@ -103,7 +103,7 @@ impl SlotsModel<'_> {
     pub(super) fn bench_tooltip(&self, index: usize) -> Option<String> {
         let (_, recipe) = self.bench_shown(index)?;
         let tr = &self.content.translations;
-        let mut text = self.content.item_tooltip(recipe.result, self.language);
+        let mut text = self.item_tip(recipe.result);
         for (ingredient, count) in &recipe.ingredients {
             let name = ingredient
                 .tag

@@ -1,0 +1,10 @@
+// Reveals the recipe and the numbers of an item laid on it (milestone 13).
+Block(
+    textures: TopBottomSides(top: "strata:study_table_top", bottom: "strata:oak_planks", sides: "strata:study_table_side"),
+    hardness: 2.5,
+    tool: Some(BlockTool(kind: "strata:axe")),
+    sound: Some("strata:wood"),
+    category: Some("strata:stations"),
+    flammability: Some((catch: 5, burn: 20)),
+    station: Some(Study),
+)

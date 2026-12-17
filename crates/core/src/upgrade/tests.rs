@@ -401,7 +401,7 @@ fn unknown_stats_and_links_are_reported() {
 fn a_tooltip_lists_only_the_bricks_that_change_the_item() {
     let c = content();
     let pick = upgraded("strata:iron_pickaxe", &[("strata:sharpening", 1)]);
-    let lines = c.stack_upgrade_lines(&pick, "en").join("\n");
+    let lines = c.stack_upgrade_lines(&pick, "en", true).join("\n");
     assert!(
         lines.contains("mining speed") && !lines.contains("damage"),
         "{lines}"

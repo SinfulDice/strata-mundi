@@ -64,9 +64,9 @@ impl Content {
         level: u8,
         item: Option<ItemId>,
         language: &str,
+        known: bool,
     ) -> String {
         let entry = item.and_then(|item| self.items.get(item));
-        let known = item.is_none_or(|item| self.stats_known(item));
         let effects: Vec<String> = self
             .upgrades
             .get(upgrade)
@@ -110,15 +110,20 @@ impl Content {
 
     /// The upgrades a stack holds, what its stats come to with them, and the hammer
     /// area chosen.
-    pub fn stack_upgrade_lines(&self, stack: &ItemStack, language: &str) -> Vec<String> {
+    pub fn stack_upgrade_lines(
+        &self,
+        stack: &ItemStack,
+        language: &str,
+        known: bool,
+    ) -> Vec<String> {
         let held = installed(stack);
         let item = Some(stack.item);
         let mut lines: Vec<String> = held
             .iter()
-            .map(|(id, level)| self.upgrade_level_text(id, *level, item, language))
+            .map(|(id, level)| self.upgrade_level_text(id, *level, item, language, known))
             .collect();
         let stats = stack_stats(stack, &self.items, &self.upgrades);
-        if !held.is_empty() && self.stats_known(stack.item) {
+        if !held.is_empty() && known {
             lines.extend(self.upgraded_stats(&stats, language));
         }
         if stats.areas.len() > 1 {
@@ -160,10 +165,17 @@ impl Content {
 
     /// What the anvil offers: the level and its effects, its price, and why it is not
     /// possible yet.
-    pub fn choice_tooltip(&self, choice: &Choice<'_>, item: ItemId, language: &str) -> String {
+    pub fn choice_tooltip(
+        &self,
+        choice: &Choice<'_>,
+        item: ItemId,
+        language: &str,
+        known: bool,
+    ) -> String {
         let tr = &self.translations;
         let upgrade = &choice.upgrade.id;
-        let mut lines = vec![self.upgrade_level_text(upgrade, choice.level, Some(item), language)];
+        let level = self.upgrade_level_text(upgrade, choice.level, Some(item), language, known);
+        let mut lines = vec![level];
         let material = choice.cost.material.items().first().copied();
         let args = [
             ("count", choice.cost.count.to_string()),

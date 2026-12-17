@@ -102,6 +102,7 @@ impl Game {
             cuts: Vec::new(),
             chosen: window.cut,
             cost: outcome.map(|o| o.xp),
+            study: None,
         }
     }
 }

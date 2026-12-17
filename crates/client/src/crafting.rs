@@ -31,6 +31,7 @@ impl Default for ClientCrafting {
                 cuts: Vec::new(),
                 chosen: None,
                 cost: None,
+                study: None,
             },
             known: BTreeSet::new(),
             all_known: false,

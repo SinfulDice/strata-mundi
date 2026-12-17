@@ -26,6 +26,8 @@ pub struct CraftWindow {
     pub anvil: bool,
     /// At a bench, `cut` is the recipe chosen (an index in `Benches::list`).
     pub bench: Option<Identifier>,
+    /// A study table: its one cell is studied, never crafted.
+    pub study: bool,
 }
 
 impl Game {
@@ -47,6 +49,7 @@ impl Game {
             StationDef::Stonecutter => CraftGrid::new(1),
             StationDef::Anvil => CraftGrid::anvil(),
             StationDef::Bench(_) => CraftGrid::new(BENCH_SIDE),
+            StationDef::Study => CraftGrid::new(1),
         };
         let window = CraftWindow {
             grid,
@@ -54,6 +57,7 @@ impl Game {
             cut: None,
             stonecutter: station == StationDef::Stonecutter,
             anvil: station == StationDef::Anvil,
+            study: station == StationDef::Study,
             bench: match station {
                 StationDef::Bench(bench) => Some(bench),
                 _ => None,
@@ -137,6 +141,9 @@ impl Game {
 
     /// A click on the result slot.
     pub(super) fn craft_click(&mut self, loader: &ColumnLoader, click: Click) {
+        if self.ecs.crafts.get(self.player).is_some_and(|w| w.study) {
+            return;
+        }
         if self.ecs.crafts.get(self.player).is_some_and(|w| w.anvil) {
             self.anvil_click(loader, click);
             return;
@@ -177,7 +184,7 @@ impl Game {
             .ecs
             .crafts
             .get(self.player)
-            .is_some_and(|w| w.stonecutter || w.anvil || w.bench.is_some());
+            .is_some_and(|w| w.stonecutter || w.anvil || w.study || w.bench.is_some());
         if !self.knows(recipe) || special {
             return;
         }
@@ -257,6 +264,9 @@ impl Game {
         if window.anvil {
             return Some(self.anvil_view(window));
         }
+        if window.study {
+            return Some(self.study_view(window));
+        }
         if let Some(bench) = &window.bench {
             return Some(self.bench_view(window, bench));
         }
@@ -275,6 +285,7 @@ impl Game {
             cuts: Vec::new(),
             chosen: None,
             cost: None,
+            study: None,
         })
     }
 
@@ -296,6 +307,7 @@ impl Game {
             cuts,
             chosen: window.cut,
             cost: None,
+            study: None,
         }
     }
 }

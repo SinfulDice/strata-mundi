@@ -1,0 +1,29 @@
+// The side of a study table: a dark board over a drawer of notes.
+Sprite(
+    colors: {
+        'D': ("oak_bark", 0),
+        'd': ("oak_bark", 1),
+        'W': ("oak_bark", 2),
+        'w': ("oak_bark", 3),
+        'p': ("paper", 2),
+        'g': ("gold", 2),
+    },
+    rows: [
+        "DDDDDDDDDDDDDDDD",
+        "dwwwwwwwwwwwwwwd",
+        "DddddddddddddddD",
+        "DWWWWWWWWWWWWWWD",
+        "DWDDDDDDDDDDDDWD",
+        "DWDppppppppppDWD",
+        "DWDWWWWWWWWWWDWD",
+        "DWDWWWWggWWWWDWD",
+        "DWDWWWWWWWWWWDWD",
+        "DWDDDDDDDDDDDDWD",
+        "DWWWWWWWWWWWWWWD",
+        "DWdWWWWWWWWWWdWD",
+        "DWdWWWWWWWWWWdWD",
+        "DWdWWWWWWWWWWdWD",
+        "DddddddddddddddD",
+        "DDDDDDDDDDDDDDDD",
+    ],
+)

@@ -105,7 +105,11 @@ impl Gameplay {
                 self.interaction.mining.forget(id);
             }
             ServerMessage::Mode(mode) => self.set_mode(mode),
-            ServerMessage::Discovery(discovery) => self.discovery = discovery,
+            ServerMessage::Discovery(discovery) => {
+                self.knowledge.all = !discovery.stats;
+                self.discovery = discovery;
+            }
+            ServerMessage::Studied(items) => self.knowledge.studied = items.into_iter().collect(),
             ServerMessage::StructuralIntegrity(on) => self.structural_integrity = on,
             ServerMessage::Mounted(mount) => {
                 self.interaction.mount = mount;

@@ -1,0 +1,18 @@
+// Rare items: a study table destroys them to reveal their recipe (milestone 13). Named
+// uniques will join them.
+Tag(items: [
+    "strata:diamond_axe",
+    "strata:diamond_hammer",
+    "strata:diamond_hoe",
+    "strata:diamond_pickaxe",
+    "strata:diamond_shovel",
+    "strata:diamond_sword",
+    "strata:diamond_plate_boots",
+    "strata:diamond_plate_chestplate",
+    "strata:diamond_plate_helmet",
+    "strata:diamond_plate_leggings",
+    "strata:diamond_scale_boots",
+    "strata:diamond_scale_chestplate",
+    "strata:diamond_scale_helmet",
+    "strata:diamond_scale_leggings",
+])

@@ -55,7 +55,11 @@ impl SlotsModel<'_> {
         let item = self.anvil_cell(ANVIL_ITEM)?.item;
         let choices = self.anvil_choices();
         let choice = choices.get(self.first_shown(choices.len()) + index)?;
-        Some(self.content.choice_tooltip(choice, item, self.language))
+        let known = self.knowledge.stats_known(item);
+        Some(
+            self.content
+                .choice_tooltip(choice, item, self.language, known),
+        )
     }
 
     /// The list has more than it shows: its scroll buttons appear.

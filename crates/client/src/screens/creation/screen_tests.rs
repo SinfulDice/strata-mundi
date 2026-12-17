@@ -98,6 +98,8 @@ impl Fixture {
             packs: &[],
             generation: &self.generation,
             statistics: None,
+            knowledge: None,
+            places: Vec::new(),
             effects: &mut Vec::new(),
         };
         let ctx = UiContext {
@@ -134,6 +136,8 @@ impl Fixture {
             packs: &[],
             generation: &self.generation,
             statistics: None,
+            knowledge: None,
+            places: Vec::new(),
             effects: &mut Vec::new(),
         };
         CreateForm::new(&shared)

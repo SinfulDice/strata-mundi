@@ -151,11 +151,11 @@ impl ScreenModel for InventoryModel<'_> {
         match id {
             "items" => self
                 .grid_item(index)
-                .map(|item| self.content.item_tooltip(item, self.language)),
+                .map(|item| self.content.item_tooltip(item, self.language, true)),
             "hotbar" => self
                 .hotbar
                 .slot(index)
-                .map(|item| self.content.item_tooltip(item, self.language)),
+                .map(|item| self.content.item_tooltip(item, self.language, true)),
             _ => None,
         }
     }

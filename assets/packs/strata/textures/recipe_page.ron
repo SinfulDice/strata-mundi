@@ -1,0 +1,28 @@
+// A loose page torn from a notebook: ruled lines and a small 3×3 grid sketched in ink.
+Sprite(
+    colors: {
+        'p': ("paper", 0),
+        'W': ("paper", 2),
+        'w': ("paper", 3),
+        'k': ("coal", 1),
+        'r': ("book_spines", 0),
+    },
+    rows: [
+        "................",
+        "....ppppppppp...",
+        "...pWwwwwwwwWp..",
+        "...pwkwkwkwwwp..",
+        "...pwkkkkkwwwp..",
+        "...pwkwkwkwrwp..",
+        "...pwkkkkkwwwp..",
+        "...pwkwkwkwwwp..",
+        "...pwwwwwwwwwp..",
+        "...pwkkkkkkkwp..",
+        "...pwwwwwwwwwp..",
+        "...pwkkkkkwwwp..",
+        "...pWwwwwwwwWp..",
+        "...ppppppppppp..",
+        "................",
+        "................",
+    ],
+)

@@ -37,6 +37,8 @@ pub struct Ecs {
     pub crafts: Storage<CraftWindow>,
     /// The recipes each player has learnt.
     pub recipes: Storage<BTreeSet<RecipeId>>,
+    /// The items each player understands, and the uses counted toward the others.
+    pub studies: Storage<strata_core::knowledge::Studies>,
     /// Health of every living body (players, mobs later).
     pub healths: Storage<Health>,
     /// Food, thirst, stamina and breath of each player.
@@ -250,6 +252,7 @@ impl Ecs {
         self.windows.remove(entity);
         self.crafts.remove(entity);
         self.recipes.remove(entity);
+        self.studies.remove(entity);
         self.healths.remove(entity);
         self.needs.remove(entity);
         self.effects.remove(entity);

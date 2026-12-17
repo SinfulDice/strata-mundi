@@ -272,6 +272,9 @@ pub enum ServerMessage {
     Notice(Feedback),
     /// The player's landmarks in their dimension (on arrival and when one changes).
     Landmarks(Vec<Landmark>),
+    /// The items whose statistics the player understands (on arrival and when one is
+    /// newly understood; uses are counted by the server alone).
+    Studied(Vec<ItemId>),
 }
 
 #[cfg(test)]

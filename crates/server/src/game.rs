@@ -25,6 +25,7 @@ mod hammer;
 mod instruments;
 mod inventory;
 mod kits;
+mod knowledge;
 mod landmarks;
 mod magnets;
 mod mining;
@@ -36,6 +37,7 @@ mod policy;
 mod rope;
 mod stats;
 mod storage;
+mod study;
 mod temperature;
 mod terrain;
 mod tomb;
@@ -97,6 +99,8 @@ pub struct Game {
     pub durability: DurabilityMode,
     /// Recipes learnt whose pack is gone, saved again as they were.
     pub unknown_recipes: Vec<strata_core::id::Identifier>,
+    /// Studies of items whose pack is gone, saved again as they were.
+    unknown_studies: crate::save::SavedStudies,
     /// Furnaces burning or cooling: only these are stepped each tick, with their speed
     /// (computed again when `None`).
     furnaces: BTreeMap<BlockPos, Option<strata_core::cooking::FurnaceStats>>,
@@ -168,6 +172,7 @@ impl Game {
         ecs.experiences.insert(player, Default::default());
         ecs.recipes
             .insert(player, rules.recipes.starting().collect());
+        ecs.studies.insert(player, Default::default());
         let movement = MovementSettings {
             can_fly: mode.can_fly(),
             no_clip: mode == GameMode::Spectator,
@@ -193,6 +198,7 @@ impl Game {
             discover_recipes: true,
             durability: DurabilityMode::default(),
             unknown_recipes: Vec::new(),
+            unknown_studies: Default::default(),
             furnaces: BTreeMap::new(),
             waiting_furnaces: HashMap::new(),
             stats_cache: Default::default(),
@@ -244,6 +250,7 @@ impl Game {
     pub fn tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         self.tick += 1;
         self.apply_equipment();
+        self.knowledge_tick();
         let border = self.border;
         let terrain = terrain::WorldTerrain {
             loader,

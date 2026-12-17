@@ -56,6 +56,8 @@ pub struct PlayerStart {
     pub statistics: strata_core::stats::Statistics,
     /// The player's own mode (`None`: the world's).
     pub mode: Option<strata_protocol::GameMode>,
+    /// Items understood and uses counted, by identifier.
+    pub studies: crate::save::SavedStudies,
 }
 
 pub struct Persistence {
@@ -134,6 +136,7 @@ impl Persistence {
                 }),
                 statistics: player.statistics,
                 mode: player.mode,
+                studies: player.studies,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -149,6 +152,7 @@ impl Persistence {
                 bed: None,
                 statistics: Default::default(),
                 mode: None,
+                studies: Default::default(),
             },
         }
     }
@@ -258,6 +262,7 @@ impl Persistence {
                 }),
             statistics: game.statistics().clone(),
             mode: Some(game.mode()),
+            studies: game.saved_studies(),
         })
     }
 

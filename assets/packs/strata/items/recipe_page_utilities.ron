@@ -1,0 +1,2 @@
+// A loose page: read (right click), it adds its recipes to the journal and is used up.
+Item(texture: "strata:recipe_page", category: Some("strata:materials"))

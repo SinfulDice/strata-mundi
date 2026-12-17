@@ -145,6 +145,7 @@ wiki-stations-makes = What it makes
 wiki-station-crafting = Crafting grid
 wiki-station-stonecutter = Stone cutting
 wiki-station-anvil = Upgrades and repairs
+wiki-station-study = Studying items found
 wiki-station-bench = Bench with a list of recipes
 wiki-station-furnace = Cooking and smelting, with fuel
 wiki-bench-made = Made at a work bench

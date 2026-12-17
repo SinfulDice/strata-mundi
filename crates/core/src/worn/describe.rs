@@ -8,8 +8,14 @@ impl Content {
     /// For each set `item` belongs to: « Leather set: 2/4 worn », then one line per
     /// bonus (« 2 pieces: +1 protection », marked when reached). Nothing while the
     /// item's stats are not known.
-    pub fn set_lines(&self, item: ItemId, worn: &WornStats, language: &str) -> Vec<String> {
-        if !self.stats_known(item) {
+    pub fn set_lines(
+        &self,
+        item: ItemId,
+        worn: &WornStats,
+        language: &str,
+        stats_known: bool,
+    ) -> Vec<String> {
+        if !stats_known {
             return Vec::new();
         }
         let tr = &self.translations;

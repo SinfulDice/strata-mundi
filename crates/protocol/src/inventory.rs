@@ -69,6 +69,13 @@ pub enum InventoryRequest {
         slot: u16,
         target: strata_core::id::Identifier,
     },
+    /// Read the recipe page in this player slot (the hand or the off hand): its recipes go
+    /// in the journal and the page is used up.
+    ReadPage {
+        slot: u16,
+    },
+    /// The study table: study what lies in its cell.
+    Study,
     /// The pages of the writable book in this player slot (the hand or the off hand);
     /// with a title, it is signed (the server writes the player's name as its author)
     /// and becomes read only. At most `MAX_PAGES` pages are read; the server bounds the
@@ -160,6 +167,26 @@ pub struct CraftingView {
     pub chosen: Option<u16>,
     /// At an anvil: the experience taking the result costs.
     pub cost: Option<u32>,
+    /// At a study table: what studying the item laid would reveal.
+    #[serde(default)]
+    pub study: Option<StudyView>,
+}
+
+/// What a study table would reveal of the item in its cell.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StudyView {
+    /// Recipes making the item, not known yet.
+    pub recipes: Vec<RecipeId>,
+    /// Its statistics are not known yet.
+    pub stats: bool,
+    /// Studying destroys it (a rare item).
+    pub consumed: bool,
+}
+
+impl StudyView {
+    pub fn reveals_anything(&self) -> bool {
+        self.stats || !self.recipes.is_empty()
+    }
 }
 
 /// The open furnace's fire and cooking, for its flame and arrow.

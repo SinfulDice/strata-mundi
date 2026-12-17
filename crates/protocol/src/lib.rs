@@ -11,7 +11,9 @@ mod vitals;
 mod worlds;
 
 pub use death::DeathView;
-pub use inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
+pub use inventory::{
+    CraftingView, FurnaceView, InventoryRequest, OpenedContainer, StudyView, TankView,
+};
 pub use local::{ClientConnection, Disconnected, ServerConnection, local_pair};
 pub use messages::{
     ActionId, BiomeInfo, COMPASS_TARGETS, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState,

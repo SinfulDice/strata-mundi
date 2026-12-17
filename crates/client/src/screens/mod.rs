@@ -318,6 +318,8 @@ impl Screens {
             packs: &self.available_packs,
             generation: &self.generation,
             statistics: parts.statistics,
+            knowledge: parts.knowledge,
+            places: parts.places,
             effects: &mut self.effects,
         };
         let mut model = menu::model(menu, shared);

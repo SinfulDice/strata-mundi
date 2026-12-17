@@ -145,6 +145,7 @@ wiki-stations-makes = WUT IT MAEKZ
 wiki-station-crafting = CRAFTIN SQUAREZ
 wiki-station-stonecutter = ROCK CHOPPIN
 wiki-station-anvil = MAEK BETTR AN FIX
+wiki-station-study = LERNIN FOUND THINGZ
 wiki-station-bench = BENCH WIF LIST OV RECIPEZ
 wiki-station-furnace = COOKIN AN MELTIN, WIF FUEL
 wiki-bench-made = MAEKD AT WERKBENCH

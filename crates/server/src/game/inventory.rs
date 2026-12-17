@@ -105,6 +105,8 @@ impl Game {
             InventoryRequest::OpenBag(slot) => self.open_bag(loader, slot),
             InventoryRequest::Tank => self.tank_click(loader),
             InventoryRequest::TurnCompass { slot, target } => self.turn_compass(slot, target),
+            InventoryRequest::ReadPage { slot } => self.read_page(slot),
+            InventoryRequest::Study => self.study(loader),
             InventoryRequest::WriteBook { slot, pages, sign } => {
                 self.write_book(slot, pages, sign);
             }
@@ -245,6 +247,7 @@ impl Game {
         if self.is_creative() {
             return;
         }
+        self.count_held_use();
         let mode = self.durability;
         self.with_inventory(|inventory, _| {
             wear_slot(inventory.selected_slot_mut(), uses, mode);

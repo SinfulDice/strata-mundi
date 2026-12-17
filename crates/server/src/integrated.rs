@@ -93,6 +93,7 @@ impl IntegratedServer {
                 .collect(),
         );
         game.set_known_recipes(start.recipes);
+        game.restore_studies(start.studies);
         game.set_inventory(start.inventory);
         if let Some(vitals) = start.vitals {
             game.restore_vitals(vitals);

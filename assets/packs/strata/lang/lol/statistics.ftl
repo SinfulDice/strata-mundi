@@ -30,3 +30,4 @@ stat-value-time = { $hours } H { $minutes } MIN
 stat-value-hearts = { $value } HEARTZ
 stat-value-mined-placed = DIGGD { $mined } · PUTTED { $placed }
 stat-per-item = { $item }: { $stat }
+stat-strata-items_studied = THINGZ LERNED

@@ -1,0 +1,18 @@
+// Knowledge (v0.3, milestone 13). An item's numbers (damage, protection, worn effects,
+// set bonuses) show once it is understood: after `uses_to_learn` uses (a blow, a block
+// mined, a hit taken by armour, `worn_ticks_per_use` ticks worn), when its set bonus is
+// reached, or at once on a study table. `item_uses` gives some items another number. A
+// study table destroys what the tag `consumed_by_study` lists (rare items) and keeps the
+// rest.
+Knowledge(
+    uses_to_learn: 20,
+    item_uses: {
+        "strata:wooden_sword": 10,
+        "strata:wooden_pickaxe": 10,
+        "strata:wooden_axe": 10,
+        "strata:wooden_shovel": 10,
+        "strata:wooden_hoe": 10,
+    },
+    worn_ticks_per_use: 1200,
+    consumed_by_study: "strata:rare",
+)

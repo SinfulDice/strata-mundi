@@ -146,7 +146,7 @@ impl SlotsModel<'_> {
 
     pub(super) fn filter_cell_tip(&self, index: usize) -> Option<String> {
         match self.filter_cells().get(index).copied().flatten() {
-            Some(item) => Some(self.content.item_tooltip(item, self.language)),
+            Some(item) => Some(self.item_tip(item)),
             None => Some(
                 self.content
                     .translations

@@ -8,7 +8,14 @@ use super::creation::{
 use super::death::DeathModel;
 use super::editor::EditorModel;
 use super::inventory::{InventoryModel, InventoryState};
-use super::journal::{JournalModel, JournalState};
+use super::journal::{JournalModel, JournalParts, JournalState, Place};
+use strata_core::knowledge::ItemKnowledge;
+
+/// Outside a game (and in tests), nothing is hidden.
+static ALL_KNOWN: ItemKnowledge = ItemKnowledge {
+    studied: std::collections::BTreeSet::new(),
+    all: true,
+};
 use super::options::{OptionsModel, OptionsState};
 use super::pause::{CrashModel, NoticeModel, PauseModel};
 use super::slots::{SlotsModel, SlotsState};
@@ -166,6 +173,10 @@ pub struct Shared<'a> {
     pub generation: &'a GenerationSources,
     /// The player's statistics, once the server sent them.
     pub statistics: Option<&'a strata_core::stats::Statistics>,
+    /// The items whose statistics show.
+    pub knowledge: Option<&'a ItemKnowledge>,
+    /// The landmarks and how far they are (the journal's places).
+    pub places: Vec<Place>,
     pub effects: &'a mut Vec<Effect>,
 }
 
@@ -190,6 +201,8 @@ pub struct GameParts<'a> {
     pub crafting: Option<&'a ClientCrafting>,
     pub levels: Option<u32>,
     pub statistics: Option<&'a strata_core::stats::Statistics>,
+    pub knowledge: Option<&'a ItemKnowledge>,
+    pub places: Vec<Place>,
 }
 
 /// The parts of the game the menus use: the inventory, the open container, crafting.
@@ -197,7 +210,10 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
     match game {
         Some(game) => {
             let level = game.vitals.view.as_ref().map_or(0, |v| v.experience.level);
+            let places = Place::all(&game.landmarks, game.camera.position);
             GameParts {
+                knowledge: Some(&game.knowledge),
+                places,
                 levels: (!game.is_creative()).then_some(level),
                 inventory: Some(&mut game.inventory),
                 container: game.container.as_ref(),
@@ -211,6 +227,8 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             crafting: None,
             levels: None,
             statistics: None,
+            knowledge: None,
+            places: Vec::new(),
         },
     }
 }
@@ -264,6 +282,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 container: shared.container,
                 crafting: shared.crafting,
                 levels: shared.levels,
+                knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
                 effects: shared.effects,
                 content: shared.content,
                 language: &shared.settings.interface.language,
@@ -279,8 +298,12 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
         Menu::Book(state) => Box::new(super::book::BookModel { state, shared }),
         Menu::Journal(state) => Box::new(JournalModel::new(
             state,
-            shared.inventory,
-            shared.crafting,
+            JournalParts {
+                inventory: shared.inventory,
+                crafting: shared.crafting,
+                knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
+                places: shared.places,
+            },
             shared.content,
             &shared.settings.interface.language,
             shared.effects,

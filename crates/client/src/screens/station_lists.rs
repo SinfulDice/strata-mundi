@@ -36,7 +36,7 @@ impl SlotsModel<'_> {
         match id {
             "cut_choices" => {
                 let tooltip = self.cuts().nth(index);
-                Some(tooltip.map(|(_, s)| self.content.item_tooltip(s.item, self.language)))
+                Some(tooltip.map(|(_, s)| self.item_tip(s.item)))
             }
             "anvil_choices" => Some(self.anvil_tooltip(index)),
             "bench_choices" => Some(self.bench_tooltip(index)),

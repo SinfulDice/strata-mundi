@@ -43,6 +43,10 @@ fn grids_name_the_right_slots_and_clicks_become_requests() {
     };
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        knowledge: &strata_core::knowledge::ItemKnowledge {
+            all: true,
+            ..Default::default()
+        },
         state: &mut state,
         inventory: &mut hotbar,
         container: Some(&open),
@@ -95,6 +99,10 @@ fn the_anvil_lists_what_the_item_laid_can_take() {
     let mut state = SlotsState::default();
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        knowledge: &strata_core::knowledge::ItemKnowledge {
+            all: true,
+            ..Default::default()
+        },
         state: &mut state,
         inventory: &mut hotbar,
         container: None,
@@ -155,6 +163,10 @@ fn the_anvil_price_is_green_when_affordable_and_red_otherwise() {
     let mut state = SlotsState::default();
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        knowledge: &strata_core::knowledge::ItemKnowledge {
+            all: true,
+            ..Default::default()
+        },
         state: &mut state,
         inventory: &mut hotbar,
         container: None,
