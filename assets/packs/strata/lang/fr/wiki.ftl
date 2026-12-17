@@ -217,4 +217,5 @@ wiki-mechanic-death = Mort : écran, affaires, tombe, lit, hardcore
 wiki-mechanic-statistics = Statistiques : ce que vous avez fait
 wiki-mechanic-structural-integrity = Intégrité structurelle : portée en surplomb, blocs qui tombent
 wiki-mechanic-knowledge = Savoir et journal : recettes, objets étudiés, table d'étude
+wiki-mechanic-starting-camp = Camp de départ : réveil, coffre, notes signées, feu de camp
 wiki-mechanic-orientation = Orientation : bande de cap, boussole, horloge, coordonnées et utilitaires

@@ -7,6 +7,12 @@
         (id: "0.2.1", date: "2026-11-13"),
     ],
     entries: {
+        "mechanics/starting-camp": [(version: "0.3.0", change: Added)],
+        "items/strata/bread": [(version: "0.3.0", change: Added)],
+        "items/strata/leaf_note": [(version: "0.3.0", change: Added)],
+        "items/strata/moon_note": [(version: "0.3.0", change: Added)],
+        "items/strata/scribbled_map": [(version: "0.3.0", change: Added)],
+        "items/strata/recipe_page_survival": [(version: "0.3.0", change: Added)],
         "mechanics/knowledge": [(version: "0.3.0", change: Added)],
         "blocks/strata/study_table": [(version: "0.3.0", change: Added)],
         "items/strata/recipe_page_orientation": [(version: "0.3.0", change: Added)],

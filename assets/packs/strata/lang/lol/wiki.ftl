@@ -217,4 +217,5 @@ wiki-mechanic-death = DED: SCREEN, STUFF, SLEEPY ROCK, BED, HARDCOR
 wiki-mechanic-statistics = NUMBRZ: WAT U DID
 wiki-mechanic-structural-integrity = BLOKZ FALL DOWN: HOW FAR U CAN STICK EM OUT
 wiki-mechanic-knowledge = KNOWIN STUFFZ AN MAH DIARY
+wiki-mechanic-starting-camp = STARTIN CAMP: WAEK UP, BOX, SIGND NOETZ, HOT FIER
 wiki-mechanic-orientation = FIND UR WAI: STRIP, POINTY THING, TICK TOCK AN USEFUL STUFFS
