@@ -16,6 +16,6 @@ A box at the top right tells each advancement made for a few seconds. The **Adva
 ## World rules
 
 - Advancements are made in **survival** and **adventure**. In **creative**, the tree shows everything and nothing is made; spectators make nothing.
-- `/gamerule advancements false` stops advancements in the world (the tree can still be read).
+- The **Advancements** option when creating the world (« More options ») or `/gamerule advancements false` stops advancements in the world (the tree can still be read).
 - Advancements are saved with the player, in the world. An older world starts with none: what you carry or have already counted (statistics) is made at the first chance.
 - Conditions met before the previous advancement count: it is made as soon as its predecessor is.

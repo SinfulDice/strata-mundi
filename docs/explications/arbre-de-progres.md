@@ -25,7 +25,7 @@ Un parent inconnu, d'un autre onglet ou formant un cycle est signalé au chargem
 
 | Condition | Remplie quand… |
 |---|---|
-| `Obtain(m)` | le joueur a l'objet dans son inventaire |
+| `Obtain(m)` | le joueur a l'objet dans son inventaire ou dans un sac qu'il porte (bourse à minerais) |
 | `Craft(m)`, `Place(m)`, `Mine(m)` | il fabrique, pose ou casse l'objet |
 | `Cook(m)`, `Grill(m)`, `Consume(m)` | il retire un objet cuit d'un four, en cuit un sur un feu de camp, en mange ou boit un |
 | `Wear(m)` | il le porte (armure, accessoire) |
@@ -56,26 +56,28 @@ graph TD
 ```
 
 - Le serveur garde, par type d'événement, la liste des conditions qui l'écoutent. Une condition remplie n'écoute plus.
-- L'inventaire n'est relu que lorsqu'il change, et seulement si une condition `Obtain` ou `Wear` attend encore.
+- L'inventaire (et le contenu des sacs) n'est relu que lorsqu'il change, et seulement si une condition `Obtain` ou `Wear` attend encore. Il est relu aussi après une récompense en objets et à chaque changement de mode.
 - Hauteur, biome, niveau, statistiques et sets sont regardés **une fois par seconde**, et plus du tout quand plus rien ne les attend.
 
 ## Modes et options
 
 - **Survie et aventure** : les progrès s'accomplissent.
 - **Créatif** : l'arbre montre tout (sans état), rien ne s'accomplit. **Spectateur** : rien non plus.
-- Règle de monde `advancements` (`/gamerule advancements false`) : coupe les progrès dans ce monde.
+- Option « Progrès » à la création du monde, ou règle `advancements` (`/gamerule advancements false`) : coupe les progrès dans ce monde. Ce qui a été rempli pendant la coupure (ou en créatif) compte dès que l'enregistrement reprend.
+- Recettes « toutes connues » : apprendre une recette n'arrive jamais, alors fabriquer une recette ou lire une page compte comme l'apprendre pour « Nouvelle recette ».
 - Réglage d'interface « Annonce des progrès » : masque l'encart.
 
 ## Sauvegarde
 
-Par joueur, dans `player.ron` du monde : progrès accomplis, conditions remplies (par nom, pour survivre aux changements de pack), biomes visités. Les anciens mondes commencent avec un arbre vide ; ce que le joueur possède déjà compte dès la première relecture de son inventaire.
+Par joueur, dans `player.ron` du monde : progrès accomplis, conditions remplies (par nom, pour survivre aux changements de pack), biomes visités. Les conditions remplies sont rangées par **numéro** dans la liste du progrès : réordonner les conditions d'un progrès dans un pack décale ce qui était rempli. Les anciens mondes commencent avec un arbre vide ; au chargement, ce que les statistiques disent fabriqué, posé ou cassé compte, et ce que le joueur possède compte dès la première relecture de son inventaire.
 
 ## L'écran
 
 - Une colonne par génération, une ligne par feuille ; un parent est sur la ligne de son premier enfant.
 - Trois zooms (boutons − et +) ; molette, flèches ou stick pour se déplacer ; la vue suit la case choisie.
 - Case dorée : accompli ; claire : à faire ; sombre : en attente du parent.
-- En bas : titre, état (« En cours : 1 / 2 », « Accomplis d'abord … »), récompense et indice.
+- En bas : titre, état (« En cours : 1 / 2 », « Accomplis d'abord … »), récompense et indice. Les indices citent les touches par `<key:Action>` : la touche ou le bouton réglé s'affiche (le wiki montre la touche par défaut).
+- La disposition et la vue sont recalculées une fois par onglet et par progrès reçu, pas à chaque image ; la vue s'adapte à la taille réelle de la fenêtre de l'arbre.
 
 ## Ajouter un onglet
 

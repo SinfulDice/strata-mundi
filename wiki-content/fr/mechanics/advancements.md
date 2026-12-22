@@ -16,6 +16,6 @@ Un encart en haut à droite annonce chaque progrès accompli pendant quelques se
 ## Règles du monde
 
 - Les progrès se gagnent en **survie** et en **aventure**. En **créatif**, l'arbre montre tout, sans rien accomplir ; en spectateur, rien ne s'accomplit.
-- `/gamerule advancements false` arrête les progrès dans le monde (l'arbre reste consultable).
+- L'option **Progrès** à la création du monde (« Plus d'options ») ou `/gamerule advancements false` arrête les progrès dans le monde (l'arbre reste consultable).
 - Les progrès sont enregistrés avec le joueur, dans le monde. Un monde plus ancien commence sans progrès : ce que vous portez ou avez déjà compté (statistiques) est accompli à la première occasion.
 - Les conditions remplies avant le progrès précédent comptent : il s'accomplit dès que son prédécesseur l'est.

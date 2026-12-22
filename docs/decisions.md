@@ -1090,6 +1090,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Validation au chargement : parent inconnu, d'un autre onglet ou cycle → erreur de pack, progrès écarté.
 - Les conditions remplies avant le parent comptent ; le progrès s'accomplit en cascade dès que le parent l'est. Récompense donnée une seule fois, à l'accomplissement (objets jetés si le sac est plein, expérience, recettes apprises par le savoir de J13).
 - `Defeat` est prêt mais sans appelant : à brancher sur la mort des mobs en v0.4.
+- `Grill` crédite **le** joueur de la partie quand une pièce cuit sur un feu de camp (le feu ne retient pas qui l'a posée) : à revoir au multijoueur (v1.0), avec le joueur qui a posé la pièce.
 
 ## D128 — Évaluation par événements (v0.3, jalon 15)
 
@@ -1100,7 +1101,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - Survie et aventure seulement. Créatif : arbre entièrement visible, sans état, rien ne s'accomplit ; spectateur : rien, pas d'encart.
 - Règle de monde `advancements` (oui par défaut, `world.ron`), réglage d'interface « Annonce des progrès ». Pas de commande `/advancement` pour l'instant.
-- Sauvegarde dans `PlayerData.progress` (par nom : accomplis, conditions remplies, biomes visités), champ par défaut : les anciens mondes commencent vide.
+- Sauvegarde dans `PlayerData.progress` : progrès accomplis et biomes visités par nom ; conditions remplies par progrès (nom) puis par **numéro** de condition dans sa liste (réordonner les conditions d'un pack décale ce qui était rempli). Champ par défaut : les anciens mondes commencent vide, puis rattrapent au chargement ce que les statistiques disent fabriqué, posé ou cassé.
 - Le client reçoit `ServerMessage::Progress` (vue complète, envoyée seulement si elle change) et `AdvancementMade` (encart, file de 8, 4 s chacun).
 
 ## D130 — Écran en arbre (v0.3, jalon 15)
@@ -1109,3 +1110,15 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Les cases hors de la vue ont une zone de clic vide : clavier et manette les atteignent (la vue se déplace), la souris non.
 - Accès par la touche L (`Action::Advancements`, réglable) et par l'onglet Progrès du journal.
 - **Tests (J15)** : `core/advancement/tests.rs` (pack Survie chargé et traduit, parents et cycles, chaque condition, parent requis, `any`, caché, sauvegarde par nom, coût), `server/game/advancement_tests.rs` (déclenchement, parent, récompense unique, créatif et règle, actions dans le monde, sauvegarde, coût par tick), `server/persistence_progress_tests.rs` (fichier, ancien joueur), `client/screens/advancements_tests.rs`, `client/gameplay/toasts.rs`, `client/ui/widgets/tree.rs`. Captures `screenshots/v0.3-advancements-{tree,toast}-{ultra,ds}.png`.
+- **Revue du J15** :
+  - `Obtain` lit aussi le contenu des sacs portés (une bourse à minerais ramassait diamants et charbon sans valider « Des diamants ! » ni « Charbon ardent »).
+  - Validation au chargement des notes (`ReadNote`), biomes, dimensions (noms des fichiers des packs, lus par `worldgen`) et du `kind` des statistiques (bloc ou objet selon `per`) ; `Defeat` prévient dans le journal tant qu'il n'a pas d'appelant. Lecteur découpé (`advancement/resolve.rs`), tests découpés (`progress_tests.rs`).
+  - Recettes « toutes connues » : fabriquer ou lire une page compte comme apprendre (« Nouvelle recette » restait impossible).
+  - « Casse-croûte » demande le tag `strata:foods` (boire ou se bander ne compte plus).
+  - Changement de mode ou de règle : ce qui a été rempli compte, l'inventaire est relu, le client apprend s'il enregistre. Récompense en objets : l'inventaire est relu aussitôt.
+  - Anciens mondes : rattrapage par les statistiques `crafted`, `placed`, `mined` au chargement (sans effet si rien n'écoute).
+  - Chargement : un seul message `Progress` ; la révision ne repart plus de 0 à la restauration (le client pouvait garder l'ancien état).
+  - Écran : disposition et ensemble des accomplis en cache par (onglet, créatif, nombre d'accomplis) ; taille de la vue donnée par le widget (`ScreenModel::tree(id, view)`) ; séparateurs et pluriel par Fluent. Les arguments entiers de `text_with` passent à Fluent comme nombres (les `[one]` des traductions ne marchaient nulle part).
+  - Indices : `<key:Attack>` et `<key:Use>` au lieu de « clic » (juste à la manette) ; le wiki écrit la touche par défaut.
+  - Option « Progrès » à la création du monde (« Plus d'options », rangées ramenées à 13 pixels pour tenir en 320 × 220).
+  - DS : la fenêtre interactive ignore `--size` (toujours 1280 × 720) ; les captures 800 × 480 sont prises après `xdotool windowsize`. L'écran tient en 800 × 480 (échelle 2) ; le « débordement » vu avant venait d'une capture plus petite que la fenêtre. L'encart descend sous le nom du bloc visé, qu'il chevauchait sur écran étroit. Captures `v0.3-advancements-{tree,toast,hint}-{ultra,ds}.png`, `v0.3-advancements-world-option-ds.png`.
