@@ -63,7 +63,8 @@ impl<'a> InventoryModel<'a> {
         self.content.item_name(item, self.language)
     }
 
-    /// Items of the current tab matching the search, in registry order.
+    /// Items of the current tab matching the search, in registry order, each material
+    /// followed by what is built with it.
     fn filter(&self) -> Vec<ItemId> {
         let category = self
             .state
@@ -71,14 +72,14 @@ impl<'a> InventoryModel<'a> {
             .checked_sub(1)
             .and_then(|i| self.state.categories.get(i).cloned());
         let query = self.state.search.to_lowercase();
-        self.content
-            .items
-            .iter()
+        let mut found: Vec<(ItemId, &Identifier)> = (self.content.items.iter())
             .filter(|(_, _, item)| category.is_none() || item.category == category)
             .filter(|(_, _, item)| item.category.is_some())
-            .map(|(id, _, _)| id)
-            .filter(|&id| query.is_empty() || self.name(id).to_lowercase().contains(&query))
-            .collect()
+            .map(|(id, name, _)| (id, name))
+            .filter(|&(id, _)| query.is_empty() || self.name(id).to_lowercase().contains(&query))
+            .collect();
+        found.sort_by_key(|(_, name)| self.content.families.place(name));
+        found.into_iter().map(|(id, _)| id).collect()
     }
 
     /// Item shown in grid cell `index`, if any.

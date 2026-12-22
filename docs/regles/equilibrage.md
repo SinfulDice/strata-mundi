@@ -75,6 +75,31 @@ Coûts de Minecraft, pour qu'un joueur habitué ne soit pas dérouté. « Dépar
 
 Butin associé : la pierre donne de la pierre taillée, les minerais de charbon un charbon, les minerais de diamant un diamant (pioche requise). Les outils en bois et en pierre sont des recettes de départ (voir « Outils, armes et armures »).
 
+### Familles de blocs (v0.3, jalon 16, `block_forms/`, `block_families/`)
+
+Mêmes coûts pour tous les matériaux ; façon Minecraft, sauf ce qui est noté. Le tailleur ne travaille pas le bois.
+
+| Forme | Établi | Tailleur (1 bloc) |
+|---|---|---|
+| Dalle | 3 blocs en ligne → 6 ; 2 dalles → 1 bloc | 2 |
+| Escalier | 6 blocs → 4 | 1 |
+| Muret | 6 blocs (2 lignes de 3) → 6 | 1 |
+| Pilier | 2 blocs en colonne → 2 | 1 |
+| Poutre (bois) | 3 planches en colonne → 3 | — |
+| Poli, briques, taillé | 4 blocs en carré → 4 | 1 |
+| Ciselé | 3 blocs en colonne → 3 (Minecraft : 2 dalles → 1) | 1 |
+| Fissuré | four : 1 → 1 | — |
+| Moussu | 1 bloc + 1 liane → 1 | — |
+
+| Matériau de base | Ingrédients |
+|---|---|
+| 4 briques | 4 terres cuites en carré (pas d'argile dans le jeu) |
+| 2 briques de boue | 2 boues + 2 fibres végétales |
+| 1 grès rouge | 4 sables rouges en carré |
+| Terre cuite | 1 boue au four |
+
+Règle vérifiée par un test sur toutes les familles : aucun aller-retour entre établi, tailleur et four ne rend plus de matière qu'il n'en prend. Combustibles : escalier et poutre en bois 300 ticks, dalle en bois 150. Portées en surplomb : celles du matériau (briques 6, briques de boue 4, grès rouge 3).
+
 ## Cuisson et combustibles (v0.3, `cooking/`, `fuels/`)
 
 Valeurs de Minecraft, en ticks d'un four en pierre (20 ticks = 1 s ; une cuisson = 200 ticks).

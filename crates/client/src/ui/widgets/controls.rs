@@ -256,59 +256,6 @@ pub(super) fn slider(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
     d.hit(id, 0, rect, HitKind::Slider);
 }
 
-const TAB_GAP: u32 = 2;
-
-pub(super) fn tabs(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
-    let Node::Tabs {
-        id,
-        anchor,
-        at,
-        size,
-    } = node
-    else {
-        return;
-    };
-    let rect = parent.place(*anchor, d.ctx.offset(id, *at), *size);
-    let selected = d.model.selected(id);
-    let titles = d.model.tabs(id);
-    let pad = tab_padding(d, &titles, rect.w);
-    let mut x = rect.x;
-    for (index, title) in titles.iter().enumerate() {
-        let width = d.painter.text_width(title) + 2 * pad;
-        let tab = Rect::new(x, rect.y, width, rect.h);
-        let active = selected == Some(index);
-        let focused = d.is_focused(id, index);
-        let theme = d.theme();
-        let fill = if active {
-            theme.panel_light.0
-        } else {
-            theme.panel_dark.0
-        };
-        let color = if active || focused {
-            theme.accent.0
-        } else {
-            theme.text.0
-        };
-        let (shadow, focus) = (theme.text_shadow.0, theme.focus.0);
-        d.painter.fill(tab, fill);
-        d.painter
-            .text(x + pad as i32, rect.y + 1, title, color, shadow);
-        if focused {
-            d.painter.bevel(tab, focus, focus);
-        }
-        d.hit(id, index, tab, HitKind::Button);
-        x += (width + TAB_GAP) as i32;
-    }
-}
-
-/// Room on each side of a tab title: 4 pixels, less when the tabs would not fit.
-fn tab_padding(d: &Draw<'_, '_>, titles: &[String], width: u32) -> u32 {
-    let count = titles.len().max(1) as u32;
-    let text: u32 = titles.iter().map(|t| d.painter.text_width(t)).sum();
-    let spare = width.saturating_sub(text + TAB_GAP * (count - 1));
-    (spare / (2 * count)).clamp(1, 4)
-}
-
 /// On-screen keyboard: each character is a key; the model receives its index.
 pub(super) fn key_grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
     let Node::KeyGrid {

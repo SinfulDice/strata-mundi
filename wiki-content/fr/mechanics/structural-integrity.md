@@ -21,10 +21,10 @@ L'aperçu dit aussi **« Tiendra, sans rien porter »** quand le bloc serait hor
 | Boue | 1 |
 | Terre, herbe, podzol, mycélium, terre labourée | 2 |
 | Verre | 2 |
-| Grès, bibliothèque | 3 |
-| Bois (bûches, planches), grès taillé | 4 |
+| Grès, grès rouge, bibliothèque | 3 |
+| Bois (bûches, planches), grès taillé, briques de boue | 4 |
 | Pierre taillée en pavés, terre cuite | 5 |
-| Pierre, pierre profonde, minerais, roches, pierre polie, or | 6 |
+| Pierre, pierre profonde, minerais, roches, briques, pierre polie, or | 6 |
 | Briques de pierre | 7 |
 | Obsidienne | 8 |
 | Cuivre | 9 |

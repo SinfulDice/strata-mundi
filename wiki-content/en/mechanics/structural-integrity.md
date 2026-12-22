@@ -21,10 +21,10 @@ The preview also says **"Will stay, holding nothing"** when the block would be o
 | Mud | 1 |
 | Dirt, grass, podzol, mycelium, farmland | 2 |
 | Glass | 2 |
-| Sandstone, bookshelf | 3 |
-| Wood (logs, planks), cut sandstone | 4 |
+| Sandstone, red sandstone, bookshelf | 3 |
+| Wood (logs, planks), cut sandstone, mud bricks | 4 |
 | Cobblestone, terracotta | 5 |
-| Stone, deep stone, ores, rocks, polished stone, gold | 6 |
+| Stone, deep stone, ores, rocks, bricks, polished stone, gold | 6 |
 | Stone bricks | 7 |
 | Obsidian | 8 |
 | Copper | 9 |

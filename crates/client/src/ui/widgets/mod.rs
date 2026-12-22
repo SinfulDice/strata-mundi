@@ -5,6 +5,7 @@ mod gauge;
 mod heading;
 mod items;
 mod list;
+mod tabs;
 mod text;
 mod tree;
 
@@ -153,7 +154,7 @@ fn draw_node(node: &Node, parent: Rect, d: &mut Draw<'_, '_>) {
         Node::Button { .. } => controls::button(d, node, parent),
         Node::TextField { .. } => controls::text_field(d, node, parent),
         Node::Slider { .. } => controls::slider(d, node, parent),
-        Node::Tabs { .. } => controls::tabs(d, node, parent),
+        Node::Tabs { .. } => tabs::tabs(d, node, parent),
         Node::KeyGrid { .. } => controls::key_grid(d, node, parent),
         Node::List { .. } => list::list(d, node, parent),
         Node::OptionList { .. } => list::options(d, node, parent),

@@ -1122,3 +1122,28 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
   - Indices : `<key:Attack>` et `<key:Use>` au lieu de « clic » (juste à la manette) ; le wiki écrit la touche par défaut.
   - Option « Progrès » à la création du monde (« Plus d'options », rangées ramenées à 13 pixels pour tenir en 320 × 220).
   - DS : la fenêtre interactive ignore `--size` (toujours 1280 × 720) ; les captures 800 × 480 sont prises après `xdotool windowsize`. L'écran tient en 800 × 480 (échelle 2) ; le « débordement » vu avant venait d'une capture plus petite que la fenêtre. L'encart descend sous le nom du bloc visé, qu'il chevauchait sur écran étroit. Captures `v0.3-advancements-{tree,toast,hint}-{ultra,ds}.png`, `v0.3-advancements-world-option-ds.png`.
+
+## D131 — Familles de blocs générées depuis les packs (v0.3, jalon 16a)
+
+- `block_forms/` dit **comment** une forme se fait (nom, placement, texture dérivée, recettes, étiquettes) ; `block_families/` dit **quoi** : des matériaux et leurs formes. Le chargeur en tire blocs, objets, textures, recettes, butins et noms.
+- Les entrées générées sont la couche la plus basse : tout fichier de pack au même identifiant gagne. Les blocs existants (`stone_bricks`, `polished_stone`, `cut_sandstone`…) sont ainsi réutilisés sans changer d'identifiant. Forme ou matériau inconnu, deux familles pour le même bloc : erreur de pack nommant le fichier.
+- `recolors: Some(Recolors(ramp, into))` copie un matériau dans d'autres rampes de la palette : c'est l'entrée prévue pour les 16 couleurs du J16c.
+- **Pas d'argile dans le jeu** : les briques viennent de la terre cuite, elle-même obtenue en cuisant de la boue. Nouveaux matériaux : briques, briques de boue, grès rouge.
+- 252 blocs posables, 2 888 états (un identifiant numérique par état). Un état pèse environ 700 octets une fois, soit 2 Mo ; les sections gardent leur palette, donc la mémoire du monde ne dépend que des états présents. Les sauvegardes écrivent les noms : les anciens mondes se relisent (test).
+
+## D132 — Formes non pleines (v0.3, jalon 16a)
+
+- `Shape` (vide, pleine, huitièmes de bloc, muret) sert à tout : maillage, collision, visée, contour, fissures, particules, icône, objet au sol. `Form` donne les états : dalle 3, escalier 40, muret 36.
+- Le serveur choisit l'état : le point visé dans le bloc est dans `WorldAction::Place` (`PROTOCOL_VERSION` 18). Coins et liaisons sont recalculés par les mises à jour de voisinage, avec les règles de Minecraft.
+- Sommet toujours à 12 octets : un drapeau réutilise les champs des liquides pour des positions au seizième. Banc de maillage avant → après : terrain 231 → 243 µs, damier 2,38 → 2,24 ms, voisinage 62 → 44 µs, dans le bruit de mesure de la machine cloud. Pas de banc dédié aux sections pleines de formes.
+- La lumière traverse un bloc partiel sauf par les faces qu'il couvre entièrement.
+- Correction au passage : `Facing::front_toward_viewer` inversait est et ouest ; fours et lits posés vers l'est ou l'ouest tournaient le dos au joueur. Ceux déjà posés gardent leur orientation.
+
+## D133 — Recettes, noms, inventaire et wiki par famille (v0.3, jalon 16a)
+
+- `Recipe.group` = la forme : apprendre une dalle apprend toutes les dalles (une seule annonce), et le livre montre une ligne par forme, plus celles qu'on peut fabriquer ou qu'on cherche.
+- Noms composés par Fluent (`block-form-<ns>-<forme>`), le matériau fournissant `.of` et `.gender` pour les accords français.
+- Inventaire créatif : catégorie « Dalles, escaliers et murets », matériaux suivis de leurs formes ; les onglets, qui débordaient déjà de la fenêtre, viennent en pages avec une flèche à chaque bout. La recherche reste limitée à l'onglet choisi.
+- Atlas de l'interface 2048 × 1024, taille des icônes réduite si elles ne tiennent plus.
+- Wiki : les blocs générés sont des lignes de la page de leur matériau, sauf s'ils ont leur propre texte.
+- **Tests (J16a)** : `core/{shape,families}/tests.rs`, `core/updates/forms_tests.rs`, `client/mesher/shapes_tests.rs`, `client/ui/widgets/tabs.rs`, `server/game/family_tests.rs`. Scène `assets/scenes/block_families.ron`, captures `screenshots/v0.3-block-families-{ultra,ds}.png` et `v0.3-block-families-inventory-{ultra,ds}.png`.

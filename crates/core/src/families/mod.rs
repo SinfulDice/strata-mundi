@@ -44,6 +44,13 @@ impl Families {
         self.members.get(*self.index.get(block)?)
     }
 
+    /// Where `block` goes in a list that keeps families together: with its material, in
+    /// the order of the family.
+    pub fn place<'a>(&'a self, block: &'a Identifier) -> (&'a Identifier, usize) {
+        let order = self.index.get(block).map_or(0, |index| index + 1);
+        (self.material_of(block), order)
+    }
+
     /// The material `block` comes from (itself when it is one).
     pub fn material_of<'a>(&'a self, block: &'a Identifier) -> &'a Identifier {
         self.member(block).map_or(block, |member| &member.material)
