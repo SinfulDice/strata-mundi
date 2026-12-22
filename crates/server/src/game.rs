@@ -313,6 +313,8 @@ mod experience_furnace_tests;
 #[cfg(test)]
 mod experience_tests;
 #[cfg(test)]
+mod family_tests;
+#[cfg(test)]
 mod furnace_tests;
 #[cfg(test)]
 mod gear_tests;

@@ -9,7 +9,7 @@ La plupart des matières de construction existent en plusieurs **formes** : dall
 - **Muret** : il se relie aux murets et aux blocs pleins voisins. Personne ne saute par-dessus.
 - **Pilier** et **poutre** : ils s'alignent sur la face où on les pose, comme une bûche.
 
-On monte sur une dalle ou un escalier sans sauter. Une torche ou un lit tient sur une dalle haute, pas sur une dalle basse ; l'eau ne traverse pas ces blocs.
+On monte sur une dalle ou un escalier sans sauter. Une torche tient sur une dalle haute, pas sur une dalle basse ; l'eau ne traverse pas ces blocs.
 
 ## Fabrication
 

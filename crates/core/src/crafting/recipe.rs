@@ -166,7 +166,11 @@ pub(crate) fn load_recipes(
     let mut entries: BTreeMap<_, _> = (generated.into_iter())
         .map(|(id, made)| (id, (made.recipe, Some(made.group))))
         .collect();
-    entries.extend(written.map(|(id, entry)| (id, (entry, None))));
+    for (id, entry) in written {
+        // A file replacing a generated recipe stays in its group.
+        let group = entries.remove(&id).and_then(|(_, group)| group);
+        entries.insert(id, (entry, group));
+    }
     entries
         .into_iter()
         .filter_map(|(id, (Sourced { value, source }, group))| {

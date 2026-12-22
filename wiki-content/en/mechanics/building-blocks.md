@@ -9,7 +9,7 @@ Most building materials come in several **forms**: slab, stairs, wall, pillar or
 - **Wall**: it joins the walls and whole blocks beside it. Nobody jumps over it.
 - **Pillar** and **beam**: they lie along the face they are placed on, like a log.
 
-Slabs and stairs are walked up without jumping. A torch or a bed stands on an upper slab, not on a lower one; water does not go through these blocks.
+Slabs and stairs are walked up without jumping. A torch stands on an upper slab, not on a lower one; water does not go through these blocks.
 
 ## Crafting
 

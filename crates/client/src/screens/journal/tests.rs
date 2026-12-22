@@ -119,10 +119,13 @@ fn opened_alone_the_book_only_shows_recipes() {
         "fr",
         &mut effects,
     );
+    let recipes = || content.recipes.iter().map(|(_, _, recipe)| recipe);
+    let alone = recipes().filter(|r| r.group.is_none()).count();
+    let groups: std::collections::HashSet<_> = recipes().filter_map(|r| r.group.as_ref()).collect();
     assert_eq!(
         listed(&model).len(),
-        content.recipes.len(),
-        "creative knows all"
+        alone + groups.len(),
+        "creative knows all; a form takes one line"
     );
     model.activate("list", 0);
     model.activate("list", 0);

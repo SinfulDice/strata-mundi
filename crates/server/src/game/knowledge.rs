@@ -197,6 +197,8 @@ impl Game {
             .copied()
             .filter(|&recipe| known.insert(recipe))
             .collect();
+        let groups = new.iter().flat_map(|&r| self.rules.recipes.learnt_with(r));
+        known.extend(groups);
         if !new.is_empty() {
             self.recipes_changed();
         }

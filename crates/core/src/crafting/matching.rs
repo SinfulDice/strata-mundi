@@ -65,6 +65,14 @@ impl Recipes {
         self.registry.is_empty()
     }
 
+    /// The recipes of the group of `recipe`, learnt together, itself included.
+    pub fn learnt_with(&self, recipe: RecipeId) -> impl Iterator<Item = RecipeId> + '_ {
+        let group = self.get(recipe).and_then(|r| r.group.as_ref());
+        (self.iter())
+            .filter(move |(id, _, r)| *id == recipe || group.is_some() && r.group.as_ref() == group)
+            .map(|(id, _, _)| id)
+    }
+
     /// Recipes known from the start of a game.
     pub fn starting(&self) -> impl Iterator<Item = RecipeId> + '_ {
         self.iter()

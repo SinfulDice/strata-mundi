@@ -91,6 +91,16 @@ impl Game {
     /// The recipes learnt, as saved; the starting ones are always added.
     pub fn set_known_recipes(&mut self, mut known: BTreeSet<RecipeId>) {
         known.extend(self.rules.recipes.starting());
+        let recipes = &self.rules.recipes;
+        // Materials added since the world was saved join the forms already learnt.
+        let grouped = |&recipe: &RecipeId| recipes.get(recipe).is_some_and(|r| r.group.is_some());
+        let mut groups: BTreeSet<RecipeId> = BTreeSet::new();
+        for &recipe in known.iter().filter(|recipe| grouped(recipe)) {
+            if !groups.contains(&recipe) {
+                groups.extend(recipes.learnt_with(recipe));
+            }
+        }
+        known.extend(groups);
         self.ecs.recipes.insert(self.player, known);
         self.recipes_changed();
     }
@@ -122,6 +132,11 @@ impl Game {
             return;
         };
         if known.insert(recipe) {
+            let before = known.len();
+            known.extend(self.rules.recipes.learnt_with(recipe));
+            if known.len() > before {
+                self.recipes_changed();
+            }
             self.messages.push(ServerMessage::RecipeLearned(recipe));
             self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
         }

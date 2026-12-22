@@ -61,7 +61,7 @@ fn furnace_block(w: &World) -> &strata_core::content::Block {
 #[test]
 fn a_furnace_faces_the_player_cooks_with_coal_and_lights_up() {
     let mut w = survival();
-    w.game.set_look([std::f32::consts::FRAC_PI_2, 0.0]);
+    w.game.set_look([-std::f32::consts::FRAC_PI_2, 0.0]);
     open_furnace(&mut w, "strata:furnace");
     let facing = furnace_block(&w).facing.unwrap();
     assert_eq!(

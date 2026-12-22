@@ -4,9 +4,10 @@
 
 use super::{JournalModel, VISIBLE_ROWS};
 use crate::ui::ListRow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use strata_core::content::{ItemId, RecipeId};
 use strata_core::crafting::{Ingredient, MAX_GRID, Recipe, can_make, counts};
+use strata_core::id::Identifier;
 use strata_core::inventory::{HOTBAR, MAIN};
 use strata_protocol::InventoryRequest;
 
@@ -76,12 +77,28 @@ impl JournalModel<'_> {
             }
         }
         found.sort();
+        if query.is_empty() {
+            self.gather_groups(&mut found);
+        }
         self.state.list = ListCache {
             key: Some(key),
             entries: found.into_iter().map(|(_, id, can)| (id, can)).collect(),
         };
         let max = self.state.list.entries.len().saturating_sub(VISIBLE_ROWS);
         self.state.scroll = self.state.scroll.min(max);
+    }
+
+    /// The same form of every material takes one line, but for those that can be made now
+    /// (a search shows them all).
+    fn gather_groups(&self, found: &mut Vec<(String, RecipeId, bool)>) {
+        let group = |id: RecipeId| self.content.recipes.get(id)?.group.as_ref();
+        let mut shown: HashSet<&Identifier> = (found.iter())
+            .filter(|(_, _, makeable)| *makeable)
+            .filter_map(|&(_, id, _)| group(id))
+            .collect();
+        found.retain(|&(_, id, makeable)| {
+            makeable || group(id).is_none_or(|group| shown.insert(group))
+        });
     }
 
     fn ingredient_name(&self, ingredient: &Ingredient) -> String {

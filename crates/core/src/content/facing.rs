@@ -43,9 +43,9 @@ impl Facing {
         let quarter = (yaw / std::f32::consts::FRAC_PI_2).round().rem_euclid(4.0) as u8;
         match quarter {
             0 => Face::South,
-            1 => Face::East,
+            1 => Face::West,
             2 => Face::North,
-            _ => Face::West,
+            _ => Face::East,
         }
     }
 }
@@ -185,9 +185,9 @@ mod tests {
     fn the_front_faces_the_player_placing_it() {
         use std::f32::consts::{FRAC_PI_2, PI};
         assert_eq!(Facing::front_toward_viewer(0.0), Face::South);
-        assert_eq!(Facing::front_toward_viewer(FRAC_PI_2), Face::East);
+        assert_eq!(Facing::front_toward_viewer(FRAC_PI_2), Face::West);
         assert_eq!(Facing::front_toward_viewer(PI), Face::North);
-        assert_eq!(Facing::front_toward_viewer(-FRAC_PI_2), Face::West);
+        assert_eq!(Facing::front_toward_viewer(-FRAC_PI_2), Face::East);
         assert_eq!(Facing::front_toward_viewer(2.0 * PI + 0.1), Face::South);
     }
 }

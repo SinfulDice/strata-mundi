@@ -1,31 +1,22 @@
 //! Tables built once from the content for `BlockRules`.
 
-use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, XpOrbDef};
+use std::collections::HashMap;
+use strata_core::content::{BlockId, Content, EntityTypeId, ItemId, ItemKind, XpOrbDef};
 
-/// Turned variants (a log lying down) give back the item of the upright block.
+/// Variants (a log lying down, a slab on top) give back the item of their first block.
 pub(super) fn block_items(content: &Content) -> Vec<Option<ItemId>> {
-    let mut items = vec![None; content.blocks.len()];
-    for (item, _, entry) in content.items.iter() {
-        if let ItemKind::Block(block) = entry.kind {
-            let mut variants = vec![block];
-            if let Some(entry) = content.blocks.get(block) {
-                variants.extend(entry.orientation.iter().flat_map(|o| o.variants));
-                variants.extend(
-                    entry
-                        .attachment
-                        .iter()
-                        .flat_map(|a| a.variants.into_iter().flatten()),
-                );
-                variants.extend(entry.facing.iter().flat_map(|f| f.variants.concat()));
-            }
-            for variant in variants {
-                if let Some(slot) = items.get_mut(usize::from(variant.0)) {
-                    *slot = Some(item);
-                }
-            }
-        }
-    }
-    items
+    let items: HashMap<BlockId, ItemId> = (content.items.iter())
+        .filter_map(|(item, _, entry)| match entry.kind {
+            ItemKind::Block(block) => Some((block, item)),
+            ItemKind::Flat(_) => None,
+        })
+        .collect();
+    (content.blocks.iter())
+        .map(|(id, _, block)| {
+            let own = items.get(&id);
+            own.or_else(|| items.get(&block.family(id))).copied()
+        })
+        .collect()
 }
 
 pub(super) fn xp_orb_entity(content: &Content) -> Option<(EntityTypeId, XpOrbDef)> {
