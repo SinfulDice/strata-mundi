@@ -50,6 +50,9 @@
     - Note pour v0.4 : appeler `progress(Event::Defeated(kind))` à la mort d'un mob (aucun appelant aujourd'hui) ; ajouter les onglets Aventure, Mécanique, Magie, Dimensions par fichiers `advancement_tabs/`. Note : pas de commande `/advancement` ; l'encart n'apparaît pas en spectateur ; « dormir dans un lit » ne dépend pas de la tente du camp (abri = `Sleep(Shelter)`).
     - Revue du J15 faite (voir « Revue du J15 » sous D130) : sacs comptés, validation des noms, recettes connues, tag `strata:foods`, rattrapage des anciens mondes par les statistiques, un seul `Progress` au chargement, cache et taille de vue, pluriels Fluent (nombres entiers), touches dans les indices, option à la création, captures DS en vrai 800 × 480 (`xdotool windowsize`, la fenêtre ignore `--size`).
   - [ ] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
+    - [ ] J16a familles de blocs et matériaux (dalles, escaliers, murs, piliers, blocs taillés, polis, briques fissurées et moussues, générés depuis un matériau en pack)
+    - [ ] J16b menuiserie et éléments fonctionnels : portes, trappes, barrières, portillons, échelles, panneaux écrits, tapis, chaînes, bibliothèques, chaises, tables, étagères, pots de fleurs
+    - [ ] J16c couleurs et art : teintures (fleurs, minéraux), laine, béton, terre cuite et verre colorés, peintures générées, bannières et métier à bannières
   - [ ] J17 Outils d'équilibrage (crate `balance`)
   - [ ] J18 Clôture
 
