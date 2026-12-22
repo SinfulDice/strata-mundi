@@ -32,6 +32,7 @@ fn new_world(name: &str) -> NewWorld {
         discovery: Default::default(),
         commands: true,
         start_camp: false,
+        advancements: true,
     }
 }
 
@@ -60,6 +61,16 @@ fn worlds_are_listed_opened_and_deleted() {
     assert_eq!(open(&saves, &folder.id).unwrap().1, meta);
     delete(&saves, &folder.id).unwrap();
     assert!(list(&saves).is_empty());
+    std::fs::remove_dir_all(saves).unwrap();
+}
+
+#[test]
+fn the_progress_tree_option_is_kept_in_the_world() {
+    let saves = temp("advancements");
+    let mut new = new_world("Quiet");
+    new.advancements = false;
+    let (_, meta) = create(&saves, &new, 1, 0).unwrap();
+    assert!(!meta.advancements);
     std::fs::remove_dir_all(saves).unwrap();
 }
 

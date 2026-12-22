@@ -125,3 +125,7 @@ hud-advancement-made = Advancement made!
 action-advancements = Advancements
 option-advancement-toasts = Advancement toasts
 option-advancement-toasts-help = A box tells each advancement made.
+ui-new-world-advancements = Advancements: { $on ->
+        [on] yes
+       *[off] no
+    }

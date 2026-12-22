@@ -108,6 +108,8 @@ pub struct NewWorld {
     pub commands: bool,
     /// A new player wakes in a small camp (survival and adventure).
     pub start_camp: bool,
+    /// The progress tree is recorded (game rule `advancements`).
+    pub advancements: bool,
 }
 
 /// Whether a saved world can be opened by this version of the game.

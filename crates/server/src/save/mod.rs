@@ -249,7 +249,7 @@ pub fn create(
         start_camp: new.start_camp,
         camp: None,
         camp_laid: false,
-        advancements: true,
+        advancements: new.advancements,
     };
     folder.write_meta(&meta)?;
     Ok((folder, meta))

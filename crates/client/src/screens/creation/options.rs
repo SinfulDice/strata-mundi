@@ -68,6 +68,7 @@ impl WorldOptionsModel<'_> {
             "gear_mobility" => &mut form.gear_mobility,
             "storage_magnets" => &mut form.storage_magnets,
             "start_camp" => &mut form.start_camp,
+            "advancements" => &mut form.advancements,
             "monsters" => &mut form.monsters,
             "hunger" => &mut form.survival.hunger,
             "thirst" => &mut form.survival.thirst,
@@ -108,6 +109,7 @@ impl ScreenModel for WorldOptionsModel<'_> {
             }
             "monsters" => self.toggle("ui-new-world-monsters", "on", form.monsters),
             "start_camp" => self.toggle("ui-new-world-start-camp", "on", form.start_camp),
+            "advancements" => self.toggle("ui-new-world-advancements", "on", form.advancements),
             "hunger" => self.toggle("ui-new-world-hunger", "on", survival.hunger),
             "thirst" => self.toggle("ui-new-world-thirst", "on", survival.thirst),
             "stamina" => self.toggle("ui-new-world-stamina", "on", survival.stamina),

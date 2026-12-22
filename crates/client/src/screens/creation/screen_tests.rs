@@ -193,6 +193,7 @@ fn every_element_of_the_creation_pages_is_reachable() {
         "item_lifetime",
         "away_death",
         "lore",
+        "advancements",
         "done",
     ];
     assert!(ids(&hits).is_superset(&BTreeSet::from(options)));
@@ -254,4 +255,7 @@ fn the_mode_decides_commands_and_hardcore() {
     assert_eq!(form.mode, GameMode::Survival);
     let world = form.world();
     assert_eq!((world.mode, world.commands), (GameMode::Survival, false));
+    assert!(world.advancements, "the progress tree is on by default");
+    form.advancements = false;
+    assert!(!form.world().advancements);
 }

@@ -125,3 +125,7 @@ hud-advancement-made = Progrès accompli !
 action-advancements = Progrès
 option-advancement-toasts = Annonce des progrès
 option-advancement-toasts-help = Un encart annonce chaque progrès accompli.
+ui-new-world-advancements = Progrès : { $on ->
+        [on] oui
+       *[off] non
+    }

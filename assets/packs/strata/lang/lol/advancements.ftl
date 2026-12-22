@@ -122,3 +122,7 @@ hud-advancement-made = U DID A THING!
 action-advancements = GROWIN TREE
 option-advancement-toasts = TELL ME WEN I DID A THING
 option-advancement-toasts-help = A LIL BOX SEZ EACH THING U DID.
+ui-new-world-advancements = THINGZ I DID: { $on ->
+        [on] YESH
+       *[off] NOPE
+    }
