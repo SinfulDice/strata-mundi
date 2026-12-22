@@ -229,6 +229,10 @@ impl Content {
             recipes: &recipes,
             entities: &entities,
             statistics: &statistics,
+            blocks: &blocks,
+            messages: &messages,
+            biomes: crate::advancement::pack_names(packs, "biomes"),
+            dimensions: crate::advancement::pack_names(packs, "dimensions"),
         };
         let advancements =
             crate::advancement::load_advancements(packs, &advancement_sources, &mut errors);

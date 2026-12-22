@@ -7,10 +7,12 @@
 mod layout;
 mod load;
 mod progress;
+mod resolve;
 
 pub use layout::{NodePlace, TreeLayout};
-pub(crate) use load::{AdvancementSources, load_advancements};
+pub(crate) use load::load_advancements;
 pub use progress::{Event, ProgressState, SavedProgress};
+pub(crate) use resolve::{AdvancementSources, pack_names};
 
 use crate::content::{EntityTypeId, ItemId, RecipeId};
 use crate::id::Identifier;
@@ -320,3 +322,7 @@ impl Advancements {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests;
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod progress_tests;
