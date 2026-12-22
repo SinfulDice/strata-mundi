@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["TT", "TT"],
+    key: {'T': Item("strata:terracotta")},
+    result: Result(item: "strata:bricks", count: 4),
+)

@@ -1,0 +1,5 @@
+// Mud and fibres dried in bricks.
+BlockFamily(
+    materials: ["strata:mud_bricks"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+)

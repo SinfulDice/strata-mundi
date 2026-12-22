@@ -2,6 +2,7 @@
 //! walls walked into. Part of the shared step, so the server and the client's prediction
 //! agree; the body keeps what they need between ticks.
 
+use super::Solids;
 use super::body::{Body, MoveInput};
 use glam::{DVec2, DVec3};
 use serde::{Deserialize, Serialize};
@@ -92,7 +93,7 @@ pub(super) fn climb(
     input: &MoveInput,
     mobility: &Mobility,
     wish: DVec2,
-    solid: &impl Fn(i32, i32, i32) -> bool,
+    solid: &impl Solids,
 ) {
     let Some(speed) = mobility.climb else {
         return;
@@ -114,11 +115,7 @@ const ROPE_SLIDE_SPEED: f64 = 2.0;
 
 /// After moving on dry land, inside a rope or a ladder: jumping or moving forward climbs,
 /// sneaking holds on, anything else slides down slowly.
-pub(super) fn climb_rope(
-    body: &mut Body,
-    input: &MoveInput,
-    climbable: &impl Fn(i32, i32, i32) -> bool,
-) {
+pub(super) fn climb_rope(body: &mut Body, input: &MoveInput, climbable: &impl Solids) {
     if !body.aabb().collides(climbable) {
         return;
     }
@@ -131,7 +128,7 @@ pub(super) fn climb_rope(
     };
 }
 
-fn against_wall(body: &Body, wish: DVec2, solid: &impl Fn(i32, i32, i32) -> bool) -> bool {
+fn against_wall(body: &Body, wish: DVec2, solid: &impl Solids) -> bool {
     let ahead = wish.normalize_or_zero() * 0.1;
     if ahead == DVec2::ZERO {
         return false;

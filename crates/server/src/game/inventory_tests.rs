@@ -138,6 +138,7 @@ fn survival_uses_up_placed_blocks_and_breaking_drops_them() {
     let action = WorldAction::Place {
         against,
         face: Face::Up,
+        at: [8, 16, 8],
         block: planks,
     };
     assert_eq!(w.game.request_action(&mut w.loader, id, action).len(), 1);
@@ -157,6 +158,7 @@ fn survival_uses_up_placed_blocks_and_breaking_drops_them() {
     let refused = WorldAction::Place {
         against,
         face: Face::Up,
+        at: [8, 16, 8],
         block: planks,
     };
     let id = strata_protocol::ActionId(2);

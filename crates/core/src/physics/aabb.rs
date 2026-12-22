@@ -1,3 +1,6 @@
+use super::Solids;
+use crate::coords::BlockPos;
+use crate::shape::Shape;
 use glam::DVec3;
 
 const EPSILON: f64 = 1e-7;
@@ -24,6 +27,19 @@ impl Aabb {
         (0..3).all(|i| self.min[i] < other.max[i] && other.min[i] < self.max[i])
     }
 
+    /// Whether the box goes into the block at `pos`, of this shape.
+    pub fn overlaps_shape(&self, pos: BlockPos, shape: Shape) -> bool {
+        let corner = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
+        shape.boxes().iter().any(|cuboid| {
+            let (min, max) = cuboid.bounds();
+            let block = Self {
+                min: corner + DVec3::from_array(min),
+                max: corner + DVec3::from_array(max),
+            };
+            self.overlaps(&block)
+        })
+    }
+
     pub fn translated(self, offset: DVec3) -> Self {
         Self {
             min: self.min + offset,
@@ -36,51 +52,103 @@ impl Aabb {
         (self.min[axis] + EPSILON).floor() as i32..=(self.max[axis] - EPSILON).floor() as i32
     }
 
-    /// How far the box can move by `distance` along `axis` before touching a solid block.
-    pub fn sweep(&self, axis: usize, distance: f64, solid: &impl Fn(i32, i32, i32) -> bool) -> f64 {
+    /// How far the box can move by `distance` along `axis` before touching a block.
+    pub fn sweep(&self, axis: usize, distance: f64, solid: &impl Solids) -> f64 {
         if distance == 0.0 {
             return 0.0;
         }
-        let (a, b) = match axis {
-            0 => (1, 2),
-            1 => (0, 2),
-            _ => (0, 1),
-        };
-        let blocked = |c: i32| {
-            self.cells(a).any(|i| {
-                self.cells(b).any(|j| {
-                    let mut p = [0; 3];
-                    p[axis] = c;
-                    p[a] = i;
-                    p[b] = j;
-                    solid(p[0], p[1], p[2])
-                })
-            })
-        };
+        let mut swept = *self;
         if distance > 0.0 {
-            let first = (self.max[axis] - EPSILON).floor() as i32 + 1;
-            let last = (self.max[axis] + distance - EPSILON).floor() as i32;
-            (first..=last)
-                .find(|&c| blocked(c))
-                .map_or(distance, |c| f64::from(c) - self.max[axis])
+            swept.max[axis] += distance + 2.0 * EPSILON;
         } else {
-            let first = (self.min[axis] + EPSILON).floor() as i32 - 1;
-            let last = (self.min[axis] + distance + EPSILON).floor() as i32;
-            (last..=first)
-                .rev()
-                .find(|&c| blocked(c))
-                .map_or(distance, |c| f64::from(c + 1) - self.min[axis])
+            swept.min[axis] += distance - 2.0 * EPSILON;
         }
+        let mut allowed = distance;
+        swept.each_box(solid, |block| {
+            let beside = (0..3)
+                .filter(|&i| i != axis)
+                .all(|i| self.touches_along(&block, i));
+            let ahead = if distance > 0.0 {
+                block.min[axis] >= self.max[axis] - EPSILON
+            } else {
+                block.max[axis] <= self.min[axis] + EPSILON
+            };
+            if beside && ahead {
+                allowed = if distance > 0.0 {
+                    allowed.min(block.min[axis] - self.max[axis])
+                } else {
+                    allowed.max(block.max[axis] - self.min[axis])
+                };
+            }
+            false
+        });
+        allowed
     }
 
-    /// Whether the box overlaps any solid block.
-    pub fn collides(&self, solid: &impl Fn(i32, i32, i32) -> bool) -> bool {
-        self.cells(0)
-            .any(|x| self.cells(1).any(|y| self.cells(2).any(|z| solid(x, y, z))))
+    /// Overlap along one axis, a hair of contact not counted.
+    fn touches_along(&self, other: &Aabb, axis: usize) -> bool {
+        self.min[axis] + EPSILON < other.max[axis] && other.min[axis] < self.max[axis] - EPSILON
+    }
+
+    /// Shows `visit` every box of the blocks in the cells the box overlaps, and of those
+    /// beneath that reach above their cell (walls), until it answers `true`.
+    fn each_box(&self, solid: &impl Solids, mut visit: impl FnMut(Aabb) -> bool) -> bool {
+        let rows = self.cells(1);
+        let below = *rows.start() - 1;
+        for x in self.cells(0) {
+            for z in self.cells(2) {
+                for y in below..=*rows.end() {
+                    let shape = solid.at(x, y, z);
+                    if shape.is_empty() || (y == below && !shape.overflows()) {
+                        continue;
+                    }
+                    let corner = DVec3::new(f64::from(x), f64::from(y), f64::from(z));
+                    if shape.is_full() {
+                        if visit(Aabb {
+                            min: corner,
+                            max: corner + 1.0,
+                        }) {
+                            return true;
+                        }
+                        continue;
+                    }
+                    for cuboid in shape.barrier() {
+                        let (min, max) = cuboid.bounds();
+                        if visit(Aabb {
+                            min: corner + DVec3::from(min),
+                            max: corner + DVec3::from(max),
+                        }) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// Whether the box overlaps any block.
+    pub fn collides(&self, solid: &impl Solids) -> bool {
+        self.each_box(solid, |block| {
+            (0..3).all(|axis| self.touches_along(&block, axis))
+        })
+    }
+
+    /// The lowest top among the blocks the box overlaps: where to lift it out.
+    pub(super) fn lowest_top_inside(&self, solid: &impl Solids) -> Option<f64> {
+        let mut lowest: Option<f64> = None;
+        self.each_box(solid, |block| {
+            if (0..3).all(|axis| self.touches_along(&block, axis)) {
+                let top = block.max.y;
+                lowest = Some(lowest.map_or(top, |low| low.min(top)));
+            }
+            false
+        });
+        lowest
     }
 
     /// Whether any block under the box (within `depth`) is solid.
-    pub fn supported(&self, depth: f64, solid: &impl Fn(i32, i32, i32) -> bool) -> bool {
+    pub fn supported(&self, depth: f64, solid: &impl Solids) -> bool {
         self.sweep(1, -depth, solid) > -depth
     }
 }

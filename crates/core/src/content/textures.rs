@@ -1,7 +1,7 @@
 use super::png_file::{missing_texture, read_texture_png};
 use super::registry::{Registry, TextureId};
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, category_files, read_ron};
+use crate::pack::{PackError, PackSet, Sourced, category_files, read_ron};
 use crate::texture::{
     BASE_SIZE, Generated, Layout, Palette, PaletteFile, RgbaImage, Source, TextureRecipe, generate,
     upscale,
@@ -41,9 +41,18 @@ enum Loaded {
 
 impl TextureLibrary {
     /// `textures/` of every pack, PNG over RON within a pack, later packs on top.
-    pub fn load(packs: &PackSet, errors: &mut Vec<PackError>) -> Self {
+    /// `generated` textures are used where no pack has one.
+    pub(crate) fn load(
+        packs: &PackSet,
+        generated: Vec<(Identifier, Sourced<TextureRecipe>)>,
+        errors: &mut Vec<PackError>,
+    ) -> Self {
         let palette = load_palette(packs, errors);
-        let sources = layered_sources(packs, errors);
+        let mut sources: BTreeMap<_, _> = (generated.into_iter())
+            .map(|(id, Sourced { value, source })| (id, (Loaded::Recipe(value), source)))
+            .collect();
+        layer_sources(&mut sources, packs, errors);
+        let sources = sources;
         let resolution = sources
             .values()
             .filter_map(|(loaded, _)| match loaded {
@@ -212,11 +221,11 @@ fn load_palette(packs: &PackSet, errors: &mut Vec<PackError>) -> Palette {
     palette
 }
 
-fn layered_sources(
+fn layer_sources(
+    sources: &mut BTreeMap<Identifier, (Loaded, PathBuf)>,
     packs: &PackSet,
     errors: &mut Vec<PackError>,
-) -> BTreeMap<Identifier, (Loaded, PathBuf)> {
-    let mut sources = BTreeMap::new();
+) {
     for pack in packs.packs() {
         for (id, path) in category_files(pack, "textures", "ron", errors) {
             match read_ron::<TextureRecipe>(&path) {
@@ -248,5 +257,4 @@ fn layered_sources(
             }
         }
     }
-    sources
 }

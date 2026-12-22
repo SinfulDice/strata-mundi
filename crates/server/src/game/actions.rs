@@ -11,6 +11,7 @@ use crate::ecs::Queued;
 use crate::loader::ColumnLoader;
 use strata_core::content::Face;
 use strata_core::coords::BlockPos;
+use strata_core::raycast::RayHit;
 use strata_core::updates::BlockChange;
 use strata_protocol::{ActionId, MAX_PENDING_ACTIONS, ServerMessage, WorldAction, in_view_disc};
 
@@ -107,8 +108,16 @@ impl Game {
             WorldAction::Place {
                 against,
                 face,
+                at,
                 block,
-            } => self.place_block(loader, against, face, block),
+            } => {
+                let hit = RayHit {
+                    block: against,
+                    face,
+                    at,
+                };
+                self.place_block(loader, hit, block)
+            }
             WorldAction::Use {
                 item,
                 against,

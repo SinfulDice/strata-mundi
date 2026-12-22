@@ -13,6 +13,7 @@ use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemRules;
 use strata_core::physics::LiquidCell;
+use strata_core::shape::Shape;
 use strata_core::storage::{SlotLayout, Storage};
 use strata_core::survival::Survival;
 use strata_core::updates::UpdateRules;
@@ -24,7 +25,8 @@ use tables::{block_items, xp_orb_entity};
 /// collisions and player actions.
 #[derive(Debug, Clone)]
 pub struct BlockRules {
-    solid: Vec<bool>,
+    /// What each block stops bodies with.
+    shapes: Vec<Shape>,
     placeable: Vec<bool>,
     breakable: Vec<bool>,
     replaceable: Vec<bool>,
@@ -83,7 +85,7 @@ pub struct BlockRules {
 impl BlockRules {
     pub fn new(content: &Content) -> Self {
         Self {
-            solid: content.solidity(),
+            shapes: content.barriers(),
             placeable: content
                 .blocks
                 .iter()
@@ -167,7 +169,14 @@ impl BlockRules {
     }
 
     pub fn is_solid(&self, block: BlockId) -> bool {
-        flag(&self.solid, block)
+        !self.shape(block).is_empty()
+    }
+
+    /// What the block stops bodies with (nothing for plants and liquids).
+    pub fn shape(&self, block: BlockId) -> Shape {
+        (self.shapes.get(usize::from(block.0)))
+            .copied()
+            .unwrap_or(Shape::Empty)
     }
 
     /// Placing while aiming at it replaces it (plants).

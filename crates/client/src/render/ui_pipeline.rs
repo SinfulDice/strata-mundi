@@ -16,7 +16,7 @@ pub struct UiPipeline {
     pipeline: wgpu::RenderPipeline,
     uniform: wgpu::Buffer,
     bind_group: wgpu::BindGroup,
-    atlas_size: f32,
+    atlas_size: [f32; 2],
     vertices: StreamBuffer,
     indices: StreamBuffer,
     atlas: wgpu::Texture,
@@ -107,7 +107,7 @@ impl UiPipeline {
             pipeline: create_pipeline(device, &pipeline_layout, color_format),
             uniform,
             bind_group,
-            atlas_size: atlas.width() as f32,
+            atlas_size: [atlas.width() as f32, atlas.height() as f32],
             vertices: StreamBuffer::new("ui vertices", wgpu::BufferUsages::VERTEX),
             indices: StreamBuffer::new("ui indices", wgpu::BufferUsages::INDEX),
             atlas: texture,
@@ -154,8 +154,8 @@ impl UiPipeline {
             size: [
                 size.0 as f32,
                 size.1 as f32,
-                self.atlas_size,
-                self.atlas_size,
+                self.atlas_size[0],
+                self.atlas_size[1],
             ],
         };
         gpu.queue

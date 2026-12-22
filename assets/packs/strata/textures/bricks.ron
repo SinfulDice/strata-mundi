@@ -1,0 +1,27 @@
+// Small bricks in pale mortar.
+Sprite(
+    colors: {
+        'm': ("brick_mortar", 1),
+        's': ("brick", 0),
+        'S': ("brick", 1),
+        'H': ("brick", 2),
+    },
+    rows: [
+        "HSSSSSSmHSSSSSSm",
+        "SSSSSSsmSSSSSSsm",
+        "sssssssmsssssssm",
+        "mmmmmmmmmmmmmmmm",
+        "SSSmHSSSSSSmHSSS",
+        "SSsmSSSSSSsmSSSS",
+        "sssmsssssssmssss",
+        "mmmmmmmmmmmmmmmm",
+        "HSSSSSSmHSSSSSSm",
+        "SSSSSSsmSSSSSSsm",
+        "sssssssmsssssssm",
+        "mmmmmmmmmmmmmmmm",
+        "SSSmHSSSSSSmHSSS",
+        "SSsmSSSSSSsmSSSS",
+        "sssmsssssssmssss",
+        "mmmmmmmmmmmmmmmm",
+    ],
+)

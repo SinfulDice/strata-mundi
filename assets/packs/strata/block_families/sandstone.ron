@@ -1,0 +1,10 @@
+// Sandstones.
+BlockFamily(
+    materials: ["strata:sandstone", "strata:red_sandstone"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:cut": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:chiseled": Variant(),
+        "strata:pillar": Variant(),
+    },
+)

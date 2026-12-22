@@ -1,0 +1,9 @@
+// Overgrown with moss, brought by a vine.
+BlockForm(
+    id: "mossy_{}",
+    on: Some("strata:bricks"),
+    category: Some("strata:building"),
+    textures: Some(All(Overlay(ramp: "vine", pattern: Patches(cover: 0.42)))),
+    recipe: Some(FormRecipe(pattern: ["#V"], key: {'V': Item("strata:vine")}, count: 1)),
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

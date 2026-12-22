@@ -1,0 +1,13 @@
+// Stone; its bricks, polished and carved stone are the blocks of the same names.
+BlockFamily(
+    materials: ["strata:stone"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:polished": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:bricks": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:cracked": Variant(),
+        "strata:mossy": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:chiseled": Variant(),
+        "strata:pillar": Variant(),
+    },
+)

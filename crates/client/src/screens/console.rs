@@ -303,10 +303,7 @@ mod tests {
         assert_eq!(complete("/ti", &content), "/time ");
         assert_eq!(complete("/time s", &content), "/time set ");
         assert_eq!(complete("/time set no", &content), "/time set noon ");
-        assert_eq!(
-            complete("/give sandst", &content),
-            "/give strata:sandstone "
-        );
+        assert_eq!(complete("/give lanter", &content), "/give strata:lantern ");
         assert_eq!(complete("/zzz", &content), "/zzz");
         let hint = hint("/g", &content, "fr");
         assert!(hint.contains("give") && hint.contains("gamemode"));

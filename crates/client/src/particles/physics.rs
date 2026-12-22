@@ -1,14 +1,15 @@
-//! Movement of one particle: gravity, drag and stops on full blocks, axis by axis.
+//! Movement of one particle: gravity, drag and stops on solid blocks, axis by axis.
 
 use super::pool::LiveParticle;
 use glam::DVec3;
 use strata_core::content::Particle;
 use strata_core::coords::BlockPos;
+use strata_core::shape::Shape;
 
 /// What a cell does to particles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Cell {
-    pub solid: bool,
+    pub shape: Shape,
     pub liquid: bool,
 }
 
@@ -74,7 +75,7 @@ fn accelerate(particle: &mut LiveParticle, def: &Particle, dt: f32) {
     }
 }
 
-/// Moves by the particle's velocity; `true` when it came down on a full block.
+/// Moves by the particle's velocity; `true` when it came down on a block.
 fn travel(
     particle: &mut LiveParticle,
     def: &Particle,
@@ -92,7 +93,7 @@ fn travel(
         }
     }
     particle.on_ground =
-        def.collides && cell(cell_of(particle.position - DVec3::Y * GAP * 2.0)).solid;
+        def.collides && stopped(particle.position - DVec3::Y * GAP * 2.0, cell).is_some();
     landed
 }
 
@@ -108,19 +109,28 @@ fn move_axis(
     }
     let mut moved = particle.position;
     moved[axis] += delta;
-    if !collides || !cell(cell_of(moved)).solid {
+    let Some((bottom, top)) = collides.then(|| stopped(moved, cell)).flatten() else {
         particle.position = moved;
         return false;
-    }
+    };
     particle.velocity[axis] = 0.0;
     if axis != 1 {
         return false;
     }
-    let block = moved.y.floor();
-    particle.position.y = if delta < 0.0 {
-        block + 1.0
-    } else {
-        block - GAP
-    };
+    particle.position.y = if delta < 0.0 { top } else { bottom - GAP };
     delta < 0.0
+}
+
+/// Bottom and top of the box `position` would be inside.
+fn stopped(position: DVec3, cell: &impl Fn(BlockPos) -> Cell) -> Option<(f64, f64)> {
+    let shape = cell(cell_of(position)).shape;
+    let floor = position.floor();
+    if shape.is_full() {
+        return Some((floor.y, floor.y + 1.0));
+    }
+    let point = (position - floor).to_array();
+    let hit =
+        |(min, max): &([f64; 3], [f64; 3])| (0..3).all(|i| (min[i]..max[i]).contains(&point[i]));
+    let (min, max) = (shape.boxes().iter().map(|b| b.bounds())).find(hit)?;
+    Some((floor.y + min[1], floor.y + max[1]))
 }

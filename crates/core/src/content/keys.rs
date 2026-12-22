@@ -59,6 +59,7 @@ impl Content {
             .map(|id| id.translation_key("damage"));
         let mut keys: Vec<String> = blocks
             .chain(tags)
+            .chain(self.families.translation_keys())
             .chain(items)
             .chain(tools)
             .chain(tiers)

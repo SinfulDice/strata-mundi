@@ -8,9 +8,7 @@ use glam::DVec3;
 use strata_core::content::Face;
 use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_core::light::section_index;
-use strata_core::light::{
-    Channel, ColumnLight, LightTable, Lighting, PackedLight, SectionLight, attenuate,
-};
+use strata_core::light::{Channel, ColumnLight, LightTable, Lighting, PackedLight, SectionLight};
 
 /// Height above an entity's position where its light is read (above the water a boat floats in).
 const ENTITY_LIGHT_HEIGHT: f64 = 0.5;
@@ -103,12 +101,8 @@ impl ClientWorld {
         for channel in Channel::ALL {
             let around = Face::ALL.iter().filter_map(|&face| {
                 let near = self.computed_light(pos.neighbour(face))?;
-                Some(attenuate(
-                    channel,
-                    near.get(channel),
-                    face.opposite(),
-                    table.opacity(block),
-                ))
+                let from = self.block_at(pos.neighbour(face));
+                Some(table.passing(channel, near.get(channel), (from, face.opposite()), block))
             });
             let own = match channel {
                 Channel::Block => table.emission(block),

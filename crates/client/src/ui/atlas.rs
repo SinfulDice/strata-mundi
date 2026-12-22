@@ -1,22 +1,24 @@
 use super::rect::Rect;
 use strata_core::content::{Content, Face, ItemKind, RenderKind};
 use strata_core::font::Font;
-use strata_core::texture::{Rgba, RgbaImage, block_icon, upscale};
+use strata_core::texture::{Rgba, RgbaImage, shape_icon, upscale};
 
-/// Twice `MAX_FONT_ATLAS`: the font (top) always fits, icons fill the rest.
-const ATLAS_SIZE: u32 = 1024;
+/// Twice `MAX_FONT_ATLAS` high: the font (top left) always fits, icons fill the rest.
+const ATLAS_WIDTH: u32 = 2048;
+const ATLAS_HEIGHT: u32 = 1024;
 /// World captures (16:9), drawn into slots at the bottom of the atlas when needed.
 pub const ICON_SIZE: (u32, u32) = (96, 54);
 const WORLD_ICON_SLOTS: u32 = 20;
-const WORLD_ICONS_PER_ROW: u32 = ATLAS_SIZE / ICON_SIZE.0;
+const WORLD_ICONS_PER_ROW: u32 = ATLAS_WIDTH / ICON_SIZE.0;
 /// First row kept free for world captures.
 const WORLD_ICONS_TOP: u32 =
-    ATLAS_SIZE - WORLD_ICON_SLOTS.div_ceil(WORLD_ICONS_PER_ROW) * ICON_SIZE.1;
+    ATLAS_HEIGHT - WORLD_ICON_SLOTS.div_ceil(WORLD_ICONS_PER_ROW) * ICON_SIZE.1;
 /// The map of the generation editor, above the world captures.
 const PREVIEW_SIZE: u32 = 96;
 const PREVIEW_TOP: u32 = WORLD_ICONS_TOP - PREVIEW_SIZE;
 /// Icons are drawn twice the texture resolution (crisp at the 16-pixel slot size scaled up).
 const MAX_ICON: u32 = 64;
+const MIN_ICON: u32 = 16;
 
 /// One texture holding everything the interface draws: font, item icons, a white pixel.
 pub struct UiAtlas {
@@ -29,29 +31,26 @@ pub struct UiAtlas {
 
 impl UiAtlas {
     pub fn build(content: &Content, font: Font) -> Self {
-        let mut image = RgbaImage::new(ATLAS_SIZE, ATLAS_SIZE, Rgba([0; 4]));
+        let mut image = RgbaImage::new(ATLAS_WIDTH, ATLAS_HEIGHT, Rgba([0; 4]));
         image.draw(&font.atlas, 0, 0);
         let white_y = font.atlas.height();
         image.set(0, white_y, Rgba([255; 4]));
         let white = Rect::new(0, white_y as i32, 1, 1);
-        let icon_size = (content.textures.resolution * 2).min(MAX_ICON);
-        let mut shelf = (0u32, white_y + 2);
+        let font_corner = (font.atlas.width(), white_y + 2);
+        let wanted = (content.textures.resolution * 2).min(MAX_ICON);
+        let icon_size = fitting_icon(content.items.len(), wanted, font_corner);
+        let mut places = icon_places(icon_size, font_corner);
         let icons = content
             .items
             .iter()
             .map(|(_, _, item)| {
                 let icon = item_icon(content, item.kind, icon_size)?;
-                if shelf.0 + icon_size > ATLAS_SIZE {
-                    shelf = (0, shelf.1 + icon_size);
-                }
-                if shelf.1 + icon_size > PREVIEW_TOP {
+                let Some((x, y)) = places.next() else {
                     tracing::warn!("interface atlas full: some item icons are missing");
                     return None;
-                }
-                image.draw(&icon, shelf.0, shelf.1);
-                let rect = Rect::new(shelf.0 as i32, shelf.1 as i32, icon_size, icon_size);
-                shelf.0 += icon_size;
-                Some(rect)
+                };
+                image.draw(&icon, x, y);
+                Some(Rect::new(x as i32, y as i32, icon_size, icon_size))
             })
             .collect();
         Self {
@@ -93,6 +92,24 @@ impl UiAtlas {
     }
 }
 
+/// Cells for icons of `size` pixels, around the corner the font takes.
+fn icon_places(size: u32, font: (u32, u32)) -> impl Iterator<Item = (u32, u32)> {
+    let rows = (0..PREVIEW_TOP / size).map(move |row| row * size);
+    rows.flat_map(move |y| {
+        let first = if y < font.1 { font.0.div_ceil(size) } else { 0 };
+        (first..ATLAS_WIDTH / size).map(move |column| (column * size, y))
+    })
+}
+
+/// The largest icons, `wanted` pixels at most, of which `count` fit.
+fn fitting_icon(count: usize, wanted: u32, font: (u32, u32)) -> u32 {
+    let mut size = wanted;
+    while size > MIN_ICON && icon_places(size, font).count() < count {
+        size /= 2;
+    }
+    size
+}
+
 /// Icon of an item: blocks drawn in three-quarter view, plants and other items flat.
 pub fn item_icon(content: &Content, kind: ItemKind, size: u32) -> Option<RgbaImage> {
     let image = |layer| content.textures.images.get(layer);
@@ -103,13 +120,24 @@ pub fn item_icon(content: &Content, kind: ItemKind, size: u32) -> Option<RgbaIma
             if block.render == RenderKind::Cross {
                 return Some(upscale(face(Face::North)?, size));
             }
-            Some(block_icon(
-                face(Face::Up)?,
-                face(Face::South)?,
-                face(Face::East)?,
-                size,
-            ))
+            let faces = [face(Face::Up)?, face(Face::South)?, face(Face::East)?];
+            Some(shape_icon(block.item_shape(), faces, size))
         }
         ItemKind::Flat(texture) => Some(upscale(image(texture)?, size)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn icons_shrink_until_they_all_fit_beside_the_font() {
+        let font = (512, 514);
+        assert_eq!(fitting_icon(1000, 32, font), 32);
+        assert_eq!(fitting_icon(1000, 64, font), 32);
+        let apart = |(x, y): (u32, u32)| x >= font.0 || y >= font.1;
+        assert!(icon_places(32, font).all(apart));
+        assert!(icon_places(32, font).all(|(_, y)| y + 32 <= PREVIEW_TOP));
     }
 }

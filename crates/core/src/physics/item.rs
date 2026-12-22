@@ -42,7 +42,7 @@ impl ItemBody {
 
 /// One tick of motion; returns whether the item moved.
 pub fn step_item(body: &mut ItemBody, size: f64, terrain: &impl Terrain) -> bool {
-    let solid = |x, y, z| terrain.solid(x, y, z);
+    let solid = |x, y, z| terrain.shape(x, y, z);
     let cell = body.position + DVec3::Y * (size / 2.0);
     let (x, y, z) = (
         cell.x.floor() as i32,
@@ -55,8 +55,8 @@ pub fn step_item(body: &mut ItemBody, size: f64, terrain: &impl Terrain) -> bool
         body.velocity.y -= GRAVITY;
         body.velocity *= AIR_DRAG;
     }
-    if body.aabb(size).collides(&solid) {
-        body.position.y = body.position.y.floor() + 1.0;
+    if let Some(top) = body.aabb(size).lowest_top_inside(&solid) {
+        body.position.y = top;
         body.velocity = DVec3::ZERO;
     }
     let start = body.position;

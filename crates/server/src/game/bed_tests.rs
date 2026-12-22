@@ -5,6 +5,7 @@ use super::tests::{World, block, mine, wait};
 use super::vitals_tests::{id, put_block, set_health};
 use super::*;
 use strata_core::content::Face;
+use strata_core::raycast::RayHit;
 use strata_core::survival::engine;
 use strata_protocol::ServerMessage;
 use strata_protocol::commands::Feedback;
@@ -18,8 +19,11 @@ fn bedroom() -> World {
     let mut w = survival();
     put(&mut w, 0, "strata:red_bed", 1);
     let bed = block(&w.content, "strata:red_bed");
-    w.game
-        .place_block(&mut w.loader, BlockPos::new(8, 63, 6), Face::Up, bed);
+    w.game.place_block(
+        &mut w.loader,
+        RayHit::middle(BlockPos::new(8, 63, 6), Face::Up),
+        bed,
+    );
     wait(&mut w, 2);
     w.game.take_messages();
     w

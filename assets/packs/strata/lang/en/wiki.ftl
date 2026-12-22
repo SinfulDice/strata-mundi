@@ -225,3 +225,6 @@ wiki-advancements-hint = Hint
 wiki-advancements-parent = After
 wiki-advancements-reward = Reward
 wiki-advancements-hidden = (hidden until the one before)
+wiki-family = Blocks of the same material
+wiki-family-note = All these blocks keep the hardness, tool, reach and flammability of the material.
+wiki-mechanic-building-blocks = Building blocks: slabs, stairs, walls and bricks

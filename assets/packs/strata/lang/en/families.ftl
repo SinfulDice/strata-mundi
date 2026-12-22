@@ -1,0 +1,30 @@
+# Names put together for the block families (block_families/). A base block gives `.of`
+# (its name in « Oak Stairs ») when it differs from its own name.
+block-strata-bricks = Bricks
+    .of = Brick
+block-strata-mud_bricks = Mud Bricks
+    .of = Mud Brick
+block-strata-red_sandstone = Red Sandstone
+block-form-strata-slab = { $of } Slab
+block-form-strata-stairs = { $of } Stairs
+block-form-strata-wall = { $of } Wall
+block-form-strata-pillar = { $of } Pillar
+block-form-strata-beam = { $of } Beam
+block-form-strata-bricks = { $of } Bricks
+    .of = { $of } Brick
+block-form-strata-polished = Polished { $name }
+    .of = Polished { $of }
+block-form-strata-cut = Cut { $name }
+    .of = Cut { $of }
+block-form-strata-chiseled = Chiseled { $name }
+    .of = Chiseled { $of }
+block-form-strata-cracked = Cracked { $name }
+    .of = Cracked { $of }
+block-form-strata-mossy = Mossy { $name }
+    .of = Mossy { $of }
+category-strata-shapes = Slabs, Stairs and Walls
+tag-strata-slabs = any slab
+tag-strata-stairs = any stairs
+tag-strata-walls = any wall
+tag-strata-wooden_slabs = any wooden slab
+tag-strata-wooden_shapes = wooden stairs and beams

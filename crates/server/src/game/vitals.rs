@@ -195,7 +195,8 @@ impl Game {
             calm(eye_cell).is_some_and(|cell| eyes.y < f64::from(eye_cell.y) + cell.surface);
         let mut around = Surroundings {
             underwater,
-            buried: terrain.solid(eye_cell.x, eye_cell.y, eye_cell.z)
+            buried: (terrain.shape(eye_cell.x, eye_cell.y, eye_cell.z))
+                .contains((eyes - eyes.floor()).to_array())
                 && loader.block(eye_cell).is_some(),
             ..Surroundings::default()
         };

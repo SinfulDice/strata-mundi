@@ -12,7 +12,7 @@ mod tests;
 pub use storage::{Channel, ColumnLight, MAX_LIGHT, PackedLight, SectionLight, section_index};
 
 use crate::chunk::Column;
-use crate::content::{Block, BlockId, Content, Face};
+use crate::content::{Block, BlockId, Content, Face, RenderKind};
 use crate::coords::{BlockPos, ColumnHasher, ColumnMap, ColumnPos, SECTION_SIZE, WORLD_HEIGHT};
 use std::borrow::Borrow;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -26,14 +26,26 @@ pub type LightSection = (ColumnPos, usize);
 pub struct LightTable {
     opacity: Vec<u8>,
     emission: Vec<u8>,
+    /// Sides a block that lets light in (slab, stairs) still stops it at, as bits by
+    /// `Face::index`.
+    walls: Vec<u8>,
 }
 
 impl LightTable {
     pub fn new<'a>(blocks: impl Iterator<Item = &'a Block>) -> Self {
-        let (opacity, emission) = blocks
-            .map(|block| (block.light_opacity, block.light_emission))
-            .unzip();
-        Self { opacity, emission }
+        let mut table = Self::default();
+        for block in blocks {
+            table.opacity.push(block.light_opacity);
+            table.emission.push(block.light_emission);
+            let partial = block.solid && !block.shape.is_full();
+            let walls = if partial && block.render == RenderKind::Opaque {
+                block.shape.covered()
+            } else {
+                0
+            };
+            table.walls.push(walls);
+        }
+        table
     }
 
     pub fn from_content(content: &Content) -> Self {
@@ -49,6 +61,33 @@ impl LightTable {
             .unwrap_or(MAX_LIGHT)
     }
 
+    /// Whether light is stopped at the side `face` of a block open elsewhere.
+    #[inline]
+    fn walled(&self, id: BlockId, face: Face) -> bool {
+        self.walls(id) & (1 << face.index()) != 0
+    }
+
+    #[inline]
+    fn walls(&self, id: BlockId) -> u8 {
+        self.walls.get(usize::from(id.0)).copied().unwrap_or(0)
+    }
+
+    /// Light getting from a block lit at `level` into its neighbour through its side
+    /// `toward`: `attenuate`, unless either block has a wall there.
+    #[inline]
+    pub fn passing(
+        &self,
+        channel: Channel,
+        level: u8,
+        (from, toward): (BlockId, Face),
+        into: BlockId,
+    ) -> u8 {
+        if self.walled(from, toward) || self.walled(into, toward.opposite()) {
+            return 0;
+        }
+        attenuate(channel, level, toward, self.opacity(into))
+    }
+
     #[inline]
     pub fn emission(&self, id: BlockId) -> u8 {
         self.emission.get(usize::from(id.0)).copied().unwrap_or(0)
@@ -56,6 +95,7 @@ impl LightTable {
 
     fn changes_light(&self, channel: Channel, old: BlockId, new: BlockId) -> bool {
         self.opacity(old) != self.opacity(new)
+            || self.walls(old) != self.walls(new)
             || (channel == Channel::Block && self.emission(old) != self.emission(new))
     }
 }

@@ -74,6 +74,8 @@ pub enum WorldAction {
     Place {
         against: BlockPos,
         face: Face,
+        /// Where on the block (`RayHit::at`): slabs and stairs follow it.
+        at: [u8; 3],
         block: BlockId,
     },
     /// Use `item` (held in the hotbar) on `face` of the block at `against` (buckets).

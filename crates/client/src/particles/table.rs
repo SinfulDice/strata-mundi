@@ -3,11 +3,13 @@
 use strata_core::content::{
     BlockId, BlockParticles, BlockTint, Content, Face, Particle, ParticleId, TextureId,
 };
+use strata_core::shape::Shape;
 
 #[derive(Debug, Clone, Copy)]
 pub struct ParticleBlock {
     /// Stops particles (and the player).
     pub solid: bool,
+    pub shape: Shape,
     pub liquid: bool,
     /// Taken by a placed block like air (plants).
     pub replaceable: bool,
@@ -20,6 +22,7 @@ impl Default for ParticleBlock {
     fn default() -> Self {
         Self {
             solid: false,
+            shape: Shape::Empty,
             liquid: false,
             replaceable: false,
             particles: BlockParticles::default(),
@@ -42,6 +45,7 @@ impl ParticleTable {
             .iter()
             .map(|(_, _, block)| ParticleBlock {
                 solid: block.solid,
+                shape: block.barrier(),
                 liquid: block.fluid.is_some(),
                 replaceable: block.replaceable,
                 particles: block.particles,

@@ -1,0 +1,15 @@
+// The planks of every tree.
+BlockFamily(
+    materials: ["strata:oak_planks", "strata:birch_planks", "strata:fir_planks", "strata:jungle_planks", "strata:acacia_planks"],
+    strip: Some("_planks"),
+    cutting: false,
+    tags: {
+        "strata:slab": ["strata:wooden_slabs"],
+        "strata:stairs": ["strata:wooden_shapes"],
+        "strata:beam": ["strata:wooden_shapes"],
+    },
+    shapes: ["strata:slab", "strata:stairs"],
+    variants: {
+        "strata:beam": Variant(),
+    },
+)

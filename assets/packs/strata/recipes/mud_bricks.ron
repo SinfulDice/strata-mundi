@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["MF", "FM"],
+    key: {'M': Item("strata:mud"), 'F': Item("strata:plant_fiber")},
+    result: Result(item: "strata:mud_bricks", count: 2),
+)

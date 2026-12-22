@@ -12,15 +12,16 @@ use crate::inventory::ClientInventory;
 use crate::look::apply_look;
 use crate::player::LocalPlayer;
 use crate::prediction::predicted_change;
-use crate::render::Renderer;
+use crate::render::{Outline, Renderer};
 use crate::settings::ControlSettings;
 use crate::sky::DayClock;
 use crate::streaming::WorldView;
 use glam::DVec3;
 use strata_core::cinematic::Cinematic;
+use strata_core::content::HitShape;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
-use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput, Terrain, TerrainFns, solid_at};
+use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput, Terrain, TerrainFns, shape_at};
 use strata_core::sky::DayCycle;
 use strata_protocol::commands::Feedback;
 use strata_protocol::{
@@ -207,6 +208,7 @@ impl Gameplay {
             radius,
             target: self.interaction.target,
             held,
+            yaw: self.camera.yaw,
         });
     }
 
@@ -238,8 +240,13 @@ impl Gameplay {
         let content = &self.info.content;
         let gear = held_gear(&self.inventory, content);
         let yaw = self.camera.yaw;
-        overlays.outline =
-            (self.interaction.target).map(|hit| outline_box(hit, &gear, yaw, world, content));
+        overlays.outline = (self.interaction.target).map(|hit| {
+            let (low, high) = outline_box(hit, &gear, yaw, world, content);
+            match self.info.hit_box(world.block_at(hit.block)) {
+                Some(HitShape::Shape(shape)) if low == high => Outline::Shape(low, shape),
+                _ => Outline::Area(low, high),
+            }
+        });
         let mining = &mut self.interaction.mining;
         overlays.cracks = mining.draws(world, &self.info, self.camera.position);
         for (pos, face) in mining.hits.drain(..) {
@@ -266,6 +273,7 @@ impl Gameplay {
                 &self.view.world,
                 action,
                 body.as_ref(),
+                self.camera.yaw,
                 creative,
             )
         });
@@ -357,7 +365,7 @@ impl Gameplay {
     }
 }
 
-/// The same solidity and liquid rules as the server (`solid_at`), on the client's copy
+/// The same solidity and liquid rules as the server (`shape_at`), on the client's copy
 /// of the world; with `before: Some(input)`, as the server had it when it applied that
 /// input (the cells predicted by later clicks keep the server's block).
 fn terrain<'a>(
@@ -373,8 +381,8 @@ fn terrain<'a>(
     };
     TerrainFns {
         solid: move |x, y, z| {
-            solid_at(BlockPos::new(x, y, z), border, |pos| {
-                view.world.is_loaded(pos).then(|| info.is_solid(block(pos)))
+            shape_at(BlockPos::new(x, y, z), border, |pos| {
+                view.world.is_loaded(pos).then(|| info.shape(block(pos)))
             })
         },
         liquid: move |x, y, z| info.liquid(block(BlockPos::new(x, y, z))),

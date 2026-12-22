@@ -1,0 +1,13 @@
+// The rocks around the iron and copper deposits.
+BlockFamily(
+    materials: ["strata:ferrous_rock", "strata:verdigris_rock"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:polished": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:bricks": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:cracked": Variant(),
+        "strata:mossy": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:chiseled": Variant(),
+        "strata:pillar": Variant(),
+    },
+)

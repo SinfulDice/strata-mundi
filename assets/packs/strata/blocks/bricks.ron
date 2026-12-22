@@ -1,0 +1,9 @@
+// Terracotta cut small and laid in mortar.
+Block(
+    textures: All("strata:bricks"),
+    hardness: 2.0,
+    tool: Some(BlockTool(kind: "strata:pickaxe", required: true)),
+    sound: Some("strata:stone"),
+    category: Some("strata:building"),
+    overhang: Some(6),
+)

@@ -1,6 +1,7 @@
+use super::forms::Laying;
 use crate::content::{
-    Attachment, BlockId, Content, Face, FireDef, Flammability, Fluid, FluidLevel, FluidState,
-    Orientation, Support,
+    Attachment, BlockId, Content, Face, FireDef, Flammability, Fluid, FluidLevel, FluidState, Form,
+    Orientation, RenderKind, Support,
 };
 use crate::structure::StructureRules;
 use std::collections::BTreeMap;
@@ -16,6 +17,11 @@ pub struct UpdateRules {
 #[derive(Debug, Clone, Copy, Default)]
 struct Traits {
     solid: bool,
+    /// Its sides are whole faces of solid, opaque matter (bits by `Face::index`).
+    covered: u8,
+    /// Sides something may stand on or lean against.
+    holding: u8,
+    form: Option<Form>,
     support: Option<Support>,
     orientation: Option<Orientation>,
     attachment: Option<Attachment>,
@@ -45,6 +51,15 @@ impl UpdateRules {
             .iter()
             .map(|(id, _, block)| Traits {
                 solid: block.solid,
+                covered: match block.solid && block.render == RenderKind::Opaque {
+                    true => block.shape.covered(),
+                    false => 0,
+                },
+                holding: Face::ALL
+                    .into_iter()
+                    .filter(|&face| block.solid && block.shape.holds(face))
+                    .fold(0, |bits, face| bits | (1 << face.index())),
+                form: block.form,
                 support: block.support(),
                 orientation: block.orientation,
                 attachment: block.attachment,
@@ -85,6 +100,26 @@ impl UpdateRules {
         self.traits(block).solid
     }
 
+    pub fn form(&self, block: BlockId) -> Option<Form> {
+        self.traits(block).form
+    }
+
+    /// Whether the side `face` of `block` is whole, solid and opaque.
+    pub(super) fn covers(&self, block: BlockId, face: Face) -> bool {
+        self.traits(block).covered & (1 << face.index()) != 0
+    }
+
+    /// Whether something may stand on or lean against the side `face` of `block`.
+    pub fn holds(&self, block: BlockId, face: Face) -> bool {
+        self.traits(block).holding & (1 << face.index()) != 0
+    }
+
+    /// A thing standing on what is beneath it (a torch, a flower).
+    pub(super) fn stands(&self, block: BlockId) -> bool {
+        let support = self.traits(block).support;
+        support.is_some_and(|support| support.side == Face::Down)
+    }
+
     pub fn fluid_state(&self, block: BlockId) -> Option<FluidState> {
         self.traits(block).fluid
     }
@@ -105,13 +140,13 @@ impl UpdateRules {
         if chained || support.or.is_some_and(|other| cell == Cell::Block(other)) {
             return Some(true);
         }
-        let held = self.cell_is_solid(cell);
+        let held = self.cell_holds(cell, support.side.opposite());
         if !support.walls || held == Some(true) {
             return held;
         }
         let mut walls = Some(false);
         for side in [Face::North, Face::South, Face::East, Face::West] {
-            match self.cell_is_solid(neighbour(side)) {
+            match self.cell_holds(neighbour(side), side.opposite()) {
                 Some(true) => return Some(true),
                 None => walls = None,
                 Some(false) => {}
@@ -127,10 +162,15 @@ impl UpdateRules {
     pub fn placed_variant(
         &self,
         block: BlockId,
-        clicked: Face,
+        laying: impl Into<Laying>,
         neighbour: impl Fn(Face) -> Cell,
     ) -> Option<BlockId> {
+        let laying = laying.into();
+        let clicked = laying.clicked;
         let traits = self.traits(block);
+        if let Some(form) = traits.form {
+            return Some(self.laid_form(form, laying, neighbour));
+        }
         if let Some(attachment) = traits.attachment {
             for (_, variant) in attachment.candidates(clicked.opposite()) {
                 if self.is_supported(variant, &neighbour)? {
@@ -150,6 +190,14 @@ impl UpdateRules {
             Cell::Unloaded => None,
             Cell::Wall => Some(true),
             Cell::Block(block) => Some(self.is_solid(block)),
+        }
+    }
+
+    /// `cell_is_solid`, for what leans on its side `face`.
+    fn cell_holds(&self, cell: Cell, face: Face) -> Option<bool> {
+        match cell {
+            Cell::Block(block) => Some(self.holds(block, face)),
+            _ => self.cell_is_solid(cell),
         }
     }
 

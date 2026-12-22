@@ -346,7 +346,8 @@ fn attached_variants_are_aimed_where_they_are_drawn() {
     let (content, _) = load(&game_packs());
     let aim = |name: &str| {
         let key = content.blocks.key(&id(name)).unwrap();
-        content.blocks.get(key).unwrap().hit_box().unwrap()
+        let hit = content.blocks.get(key).unwrap().hit_box().unwrap();
+        hit.boxes().next().unwrap()
     };
     assert_eq!(aim("strata:torch"), HitBox::PLANT);
     let hanging = aim("strata:lantern__ceiling");

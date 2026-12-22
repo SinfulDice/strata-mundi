@@ -18,10 +18,16 @@ pub use item::{ItemBody, step_item};
 pub use swim::LiquidCell;
 
 use crate::coords::{BlockPos, WORLD_HEIGHT};
+use crate::shape::Shape;
 
 /// The world as movement sees it: what stops a body, and what it can swim in.
 pub trait Terrain {
     fn solid(&self, x: i32, y: i32, z: i32) -> bool;
+
+    /// What the block stops bodies with: the whole cell unless it says otherwise.
+    fn shape(&self, x: i32, y: i32, z: i32) -> Shape {
+        self.solid(x, y, z).into()
+    }
 
     fn liquid(&self, _x: i32, _y: i32, _z: i32) -> Option<LiquidCell> {
         None
@@ -38,6 +44,17 @@ pub trait Terrain {
     }
 }
 
+/// What stops a moving box: a solidity test, or the shape of each block.
+pub trait Solids {
+    fn at(&self, x: i32, y: i32, z: i32) -> Shape;
+}
+
+impl<S: Into<Shape>, F: Fn(i32, i32, i32) -> S> Solids for F {
+    fn at(&self, x: i32, y: i32, z: i32) -> Shape {
+        self(x, y, z).into()
+    }
+}
+
 /// A plain solidity test is a world without liquids.
 impl<F: Fn(i32, i32, i32) -> bool> Terrain for F {
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {
@@ -45,7 +62,7 @@ impl<F: Fn(i32, i32, i32) -> bool> Terrain for F {
     }
 }
 
-/// A world given by three lookups: solidity, liquids and what is climbed.
+/// A world given by three lookups: shapes (or solidity), liquids and what is climbed.
 pub struct TerrainFns<S, L, C> {
     pub solid: S,
     pub liquid: L,
@@ -54,7 +71,7 @@ pub struct TerrainFns<S, L, C> {
 
 impl<S, L, C> Terrain for TerrainFns<S, L, C>
 where
-    S: Fn(i32, i32, i32) -> bool,
+    S: Solids,
     L: Fn(i32, i32, i32) -> Option<LiquidCell>,
     C: Fn(i32, i32, i32) -> bool,
 {
@@ -63,7 +80,11 @@ where
     }
 
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {
-        (self.solid)(x, y, z)
+        !self.shape(x, y, z).is_empty()
+    }
+
+    fn shape(&self, x: i32, y: i32, z: i32) -> Shape {
+        self.solid.at(x, y, z)
     }
 
     fn liquid(&self, x: i32, y: i32, z: i32) -> Option<LiquidCell> {
@@ -76,8 +97,16 @@ where
 /// movement, `None` when its column is not loaded (solid, so nobody falls through a world
 /// that has not arrived yet).
 pub fn solid_at(pos: BlockPos, border: i32, block: impl Fn(BlockPos) -> Option<bool>) -> bool {
+    !shape_at(pos, border, |pos| block(pos).map(Shape::from)).is_empty()
+}
+
+/// `solid_at` with the shape of each block.
+pub fn shape_at(pos: BlockPos, border: i32, block: impl Fn(BlockPos) -> Option<Shape>) -> Shape {
     if pos.y < 0 || !pos.is_inside_border(border) {
-        return true;
+        return Shape::Full;
     }
-    pos.y < WORLD_HEIGHT && block(pos).unwrap_or(true)
+    if pos.y >= WORLD_HEIGHT {
+        return Shape::Empty;
+    }
+    block(pos).unwrap_or(Shape::Full)
 }

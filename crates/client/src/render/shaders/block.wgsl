@@ -103,8 +103,8 @@ fn variant_layer(input: VertexOutput) -> u32 {
     if images < 2u {
         return input.layer;
     }
-    // Faces lie on block boundaries: step back half a block to stand inside the block.
-    let inside = input.local - face_normal(input.face) * 0.5;
+    // Faces lie on block boundaries (or within, for slabs): step back to stand inside.
+    let inside = input.local - face_normal(input.face) * 0.03125;
     let block = vec3<i32>(floor(inside)) + section.origin.xyz;
     let start = entry >> 8u;
     let roll = position_hash(block) % max(variants[start + images - 1u], 1u);
@@ -124,8 +124,13 @@ fn vs_main(
     @location(1) texture: u32,
     @location(2) tint: u32,
 ) -> VertexOutput {
+    // Parts of slabs, stairs and walls: sixteenths take the place of the liquid fields.
+    let shaped = (geometry >> 30u) & 1u;
+    let whole = 1.0 - f32(shaped);
+    let fine = vec3<f32>(f32((texture >> 16u) & 15u), f32(tint >> 28u), f32((texture >> 20u) & 15u))
+        * f32(shaped) / 16.0;
     // Liquid surfaces are lowered by `drop` sixteenths; sides keep their texture scale.
-    let drop = f32((texture >> 16u) & 15u) / 16.0;
+    let drop = f32((texture >> 16u) & 15u) / 16.0 * whole;
     // Wall torches: planes moved `nudge` sixteenths toward the wall `lean` (a face).
     let lean = (tint >> 25u) & 7u;
     let nudge = face_normal(select(6u, lean, lean != 0u)) * f32(tint >> 28u) / 16.0;
@@ -133,12 +138,13 @@ fn vs_main(
         f32(geometry & 31u),
         f32((geometry >> 5u) & 31u) - drop,
         f32((geometry >> 10u) & 31u),
-    ) + nudge;
+    ) + nudge + fine;
     let face = (geometry >> 15u) & 7u;
     let ao = (geometry >> 18u) & 3u;
-    let speed = surface_speed((texture >> 20u) & 3u);
+    let speed = surface_speed((texture >> 20u) & 3u) * whole;
     let time = camera.effects.x;
-    var uv = vec2<f32>(f32((geometry >> 20u) & 31u), f32((geometry >> 25u) & 31u));
+    var uv = vec2<f32>(f32((geometry >> 20u) & 31u), f32((geometry >> 25u) & 31u))
+        * mix(1.0, 0.0625, f32(shaped));
     if face == 0u {
         uv += vec2<f32>(0.07, 0.11) * time * speed;
     } else if face >= 2u && face <= 5u {

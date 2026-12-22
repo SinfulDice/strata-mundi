@@ -8,6 +8,7 @@ use strata_core::content::Face;
 use strata_core::dimension::DimensionId;
 use strata_core::inventory::ItemRules;
 use strata_core::messages::{note_mark, note_message};
+use strata_core::raycast::RayHit;
 use strata_core::survival::engine;
 use strata_protocol::InventoryRequest;
 
@@ -98,8 +99,11 @@ fn without_a_bed_the_player_comes_back_to_the_camp_tent_then_to_their_bed() {
     w.game.set_look([0.0, 0.0]);
     put(&mut w, 0, "strata:red_bed", 1);
     let bed = block(&w.content, "strata:red_bed");
-    w.game
-        .place_block(&mut w.loader, BlockPos::new(8, 63, 6), Face::Up, bed);
+    w.game.place_block(
+        &mut w.loader,
+        RayHit::middle(BlockPos::new(8, 63, 6), Face::Up),
+        bed,
+    );
     wait(&mut w, 2);
     w.game.set_daylight(1.0);
     let foot = BlockPos::new(8, 64, 6);

@@ -5,6 +5,7 @@
 use super::Game;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use strata_core::content::Face;
 use strata_core::coords::BlockPos;
 use strata_core::physics::ItemBody;
 
@@ -50,13 +51,17 @@ impl Game {
             .for_each(|(_, d)| lift(&mut d.body));
     }
 
-    /// The bottom of the first non-solid cell above `pos`.
+    /// The top of the solid blocks piled from `pos` up.
     fn free_above(&self, loader: &ColumnLoader, pos: BlockPos) -> f64 {
-        let mut at = pos;
-        while loader.block(at).is_some_and(|b| self.rules.is_solid(b)) {
-            at = BlockPos::new(at.x, at.y + 1, at.z);
+        let (mut at, mut top) = (pos, f64::from(pos.y));
+        while let Some(shape) =
+            (loader.block(at).map(|b| self.rules.shape(b))).filter(|shape| !shape.is_empty())
+        {
+            let height = shape.boxes().iter().map(|b| b.bounds().1[1]);
+            top = f64::from(at.y) + height.fold(0.0, f64::max);
+            at = at.neighbour(Face::Up);
         }
-        f64::from(at.y)
+        top
     }
 }
 

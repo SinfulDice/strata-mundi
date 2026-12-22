@@ -292,3 +292,60 @@ fn an_edit_beside_an_unlit_neighbour_then_lighting_it_matches_a_fresh_computatio
     assert!(lighting.light_column(&world, &table(), east));
     assert_eq!(snapshot(&lighting), snapshot(&lit_all(&world)));
 }
+
+/// Slabs let light into their cell but not through their flat side.
+#[test]
+fn a_roof_of_slabs_keeps_the_dark_in() {
+    use crate::shape::Shape;
+    let slab = |shape| Block {
+        shape,
+        solid: true,
+        render: RenderKind::Opaque,
+        light_opacity: 0,
+        ..Block::air()
+    };
+    let stone = Block {
+        light_opacity: 15,
+        ..Block::air()
+    };
+    let blocks = [
+        Block::air(),
+        stone,
+        slab(Shape::LOWER_HALF),
+        slab(Shape::UPPER_HALF),
+    ];
+    let table = LightTable::new(blocks.iter());
+    let centre = [ColumnPos { x: 0, z: 0 }];
+    let room = BlockPos::new(8, GROUND + 1, 8);
+    for roof in [BlockId(2), BlockId(3)] {
+        let mut world = ground();
+        for x in 6..=10 {
+            for z in 6..=10 {
+                let side = x == 6 || x == 10 || z == 6 || z == 10;
+                set(
+                    &mut world,
+                    BlockPos::new(x, GROUND + 1, z),
+                    if side { STONE } else { AIR },
+                );
+                set(
+                    &mut world,
+                    BlockPos::new(x, GROUND + 2, z),
+                    if side { STONE } else { roof },
+                );
+            }
+        }
+        let mut lighting = Lighting::default();
+        lighting.light_column(&world, &table, centre[0]);
+        assert_eq!(lighting.light_at(room), Some(PackedLight::DARK), "{roof:?}");
+        let above = BlockPos::new(8, GROUND + 3, 8);
+        assert_eq!(lighting.light_at(above), Some(PackedLight::OPEN_SKY));
+        // Opened then closed again: the light goes in, then out.
+        let hole = BlockPos::new(8, GROUND + 2, 8);
+        set(&mut world, hole, AIR);
+        lighting.block_changed(&world, &table, hole, roof);
+        assert_eq!(lighting.light_at(room).map(|l| l.sky()), Some(15));
+        set(&mut world, hole, roof);
+        lighting.block_changed(&world, &table, hole, AIR);
+        assert_eq!(lighting.light_at(room), Some(PackedLight::DARK), "{roof:?}");
+    }
+}

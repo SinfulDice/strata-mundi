@@ -10,6 +10,7 @@ fn place(w: &mut World, id: u32, against: BlockPos) -> Vec<BlockChange> {
     let action = WorldAction::Place {
         against,
         face: Face::Up,
+        at: [8, 16, 8],
         block: planks,
     };
     w.game.request_action(&mut w.loader, ActionId(id), action)

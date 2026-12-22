@@ -2,26 +2,35 @@
 
 use super::Game;
 use crate::loader::{Bounded, ColumnLoader};
-use glam::DVec3;
 use strata_core::content::{BlockId, Face, Facing};
 use strata_core::coords::BlockPos;
-use strata_core::physics::Aabb;
-use strata_core::updates::{BlockChange, cell};
+use strata_core::raycast::RayHit;
+use strata_core::updates::{BlockChange, Laying, cell};
 
 impl Game {
     /// Validated placement into a free (non-solid) cell that no player stands in: next to
     /// a solid block, or in place of a replaceable one (plants). Turned blocks (logs)
     /// follow the clicked face, attached ones (torches) lean on the clicked block; plants
     /// and torches need their support. A bed puts its head down behind its foot.
+    /// A slab against half of its like, or in its cell, makes it whole.
     pub fn place_block(
         &mut self,
         loader: &mut ColumnLoader,
-        against: BlockPos,
-        face: Face,
+        hit: RayHit,
         block: BlockId,
     ) -> Vec<BlockChange> {
+        let RayHit {
+            block: against,
+            face,
+            ..
+        } = hit;
+        let completed = (against.is_valid(self.border))
+            .then(|| (self.rules.updates()).completed_slab(block, hit, |pos| loader.block(pos)))
+            .flatten();
         let extended = self.rope_end(loader, against, block);
-        let target = extended.or_else(|| self.placement_target(loader, against, face));
+        let target = (completed.map(|(pos, _)| pos))
+            .or(extended)
+            .or_else(|| self.placement_target(loader, against, face));
         let Some(target) = target else {
             return Vec::new();
         };
@@ -30,11 +39,13 @@ impl Game {
             loader,
             border: self.border,
         };
-        let variant = self
-            .rules
-            .updates()
-            .placed_variant(block, face, |side| cell(&world, target.neighbour(side)))
-            .map(|variant| self.facing_player(variant));
+        let laying = Laying::new(hit, self.look()[0]);
+        let variant = match completed {
+            Some((_, double)) => Some(double),
+            None => (self.rules.updates())
+                .placed_variant(block, laying, |side| cell(&world, target.neighbour(side)))
+                .map(|variant| self.facing_player(variant)),
+        };
         let bag = self.holds_bag_of(block);
         let held = self
             .held_item()
@@ -43,7 +54,7 @@ impl Game {
         let allowed = ((self.rules.is_placeable(block) && held) || bag)
             && self.may_place(block)
             && self.in_reach(reached)
-            && !self.blocks_a_player(target, block)
+            && !variant.is_some_and(|variant| self.blocks_a_player(target, variant))
             && head.is_some()
             && self.may_unroll_at(loader, target, block)
             && self.take_action();
@@ -98,17 +109,7 @@ impl Game {
     }
 
     pub(super) fn blocks_a_player(&self, pos: BlockPos, block: BlockId) -> bool {
-        if !self.rules.is_solid(block) {
-            return false;
-        }
-        let min = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
-        let cell = Aabb {
-            min,
-            max: min + 1.0,
-        };
-        self.ecs
-            .bodies
-            .iter()
-            .any(|(_, body)| body.aabb().overlaps(&cell))
+        let shape = self.rules.shape(block);
+        (self.ecs.bodies.iter()).any(|(_, body)| body.aabb().overlaps_shape(pos, shape))
     }
 }

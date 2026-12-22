@@ -1,9 +1,11 @@
 //! Reading `blocks/`: every block file becomes one block, or several variants (turned,
 //! facing, attached, liquid levels).
 
+use super::form::insert_form;
 use super::worked::WorkedRefs;
 use super::*;
-use crate::pack::{PackError, PackSet, Sourced};
+use crate::pack::{PackError, Sourced};
+use crate::shape::Shape;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -23,7 +25,7 @@ pub(super) struct BlockRefs {
 }
 
 pub(super) fn load_blocks(
-    packs: &PackSet,
+    defs: BTreeMap<Identifier, Sourced<BlockDef>>,
     presented: &Presented<'_>,
     refs: &mut BlockRefs,
     errors: &mut Vec<PackError>,
@@ -36,7 +38,7 @@ pub(super) fn load_blocks(
     let mut blocks = Registry::default();
     let mut fluids = Vec::new();
     blocks.insert(air_id(), Block::air());
-    for (id, Sourced { value, source }) in packs.layered::<BlockDef>("blocks", errors) {
+    for (id, Sourced { value, source }) in defs {
         if id == air_id() {
             errors.push(PackError::invalid(
                 &source,
@@ -153,6 +155,8 @@ pub(super) fn load_blocks(
             unrolls: None,
             sleeping_spot: value.sleeping_spot,
             held_light: value.held_light.map(|light| light.clamp(1, 15)),
+            shape: Shape::Full,
+            form: None,
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         refs.unrolls
@@ -167,6 +171,9 @@ pub(super) fn load_blocks(
             }
             (Some(_), _) => false,
             (None, Placement::Fixed) => blocks.insert(id, block).is_some(),
+            (None, Placement::Slab) => insert_form(&mut blocks, &id, block, FormKind::Slab),
+            (None, Placement::Stairs) => insert_form(&mut blocks, &id, block, FormKind::Stairs),
+            (None, Placement::Wall) => insert_form(&mut blocks, &id, block, FormKind::Wall),
             (None, Placement::Axis) => turned::insert_turned(&mut blocks, &id, block),
             (None, Placement::Facing { .. }) => facing::insert_facing(&mut blocks, &id, block, lit),
             (

@@ -6,10 +6,11 @@
 use crate::interaction::BlockInfo;
 use crate::world::ClientWorld;
 use std::collections::HashMap;
-use strata_core::content::{BlockId, Face};
+use strata_core::content::BlockId;
 use strata_core::coords::{BlockPos, ColumnPos};
-use strata_core::physics::{Aabb, Body};
-use strata_core::updates::Cell;
+use strata_core::physics::Body;
+use strata_core::raycast::RayHit;
+use strata_core::updates::{Cell, Laying};
 use strata_protocol::{ActionId, MAX_PENDING_ACTIONS, WorldAction};
 
 struct Pending {
@@ -103,6 +104,7 @@ pub fn predicted_change(
     world: &ClientWorld,
     action: WorldAction,
     player: Option<&Body>,
+    yaw: f32,
     creative: bool,
 ) -> Option<(BlockPos, BlockId)> {
     match action {
@@ -115,8 +117,16 @@ pub fn predicted_change(
         WorldAction::Place {
             against,
             face,
+            at,
             block,
-        } => predicted_placement(info, world, against, face, block, player),
+        } => {
+            let hit = RayHit {
+                block: against,
+                face,
+                at,
+            };
+            predicted_placement(info, world, hit, yaw, block, player)
+        }
         WorldAction::Use { .. }
         | WorldAction::StartBreak { .. }
         | WorldAction::StopBreak
@@ -133,12 +143,25 @@ pub fn predicted_change(
 pub(crate) fn predicted_placement(
     info: &BlockInfo,
     world: &ClientWorld,
-    against: BlockPos,
-    face: Face,
+    hit: RayHit,
+    yaw: f32,
     block: BlockId,
     player: Option<&Body>,
 ) -> Option<(BlockPos, BlockId)> {
+    let RayHit {
+        block: against,
+        face,
+        ..
+    } = hit;
     let blocks = &info.content.blocks;
+    let loaded = |pos| world.is_loaded(pos).then(|| world.block_at(pos));
+    let free = |pos, block| {
+        let shape = info.shape(block);
+        !player.is_some_and(|body| body.aabb().overlaps_shape(pos, shape))
+    };
+    if let Some((pos, double)) = info.updates.completed_slab(block, hit, loaded) {
+        return free(pos, double).then_some((pos, double));
+    }
     let aimed = world.block_at(against);
     let target = if blocks.get(aimed)?.replaceable {
         against
@@ -153,18 +176,13 @@ pub(crate) fn predicted_placement(
     };
     let variant = info
         .updates
-        .placed_variant(block, face, |side| cell_at(target.neighbour(side)));
-    let in_player = info.is_solid(block) && player.is_some_and(|body| overlaps(body, target));
-    let allowed = placed.has_item && block != BlockId::AIR && world.is_loaded(target) && !in_player;
-    variant.filter(|_| allowed).map(|variant| (target, variant))
-}
-
-fn overlaps(body: &Body, pos: BlockPos) -> bool {
-    let min = glam::DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
-    body.aabb().overlaps(&Aabb {
-        min,
-        max: min + 1.0,
-    })
+        .placed_variant(block, Laying::new(hit, yaw), |side| {
+            cell_at(target.neighbour(side))
+        });
+    let allowed = placed.has_item && block != BlockId::AIR && world.is_loaded(target);
+    variant
+        .filter(|&variant| allowed && free(target, variant))
+        .map(|variant| (target, variant))
 }
 
 #[cfg(test)]

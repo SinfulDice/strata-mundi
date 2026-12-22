@@ -7,6 +7,7 @@ use glam::DVec3;
 use strata_core::bag::BagContents;
 use strata_core::content::Face;
 use strata_core::inventory::{Area, BACK, Click, ItemStack, SlotRef};
+use strata_core::raycast::RayHit;
 use strata_protocol::InventoryRequest;
 
 const GROUND: BlockPos = BlockPos::new(8, 63, 6);
@@ -158,7 +159,9 @@ fn putting_down_and_breaking_a_bag_never_copies_what_it_holds() {
         request(&mut w, InventoryRequest::Close);
         let placed = block(&w.content, "strata:placed_leather_backpack");
         wait(&mut w, 3);
-        let changes = w.game.place_block(&mut w.loader, GROUND, Face::Up, placed);
+        let changes = w
+            .game
+            .place_block(&mut w.loader, RayHit::middle(GROUND, Face::Up), placed);
         assert_eq!(changes.first(), Some(&(PUT_DOWN, placed)), "{mode:?}");
         assert!(slot(&w, selected).is_none(), "{mode:?}: moved, not copied");
         assert_eq!(total(&w, "strata:stone"), 30);
@@ -278,7 +281,8 @@ fn a_kit_raises_a_backpack_put_down_keeping_everything() {
     request(&mut w, InventoryRequest::Close);
     let placed = block(&w.content, "strata:placed_leather_backpack");
     wait(&mut w, 3);
-    w.game.place_block(&mut w.loader, GROUND, Face::Up, placed);
+    w.game
+        .place_block(&mut w.loader, RayHit::middle(GROUND, Face::Up), placed);
     put(&mut w, selected, "strata:iron_backpack_kit", 1);
     wait(&mut w, 3);
     w.game.use_block(&mut w.loader, PUT_DOWN);

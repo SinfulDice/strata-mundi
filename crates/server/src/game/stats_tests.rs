@@ -7,6 +7,7 @@ use super::vitals_tests::{id, walk};
 use super::*;
 use strata_core::content::Face;
 use strata_core::physics::MoveInput;
+use strata_core::raycast::RayHit;
 use strata_core::survival::engine;
 
 fn stat(w: &super::tests::World, name: &'static str) -> u64 {
@@ -41,8 +42,11 @@ fn blocks_mined_and_placed_count_by_block() {
     assert_eq!(w.game.statistics().get_for(&engine("mined"), &stone), 1);
     put(&mut w, 0, "strata:cobblestone", 4);
     let cobble = block(&w.content, "strata:cobblestone");
-    w.game
-        .place_block(&mut w.loader, BlockPos::new(8, 63, 5), Face::Up, cobble);
+    w.game.place_block(
+        &mut w.loader,
+        RayHit::middle(BlockPos::new(8, 63, 5), Face::Up),
+        cobble,
+    );
     let placed = w
         .game
         .statistics()

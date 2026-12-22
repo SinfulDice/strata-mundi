@@ -51,7 +51,7 @@ impl Game {
         let position = centre + DVec3::new(0.5, height, 0.5);
         let body = BoatBody::at(position, self.look()[0]);
         let terrain = self.terrain(loader);
-        let fits = !body.aabb(size).collides(&|x, y, z| terrain.solid(x, y, z));
+        let fits = !body.aabb(size).collides(&|x, y, z| terrain.shape(x, y, z));
         let allowed = fits && cell.is_valid(self.border) && self.in_reach(cell);
         if !allowed || !self.take_action() {
             return None;
@@ -141,7 +141,7 @@ impl Game {
         let seat = self.ecs.boats.get(boat)?;
         let size = self.rules.entity(seat.kind)?.size;
         let terrain = self.terrain(loader);
-        let solid = |x, y, z| terrain.solid(x, y, z);
+        let solid = |x, y, z| terrain.shape(x, y, z);
         let forward = seat.body.forward();
         let right = DVec2::new(-forward.y, forward.x);
         let reach = size.width / 2.0 + WIDTH / 2.0 + EXIT_GAP;

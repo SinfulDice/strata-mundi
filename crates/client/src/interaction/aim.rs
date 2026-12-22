@@ -1,7 +1,7 @@
 use super::{BlockInfo, REACH};
 use crate::camera::Camera;
 use crate::world::ClientWorld;
-use strata_core::content::{BlockId, HitBox, ItemAction, ItemId};
+use strata_core::content::{BlockId, HitShape, ItemAction, ItemId};
 use strata_core::raycast::{RayHit, raycast};
 use strata_protocol::WorldAction;
 
@@ -37,7 +37,7 @@ pub(crate) fn aim_source(camera: &Camera, world: &ClientWorld, info: &BlockInfo)
 pub(super) fn aim(
     camera: &Camera,
     world: &ClientWorld,
-    hit_box: impl Fn(BlockId) -> Option<HitBox>,
+    hit_box: impl Fn(BlockId) -> Option<HitShape>,
 ) -> Option<RayHit> {
     let direction = camera.forward().as_dvec3();
     raycast(camera.position, direction, REACH, |pos| {

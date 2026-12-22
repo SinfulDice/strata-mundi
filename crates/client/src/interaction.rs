@@ -9,9 +9,10 @@ use crate::mining::{Mining, MiningInput};
 use crate::world::ClientWorld;
 use entity::aim_entity;
 use std::sync::Arc;
-use strata_core::content::{BlockId, Content, HitBox, ItemId, ItemKind, ToolDef};
+use strata_core::content::{BlockId, Content, HitShape, ItemId, ItemKind, ToolDef};
 use strata_core::physics::LiquidCell;
 use strata_core::raycast::RayHit;
+use strata_core::shape::Shape;
 use strata_core::updates::UpdateRules;
 use strata_protocol::{InventoryRequest, NetEntity, WorldAction};
 
@@ -32,8 +33,9 @@ const REPEAT_DELAY: f32 = 0.25;
 /// Block lookups the interaction code needs, built once from the content.
 pub struct BlockInfo {
     pub content: Arc<Content>,
-    solid: Vec<bool>,
-    hit_boxes: Vec<Option<HitBox>>,
+    /// What each block stops bodies with.
+    shapes: Vec<Shape>,
+    hit_boxes: Vec<Option<HitShape>>,
     items: Vec<Option<ItemId>>,
     liquids: Vec<Option<LiquidCell>>,
     climbable: Vec<bool>,
@@ -46,7 +48,7 @@ pub struct BlockInfo {
 
 impl BlockInfo {
     pub fn new(content: Arc<Content>) -> Self {
-        let solid = content.solidity();
+        let shapes = content.barriers();
         let hit_boxes = content
             .blocks
             .iter()
@@ -68,7 +70,7 @@ impl BlockInfo {
             updates: UpdateRules::new(&content),
             adventure: strata_core::content::AdventureRights::new(&content),
             content,
-            solid,
+            shapes,
             hit_boxes,
             items,
             liquids,
@@ -78,13 +80,17 @@ impl BlockInfo {
     }
 
     pub fn is_solid(&self, block: BlockId) -> bool {
-        self.solid
-            .get(usize::from(block.0))
-            .copied()
-            .unwrap_or(false)
+        !self.shape(block).is_empty()
     }
 
-    pub fn hit_box(&self, block: BlockId) -> Option<HitBox> {
+    /// What the block stops bodies with.
+    pub fn shape(&self, block: BlockId) -> Shape {
+        (self.shapes.get(usize::from(block.0)))
+            .copied()
+            .unwrap_or(Shape::Empty)
+    }
+
+    pub fn hit_box(&self, block: BlockId) -> Option<HitShape> {
         self.hit_boxes.get(usize::from(block.0)).copied().flatten()
     }
 
@@ -116,19 +122,19 @@ impl BlockInfo {
     }
 
     /// What an empty bucket can aim at: a liquid source counts as a full block.
-    fn bucket_hit_box(&self, block: BlockId) -> Option<HitBox> {
+    fn bucket_hit_box(&self, block: BlockId) -> Option<HitShape> {
         let source = self.sources.get(usize::from(block.0)) == Some(&true);
         if source {
-            Some(HitBox::FULL)
+            Some(HitShape::FULL)
         } else {
             self.hit_box(block)
         }
     }
 
     /// Boats go on liquids too: any liquid counts as a full block.
-    fn boat_hit_box(&self, block: BlockId) -> Option<HitBox> {
+    fn boat_hit_box(&self, block: BlockId) -> Option<HitShape> {
         match self.liquid(block) {
-            Some(_) => Some(HitBox::FULL),
+            Some(_) => Some(HitShape::FULL),
             None => self.hit_box(block),
         }
     }
@@ -282,6 +288,7 @@ impl Interaction {
             Some(WorldAction::Place {
                 against: target.block,
                 face: target.face,
+                at: target.at,
                 block,
             })
         } else {
@@ -366,6 +373,7 @@ impl Interaction {
         Some(WorldAction::Place {
             against: target.block,
             face: target.face,
+            at: target.at,
             block: placed?,
         })
     }

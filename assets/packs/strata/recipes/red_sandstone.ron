@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["SS", "SS"],
+    key: {'S': Item("strata:red_sand")},
+    result: Result(item: "strata:red_sandstone"),
+)

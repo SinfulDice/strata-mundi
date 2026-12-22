@@ -46,11 +46,13 @@ pub(super) fn aim_entity(
                 f64::from(hit.block.y),
                 f64::from(hit.block.z),
             );
-            let (min, max) = (
-                corner + DVec3::from(shape.min),
-                corner + DVec3::from(shape.max),
-            );
-            ray_box(origin, direction, min, max, REACH)
+            (shape.boxes())
+                .filter_map(|hit_box| {
+                    let min = corner + DVec3::from(hit_box.min);
+                    let max = corner + DVec3::from(hit_box.max);
+                    ray_box(origin, direction, min, max, REACH)
+                })
+                .min_by(f64::total_cmp)
         })
         .unwrap_or(REACH);
     world

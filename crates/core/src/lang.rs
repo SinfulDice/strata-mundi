@@ -151,6 +151,38 @@ impl Translations {
         self.decimal(language, value, decimals)
     }
 
+    /// Attribute `name` of the message `key` (`.of`), if this language writes it.
+    pub(crate) fn attribute(
+        &self,
+        language: &str,
+        key: &str,
+        name: &str,
+        args: &[(&str, String)],
+    ) -> Option<String> {
+        let bundle = self.bundles.get(language)?;
+        let pattern = bundle.get_message(key)?.get_attribute(name)?.value();
+        let mut fluent = FluentArgs::new();
+        for (name, value) in args {
+            fluent.set(*name, value.clone());
+        }
+        let text = bundle.format_pattern(pattern, Some(&fluent), &mut Vec::new());
+        Some(text.into_owned())
+    }
+
+    /// Adds texts already put together, written as they are.
+    pub(crate) fn add_plain(&mut self, language: &'static str, texts: &[(String, String)]) {
+        let escaped = |text: &str| text.replace('\\', "\\\\").replace('"', "\\\"");
+        let source: String = (texts.iter())
+            .map(|(key, text)| format!("{key} = {{ \"{}\" }}\n", escaped(text)))
+            .collect();
+        self.add(
+            language,
+            source,
+            Path::new("composed names"),
+            &mut Vec::new(),
+        );
+    }
+
     pub fn format(
         &self,
         language: &str,

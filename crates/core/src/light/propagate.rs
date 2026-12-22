@@ -78,6 +78,9 @@ impl Lighting {
             if level <= 1 {
                 continue;
             }
+            let Some(from) = blocks.get(pos) else {
+                continue;
+            };
             for face in Face::ALL {
                 let near = pos.neighbour(face);
                 let Some(near_light) = self.light_at(near) else {
@@ -86,7 +89,7 @@ impl Lighting {
                 let Some(block) = blocks.get(near) else {
                     continue;
                 };
-                let reached = attenuate(channel, level, face, table.opacity(block));
+                let reached = table.passing(channel, level, (from, face), block);
                 if reached > near_light.get(channel) {
                     self.write(near, near_light.with(channel, reached));
                     self.queue.push_back(near);
@@ -96,7 +99,8 @@ impl Lighting {
     }
 
     /// Darkens what the removed light may have lit; queues the brighter edge and the
-    /// sources found inside for `spread`.
+    /// sources found inside for `spread`. Walls are ignored: the block that changed may
+    /// have had none, and darkening too much only means lighting again.
     fn unspread(&mut self, blocks: &impl BlockSource, table: &LightTable, channel: Channel) {
         let mut blocks = BlockCursor::new(blocks);
         while let Some((pos, level)) = self.removals.pop_front() {

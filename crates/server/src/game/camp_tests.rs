@@ -5,6 +5,7 @@ use super::tests::{World, block, wait};
 use super::vitals_tests::id;
 use super::*;
 use strata_core::content::Face;
+use strata_core::raycast::RayHit;
 
 /// Two blocks north of the player standing at (8.5, 64, 8.5).
 const SPOT: BlockPos = BlockPos::new(8, 64, 6);
@@ -13,7 +14,11 @@ fn camp(name: &str) -> World {
     let mut w = survival();
     put(&mut w, 0, name, 1);
     let spot = block(&w.content, name);
-    let changes = (w.game).place_block(&mut w.loader, BlockPos::new(8, 63, 6), Face::Up, spot);
+    let changes = (w.game).place_block(
+        &mut w.loader,
+        RayHit::middle(BlockPos::new(8, 63, 6), Face::Up),
+        spot,
+    );
     assert!(!changes.is_empty());
     wait(&mut w, 2);
     w.game.take_messages();

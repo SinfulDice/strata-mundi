@@ -10,6 +10,9 @@ mod fire_tests;
 #[cfg(test)]
 mod flow_tests;
 mod fluid;
+mod forms;
+#[cfg(test)]
+mod forms_tests;
 mod rules;
 #[cfg(test)]
 mod support_tests;
@@ -17,6 +20,7 @@ mod support_tests;
 mod tests;
 
 pub use fire::FireSettings;
+pub use forms::Laying;
 pub use rules::{Cell, UpdateRules};
 
 use crate::content::{BlockId, Face};
@@ -165,6 +169,10 @@ impl BlockUpdates {
         changes: &mut Vec<BlockChange>,
     ) -> bool {
         let old = world.block(pos).unwrap_or(BlockId::AIR);
+        let block = self
+            .rules
+            .joined(block, |side| cell(world, pos.neighbour(side)))
+            .unwrap_or(block);
         if !world.set_block(pos, block) {
             return false;
         }
@@ -250,8 +258,8 @@ impl BlockUpdates {
         }
     }
 
-    /// A neighbour changed: liquids and fires wake up, unsupported blocks drop and fires
-    /// without fuel or next to water go out (returns the block and AIR, already written).
+    /// A neighbour changed: stairs and walls join it, liquids and fires wake up, unsupported blocks drop and fires
+    /// without fuel or next to water go out (returns the block and what replaced it, already written).
     fn react(&mut self, world: &mut impl BlockAccess, pos: BlockPos) -> Option<(BlockId, BlockId)> {
         let Cell::Block(block) = cell(world, pos) else {
             return None;
@@ -260,6 +268,12 @@ impl BlockUpdates {
         if self.rules.fire(block).is_some() {
             let out = self.fire_can_stay(world, pos) == Some(false);
             return (out && world.set_block(pos, BlockId::AIR)).then_some((block, BlockId::AIR));
+        }
+        if self.rules.form(block).is_some() {
+            let joined = self
+                .rules
+                .joined(block, |side| cell(world, pos.neighbour(side)))?;
+            return world.set_block(pos, joined).then_some((block, joined));
         }
         if !self.rules.has_support_rule(block) {
             return None;

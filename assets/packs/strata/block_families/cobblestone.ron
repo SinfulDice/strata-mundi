@@ -1,0 +1,8 @@
+// Cobblestone, bare or overgrown.
+BlockFamily(
+    materials: ["strata:cobblestone"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:mossy": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+    },
+)

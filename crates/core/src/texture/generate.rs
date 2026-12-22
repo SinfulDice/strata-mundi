@@ -3,7 +3,7 @@ use super::multi::{
     DEFAULT_FRAME_TIME, Frames, Layout, MAX_IMAGES, connected, scrolled, split_strip, swayed,
 };
 use super::recipe::{Painter, TextureRecipe};
-use super::{Rgba, RgbaImage};
+use super::{Rgba, RgbaImage, relief};
 use crate::content::UNTINTED_ALPHA;
 use crate::id::Identifier;
 use std::collections::BTreeMap;
@@ -146,6 +146,9 @@ impl Context<'_, '_> {
             swap,
             seed,
         };
+        if let TextureRecipe::Relief { base, smooth, rows } = recipe {
+            return Ok(relief::carve(self.base(base, swap, depth)?, *smooth, rows));
+        }
         let layer = recipe.paint_layer(&painter)?;
         let Some(base) = recipe.base() else {
             return Ok(layer);

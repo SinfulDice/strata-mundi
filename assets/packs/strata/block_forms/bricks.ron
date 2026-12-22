@@ -1,0 +1,30 @@
+// Square-cut bricks laid in courses.
+BlockForm(
+    id: "{}_bricks",
+    from: Some("strata:polished"),
+    category: Some("strata:building"),
+    textures: Some(All(Relief(
+        smooth: 0.6,
+        rows: [
+            "6666666136666661",
+            "6......136.....1",
+            "6......136.....1",
+            "1111111331111111",
+            "3333333333333333",
+            "6661366666661366",
+            "...136......136.",
+            "...136......136.",
+            "1111311111113311",
+            "3333333333333333",
+            "6666666136666661",
+            "6......136.....1",
+            "6......136.....1",
+            "1111111331111111",
+            "3333333333333333",
+            "6661366666661366",
+        ],
+    ))),
+    recipe: Some(FormRecipe(pattern: ["##", "##"], count: 4)),
+    cutting: 1,
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

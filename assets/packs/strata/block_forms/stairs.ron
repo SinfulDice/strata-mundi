@@ -1,0 +1,10 @@
+// Stairs, with corners.
+BlockForm(
+    id: "{}_stairs",
+    placement: Stairs,
+    category: Some("strata:shapes"),
+    recipe: Some(FormRecipe(pattern: ["#  ", "## ", "###"], count: 4)),
+    cutting: 1,
+    tags: ["strata:stairs"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

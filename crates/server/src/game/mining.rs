@@ -96,18 +96,22 @@ impl Game {
     /// the cell in front of it is not solid (a hammer's area follows the face).
     fn face_seen(&self, loader: &ColumnLoader, pos: BlockPos, face: Face) -> bool {
         let front = pos.neighbour(face);
-        let open = loader.block(front).is_some_and(|b| !self.rules.is_solid(b));
+        let open =
+            (loader.block(front)).is_some_and(|b| !self.rules.shape(b).covers(face.opposite()));
+        // The faces of a slab or stairs may lie anywhere in the cell.
+        let full = (loader.block(pos)).is_none_or(|b| self.rules.shape(b).is_full());
+        let inset = if full { 0.0 } else { 1.0 };
         let Some(eyes) = self.player_body().map(|body| body.eyes()) else {
             return false;
         };
         let (x, y, z) = (f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
         let facing = match face {
-            Face::Up => eyes.y >= y + 1.0,
-            Face::Down => eyes.y <= y,
-            Face::South => eyes.z >= z + 1.0,
-            Face::North => eyes.z <= z,
-            Face::East => eyes.x >= x + 1.0,
-            Face::West => eyes.x <= x,
+            Face::Up => eyes.y >= y + 1.0 - inset,
+            Face::Down => eyes.y <= y + inset,
+            Face::South => eyes.z >= z + 1.0 - inset,
+            Face::North => eyes.z <= z + inset,
+            Face::East => eyes.x >= x + 1.0 - inset,
+            Face::West => eyes.x <= x + inset,
         };
         open && facing
     }

@@ -5,6 +5,7 @@ use bytemuck::{Pod, Zeroable};
 use glam::{DVec3, Vec2, Vec3};
 use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox};
 use strata_core::light::{MAX_LIGHT, PackedLight};
+use strata_core::shape::{Shape, UNIT};
 
 /// Light of each face (up, down, north, south, east, west), like blocks.
 const SHADES: [f32; 6] = [1.0, 0.5, 0.8, 0.8, 0.6, 0.6];
@@ -133,30 +134,30 @@ impl ModelLibrary {
     }
 }
 
-/// A small cube with the block's faces, or a thin picture of the item.
+/// A small copy of the block with its faces, or a thin picture of the item.
 fn item_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
     let half = DROPPED_SIZE / 2;
     let (boxes, layers) = match kind {
         ItemKind::Block(block) => {
-            let faces = content
-                .blocks
-                .get(block)
-                .map_or([0; 6], |b| b.faces.map(|f| u32::from(f.0)));
-            let cube = ModelBox {
-                from: (-half, 0, -half),
-                to: (half, DROPPED_SIZE, half),
+            let block = content.blocks.get(block);
+            let faces = block.map_or([0; 6], |b| b.faces.map(|f| u32::from(f.0)));
+            let shape = block.map_or(Shape::Full, |b| b.item_shape());
+            let corner = |c: [u8; 3]| {
+                let [x, y, z] = c.map(|c| f32::from(c) / f32::from(UNIT));
+                Vec3::new(x - 0.5, y, z - 0.5) * DROPPED_SIZE as f32 * SIXTEENTH
             };
-            (cube, faces)
+            let boxes = shape.boxes().iter().map(|b| (corner(b.min), corner(b.max)));
+            (boxes.collect(), faces)
         }
         ItemKind::Flat(texture) => {
             let picture = ModelBox {
                 from: (-half, 0, 0),
                 to: (half, DROPPED_SIZE, 1),
             };
-            (picture, [u32::from(texture.0); 6])
+            (vec![corners_of(&picture)], [u32::from(texture.0); 6])
         }
     };
-    mesh(&[boxes], layers, 16.0 / DROPPED_SIZE as f32)
+    mesh_between(&boxes, layers, 16.0 / DROPPED_SIZE as f32)
 }
 
 /// A small box with the whole picture centred on each face (an experience orb), instead
@@ -173,18 +174,19 @@ fn centred_picture(model_box: &ModelBox, layers: [u32; 6]) -> ModelMesh {
 
 /// `layers` by face; `uv_scale` repeats the texture (1: once per block).
 fn mesh(boxes: &[ModelBox], layers: [u32; 6], uv_scale: f32) -> ModelMesh {
+    let boxes: Vec<_> = boxes.iter().map(corners_of).collect();
+    mesh_between(&boxes, layers, uv_scale)
+}
+
+fn corners_of(model_box: &ModelBox) -> (Vec3, Vec3) {
+    let corner = |(x, y, z): (i32, i32, i32)| Vec3::new(x as f32, y as f32, z as f32) * SIXTEENTH;
+    (corner(model_box.from), corner(model_box.to))
+}
+
+/// `mesh` between corners in blocks.
+fn mesh_between(boxes: &[(Vec3, Vec3)], layers: [u32; 6], uv_scale: f32) -> ModelMesh {
     let mut corners = Vec::with_capacity(boxes.len() * 36);
-    for model_box in boxes {
-        let min = Vec3::new(
-            model_box.from.0 as f32,
-            model_box.from.1 as f32,
-            model_box.from.2 as f32,
-        ) * SIXTEENTH;
-        let max = Vec3::new(
-            model_box.to.0 as f32,
-            model_box.to.1 as f32,
-            model_box.to.2 as f32,
-        ) * SIXTEENTH;
+    for &(min, max) in boxes {
         for (face, quad) in box_faces(min, max).into_iter().enumerate() {
             let shade = SHADES[face];
             let corner = |i: usize| Corner {

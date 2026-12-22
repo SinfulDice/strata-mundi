@@ -6,6 +6,7 @@ use super::face_key::FaceKey;
 use super::fluid::{Surface, fluid_face, hides};
 use super::neighborhood::{BlockTable, MeshBlock, Neighborhood, SIZE};
 use super::shading::{Shading, shade_face};
+use super::shapes::mesh_shapes;
 use super::vertex::{MeshData, PackedVertex};
 use crate::settings::{GraphicsSettings, Vegetation};
 use strata_core::content::{Axis, Face, RenderKind, Tint};
@@ -35,7 +36,7 @@ pub(super) struct FaceFrame {
     pub(super) down: Vec3i,
 }
 
-fn frame(face: Face) -> FaceFrame {
+pub(super) fn frame(face: Face) -> FaceFrame {
     let (x, y, z) = ([1, 0, 0], [0, 1, 0], [0, 0, 1]);
     let neg = |v: Vec3i| [-v[0], -v[1], -v[2]];
     match face {
@@ -140,6 +141,7 @@ pub fn mesh_section(
     } else {
         mesh_faces::<false>(blocks, table, options, &mut mesh);
     }
+    mesh_shapes(blocks, table, options.shading(), &mut mesh);
     mesh_crosses(blocks, table, options.vegetation, &mut mesh.opaque);
     mesh
 }
@@ -200,6 +202,9 @@ fn face_key<const LIQUIDS: bool>(
     if LIQUIDS && let Some(fluid) = block.fluid {
         let key = fluid_face(blocks, table, (face, frame), pos, (block, fluid), shading)?;
         return Some(tinted(key, blocks, block, (face, frame), pos));
+    }
+    if block.flush & (1 << face.index()) == 0 {
+        return None;
     }
     let front = add(pos, frame.normal);
     let neighbour = blocks.get(front[0], front[1], front[2]);
@@ -342,7 +347,7 @@ fn emit_quad(
     target.push_quad(vertices);
 }
 
-fn faces_outward(corners: [Vec3i; 4], normal: Vec3i) -> bool {
+pub(super) fn faces_outward(corners: [Vec3i; 4], normal: Vec3i) -> bool {
     let e1 = [0, 1, 2].map(|i| corners[1][i] - corners[0][i]);
     let e2 = [0, 1, 2].map(|i| corners[3][i] - corners[0][i]);
     let cross = [

@@ -10,6 +10,9 @@ mod neighborhood;
 mod shading;
 #[cfg(test)]
 mod shading_tests;
+mod shapes;
+#[cfg(test)]
+mod shapes_tests;
 mod tints;
 mod variants;
 #[cfg(test)]

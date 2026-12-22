@@ -2,6 +2,7 @@
 //! tags, with every unknown name reported with its file.
 
 use crate::content::{Item, ItemId, ItemTags, Registry};
+use crate::families::GeneratedRecipe;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
 use serde::Deserialize;
@@ -109,6 +110,9 @@ pub struct Recipe {
     pub starting: bool,
     /// The result copies the book of the grid's item of its kind, which stays.
     pub copies: bool,
+    /// Recipes of a group (the stairs of every material) are learnt together and take one
+    /// line of the book when they cannot be made.
+    pub group: Option<Identifier>,
 }
 
 impl Recipe {
@@ -155,14 +159,19 @@ pub(crate) struct Names<'a> {
 pub(crate) fn load_recipes(
     packs: &PackSet,
     names: &Names<'_>,
+    generated: BTreeMap<Identifier, GeneratedRecipe>,
     errors: &mut Vec<PackError>,
 ) -> Vec<(Identifier, Recipe)> {
-    packs
-        .layered::<RecipeDef>("recipes", errors)
+    let written = packs.layered::<RecipeDef>("recipes", errors).into_iter();
+    let mut entries: BTreeMap<_, _> = (generated.into_iter())
+        .map(|(id, made)| (id, (made.recipe, Some(made.group))))
+        .collect();
+    entries.extend(written.map(|(id, entry)| (id, (entry, None))));
+    entries
         .into_iter()
-        .filter_map(|(id, Sourced { value, source })| {
+        .filter_map(|(id, (Sourced { value, source }, group))| {
             let recipe = resolve(value, names, &source, errors)?;
-            Some((id, recipe))
+            Some((id, Recipe { group, ..recipe }))
         })
         .collect()
 }
@@ -222,6 +231,7 @@ fn resolve(
         count: result.count.clamp(1, max),
         starting,
         copies: result.copy,
+        group: None,
     })
 }
 

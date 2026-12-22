@@ -1,7 +1,7 @@
 //! Moving inside a liquid: slower, sinking slowly, rising while jump is held.
 
-use super::Terrain;
 use super::body::{Body, GRAVITY, TICK};
+use super::{Solids, Terrain};
 use crate::content::LiquidMotion;
 use glam::{DVec2, DVec3};
 
@@ -57,7 +57,7 @@ pub fn sink(body: &mut Body, motion: LiquidMotion) {
 }
 
 /// Against a bank whose top is free a little higher up: a push to climb out.
-pub fn climb_out(body: &mut Body, wish: DVec2, solid: &impl Fn(i32, i32, i32) -> bool) {
+pub fn climb_out(body: &mut Body, wish: DVec2, solid: &impl Solids) {
     let ahead = wish.normalize_or_zero() * CLIMB_OUT_REACH;
     let raised = body
         .aabb()

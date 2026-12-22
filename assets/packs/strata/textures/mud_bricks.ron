@@ -1,0 +1,27 @@
+// Rough bricks of dried mud and fibres.
+Sprite(
+    colors: {
+        'm': ("mud_brick", 3),
+        's': ("mud_brick", 0),
+        'S': ("mud_brick", 1),
+        'H': ("mud_brick", 2),
+    },
+    rows: [
+        "HSSSSSSSSsSSSSsm",
+        "SSSsSSSSSSSSSSsm",
+        "SSSSSSSsSSSSSssm",
+        "sssssssssssssssm",
+        "mmmmmmmmmmmmmmmm",
+        "SSSSssmHSSSSSSSS",
+        "SSsSssmSSSSSsSSS",
+        "ssssssmsssssssss",
+        "mmmmmmmmmmmmmmmm",
+        "HSSSSSSSSSSSsSsm",
+        "SSSSSsSSSSSSSSsm",
+        "sssssssssssssssm",
+        "mmmmmmmmmmmmmmmm",
+        "SSsSssmHSSSSSSsS",
+        "ssssssmsssssssss",
+        "mmmmmmmmmmmmmmmm",
+    ],
+)

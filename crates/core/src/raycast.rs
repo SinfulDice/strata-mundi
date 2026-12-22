@@ -1,7 +1,7 @@
 //! Which block the player is looking at: voxel traversal (Amanatides & Woo) that visits
 //! every block crossed by the ray, in order, so it never skips a corner.
 
-use crate::content::{Face, HitBox};
+use crate::content::{Face, HitBox, HitShape};
 use crate::coords::BlockPos;
 use glam::DVec3;
 
@@ -10,14 +10,31 @@ pub struct RayHit {
     pub block: BlockPos,
     /// Face of `block` the ray entered through: where a placed block goes.
     pub face: Face,
+    /// Where on `block`, in sixteenths from its west, down and north sides.
+    pub at: [u8; 3],
+}
+
+impl RayHit {
+    /// A hit in the middle of `face`.
+    pub const fn middle(block: BlockPos, face: Face) -> Self {
+        let at = match face {
+            Face::Up => [8, 16, 8],
+            Face::Down => [8, 0, 8],
+            Face::North => [8, 8, 0],
+            Face::South => [8, 8, 16],
+            Face::East => [16, 8, 8],
+            Face::West => [0, 8, 8],
+        };
+        Self { block, face, at }
+    }
 }
 
 /// First block within `reach` whose hit box (given by `hit_box`) the ray crosses.
-pub fn raycast(
+pub fn raycast<S: Into<HitShape>>(
     origin: DVec3,
     direction: DVec3,
     reach: f64,
-    mut hit_box: impl FnMut(BlockPos) -> Option<HitBox>,
+    mut hit_box: impl FnMut(BlockPos) -> Option<S>,
 ) -> Option<RayHit> {
     if !origin.is_finite() || !reach.is_finite() {
         return None;
@@ -49,18 +66,26 @@ pub fn raycast(
         }
     });
     let mut face = None;
+    let mut entered = 0.0;
     loop {
         let pos = BlockPos::new(cell.x, cell.y, cell.z);
         if let Some(face) = face
-            && let Some(shape) = hit_box(pos)
+            && let Some(shape) = hit_box(pos).map(Into::into)
         {
-            let face = if shape == HitBox::FULL {
-                Some(face)
+            let entry = if shape.is_full() {
+                Some((entered, face))
             } else {
-                box_entry(origin, direction, pos, shape, reach)
+                (shape.boxes())
+                    .filter_map(|part| box_entry(origin, direction, pos, part, reach))
+                    .min_by(|a, b| a.0.total_cmp(&b.0))
             };
-            if let Some(face) = face {
-                return Some(RayHit { block: pos, face });
+            if let Some((distance, face)) = entry {
+                let at = sixteenths(origin + direction * distance, pos);
+                return Some(RayHit {
+                    block: pos,
+                    face,
+                    at,
+                });
             }
         }
         let axis = (0..3)
@@ -70,12 +95,19 @@ pub fn raycast(
             return None;
         }
         cell[axis] += step[axis];
+        entered = t_max[axis];
         t_max[axis] += t_delta[axis];
         face = Some(entered_face(axis, step[axis]));
     }
 }
 
-/// Slab test: the face through which the ray enters `shape` placed in `block`, if it
+/// Point of `block`, in sixteenths.
+fn sixteenths(point: DVec3, block: BlockPos) -> [u8; 3] {
+    let corner = [block.x, block.y, block.z].map(f64::from);
+    std::array::from_fn(|i| ((point[i] - corner[i]) * 16.0).round().clamp(0.0, 16.0) as u8)
+}
+
+/// Slab test: how far and through which face the ray enters `shape` placed in `block`, if it
 /// does within `reach`.
 fn box_entry(
     origin: DVec3,
@@ -83,12 +115,12 @@ fn box_entry(
     block: BlockPos,
     shape: HitBox,
     reach: f64,
-) -> Option<Face> {
+) -> Option<(f64, Face)> {
     let corner = DVec3::new(f64::from(block.x), f64::from(block.y), f64::from(block.z));
     let min = corner + DVec3::from(shape.min);
     let max = corner + DVec3::from(shape.max);
     let (near, axis) = slab(origin, direction, min, max)?;
-    (near <= reach).then(|| entered_face(axis, direction[axis].signum() as i32))
+    (near <= reach).then(|| (near, entered_face(axis, direction[axis].signum() as i32)))
 }
 
 /// Distance along the ray (`direction` of length 1) to where it enters the box from `min`
@@ -175,13 +207,7 @@ mod tests {
     fn plants_are_hit_through_their_smaller_box() {
         let plant = BlockPos::new(3, 0, 0);
         let result = raycast(DVec3::new(0.5, 0.5, 0.5), DVec3::X, 6.0, plant_at(plant));
-        assert_eq!(
-            result,
-            Some(RayHit {
-                block: plant,
-                face: Face::West
-            })
-        );
+        assert_eq!(result.map(|r| (r.block, r.face)), Some((plant, Face::West)));
         let from_above = raycast(
             DVec3::new(3.5, 2.5, 0.5),
             DVec3::NEG_Y,
@@ -205,11 +231,8 @@ mod tests {
         let target = BlockPos::new(3, 0, 0);
         let result = hit(DVec3::new(0.5, 0.5, 0.5), DVec3::X, target);
         assert_eq!(
-            result,
-            Some(RayHit {
-                block: target,
-                face: Face::West
-            })
+            result.map(|r| (r.block, r.face)),
+            Some((target, Face::West))
         );
         assert_eq!(target.neighbour(Face::West), BlockPos::new(2, 0, 0));
     }
@@ -219,15 +242,33 @@ mod tests {
         let target = BlockPos::new(-17, 64, -1);
         let result = hit(DVec3::new(-14.5, 64.5, -0.5), DVec3::NEG_X, target);
         assert_eq!(
-            result,
-            Some(RayHit {
-                block: target,
-                face: Face::East
-            })
+            result.map(|r| (r.block, r.face)),
+            Some((target, Face::East))
         );
         let border = BlockPos::new(16, 70, 15);
         let result = hit(DVec3::new(15.5, 70.5, 15.5), DVec3::X, border);
         assert_eq!(result.map(|r| r.block), Some(border));
+    }
+
+    #[test]
+    fn the_nearest_part_of_a_shape_is_hit() {
+        let stairs = crate::shape::Shape::Octants(0b0011_1111);
+        let target = BlockPos::new(0, 0, 0);
+        let aim = |z: f64, y: f64| {
+            raycast(DVec3::new(0.5, y, z), DVec3::NEG_Z, 6.0, |pos| {
+                (pos == target).then_some(HitShape::Shape(stairs))
+            })
+        };
+        assert_eq!(
+            aim(3.5, 0.25).map(|r| r.at),
+            Some([8, 4, 16]),
+            "the first riser"
+        );
+        assert_eq!(
+            aim(3.5, 0.75).map(|r| r.at),
+            Some([8, 12, 8]),
+            "the second one"
+        );
     }
 
     #[test]

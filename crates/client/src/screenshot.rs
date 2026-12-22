@@ -199,6 +199,7 @@ fn crack_draws(
             let shape = content.blocks.get(world.block_at(pos))?.hit_box()?;
             Some(CrackDraw::on(pos, shape, u32::from(layer.0), eyes))
         })
+        .flatten()
         .collect()
 }
 

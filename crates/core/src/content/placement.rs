@@ -10,6 +10,12 @@ pub enum Placement {
     Fixed,
     /// Lies along the axis of the clicked face, like logs. The pack describes it upright.
     Axis,
+    /// Half a block, lower or upper by where it is clicked; two make a whole one.
+    Slab,
+    /// Stairs going up where the player looks, upside down from below, with corners.
+    Stairs,
+    /// A wall joining the walls and whole blocks beside it.
+    Wall,
     /// Held by the clicked block: on the floor, against a wall or under a ceiling
     /// (torches, lanterns). It drops when its support goes.
     Attached {

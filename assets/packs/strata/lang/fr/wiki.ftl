@@ -225,3 +225,6 @@ wiki-advancements-hint = Indice
 wiki-advancements-parent = Après
 wiki-advancements-reward = Récompense
 wiki-advancements-hidden = (caché jusqu'au précédent)
+wiki-family = Blocs de la même matière
+wiki-family-note = Tous ces blocs gardent la dureté, l'outil, la portée et l'inflammabilité de la matière.
+wiki-mechanic-building-blocks = Blocs de construction : dalles, escaliers, murets et briques

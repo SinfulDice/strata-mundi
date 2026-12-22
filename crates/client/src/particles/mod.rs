@@ -123,7 +123,7 @@ impl ParticleSystem {
         let cell = |pos: BlockPos| {
             let block = table.block(world.block_at(pos));
             Cell {
-                solid: block.solid,
+                shape: block.shape,
                 liquid: block.liquid,
             }
         };

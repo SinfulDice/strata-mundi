@@ -7,7 +7,7 @@ use crate::render::depth::DEPTH_FORMAT;
 use crate::render::mesh::StreamBuffer;
 use bytemuck::{Pod, Zeroable};
 use glam::{DVec3, Vec3};
-use strata_core::content::HitBox;
+use strata_core::content::HitShape;
 use strata_core::coords::BlockPos;
 
 /// Slightly larger than the block so the cracks are not hidden by its faces.
@@ -26,14 +26,19 @@ pub struct CrackDraw {
 
 impl CrackDraw {
     /// Cracks drawn with texture `layer` on the block at `pos` whose aim stops on
-    /// `shape`, seen from `eyes`.
-    pub fn on(pos: BlockPos, shape: HitBox, layer: u32, eyes: DVec3) -> Self {
+    /// `shape`, seen from `eyes`: one for each of its boxes.
+    pub fn on(
+        pos: BlockPos,
+        shape: HitShape,
+        layer: u32,
+        eyes: DVec3,
+    ) -> impl Iterator<Item = Self> {
         let corner = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
-        Self {
-            min: (corner + DVec3::from(shape.min) - eyes).as_vec3(),
-            max: (corner + DVec3::from(shape.max) - eyes).as_vec3(),
+        shape.boxes().map(move |hit_box| Self {
+            min: (corner + DVec3::from(hit_box.min) - eyes).as_vec3(),
+            max: (corner + DVec3::from(hit_box.max) - eyes).as_vec3(),
             layer,
-        }
+        })
     }
 }
 

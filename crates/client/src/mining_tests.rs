@@ -37,10 +37,7 @@ fn scene() -> Scene {
 }
 
 fn aim(pos: BlockPos) -> Option<RayHit> {
-    Some(RayHit {
-        block: pos,
-        face: Face::Up,
-    })
+    Some(RayHit::middle(pos, Face::Up))
 }
 
 fn frame(mining: &mut Mining, scene: &Scene, target: Option<RayHit>) -> Option<WorldAction> {

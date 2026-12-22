@@ -103,6 +103,7 @@ fn entity_messages_survive_serialization() {
             action: WorldAction::Place {
                 against: BlockPos::new(1, 2, 3),
                 face: Face::East,
+                at: [16, 5, 11],
                 block: BlockId(4),
             },
         },

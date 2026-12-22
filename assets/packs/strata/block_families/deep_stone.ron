@@ -1,0 +1,13 @@
+// Deep stone.
+BlockFamily(
+    materials: ["strata:deep_stone"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:polished": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:bricks": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:cracked": Variant(),
+        "strata:mossy": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+        "strata:chiseled": Variant(),
+        "strata:pillar": Variant(),
+    },
+)

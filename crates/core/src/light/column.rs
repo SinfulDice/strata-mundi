@@ -2,7 +2,7 @@
 //! where light can still move (shaft edges, lamps, borders with lit neighbours).
 
 use super::storage::{ColumnLight, MAX_LIGHT, SectionLight, section_index};
-use super::{BlockSource, Channel, LightTable, Lighting, attenuate};
+use super::{BlockSource, Channel, LightTable, Lighting};
 use crate::chunk::Column;
 use crate::content::{BlockId, Face};
 use crate::coords::{BlockPos, ColumnPos, SECTION_SIZE, SECTIONS_PER_COLUMN};
@@ -139,8 +139,8 @@ impl Lighting {
             return;
         };
         let (level_a, level_b) = (light_a.get(channel), light_b.get(channel));
-        let into_a = attenuate(channel, level_b, face, table.opacity(block_a));
-        let into_b = attenuate(channel, level_a, face, table.opacity(block_b));
+        let into_a = table.passing(channel, level_b, (block_b, face.opposite()), block_a);
+        let into_b = table.passing(channel, level_a, (block_a, face), block_b);
         if into_a > level_a {
             self.write(a, light_a.with(channel, into_a));
             self.queue.push_back(a);
@@ -166,7 +166,12 @@ fn sky_shafts(
         for x in 0..SIZE as u32 {
             let mut floor = 0;
             for y in (0..(top as i32 + 1) * SECTION_SIZE).rev() {
-                let opacity = table.opacity(column.get(x, y, z));
+                let block = column.get(x, y, z);
+                if table.walled(block, Face::Up) {
+                    floor = y + 1;
+                    break;
+                }
+                let opacity = table.opacity(block);
                 let level = MAX_LIGHT.saturating_sub(opacity);
                 set_sky(light, x, y, z, level);
                 if opacity > 0 {
@@ -174,6 +179,10 @@ fn sky_shafts(
                         queue.push_back(BlockPos::new(origin.0 + x as i32, y, origin.1 + z as i32));
                     }
                     floor = y + 1;
+                    break;
+                }
+                if table.walled(block, Face::Down) {
+                    floor = y;
                     break;
                 }
             }

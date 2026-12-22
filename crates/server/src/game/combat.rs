@@ -6,7 +6,7 @@ use super::Game;
 use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
-use strata_core::content::HitBox;
+use strata_core::content::HitShape;
 use strata_core::physics::{Aabb, Terrain};
 use strata_core::raycast::{ray_box, raycast};
 use strata_core::survival::{CombatRules, blow_damage, charge, engine, is_critical, knockback};
@@ -88,7 +88,8 @@ impl Game {
         };
         let terrain = self.terrain(loader);
         let wall = raycast(eyes, direction, entry, |pos| {
-            terrain.solid(pos.x, pos.y, pos.z).then_some(HitBox::FULL)
+            let shape = terrain.shape(pos.x, pos.y, pos.z);
+            (!shape.is_empty()).then_some(HitShape::Shape(shape))
         });
         wall.is_none()
     }

@@ -9,6 +9,7 @@ use strata_core::content::{Content, ItemId};
 use strata_core::coords::{ColumnPos, DEFAULT_WORLD_BORDER};
 use strata_core::inventory::ItemStack;
 use strata_core::pack::PackSet;
+use strata_core::raycast::RayHit;
 
 pub(super) struct World {
     pub(super) game: Game,
@@ -63,7 +64,8 @@ pub(super) fn place(
     block: BlockId,
 ) -> Vec<BlockChange> {
     hold(w, w.game.rules.block_item(block));
-    w.game.place_block(&mut w.loader, against, face, block)
+    w.game
+        .place_block(&mut w.loader, RayHit::middle(against, face), block)
 }
 
 /// Puts one `item` in the selected slot (or empties it).

@@ -1,0 +1,30 @@
+// Carved with a framed square.
+BlockForm(
+    id: "chiseled_{}",
+    on: Some("strata:bricks"),
+    category: Some("strata:building"),
+    textures: Some(All(Relief(
+        smooth: 0.95,
+        rows: [
+            "6666666666666661",
+            "6.............13",
+            "6.33333333333.13",
+            "6.36666666661313",
+            "6.36........1313",
+            "6.36.333333.1313",
+            "6.36.366661.1313",
+            "6.36.36..31.1313",
+            "6.36.36..31.1313",
+            "6.36.311111.1313",
+            "6.36........1313",
+            "6.36111111111313",
+            "6.33333333333313",
+            "6.11111111111113",
+            "6133333333333333",
+            "1333333333333333",
+        ],
+    ))),
+    recipe: Some(FormRecipe(pattern: ["#", "#", "#"], count: 3)),
+    cutting: 1,
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

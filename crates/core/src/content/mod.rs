@@ -13,6 +13,7 @@ mod entity;
 mod facing;
 mod fire;
 mod fluid;
+mod form;
 mod hit_box;
 mod item;
 mod keys;
@@ -46,7 +47,8 @@ pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
 pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
-pub use hit_box::{HitBox, Support};
+pub use form::{Corner, Form, FormKind, Half, StairsState, WallState};
+pub use hit_box::{HitBox, HitShape, Support};
 pub use item::{
     BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,
     ItemUtility, UtilityDef,
@@ -81,6 +83,7 @@ use crate::id::Identifier;
 use crate::lang::Translations;
 use crate::pack::{PackError, PackSet};
 use crate::physics::LiquidCell;
+use crate::shape::Shape;
 use crate::sky::{self, DayCycle, Sky};
 use crate::storage::{Storage, load_storage};
 use crate::upgrade::{Upgrades, load_upgrades};
@@ -143,6 +146,8 @@ pub struct Content {
     pub camp: Option<crate::camp::StartCamp>,
     /// The progress tree (`advancements/`, `advancement_tabs/`).
     pub advancements: crate::advancement::Advancements,
+    /// What building blocks are made of (`block_families/`).
+    pub families: crate::families::Families,
 }
 
 /// The benches blocks open.
@@ -167,7 +172,10 @@ impl Content {
     pub fn load(packs: &PackSet, resource_packs: &PackSet) -> (Self, Vec<PackError>) {
         let mut errors = Vec::new();
         let presentation = PackSet::joined(packs, resource_packs);
-        let textures = TextureLibrary::load(&presentation, &mut errors);
+        let mut block_defs = packs.layered::<BlockDef>("blocks", &mut errors);
+        let mut generated = crate::families::load_families(packs, &mut block_defs, &mut errors);
+        let painted = std::mem::take(&mut generated.textures);
+        let textures = TextureLibrary::load(&presentation, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
         let sounds = audio::load_sounds(&presentation, &mut errors);
         let presented = Presented {
@@ -176,7 +184,7 @@ impl Content {
             sounds: &sounds,
         };
         let mut refs = BlockRefs::default();
-        let (mut blocks, fluids) = load_blocks(packs, &presented, &mut refs, &mut errors);
+        let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
         let entities = entity::load_entities(packs, &textures, &mut errors);
         let gear = Gear::load(packs, &mut errors);
         let known = item::Known {
@@ -186,14 +194,18 @@ impl Content {
         };
         let mut items = item::load_items(packs, &known, &textures, &mut errors);
         let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
-        let tags = tags::load_tags(packs, &items, &mut errors);
+        let tags = tags::load_tags(packs, &items, &generated, &mut errors);
         let names = crafting::Names {
             items: &items,
             tags: &tags,
         };
-        let recipes = Recipes::new(crafting::load_recipes(packs, &names, &mut errors));
+        let made = std::mem::take(&mut generated.recipes);
+        let recipes = Recipes::new(crafting::load_recipes(packs, &names, made, &mut errors));
         let benches = crafting::load_benches(packs, &names, &bench_stations(&blocks), &mut errors);
-        let cooking = cooking::load_cooking(packs, &names, &blocks, &mut errors);
+        let cooking = {
+            let made = (generated.cookings, generated.cuttings);
+            cooking::load_cooking(packs, &names, &blocks, made, &mut errors)
+        };
         let upgrades = load_upgrades(packs, &names, &gear.slot_families, &mut errors);
         let storage_context = (&cooking, &gear.slot_families);
         let storage = load_storage(packs, &items, &mut blocks, storage_context, &mut errors);
@@ -239,7 +251,8 @@ impl Content {
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
-        let translations = Translations::load(&presentation, &mut errors);
+        let mut translations = Translations::load(&presentation, &mut errors);
+        generated.families.name_blocks(&mut translations);
         let crack_stages = cracks::load_cracks(&presentation, &textures, &mut errors);
         let cinematics = cinematic::load(packs, &mut errors);
         let days = sky::load_days(packs, &mut errors);
@@ -276,6 +289,7 @@ impl Content {
             messages,
             camp,
             advancements,
+            families: generated.families,
         };
         content.cache_tooltips();
         (content, errors)
@@ -330,6 +344,14 @@ impl Content {
         self.blocks
             .iter()
             .map(|(_, _, block)| block.solid)
+            .collect()
+    }
+
+    /// What each block (by `BlockId`) stops bodies with.
+    pub fn barriers(&self) -> Vec<Shape> {
+        self.blocks
+            .iter()
+            .map(|(_, _, block)| block.barrier())
             .collect()
     }
 

@@ -2,52 +2,76 @@
 //! view, drawn on the CPU (also used by the wiki).
 
 use super::{Rgba, RgbaImage};
+use crate::content::Face;
+use crate::shape::{FaceRect, Shape, UNIT};
 
 /// Shade of each visible face, lit from above like the world.
-const TOP_SHADE: f32 = 1.0;
-const LEFT_SHADE: f32 = 0.8;
-const RIGHT_SHADE: f32 = 0.6;
+const SHADES: [f32; 3] = [1.0, 0.8, 0.6];
 
-/// `size` × `size` icon; faces may be any (square) texture size.
+/// `size` × `size` icon of a whole block; faces may be any (square) texture size.
 pub fn block_icon(top: &RgbaImage, south: &RgbaImage, east: &RgbaImage, size: u32) -> RgbaImage {
-    let n = size as f32;
-    let (top_v, left, right) = ((n / 2.0, 0.0), (0.0, n / 4.0), (n, n / 4.0));
-    let (center, bottom) = ((n / 2.0, n / 2.0), (n / 2.0, n));
-    let bottom_left = (0.0, n * 0.75);
-    let faces = [
-        (top, top_v, right, left, TOP_SHADE),
-        (south, left, center, bottom_left, LEFT_SHADE),
-        (east, center, right, bottom, RIGHT_SHADE),
-    ];
+    shape_icon(Shape::Full, [top, south, east], size)
+}
+
+/// Icon of a block of any shape, from its top, south and east textures.
+pub fn shape_icon(shape: Shape, textures: [&RgbaImage; 3], size: u32) -> RgbaImage {
     let mut icon = RgbaImage::new(size, size, Rgba([0; 4]));
+    let half = size as f32 / 2.0;
     for y in 0..size {
         for x in 0..size {
-            let p = (x as f32 + 0.5, y as f32 + 0.5);
-            for (texture, origin, along_u, along_v, shade) in faces {
-                if let Some((u, v)) = locate(p, origin, along_u, along_v) {
-                    let color = sample(texture, u, v);
-                    if color.0[3] > 0 {
-                        icon.set(x, y, shaded(color, shade));
-                    }
-                }
+            // Across, from the south to the east corner, and down, both in half blocks.
+            let across = (x as f32 + 0.5) / half - 1.0;
+            let down = (y as f32 + 0.5) / half - 1.0;
+            let closest = (shape.faces().iter())
+                .filter_map(|rect| seen(rect, across, down))
+                .max_by(|a, b| a.depth.total_cmp(&b.depth));
+            let Some(seen) = closest else {
+                continue;
+            };
+            let color = sample(textures[seen.texture], seen.uv.0, seen.uv.1);
+            if color.0[3] > 0 {
+                icon.set(x, y, shaded(color, SHADES[seen.texture]));
             }
         }
     }
     icon
 }
 
-/// Solves `p = origin + u·(a − origin) + v·(b − origin)`; `None` outside the face.
-fn locate(p: (f32, f32), origin: (f32, f32), a: (f32, f32), b: (f32, f32)) -> Option<(f32, f32)> {
-    let (ax, ay) = (a.0 - origin.0, a.1 - origin.1);
-    let (bx, by) = (b.0 - origin.0, b.1 - origin.1);
-    let det = ax * by - ay * bx;
-    if det.abs() < f32::EPSILON {
-        return None;
-    }
-    let (px, py) = (p.0 - origin.0, p.1 - origin.1);
-    let u = (px * by - py * bx) / det;
-    let v = (ax * py - ay * px) / det;
-    ((0.0..1.0).contains(&u) && (0.0..1.0).contains(&v)).then_some((u, v))
+/// Where a pixel meets a face: what to draw, and how close to the viewer it is.
+struct Seen {
+    texture: usize,
+    uv: (f32, f32),
+    depth: f32,
+}
+
+/// A point (x, y, z) of the block shows at `across = x - z` and `down = (x + z) / 2 - y`.
+fn seen(rect: &FaceRect, across: f32, down: f32) -> Option<Seen> {
+    let fraction = |c: u8| f32::from(c) / f32::from(UNIT);
+    let plane = fraction(rect.depth);
+    let (texture, [x, y, z], (a, b), uv) = match rect.face {
+        Face::Up => {
+            let sum = (down + plane) * 2.0;
+            let (x, z) = ((sum + across) / 2.0, (sum - across) / 2.0);
+            (0, [x, plane, z], (x, z), (x, z))
+        }
+        Face::South => {
+            let x = across + plane;
+            let y = (x + plane) / 2.0 - down;
+            (1, [x, y, plane], (x, y), (x, 1.0 - y))
+        }
+        Face::East => {
+            let z = plane - across;
+            let y = (plane + z) / 2.0 - down;
+            (2, [plane, y, z], (z, y), (1.0 - z, 1.0 - y))
+        }
+        _ => return None,
+    };
+    let [a0, b0, a1, b1] = rect.rect.map(fraction);
+    ((a0..a1).contains(&a) && (b0..b1).contains(&b)).then_some(Seen {
+        texture,
+        uv,
+        depth: x + y + z,
+    })
 }
 
 fn sample(texture: &RgbaImage, u: f32, v: f32) -> Rgba {
@@ -74,5 +98,14 @@ mod tests {
         assert_eq!(icon.get(6, 20), Rgba([160, 160, 160, 255]), "left face");
         assert_eq!(icon.get(26, 20), Rgba([120, 120, 120, 255]), "right face");
         assert_eq!(icon.get(1, 1).0[3], 0, "corners stay transparent");
+    }
+
+    #[test]
+    fn a_slab_is_half_as_high() {
+        let white = RgbaImage::new(16, 16, Rgba([200, 200, 200, 255]));
+        let icon = shape_icon(Shape::LOWER_HALF, [&white; 3], 32);
+        assert_eq!(icon.get(16, 4).0[3], 0, "nothing in the upper half");
+        assert_eq!(icon.get(16, 12), Rgba([200, 200, 200, 255]), "top face");
+        assert_eq!(icon.get(6, 20), Rgba([160, 160, 160, 255]), "left face");
     }
 }

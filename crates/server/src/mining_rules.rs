@@ -90,11 +90,18 @@ impl MiningRules {
         rng: &mut Rng,
     ) -> Vec<(ItemId, u16)> {
         let index = usize::from(block.0);
-        let harvested = self.blocks.get(index).is_some_and(|b| b.harvests(tool));
-        match (harvested, self.loot.get(index)) {
-            (true, Some(table)) => table.roll(&LootContext { tool, itself }, rng),
-            _ => Vec::new(),
-        }
+        let Some(def) = self.blocks.get(index).filter(|b| b.harvests(tool)) else {
+            return Vec::new();
+        };
+        let context = LootContext { tool, itself };
+        // A double slab gives what its two halves would.
+        let times = def.form.map_or(1, |form| form.items());
+        let rolls = (self.loot.get(index).into_iter()).flat_map(|table| {
+            (0..times)
+                .flat_map(|_| table.roll(&context, rng))
+                .collect::<Vec<_>>()
+        });
+        rolls.collect()
     }
 
     /// Points of experience breaking `block` with `tool` gives: none unless harvested.

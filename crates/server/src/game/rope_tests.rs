@@ -5,6 +5,7 @@ use super::tests::{World, block, mine, wait};
 use super::vitals_tests::{give_hand, put_block};
 use super::*;
 use strata_core::content::Face;
+use strata_core::raycast::RayHit;
 
 /// A shaft at x = 10, z = 8, open from y = 50 to the surface (stone floor at 49), beside
 /// the player standing at (8.5, 64, 8.5).
@@ -45,7 +46,9 @@ fn ropes_owned(w: &World) -> u32 {
 fn unroll(w: &mut World, count: u16) {
     give_hand(w, "strata:rope", count);
     let rope = block(&w.content, "strata:rope");
-    let changes = w.game.place_block(&mut w.loader, WALL, Face::East, rope);
+    let changes = w
+        .game
+        .place_block(&mut w.loader, RayHit::middle(WALL, Face::East), rope);
     assert!(!changes.is_empty(), "the rope is tied to the wall");
 }
 
@@ -72,7 +75,9 @@ fn clicking_a_rope_with_rope_lengthens_it_from_its_bottom() {
     give_hand(&mut w, "strata:rope", 3);
     wait(&mut w, 2);
     let rope = block(&w.content, "strata:rope");
-    let changes = w.game.place_block(&mut w.loader, TOP, Face::Up, rope);
+    let changes = w
+        .game
+        .place_block(&mut w.loader, RayHit::middle(TOP, Face::Up), rope);
     assert!(!changes.is_empty());
     assert_eq!(ropes_at(&w), 7);
 }
@@ -114,7 +119,9 @@ fn a_rope_needs_a_wall_or_something_above() {
     give_hand(&mut w, "strata:rope", 4);
     let rope = block(&w.content, "strata:rope");
     let floor = BlockPos::new(9, 60, 8);
-    let changes = w.game.place_block(&mut w.loader, floor, Face::Up, rope);
+    let changes = w
+        .game
+        .place_block(&mut w.loader, RayHit::middle(floor, Face::Up), rope);
     assert!(changes.is_empty(), "nothing to hang from on bare ground");
 }
 
@@ -148,7 +155,11 @@ fn a_folding_ladder_unfolds_four_high_from_one_item_and_folds_back_whole() {
     give_hand(&mut w, "strata:folding_ladder", 2);
     let ladder = block(&w.content, "strata:folding_ladder");
     let ground = BlockPos::new(10, 63, 8);
-    assert!(!(w.game.place_block(&mut w.loader, ground, Face::Up, ladder)).is_empty());
+    assert!(
+        !(w.game
+            .place_block(&mut w.loader, RayHit::middle(ground, Face::Up), ladder))
+        .is_empty()
+    );
     assert_eq!(ladders_at(&w, 10, 8), 4);
     assert_eq!(ladders_owned(&w), 1);
     wait(&mut w, 2);
@@ -168,11 +179,17 @@ fn a_folding_ladder_stops_under_a_ceiling_and_never_joins_another() {
     give_hand(&mut w, "strata:folding_ladder", 2);
     let ladder = block(&w.content, "strata:folding_ladder");
     let ground = BlockPos::new(10, 63, 8);
-    assert!(!(w.game.place_block(&mut w.loader, ground, Face::Up, ladder)).is_empty());
+    assert!(
+        !(w.game
+            .place_block(&mut w.loader, RayHit::middle(ground, Face::Up), ladder))
+        .is_empty()
+    );
     assert_eq!(ladders_at(&w, 10, 8), 2, "64 and 65, under the stone");
     wait(&mut w, 2);
     let beside = BlockPos::new(10, 65, 8);
-    let on_top = w.game.place_block(&mut w.loader, beside, Face::Up, ladder);
+    let on_top = w
+        .game
+        .place_block(&mut w.loader, RayHit::middle(beside, Face::Up), ladder);
     assert!(on_top.is_empty(), "the ladder is no block to lean on");
 }
 
@@ -180,7 +197,11 @@ fn put_up_ladder(w: &mut World) {
     give_hand(w, "strata:folding_ladder", 1);
     let ladder = block(&w.content, "strata:folding_ladder");
     let ground = BlockPos::new(10, 63, 8);
-    assert!(!(w.game.place_block(&mut w.loader, ground, Face::Up, ladder)).is_empty());
+    assert!(
+        !(w.game
+            .place_block(&mut w.loader, RayHit::middle(ground, Face::Up), ladder))
+        .is_empty()
+    );
     assert_eq!(ladders_at(w, 10, 8), 4);
     wait(w, 2);
 }

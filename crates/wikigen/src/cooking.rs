@@ -14,28 +14,8 @@ const USUAL: f64 = DEFAULT_COOK_TIME as f64;
 /// The « Cooking », « Stonecutter » and « Fuel » sections of the page of `item`.
 pub fn sections(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
     let cooking = &ctx.data.content.cooking;
-    let cooked: String = cooking
-        .recipes()
-        .iter()
-        .filter(|recipe| recipe.result == item)
-        .map(|recipe| cooking_row(ctx, from, recipe))
-        .collect();
-    let cut: String = cooking
-        .cuttings()
-        .iter()
-        .filter(|recipe| recipe.result == item)
-        .map(|recipe| {
-            let count = (recipe.count > 1).then(|| recipe.count.to_string());
-            row(
-                ctx,
-                from,
-                &recipe.ingredient,
-                recipe.result,
-                count,
-                String::new(),
-            )
-        })
-        .collect();
+    let cooked = cooked(ctx, from, item);
+    let cut = cut(ctx, from, item);
     let mut html = String::new();
     for (title, rows) in [("wiki-cooking", cooked), ("wiki-cutting", cut)] {
         if !rows.is_empty() {
@@ -57,6 +37,39 @@ pub fn sections(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
         ));
     }
     html
+}
+
+/// How `item` is cooked, then cut.
+pub fn made(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
+    cooked(ctx, from, item) + &cut(ctx, from, item)
+}
+
+fn cooked(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
+    (ctx.data.content.cooking)
+        .recipes()
+        .iter()
+        .filter(|recipe| recipe.result == item)
+        .map(|recipe| cooking_row(ctx, from, recipe))
+        .collect()
+}
+
+fn cut(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
+    (ctx.data.content.cooking)
+        .cuttings()
+        .iter()
+        .filter(|recipe| recipe.result == item)
+        .map(|recipe| {
+            let count = (recipe.count > 1).then(|| recipe.count.to_string());
+            row(
+                ctx,
+                from,
+                &recipe.ingredient,
+                recipe.result,
+                count,
+                escape(&ctx.tr("wiki-cutting")),
+            )
+        })
+        .collect()
 }
 
 fn cooking_row(ctx: &Ctx<'_>, from: &str, recipe: &CookingRecipe) -> String {

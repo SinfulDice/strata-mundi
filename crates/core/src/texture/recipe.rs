@@ -29,6 +29,15 @@ pub enum TextureRecipe {
         #[serde(default = "default_clusters")]
         clusters: u32,
     },
+    /// `base` carved: its colours evened out by `smooth` (0 to 1), then each pixel
+    /// darkened (`1` to `4`, `4` the darkest) or lightened (`5` to `8`) by the character
+    /// of `rows`, `.` leaving it.
+    Relief {
+        base: Identifier,
+        #[serde(default)]
+        smooth: f32,
+        rows: Vec<String>,
+    },
     /// Hand-drawn pixel art: one character per pixel, `.` = transparent.
     Sprite {
         colors: BTreeMap<char, ColorRef>,
@@ -76,6 +85,8 @@ pub enum Pattern {
     TopFringe { depth: u32 },
     /// Border only, transparent center with glints (glass).
     Frame,
+    /// Uneven patches over about `cover` of the surface (moss), thicker at the bottom.
+    Patches { cover: f32 },
     /// Cracks of a block being broken, stage `stage` of `stages`; the stages of a series
     /// share `seed`, so each one grows the cracks of the one before.
     Cracks { stage: u32, stages: u32, seed: u32 },
@@ -133,7 +144,9 @@ impl TextureRecipe {
     /// Texture this recipe is painted on top of.
     pub fn base(&self) -> Option<&Identifier> {
         match self {
-            Self::Overlay { base, .. } | Self::Ore { base, .. } => Some(base),
+            Self::Overlay { base, .. } | Self::Ore { base, .. } | Self::Relief { base, .. } => {
+                Some(base)
+            }
             _ => None,
         }
     }
@@ -177,6 +190,9 @@ impl TextureRecipe {
                 Pattern::Planks { boards } => at_most("boards", *boards, BASE_SIZE),
                 Pattern::Stripes { period } => at_most("period", *period, BASE_SIZE),
                 Pattern::TopFringe { depth } => at_most("depth", *depth, BASE_SIZE),
+                Pattern::Patches { cover } if !(0.0..=1.0).contains(cover) => {
+                    Err("`cover` must be between 0 and 1".into())
+                }
                 Pattern::Leaves { holes } if !(0.0..=1.0).contains(holes) => {
                     Err("`holes` must be between 0 and 1".into())
                 }
@@ -187,7 +203,10 @@ impl TextureRecipe {
                     }
                     Ok(())
                 }
-                Pattern::Leaves { .. } | Pattern::Rings { .. } | Pattern::Frame => Ok(()),
+                Pattern::Leaves { .. }
+                | Pattern::Patches { .. }
+                | Pattern::Rings { .. }
+                | Pattern::Frame => Ok(()),
             },
             Self::Animated { frames, frame_time } => {
                 frames.validate()?;
@@ -201,6 +220,7 @@ impl TextureRecipe {
                 validate_weights(weights, variants.count())
             }
             Self::Connected { border, .. } => at_most("border", *border, BASE_SIZE / 4),
+            Self::Relief { smooth, rows, .. } => super::relief::validate(*smooth, rows),
             Self::Sprite { .. } | Self::Recolor { .. } => Ok(()),
         }
     }

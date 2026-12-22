@@ -60,6 +60,7 @@ fn shaped(width: usize, cells: Vec<Option<Ingredient>>, result: ItemId, count: u
         count,
         starting: true,
         copies: false,
+        group: None,
     }
 }
 
@@ -74,6 +75,7 @@ fn recipes() -> Recipes {
                 count: 4,
                 starting: true,
                 copies: false,
+                group: None,
             },
         ),
         (
@@ -97,6 +99,7 @@ fn recipes() -> Recipes {
                 count: 2,
                 starting: false,
                 copies: false,
+                group: None,
             },
         ),
     ];

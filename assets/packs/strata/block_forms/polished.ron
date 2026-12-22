@@ -1,0 +1,29 @@
+// Ground smooth, with a bevelled edge.
+BlockForm(
+    id: "polished_{}",
+    category: Some("strata:building"),
+    textures: Some(All(Relief(
+        smooth: 0.75,
+        rows: [
+            "6666666666666661",
+            "6..............3",
+            "6........1.....3",
+            "6..............3",
+            "6..1...........3",
+            "6...........1..3",
+            "6..............3",
+            "6......1.......3",
+            "6..............3",
+            "6..............3",
+            "6.1..........1.3",
+            "6..............3",
+            "6........1.....3",
+            "6..............3",
+            "6..............3",
+            "1333333333333333",
+        ],
+    ))),
+    recipe: Some(FormRecipe(pattern: ["##", "##"], count: 4)),
+    cutting: 1,
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

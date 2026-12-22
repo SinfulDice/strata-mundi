@@ -8,12 +8,7 @@ use strata_core::crafting::{Ingredient, MAX_GRID, Recipe, RecipeShape};
 
 /// The section, empty when no recipe makes `item`.
 pub fn section(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
-    let content = &ctx.data.content;
-    let grids: String = content
-        .recipes
-        .making(item)
-        .map(|(_, recipe)| grid(ctx, from, recipe))
-        .collect();
+    let grids = grids(ctx, from, item);
     if grids.is_empty() {
         return String::new();
     }
@@ -21,6 +16,12 @@ pub fn section(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
         "<h2>{}</h2><div class=\"recipes\">{grids}</div>",
         escape(&ctx.tr("wiki-crafting"))
     )
+}
+
+/// Every recipe making `item`.
+pub fn grids(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
+    let recipes = ctx.data.content.recipes.making(item);
+    recipes.map(|(_, recipe)| grid(ctx, from, recipe)).collect()
 }
 
 /// The things made with `item` (a link to each result's page).

@@ -39,7 +39,7 @@ use glam::DVec3;
 use mesh::GpuMesh;
 pub use model_pipeline::ModelPipeline;
 use options::{FOG_START, IMMERSED_FOG_LEAD, MIN_AMBIENT, TIME_WRAP};
-pub use overlays::{CrackDraw, MAX_CRACKS, Overlays};
+pub use overlays::{CrackDraw, MAX_CRACKS, Outline, Overlays};
 pub use particle_pipeline::{ParticleInstance, ParticlePipeline};
 use sky_pipeline::SkyPipeline;
 use std::collections::HashMap;

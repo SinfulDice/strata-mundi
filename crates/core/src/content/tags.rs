@@ -4,6 +4,7 @@
 
 use super::Item;
 use super::registry::{ItemId, Registry};
+use crate::families::Generated;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, category_files, read_ron};
 use serde::Deserialize;
@@ -42,9 +43,14 @@ impl ItemTags {
 pub(super) fn load_tags(
     packs: &PackSet,
     items: &Registry<ItemId, Item>,
+    generated: &Generated,
     errors: &mut Vec<PackError>,
 ) -> ItemTags {
     let mut tags: BTreeMap<Identifier, Vec<ItemId>> = BTreeMap::new();
+    for (tag, blocks) in &generated.tags {
+        let blocks = blocks.iter().filter_map(|id| items.key(id));
+        tags.insert(tag.clone(), blocks.collect());
+    }
     for pack in packs.packs() {
         for (id, path) in category_files(pack, "tags", "ron", errors) {
             let def = match read_ron::<TagDef>(&path) {
@@ -73,6 +79,17 @@ pub(super) fn load_tags(
                 errors.push(PackError::invalid(&pack.root.join("remove.ron"), message));
             }
         }
+    }
+    for (tag, heirs) in &generated.heirs {
+        let Some(list) = tags.get_mut(tag) else {
+            continue;
+        };
+        let inherits = |material| items.key(material).is_some_and(|key| list.contains(&key));
+        let heirs: Vec<ItemId> = (heirs.iter())
+            .filter(|(material, _)| inherits(material))
+            .filter_map(|(_, block)| items.key(block))
+            .collect();
+        list.extend(heirs);
     }
     let mut resolved = ItemTags::default();
     for (id, list) in tags {

@@ -1,0 +1,9 @@
+// Terracotta bricks.
+BlockFamily(
+    materials: ["strata:bricks"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+    variants: {
+        "strata:cracked": Variant(),
+        "strata:mossy": Variant(shapes: ["strata:slab", "strata:stairs", "strata:wall"]),
+    },
+)

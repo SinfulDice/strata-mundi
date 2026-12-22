@@ -10,6 +10,7 @@ use glam::DVec3;
 use std::path::Path;
 use std::sync::Arc;
 use strata_core::chunk::{BiomeId, BiomeMap, Column};
+use strata_core::content::Face;
 use strata_core::content::{
     Block, BlockParticles, Content, Particle, ParticleId, RenderKind, TextureId,
 };
@@ -248,7 +249,7 @@ fn predict(
     action: WorldAction,
     player: Option<&Body>,
 ) -> Option<(BlockPos, BlockId)> {
-    predicted_change(&scene.info, &scene.world, action, player, false)
+    predicted_change(&scene.info, &scene.world, action, player, 0.0, false)
 }
 
 #[test]
@@ -265,7 +266,7 @@ fn breaks_are_predicted_like_the_server_judges_them() {
         None,
         "unbreakable outside creative"
     );
-    let creative = predicted_change(&s.info, &s.world, bedrock, None, true);
+    let creative = predicted_change(&s.info, &s.world, bedrock, None, 0.0, true);
     assert!(creative.is_some());
     let air = WorldAction::Break {
         pos: BlockPos::new(3, 64, 3),
@@ -279,6 +280,7 @@ fn placements_follow_the_face_the_support_and_the_player() {
     let place = |against, face, block| WorldAction::Place {
         against,
         face,
+        at: RayHit::middle(against, face).at,
         block,
     };
     let (ground, floating) = (BlockPos::new(3, 63, 3), FLOATING);
@@ -311,6 +313,7 @@ fn torches_and_lanterns_are_predicted_on_every_face() {
     let place = |against, face, block| WorldAction::Place {
         against,
         face,
+        at: RayHit::middle(against, face).at,
         block,
     };
     let ground = BlockPos::new(3, 63, 3);

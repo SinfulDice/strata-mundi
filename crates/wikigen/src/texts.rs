@@ -21,6 +21,12 @@ impl Texts {
         (!markdown.trim().is_empty()).then(|| to_html(&markdown))
     }
 
+    /// Whether some language has this text.
+    pub fn has(&self, key: &str) -> bool {
+        let file = format!("{key}.md");
+        (strata_core::lang::LANGUAGES.iter()).any(|lang| self.root.join(lang).join(&file).is_file())
+    }
+
     pub fn history_path(&self) -> PathBuf {
         self.root.join("history.ron")
     }

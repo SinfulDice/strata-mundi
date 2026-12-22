@@ -2,6 +2,7 @@
 
 use super::attached::Attachment;
 use super::block::Face;
+use crate::shape::Shape;
 
 /// Box inside a block, in fractions of the block (0 to 1 on each axis).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -53,6 +54,41 @@ impl HitBox {
     }
 }
 
+/// Where the aim stops on a block: one box, or all those of its shape.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum HitShape {
+    Box(HitBox),
+    Shape(Shape),
+}
+
+impl From<HitBox> for HitShape {
+    fn from(hit_box: HitBox) -> Self {
+        Self::Box(hit_box)
+    }
+}
+
+impl HitShape {
+    pub const FULL: Self = Self::Box(HitBox::FULL);
+
+    pub fn is_full(self) -> bool {
+        match self {
+            Self::Box(hit_box) => hit_box == HitBox::FULL,
+            Self::Shape(shape) => shape.is_full(),
+        }
+    }
+
+    pub fn boxes(self) -> impl Iterator<Item = HitBox> {
+        let (one, many) = match self {
+            Self::Box(hit_box) => (Some(hit_box), Shape::Empty),
+            Self::Shape(shape) => (None, shape),
+        };
+        one.into_iter().chain(many.boxes().iter().map(|cuboid| {
+            let (min, max) = cuboid.bounds();
+            HitBox { min, max }
+        }))
+    }
+}
+
 /// What holds a block up: the neighbour on `side` must be solid (or the same block when
 /// `chains`, or the block `or`: a ladder's length on its foot), or, with `walls`, any
 /// solid neighbour beside it (a rope tied to a wall).
@@ -92,13 +128,17 @@ impl Support {
 impl super::Block {
     /// Where the player's aim stops on this block: cubes (even without collision, like
     /// portals) and plants, not air or liquids.
-    pub fn hit_box(&self) -> Option<HitBox> {
+    pub fn hit_box(&self) -> Option<HitShape> {
         match self.render {
             super::RenderKind::Cross => {
-                Some(self.attachment.map_or(HitBox::PLANT, HitBox::attached))
+                let plane = self.attachment.map_or(HitBox::PLANT, HitBox::attached);
+                Some(plane.into())
             }
             super::RenderKind::Invisible => None,
-            _ if self.solid || self.fluid.is_none() => Some(HitBox::FULL),
+            _ if self.solid || self.fluid.is_none() => Some(match self.shape {
+                Shape::Full => HitShape::FULL,
+                shape => HitShape::Shape(shape),
+            }),
             _ => None,
         }
     }

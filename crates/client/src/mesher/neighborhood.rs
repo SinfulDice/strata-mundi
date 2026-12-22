@@ -7,9 +7,11 @@ use strata_core::content::{
     surface_sixteenths,
 };
 use strata_core::light::{PackedLight, SectionLight, section_index};
+use strata_core::shape::Shape;
 
 pub const SIZE: usize = 16;
 const PADDED: usize = SIZE + 2;
+pub(super) const ALL_FACES: u8 = 0b11_1111;
 
 /// Copy of a section plus a one-block border taken from its neighbours, so meshing a
 /// section never needs to look anything up elsewhere (and can run on any thread).
@@ -31,6 +33,8 @@ pub struct Contents {
     pub cross: bool,
     /// Some block takes the biome colour.
     pub tinted: bool,
+    /// Slabs, stairs, walls.
+    pub shaped: bool,
 }
 
 /// The 3×3×3 sections around a section, by `[dy][dz][dx]` (each 0 to 2).
@@ -52,6 +56,7 @@ impl Contents {
         liquid: true,
         cross: true,
         tinted: true,
+        shaped: true,
     };
 }
 
@@ -121,6 +126,7 @@ impl Neighborhood {
                 .iter()
                 .any(|&id| table.get(id).render == RenderKind::Cross),
             tinted: palette.iter().any(|&id| table.get(id).tint.is_some()),
+            shaped: palette.iter().any(|&id| table.get(id).flush != ALL_FACES),
         };
         self
     }
@@ -194,7 +200,9 @@ const UNKNOWN: MeshBlock = MeshBlock {
     faces: [0; 6],
     turned: [false; 6],
     fluid: None,
-    solid_cube: false,
+    shape: Shape::Full,
+    flush: ALL_FACES,
+    covers: 0,
     lamp: false,
     varied: false,
     tint: None,
@@ -216,8 +224,12 @@ pub struct MeshBlock {
     /// Faces whose texture is turned a quarter, for blocks lying on their side (logs).
     pub turned: [bool; 6],
     pub fluid: Option<MeshFluid>,
-    /// Opaque and not a liquid: hides every neighbouring face.
-    pub solid_cube: bool,
+    pub shape: Shape,
+    /// Faces (bits by `Face::index`) that are a whole side of the cell: the greedy pass
+    /// draws them, `mesh_shapes` the others.
+    pub flush: u8,
+    /// Sides entirely hidden behind it: all those of an opaque cube, never a liquid's.
+    pub covers: u8,
     /// Gives off light: a plane-shaped lamp (torch) is not vegetation, never thinned out.
     pub lamp: bool,
     /// Some face has random variants or connects to its neighbours.
@@ -281,7 +293,15 @@ impl BlockTable {
                         .orientation
                         .is_some_and(|o| texture_turned(face, o.axis))
                 }),
-                solid_cube: block.render == RenderKind::Opaque && block.fluid.is_none(),
+                shape: block.shape,
+                flush: match block.shape.is_full() {
+                    true => ALL_FACES,
+                    false => block.shape.covered(),
+                },
+                covers: match block.render == RenderKind::Opaque && block.fluid.is_none() {
+                    true => block.shape.covered(),
+                    false => 0,
+                },
                 lamp: block.light_emission > 0,
                 varied: false,
                 tint: block.tint,
@@ -334,7 +354,8 @@ impl BlockTable {
 
     #[inline]
     pub fn is_opaque(&self, id: BlockId) -> bool {
-        self.get(id).render == RenderKind::Opaque
+        let block = self.get(id);
+        block.render == RenderKind::Opaque && block.flush == ALL_FACES
     }
 
     #[inline]

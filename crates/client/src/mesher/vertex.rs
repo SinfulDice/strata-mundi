@@ -11,7 +11,9 @@ pub const CROSS_FACE: usize = 6;
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Pod, Zeroable)]
 pub struct PackedVertex {
-    /// x:5 y:5 z:5 face:3 ao:2 u:5 v:5
+    /// x:5 y:5 z:5 face:3 ao:2 u:5 v:5 shaped:1. `shaped`: part of a slab, stairs or a
+    /// wall; sixteenths are added to x (in `drop`), z (in `animation` and the free bits)
+    /// and y (in `nudge`), and the texture coordinates are in sixteenths.
     pub geometry: u32,
     /// layer:16 drop:4 animation:2 free:2 block_light:4 sky_light:4. `drop` lowers the
     /// vertex by sixteenths of a block (liquid surfaces).
@@ -22,6 +24,7 @@ pub struct PackedVertex {
     pub tint: u32,
 }
 
+const SHAPED: u32 = 1 << 30;
 const NEUTRAL_TINT: u32 = 0x0080_8080;
 const MASKED: u32 = 1 << 24;
 const COLOR_BITS: u32 = 0x00ff_ffff;
@@ -61,6 +64,29 @@ impl PackedVertex {
             texture: u32::from(layer),
             tint: NEUTRAL_TINT,
         }
+    }
+
+    /// A vertex anywhere in a section, `position` and `uv` in sixteenths of a block.
+    pub fn shaped(position: [u32; 3], face: usize, ao: u8, uv: [u32; 2], layer: u16) -> Self {
+        let [x, y, z] = position.map(|c| c % 16);
+        let vertex = Self::new(position.map(|c| c / 16), face, ao, uv, layer);
+        Self {
+            geometry: vertex.geometry | SHAPED,
+            texture: vertex.texture | (x << 16) | (z << 20),
+            tint: vertex.tint | (y << 28),
+        }
+    }
+
+    /// Position in sixteenths of a block, liquid and leaning moves left out.
+    pub fn sixteenths(self) -> [u32; 3] {
+        let fine = if self.geometry & SHAPED == 0 {
+            [0; 3]
+        } else {
+            let texture = self.texture >> 16;
+            [texture & 15, self.tint >> 28, (texture >> 4) & 15]
+        };
+        let whole = self.position();
+        std::array::from_fn(|i| whole[i] * 16 + fine[i])
     }
 
     pub fn with_tint(self, tint: Tint, masked: bool) -> Self {
@@ -205,5 +231,13 @@ mod tests {
             Some((Face::West, 7))
         );
         assert_eq!(tinted.lean(), None);
+        let shaped = PackedVertex::shaped([256, 37, 8], 2, 1, [16, 3], 900)
+            .with_light(PackedLight::new(12, 5))
+            .with_tint(Tint([1, 200, 255]), false);
+        assert_eq!(shaped.sixteenths(), [256, 37, 8]);
+        assert_eq!((shaped.ao(), shaped.texture & 0xffff), (1, 900));
+        assert_eq!(shaped.light(), PackedLight::new(12, 5));
+        assert_eq!(shaped.tint(), (Tint([1, 200, 255]), false));
+        assert_eq!(shaped.lean(), None);
     }
 }

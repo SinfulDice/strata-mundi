@@ -1,0 +1,29 @@
+// Cracked by the heat of a furnace.
+BlockForm(
+    id: "cracked_{}",
+    on: Some("strata:bricks"),
+    category: Some("strata:building"),
+    textures: Some(All(Relief(
+        smooth: 0.0,
+        rows: [
+            "................",
+            "......4.........",
+            "......34........",
+            ".......4........",
+            "........4.......",
+            "........44......",
+            ".........34.....",
+            "..........4.....",
+            "...4......4.....",
+            "...34....43.....",
+            "....4...4.......",
+            "....44..........",
+            ".....34.........",
+            "......4.........",
+            "......44........",
+            "................",
+        ],
+    ))),
+    cooking: true,
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

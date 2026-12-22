@@ -28,6 +28,38 @@ pub enum BlockTextures {
 }
 
 impl BlockTextures {
+    /// The same faces with each texture replaced.
+    pub(crate) fn mapped(&self, new: impl Fn(&Identifier) -> Identifier) -> Self {
+        match self {
+            Self::None => Self::None,
+            Self::All(id) => Self::All(new(id)),
+            Self::Column { end, side } => Self::Column {
+                end: new(end),
+                side: new(side),
+            },
+            Self::TopBottomSides { top, bottom, sides } => Self::TopBottomSides {
+                top: new(top),
+                bottom: new(bottom),
+                sides: new(sides),
+            },
+            Self::Faces {
+                up,
+                down,
+                north,
+                south,
+                east,
+                west,
+            } => Self::Faces {
+                up: new(up),
+                down: new(down),
+                north: new(north),
+                south: new(south),
+                east: new(east),
+                west: new(west),
+            },
+        }
+    }
+
     pub fn face(&self, face: Face) -> Option<&Identifier> {
         match self {
             Self::None => None,

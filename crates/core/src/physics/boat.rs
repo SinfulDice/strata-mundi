@@ -169,7 +169,7 @@ fn ground_slipperiness(boat: &BoatBody, size: BoxSize, terrain: &impl Terrain) -
 
 /// Sub-steps, axis by axis; a blocked axis loses its speed.
 fn move_boat(boat: &mut BoatBody, size: BoxSize, terrain: &impl Terrain) {
-    let solid = |x, y, z| terrain.solid(x, y, z);
+    let solid = |x, y, z| terrain.shape(x, y, z);
     let delta = boat.velocity * TICK;
     let steps = (delta.length() / MAX_SUBSTEP).ceil().max(1.0);
     let part = delta / steps;

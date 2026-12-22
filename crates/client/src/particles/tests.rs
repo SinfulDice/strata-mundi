@@ -1,5 +1,6 @@
 use super::*;
 use strata_core::content::{BlockId, BlockParticles, Particle, ParticleId, TextureId};
+use strata_core::shape::Shape;
 
 const AIR: BlockId = BlockId(0);
 const STONE: BlockId = BlockId(1);
@@ -32,6 +33,7 @@ fn particle(gravity: f32) -> Particle {
 fn table() -> ParticleTable {
     let stone = ParticleBlock {
         solid: true,
+        shape: Shape::Full,
         particles: BlockParticles {
             breaking: Some(FRAGMENTS),
             ..BlockParticles::default()

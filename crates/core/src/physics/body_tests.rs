@@ -207,3 +207,53 @@ fn going_through_blocks_ignores_walls_and_floors() {
         body.position.y
     );
 }
+
+/// Flat ground up to y = 0, and `shape` on it at x = 2 and beyond.
+fn walk_into(shape: Shape, ticks: u32, jump: bool) -> Body {
+    let world = |x: i32, y: i32, _: i32| match y {
+        ..0 => Shape::Full,
+        0 if x == 2 => shape,
+        _ => Shape::Empty,
+    };
+    let mut body = Body::at(DVec3::new(0.5, 0.0, 0.5));
+    let input = MoveInput {
+        wish: [0.0, 1.0],
+        yaw: std::f32::consts::FRAC_PI_2,
+        jump,
+        ..MoveInput::default()
+    };
+    let terrain = crate::physics::TerrainFns {
+        solid: world,
+        liquid: |_, _, _| None,
+        climbable: |_, _, _| false,
+    };
+    for _ in 0..ticks {
+        step(&mut body, &input, &MovementSettings::default(), &terrain);
+    }
+    body
+}
+
+#[test]
+fn slabs_and_stairs_are_walked_up_without_a_jump() {
+    let slab = walk_into(Shape::LOWER_HALF, 9, false);
+    assert!((slab.position.y - 0.5).abs() < 1e-6, "{:?}", slab.position);
+    assert!(slab.on_ground);
+    // Rising toward the east.
+    let stairs = walk_into(Shape::Octants(0b1010_1111), 11, false);
+    assert!(
+        (stairs.position.y - 1.0).abs() < 1e-6,
+        "{:?}",
+        stairs.position
+    );
+}
+
+#[test]
+fn nobody_jumps_over_a_wall() {
+    let wall = Shape::Wall(crate::shape::WallShape {
+        links: 0b0011,
+        post: false,
+        raised: false,
+    });
+    let body = walk_into(wall, 100, true);
+    assert!(body.position.x < 2.1, "{:?}", body.position);
+}

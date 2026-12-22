@@ -173,6 +173,7 @@ impl Mining {
                 let shape = info.hit_box(world.block_at(pos))?;
                 Some(CrackDraw::on(pos, shape, u32::from(layer.0), eyes))
             })
+            .flatten()
             .collect()
     }
 }

@@ -1,0 +1,5 @@
+// Terracottas of the badlands.
+BlockFamily(
+    materials: ["strata:terracotta", "strata:white_terracotta", "strata:orange_terracotta", "strata:yellow_terracotta", "strata:red_terracotta"],
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+)

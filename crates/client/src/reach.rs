@@ -47,6 +47,7 @@ pub struct Aim<'a> {
     pub radius: u16,
     pub target: Option<RayHit>,
     pub held: Option<BlockId>,
+    pub yaw: f32,
 }
 
 impl ReachPreview {
@@ -58,7 +59,7 @@ impl ReachPreview {
     /// is about to be placed.
     pub fn refresh(&mut self, aim: Aim<'_>) {
         let placed = aim.target.zip(aim.held).and_then(|(target, block)| {
-            predicted_placement(aim.info, aim.world, target.block, target.face, block, None)
+            predicted_placement(aim.info, aim.world, target, aim.yaw, block, None)
         });
         let Some((pos, block)) = placed else {
             self.key = None;

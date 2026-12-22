@@ -1,0 +1,10 @@
+// A low wall nobody jumps over.
+BlockForm(
+    id: "{}_wall",
+    placement: Wall,
+    category: Some("strata:shapes"),
+    recipe: Some(FormRecipe(pattern: ["###", "###"], count: 6)),
+    cutting: 1,
+    tags: ["strata:walls"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

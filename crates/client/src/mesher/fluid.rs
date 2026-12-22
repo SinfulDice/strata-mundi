@@ -42,7 +42,7 @@ pub fn hides(
     face: Face,
 ) -> bool {
     let block = table.get(neighbour);
-    if block.solid_cube {
+    if block.covers & (1 << face.opposite().index()) != 0 {
         return true;
     }
     match block.fluid {

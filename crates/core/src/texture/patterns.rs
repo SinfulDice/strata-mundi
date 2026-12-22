@@ -46,6 +46,7 @@ pub fn paint(
                 Pattern::Leaves { holes } => leaves(ramp, seed, x, y, *holes),
                 Pattern::Stripes { period } => Some(stripes(ramp, seed, x, y, *period)),
                 Pattern::TopFringe { depth } => fringe(ramp, seed, x, y, *depth),
+                Pattern::Patches { cover } => patches(ramp, seed, x, y, *cover),
                 Pattern::Frame => frame(ramp, seed, x, y),
                 Pattern::Cracks { .. } => None,
             };
@@ -133,6 +134,14 @@ fn fringe(ramp: &Ramp, seed: u64, x: u32, y: u32, depth: u32) -> Option<Rgba> {
         ramp,
         (level + dither(seed, x, y) * 0.3).clamp(0.0, 1.0),
     ))
+}
+
+fn patches(ramp: &Ramp, seed: u64, x: u32, y: u32, cover: f32) -> Option<Rgba> {
+    let depth = tileable_fractal(seed ^ 0x3055, x, y, S, (4, 4), 2) + dither(seed, x, y) * 0.2;
+    // Fractal noise stays around the middle: spread it before comparing.
+    let level = ((depth - 0.5) * 2.2 + 0.5).clamp(0.0, 1.0);
+    let edge = 1.0 - cover;
+    (level > edge).then(|| pick(ramp, ((level - edge) / cover.max(0.01)).clamp(0.0, 0.99)))
 }
 
 fn frame(ramp: &Ramp, seed: u64, x: u32, y: u32) -> Option<Rgba> {

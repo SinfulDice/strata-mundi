@@ -151,10 +151,7 @@ mod tests {
     fn the_outline_covers_the_area_on_a_block_it_mines() {
         let (content, inventory) = holding(3, None);
         let gear = held_gear(&inventory, &content);
-        let hit = RayHit {
-            block: BlockPos::new(2, 0, 2),
-            face: strata_core::content::Face::Up,
-        };
+        let hit = RayHit::middle(BlockPos::new(2, 0, 2), strata_core::content::Face::Up);
         let empty = ClientWorld::default();
         let alone = outline_box(hit, &gear, 0.0, &empty, &content);
         assert_eq!(alone, (hit.block, hit.block), "nothing there to mine");

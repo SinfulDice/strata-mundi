@@ -48,6 +48,7 @@ fn a_spectator_flies_through_blocks_and_touches_nothing() {
     let action = WorldAction::Place {
         against: BESIDE,
         face: Face::Up,
+        at: [8, 16, 8],
         block: stone,
     };
     wait(&mut w, 3);

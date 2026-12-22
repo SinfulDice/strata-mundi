@@ -1,0 +1,11 @@
+// Half a block; two in one cell make a whole one, two in a grid give it back.
+BlockForm(
+    id: "{}_slab",
+    placement: Slab,
+    category: Some("strata:shapes"),
+    recipe: Some(FormRecipe(pattern: ["###"], count: 6)),
+    back: Some(FormRecipe(pattern: ["##"], count: 1)),
+    cutting: 2,
+    tags: ["strata:slabs"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

@@ -1,7 +1,8 @@
 use super::abilities::{self, AbilityState, Mobility};
 use super::swim;
-use super::{Aabb, Terrain};
+use super::{Aabb, Solids, Terrain};
 use crate::content::LiquidMotion;
+use crate::shape::Shape;
 use glam::{DVec2, DVec3};
 use serde::{Deserialize, Serialize};
 
@@ -138,7 +139,10 @@ pub fn step(
     if settings.no_clip {
         body.flying = true;
     }
-    let solid = |x, y, z| !settings.no_clip && terrain.solid(x, y, z);
+    let solid = |x, y, z| match settings.no_clip {
+        true => Shape::Empty,
+        false => terrain.shape(x, y, z),
+    };
     let liquid = if body.flying {
         None
     } else {
@@ -187,7 +191,7 @@ fn after_dry_move(
     settings: &MovementSettings,
     wish: DVec2,
     blocked: bool,
-    solid: &impl Fn(i32, i32, i32) -> bool,
+    solid: &impl Solids,
 ) {
     let may_jump = settings.auto_jump && body.on_ground && !body.flying && !input.sneak;
     if blocked && may_jump && faces_one_block_step(body, wish, solid) {
@@ -258,7 +262,7 @@ fn move_body(
     delta: DVec3,
     input: &MoveInput,
     settings: &MovementSettings,
-    solid: &impl Fn(i32, i32, i32) -> bool,
+    solid: &impl Solids,
 ) -> bool {
     let steps = (delta.length() / MAX_SUBSTEP).ceil().max(1.0);
     let part = delta / steps;
@@ -289,24 +293,14 @@ fn move_body(
     blocked
 }
 
-fn move_axis(
-    body: &mut Body,
-    axis: usize,
-    distance: f64,
-    solid: &impl Fn(i32, i32, i32) -> bool,
-) -> f64 {
+fn move_axis(body: &mut Body, axis: usize, distance: f64, solid: &impl Solids) -> f64 {
     let moved = body.aabb().sweep(axis, distance, solid);
     body.position[axis] += moved;
     moved
 }
 
 /// Sneaking never walks off an edge: refuse a move that leaves nothing underfoot.
-fn keeps_footing(
-    body: &Body,
-    axis: usize,
-    distance: f64,
-    solid: &impl Fn(i32, i32, i32) -> bool,
-) -> bool {
+fn keeps_footing(body: &Body, axis: usize, distance: f64, solid: &impl Solids) -> bool {
     let mut offset = DVec3::ZERO;
     offset[axis] = distance;
     body.aabb().translated(offset).supported(0.6, solid)
@@ -314,19 +308,14 @@ fn keeps_footing(
 
 /// Auto-jump only climbs single blocks: something in the way at foot level, free space
 /// one block higher (never against a wall).
-fn faces_one_block_step(body: &Body, wish: DVec2, solid: &impl Fn(i32, i32, i32) -> bool) -> bool {
+fn faces_one_block_step(body: &Body, wish: DVec2, solid: &impl Solids) -> bool {
     let ahead = wish.normalize_or_zero() * 0.3;
     let probe = body.aabb().translated(DVec3::new(ahead.x, 0.0, ahead.y));
     probe.collides(solid) && !probe.translated(DVec3::Y * 1.0).collides(solid)
 }
 
 /// Half-block steps: lift, retry the blocked part, settle back down.
-fn try_step_up(
-    body: &mut Body,
-    axis: usize,
-    remaining: f64,
-    solid: &impl Fn(i32, i32, i32) -> bool,
-) -> bool {
+fn try_step_up(body: &mut Body, axis: usize, remaining: f64, solid: &impl Solids) -> bool {
     if !body.on_ground || body.flying {
         return false;
     }

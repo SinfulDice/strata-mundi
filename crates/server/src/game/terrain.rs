@@ -3,7 +3,8 @@
 use crate::loader::ColumnLoader;
 use crate::rules::BlockRules;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{DEFAULT_SLIPPERINESS, LiquidCell, Terrain, solid_at};
+use strata_core::physics::{DEFAULT_SLIPPERINESS, LiquidCell, Terrain, shape_at};
+use strata_core::shape::Shape;
 
 pub struct WorldTerrain<'a> {
     pub loader: &'a ColumnLoader,
@@ -13,10 +14,12 @@ pub struct WorldTerrain<'a> {
 
 impl Terrain for WorldTerrain<'_> {
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {
-        solid_at(BlockPos::new(x, y, z), self.border, |pos| {
-            self.loader
-                .block(pos)
-                .map(|block| self.rules.is_solid(block))
+        !self.shape(x, y, z).is_empty()
+    }
+
+    fn shape(&self, x: i32, y: i32, z: i32) -> Shape {
+        shape_at(BlockPos::new(x, y, z), self.border, |pos| {
+            self.loader.block(pos).map(|block| self.rules.shape(block))
         })
     }
 

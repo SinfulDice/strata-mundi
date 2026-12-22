@@ -5,6 +5,7 @@ use super::defs::{CookingDef, CuttingDef, FuelDef, FurnaceTier, KitTarget};
 use super::{Cooking, CookingRecipe, CuttingRecipe};
 use crate::content::{Block, BlockId, Item, ItemId, Registry};
 use crate::crafting::{Ingredient, Names, ResultDef, ingredient};
+use crate::families::layered_over;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
 use std::collections::{BTreeMap, HashMap};
@@ -17,6 +18,10 @@ pub(crate) fn load_cooking(
     packs: &PackSet,
     names: &Names<'_>,
     blocks: &Registry<BlockId, Block>,
+    generated: (
+        BTreeMap<Identifier, Sourced<CookingDef>>,
+        BTreeMap<Identifier, Sourced<CuttingDef>>,
+    ),
     errors: &mut Vec<PackError>,
 ) -> Cooking {
     let tiers: BTreeMap<Identifier, FurnaceTier> = packs
@@ -25,8 +30,8 @@ pub(crate) fn load_cooking(
         .map(|(id, Sourced { value, .. })| (id, value))
         .collect();
     check_tiers(names.items, blocks, &tiers, errors);
-    let recipes = packs
-        .layered::<CookingDef>("cooking", errors)
+    let written = packs.layered::<CookingDef>("cooking", errors);
+    let recipes = layered_over(written, generated.0)
         .into_iter()
         .filter_map(|(id, Sourced { value, source })| {
             let ingredient = ingredient(value.ingredient, names, &source, errors)?;
@@ -42,8 +47,8 @@ pub(crate) fn load_cooking(
             })
         })
         .collect();
-    let cuttings = packs
-        .layered::<CuttingDef>("stonecutting", errors)
+    let written = packs.layered::<CuttingDef>("stonecutting", errors);
+    let cuttings: Vec<CuttingRecipe> = layered_over(written, generated.1)
         .into_iter()
         .filter_map(|(id, Sourced { value, source })| {
             let ingredient = ingredient(value.ingredient, names, &source, errors)?;
@@ -56,9 +61,29 @@ pub(crate) fn load_cooking(
             })
         })
         .collect();
-    let mut cooking = Cooking::new(recipes, cuttings, fuels(packs, names, errors), tiers);
+    let mut cooking = Cooking::new(
+        recipes,
+        without_repeats(cuttings),
+        fuels(packs, names, errors),
+        tiers,
+    );
     cooking.grills = super::grill::load_grills(packs, blocks, errors);
     cooking
+}
+
+/// A file of a pack may cut the same thing as a generated entry under another name: the
+/// first one stays.
+fn without_repeats(cuttings: Vec<CuttingRecipe>) -> Vec<CuttingRecipe> {
+    let mut kept: Vec<CuttingRecipe> = Vec::with_capacity(cuttings.len());
+    for cutting in cuttings {
+        let known = |k: &CuttingRecipe| {
+            k.result == cutting.result && k.ingredient.items() == cutting.ingredient.items()
+        };
+        if !kept.iter().any(known) {
+            kept.push(cutting);
+        }
+    }
+    kept
 }
 
 /// An item named alone wins over its tag (its own time over the tag's). Also the time of

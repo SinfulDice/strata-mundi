@@ -9,6 +9,7 @@ use super::registry::{BlockId, TextureId};
 use super::tint::BlockTint;
 use super::tool::BlockTool;
 use crate::id::Identifier;
+use crate::shape::Shape;
 use serde::Deserialize;
 
 /// How a block is drawn.
@@ -288,6 +289,9 @@ pub struct Block {
     pub unrolls: Option<super::Unrolled>,
     pub sleeping_spot: Option<super::SleepingSpot>,
     pub held_light: Option<u8>,
+    /// What it fills of its cell, for drawing, bodies, aim and light.
+    pub shape: Shape,
+    pub form: Option<super::Form>,
 }
 
 impl Block {
@@ -328,12 +332,17 @@ impl Block {
             unrolls: None,
             sleeping_spot: None,
             held_light: None,
+            shape: Shape::Full,
+            form: None,
         }
     }
 
     /// The block standing for its whole family (item, name): the upright variant, the
     /// floor one of a torch, or the source of a liquid.
     pub fn family(&self, id: BlockId) -> BlockId {
+        if let Some(form) = self.form {
+            return form.first;
+        }
         match (self.orientation, self.attachment, self.fluid) {
             (Some(o), _, _) => o.along(Axis::Y),
             (_, Some(a), _) => a.family().unwrap_or(id),
@@ -360,12 +369,22 @@ impl Block {
         }
     }
 
+    /// The shape of its item, on icons and on the ground.
+    pub fn item_shape(&self) -> Shape {
+        self.form.map_or(self.shape, |form| form.item_shape())
+    }
+
+    /// What it stops bodies with.
+    pub fn barrier(&self) -> Shape {
+        if self.solid { self.shape } else { Shape::Empty }
+    }
+
     pub fn texture(&self, face: Face) -> TextureId {
         self.faces[face.index()]
     }
 
     /// Neighbours of an opaque block do not need their shared face drawn.
     pub fn is_opaque(&self) -> bool {
-        self.render == RenderKind::Opaque
+        self.render == RenderKind::Opaque && self.shape.is_full()
     }
 }

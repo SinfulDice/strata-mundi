@@ -13,6 +13,7 @@ pub fn pages(ctx: &Ctx<'_>) -> Vec<Page> {
     let blocks = families(ctx);
     let mut pages: Vec<Page> = blocks
         .iter()
+        .filter(|(id, _)| crate::families::has_page(ctx, id))
         .map(|(id, block)| page(ctx, id, block))
         .collect();
     pages.push(index(ctx, &blocks));
@@ -30,7 +31,7 @@ fn families<'a>(ctx: &Ctx<'a>) -> Vec<(&'a Identifier, &'a Block)> {
         .collect()
 }
 
-pub fn page_path(id: &Identifier) -> String {
+fn page_path(id: &Identifier) -> String {
     format!("blocks/{}.html", id_path(id))
 }
 
@@ -51,7 +52,7 @@ pub fn block_link(ctx: &Ctx<'_>, from: &str, block: BlockId) -> String {
     let label = name(ctx, id);
     format!(
         "<a href=\"{}\">{}{}</a>",
-        link(from, &page_path(id)),
+        link(from, &crate::families::place(ctx, id)),
         image(ctx, from, "icons", &id_path(id), &label, "icon"),
         escape(&label)
     )
@@ -76,8 +77,9 @@ fn page(ctx: &Ctx<'_>, id: &Identifier, block: &Block) -> Page {
                 + &crate::recipes::uses(ctx, &path, item)
         });
     let makes = crate::worn::bench_makes(ctx, &path, block);
+    let family = crate::families::section(ctx, &path, id);
     let body = format!(
-        "{box_html}{}{found}{crafting}{makes}{}",
+        "{box_html}{}{found}{crafting}{family}{makes}{}",
         ctx.text(&key),
         history_section(ctx, &key)
     );
@@ -289,7 +291,7 @@ fn index(ctx: &Ctx<'_>, blocks: &[(&Identifier, &Block)]) -> Page {
         let label = name(ctx, id);
         groups.entry(category).or_default().push(format!(
             "<li><a href=\"{}\">{}{}</a></li>",
-            link(&path, &page_path(id)),
+            link(&path, &crate::families::place(ctx, id)),
             image(ctx, &path, "icons", &id_path(id), &label, "icon"),
             escape(&label)
         ));
