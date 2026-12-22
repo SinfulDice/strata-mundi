@@ -10,6 +10,7 @@ use std::sync::Arc;
 use strata_core::advancement::{
     AdvancementId, Advancements, Event, ProgressState, Reward, SavedProgress, Trigger,
 };
+use strata_core::bag::BagContents;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::ItemStack;
@@ -22,6 +23,18 @@ impl Game {
     /// World option: the progress tree is recorded (else nothing is made, nor told).
     pub fn set_advancements(&mut self, on: bool) {
         self.advancements_on = on;
+        self.resume_progress();
+    }
+
+    /// The mode or the world option changed: what was met while not recording counts
+    /// once recording again, and the client learns whether it records.
+    pub(super) fn resume_progress(&mut self) {
+        if self.records_progress() {
+            let advancements = Arc::clone(&self.rules.advancements);
+            let made = advancements.settle_all(&mut self.progress);
+            self.made(&advancements, &made);
+            self.inventory_progress();
+        }
         self.send_progress();
     }
 
@@ -68,23 +81,29 @@ impl Game {
     /// The inventory changed: what is held and worn now.
     pub(super) fn inventory_progress(&mut self) {
         if self.listens(Trigger::Obtain) {
-            let held: BTreeSet<ItemId> = (self.ecs.inventories.get(self.player))
-                .map(|inventory| {
-                    inventory
-                        .slots
-                        .slots
-                        .iter()
-                        .flatten()
-                        .map(|s| s.item)
-                        .collect()
-                })
-                .unwrap_or_default();
+            let held = self.held_items();
             self.progress(Event::Holding(&held));
         }
         if self.listens(Trigger::Wear) {
             let worn = self.worn_items();
             self.progress(Event::Wearing(&worn));
         }
+    }
+
+    /// Every item in the inventory, and in the bags it carries (a pouch picks up ores).
+    fn held_items(&self) -> BTreeSet<ItemId> {
+        let mut held = BTreeSet::new();
+        let Some(inventory) = self.ecs.inventories.get(self.player) else {
+            return held;
+        };
+        for stack in inventory.slots.slots.iter().flatten() {
+            held.insert(stack.item);
+            if let Some(bag) = self.rules.bags.get(stack.item) {
+                let contents = BagContents::read(&stack.data, &bag.layout).0;
+                held.extend(contents.storage.slots.iter().flatten().map(|s| s.item));
+            }
+        }
+        held
     }
 
     /// Once a second: height, biome, dimension, level, statistics and set bonuses, each
@@ -137,12 +156,19 @@ impl Game {
         self.send_progress();
     }
 
-    /// Rewards and toasts of the advancements just made.
+    /// Rewards and toasts of the advancements just made. Rewarded items may meet other
+    /// criteria at once: the inventory is looked at again (each advancement is made
+    /// once, so this ends).
     fn made(&mut self, advancements: &Advancements, made: &[AdvancementId]) {
+        let mut gave_items = false;
         for entry in made.iter().filter_map(|&a| advancements.get(a)) {
             self.give_reward(&entry.reward);
+            gave_items |= !entry.reward.items.is_empty();
             self.messages
                 .push(ServerMessage::AdvancementMade(entry.id.clone()));
+        }
+        if gave_items {
+            self.inventory_progress();
         }
         if !made.is_empty() {
             self.send_progress();

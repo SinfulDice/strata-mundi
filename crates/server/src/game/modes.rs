@@ -34,6 +34,7 @@ impl Game {
         self.messages.push(ServerMessage::Mode(mode));
         self.recipes_changed();
         self.send_discovery();
+        self.resume_progress();
         true
     }
 

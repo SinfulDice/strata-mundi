@@ -1,9 +1,10 @@
 #![allow(clippy::unwrap_used)]
 
-use super::storage_tests::{item, survival};
-use super::tests::{World, place, wait};
+use super::storage_tests::{item, put, survival};
+use super::tests::{World, place, wait, world_with};
 use super::vitals_tests::{consume_held, give_hand, put_block};
 use super::*;
+use glam::DVec3;
 use strata_core::advancement::{Event, SavedProgress};
 use strata_core::content::Face;
 use strata_core::id::Identifier;
@@ -77,6 +78,29 @@ fn an_advancement_waits_for_its_parent() {
 }
 
 #[test]
+fn a_diamond_picked_up_into_an_ore_pouch_counts() {
+    let mut w = survival();
+    all_but(
+        &mut w,
+        &[
+            "strata:diamond",
+            "strata:diamond_pickaxe",
+            "strata:diamond_armour",
+        ],
+    );
+    put(&mut w, 4, "strata:ore_pouch", 1);
+    w.game.take_messages();
+    let diamond = ItemStack::new(item(&w, "strata:diamond"), 1, &w.game.rules);
+    w.game
+        .spawn_drop(diamond, DVec3::new(8.5, 64.2, 8.5), DVec3::ZERO);
+    wait(&mut w, 2);
+    let diamond = item(&w, "strata:diamond");
+    assert_eq!(w.game.inventory().slots.count(diamond), 0, "in the pouch");
+    w.game.take_messages();
+    assert!(made(&w, "strata:diamond"));
+}
+
+#[test]
 fn a_reward_is_given_once() {
     let mut w = survival();
     all_but(&mut w, &["strata:workbench"]);
@@ -94,13 +118,51 @@ fn creative_and_the_game_rule_record_nothing() {
     w.game.set_mode(GameMode::Creative);
     give(&mut w, "strata:oak_log", 1);
     assert!(toasts(&mut w).is_empty());
-    w.game.set_mode(GameMode::Survival);
     w.game.set_advancements(false);
+    w.game.set_mode(GameMode::Survival);
     give(&mut w, "strata:oak_log", 1);
     assert!(toasts(&mut w).is_empty());
     w.game.set_advancements(true);
+    assert_eq!(
+        toasts(&mut w),
+        [id("strata:first_log")],
+        "what is held counts once recording again"
+    );
+}
+
+#[test]
+fn a_mode_change_tells_the_client_and_looks_at_the_inventory() {
+    let mut w = survival();
+    w.game.set_mode(GameMode::Creative);
     give(&mut w, "strata:oak_log", 1);
-    assert_eq!(toasts(&mut w), [id("strata:first_log")]);
+    let recording = |w: &mut World| {
+        (w.game.take_messages().into_iter())
+            .rev()
+            .find_map(|m| match m {
+                ServerMessage::Progress(view) => Some(view.recording),
+                _ => None,
+            })
+    };
+    assert_eq!(recording(&mut w), Some(false));
+    w.game.set_mode(GameMode::Survival);
+    assert!(made(&w, "strata:first_log"));
+    assert_eq!(recording(&mut w), Some(true));
+}
+
+#[test]
+fn rewarded_items_meet_criteria_at_once() {
+    let mut w = world_with(|content| {
+        let cobblestone = content.items.key(&id("strata:cobblestone")).unwrap();
+        let first = content.advancements.key(&id("strata:first_log")).unwrap();
+        content.advancements.list[first].reward.items = vec![(cobblestone, 1)];
+    });
+    w.game.set_mode(GameMode::Survival);
+    all_but(&mut w, &["strata:first_log", "strata:cobblestone"]);
+    give(&mut w, "strata:oak_log", 1);
+    assert_eq!(
+        toasts(&mut w),
+        [id("strata:first_log"), id("strata:cobblestone")]
+    );
 }
 
 #[test]
