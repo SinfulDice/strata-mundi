@@ -1,0 +1,9 @@
+// What one eats (drinks and care are not food).
+Tag(items: [
+    "strata:apple",
+    "strata:baked_apple",
+    "strata:berries",
+    "strata:bread",
+    "strata:mushroom_stew",
+    "strata:roasted_mushroom",
+])

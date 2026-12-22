@@ -3,6 +3,6 @@ Advancement(
     tab: "strata:survival",
     parent: "strata:first_log",
     icon: "strata:apple",
-    criteria: [Consume(Any)],
+    criteria: [Consume(Tag("strata:foods"))],
     order: 1,
 )

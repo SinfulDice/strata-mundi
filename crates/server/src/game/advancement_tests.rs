@@ -6,7 +6,7 @@ use super::vitals_tests::{consume_held, give_hand, put_block};
 use super::*;
 use glam::DVec3;
 use strata_core::advancement::{Event, SavedProgress};
-use strata_core::content::Face;
+use strata_core::content::{Face, RecipeId};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemStack;
 
@@ -101,6 +101,15 @@ fn a_diamond_picked_up_into_an_ore_pouch_counts() {
 }
 
 #[test]
+fn a_new_recipe_is_made_even_when_every_recipe_is_known() {
+    let mut w = survival();
+    w.game.set_recipe_discovery(false);
+    all_but(&mut w, &["strata:recipe"]);
+    assert!(w.game.learn_recipes(&[RecipeId(0)]).is_empty());
+    assert_eq!(toasts(&mut w), [id("strata:recipe")]);
+}
+
+#[test]
 fn a_reward_is_given_once() {
     let mut w = survival();
     all_but(&mut w, &["strata:workbench"]);
@@ -180,7 +189,13 @@ fn actions_in_the_world_meet_their_criteria() {
     let chest = super::tests::block(&w.content, "strata:chest");
     place(&mut w, BlockPos::new(10, 63, 8), Face::Up, chest);
     assert!(made(&w, "strata:chest"));
-    w.game.ecs.needs.get_mut(w.game.player).unwrap().food = 10.0;
+    let needs = w.game.ecs.needs.get_mut(w.game.player).unwrap();
+    (needs.food, needs.thirst) = (10.0, 0.0);
+    give_hand(&mut w, "strata:water_bottle", 1);
+    consume_held(&mut w);
+    let bottle = item(&w, "strata:water_bottle");
+    assert_eq!(w.game.inventory().slots.count(bottle), 0, "drunk");
+    assert!(!made(&w, "strata:eat"), "a drink is no snack");
     give_hand(&mut w, "strata:apple", 2);
     consume_held(&mut w);
     assert!(made(&w, "strata:eat"));

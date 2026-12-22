@@ -111,9 +111,11 @@ impl Game {
     }
 
     /// A recipe crafted: learnt if it was not (no penalty for knowing the game). Nothing
-    /// is learnt while every recipe counts as known.
+    /// is learnt while every recipe counts as known, but the progress tree counts it as
+    /// learnt (else « a new recipe » could never be made).
     fn learn(&mut self, recipe: RecipeId) {
         if self.all_recipes_known() {
+            self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
             return;
         }
         let Some(known) = self.ecs.recipes.get_mut(self.player) else {

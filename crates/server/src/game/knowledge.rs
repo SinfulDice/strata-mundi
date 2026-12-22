@@ -181,9 +181,13 @@ impl Game {
         self.tell_studied(&learnt, "knowledge-studied");
     }
 
-    /// Recipes learnt at once (a page, a study table); returns those new.
+    /// Recipes learnt at once (a page, a study table); returns those new. While every
+    /// recipe counts as known, none is new but the progress tree counts them as learnt.
     pub(super) fn learn_recipes(&mut self, recipes: &[RecipeId]) -> Vec<RecipeId> {
         if self.all_recipes_known() {
+            for &recipe in recipes {
+                self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
+            }
             return Vec::new();
         }
         let Some(known) = self.ecs.recipes.get_mut(self.player) else {

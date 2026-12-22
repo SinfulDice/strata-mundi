@@ -5,6 +5,7 @@ use crate::html::escape;
 use crate::items::item_link;
 use crate::recipes::icon;
 use crate::site::Ctx;
+use strata_client::input::{Action, Bindings, InputDevice, KeyNames};
 use strata_core::advancement::{Advancement, AdvancementId, Advancements, Reward};
 
 pub fn tables(ctx: &Ctx<'_>, from: &str) -> String {
@@ -52,7 +53,7 @@ fn row(ctx: &Ctx<'_>, from: &str, all: &Advancements, entry: &Advancement, depth
         "&nbsp;&nbsp;".repeat(depth),
         icon(ctx, from, entry.icon, &title),
         escape(&title),
-        escape(&ctx.tr(&entry.hint_key())),
+        with_keys(ctx, &ctx.tr(&entry.hint_key())),
         escape(&parent_name(ctx, all, entry.parent)),
         reward(ctx, from, &entry.reward)
     )
@@ -77,4 +78,35 @@ fn reward(ctx: &Ctx<'_>, from: &str, reward: &Reward) -> String {
         .chain(recipes)
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// `text` escaped, each `<key:Action>` written as its default key (as the game shows it).
+fn with_keys(ctx: &Ctx<'_>, text: &str) -> String {
+    let (bindings, names) = (Bindings::default(), KeyNames::default());
+    let translations = &ctx.data.content.translations;
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("<key:") {
+        let Some(end) = rest[start..].find('>').map(|e| start + e) else {
+            break;
+        };
+        out.push_str(&escape(&rest[..start]));
+        let name = &rest[start + "<key:".len()..end];
+        let label = Action::from_name(name).map_or_else(
+            || name.to_owned(),
+            |action| {
+                names.label(
+                    &bindings,
+                    InputDevice::KeyboardMouse,
+                    action,
+                    translations,
+                    ctx.lang,
+                )
+            },
+        );
+        out.push_str(&format!("<kbd>{}</kbd>", escape(&label)));
+        rest = &rest[end + 1..];
+    }
+    out.push_str(&escape(rest));
+    out
 }
