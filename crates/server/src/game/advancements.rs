@@ -13,8 +13,13 @@ use strata_core::advancement::{
 use strata_core::bag::BagContents;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
+use strata_core::id::Identifier;
 use strata_core::inventory::ItemStack;
+use strata_core::survival::engine;
 use strata_protocol::{GameMode, ProgressView, ServerMessage};
+
+/// An event about a block family's item (placed, mined).
+type FamilyEvent = fn(ItemId) -> Event<'static>;
 
 /// Ticks between two looks at the place, level, statistics and set bonuses.
 const CHECK_TICKS: u64 = 20;
@@ -22,8 +27,10 @@ const CHECK_TICKS: u64 = 20;
 impl Game {
     /// World option: the progress tree is recorded (else nothing is made, nor told).
     pub fn set_advancements(&mut self, on: bool) {
-        self.advancements_on = on;
-        self.resume_progress();
+        if self.advancements_on != on {
+            self.advancements_on = on;
+            self.resume_progress();
+        }
     }
 
     /// The mode or the world option changed: what was met while not recording counts
@@ -52,12 +59,48 @@ impl Game {
     /// now (the packs changed since).
     pub fn restore_progress(&mut self, saved: SavedProgress) {
         let advancements = Arc::clone(&self.rules.advancements);
+        // A new revision, else the client could keep the progress it had before.
+        let revision = self.progress.revision + 1;
         self.progress = ProgressState::from_saved(saved, &advancements);
+        self.progress.revision = revision;
         if self.records_progress() {
             let made = advancements.settle_all(&mut self.progress);
             self.made(&advancements, &made);
+            self.catch_up_with_statistics();
         }
         self.send_progress();
+    }
+
+    /// What the statistics say was crafted, placed and mined counts once at loading:
+    /// worlds older than the progress tree (or advancements a pack added since) do not
+    /// ask for it all again.
+    fn catch_up_with_statistics(&mut self) {
+        let kinds = |game: &Self, stat: &'static str| -> Vec<Identifier> {
+            (game.stats.per_kind.get(&engine(stat)))
+                .map(|counts| counts.keys().cloned().collect())
+                .unwrap_or_default()
+        };
+        if self.listens(Trigger::Craft) {
+            for name in kinds(self, "crafted") {
+                if let Some(item) = self.rules.items().key(&name) {
+                    self.progress(Event::Crafted(item));
+                }
+            }
+        }
+        let families: [(&'static str, Trigger, FamilyEvent); 2] = [
+            ("placed", Trigger::Place, Event::Placed),
+            ("mined", Trigger::Mine, Event::Mined),
+        ];
+        for (stat, trigger, event) in families {
+            if !self.listens(trigger) {
+                continue;
+            }
+            for name in kinds(self, stat) {
+                if let Some(item) = self.rules.family_item(&name) {
+                    self.progress(event(item));
+                }
+            }
+        }
     }
 
     pub fn saved_progress(&self) -> SavedProgress {

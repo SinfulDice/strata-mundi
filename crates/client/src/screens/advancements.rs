@@ -5,14 +5,13 @@
 
 use super::menu::{Effect, Shared};
 use crate::ui::{NodeState, ScreenModel, TreeNode, TreeView};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
+use std::rc::Rc;
 use strata_core::advancement::{AdvancementId, Advancements, TreeLayout};
 use strata_core::content::ItemId;
 use strata_protocol::ProgressView;
 
-/// The inside of the tree widget (`advancements.ron`).
-const VIEW: (i32, i32) = (298, 104);
 /// Room kept around the focused node.
 const MARGIN: i32 = 6;
 /// Per zoom level: pixels between columns and rows, and the node size.
@@ -27,6 +26,17 @@ pub struct AdvancementsState {
     pub selected: Option<AdvancementId>,
     /// The panning, moved by the wheel and to keep the focused node in sight.
     pan: Cell<(i32, i32)>,
+    /// What is made and the layout, worked out once per tab and progress.
+    cache: RefCell<Option<Rc<Shown>>>,
+}
+
+/// The progress as the screen shows it.
+#[derive(Debug)]
+struct Shown {
+    /// Tab, creative, number made: what made gives only grows, so this tells a change.
+    key: (usize, bool, usize),
+    done: BTreeSet<AdvancementId>,
+    layout: TreeLayout,
 }
 
 impl Default for AdvancementsState {
@@ -36,6 +46,7 @@ impl Default for AdvancementsState {
             zoom: DEFAULT_ZOOM,
             selected: None,
             pan: Cell::new((MARGIN, MARGIN)),
+            cache: RefCell::default(),
         }
     }
 }
@@ -54,6 +65,23 @@ impl AdvancementsModel<'_> {
 
     fn creative(&self) -> bool {
         self.progress.is_some_and(|(_, creative)| creative)
+    }
+
+    fn shown(&self) -> Rc<Shown> {
+        let made = self.progress.map_or(0, |(view, _)| view.done.len());
+        let key = (self.state.tab, self.creative(), made);
+        let mut cache = self.state.cache.borrow_mut();
+        if let Some(shown) = cache.as_ref().filter(|shown| shown.key == key) {
+            return Rc::clone(shown);
+        }
+        let done = self.done();
+        let shown = Rc::new(Shown {
+            key,
+            layout: self.layout(&done),
+            done,
+        });
+        *cache = Some(Rc::clone(&shown));
+        shown
     }
 
     fn done(&self) -> BTreeSet<AdvancementId> {
@@ -94,17 +122,15 @@ impl AdvancementsModel<'_> {
     /// The node the focus is on, else the one chosen last.
     fn shown_advancement(&self) -> Option<AdvancementId> {
         let focused = self.shared.focus.as_ref().filter(|(id, _)| id == "tree");
-        let from_focus = focused.and_then(|&(_, index)| {
-            self.layout(&self.done())
-                .nodes
-                .get(index)
-                .map(|n| n.advancement)
-        });
+        let from_focus = focused
+            .and_then(|&(_, index)| self.shown().layout.nodes.get(index).map(|n| n.advancement));
         from_focus.or(self.state.selected)
     }
 
-    /// Pans so that `index` is in sight, and never past the tree's edges.
-    fn follow(&self, layout: &TreeLayout, index: Option<usize>) -> (i32, i32) {
+    /// Pans so that `index` is in sight in a window of `view` pixels, and never past the
+    /// tree's edges.
+    fn follow(&self, layout: &TreeLayout, index: Option<usize>, view: (u32, u32)) -> (i32, i32) {
+        let view = (view.0 as i32, view.1 as i32);
         let ((step_x, step_y), size) = self.zoom();
         let (step_x, step_y, size) = (step_x as i32, step_y as i32, size as i32);
         let (mut x, mut y) = self.state.pan.get();
@@ -113,23 +139,23 @@ impl AdvancementsModel<'_> {
                 i32::from(node.column) * step_x,
                 i32::from(node.row) * step_y,
             );
-            x = x.clamp(MARGIN - nx, VIEW.0 - MARGIN - size - nx);
-            y = y.clamp(MARGIN - ny, VIEW.1 - MARGIN - size - ny);
+            x = x.clamp(MARGIN - nx, view.0 - MARGIN - size - nx);
+            y = y.clamp(MARGIN - ny, view.1 - MARGIN - size - ny);
         }
         let width = i32::from(layout.columns.max(1) - 1) * step_x + size;
         let height = i32::from(layout.rows.max(1) - 1) * step_y + size;
-        let x = x.clamp((VIEW.0 - MARGIN - width).min(MARGIN), MARGIN);
-        let y = y.clamp((VIEW.1 - MARGIN - height).min(MARGIN), MARGIN);
+        let x = x.clamp((view.0 - MARGIN - width).min(MARGIN), MARGIN);
+        let y = y.clamp((view.1 - MARGIN - height).min(MARGIN), MARGIN);
         self.state.pan.set((x, y));
         (x, y)
     }
 
     fn status(&self, advancement: AdvancementId) -> String {
-        let done = self.done();
+        let done = &self.shown().done;
         let Some(entry) = self.advancements().get(advancement) else {
             return String::new();
         };
-        let state = self.node_state(advancement, &done);
+        let state = self.node_state(advancement, done);
         let met = (self.progress.into_iter())
             .flat_map(|(view, _)| view.met.iter())
             .find(|(id, _)| *id == entry.id)
@@ -154,7 +180,10 @@ impl AdvancementsModel<'_> {
             }
         };
         match self.reward_text(advancement) {
-            Some(reward) => format!("{status} - {reward}"),
+            Some(reward) => self.shared.tr_with(
+                "ui-advancements-status-reward",
+                &[("status", status), ("reward", reward)],
+            ),
             None => status,
         }
     }
@@ -182,10 +211,13 @@ impl AdvancementsModel<'_> {
         let recipes = (reward.recipes.iter())
             .filter_map(|&r| content.recipes.get(r))
             .map(|recipe| content.item_name(recipe.result, language));
-        let parts: Vec<String> = items.chain(experience).chain(recipes).collect();
+        let what = (items.chain(experience).chain(recipes)).reduce(|first, next| {
+            self.shared
+                .tr_with("ui-advancements-list", &[("first", first), ("next", next)])
+        })?;
         Some(
             self.shared
-                .tr_with("ui-advancements-reward", &[("what", parts.join(", "))]),
+                .tr_with("ui-advancements-reward", &[("what", what)]),
         )
     }
 
@@ -216,12 +248,12 @@ impl ScreenModel for AdvancementsModel<'_> {
         (id == "tabs").then_some(self.state.tab)
     }
 
-    fn tree(&self, id: &str) -> Option<TreeView> {
+    fn tree(&self, id: &str, view: (u32, u32)) -> Option<TreeView> {
         if id != "tree" {
             return None;
         }
-        let done = self.done();
-        let layout = self.layout(&done);
+        let shown = self.shown();
+        let (done, layout) = (&shown.done, &shown.layout);
         let advancements = self.advancements();
         let nodes: Vec<TreeNode> = (layout.nodes.iter())
             .filter_map(|place| {
@@ -229,7 +261,7 @@ impl ScreenModel for AdvancementsModel<'_> {
                     column: place.column,
                     row: place.row,
                     item: advancements.get(place.advancement)?.icon,
-                    state: self.node_state(place.advancement, &done),
+                    state: self.node_state(place.advancement, done),
                 })
             })
             .collect();
@@ -250,7 +282,7 @@ impl ScreenModel for AdvancementsModel<'_> {
             links,
             step,
             size,
-            offset: self.follow(&layout, focused),
+            offset: self.follow(layout, focused, view),
         })
     }
 
@@ -301,8 +333,8 @@ impl ScreenModel for AdvancementsModel<'_> {
                 self.shared.effects.push(Effect::ClearFocus);
             }
             "tree" => {
-                let done = self.done();
-                self.state.selected = self.layout(&done).nodes.get(index).map(|n| n.advancement);
+                let chosen = self.shown().layout.nodes.get(index).map(|n| n.advancement);
+                self.state.selected = chosen;
             }
             "zoom_in" => self.state.zoom = (self.state.zoom + 1).min(ZOOMS.len() - 1),
             "zoom_out" => self.state.zoom = self.state.zoom.saturating_sub(1),

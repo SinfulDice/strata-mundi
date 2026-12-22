@@ -224,6 +224,48 @@ fn progress_is_saved_and_older_worlds_start_empty() {
 }
 
 #[test]
+fn an_older_world_counts_what_its_statistics_say_was_crafted_placed_or_mined() {
+    let mut w = survival();
+    let mut stats = strata_core::stats::Statistics::default();
+    let stat = |name: &str| id(&format!("strata:{name}"));
+    stats.add_for(&stat("crafted"), &id("strata:crafting_table"), 1);
+    stats.add_for(&stat("placed"), &id("strata:chest"), 1);
+    stats.add_for(&stat("mined"), &id("strata:stone"), 3);
+    w.game.set_statistics(stats);
+    all_but(
+        &mut w,
+        &["strata:workbench", "strata:chest", "strata:cobblestone"],
+    );
+    assert!(made(&w, "strata:workbench"), "crafted before");
+    assert!(made(&w, "strata:chest"), "placed before");
+    assert!(
+        !made(&w, "strata:cobblestone"),
+        "mined stone is no cobblestone held"
+    );
+}
+
+#[test]
+fn loading_tells_the_restored_progress_once() {
+    let mut w = survival();
+    give(&mut w, "strata:oak_log", 1);
+    w.game.take_messages();
+    let saved = w.game.saved_progress();
+    let mut other = survival();
+    other.game.send_progress();
+    other.game.take_messages();
+    other.game.set_advancements(true);
+    other.game.restore_progress(saved);
+    let views: Vec<_> = (other.game.take_messages().into_iter())
+        .filter_map(|m| match m {
+            ServerMessage::Progress(view) => Some(view),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(views.len(), 1);
+    assert_eq!(views[0].done, [id("strata:first_log")]);
+}
+
+#[test]
 fn ticks_without_events_look_at_few_criteria() {
     let mut w = survival();
     wait(&mut w, 1);

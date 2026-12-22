@@ -111,7 +111,12 @@ ui-advancements-met = En cours : { $met } / { $total }
 ui-advancements-locked = Accomplis d'abord « { $parent } »
 ui-advancements-reward = Récompense : { $what }
 ui-advancements-reward-item = { $count } × { $item }
-ui-advancements-reward-xp = { $points } points d'expérience
+ui-advancements-reward-xp = { $points ->
+    [one] 1 point d'expérience
+   *[other] { $points } points d'expérience
+}
+ui-advancements-status-reward = { $status } - { $reward }
+ui-advancements-list = { $first }, { $next }
 ui-advancements-count = { $done } / { $total } accomplis
 ui-advancements-creative = En créatif, tout est visible et rien ne s'accomplit.
 ui-advancements-off = Les progrès sont désactivés dans ce monde.

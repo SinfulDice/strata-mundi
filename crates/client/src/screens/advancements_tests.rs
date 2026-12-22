@@ -7,6 +7,9 @@ use strata_core::content::Content;
 use strata_core::id::Identifier;
 use strata_core::pack::PackSet;
 
+/// The inside of the tree in `advancements.ron`.
+const VIEW: (u32, u32) = (298, 104);
+
 fn content() -> Content {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
@@ -73,7 +76,7 @@ fn the_tree_shows_made_open_and_locked_advancements_and_hides_secrets() {
     let mut state = AdvancementsState::default();
     let progress = view(&["strata:first_log"]);
     let tree = with_model(&content, &mut state, (&progress, false), None, |m| {
-        m.tree("tree").unwrap()
+        m.tree("tree", VIEW).unwrap()
     });
     let advancements = &content.advancements;
     let death = advancements.key(&id("strata:death")).unwrap();
@@ -93,7 +96,7 @@ fn the_tree_shows_made_open_and_locked_advancements_and_hides_secrets() {
     );
     assert!(states(NodeState::Locked) > 20);
     let creative = with_model(&content, &mut state, (&progress, true), None, |m| {
-        (m.tree("tree").unwrap(), m.text("note").unwrap())
+        (m.tree("tree", VIEW).unwrap(), m.text("note").unwrap())
     });
     assert_eq!(creative.0.nodes.len(), advancements.list.len(), "all shown");
     assert!(creative.0.nodes.iter().all(|n| n.state == NodeState::Open));
@@ -115,7 +118,7 @@ fn the_view_follows_the_focus_and_zooms() {
     });
     let (tree, title, status) =
         with_model(&content, &mut state, (&progress, true), Some(index), |m| {
-            let tree = m.tree("tree").unwrap();
+            let tree = m.tree("tree", VIEW).unwrap();
             (
                 tree,
                 m.text("detail_title").unwrap(),
@@ -124,18 +127,30 @@ fn the_view_follows_the_focus_and_zooms() {
         });
     let x = tree.offset.0 + i32::from(column) * tree.step.0 as i32;
     assert!(
-        x >= MARGIN && x + tree.size as i32 <= VIEW.0 - MARGIN,
+        x >= MARGIN && x + tree.size as i32 <= VIEW.0 as i32 - MARGIN,
         "{x}"
     );
     assert_eq!(title, "Nothing can stop it");
-    assert!(status.contains("100 experience points"), "{status}");
+    assert!(
+        status.ends_with(" - Reward: 100 experience points"),
+        "{status}"
+    );
+    let narrow = (120, 60);
+    let tree = with_model(&content, &mut state, (&progress, true), Some(index), |m| {
+        m.tree("tree", narrow).unwrap()
+    });
+    let x = tree.offset.0 + i32::from(column) * tree.step.0 as i32;
+    assert!(
+        x + tree.size as i32 <= narrow.0 as i32 - MARGIN,
+        "the window's own size: {x}"
+    );
     with_model(&content, &mut state, (&progress, true), None, |m| {
         m.activate("zoom_out", 0);
         m.activate("zoom_out", 0);
     });
     assert_eq!(state.zoom, 0);
     let small = with_model(&content, &mut state, (&progress, true), None, |m| {
-        m.tree("tree").unwrap()
+        m.tree("tree", VIEW).unwrap()
     });
     assert!(small.size < 20, "squares without icons");
 }

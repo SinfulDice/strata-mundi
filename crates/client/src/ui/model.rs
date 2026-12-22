@@ -58,8 +58,9 @@ pub trait ScreenModel {
     fn heading(&self, _id: &str) -> Option<Vec<HeadingMark>> {
         None
     }
-    /// The nodes and lines of a tree (`None`: not drawn).
-    fn tree(&self, _id: &str) -> Option<TreeView> {
+    /// The nodes and lines of a tree drawn in a window of `view` pixels (`None`: not
+    /// drawn).
+    fn tree(&self, _id: &str, _view: (u32, u32)) -> Option<TreeView> {
         None
     }
     /// Tooltip for an element (item names).

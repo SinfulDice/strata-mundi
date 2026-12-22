@@ -156,7 +156,9 @@ impl Advancements {
     /// Shows `event` to the criteria listening to it; returns the advancements it made,
     /// each after its parent.
     pub fn record(&self, state: &mut ProgressState, event: &Event<'_>) -> Vec<AdvancementId> {
-        if let Event::Biome(biome) = event {
+        if let Event::Biome(biome) = event
+            && !state.biomes.contains(*biome)
+        {
             state.biomes.insert((*biome).clone());
         }
         let mut touched = Vec::new();

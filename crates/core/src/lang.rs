@@ -120,7 +120,11 @@ impl Translations {
     pub fn text_with(&self, language: &str, key: &str, args: &[(&str, String)]) -> String {
         let mut fluent = FluentArgs::new();
         for (name, value) in args {
-            fluent.set(*name, value.clone());
+            // Whole numbers as numbers, so that `[one]` and `*[other]` choose the plural.
+            match value.parse::<i64>() {
+                Ok(number) if number.to_string() == *value => fluent.set(*name, number),
+                _ => fluent.set(*name, value.clone()),
+            }
         }
         self.format(language, key, Some(&fluent))
             .or_else(|| self.format(FALLBACK, key, Some(&fluent)))
@@ -214,5 +218,18 @@ mod decimal_tests {
         let seconds = [("seconds", translations.decimal("fr", 7.5, 2))];
         let text = translations.text_with("fr", "wiki-seconds", &seconds);
         assert!(text.contains("7,50\u{a0}s"), "{text:?}");
+    }
+
+    #[test]
+    fn whole_numbers_choose_the_plural() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = PackSet::discover(&dir, &mut Vec::new());
+        let translations = Translations::load(&packs, &mut Vec::new());
+        let pages =
+            |n: &str| translations.text_with("fr", "book-pages-line", &[("pages", n.to_owned())]);
+        assert_eq!(pages("1"), "1 page");
+        assert_eq!(pages("12"), "12 pages");
+        assert_eq!(pages("12345"), "12345 pages", "no grouping");
+        assert_eq!(pages("+1"), "+1 pages", "written as given");
     }
 }

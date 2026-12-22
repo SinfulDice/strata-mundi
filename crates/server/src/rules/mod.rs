@@ -296,6 +296,15 @@ impl BlockRules {
             })
     }
 
+    /// The item of the block family `name` (the statistics count blocks by family).
+    pub fn family_item(&self, name: &Identifier) -> Option<ItemId> {
+        let index = self
+            .block_names
+            .iter()
+            .position(|n| n.as_ref() == Some(name))?;
+        self.block_item(BlockId(u16::try_from(index).ok()?))
+    }
+
     /// The name of `block`'s family (a lying log is a log).
     pub fn block_name(&self, block: BlockId) -> Option<&strata_core::id::Identifier> {
         self.block_names.get(usize::from(block.0))?.as_ref()

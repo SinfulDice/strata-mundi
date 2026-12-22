@@ -111,7 +111,12 @@ ui-advancements-met = Under way: { $met } / { $total }
 ui-advancements-locked = First complete "{ $parent }"
 ui-advancements-reward = Reward: { $what }
 ui-advancements-reward-item = { $count } × { $item }
-ui-advancements-reward-xp = { $points } experience points
+ui-advancements-reward-xp = { $points ->
+    [one] 1 experience point
+   *[other] { $points } experience points
+}
+ui-advancements-status-reward = { $status } - { $reward }
+ui-advancements-list = { $first }, { $next }
 ui-advancements-count = { $done } / { $total } done
 ui-advancements-creative = In creative, everything shows and nothing is made.
 ui-advancements-off = Advancements are turned off in this world.

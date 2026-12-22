@@ -23,10 +23,15 @@ pub(super) fn tree(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
     let (fill, light, dark) = (theme.slot.0, theme.panel_light.0, theme.panel_dark.0);
     d.painter.fill(view, fill);
     d.painter.bevel(view, dark, light);
-    let Some(tree) = d.model.tree(id) else {
+    let inner = Rect::new(
+        view.x + 1,
+        view.y + 1,
+        view.w.saturating_sub(2),
+        view.h.saturating_sub(2),
+    );
+    let Some(tree) = d.model.tree(id, (inner.w, inner.h)) else {
         return;
     };
-    let inner = Rect::new(view.x + 1, view.y + 1, view.w - 2, view.h - 2);
     let place = |index: usize| node_rect(&tree, index, inner);
     for &(from, to) in &tree.links {
         let (Some(a), Some(b)) = (place(from), place(to)) else {
