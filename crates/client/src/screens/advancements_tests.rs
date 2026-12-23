@@ -142,7 +142,7 @@ fn the_view_follows_the_focus_and_zooms() {
         "{x}"
     );
     assert_eq!(title, "Nothing can stop it");
-    assert_eq!(reward, "Reward: 100 experience points");
+    assert_eq!(reward, "Reward: 100 experience points, 5 recipes");
     let narrow = (120, 60);
     let tree = with_model(&content, &mut state, (&progress, true), Some(index), |m| {
         m.tree("tree", narrow).unwrap()
