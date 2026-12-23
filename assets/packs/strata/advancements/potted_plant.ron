@@ -1,0 +1,8 @@
+// Plants something in a flower pot.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:take_a_seat",
+    icon: "strata:flower_pot",
+    criteria: [Furnish(PotPlant)],
+    reward: Reward(experience: 5),
+)

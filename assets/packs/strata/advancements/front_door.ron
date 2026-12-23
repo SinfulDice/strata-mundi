@@ -1,0 +1,8 @@
+// First door: any wood.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:oak_door",
+    criteria: [Place(Tag("strata:doors"))],
+    reward: Reward(experience: 5),
+)

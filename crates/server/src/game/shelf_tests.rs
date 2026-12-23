@@ -168,3 +168,17 @@ fn adventurers_touch_nothing_on_display() {
     click(&mut w, SHELF, 0);
     assert_eq!(shown(&w, SHELF), [Some(apple), None, None]);
 }
+
+#[test]
+fn quick_deposit_leaves_shelves_alone() {
+    let mut w = with_shelf();
+    let apple = item(&w, "strata:apple");
+    let apples = ItemStack::new(apple, 5, &w.content.items);
+    give(&mut w, apples);
+    click(&mut w, SHELF, 0);
+    let request = strata_protocol::InventoryRequest::QuickDeposit;
+    w.game
+        .inventory_request(&w.loader, request, &|_, _| String::new());
+    assert_eq!(shown(&w, SHELF), [Some(apple), None, None]);
+    assert_eq!(count(&w, apple), 5);
+}

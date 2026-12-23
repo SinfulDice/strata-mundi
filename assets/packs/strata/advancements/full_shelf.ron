@@ -1,0 +1,8 @@
+// Fills the three places of a shelf.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:take_a_seat",
+    icon: "strata:oak_shelf",
+    criteria: [Furnish(FillShelf)],
+    reward: Reward(experience: 10),
+)

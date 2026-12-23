@@ -26,6 +26,8 @@ const FLY_GRIP: f64 = 0.3;
 /// Longest move done in one go: thinner than any block, so nothing is ever skipped.
 const MAX_SUBSTEP: f64 = 0.4;
 const STEP_HEIGHT: f64 = 0.5;
+/// A carpet never stops anyone, even without the option that climbs half blocks.
+const CARPET_HEIGHT: f64 = 1.0 / 16.0;
 /// `MovementSettings::speed` beyond this is read as this: armour slows (below 1), and
 /// later boots or potions may hasten, but never so much that a body outruns its checks.
 pub const MAX_SPEED_FACTOR: f64 = 3.0;
@@ -267,6 +269,11 @@ fn move_body(
     let steps = (delta.length() / MAX_SUBSTEP).ceil().max(1.0);
     let part = delta / steps;
     let mut blocked = false;
+    let step = if settings.step_up {
+        STEP_HEIGHT
+    } else {
+        CARPET_HEIGHT
+    };
     body.on_ground = false;
     for _ in 0..steps as u32 {
         let fell = move_axis(body, 1, part.y, solid);
@@ -282,9 +289,7 @@ fn move_body(
             }
             let wanted = part[axis];
             let moved = move_axis(body, axis, wanted, solid);
-            if moved != wanted
-                && !(settings.step_up && try_step_up(body, axis, wanted - moved, solid))
-            {
+            if moved != wanted && !try_step_up(body, axis, wanted - moved, step, solid) {
                 body.velocity[axis] = 0.0;
                 blocked = true;
             }
@@ -315,12 +320,18 @@ fn faces_one_block_step(body: &Body, wish: DVec2, solid: &impl Solids) -> bool {
 }
 
 /// Half-block steps: lift, retry the blocked part, settle back down.
-fn try_step_up(body: &mut Body, axis: usize, remaining: f64, solid: &impl Solids) -> bool {
+fn try_step_up(
+    body: &mut Body,
+    axis: usize,
+    remaining: f64,
+    height: f64,
+    solid: &impl Solids,
+) -> bool {
     if !body.on_ground || body.flying {
         return false;
     }
     let saved = body.position;
-    let lifted = move_axis(body, 1, STEP_HEIGHT, solid);
+    let lifted = move_axis(body, 1, height, solid);
     let moved = move_axis(body, axis, remaining, solid);
     if moved.abs() < remaining.abs() * 0.5 {
         body.position = saved;

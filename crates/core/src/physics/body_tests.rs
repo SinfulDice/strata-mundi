@@ -210,6 +210,10 @@ fn going_through_blocks_ignores_walls_and_floors() {
 
 /// Flat ground up to y = 0, and `shape` on it at x = 2 and beyond.
 fn walk_into(shape: Shape, ticks: u32, jump: bool) -> Body {
+    walk_with(&MovementSettings::default(), shape, ticks, jump)
+}
+
+fn walk_with(settings: &MovementSettings, shape: Shape, ticks: u32, jump: bool) -> Body {
     let world = |x: i32, y: i32, _: i32| match y {
         ..0 => Shape::Full,
         0 if x == 2 => shape,
@@ -228,7 +232,7 @@ fn walk_into(shape: Shape, ticks: u32, jump: bool) -> Body {
         climbable: |_, _, _| false,
     };
     for _ in 0..ticks {
-        step(&mut body, &input, &MovementSettings::default(), &terrain);
+        step(&mut body, &input, settings, &terrain);
     }
     body
 }
@@ -245,6 +249,21 @@ fn slabs_and_stairs_are_walked_up_without_a_jump() {
         "{:?}",
         stairs.position
     );
+}
+
+#[test]
+fn a_carpet_stops_nobody_even_without_climbing_half_blocks() {
+    let settings = MovementSettings {
+        step_up: false,
+        auto_jump: false,
+        ..MovementSettings::default()
+    };
+    let carpet = Shape::Model(crate::shape::Model::Carpet);
+    let body = walk_with(&settings, carpet, 9, false);
+    assert!(body.position.x > 1.8, "climbed: {:?}", body.position);
+    assert!((body.position.y - 1.0 / 16.0).abs() < 1e-6);
+    let slab = walk_with(&settings, Shape::LOWER_HALF, 30, false);
+    assert!(slab.position.x < 1.71, "{:?}", slab.position);
 }
 
 #[test]

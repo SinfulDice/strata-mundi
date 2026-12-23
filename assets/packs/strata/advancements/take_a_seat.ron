@@ -1,0 +1,8 @@
+// Sits on a chair.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:front_door",
+    icon: "strata:oak_chair",
+    criteria: [Furnish(Sit)],
+    reward: Reward(experience: 5),
+)

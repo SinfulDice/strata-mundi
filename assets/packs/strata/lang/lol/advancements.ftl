@@ -95,6 +95,16 @@ advancement-strata-shelter_night = OUTSIDE NAPZ
 advancement-strata-shelter_night-hint = NAP IN TENT OR SLEEPY BAG.
 advancement-strata-bed = MAH BED
 advancement-strata-bed-hint = MAEK BED AN NAP. U COMEZ BAK THERE.
+advancement-strata-front_door = NOK NOK
+advancement-strata-front_door-hint = 6 PLANKZ = 3 DOORZ. PUT WUN UP AN POKE IT 2 OPEN.
+advancement-strata-take_a_seat = IF I FITS I SITS
+advancement-strata-take_a_seat-hint = MAEK CHAIR AN POKE IT 2 SIT. JUMP OR SNEEK 2 GIT UP.
+advancement-strata-first_sign = I CAN HAS RITING
+advancement-strata-first_sign-hint = PUT UP SIGN AN SCRIBBL ON IT. POKE AGAIN 2 CHANGE.
+advancement-strata-full_shelf = ALL TEH SHINIES
+advancement-strata-full_shelf-hint = HANG SHELF ON WALL. PUT 3 THINGZ. NO KNOK DEM OFF.
+advancement-strata-potted_plant = GREEN PAW
+advancement-strata-potted_plant-hint = PUT DOWN POT. PLANT FLOWR OR MUSHROOM OR SPIKY. NO EATZ.
 advancement-tab-strata-survival = NOT DYIN
 tag-strata-iron_armour = ANY METUL ARMR
 tag-strata-diamond_armour = ANY SPARKLY ARMR
