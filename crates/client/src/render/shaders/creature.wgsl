@@ -19,6 +19,8 @@ struct VertexInput {
     @location(7) light: vec2<f32>,
     @location(8) skin: vec4<f32>,
     @location(9) flash: f32,
+    // Its size over that of its model. Not in the bones: they only turn the normals.
+    @location(10) scale: f32,
 };
 
 struct VertexOutput {
@@ -48,7 +50,7 @@ fn vs_main(in: VertexInput) -> VertexOutput {
     let place = vec4<f32>(in.position, 1.0) * bone;
     let normal = vec4<f32>(in.normal, 0.0) * bone;
     var out: VertexOutput;
-    out.relative = in.feet + turned(place, in.facing);
+    out.relative = in.feet + turned(place * in.scale, in.facing);
     out.clip = camera.view_proj * vec4<f32>(out.relative, 1.0);
     out.uv = in.skin.xy + in.uv * in.skin.zw;
     out.shade = face_shade(turned(normal, in.facing));

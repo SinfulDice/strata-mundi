@@ -6,9 +6,9 @@ use super::block_pipeline::BlockPipeline;
 use super::creature_mesh::{CreatureVertex, RigMeshes, load_meshes};
 use super::depth::DEPTH_FORMAT;
 use super::mesh::StreamBuffer;
-use super::skin_atlas::SkinAtlas;
+use super::skin_atlas::{CustomPlace, SkinAtlas};
 use crate::creatures::{BoneRows, CreatureFrame, CreatureInstance, Layer, MAX_BONES_DRAWN};
-use strata_core::content::Content;
+use strata_core::content::{Content, SkinId};
 use strata_core::texture::RgbaImage;
 
 pub struct CreaturePipeline {
@@ -25,6 +25,8 @@ pub struct CreaturePipeline {
 struct Models {
     meshes: RigMeshes,
     group: wgpu::BindGroup,
+    skins: wgpu::Texture,
+    custom: CustomPlace,
 }
 
 const INSTANCE_LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
@@ -32,7 +34,7 @@ const INSTANCE_LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLay
     step_mode: wgpu::VertexStepMode::Instance,
     attributes: &wgpu::vertex_attr_array![
         4 => Float32x3, 5 => Uint32, 6 => Float32x2, 7 => Float32x2, 8 => Float32x4,
-        9 => Float32
+        9 => Float32, 10 => Float32
     ],
 };
 
@@ -101,39 +103,54 @@ impl CreaturePipeline {
     }
 
     /// The rigs and skins of `content`; `max_texture_size` as in the graphics settings.
-    pub fn load(&mut self, gpu: &Gpu, content: &Content, max_texture_size: u32) {
+    /// Nothing changes if the card refuses them. Forgets the custom skin.
+    pub fn load(
+        &mut self,
+        gpu: &Gpu,
+        content: &Content,
+        max_texture_size: u32,
+    ) -> Result<(), wgpu::Error> {
         let max_side = gpu.device.limits().max_texture_dimension_2d;
         let atlas = SkinAtlas::new(content, max_texture_size, max_side);
-        self.models = load_meshes(&gpu.device, content).map(|meshes| Models {
-            meshes,
-            group: self.group(gpu, &atlas.image),
-        });
+        let models = gpu.guarded(|| {
+            let meshes = load_meshes(gpu, content)?;
+            let skins = skin_texture(gpu, &atlas);
+            Some(Models {
+                meshes,
+                group: self.group(&gpu.device, &skins),
+                skins,
+                custom: atlas.custom,
+            })
+        })?;
+        self.models = models;
         self.frame.clear();
+        self.frame.custom_skin = None;
         self.frame.skins = atlas.places;
+        Ok(())
     }
 
-    fn group(&self, gpu: &Gpu, atlas: &RgbaImage) -> wgpu::BindGroup {
-        let texture = gpu.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("skins"),
-            size: wgpu::Extent3d {
-                width: atlas.width(),
-                height: atlas.height(),
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
-            view_formats: &[],
-        });
-        super::texture_array::upload(&gpu.queue, &texture, atlas, 0, 0);
+    /// Shows a picture chosen while playing: `frame.custom_skin` is then its skin. One
+    /// larger than a pack's skins may be is refused.
+    pub fn set_custom_skin(&mut self, gpu: &Gpu, image: &RgbaImage) {
+        let Some(models) = &self.models else {
+            return;
+        };
+        if let Some(place) = models.custom.place_of(image) {
+            let last = self.frame.skins.len().saturating_sub(1);
+            self.frame.skins.truncate(last);
+            self.frame.skins.push(place);
+            self.frame.custom_skin = u16::try_from(last).ok().map(SkinId);
+            write_skin(gpu, &models.skins, image, models.custom.corner);
+        }
+    }
+
+    fn group(&self, device: &wgpu::Device, texture: &wgpu::Texture) -> wgpu::BindGroup {
         let view = texture.create_view(&Default::default());
-        let sampler = gpu.device.create_sampler(&wgpu::SamplerDescriptor {
+        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("skin sampler"),
             ..Default::default()
         });
-        gpu.device.create_bind_group(&wgpu::BindGroupDescriptor {
+        device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("creatures"),
             layout: &self.layout,
             entries: &[
@@ -194,6 +211,32 @@ impl CreaturePipeline {
     }
 }
 
+/// Each skin goes straight to its place: the whole picture never exists in memory.
+fn skin_texture(gpu: &Gpu, atlas: &SkinAtlas<'_>) -> wgpu::Texture {
+    let texture = gpu.device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("skins"),
+        size: wgpu::Extent3d {
+            width: atlas.size.0,
+            height: atlas.size.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8UnormSrgb,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+        view_formats: &[],
+    });
+    for (image, corner) in &atlas.pictures {
+        write_skin(gpu, &texture, image, *corner);
+    }
+    texture
+}
+
+fn write_skin(gpu: &Gpu, texture: &wgpu::Texture, image: &RgbaImage, (x, y): (u32, u32)) {
+    super::texture_array::upload(&gpu.queue, texture, image, 0, wgpu::Origin3d { x, y, z: 0 });
+}
+
 fn creature_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
         binding,
@@ -221,3 +264,7 @@ fn creature_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
         ],
     })
 }
+
+#[cfg(test)]
+#[path = "creature_pipeline_tests.rs"]
+mod tests;

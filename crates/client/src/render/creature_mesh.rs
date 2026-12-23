@@ -1,10 +1,10 @@
 //! The faces of every rig, sent to the card once.
 
+use super::Gpu;
 use bytemuck::{Pod, Zeroable};
 use std::ops::Range;
 use strata_core::content::{Content, RigId};
 use strata_core::rig::Rig;
-use wgpu::util::DeviceExt;
 
 /// Part of a skin pixel the corners of a face are drawn inwards, so that rounding never
 /// takes the pixel next to it.
@@ -49,7 +49,7 @@ impl RigMeshes {
 }
 
 /// `None` without any rig.
-pub(super) fn load_meshes(device: &wgpu::Device, content: &Content) -> Option<RigMeshes> {
+pub(super) fn load_meshes(gpu: &Gpu, content: &Content) -> Option<RigMeshes> {
     let (mut vertices, mut indices) = (Vec::new(), Vec::new());
     let ranges = content.rigs.iter().map(|(_, _, rig)| {
         let start = indices.len() as u32;
@@ -57,12 +57,16 @@ pub(super) fn load_meshes(device: &wgpu::Device, content: &Content) -> Option<Ri
         start..indices.len() as u32
     });
     let ranges: Vec<_> = ranges.collect();
+    // Not `create_buffer_init`, which panics when the card refuses the buffer.
     let buffer = |label, contents: &[u8], usage| {
-        device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        let buffer = gpu.device.create_buffer(&wgpu::BufferDescriptor {
             label: Some(label),
-            contents,
-            usage,
-        })
+            size: contents.len() as u64,
+            usage: usage | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        gpu.queue.write_buffer(&buffer, 0, contents);
+        buffer
     };
     let (points, order) = (
         bytemuck::cast_slice(&vertices),

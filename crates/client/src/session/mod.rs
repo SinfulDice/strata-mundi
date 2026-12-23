@@ -73,7 +73,7 @@ impl Session {
         renderer.options = RenderOptions::from_settings(&applied);
         renderer.models.library = ModelLibrary::from_content(&config.content);
         let texture_size = applied.graphics.max_texture_size;
-        (renderer.creatures).load(&gpu, &config.content, texture_size);
+        renderer.load_creatures(&gpu, &config.content, texture_size);
         renderer.models.ink = SignInk::new(&config.content, Some(config.ui.font.font(1)));
         let table = Arc::new(BlockTable::from_content(&config.content));
         let bench = config.bench.map(|bench| BenchRun::new(bench, &gpu));

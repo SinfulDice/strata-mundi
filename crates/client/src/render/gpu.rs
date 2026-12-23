@@ -59,6 +59,20 @@ impl Gpu {
         })
     }
 
+    /// Runs `make`, which creates things on the card: what it made, or why the card refused
+    /// (not enough memory, sizes it does not take).
+    pub fn guarded<T>(&self, make: impl FnOnce() -> T) -> Result<T, wgpu::Error> {
+        let validation = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let memory = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        let made = make();
+        let memory = pollster::block_on(memory.pop());
+        let validation = pollster::block_on(validation.pop());
+        match memory.or(validation) {
+            Some(error) => Err(error),
+            None => Ok(made),
+        }
+    }
+
     pub fn supports_timestamps(&self) -> bool {
         self.device
             .features()

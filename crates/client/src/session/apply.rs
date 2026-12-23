@@ -83,7 +83,8 @@ impl Session {
             let textures = &self.content.textures;
             self.renderer
                 .set_texture_filtering(&self.gpu, textures, filtering);
-            (self.renderer.creatures).load(&self.gpu, &self.content, g.max_texture_size);
+            self.renderer
+                .load_creatures(&self.gpu, &self.content, g.max_texture_size);
         }
         if g.lighting != before.lighting {
             self.set_lighting(g.lighting);

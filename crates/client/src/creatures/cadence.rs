@@ -50,7 +50,7 @@ impl AnimationQuality {
         }
     }
 
-    /// For a creature `distance` blocks from the camera.
+    /// For a creature that looks as large as one of its usual size `distance` blocks away.
     pub fn refresh(self, distance: f32) -> Refresh {
         let (steps, detailed, plain) = match self {
             Self::Full => (&FULL, 24.0, 48.0),

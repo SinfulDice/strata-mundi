@@ -17,6 +17,7 @@ const LYING: f64 = 0.5;
 const CATCH_UP: f64 = 1.0;
 /// `AnimationState::advance` takes no longer steps.
 const STEP: f64 = 0.25;
+const SCALES: (f32, f32) = (0.05, 20.0);
 
 #[derive(Debug, Clone)]
 pub struct Puppet {
@@ -24,6 +25,10 @@ pub struct Puppet {
     pose: Vec<Affine3A>,
     gaze: Option<Gaze>,
     posing: Posing,
+    /// Its size over that of its model.
+    scale: f32,
+    /// Its limbs do not move (`AnimationQuality::Off`).
+    still: bool,
     /// Seconds since the animation last moved on, and blocks covered forwards and
     /// upwards meanwhile.
     pending: f64,
@@ -74,6 +79,8 @@ impl Puppet {
             pose: Vec::new(),
             gaze: None,
             posing: Posing::default(),
+            scale: 1.0,
+            still: false,
             pending: 0.0,
             covered: 0.0,
             climbed: 0.0,
@@ -103,6 +110,22 @@ impl Puppet {
         });
     }
 
+    /// Young ones are smaller. A size that is not a number is ignored.
+    pub fn resize(&mut self, scale: f32) {
+        if scale.is_finite() {
+            self.scale = scale.clamp(SCALES.0, SCALES.1);
+        }
+    }
+
+    pub fn scale(&self) -> f32 {
+        self.scale
+    }
+
+    /// Its rig may have changed: the pose is worked out again, the animation goes on.
+    pub fn drop_pose(&mut self) {
+        self.pose.clear();
+    }
+
     pub fn hold(&mut self, posing: Posing) {
         self.posing = posing;
     }
@@ -121,9 +144,12 @@ impl Puppet {
         // What came before is played first, so that the action starts now.
         self.catch_up(rig, yaw);
         match action {
+            EntityAction::Attack if self.still => {}
             EntityAction::Attack => self.state.attack(),
             EntityAction::Hurt => {
-                self.state.hurt();
+                if !self.still {
+                    self.state.hurt();
+                }
                 self.flash = FLASH;
             }
             EntityAction::Die if self.is_dying() => {}
@@ -172,6 +198,7 @@ impl Puppet {
             return;
         }
         self.slot = slot;
+        self.still = refresh.still;
         self.catch_up(rig, yaw);
         self.pose.clear();
         if refresh.still && !self.is_dying() {
@@ -186,16 +213,27 @@ impl Puppet {
             return;
         }
         let [look_yaw, look_pitch] = self.gaze.map_or([yaw, 0.0], |gaze| gaze.now());
-        let input = AnimationInput {
-            speed: (self.covered / self.pending) as f32,
+        // Blocks per second of a creature of the usual size.
+        let pace = 1.0 / (self.pending * f64::from(self.scale));
+        let moving = AnimationInput {
+            speed: (self.covered * pace) as f32,
             look_yaw: shortest_turn(yaw, look_yaw),
             look_pitch,
             stance: self.posing.stance,
-            rise: (self.climbed / self.pending) as f32,
+            rise: (self.climbed * pace) as f32,
             sneaking: self.posing.sneaking,
             working: self.posing.working,
             consuming: self.posing.consuming,
+            dead: false,
+        };
+        let input = AnimationInput {
             dead: self.is_dying(),
+            // As it is shown, so that it falls from there.
+            ..if self.still {
+                AnimationInput::default()
+            } else {
+                moving
+            }
         };
         let mut left = self.pending.min(CATCH_UP);
         while left > 0.0 {

@@ -4,10 +4,16 @@
 
 mod cadence;
 mod frame;
+mod outfit;
 mod puppet;
 
 pub use cadence::{AnimationQuality, Refresh};
-pub use frame::{Batch, BoneRows, CreatureFrame, CreatureInstance, Layer, MAX_BONES_DRAWN};
+pub(crate) use frame::Cost;
+pub use frame::{
+    Batch, BoneRows, CreatureFrame, CreatureInstance, Drawn, Layer, MAX_BONES_DRAWN,
+    MAX_MODELS_DRAWN,
+};
+pub use outfit::{Outfit, Worn};
 pub use puppet::{Posing, Puppet};
 
 use crate::camera::Camera;
@@ -61,13 +67,16 @@ pub(crate) struct Culling<'a> {
 }
 
 impl Culling<'_> {
-    /// Blocks to a creature standing at `position`, `None` when it cannot be seen.
-    pub fn distance(&self, position: DVec3, reach: Reach) -> Option<f32> {
+    /// Blocks to a creature standing at `position`, `None` when it cannot be seen. One
+    /// larger than usual is seen from as much farther.
+    pub fn distance(&self, position: DVec3, reach: Reach, scale: f32) -> Option<f32> {
+        let reach = reach.scaled(scale);
         let feet = self.camera.relative(position);
         let distance = feet.length();
         let low = feet + Vec3::new(-reach.radius, reach.bottom, -reach.radius);
         let high = feet + Vec3::new(reach.radius, reach.top, reach.radius);
-        let seen = distance <= self.distance && self.frustum.intersects_box(low, high);
+        let seen =
+            distance <= self.distance * scale.max(1.0) && self.frustum.intersects_box(low, high);
         seen.then_some(distance)
     }
 }

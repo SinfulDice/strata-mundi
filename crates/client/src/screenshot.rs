@@ -164,7 +164,7 @@ pub fn render_image(
         position,
         view.graphics.item_distance,
     ));
-    (renderer.creatures).load(&gpu, content, view.graphics.max_texture_size);
+    renderer.load_creatures(&gpu, content, view.graphics.max_texture_size);
     let seen = CreatureView::new(content, camera, view.size, &view.graphics);
     world.show_creatures(&seen, &mut renderer.creatures.frame);
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());

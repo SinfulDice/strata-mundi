@@ -6,11 +6,20 @@ use glam::{Affine3A, Vec3};
 use std::ops::Range;
 use strata_core::content::{RigId, SkinId};
 use strata_core::light::{MAX_LIGHT, PackedLight};
+use strata_core::rig::MAX_BONES;
 use strata_protocol::NetEntity;
 
 /// Matrices sent for one image (0.8 MB): some 1,400 cows. Past it, only the nearest
 /// creatures are drawn.
 pub const MAX_BONES_DRAWN: usize = 16_384;
+
+/// Models sent for one image: each creature, and each thing it wears.
+pub const MAX_MODELS_DRAWN: usize = 4_096;
+/// Room left by the creatures for what is added after them: the player, body or arms.
+const RESERVED: Cost = Cost {
+    bones: 2 * MAX_BONES,
+    models: 64,
+};
 
 /// A bone's matrix without its last row, row by row.
 pub type BoneRows = [[f32; 4]; 3];
@@ -28,6 +37,25 @@ pub struct CreatureInstance {
     /// Its skin in the atlas: corner and size, 0 to 1.
     pub skin: [f32; 4],
     /// How red a blow left it, 0 to 1.
+    pub flash: f32,
+    /// Its size over that of its model.
+    pub scale: f32,
+}
+
+/// One creature to draw.
+#[derive(Debug, Clone, Copy)]
+pub struct Drawn<'a> {
+    pub rig: RigId,
+    pub skin: SkinId,
+    /// Rigs worn over `rig` (`Rig::over`), drawn with the same matrices.
+    pub over: &'a [(RigId, SkinId)],
+    /// One matrix per bone of `rig`.
+    pub pose: &'a [Affine3A],
+    /// Relative to the camera; in the view, to the eyes, -Z ahead.
+    pub position: Vec3,
+    pub yaw: f32,
+    pub scale: f32,
+    pub light: PackedLight,
     pub flash: f32,
 }
 
@@ -51,15 +79,45 @@ pub struct Batch {
 struct Candidate {
     id: NetEntity,
     distance: f32,
-    bones: usize,
+    cost: Cost,
+}
+
+/// What a creature takes of the card's memory, worn things included.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Cost {
+    pub bones: usize,
+    pub models: usize,
+}
+
+impl Cost {
+    fn plus(self, other: Self) -> Self {
+        Self {
+            bones: self.bones + other.bones,
+            models: self.models + other.models,
+        }
+    }
+
+    fn fits(self) -> bool {
+        self.bones <= MAX_BONES_DRAWN && self.models <= MAX_MODELS_DRAWN
+    }
+}
+
+/// What `CreatureFrame::batch` sorts.
+#[derive(Debug, Clone, Copy)]
+struct Entry {
+    layer: Layer,
+    rig: RigId,
+    instance: CreatureInstance,
 }
 
 #[derive(Debug, Default)]
 pub struct CreatureFrame {
     /// Places of the skins in the atlas, by `SkinId` (the whole picture by default).
     pub skins: Vec<[f32; 4]>,
+    /// The place among `skins` of the picture the player chose, once it is loaded.
+    pub custom_skin: Option<SkinId>,
     candidates: Vec<Candidate>,
-    drawn: Vec<(Layer, RigId, CreatureInstance)>,
+    drawn: Vec<(u32, Entry)>,
     pub bones: Vec<BoneRows>,
     pub instances: Vec<CreatureInstance>,
     pub batches: Vec<Batch>,
@@ -75,22 +133,18 @@ impl CreatureFrame {
     }
 
     /// A creature that may be drawn, `distance` blocks away (`None`: out of view).
-    pub(crate) fn consider(&mut self, id: NetEntity, distance: Option<f32>, bones: usize) {
-        self.candidates.extend(distance.map(|distance| Candidate {
-            id,
-            distance,
-            bones,
-        }));
+    pub(crate) fn consider(&mut self, id: NetEntity, distance: Option<f32>, cost: Cost) {
+        (self.candidates).extend(distance.map(|distance| Candidate { id, distance, cost }));
     }
 
     /// The nearest first, as many as the card's memory takes.
     pub(crate) fn keep_nearest(&mut self) {
         (self.candidates)
             .sort_unstable_by(|a, b| a.distance.total_cmp(&b.distance).then(a.id.cmp(&b.id)));
-        let mut bones = 0;
+        let mut taken = RESERVED;
         let fit = self.candidates.iter().take_while(|candidate| {
-            bones += candidate.bones;
-            bones <= MAX_BONES_DRAWN
+            taken = taken.plus(candidate.cost);
+            taken.fits()
         });
         let count = fit.count();
         self.candidates.truncate(count);
@@ -100,42 +154,51 @@ impl CreatureFrame {
         self.candidates.get(index).map(|c| (c.id, c.distance))
     }
 
-    /// Draws `pose` with a rig and a skin, at a place relative to the camera and a yaw;
-    /// refused once the frame is full.
-    pub fn add(
-        &mut self,
-        model: (RigId, SkinId),
-        pose: &[Affine3A],
-        place: (Vec3, f32),
-        light: (PackedLight, f32),
-    ) {
-        self.add_to(Layer::World, model, pose, place, light);
+    /// Draws a creature with all it wears, or nothing once the frame is full: returns
+    /// whether it was drawn.
+    pub fn add(&mut self, layer: Layer, creature: &Drawn<'_>) -> bool {
+        let taken = Cost {
+            bones: self.bones.len(),
+            models: self.drawn.len(),
+        };
+        let cost = Cost {
+            bones: creature.pose.len(),
+            models: 1 + creature.over.len(),
+        };
+        if !taken.plus(cost).fits() {
+            return false;
+        }
+        let light = [creature.light.sky(), creature.light.block()];
+        let bare = CreatureInstance {
+            position: creature.position.to_array(),
+            first_bone: self.bones.len() as u32,
+            facing: creature.yaw.sin_cos().into(),
+            light: light.map(|level| f32::from(level) / f32::from(MAX_LIGHT)),
+            skin: self.place_of(creature.skin),
+            flash: creature.flash,
+            scale: creature.scale,
+        };
+        self.push(layer, creature.rig, bare);
+        for &(rig, skin) in creature.over {
+            let skin = self.place_of(skin);
+            self.push(layer, rig, CreatureInstance { skin, ..bare });
+        }
+        self.bones.extend(creature.pose.iter().map(rows));
+        true
     }
 
-    /// `add` in either layer; in the view, places are relative to the eyes, -Z ahead.
-    pub fn add_to(
-        &mut self,
-        layer: Layer,
-        (rig, skin): (RigId, SkinId),
-        pose: &[Affine3A],
-        (position, yaw): (Vec3, f32),
-        (light, flash): (PackedLight, f32),
-    ) {
-        if self.bones.len() + pose.len() > MAX_BONES_DRAWN {
-            return;
-        }
-        let max = f32::from(MAX_LIGHT);
-        let skin = self.skins.get(usize::from(skin.0)).copied();
-        let instance = CreatureInstance {
-            position: position.to_array(),
-            first_bone: self.bones.len() as u32,
-            facing: yaw.sin_cos().into(),
-            light: [light.sky(), light.block()].map(|level| f32::from(level) / max),
-            skin: skin.unwrap_or([0.0, 0.0, 1.0, 1.0]),
-            flash,
+    fn place_of(&self, skin: SkinId) -> [f32; 4] {
+        let place = self.skins.get(usize::from(skin.0));
+        place.copied().unwrap_or([0.0, 0.0, 1.0, 1.0])
+    }
+
+    fn push(&mut self, layer: Layer, rig: RigId, instance: CreatureInstance) {
+        let entry = Entry {
+            layer,
+            rig,
+            instance,
         };
-        self.drawn.push((layer, rig, instance));
-        self.bones.extend(pose.iter().map(rows));
+        self.drawn.push((self.drawn.len() as u32, entry));
     }
 
     /// Groups what was added by rig, the first added first (near ones hide the others).
@@ -144,16 +207,16 @@ impl CreatureFrame {
         self.instances.clear();
         self.batches.clear();
         self.drawn
-            .sort_unstable_by_key(|(layer, rig, instance)| (*layer, rig.0, instance.first_bone));
-        for (index, (layer, rig, instance)) in (0..).zip(&self.drawn) {
-            self.instances.push(*instance);
+            .sort_unstable_by_key(|(order, entry)| (entry.layer, entry.rig, *order));
+        for (index, (_, entry)) in (0..).zip(&self.drawn) {
+            self.instances.push(entry.instance);
             match self.batches.last_mut() {
-                Some(batch) if (batch.layer, batch.rig) == (*layer, *rig) => {
+                Some(batch) if (batch.layer, batch.rig) == (entry.layer, entry.rig) => {
                     batch.instances.end = index + 1;
                 }
                 _ => self.batches.push(Batch {
-                    layer: *layer,
-                    rig: *rig,
+                    layer: entry.layer,
+                    rig: entry.rig,
                     instances: index..index + 1,
                 }),
             }

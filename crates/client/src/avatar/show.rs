@@ -2,7 +2,7 @@
 
 use super::{Avatar, rigs};
 use crate::camera::Camera;
-use crate::creatures::{CreatureFrame, Layer};
+use crate::creatures::{CreatureFrame, Drawn, Layer};
 use crate::models::{ModelKind, ModelPlace, yaw_rotation};
 use crate::render::Renderer;
 use crate::view_camera::BODY_FROM;
@@ -61,9 +61,18 @@ impl Avatar {
         if pose.len() != rig.bones.len() {
             return Vec::new();
         }
-        let place = (around.camera.relative(feet), self.facing);
-        let light = (around.light, self.body.flash());
-        frame.add((id, rig.skin), pose, place, light);
+        let body = Drawn {
+            rig: id,
+            skin: rig.skin,
+            over: &[],
+            pose,
+            position: around.camera.relative(feet),
+            yaw: self.facing,
+            scale: 1.0,
+            light: around.light,
+            flash: self.body.flash(),
+        };
+        frame.add(Layer::World, &body);
         let turned = Affine3A::from_quat(yaw_rotation(self.facing));
         self.items(around.content, rig, pose, false)
             .map(|(kind, matrix)| {
@@ -95,8 +104,18 @@ impl Avatar {
         if let (None, Some(off)) = (self.shown[1], rig.attachment(AttachPoint::OffHand)) {
             pose[off.bone] = NOTHING;
         }
-        let light = (around.light, self.hands.flash());
-        frame.add_to(Layer::View, (id, rig.skin), &pose, (Vec3::ZERO, 0.0), light);
+        let hands = Drawn {
+            rig: id,
+            skin: rig.skin,
+            over: &[],
+            pose: &pose,
+            position: Vec3::ZERO,
+            yaw: 0.0,
+            scale: 1.0,
+            light: around.light,
+            flash: self.hands.flash(),
+        };
+        frame.add(Layer::View, &hands);
         items
     }
 

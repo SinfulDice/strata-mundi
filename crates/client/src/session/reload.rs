@@ -28,23 +28,23 @@ impl Session {
         let filtering = TextureFiltering::for_settings(graphics);
         let format = self.surface.format();
         let atlas = UiAtlas::build(&content, ui.font.font(1));
-        let scope = self
-            .gpu
-            .device
-            .push_error_scope(wgpu::ErrorFilter::Validation);
-        let renderer = Renderer::new(&self.gpu, format, &content.textures, filtering);
-        let post = PostProcess::new(&self.gpu, format);
-        let ui_pipeline = UiPipeline::new(&self.gpu, format, &atlas.image);
-        let gpu_error = pollster::block_on(scope.pop());
-        if let Some(error) = gpu_error {
-            return Ok(self.reload_failed(&error));
-        }
-        let mut renderer = renderer;
+        let gpu = &self.gpu;
+        let made = gpu.guarded(|| {
+            let mut renderer = Renderer::new(gpu, format, &content.textures, filtering);
+            let creatures = &mut renderer.creatures;
+            creatures.load(gpu, &content, graphics.max_texture_size)?;
+            let post = PostProcess::new(gpu, format);
+            let ui_pipeline = UiPipeline::new(gpu, format, &atlas.image);
+            Ok((renderer, post, ui_pipeline))
+        });
+        let (mut renderer, post, ui_pipeline) = match made.and_then(|made| made) {
+            Ok(made) => made,
+            Err(error) => return Ok(self.reload_failed(&error)),
+        };
         renderer.ambient_occlusion = f32::from(u8::from(graphics.ambient_occlusion));
         renderer.vertical_distance = graphics.vertical_distance;
         renderer.options = RenderOptions::from_settings(&self.applied);
         renderer.models.library = ModelLibrary::from_content(&content);
-        (renderer.creatures).load(&self.gpu, &content, graphics.max_texture_size);
         renderer.models.ink = SignInk::new(&content, Some(ui.font.font(1)));
         self.renderer = renderer;
         self.post = post;

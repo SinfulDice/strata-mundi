@@ -38,6 +38,7 @@ wgpu = { workspace = true, features = ["dx12"] }
 workspace = true
 
 [dev-dependencies]
+wgpu = { workspace = true, features = ["noop"] }
 criterion.workspace = true
 
 [[bench]]

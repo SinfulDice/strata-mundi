@@ -2,146 +2,177 @@
 //! all of them whatever their sizes.
 
 use super::texture_array::half;
+use crate::avatar::body_rig;
+use std::borrow::Cow;
 use strata_core::content::{Content, SkinId};
-use strata_core::texture::{Rgba, RgbaImage};
+use strata_core::texture::{MAX_SKIN_SIDE, RgbaImage};
 
-pub struct SkinAtlas {
-    pub image: RgbaImage,
-    /// Corner and size of each skin, 0 to 1, by `SkinId`. One that did not fit has the
-    /// place of the missing skin.
+/// Largest side of the picture: 64 MB at most on the card.
+const MAX_SIDE: u32 = 4096;
+
+type Size = (u32, u32);
+
+pub struct SkinAtlas<'a> {
+    pub size: Size,
+    /// The skins that fit, as they are drawn, and their top left corner.
+    pub pictures: Vec<(Cow<'a, RgbaImage>, Size)>,
+    /// Corner and size of each skin, 0 to 1, by `SkinId`, then of the custom one. One that
+    /// did not fit has the place of the missing skin.
     pub places: Vec<[f32; 4]>,
+    pub custom: CustomPlace,
 }
 
-/// Pixels per block of the plainest skins: finer ones are compared to it.
-const PLAIN: u32 = 16;
+/// Room for a skin the player chooses while playing, of any size a pack's may have.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CustomPlace {
+    pub corner: Size,
+    atlas: Size,
+}
 
-impl SkinAtlas {
+impl CustomPlace {
+    /// Where `image` goes, as in `SkinAtlas::places`; `None` when it is too large.
+    pub fn place_of(&self, image: &RgbaImage) -> Option<[f32; 4]> {
+        let size = (image.width(), image.height());
+        let fits = size.0.max(size.1) <= MAX_SKIN_SIDE;
+        fits.then(|| part_of(self.atlas, self.corner, size))
+    }
+}
+
+fn part_of(atlas: Size, corner: Size, size: Size) -> [f32; 4] {
+    let part = |pixels: u32, side: u32| pixels as f32 / side as f32;
+    [
+        part(corner.0, atlas.0),
+        part(corner.1, atlas.1),
+        part(size.0, atlas.0),
+        part(size.1, atlas.1),
+    ]
+}
+
+impl<'a> SkinAtlas<'a> {
     /// `max_size` is the largest block texture kept (0: any): skins finer than that are
     /// halved too. `max_side` is what the card takes.
-    pub fn new(content: &Content, max_size: u32, max_side: u32) -> Self {
-        let skins = (content.skins.iter()).map(|(id, _, image)| {
-            let widths = (content.rigs.iter())
-                .filter(|(_, _, rig)| rig.skin == id && id != SkinId::MISSING)
-                .map(|(_, _, rig)| rig.texture_size().0);
-            let mut finer = widths.min().map_or(1, |width| image.width() / width.max(1));
-            let mut image = image.clone();
-            while max_size > 0 && finer * PLAIN > max_size && finer.is_multiple_of(2) {
-                image = half(&image);
-                finer /= 2;
+    pub fn new(content: &'a Content, max_size: u32, max_side: u32) -> Self {
+        let skins = content.skins.iter().map(|(id, _, image)| {
+            let mut image = Cow::Borrowed(image);
+            let mut density = pixels_per_block(content, id, &image).unwrap_or(0.0);
+            while max_size > 0 && density / 2.0 >= max_size as f32 && can_halve(size_of(&image)) {
+                image = Cow::Owned(half(&image));
+                density /= 2.0;
             }
             image
         });
-        Self::pack(&skins.collect::<Vec<_>>(), max_side)
+        let player = body_rig(content).map(|rig| rig.skin);
+        Self::pack(skins.collect(), player, max_side.min(MAX_SIDE))
     }
 
-    /// Rows of pictures, the tallest first, in a square that doubles until all fit.
-    fn pack(skins: &[RgbaImage], max_side: u32) -> Self {
-        let mut order: Vec<usize> = (0..skins.len()).collect();
-        // The missing skin (the first) always has a place.
-        order.sort_by_key(|&i| (i != 0, std::cmp::Reverse(skins[i].height())));
-        let mut side = 64.min(max_side);
-        let corners = loop {
-            let corners = shelves(skins, &order, side);
-            if corners.iter().all(Option::is_some) || side >= max_side {
-                break corners;
+    /// `kept` is never made smaller to leave room for the others.
+    fn pack(mut skins: Vec<Cow<'a, RgbaImage>>, kept: Option<SkinId>, max_side: u32) -> Self {
+        let mut sizes: Vec<Size> = skins.iter().map(|skin| size_of(skin)).collect();
+        let custom = sizes.len();
+        sizes.push((MAX_SKIN_SIDE, MAX_SKIN_SIDE));
+        // These always have a place: the missing skin (the first) and those not reduced.
+        let kept = |i: usize| i == 0 || i == custom || Some(i) == kept.map(|id| id.0.into());
+        let mut order: Vec<usize> = (0..sizes.len()).collect();
+        order.sort_by_key(|&i| (!kept(i), std::cmp::Reverse(sizes[i].1)));
+        let mut limit = MAX_SKIN_SIDE;
+        let (size, corners) = loop {
+            let (size, corners) = smallest(&sizes, &order, max_side);
+            if corners.iter().all(Option::is_some) || limit == 1 {
+                break (size, corners);
             }
-            side = (side * 2).min(max_side);
-        };
-        let left_out = corners.iter().filter(|c| c.is_none()).count();
-        if left_out > 0 {
-            tracing::warn!(left_out, side, "too many skins for the graphics card");
-        }
-        let mut image = RgbaImage::new(side, side, Rgba([0; 4]));
-        for (skin, corner) in skins.iter().zip(&corners) {
-            if let Some((left, top)) = *corner {
-                for (x, y) in
-                    (0..skin.height()).flat_map(|y| (0..skin.width()).map(move |x| (x, y)))
-                {
-                    image.set(left + x, top + y, skin.get(x, y));
+            limit /= 2;
+            for (index, size) in sizes.iter_mut().enumerate().filter(|(i, _)| !kept(*i)) {
+                while size.0.max(size.1) > limit && can_halve(*size) {
+                    *size = (size.0 / 2, size.1 / 2);
+                    skins[index] = Cow::Owned(half(&skins[index]));
                 }
             }
-        }
-        let part = |pixels: u32| pixels as f32 / side as f32;
-        let place = |index: usize| {
-            let (left, top) = (*corners.get(index)?)?;
-            let skin = &skins[index];
-            Some([
-                part(left),
-                part(top),
-                part(skin.width()),
-                part(skin.height()),
-            ])
         };
+        let left_out = corners.iter().filter(|corner| corner.is_none()).count();
+        if limit < MAX_SKIN_SIDE {
+            tracing::warn!(
+                side = size.0,
+                reduced_to = limit,
+                left_out,
+                "the packs have too many large skins: they are drawn smaller"
+            );
+        }
+        let place = |index: usize| Some(part_of(size, (*corners.get(index)?)?, sizes[index]));
         let missing = place(0).unwrap_or([0.0, 0.0, 1.0, 1.0]);
-        let places = (0..skins.len()).map(|index| place(index).unwrap_or(missing));
         Self {
-            places: places.collect(),
-            image,
+            size,
+            places: (0..sizes.len())
+                .map(|index| place(index).unwrap_or(missing))
+                .collect(),
+            custom: CustomPlace {
+                corner: corners[custom].unwrap_or_default(),
+                atlas: size,
+            },
+            pictures: (skins.into_iter().zip(&corners))
+                .filter_map(|(skin, corner)| Some((skin, (*corner)?)))
+                .collect(),
         }
     }
 }
 
-/// The corner of each skin in a square of this side, `None` past its end.
-fn shelves(skins: &[RgbaImage], order: &[usize], side: u32) -> Vec<Option<(u32, u32)>> {
-    let mut corners = vec![None; skins.len()];
-    let (mut left, mut top, mut height) = (0, 0, 0);
-    for &index in order {
-        let skin = &skins[index];
-        if left + skin.width() > side {
-            (left, top, height) = (0, top + height, 0);
+fn size_of(image: &RgbaImage) -> Size {
+    (image.width(), image.height())
+}
+
+fn can_halve((width, height): Size) -> bool {
+    width.is_multiple_of(2) && height.is_multiple_of(2)
+}
+
+/// How fine `image` is on the models that name it; or else, for a skin given to creatures
+/// one by one, on those it fits. The coarsest counts.
+fn pixels_per_block(content: &Content, id: SkinId, image: &RgbaImage) -> Option<f32> {
+    let on = |named: bool| {
+        let rigs = content.rigs.iter().map(|(_, _, rig)| rig);
+        rigs.filter(|rig| !named || rig.skin == id)
+            .filter_map(|rig| Some(rig.skin_factor(image)? as f32 * rig.density()))
+            .reduce(f32::min)
+    };
+    if id == SkinId::MISSING {
+        return None;
+    }
+    on(true).or_else(|| on(false))
+}
+
+/// Doubles one side, then the other, until all fit or `max_side` is reached.
+fn smallest(sizes: &[Size], order: &[usize], max_side: u32) -> (Size, Vec<Option<Size>>) {
+    let start = MAX_SKIN_SIDE.min(max_side);
+    let (mut width, mut height) = (start, start);
+    loop {
+        let corners = shelves(sizes, order, (width, height));
+        if corners.iter().all(Option::is_some) || height >= max_side {
+            return ((width, height), corners);
         }
-        if left + skin.width() <= side && top + skin.height() <= side {
+        if width <= height {
+            width = (width * 2).min(max_side);
+        } else {
+            height = (height * 2).min(max_side);
+        }
+    }
+}
+
+/// The corner of each skin in rows, `None` past the end.
+fn shelves(sizes: &[Size], order: &[usize], (width, height): Size) -> Vec<Option<Size>> {
+    let mut corners = vec![None; sizes.len()];
+    let (mut left, mut top, mut row) = (0, 0, 0);
+    for &index in order {
+        let size = sizes[index];
+        if left + size.0 > width {
+            (left, top, row) = (0, top + row, 0);
+        }
+        if left + size.0 <= width && top + size.1 <= height {
             corners[index] = Some((left, top));
-            left += skin.width();
-            height = height.max(skin.height());
+            left += size.0;
+            row = row.max(size.1);
         }
     }
     corners
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn skin(width: u32, height: u32, shade: u8) -> RgbaImage {
-        RgbaImage::new(width, height, Rgba([shade, 0, 0, 255]))
-    }
-
-    #[test]
-    fn skins_of_all_sizes_keep_their_pixels() {
-        let sizes = [
-            (16, 16),
-            (64, 32),
-            (512, 512),
-            (64, 64),
-            (128, 16),
-            (16, 64),
-        ];
-        let skins: Vec<_> = (sizes.iter().enumerate())
-            .map(|(i, &(w, h))| skin(w, h, i as u8 + 1))
-            .collect();
-        let atlas = SkinAtlas::pack(&skins, 8192);
-        let side = atlas.image.width() as f32;
-        for (skin, [x, y, w, h]) in skins.iter().zip(&atlas.places) {
-            let [x, y, w, h] = [x, y, w, h].map(|v| (v * side) as u32);
-            assert_eq!((w, h), (skin.width(), skin.height()));
-            for corner in [
-                (x, y),
-                (x + w - 1, y),
-                (x, y + h - 1),
-                (x + w - 1, y + h - 1),
-            ] {
-                assert_eq!(atlas.image.get(corner.0, corner.1), skin.get(0, 0));
-            }
-        }
-    }
-
-    #[test]
-    fn a_skin_the_card_cannot_take_shows_the_missing_one() {
-        let atlas = SkinAtlas::pack(&[skin(16, 16, 1), skin(512, 512, 2), skin(64, 64, 3)], 128);
-        assert_eq!(atlas.image.width(), 128);
-        assert_eq!(atlas.places[1], atlas.places[0]);
-        assert_ne!(atlas.places[2], atlas.places[0]);
-        assert_eq!(SkinAtlas::pack(&[], 128).places.len(), 0);
-    }
-}
+#[path = "skin_atlas_tests.rs"]
+mod tests;

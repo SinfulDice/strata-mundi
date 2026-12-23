@@ -119,7 +119,11 @@ impl TextureArray {
                 if level > 0 {
                     image = half(&image);
                 }
-                upload(queue, &texture, &image, level, index as u32);
+                let corner = wgpu::Origin3d {
+                    z: index as u32,
+                    ..wgpu::Origin3d::ZERO
+                };
+                upload(queue, &texture, &image, level, corner);
             }
         }
         let view = texture.create_view(&wgpu::TextureViewDescriptor {
@@ -230,17 +234,13 @@ pub(super) fn upload(
     texture: &wgpu::Texture,
     image: &RgbaImage,
     level: u32,
-    layer: u32,
+    origin: wgpu::Origin3d,
 ) {
     queue.write_texture(
         wgpu::TexelCopyTextureInfo {
             texture,
             mip_level: level,
-            origin: wgpu::Origin3d {
-                x: 0,
-                y: 0,
-                z: layer,
-            },
+            origin,
             aspect: wgpu::TextureAspect::All,
         },
         image.as_bytes(),

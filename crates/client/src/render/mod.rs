@@ -49,7 +49,7 @@ pub use overlays::{CrackDraw, MAX_CRACKS, Outline, Overlays};
 pub use particle_pipeline::{ParticleInstance, ParticlePipeline};
 use sky_pipeline::SkyPipeline;
 use std::collections::HashMap;
-use strata_core::content::TextureLibrary;
+use strata_core::content::{Content, TextureLibrary};
 use strata_core::coords::{SECTION_SIZE, SECTIONS_PER_COLUMN};
 use texture_array::TextureArray;
 pub use texture_array::TextureFiltering;
@@ -173,6 +173,13 @@ impl Renderer {
     ) {
         let array = TextureArray::new(&gpu.device, &gpu.queue, textures, filtering);
         self.blocks.set_textures(&gpu.device, &array);
+    }
+
+    /// Rigs and skins of `content`; those in use stay if the card refuses them.
+    pub fn load_creatures(&mut self, gpu: &Gpu, content: &Content, max_texture_size: u32) {
+        if let Err(error) = self.creatures.load(gpu, content, max_texture_size) {
+            tracing::warn!(%error, "creatures not loaded on the graphics card");
+        }
     }
 
     /// Replaces the meshes of a section (an empty mesh removes it).

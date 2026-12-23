@@ -1,0 +1,122 @@
+//! The entities with an articulated model: what moves them, what they wear, how they show.
+
+use super::{ClientEntities, Creature};
+use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Worn};
+use glam::DVec3;
+use strata_core::content::Content;
+use strata_core::light::PackedLight;
+use strata_protocol::{EntityAction, NetEntity};
+
+impl ClientEntities {
+    /// Other packs are in use: the creatures take their models of the same species and go
+    /// on with what they were doing. The server does not say again who is dying or where
+    /// each one looks.
+    pub fn use_content(&mut self, content: &Content) {
+        self.entities.retain(|&id, entity| {
+            let dying = entity.is_dying();
+            let rig = content.entities.get(entity.kind).and_then(|e| e.rig);
+            let before = entity.creature.take();
+            entity.creature = rig.map(|rig| {
+                let mut creature = before.unwrap_or_else(|| Creature::new(id, rig));
+                creature.rig = rig;
+                creature.puppet.drop_pose();
+                creature.outfit.fit(content, rig);
+                creature
+            });
+            entity.creature.is_some() || !dying
+        });
+    }
+
+    pub fn looked(&mut self, id: NetEntity, yaw: f32, pitch: f32) {
+        if let Some(creature) = self.creature(id)
+            && yaw.is_finite()
+            && pitch.is_finite()
+        {
+            creature.puppet.look(yaw, pitch);
+        }
+    }
+
+    pub fn acted(&mut self, id: NetEntity, action: EntityAction, content: &Content) {
+        let yaw = self.pose(id).map_or(0.0, |pose| pose.yaw);
+        let creature = self.creature(id);
+        let rigged = creature.and_then(|c| Some((content.rigs.get(c.rig)?, c)));
+        match (rigged, action) {
+            (Some((rig, creature)), _) => creature.puppet.act(action, rig, yaw),
+            (None, EntityAction::Die) => self.remove(id),
+            (None, _) => {}
+        }
+    }
+
+    /// `scale`: its size over that of its model.
+    pub fn resize(&mut self, id: NetEntity, scale: f32) {
+        if let Some(creature) = self.creature(id) {
+            creature.puppet.resize(scale);
+        }
+    }
+
+    /// `margin`: see `Outfit`.
+    pub fn dress(&mut self, id: NetEntity, worn: Vec<Worn>, margin: f32, content: &Content) {
+        if let Some(creature) = self.creature(id) {
+            creature.outfit.wear(worn, margin, content, creature.rig);
+        }
+    }
+
+    fn creature(&mut self, id: NetEntity) -> Option<&mut Creature> {
+        self.entities.get_mut(&id)?.creature.as_mut()
+    }
+
+    /// Fills `frame` with the creatures in view; only their animations move on.
+    pub fn show_creatures(
+        &mut self,
+        view: &CreatureView<'_>,
+        light: impl Fn(DVec3) -> PackedLight,
+        frame: &mut CreatureFrame,
+    ) {
+        frame.clear();
+        let seen = view.culling();
+        for (&id, entity) in &self.entities {
+            if let Some(creature) = &entity.creature
+                && let Some(rig) = view.content.rigs.get(creature.rig)
+            {
+                let (puppet, outfit) = (&creature.puppet, &creature.outfit);
+                let reach = outfit.reach(view.content, rig, puppet.is_dying());
+                let distance = seen.distance(entity.pose().position, reach, puppet.scale());
+                let cost = Cost {
+                    bones: rig.bones.len(),
+                    models: 1 + outfit.layers().len(),
+                };
+                frame.consider(id, distance, cost);
+            }
+        }
+        frame.keep_nearest();
+        let magnification = view.camera.magnification();
+        let mut next = 0;
+        while let Some((id, distance)) = frame.candidate(next) {
+            next += 1;
+            let Some(entity) = self.entities.get_mut(&id) else {
+                continue;
+            };
+            let pose = entity.pose();
+            if let Some(creature) = &mut entity.creature
+                && let Some(rig) = view.content.rigs.get(creature.rig)
+            {
+                let puppet = &mut creature.puppet;
+                let apparent = distance / (puppet.scale() * magnification);
+                puppet.refresh(rig, view.quality.refresh(apparent), pose.yaw, self.clock);
+                let drawn = Drawn {
+                    rig: creature.rig,
+                    skin: rig.skin,
+                    over: creature.outfit.layers(),
+                    pose: puppet.pose(),
+                    position: view.camera.relative(pose.position),
+                    yaw: pose.yaw,
+                    scale: puppet.scale(),
+                    light: light(pose.position),
+                    flash: puppet.flash(),
+                };
+                frame.add(Layer::World, &drawn);
+            }
+        }
+        frame.batch();
+    }
+}

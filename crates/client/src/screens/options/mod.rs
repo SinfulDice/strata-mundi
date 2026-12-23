@@ -4,16 +4,15 @@
 mod lists;
 mod packs;
 mod ranges;
+mod steps;
 mod values;
 
 use super::menu::{Effect, Menu, Shared};
 use crate::input::{Action, Binding};
 use crate::settings::Settings;
 use crate::ui::{OptionRow, ScreenModel};
-use values::{
-    CONTROLS, GAME, GRAPHICS, INTERFACE, SOUND, Setting, kebab_key, set_setting_fraction,
-    setting_key, step_setting, value,
-};
+use steps::{set_setting_fraction, step_setting};
+use values::{CONTROLS, GAME, GRAPHICS, INTERFACE, SOUND, Setting, kebab_key, setting_key, value};
 
 /// Rows visible at once (matches `options.ron`).
 pub const VISIBLE_ROWS: usize = 11;

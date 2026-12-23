@@ -51,12 +51,19 @@ struct SceneEntity {
     /// A creature arriving at `position`, in blocks per second.
     #[serde(default)]
     speed: f64,
+    /// A creature's size over that of its model.
+    #[serde(default = "one")]
+    scale: f32,
     /// Where it looks: yaw in the world and pitch, in radians.
     #[serde(default)]
     look: Option<(f32, f32)>,
     /// What it did this many seconds before the capture.
     #[serde(default)]
     action: Option<(EntityAction, f64)>,
+}
+
+fn one() -> f32 {
+    1.0
 }
 
 impl SceneEntity {
@@ -119,6 +126,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             item,
         };
         world.entities.spawn_from(state, content);
+        world.entities.resize(NetEntity(index as u64), entity.scale);
     }
     let creature = |entity: &SceneEntity| {
         let kind = content.entities.by_identifier(&entity.kind);
