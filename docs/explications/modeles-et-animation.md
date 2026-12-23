@@ -4,8 +4,6 @@
 
 Une vache marche, tourne la tête, tombe quand elle meurt. Son modèle est un squelette d'**os** qui portent des **cubes** ; une animation fait tourner les os. Tout est décrit en pack : ajouter une espèce ne demande aucun code.
 
-> Cette page couvre le format et le calcul des poses. Le dessin à l'écran s'ajoutera avec la suite du jalon.
-
 ## Comment ça marche
 
 ```mermaid
@@ -55,27 +53,83 @@ Le pas avance avec la **distance** parcourue et non avec le temps : une vache le
 
 `pose` reçoit un `detail` de 1 à 0. À 0, la créature ne suit plus du regard et perd les petits mouvements marqués `fine: true` (oreilles, queue).
 
-## Dessiner une créature (pour le client)
+Au loin, le plus coûteux n'est pas de dessiner mais de calculer la pose. Une vache à 50 blocs ne la recalcule donc que 15 fois par seconde, puis 8 plus loin encore. Elle **glisse** quand même à chaque image : seules les pattes ont moins d'étapes, et cela ne se voit pas. Chaque créature a son propre décalage, sinon tout le troupeau serait recalculé dans la même image et le jeu aurait des à-coups.
 
-1. Une fois par modèle : `rig.quads()` donne les faces (positions, normale, place sur la peau, os), et `content.skins` l'image `rig.skin`.
-2. Par créature : garder un `AnimationState::new(numéro)`. À chaque image, `advance(&rig.motion, &input, secondes)` ; `attack()` et `hurt()` quand le serveur annonce un coup.
-3. `rig.pose(&state, detail, &mut matrices)` ajoute une matrice par os à un tampon commun à toutes les créatures.
-4. Place d'un sommet : position et cap de la créature × matrice de l'os × position du sommet.
-5. `rig.attached(point, pose)` donne la place d'un objet accroché, `rig.radius` la sphère pour savoir si la créature est à l'écran.
+## Une espèce et son modèle
+
+Le fichier `entities/cow.ron` nomme le modèle :
+
+```ron
+Entity(rig: "strata:cow", size: (0.9, 1.4))
+```
+
+`size` est la boîte de collision. Elle ne dépend jamais du modèle.
+
+## Dessiner cent créatures
+
+```mermaid
+graph LR
+    M[Messages du serveur] --> E[ClientEntities : positions, regards]
+    E --> C{Dans le champ ?}
+    C -- non --> X[rien]
+    C -- oui --> P[Puppet : pose, à son rythme]
+    P --> F[CreatureFrame : os et instances]
+    F --> G[Un appel de dessin par modèle]
+```
+
+1. **Une fois, au chargement** : les faces de tous les modèles et toutes les peaux (réunies dans une seule image, l'**atlas**) partent sur la carte graphique.
+2. **À chaque image**, on ne garde que les créatures assez proches et dans le champ de la caméra.
+3. Chacune donne ses **matrices d'os** et une **instance** : sa place, son cap, sa lumière, sa peau.
+4. La carte dessine toutes les vaches en **un seul appel** : même géométrie, instance différente. C'est le **rendu instancié**.
+
+Les places sont relatives à la caméra : même à des millions de blocs de l'origine, rien ne tremble.
+
+### Est-elle à l'écran ?
+
+`rig.reach` est un cylindre autour des pieds qui contient la créature **quoi qu'elle fasse**. On le calcule au chargement, à partir des plus grands angles que l'animation permet. S'il touche le champ de vision, on dessine. Un cylindre trop petit ferait disparaître un museau au bord de l'écran, un trop grand ferait dessiner pour rien.
+
+### Entre deux ticks
+
+Le serveur parle 20 fois par seconde, l'écran affiche 60 images ou plus. Le client fait donc glisser la créature entre ses deux dernières positions. Les angles prennent le chemin le plus court : de 350° à 10°, on tourne de 20°, pas de 340°.
+
+La vitesse des pattes vient de la distance vraiment parcourue vers l'avant. Une vache poussée de côté ne marche pas, une créature téléportée ne fait pas mille pas d'un coup.
+
+### Coups, blessures, mort
+
+Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue son mouvement et teinte la créature en rouge un court instant. Après `Die`, le client garde la créature jusqu'à la fin de sa chute, même si le serveur l'a déjà oubliée.
+
+### Réglages
+
+| Réglage | Effet |
+|---|---|
+| Distance des créatures | au-delà, elles ne sont pas dessinées |
+| Animation des créatures | complète, réduite (poses plus rares), désactivée (pattes immobiles) |
+
+## Accrocher ou superposer quelque chose
+
+- `puppet.pose()` donne les matrices de la dernière pose ; `rig.attached(point, pose)` la place d'un objet accroché.
+- `CreatureFrame::add` accepte n'importe quel modèle avec n'importe quelle pose : une armure est un second modèle aux mêmes os, ajouté avec la pose du premier.
 
 ## Où c'est dans le code
 
 | Quoi | Où |
 |---|---|
 | Format des fichiers | `crates/core/src/rig/def.rs` |
-| Vérifications, tri des os, rayon | `crates/core/src/rig/build.rs` |
+| Vérifications, tri des os | `crates/core/src/rig/build.rs` |
+| Cylindre qui contient le modèle | `crates/core/src/rig/reach.rs` |
 | Animation reliée aux os | `crates/core/src/rig/motion.rs` |
 | État d'une créature, poids des mouvements | `crates/core/src/rig/state.rs` |
 | Calcul de la pose | `crates/core/src/rig/pose.rs` |
 | Faces à dessiner | `crates/core/src/rig/quads.rs` |
 | Peinture des peaux | `crates/core/src/texture/skin.rs`, `crates/core/src/content/skins.rs` |
-| Vache, zombie | `assets/packs/strata/{rigs,skins,animations}/` |
-| Banc de mesure | `crates/core/benches/rig.rs` |
+| Espèces | `crates/core/src/content/entity.rs` |
+| Positions, regards, coups reçus du serveur | `crates/client/src/entities.rs` |
+| Pose et rythme d'une créature | `crates/client/src/creatures/{puppet,cadence}.rs` |
+| Contenu d'une image | `crates/client/src/creatures/frame.rs` |
+| Carte graphique | `crates/client/src/render/creature_pipeline.rs`, `creature_mesh.rs`, `skin_atlas.rs`, `shaders/creature.wgsl` |
+| Vache, zombie | `assets/packs/strata/{entities,rigs,skins,animations}/` |
+| Scène de captures | `assets/scenes/creatures.ron` |
+| Bancs de mesure | `crates/core/benches/rig.rs`, `crates/client/benches/creatures.rs` |
 
 Pour peindre une peau, voir le [guide des textures](../guide-textures.md).
 

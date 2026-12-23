@@ -2,7 +2,7 @@
 
 Fichier généré : ne pas le modifier à la main. Les tableaux complets sont dans les fichiers `.csv` de ce dossier ; le mode d'emploi est dans `docs/explications/outils-equilibrage.md`.
 
-Empreinte des packs : `8d3c6420fe46057a`. Si elle change, relancer `cargo run --release -p balance -- export`.
+Empreinte des packs : `2722d7c76aa57fd5`. Si elle change, relancer `cargo run --release -p balance -- export`.
 
 ## En bref
 

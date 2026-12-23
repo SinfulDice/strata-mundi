@@ -11,7 +11,7 @@
 
 - [ ] J1 — Modèles et animation
   - [x] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
-  - [ ] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
+  - [x] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
 - [ ] J2 — Modèle du joueur
 - [ ] J3 — Physique et pathfinding
 - [ ] J4 — IA comportementale
@@ -51,7 +51,9 @@ Aucun.
 
 ### v0.4 — Créatures
 
-- **Modèles articulés (J1a, D158)** : `Content::rigs` et `Content::skins`, module `strata_core::rig`. J1b doit relier une espèce à son `RigId`, faire avancer un `AnimationState` par entité et dessiner `Rig::quads()`. Le mode d'emploi est dans `docs/explications/modeles-et-animation.md`.
+- **Modèles articulés (J1, D158, D159)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
+- **J2, modèle du joueur** : le joueur n'est pas dans `ClientEntities` ; lui donner un `Puppet` (`follow`, `look`, `act`, `refresh`) puis `CreatureFrame::add` entre `show_creatures` et le rendu, suivi d'un nouveau `batch`. Peau choisie par le joueur : `CreaturePipeline::load` refait l'atlas entier, il n'y a pas encore d'ajout à chaud. Objet tenu : `rig.attached(MainHand, puppet.pose())` ; il se dessine avec `ModelPipeline`, qui ne connaît qu'une position et un cap, donc prévoir une matrice complète. Armure : second modèle aux mêmes os (`inflate`), ajouté avec la même pose ; les os sont alors envoyés deux fois.
+- **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`airborne`, `resting`) : il faudra un message. Petits : pas encore d'échelle dans l'instance.
 - **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
 - **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.
@@ -110,4 +112,5 @@ Bancs CPU du 23/12/2026 (cloud, `cargo bench --workspace --bench '*'`, passe la 
 | Mixage audio, avancé / stéréo | 0,43 ms / 11 µs |
 | Intégrité structurelle : bloc dans la pierre / mine qui s'effondre / aperçu | 61 µs / 1,1 ms / 7,8 µs |
 | Recherche de chaleur : grotte froide / pièce chauffée | 98 ns / 3,9 µs |
+| 100 créatures : de près / au loin / au loin réduit / hors champ | 0,12 / 0,04 / 0,02 / 0,005 ms |
 | 100 panneaux : rien ne change / tout change | 7,8 µs / 0,41 ms |

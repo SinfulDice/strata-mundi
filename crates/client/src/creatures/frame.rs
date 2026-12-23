@@ -117,8 +117,11 @@ impl CreatureFrame {
         self.bones.extend(pose.iter().map(rows));
     }
 
-    /// Groups what was added by rig, the nearest first (they hide the others).
+    /// Groups what was added by rig, the first added first (near ones hide the others).
+    /// Call it again after adding more.
     pub fn batch(&mut self) {
+        self.instances.clear();
+        self.batches.clear();
         self.drawn
             .sort_unstable_by_key(|(rig, instance)| (rig.0, instance.first_bone));
         for (index, (rig, instance)) in (0..).zip(&self.drawn) {

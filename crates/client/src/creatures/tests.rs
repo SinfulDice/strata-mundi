@@ -269,6 +269,21 @@ fn more_creatures_than_the_card_takes_leave_out_the_farthest() {
 }
 
 #[test]
+fn something_added_by_hand_joins_its_batch() {
+    let mut stage = Stage::new();
+    let mut entities = herd(&stage.content, 2, 10.0);
+    let cow = stage.show(&mut entities).batches[0].rig;
+    let rig = stage.content.rigs.get(cow).unwrap();
+    let mut pose = Vec::new();
+    rig.rest_pose(&mut pose);
+    let light = (PackedLight::DARK, 0.0);
+    (stage.frame).add((cow, rig.skin), &pose, (Vec3::ZERO, 0.0), light);
+    stage.frame.batch();
+    assert_eq!(stage.frame.instances.len(), 3);
+    assert_eq!(stage.frame.batches[0].instances, 0..3);
+}
+
+#[test]
 fn a_running_frame_keeps_its_memory() {
     let mut stage = Stage::new();
     let mut entities = herd(&stage.content, 100, 30.0);
