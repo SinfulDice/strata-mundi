@@ -4,4 +4,7 @@ Advancement(
     parent: "strata:iron_pickaxe",
     icon: "strata:gold_ingot",
     criteria: [Obtain(Item("strata:gold_ingot"))],
+    reward: Reward(
+        recipes: ["strata:gold_furnace_kit", "strata:gold_storage_kit", "strata:gold_backpack_kit"],
+    ),
 )

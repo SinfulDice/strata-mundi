@@ -1,4 +1,4 @@
-// Anvil time: An anvil mends and upgrades items.
+// Anvil time: An anvil mends and upgrades items. The first iron ingot teaches its recipe.
 Advancement(
     tab: "strata:survival",
     parent: "strata:iron",

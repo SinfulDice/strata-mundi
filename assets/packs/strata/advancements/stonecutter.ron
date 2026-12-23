@@ -1,4 +1,4 @@
-// Cutting edge: The stonecutter turns a block into stairs, slabs and bricks without waste.
+// Cutting edge: The stonecutter turns a block into stairs, slabs and bricks without waste. The iron pickaxe teaches its recipe.
 Advancement(
     tab: "strata:survival",
     parent: "strata:stone_tools",

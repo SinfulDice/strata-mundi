@@ -4,4 +4,7 @@ Advancement(
     parent: "strata:chest",
     icon: "strata:leather_backpack",
     criteria: [Obtain(Tag("strata:backpacks"))],
+    reward: Reward(
+        recipes: ["strata:iron_backpack_kit", "strata:seed_pouch", "strata:ore_pouch"],
+    ),
 )

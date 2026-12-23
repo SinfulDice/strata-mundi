@@ -1,4 +1,4 @@
-// Nothing can stop it: A diamond pickaxe: the finest tool of survival.
+// Nothing can stop it: Three diamonds on top, two sticks down the middle: the finest tool of survival.
 Advancement(
     tab: "strata:survival",
     parent: "strata:diamond",

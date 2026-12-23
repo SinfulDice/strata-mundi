@@ -4,4 +4,7 @@ Advancement(
     parent: "strata:workbench",
     icon: "strata:chest",
     criteria: [Place(Item("strata:chest"))],
+    reward: Reward(
+        recipes: ["strata:leather_backpack"],
+    ),
 )

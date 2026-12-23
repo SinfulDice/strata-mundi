@@ -33,4 +33,4 @@ Changes apply right away. The dimension's pack also sets the length of the day, 
 
 ## Discovery in game
 
-The sky is found simply by playing: sun, moon and clouds are there from the first day. The commands are explained by `/help time` and `/help daycycle`, and the settings by their help sentences in the options menu. [LORE À ÉCRIRE]: what the people of Terra say about the sun and the moon.
+The sky is found simply by playing: sun, moon and clouds are there from the first day. The commands are explained by `/help time` and `/help daycycle`, and the settings by their help sentences in the options menu. [LORE TO WRITE]: what the people of Terra say about the sun and the moon.

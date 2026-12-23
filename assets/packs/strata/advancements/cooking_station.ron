@@ -1,4 +1,4 @@
-// Specialist: The smoker cooks food, the blast furnace ores, twice as fast.
+// Specialist: Twice as fast: the smoker cooks food (learnt with the furnace), the blast furnace ores (learnt with the iron pickaxe).
 Advancement(
     tab: "strata:survival",
     parent: "strata:furnace",

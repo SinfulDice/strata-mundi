@@ -4,4 +4,7 @@ Advancement(
     parent: "strata:furnace",
     icon: "strata:copper_ingot",
     criteria: [Obtain(Item("strata:copper_ingot"))],
+    reward: Reward(
+        recipes: ["strata:jeweller"],
+    ),
 )

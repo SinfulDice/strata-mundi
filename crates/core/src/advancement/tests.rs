@@ -89,6 +89,55 @@ fn the_survival_tab_loads_whole_translated_and_laid_out() {
     assert!(ancestors >= 8);
 }
 
+/// Recipes the player cannot be left to guess: one per item an advancement asks for.
+#[test]
+fn what_the_tree_asks_to_make_is_taught_or_told() {
+    let content = content();
+    let mut taught: BTreeSet<RecipeId> = content.recipes.starting().collect();
+    for advancement in &content.advancements.list {
+        for &recipe in &advancement.reward.recipes {
+            taught.extend(content.recipes.learnt_with(recipe));
+        }
+    }
+    for recipes in content.knowledge.pages.values() {
+        taught.extend(recipes.iter().copied());
+    }
+    // The pattern is in the hint itself.
+    let told = [
+        "strata:iron_pickaxe",
+        "strata:diamond_pickaxe",
+        "strata:front_door",
+    ];
+    // Smelted, mined or worked at a station: the crafting grid is a detour.
+    let found = |item: ItemId| {
+        let name = content.items.identifier(item).unwrap().to_string();
+        ["_ingot", "strata:diamond", "strata:cobblestone"]
+            .iter()
+            .any(|end| name.ends_with(end))
+    };
+    let mut untaught = Vec::new();
+    for advancement in &content.advancements.list {
+        for criterion in &advancement.criteria {
+            let (Criterion::Obtain(ItemMatch::Items(items))
+            | Criterion::Craft(ItemMatch::Items(items))
+            | Criterion::Place(ItemMatch::Items(items))) = criterion
+            else {
+                continue;
+            };
+            let recipes: Vec<RecipeId> = (content.recipes.iter())
+                .filter(|(_, _, r)| items.contains(&r.result) && !found(r.result))
+                .map(|(key, _, _)| key)
+                .collect();
+            let name = advancement.id.to_string();
+            let known = recipes.is_empty() || recipes.iter().any(|r| taught.contains(r));
+            if !known && !told.contains(&name.as_str()) {
+                untaught.push(name);
+            }
+        }
+    }
+    assert!(untaught.is_empty(), "never taught: {untaught:?}");
+}
+
 fn write_pack(dir: &Path, files: &[(&str, &str)]) {
     let root = dir.join("test");
     std::fs::create_dir_all(root.join("advancements")).unwrap();

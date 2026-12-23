@@ -76,7 +76,7 @@ Par joueur, dans `player.ron` du monde : progrès accomplis, conditions remplies
 - Une colonne par génération, une ligne par feuille ; un parent est sur la ligne de son premier enfant.
 - Trois zooms (boutons − et +) ; molette, flèches ou stick pour se déplacer ; la vue suit la case choisie.
 - Case dorée : accompli ; claire : à faire ; sombre : en attente du parent.
-- En bas : titre, état (« En cours : 1 / 2 », « Accomplis d'abord … »), récompense et indice. Les indices citent les touches par `<key:Action>` : la touche ou le bouton réglé s'affiche (le wiki montre la touche par défaut).
+- En bas : titre, état (« En cours : 1 / 2 », « Accomplis d'abord … »), récompense et indice. Au-delà d'une recette, la récompense n'affiche que leur nombre. Les indices citent les touches par `<key:Action>` : la touche ou le bouton réglé s'affiche (le wiki montre la touche par défaut).
 - La disposition et la vue sont recalculées une fois par onglet et par progrès reçu, pas à chaque image ; la vue s'adapte à la taille réelle de la fenêtre de l'arbre.
 
 ## Ajouter un onglet

@@ -538,6 +538,7 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Table d'étude | gratuite ; détruit le tag `strata:rare` (diamant) | la recette d'un objet rare a un prix |
 | Recettes de départ | planches, bâtons, établi, outils bois/pierre, torches, coffre, four, tannerie, métier, table d'étude | — |
 | Pages de base | orientation, cordages, bivouac, écriture | recettes du J12 non connues d'emblée |
+| Recettes apprises par les progrès | four : fumoir ; fer : seau, briquet, lanterne, enclume, forge ; pioche en fer : kits en fer (four, rangement), haut fourneau, tailleur de pierre ; cuivre : joaillier ; or et diamant : leurs kits ; coffre : sac en cuir ; sac : kit en fer du sac, bourses ; épée : mannequin | tout ce que l'arbre demande de fabriquer s'apprend en jeu |
 
 ## Seau, briquet, lanterne et diamant (v0.3, jalon 17)
 

@@ -8,7 +8,7 @@ use strata_core::id::Identifier;
 use strata_core::pack::PackSet;
 
 /// The inside of the tree in `advancements.ron`.
-const VIEW: (u32, u32) = (298, 104);
+const VIEW: (u32, u32) = (298, 96);
 
 fn content() -> Content {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
@@ -28,8 +28,19 @@ fn with_model<R>(
     focus: Option<usize>,
     f: impl FnOnce(&mut AdvancementsModel<'_>) -> R,
 ) -> R {
+    with_model_in(content, "en", state, progress, focus, f)
+}
+
+fn with_model_in<R>(
+    content: &Content,
+    language: &str,
+    state: &mut AdvancementsState,
+    progress: (&ProgressView, bool),
+    focus: Option<usize>,
+    f: impl FnOnce(&mut AdvancementsModel<'_>) -> R,
+) -> R {
     let mut settings = Settings::default();
-    settings.interface.language = "en".to_owned();
+    settings.interface.language = language.to_owned();
     let (console, generation) = (ConsoleLog::default(), GenerationSources::default());
     let key_labels = |_| (String::new(), String::new());
     let mut effects = Vec::new();
@@ -116,13 +127,13 @@ fn the_view_follows_the_focus_and_zooms() {
         let index = layout.nodes.iter().position(|n| n.advancement == target);
         (index.unwrap(), place.column)
     });
-    let (tree, title, status) =
+    let (tree, title, reward) =
         with_model(&content, &mut state, (&progress, true), Some(index), |m| {
             let tree = m.tree("tree", VIEW).unwrap();
             (
                 tree,
                 m.text("detail_title").unwrap(),
-                m.text("detail_status").unwrap(),
+                m.text("detail_reward").unwrap(),
             )
         });
     let x = tree.offset.0 + i32::from(column) * tree.step.0 as i32;
@@ -131,10 +142,7 @@ fn the_view_follows_the_focus_and_zooms() {
         "{x}"
     );
     assert_eq!(title, "Nothing can stop it");
-    assert!(
-        status.ends_with(" - Reward: 100 experience points"),
-        "{status}"
-    );
+    assert_eq!(reward, "Reward: 100 experience points");
     let narrow = (120, 60);
     let tree = with_model(&content, &mut state, (&progress, true), Some(index), |m| {
         m.tree("tree", narrow).unwrap()
@@ -179,4 +187,40 @@ fn locked_and_started_advancements_say_what_is_missing() {
         m.text("note").unwrap()
     });
     assert!(note.contains("turned off"), "{note}");
+}
+
+/// Places in `advancements.ron`: the status and the reward keep to one line each above the hint, which has
+/// three lines above the buttons.
+#[test]
+fn every_status_and_hint_fits_its_place_in_every_language() {
+    let content = content();
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+    let packs = PackSet::discover(&assets.join("packs"), &mut Vec::new());
+    let ui = crate::ui::UiAssets::load(&assets.join("ui"), &packs, &mut Vec::new()).unwrap();
+    let atlas = crate::ui::UiAtlas::build(&content, ui.font.font(1));
+    let painter = crate::ui::Painter::new(&atlas, 1);
+    let every: Vec<String> = (content.advancements.list.iter())
+        .map(|a| a.id.to_string())
+        .collect();
+    let every: Vec<&str> = every.iter().map(String::as_str).collect();
+    let mut wide = Vec::new();
+    for language in ["fr", "en", "lol"] {
+        for progress in [view(&[]), view(&every)] {
+            let mut state = AdvancementsState::default();
+            let progress = (&progress, false);
+            with_model_in(&content, language, &mut state, progress, None, |model| {
+                for (index, entry) in content.advancements.list.iter().enumerate() {
+                    let status = model.status(index);
+                    let hint = model.shared.tr(&entry.hint_key());
+                    let reward = model.reward_text(index).unwrap_or_default();
+                    for (text, room) in [(status, 276), (reward, 276), (hint, 3 * 290)] {
+                        if painter.text_width(&text) > room {
+                            wide.push(format!("{language} {}: {text}", painter.text_width(&text)));
+                        }
+                    }
+                }
+            });
+        }
+    }
+    assert!(wide.is_empty(), "{wide:#?}");
 }

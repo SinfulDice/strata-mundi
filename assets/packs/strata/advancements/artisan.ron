@@ -1,4 +1,4 @@
-// Craftsperson: Forge, tannery, loom, jeweller: each station makes its own items.
+// Craftsperson: Each station makes its own items. Tannery and loom: known from the start; forge: first iron; jeweller: first copper.
 Advancement(
     tab: "strata:survival",
     parent: "strata:iron",

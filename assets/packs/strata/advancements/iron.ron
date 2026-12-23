@@ -6,6 +6,12 @@ Advancement(
     criteria: [Obtain(Item("strata:iron_ingot"))],
     reward: Reward(
         experience: 20,
-        recipes: ["strata:bucket", "strata:flint_and_steel", "strata:lantern"],
+        recipes: [
+            "strata:bucket",
+            "strata:flint_and_steel",
+            "strata:lantern",
+            "strata:anvil",
+            "strata:forge",
+        ],
     ),
 )

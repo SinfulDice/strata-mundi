@@ -1,7 +1,15 @@
-// Isn't it iron pick: Three ingots and two sticks: enough for the hardest ores.
+// Isn't it iron pick: Three ingots on top, two sticks down the middle: enough for the hardest ores.
 Advancement(
     tab: "strata:survival",
     parent: "strata:iron",
     icon: "strata:iron_pickaxe",
     criteria: [Obtain(Item("strata:iron_pickaxe"))],
+    reward: Reward(
+        recipes: [
+            "strata:iron_furnace_kit",
+            "strata:iron_storage_kit",
+            "strata:blast_furnace",
+            "strata:stonecutter",
+        ],
+    ),
 )

@@ -1,4 +1,4 @@
-// Hotter: An iron furnace kit, used on a placed furnace, makes it faster and thriftier.
+// Hotter: An iron furnace kit, used on a placed furnace, makes it faster and thriftier. The iron pickaxe teaches its recipe.
 Advancement(
     tab: "strata:survival",
     parent: "strata:furnace",

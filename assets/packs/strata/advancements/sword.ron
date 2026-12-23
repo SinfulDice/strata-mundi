@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:workbench",
     icon: "strata:wooden_sword",
     criteria: [Obtain(Tag("strata:weapons"))],
+    reward: Reward(
+        recipes: ["strata:training_dummy"],
+    ),
     order: -1,
 )

@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:stone_tools",
     icon: "strata:furnace",
     criteria: [Place(Item("strata:furnace"))],
-    reward: Reward(experience: 10),
+    reward: Reward(
+        experience: 10,
+        recipes: ["strata:smoker"],
+    ),
 )

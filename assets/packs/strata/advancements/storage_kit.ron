@@ -1,4 +1,4 @@
-// More room: A storage kit enlarges a placed chest or barrel, without emptying it.
+// More room: A storage kit enlarges a placed chest or barrel, without emptying it. The iron pickaxe teaches its recipe.
 Advancement(
     tab: "strata:survival",
     parent: "strata:chest",

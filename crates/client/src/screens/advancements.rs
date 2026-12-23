@@ -160,7 +160,7 @@ impl AdvancementsModel<'_> {
             .flat_map(|(view, _)| view.met.iter())
             .find(|(id, _)| *id == entry.id)
             .map_or(0, |&(_, met)| met);
-        let status = match state {
+        match state {
             NodeState::Done => self.shared.tr("ui-advancements-done"),
             NodeState::Open if met > 0 && !entry.any => self.shared.tr_with(
                 "ui-advancements-met",
@@ -178,13 +178,6 @@ impl AdvancementsModel<'_> {
                 self.shared
                     .tr_with("ui-advancements-locked", &[("parent", parent)])
             }
-        };
-        match self.reward_text(advancement) {
-            Some(reward) => self.shared.tr_with(
-                "ui-advancements-status-reward",
-                &[("status", status), ("reward", reward)],
-            ),
-            None => status,
         }
     }
 
@@ -208,9 +201,15 @@ impl AdvancementsModel<'_> {
                 &[("points", reward.experience.to_string())],
             )
         });
-        let recipes = (reward.recipes.iter())
-            .filter_map(|&r| content.recipes.get(r))
-            .map(|recipe| content.item_name(recipe.result, language));
+        // Named by the hints and the journal: only counted here, the line is short.
+        let recipes = match reward.recipes.as_slice() {
+            [] => None,
+            [only] => (content.recipes.get(*only)).map(|r| content.item_name(r.result, language)),
+            more => Some(self.shared.tr_with(
+                "ui-advancements-reward-recipes",
+                &[("count", more.len().to_string())],
+            )),
+        };
         let what = (items.chain(experience).chain(recipes)).reduce(|first, next| {
             self.shared
                 .tr_with("ui-advancements-list", &[("first", first), ("next", next)])
@@ -309,8 +308,11 @@ impl ScreenModel for AdvancementsModel<'_> {
             ("detail_title", Some((_, entry))) => Some(self.shared.tr(&entry.title_key())),
             ("detail_hint", Some((_, entry))) => Some(self.shared.tr(&entry.hint_key())),
             ("detail_status", Some((advancement, _))) => Some(self.status(advancement)),
+            ("detail_reward", Some((advancement, _))) => {
+                Some(self.reward_text(advancement).unwrap_or_default())
+            }
             ("detail_title", None) => Some(self.shared.tr("ui-advancements-pick")),
-            ("detail_hint" | "detail_status", None) => Some(String::new()),
+            ("detail_hint" | "detail_status" | "detail_reward", None) => Some(String::new()),
             _ => None,
         }
     }
