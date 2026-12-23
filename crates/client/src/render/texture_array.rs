@@ -225,7 +225,13 @@ fn sampler_for(filtering: TextureFiltering) -> wgpu::SamplerDescriptor<'static> 
     }
 }
 
-fn upload(queue: &wgpu::Queue, texture: &wgpu::Texture, image: &RgbaImage, level: u32, layer: u32) {
+pub(super) fn upload(
+    queue: &wgpu::Queue,
+    texture: &wgpu::Texture,
+    image: &RgbaImage,
+    level: u32,
+    layer: u32,
+) {
     queue.write_texture(
         wgpu::TexelCopyTextureInfo {
             texture,
@@ -252,7 +258,7 @@ fn upload(queue: &wgpu::Queue, texture: &wgpu::Texture, image: &RgbaImage, level
 }
 
 /// Half-size copy; colours weighted by alpha so transparent pixels do not darken edges.
-fn half(image: &RgbaImage) -> RgbaImage {
+pub(super) fn half(image: &RgbaImage) -> RgbaImage {
     let (w, h) = ((image.width() / 2).max(1), (image.height() / 2).max(1));
     let mut out = RgbaImage::new(w, h, Rgba([0; 4]));
     for y in 0..h {

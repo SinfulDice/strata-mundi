@@ -1,13 +1,16 @@
 //! Entities other than the local player, as the server last described them, drawn
 //! between their last two known poses so they glide at any frame rate. Items on the
-//! ground and experience orbs turn and bob; orbs glow and twinkle.
+//! ground and experience orbs turn and bob; orbs glow and twinkle. Creatures are moved by
+//! their `Puppet` and drawn apart (`creatures`).
 
+use crate::creatures::{CreatureFrame, CreatureView, Puppet};
 use crate::models::{ModelKind, ModelPose};
 use glam::DVec3;
 use std::collections::HashMap;
-use strata_core::content::{Content, EntityTypeId, ItemId};
+use strata_core::content::{Content, EntityTypeId, ItemId, RigId};
+use strata_core::light::PackedLight;
 use strata_core::physics::TICK;
-use strata_protocol::{EntityState, NetEntity};
+use strata_protocol::{EntityAction, EntityState, NetEntity};
 
 /// Turns per second of an item on the ground, and how high it bobs (blocks).
 const ITEM_SPIN: f64 = 0.4;
@@ -15,6 +18,10 @@ const ITEM_BOB: f64 = 0.06;
 /// Twinkles per second of an orb, and its dimmest and brightest light (0 to 15).
 const TWINKLE: f64 = 1.5;
 const GLOW: (f64, f64) = (10.0, 15.0);
+
+/// Blocks within one tick past which an entity did not walk there: it is drawn at its new
+/// place at once.
+const TELEPORT: f64 = 8.0;
 
 #[derive(Debug, Clone)]
 struct ClientEntity {
@@ -29,6 +36,8 @@ struct ClientEntity {
     current: ModelPose,
     /// Seconds since `current` arrived.
     elapsed: f64,
+    /// What moves a creature, and its rig in the packs in use.
+    puppet: Option<(RigId, Puppet)>,
 }
 
 impl ClientEntity {
@@ -65,7 +74,7 @@ impl ClientEntity {
 }
 
 /// From `from` to `to` the short way round, in radians.
-fn shortest_turn(from: f32, to: f32) -> f32 {
+pub(crate) fn shortest_turn(from: f32, to: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
     (to - from + PI).rem_euclid(TAU) - PI
 }
@@ -73,14 +82,27 @@ fn shortest_turn(from: f32, to: f32) -> f32 {
 #[derive(Debug, Clone, Default)]
 pub struct ClientEntities {
     entities: HashMap<NetEntity, ClientEntity>,
+    /// Seconds played.
+    clock: f64,
 }
 
 impl ClientEntities {
     /// A new entity; experience orbs (by their type in `content`) float and glow.
     pub fn spawn_from(&mut self, state: EntityState, content: &Content) {
-        let entities = &content.entities;
-        let glows = entities.get(state.kind).is_some_and(|e| e.xp_orb.is_some());
-        self.spawn_as(state, glows);
+        let kind = content.entities.get(state.kind);
+        self.spawn_as(state, kind.is_some_and(|e| e.xp_orb.is_some()));
+        if let Some(entity) = self.entities.get_mut(&state.id) {
+            let rig = kind.and_then(|e| e.rig);
+            entity.puppet = rig.map(|rig| (rig, Puppet::new(state.id)));
+        }
+    }
+
+    /// Other packs are in use: the creatures take their models of the same species.
+    pub fn use_content(&mut self, content: &Content) {
+        for (id, entity) in &mut self.entities {
+            let rig = content.entities.get(entity.kind).and_then(|e| e.rig);
+            entity.puppet = rig.map(|rig| (rig, Puppet::new(*id)));
+        }
     }
 
     fn spawn_as(&mut self, state: EntityState, glows: bool) {
@@ -96,6 +118,7 @@ impl ClientEntities {
             previous: pose,
             current: pose,
             elapsed: 0.0,
+            puppet: None,
         };
         self.entities.insert(state.id, entity);
     }
@@ -109,18 +132,99 @@ impl ClientEntities {
                 yaw,
             };
             entity.elapsed = 0.0;
+            let jump = entity.previous.position.distance(entity.current.position);
+            if jump > TELEPORT {
+                entity.previous = entity.current;
+            }
         }
     }
 
+    pub fn looked(&mut self, id: NetEntity, yaw: f32, pitch: f32) {
+        if let Some((_, puppet)) = self.puppet(id) {
+            puppet.look(yaw, pitch);
+        }
+    }
+
+    pub fn acted(&mut self, id: NetEntity, action: EntityAction, content: &Content) {
+        let yaw = self.pose(id).map_or(0.0, |pose| pose.yaw);
+        let rigged = self.puppet(id);
+        let rig = rigged.and_then(|(rig, puppet)| Some((content.rigs.get(*rig)?, puppet)));
+        match (rig, action) {
+            (Some((rig, puppet)), _) => puppet.act(action, rig, yaw),
+            (None, EntityAction::Die) => self.remove(id),
+            (None, _) => {}
+        }
+    }
+
+    fn puppet(&mut self, id: NetEntity) -> Option<&mut (RigId, Puppet)> {
+        self.entities.get_mut(&id)?.puppet.as_mut()
+    }
+
+    /// The dying stay until the end of their animation.
     pub fn remove(&mut self, id: NetEntity) {
-        self.entities.remove(&id);
+        if !self.puppet(id).is_some_and(|(_, p)| p.is_dying()) {
+            self.entities.remove(&id);
+        }
     }
 
     pub fn advance(&mut self, seconds: f64) {
-        for entity in self.entities.values_mut() {
+        self.clock += seconds;
+        self.entities.retain(|_, entity| {
+            let before = entity.puppet.as_ref().map(|_| entity.pose());
             entity.elapsed += seconds;
             entity.age += seconds;
+            let after = before.map(|_| entity.pose());
+            match (&mut entity.puppet, before, after) {
+                (Some((_, puppet)), Some(before), Some(after)) => {
+                    puppet.follow(before, after, seconds);
+                    !puppet.is_gone()
+                }
+                _ => true,
+            }
+        });
+    }
+
+    /// Fills `frame` with the creatures in view; only their animations move on.
+    pub fn show_creatures(
+        &mut self,
+        view: &CreatureView<'_>,
+        light: impl Fn(DVec3) -> PackedLight,
+        frame: &mut CreatureFrame,
+    ) {
+        frame.clear();
+        let seen = view.culling();
+        for (&id, entity) in &self.entities {
+            if let Some((rig_id, puppet)) = &entity.puppet
+                && let Some(rig) = view.content.rigs.get(*rig_id)
+            {
+                let position = entity.pose().position;
+                let reach = rig.reach(puppet.is_dying());
+                frame.consider(id, seen.distance(position, reach), rig.bones.len());
+            }
         }
+        frame.keep_nearest();
+        let mut next = 0;
+        while let Some((id, distance)) = frame.candidate(next) {
+            next += 1;
+            let Some(entity) = self.entities.get_mut(&id) else {
+                continue;
+            };
+            let pose = entity.pose();
+            if let Some((rig_id, puppet)) = &mut entity.puppet
+                && let Some(rig) = view.content.rigs.get(*rig_id)
+            {
+                puppet.refresh(rig, view.quality.refresh(distance), pose.yaw, self.clock);
+                let relative = view.camera.relative(pose.position);
+                let (flash, light) = (puppet.flash(), light(pose.position));
+                frame.add(
+                    (*rig_id, rig.skin),
+                    puppet.pose(),
+                    (relative, pose.yaw),
+                    (light, flash),
+                );
+            }
+        }
+        frame.batch();
     }
 
     /// Where the entity is drawn now.
@@ -132,79 +236,23 @@ impl ClientEntities {
         self.entities.get(&id).map(|entity| entity.kind)
     }
 
-    /// What each entity looks like now: its model, pose, and the light it gives itself.
+    /// What each entity but the creatures looks like now: its model, pose, and the light it gives itself.
     pub fn models(&self) -> impl Iterator<Item = (ModelKind, ModelPose, Option<u8>)> + '_ {
         self.entities
             .values()
+            .filter(|entity| entity.puppet.is_none())
             .map(|entity| (entity.model(), entity.pose(), entity.glow()))
     }
 
-    /// Every entity with its type and current pose.
+    /// Every entity with its type and current pose, but the dying.
     pub fn iter(&self) -> impl Iterator<Item = (NetEntity, EntityTypeId, ModelPose)> + '_ {
         self.entities
             .iter()
+            .filter(|(_, e)| !e.puppet.as_ref().is_some_and(|(_, p)| p.is_dying()))
             .map(|(&id, entity)| (id, entity.kind, entity.pose()))
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn state(x: f64, yaw: f32) -> EntityState {
-        EntityState {
-            id: NetEntity(1),
-            kind: EntityTypeId(0),
-            position: [x, 64.0, 0.0],
-            yaw,
-            item: None,
-        }
-    }
-
-    #[test]
-    fn moves_are_spread_over_one_tick() {
-        let mut entities = ClientEntities::default();
-        entities.spawn_as(state(0.0, 0.0), false);
-        entities.moved(NetEntity(1), [1.0, 64.0, 0.0], 0.5);
-        entities.advance(TICK / 2.0);
-        let halfway = entities.pose(NetEntity(1)).unwrap();
-        assert!((halfway.position.x - 0.5).abs() < 1e-9);
-        assert!((halfway.yaw - 0.25).abs() < 1e-6);
-        entities.advance(TICK);
-        assert_eq!(entities.pose(NetEntity(1)).unwrap().position.x, 1.0);
-        entities.remove(NetEntity(1));
-        assert!(entities.pose(NetEntity(1)).is_none());
-    }
-
-    #[test]
-    fn orbs_bob_and_twinkle() {
-        let mut entities = ClientEntities::default();
-        entities.spawn_as(state(0.0, 0.0), true);
-        let glows: Vec<u8> = (0..8)
-            .map(|_| {
-                entities.advance(0.1);
-                entities.models().next().unwrap().2.unwrap()
-            })
-            .collect();
-        assert!(glows.iter().all(|g| (10..=15).contains(g)));
-        assert!(glows.iter().min() < glows.iter().max(), "it twinkles");
-        let heights: Vec<f64> = (0..4)
-            .map(|_| {
-                entities.advance(0.3);
-                entities.pose(NetEntity(1)).unwrap().position.y
-            })
-            .collect();
-        assert!(heights.iter().any(|&y| y > 64.0), "it bobs");
-        entities.spawn_as(state(1.0, 0.0), false);
-        assert!(
-            entities.models().next().unwrap().2.is_none(),
-            "a boat does not glow"
-        );
-    }
-
-    #[test]
-    fn turning_past_north_takes_the_short_way() {
-        let turn = shortest_turn(6.2, 0.1);
-        assert!((turn - (0.1 + std::f32::consts::TAU - 6.2)).abs() < 1e-5);
-    }
-}
+#[path = "entities/tests.rs"]
+mod tests;

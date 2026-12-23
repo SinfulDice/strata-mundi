@@ -2,6 +2,7 @@
 
 use super::api::GraphicsApi;
 pub use super::preset::Preset;
+pub use crate::creatures::AnimationQuality;
 use serde::{Deserialize, Serialize};
 
 /// How many plants (crossed planes) are drawn.
@@ -169,6 +170,12 @@ pub struct GraphicsSettings {
     /// How far items lying on the ground are drawn, in blocks.
     #[serde(default = "default_item_distance")]
     pub item_distance: u32,
+    /// How far animals and monsters are drawn, in blocks.
+    #[serde(default = "default_creature_distance")]
+    pub creature_distance: u32,
+    /// How smoothly they move their limbs.
+    #[serde(default)]
+    pub animation_quality: AnimationQuality,
     /// How far the writing on signs is drawn, in blocks (0: never).
     #[serde(default = "default_sign_distance")]
     pub sign_distance: u32,
@@ -259,6 +266,17 @@ impl GraphicsSettings {
                 Preset::High => 32,
                 Preset::Ultra => 48,
             },
+            creature_distance: match preset {
+                Preset::VeryLow => 32,
+                Preset::Low | Preset::Ds => 48,
+                Preset::Medium => 64,
+                Preset::High => 80,
+                Preset::Ultra => 112,
+            },
+            animation_quality: match preset {
+                Preset::VeryLow | Preset::Low | Preset::Ds => AnimationQuality::Reduced,
+                _ => AnimationQuality::Full,
+            },
             sign_distance: match preset {
                 Preset::VeryLow => 0,
                 Preset::Low | Preset::Ds => 8,
@@ -306,6 +324,10 @@ fn default_item_distance() -> u32 {
     32
 }
 
+fn default_creature_distance() -> u32 {
+    64
+}
+
 fn default_sign_distance() -> u32 {
     16
 }
@@ -326,6 +348,7 @@ pub const FOV: (u32, u32) = (50, 110);
 pub const BRIGHTNESS: (u32, u32) = (0, 100);
 pub const BIOME_BLEND: (u32, u32) = (0, crate::mesher::MAX_BLEND_RADIUS);
 pub const ITEM_DISTANCE: (u32, u32) = (4, 64);
+pub const CREATURE_DISTANCE: (u32, u32) = (16, 160);
 pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
 pub const SIGN_COUNT: (u32, u32) = (8, 256);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
@@ -344,6 +367,7 @@ impl GraphicsSettings {
         clamp(&mut self.brightness, BRIGHTNESS);
         clamp(&mut self.biome_blend, BIOME_BLEND);
         clamp(&mut self.item_distance, ITEM_DISTANCE);
+        clamp(&mut self.creature_distance, CREATURE_DISTANCE);
         clamp(&mut self.sign_distance, SIGN_DISTANCE);
         clamp(&mut self.sign_count, SIGN_COUNT);
         if self.max_texture_size != 0 {

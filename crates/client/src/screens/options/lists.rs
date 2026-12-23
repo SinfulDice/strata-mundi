@@ -25,6 +25,8 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::Anisotropy,
     Setting::Vegetation,
     Setting::Particles,
+    Setting::CreatureDistance,
+    Setting::AnimationQuality,
     Setting::ItemDistance,
     Setting::SignDistance,
     Setting::SignCount,

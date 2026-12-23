@@ -138,6 +138,15 @@ pub struct EntityState {
     pub item: Option<ItemId>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EntityAction {
+    Attack,
+    Hurt,
+    /// Dead: the client shows its end, then forgets it. `EntityRemoved` may follow at
+    /// once, without cutting it short.
+    Die,
+}
+
 /// The day of the player's dimension, given on arrival so the first image of the world
 /// already has its sky.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -247,6 +256,18 @@ pub enum ServerMessage {
         yaw: f32,
     },
     EntityRemoved(NetEntity),
+    /// Where an entity looks, in radians: `yaw` in the world (0 = north), `pitch` up. Sent
+    /// after `EntitySpawned` and when it changes; without it, an entity looks ahead.
+    EntityLooked {
+        id: NetEntity,
+        yaw: f32,
+        pitch: f32,
+    },
+    /// Something an entity did, to show; its effects come in their own messages.
+    EntityActed {
+        id: NetEntity,
+        action: EntityAction,
+    },
     /// The player now rides this entity (a boat), or walks again (`None`).
     Mounted(Option<NetEntity>),
     /// The game mode changed (`/gamemode`, or a hardcore death watched as a spectator).

@@ -3,6 +3,8 @@
 mod backend;
 mod block_pipeline;
 mod cloud_pipeline;
+mod creature_mesh;
+mod creature_pipeline;
 mod depth;
 mod frustum;
 mod gpu;
@@ -14,6 +16,7 @@ mod overlays;
 mod particle_pipeline;
 mod post;
 mod shaders;
+mod skin_atlas;
 mod sky_pipeline;
 mod surface;
 mod texture_array;
@@ -32,8 +35,9 @@ use crate::mesher::{SectionKey, SectionMesh};
 use crate::sky::SkyFrame;
 use block_pipeline::{BlockPass, BlockPipeline, CameraUniform};
 use cloud_pipeline::{CloudDraw, CloudPipeline};
+pub use creature_pipeline::CreaturePipeline;
 use depth::DepthBuffer;
-use frustum::Frustum;
+pub use frustum::Frustum;
 pub use frustum::in_vertical_range;
 use glam::DVec3;
 use mesh::GpuMesh;
@@ -83,6 +87,8 @@ pub struct Renderer {
     clouds: CloudPipeline,
     /// Entity models and those to draw this frame.
     pub models: ModelPipeline,
+    /// Animals and monsters to draw this frame.
+    pub creatures: CreaturePipeline,
     /// Particles to draw this frame.
     pub particles: ParticlePipeline,
 }
@@ -103,6 +109,12 @@ impl Renderer {
         let array = TextureArray::new(&gpu.device, &gpu.queue, textures, filtering);
         let blocks = BlockPipeline::new(&gpu.device, color_format, &array);
         let models = ModelPipeline::new(
+            &gpu.device,
+            color_format,
+            &blocks.camera_layout,
+            &blocks.texture_layout,
+        );
+        let creatures = CreaturePipeline::new(
             &gpu.device,
             color_format,
             &blocks.camera_layout,
@@ -142,6 +154,7 @@ impl Renderer {
             sky_pipeline,
             clouds,
             models,
+            creatures,
             particles,
         }
     }
@@ -249,6 +262,7 @@ impl Renderer {
         let uniform = self.camera_uniform(view_projection.to_cols_array_2d(), camera.position);
         self.blocks.write_camera(&gpu.queue, &uniform);
         self.models.prepare(gpu, camera, &frustum);
+        self.creatures.prepare(gpu);
         self.particles.prepare(gpu);
         self.overlays.prepare(gpu);
         let draw_sky = self.immersion.is_none();
@@ -296,6 +310,7 @@ impl Renderer {
             }
         }
         self.models.draw(&mut pass, &self.blocks);
+        self.creatures.draw(&mut pass, &self.blocks);
         self.particles.draw(&mut pass, &self.blocks, camera);
         if draw_sky {
             // Only where nothing opaque was drawn; with the eyes in a liquid, its fog
@@ -350,6 +365,7 @@ impl Renderer {
         self.models.entities.clear();
         self.models.signs.clear();
         self.models.banners.clear();
+        self.creatures.frame.clear();
         self.particles.instances.clear();
     }
 

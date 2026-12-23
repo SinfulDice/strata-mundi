@@ -3,6 +3,7 @@
 //! simulated before the capture).
 
 use crate::world::ClientWorld;
+use glam::DVec3;
 use serde::Deserialize;
 use std::path::Path;
 use std::sync::Arc;
@@ -11,9 +12,10 @@ use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::pack::{PackError, read_ron};
+use strata_core::physics::TICK;
 use strata_core::sign_text::SignText;
 use strata_core::updates::{BlockAccess, BlockUpdates, FluidSettings, UpdateRules};
-use strata_protocol::{BlockDisplay, EntityState, NetEntity};
+use strata_protocol::{BlockDisplay, EntityAction, EntityState, NetEntity};
 
 #[derive(Debug, Deserialize)]
 struct SceneFile {
@@ -46,7 +48,28 @@ struct SceneEntity {
     /// What an item lying on the ground shows.
     #[serde(default)]
     item: Option<Identifier>,
+    /// A creature arriving at `position`, in blocks per second.
+    #[serde(default)]
+    speed: f64,
+    /// Where it looks: yaw in the world and pitch, in radians.
+    #[serde(default)]
+    look: Option<(f32, f32)>,
+    /// What it did this many seconds before the capture.
+    #[serde(default)]
+    action: Option<(EntityAction, f64)>,
 }
+
+impl SceneEntity {
+    /// Where it is `ticks` before the capture.
+    fn place(&self, ticks: u32) -> DVec3 {
+        let (sin, cos) = f64::from(self.yaw).sin_cos();
+        let covered = self.speed * f64::from(ticks) * TICK;
+        DVec3::from(self.position) - DVec3::new(sin, 0.0, -cos) * covered
+    }
+}
+
+/// Ticks played by the creatures of a scene before its capture.
+const REHEARSAL: u32 = 40;
 
 #[derive(Debug, Deserialize)]
 struct Fill {
@@ -74,7 +97,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
     simulate(&mut scene, path, content, &file.edits, file.ticks)?;
     show(&mut world, path, content, file.signs, file.shown)?;
     hang(&mut world, path, content, file.banners)?;
-    for (index, entity) in file.entities.into_iter().enumerate() {
+    for (index, entity) in file.entities.iter().enumerate() {
         let kind = content
             .entities
             .key(&entity.kind)
@@ -88,17 +111,42 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             ),
             None => None,
         };
-        let (x, y, z) = entity.position;
         let state = EntityState {
             id: NetEntity(index as u64),
             kind,
-            position: [x, y, z],
+            position: entity.place(REHEARSAL).to_array(),
             yaw: entity.yaw,
             item,
         };
         world.entities.spawn_from(state, content);
     }
+    let creature = |entity: &SceneEntity| {
+        let kind = content.entities.by_identifier(&entity.kind);
+        kind.is_some_and(|kind| kind.rig.is_some())
+    };
+    if file.entities.iter().any(creature) {
+        rehearse(&mut world, content, &file.entities);
+    }
     Ok(world)
+}
+
+/// Creatures walk to their place, look and act like on the server's messages.
+fn rehearse(world: &mut ClientWorld, content: &Content, entities: &[SceneEntity]) {
+    for left in (0..REHEARSAL).rev() {
+        for (index, entity) in entities.iter().enumerate() {
+            let id = NetEntity(index as u64);
+            (world.entities).moved(id, entity.place(left).to_array(), entity.yaw);
+            if let Some((yaw, pitch)) = entity.look {
+                world.entities.looked(id, yaw, pitch);
+            }
+            if let Some((action, before)) = entity.action
+                && (before / TICK).round() as u32 == left + 1
+            {
+                world.entities.acted(id, action, content);
+            }
+        }
+        world.entities.advance(TICK);
+    }
 }
 
 fn show(

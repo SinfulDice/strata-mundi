@@ -21,6 +21,8 @@ fn the_ds_preset_is_light() {
     assert!(ds.item_distance < GraphicsSettings::for_preset(Preset::Ultra).item_distance);
     assert!((1..16).contains(&ds.sign_distance));
     assert_eq!(ds.sign_count, 16);
+    assert_eq!(ds.animation_quality, AnimationQuality::Reduced);
+    assert!(ds.creature_distance < GraphicsSettings::for_preset(Preset::High).creature_distance);
     assert_eq!(ds.map_preview, MapPreview::Coarse);
     let very_low = GraphicsSettings::for_preset(Preset::VeryLow);
     assert_eq!(very_low.particles, ParticleMode::Off);

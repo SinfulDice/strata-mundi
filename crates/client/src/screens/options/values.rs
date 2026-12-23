@@ -4,12 +4,13 @@ use super::super::menu::Shared;
 use super::ranges::{cycle, cycle_threads, range_slot};
 use crate::held_light::HeldLightMode;
 use crate::settings::{
-    ANISOTROPY, BIOME_BLEND, BRIGHTNESS, DEAD_ZONE, FOV, ITEM_DISTANCE, RENDER_DISTANCE,
-    RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, VERTICAL_DISTANCE, VOLUME,
+    ANISOTROPY, BIOME_BLEND, BRIGHTNESS, CREATURE_DISTANCE, DEAD_ZONE, FOV, ITEM_DISTANCE,
+    RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, VERTICAL_DISTANCE,
+    VOLUME,
 };
 use crate::settings::{
-    AUTO_THREADS, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting, MapPreview,
-    MusicFrequency, ParticleMode, Preset, Settings, SpatialAudio, Vegetation,
+    AUTO_THREADS, AnimationQuality, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting,
+    MapPreview, MusicFrequency, ParticleMode, Preset, Settings, SpatialAudio, Vegetation,
     default_worker_threads,
 };
 
@@ -31,6 +32,8 @@ pub enum Setting {
     AnimatedTextures,
     TextureVariants,
     BiomeBlend,
+    CreatureDistance,
+    AnimationQuality,
     ItemDistance,
     SignDistance,
     SignCount,
@@ -159,6 +162,14 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::TextureVariants => (on_off(shared, g.texture_variants), None),
         Setting::BiomeBlend if g.biome_blend == 0 => (shared.tr("ui-off"), None),
         Setting::BiomeBlend => (g.biome_blend.to_string(), gauge(g.biome_blend, BIOME_BLEND)),
+        Setting::CreatureDistance => (
+            g.creature_distance.to_string(),
+            gauge(g.creature_distance, CREATURE_DISTANCE),
+        ),
+        Setting::AnimationQuality => (
+            shared.tr(&format!("animation-quality-{}", g.animation_quality.id())),
+            None,
+        ),
         Setting::ItemDistance => (
             g.item_distance.to_string(),
             gauge(g.item_distance, ITEM_DISTANCE),
@@ -341,6 +352,9 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::Anisotropy => g.anisotropy = cycle(&ANISOTROPY, g.anisotropy, step),
         Setting::Vegetation => g.vegetation = cycle(&Vegetation::ALL, g.vegetation, step),
         Setting::Particles => g.particles = cycle(&ParticleMode::ALL, g.particles, step),
+        Setting::AnimationQuality => {
+            g.animation_quality = cycle(&AnimationQuality::ALL, g.animation_quality, step);
+        }
         Setting::HeldLight => g.held_light = cycle(&HeldLightMode::ALL, g.held_light, step),
         Setting::MapPreview => g.map_preview = cycle(&MapPreview::ALL, g.map_preview, step),
         Setting::MeshThreads => g.worker_threads = cycle_threads(g.worker_threads, cores, step),

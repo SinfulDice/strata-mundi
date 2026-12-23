@@ -3,6 +3,7 @@
 //! its smooth light (border included) is right the first time.
 
 use super::{ClientWorld, column_of, local};
+use crate::creatures::{CreatureFrame, CreatureView};
 use crate::models::{ModelKind, ModelPose};
 use glam::DVec3;
 use strata_core::content::Face;
@@ -141,7 +142,19 @@ impl ClientWorld {
         }
     }
 
-    /// Entities to draw, with the light of their cell (an orb's own when brighter);
+    fn entity_light(&self, position: DVec3) -> PackedLight {
+        let at = (position + DVec3::Y * ENTITY_LIGHT_HEIGHT).floor();
+        self.light_at(BlockPos::new(at.x as i32, at.y as i32, at.z as i32))
+    }
+
+    /// Fills `frame` with the creatures in view, lit by their cell.
+    pub fn show_creatures(&mut self, view: &CreatureView<'_>, frame: &mut CreatureFrame) {
+        let mut entities = std::mem::take(&mut self.entities);
+        entities.show_creatures(view, |position| self.entity_light(position), frame);
+        self.entities = entities;
+    }
+
+    /// Entities to draw but the creatures, with the light of their cell (an orb's own when brighter);
     /// items on the ground and orbs only within `item_distance` blocks of `camera`.
     pub fn entity_models(
         &self,
@@ -157,13 +170,7 @@ impl ClientWorld {
             .models()
             .filter(near)
             .map(|(kind, pose, glow)| {
-                let at = pose.position + DVec3::Y * ENTITY_LIGHT_HEIGHT;
-                let cell = BlockPos {
-                    x: at.x.floor() as i32,
-                    y: at.y.floor() as i32,
-                    z: at.z.floor() as i32,
-                };
-                let light = self.light_at(cell);
+                let light = self.entity_light(pose.position);
                 let block = glow.map_or(light.block(), |glow| glow.max(light.block()));
                 (kind, pose, PackedLight::new(light.sky(), block))
             })

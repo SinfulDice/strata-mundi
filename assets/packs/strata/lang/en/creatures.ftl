@@ -1,2 +1,10 @@
 entity-strata-cow = Cow
 entity-strata-zombie = Zombie
+
+option-creature-distance = Creature distance
+option-creature-distance-help = Distance, in blocks, up to which animals and monsters are drawn. Shorter = less work.
+option-animation-quality = Creature animation
+option-animation-quality-help = How smoothly they move. Reduced: far creatures move in steps; off: still legs.
+animation-quality-off = Off
+animation-quality-reduced = Reduced
+animation-quality-full = Full

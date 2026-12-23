@@ -67,6 +67,23 @@ fn entity_messages_survive_serialization() {
             yaw: -0.5,
         },
         ServerMessage::EntityRemoved(id),
+        ServerMessage::EntityLooked {
+            id,
+            yaw: 3.0,
+            pitch: -0.25,
+        },
+        ServerMessage::EntityActed {
+            id,
+            action: EntityAction::Attack,
+        },
+        ServerMessage::EntityActed {
+            id,
+            action: EntityAction::Hurt,
+        },
+        ServerMessage::EntityActed {
+            id,
+            action: EntityAction::Die,
+        },
         ServerMessage::Mounted(Some(id)),
         ServerMessage::Mounted(None),
         ServerMessage::ActionDone(ActionId(u32::MAX)),

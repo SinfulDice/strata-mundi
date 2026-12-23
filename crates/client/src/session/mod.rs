@@ -8,6 +8,7 @@ mod transitions;
 use crate::app::{ClientConfig, ClientError};
 use crate::audio::{Audio, Hearing, MusicPlace, listener_at};
 use crate::bench::BenchRun;
+use crate::creatures::CreatureView;
 use crate::debug_overlay::DebugOverlay;
 use crate::input::{Gamepads, InputState};
 use crate::launcher::Launcher;
@@ -71,6 +72,8 @@ impl Session {
         renderer.vertical_distance = applied.graphics.vertical_distance;
         renderer.options = RenderOptions::from_settings(&applied);
         renderer.models.library = ModelLibrary::from_content(&config.content);
+        let texture_size = applied.graphics.max_texture_size;
+        (renderer.creatures).load(&gpu, &config.content, texture_size);
         renderer.models.ink = SignInk::new(&config.content, Some(config.ui.font.font(1)));
         let table = Arc::new(BlockTable::from_content(&config.content));
         let bench = config.bench.map(|bench| BenchRun::new(bench, &gpu));
@@ -193,7 +196,7 @@ impl Session {
         let pause = self.screens.wants_pause() || self.suspended;
         self.renderer.advance_time(frame_seconds);
         self.renderer.immersion = None;
-        let (view, camera, yaw, body, biomes, daylight, place) = match &mut self.stage {
+        let (view, eyes, body, biomes, daylight, place) = match &mut self.stage {
             Stage::Empty => return,
             Stage::Title(title) => {
                 title.update(frame_seconds);
@@ -202,8 +205,7 @@ impl Session {
                 }
                 (
                     &mut title.view,
-                    title.camera.position,
-                    title.camera.yaw,
+                    title.camera.clone(),
                     None,
                     &[][..],
                     1.0,
@@ -253,11 +255,9 @@ impl Session {
                 let daylight = world.game.daylight();
                 let place = MusicPlace::World(world.game.dimension.clone());
                 let game = &mut world.game;
-                let camera = &game.camera;
                 (
                     &mut game.view,
-                    camera.position,
-                    camera.yaw,
+                    game.camera.clone(),
                     body,
                     &game.biomes[..],
                     daylight,
@@ -265,7 +265,13 @@ impl Session {
                 )
             }
         };
-        view.world.entities.advance(f64::from(frame_seconds));
+        let (camera, yaw) = (eyes.position, eyes.yaw);
+        let world_seconds = if pause { 0.0 } else { frame_seconds };
+        view.world.entities.advance(f64::from(world_seconds));
+        let (size, graphics) = (self.surface.size(), &self.applied.graphics);
+        let seen = CreatureView::new(&self.content, &eyes, size, graphics);
+        view.world
+            .show_creatures(&seen, &mut self.renderer.creatures.frame);
         let entities = &mut self.renderer.models.entities;
         entities.clear();
         let item_distance = self.applied.graphics.item_distance;

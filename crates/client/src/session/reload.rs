@@ -44,6 +44,7 @@ impl Session {
         renderer.vertical_distance = graphics.vertical_distance;
         renderer.options = RenderOptions::from_settings(&self.applied);
         renderer.models.library = ModelLibrary::from_content(&content);
+        (renderer.creatures).load(&self.gpu, &content, graphics.max_texture_size);
         renderer.models.ink = SignInk::new(&content, Some(ui.font.font(1)));
         self.renderer = renderer;
         self.post = post;
@@ -53,6 +54,7 @@ impl Session {
         self.screens.available_packs = self.launcher.resource_packs();
         self.remesh()?;
         let table = crate::particles::ParticleTable::from_content(&self.content);
+        self.creatures_take_content();
         if let Some(particles) = self.particles_mut() {
             particles.set_table(table);
         }

@@ -1,4 +1,5 @@
 use crate::camera::Camera;
+use crate::creatures::CreatureView;
 use crate::mesher::{BlockTable, MeshOptions, mesh_section};
 use crate::models::ModelLibrary;
 use crate::particles::{ParticleSystem, ParticleTable};
@@ -153,6 +154,9 @@ pub fn render_image(
         position,
         view.graphics.item_distance,
     ));
+    (renderer.creatures).load(&gpu, content, view.graphics.max_texture_size);
+    let seen = CreatureView::new(content, &view.camera, view.size, &view.graphics);
+    world.show_creatures(&seen, &mut renderer.creatures.frame);
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());
     renderer.models.signs = world.written_signs(
         content,

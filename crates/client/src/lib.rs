@@ -8,6 +8,7 @@ pub mod camera;
 pub mod catalog;
 mod cinematic;
 mod crafting;
+pub mod creatures;
 mod debug_overlay;
 pub mod entities;
 mod furnace;

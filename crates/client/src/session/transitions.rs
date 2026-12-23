@@ -57,6 +57,20 @@ impl Session {
             Stage::Empty => None,
         }
     }
+
+    /// Creatures move with the rigs of the packs in use.
+    pub(super) fn creatures_take_content(&mut self) {
+        let view = match &mut self.stage {
+            Stage::Title(title) => &mut title.view,
+            Stage::Playing(world) => {
+                world.game.info = BlockInfo::new(Arc::clone(&self.content));
+                &mut world.game.view
+            }
+            Stage::Empty => return,
+        };
+        view.world.entities.use_content(&self.content);
+    }
+
     /// Meshing restarted with the current settings, for the world on screen.
     pub(super) fn remesh(&mut self) -> Result<(), ClientError> {
         let meshing = self.new_meshing()?;

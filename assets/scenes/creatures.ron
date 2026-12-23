@@ -1,0 +1,50 @@
+// Animals and monsters (v0.4, milestone 1): a cow and a zombie up close, a group walking
+// (west), some at night around a torch (east), others behind glass and in water (south),
+// and a herd far away (north).
+(
+    fills: [
+        (from: (-40, 0, -100), to: (40, 2, 40), block: "strata:stone"),
+        (from: (-40, 3, -100), to: (40, 3, 40), block: "strata:dirt"),
+        (from: (-40, 4, -100), to: (40, 4, 40), block: "strata:grass_block"),
+        // East: a torch between two walls.
+        (from: (18, 5, -4), to: (18, 5, -4), block: "strata:torch"),
+        (from: (14, 5, -9), to: (22, 7, -9), block: "strata:stone_bricks"),
+        // South: a glass wall, then a pool.
+        (from: (-4, 5, 24), to: (0, 7, 24), block: "strata:glass"),
+        (from: (2, 2, 20), to: (8, 2, 27), block: "strata:sand"),
+        (from: (2, 3, 20), to: (8, 4, 27), block: "strata:water"),
+    ],
+    entities: [
+        (kind: "strata:cow", position: (-1.6, 5.0, -4.0), yaw: 2.2, look: Some((2.9, 0.1))),
+        (kind: "strata:zombie", position: (1.0, 5.0, -3.4), yaw: 2.9),
+        (kind: "strata:zombie", position: (2.8, 5.0, -5.0), yaw: -2.6, look: Some((-3.0, -0.3)), action: Some((Attack, 0.15))),
+        (kind: "strata:cow", position: (-4.6, 5.0, -7.5), yaw: 1.5),
+
+        (kind: "strata:cow", position: (-19.0, 5.0, -5.0), yaw: 1.5708, speed: 1.2),
+        (kind: "strata:cow", position: (-17.0, 5.0, -8.0), yaw: 1.5708, speed: 5.0),
+        (kind: "strata:zombie", position: (-21.5, 5.0, -4.0), yaw: 1.5708, speed: 1.0),
+        (kind: "strata:zombie", position: (-20.5, 5.0, -8.5), yaw: 1.5708, speed: 5.5),
+        (kind: "strata:cow", position: (-23.0, 5.0, -7.5), yaw: 0.6, action: Some((Die, 1.2))),
+        (kind: "strata:zombie", position: (-23.5, 5.0, -4.5), yaw: 2.4, action: Some((Hurt, 0.1))),
+
+        (kind: "strata:zombie", position: (16.8, 5.0, -5.2), yaw: 2.8),
+        (kind: "strata:cow", position: (19.8, 5.0, -5.4), yaw: 3.6),
+        (kind: "strata:zombie", position: (25.5, 5.0, -8.0), yaw: 3.6),
+        (kind: "strata:cow", position: (12.0, 5.0, -12.0), yaw: 2.5),
+
+        (kind: "strata:cow", position: (-2.4, 5.0, 26.0), yaw: 0.5),
+        (kind: "strata:zombie", position: (0.2, 5.0, 25.8), yaw: 0.0),
+        (kind: "strata:cow", position: (5.4, 3.6, 23.6), yaw: 0.8),
+        (kind: "strata:zombie", position: (4.0, 3.0, 22.4), yaw: 0.0),
+
+        (kind: "strata:cow", position: (-8.0, 5.0, -30.0), yaw: 0.3),
+        (kind: "strata:cow", position: (6.0, 5.0, -33.0), yaw: 4.0),
+        (kind: "strata:zombie", position: (0.0, 5.0, -36.0), yaw: 3.1),
+        (kind: "strata:cow", position: (-3.0, 5.0, -44.0), yaw: 1.2),
+        (kind: "strata:cow", position: (9.0, 5.0, -52.0), yaw: 5.0),
+        (kind: "strata:zombie", position: (-12.0, 5.0, -56.0), yaw: 2.0),
+        (kind: "strata:cow", position: (2.0, 5.0, -66.0), yaw: 1.9),
+        (kind: "strata:zombie", position: (-5.0, 5.0, -74.0), yaw: 3.4),
+        (kind: "strata:cow", position: (12.0, 5.0, -82.0), yaw: 0.0),
+    ],
+)

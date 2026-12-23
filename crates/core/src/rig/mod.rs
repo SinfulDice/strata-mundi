@@ -79,6 +79,11 @@ impl Rig {
         self.reach[usize::from(dying)]
     }
 
+    /// How long it takes to fall over.
+    pub fn death_seconds(&self) -> f32 {
+        self.motion.clip(motion::Clip::Death).length
+    }
+
     fn measure(&mut self) {
         self.reach = [false, true].map(|dying| reach::reach(self, dying));
     }

@@ -111,6 +111,12 @@ impl Gameplay {
                 self.view.world.entities.remove(id);
                 self.interaction.mining.forget(id);
             }
+            ServerMessage::EntityLooked { id, yaw, pitch } => {
+                self.view.world.entities.looked(id, yaw, pitch);
+            }
+            ServerMessage::EntityActed { id, action } => {
+                (self.view.world.entities).acted(id, action, &self.info.content);
+            }
             ServerMessage::Mode(mode) => self.set_mode(mode),
             ServerMessage::Discovery(discovery) => {
                 self.knowledge.all = !discovery.stats;
