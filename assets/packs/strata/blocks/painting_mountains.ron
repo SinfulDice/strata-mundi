@@ -1,0 +1,20 @@
+// Snowy peaks above a lake.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (4, 2), art: [
+        Bands(from: 0, to: 25, colors: ["#5f9ad0", "#a8cce6", "#e8eef0"]),
+        Peaks(tops: [(12, 8), (30, 4), (49, 9)], snow: 5, light: "#8d95a3", shade: "#666e7e", cap: "#f4f7fa"),
+        Hills(base: 24, height: 4, length: 9, seed: 31, crest: "#4f7a4a", body: "#3a6040"),
+        Bands(from: 24, to: 32, colors: ["#5aa0b8", "#35708e"]),
+        Specks(from: 25, to: 31, count: 24, seed: 3, color: "#a4d2dc"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

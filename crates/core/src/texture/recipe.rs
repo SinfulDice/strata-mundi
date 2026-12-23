@@ -1,3 +1,4 @@
+use super::art::{self, ArtLayer};
 use super::color::{HexColor, Palette, Ramp};
 use super::multi::{Connection, Frames, MAX_FRAME_TIME, MAX_IMAGES};
 use super::{Rgba, RgbaImage, patterns, sprite};
@@ -49,6 +50,12 @@ pub enum TextureRecipe {
     Recolor {
         base: Identifier,
         swap: BTreeMap<String, String>,
+    },
+    /// One cell of a painting, made by the block that hangs it (`Placement::Painting`).
+    Painting {
+        art: Vec<ArtLayer>,
+        size: (u8, u8),
+        cell: (u8, u8),
     },
     /// Images played in a loop, `frame_time` ticks (1/20 s) each.
     Animated {
@@ -175,6 +182,7 @@ impl TextureRecipe {
                 *clusters,
                 painter.seed,
             )),
+            Self::Painting { art, size, cell } => Ok(art::paint(art, *size, *cell)),
             Self::Sprite { colors, rows } => sprite::draw(colors, rows, painter),
             _ => Err("recolors and multi-image textures are resolved by `generate`".into()),
         }
@@ -228,6 +236,7 @@ impl TextureRecipe {
                 rows,
                 ..
             } => super::relief::validate(*smooth, colors, rows),
+            Self::Painting { art, .. } => art::validate(art),
             Self::Sprite { .. } | Self::Recolor { .. } => Ok(()),
         }
     }

@@ -1,0 +1,22 @@
+// A lone tree at dusk.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (1, 2), art: [
+        Bands(from: 0, to: 28, colors: ["#3b4a78", "#8a6a8f", "#e0946a", "#f3c983"]),
+        Specks(from: 1, to: 9, count: 7, seed: 5, color: "#f0ead0"),
+        Hills(base: 25, height: 3, length: 12, seed: 3, crest: "#4a6a3a", body: "#33502e"),
+        Rect(from: (7, 15), to: (8, 26), color: "#4a2f22"),
+        Ring(at: (8, 11), outer: 5, color: "#2f4a34"),
+        Ring(at: (6, 10), outer: 3, color: "#41643f"),
+        Ring(at: (11, 14), outer: 2, color: "#2f4a34"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

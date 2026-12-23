@@ -1,0 +1,22 @@
+// The sun going down over the water.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (3, 2), art: [
+        Bands(from: 0, to: 19, colors: ["#4a3a78", "#a24a7a", "#ea7a4a", "#f7c25a"]),
+        Ring(at: (24, 17), outer: 6, color: "#fbe28a"),
+        Bands(from: 19, to: 32, colors: ["#d8743f", "#7a4a78", "#33305e"]),
+        Rect(from: (20, 20), to: (28, 20), color: "#fbe28a"),
+        Rect(from: (21, 22), to: (27, 22), color: "#f7c25a"),
+        Rect(from: (22, 25), to: (26, 25), color: "#ea9a4a"),
+        Hills(base: 32, height: 6, length: 11, seed: 21, crest: "#3a2a44", body: "#261c34"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

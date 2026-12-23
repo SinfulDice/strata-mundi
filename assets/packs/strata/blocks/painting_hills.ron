@@ -1,0 +1,20 @@
+// Green hills under a wide sky.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (2, 1), art: [
+        Bands(from: 0, to: 11, colors: ["#6fa8dc", "#a9cdea", "#e6eff0"]),
+        Ring(at: (24, 4), outer: 2, color: "#f7e08a"),
+        Hills(base: 9, height: 4, length: 9, seed: 11, crest: "#8fb86a", body: "#6d9a52"),
+        Hills(base: 13, height: 4, length: 12, seed: 4, crest: "#6a9a45", body: "#4b7a35"),
+        Specks(from: 11, to: 15, count: 9, seed: 8, color: "#f2d24a"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

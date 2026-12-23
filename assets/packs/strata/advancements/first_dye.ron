@@ -1,0 +1,11 @@
+// Holds a dye: mixing and dyeing follow.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:flower",
+    icon: "strata:red_dye",
+    criteria: [Obtain(Tag("strata:dyes"))],
+    reward: Reward(
+        experience: 5,
+        recipes: ["strata:pink_dye_from_mixing", "strata:dyed_red_wool", "strata:dyed_red_glass", "strata:dyed_red_terracotta", "strata:dyed_red_concrete_powder", "strata:painting"],
+    ),
+)

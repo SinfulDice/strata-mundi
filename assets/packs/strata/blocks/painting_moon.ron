@@ -1,0 +1,21 @@
+// The moon over sleeping mountains.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (2, 2), art: [
+        Bands(from: 0, to: 26, colors: ["#141a38", "#27325e", "#4b568a"]),
+        Specks(from: 1, to: 17, count: 26, seed: 9, color: "#e6e6f2"),
+        Ring(at: (22, 8), outer: 5, color: "#f0ead0"),
+        Ring(at: (20, 7), outer: 4, color: "#1d254a"),
+        Peaks(tops: [(8, 14), (20, 18), (29, 15)], snow: 2, light: "#5a6488", shade: "#3c4568", cap: "#c9d0e6"),
+        Hills(base: 28, height: 3, length: 10, seed: 6, crest: "#2c3f3a", body: "#1e2d2b"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

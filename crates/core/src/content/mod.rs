@@ -52,9 +52,10 @@ pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
 pub use form::{
-    Corner, DoorState, Form, FormKind, GateState, Half, SignState, StairsState, TrapdoorState,
-    WallState,
+    Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart, SignState,
+    StairsState, TrapdoorState, WallState,
 };
+pub(crate) use form::{painting_size, painting_textures};
 pub use hit_box::{HitBox, HitShape, Support};
 pub use item::{
     BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,

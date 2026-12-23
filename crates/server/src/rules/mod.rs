@@ -73,6 +73,8 @@ pub struct BlockRules {
     gravestone: Option<BlockId>,
     /// What a flower pot takes.
     pub potted: Arc<[ItemId]>,
+    /// Every picture a painting may take, the smallest first.
+    pub paintings: Arc<[Form]>,
     /// What adventure mode lets a player break and place.
     pub adventure: Arc<strata_core::content::AdventureRights>,
     /// The name of each block's family (statistics).
@@ -101,6 +103,7 @@ impl BlockRules {
                 .map(|(_, _, block)| block.hardness >= 0.0)
                 .collect(),
             items: Arc::new(content.items.clone()),
+            paintings: tables::paintings(content),
             block_items: block_items(content),
             liquids: content.liquids(),
             climbs: content.climbs(),

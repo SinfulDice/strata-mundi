@@ -1,6 +1,6 @@
 //! Registering the states of a form.
 
-use super::{Form, FormKind, chain_axis};
+use super::{Form, FormKind, chain_axis, painting_size};
 use crate::content::block::{Block, Face, Orientation};
 use crate::content::placement::Placement;
 use crate::content::registry::{BlockId, Registry, TextureId};
@@ -10,35 +10,59 @@ use crate::pack::PackError;
 use std::path::Path;
 
 /// A form as a block file asks for it.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(in crate::content) struct FormLook {
     kind: FormKind,
     /// Drawn on the upper half of a door.
     upper: Option<TextureId>,
+    /// The picture of a painting, cell by cell from the top left.
+    cells: Vec<TextureId>,
 }
 
 /// The form a placement asks for, its textures resolved; `None` for the other placements.
 pub(in crate::content) fn form_look(
-    placement: &Placement,
+    (id, placement): (&Identifier, &Placement),
     textures: &TextureLibrary,
     source: &Path,
     errors: &mut Vec<PackError>,
 ) -> Option<FormLook> {
     let kind = placement.form()?;
-    let upper = match placement {
-        Placement::Door { upper: Some(name) } => {
-            let layer = textures.layer(name);
-            if layer.is_none() {
-                errors.push(PackError::invalid(
-                    source,
-                    format!("unknown texture `{name}`"),
-                ));
-            }
-            layer
+    let mut layer = |name: &Identifier| {
+        let layer = textures.layer(name);
+        if layer.is_none() {
+            errors.push(PackError::invalid(
+                source,
+                format!("unknown texture `{name}`"),
+            ));
         }
+        layer
+    };
+    let upper = match placement {
+        Placement::Door { upper: Some(name) } => layer(name),
         _ => None,
     };
-    Some(FormLook { kind, upper })
+    let cells = match placement {
+        Placement::Painting { size, .. } => (painting_textures(id, painting_size(*size)).iter())
+            .map(|(_, name)| layer(name).unwrap_or(TextureId::MISSING))
+            .collect(),
+        _ => Vec::new(),
+    };
+    Some(FormLook { kind, upper, cells })
+}
+
+/// Each cell of a painting from the top left, and the name of its texture.
+pub(crate) fn painting_textures(
+    id: &Identifier,
+    (across, down): (u8, u8),
+) -> Vec<((u8, u8), Identifier)> {
+    (0..down)
+        .flat_map(|y| (0..across).map(move |x| (x, y)))
+        .filter_map(|(x, y)| {
+            let index = usize::from(y) * usize::from(across) + usize::from(x);
+            let name = Identifier::new(id.namespace(), &format!("{}_{index}", id.name()));
+            Some(((x, y), name.ok()?))
+        })
+        .collect()
 }
 
 /// Registers every state of the form: the first one under `id`, the others under
@@ -47,7 +71,7 @@ pub(in crate::content) fn insert_form(
     blocks: &mut Registry<BlockId, Block>,
     id: &Identifier,
     block: &Block,
-    look: FormLook,
+    look: &FormLook,
 ) -> bool {
     let kind = look.kind;
     let names = (0..kind.states()).map(|state| {
@@ -72,7 +96,7 @@ pub(in crate::content) fn insert_form(
     true
 }
 
-fn variant(block: &Block, form: Form, look: FormLook) -> Block {
+fn variant(block: &Block, form: Form, look: &FormLook) -> Block {
     let shape = form.kind.shape(form.state);
     let mut variant = Block {
         shape,
@@ -94,6 +118,12 @@ fn variant(block: &Block, form: Form, look: FormLook) -> Block {
     if let (Some(upper), Some(true)) = (look.upper, form.door().map(|door| door.upper)) {
         for face in [Face::North, Face::South, Face::East, Face::West] {
             variant.faces[face.index()] = upper;
+        }
+    }
+    if let Some(part) = form.painting() {
+        let front = part.wall.opposite();
+        if let Some(&picture) = look.cells.get(part.picture()) {
+            variant.faces[front.index()] = picture;
         }
     }
     if form.kind == FormKind::Chain {

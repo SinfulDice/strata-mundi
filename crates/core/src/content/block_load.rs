@@ -176,7 +176,7 @@ pub(super) fn load_blocks(
         refs.unrolls
             .extend(unrolls.map(|unroll| (id.clone(), unroll, source.clone())));
         let lit = facing::lit_look(&placement, textures, &source, errors);
-        let form = form_look(&placement, textures, &source, errors);
+        let form = form_look((&id, &placement), textures, &source, errors);
         let inserted = match (fluid_def, &placement) {
             (Some(def), Placement::Fixed) => {
                 let pending = fluid::insert_fluid(&mut blocks, &id, block, def, &source, errors);
@@ -204,7 +204,7 @@ pub(super) fn load_blocks(
                 };
                 attached::insert_attached(&mut blocks, &id, block, sides, ceiling_texture)
             }
-            (None, _) => form.is_some_and(|form| insert_form(&mut blocks, &id, &block, form)),
+            (None, _) => form.is_some_and(|form| insert_form(&mut blocks, &id, &block, &form)),
         };
         if !inserted {
             errors.push(PackError::invalid(

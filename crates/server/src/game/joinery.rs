@@ -27,6 +27,7 @@ impl Game {
             FormKind::Sign => self.open_sign(loader, pos),
             FormKind::Chair => self.sit_down(loader, pos),
             FormKind::Shelf | FormKind::Pot => self.use_shelf(loader, pos, form, at),
+            FormKind::Painting(..) => return Some(self.change_painting(loader, pos, form)),
             _ => return Some(self.toggle(loader, pos, form)),
         }
         Some(Vec::new())

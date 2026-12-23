@@ -121,7 +121,9 @@ impl Laying {
                 }
                 .code(),
             ],
-            FormKind::Ladder | FormKind::Shelf => self.walls().map(side).collect(),
+            FormKind::Ladder | FormKind::Shelf | FormKind::Painting(..) => {
+                self.walls().map(side).collect()
+            }
             FormKind::Chair => vec![side(ahead)],
             FormKind::Chain => vec![match self.clicked.axis() {
                 Axis::Y => 0,
@@ -189,7 +191,11 @@ impl UpdateRules {
     ) -> Option<BlockId> {
         let hinge = |ahead| self.hinge_right(form, laying, ahead, &neighbour);
         for state in laying.states(form.kind, hinge) {
-            if self.is_supported(form.with(state), &neighbour)? {
+            let laid = Form { state, ..form };
+            let wall = laid.painting().map(|painting| painting.wall);
+            let hung = wall
+                .is_none_or(|wall| self.cell_holds(neighbour(wall), wall.opposite()) == Some(true));
+            if hung && self.is_supported(form.with(state), &neighbour)? {
                 return Some(self.joined_form(Form { state, ..form }, neighbour));
             }
         }

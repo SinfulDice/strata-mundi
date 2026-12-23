@@ -1,7 +1,21 @@
 //! Tables built once from the content for `BlockRules`.
 
 use std::collections::HashMap;
-use strata_core::content::{BlockId, Content, EntityTypeId, ItemId, ItemKind, XpOrbDef};
+use std::sync::Arc;
+use strata_core::content::{BlockId, Content, EntityTypeId, Form, ItemId, ItemKind, XpOrbDef};
+
+/// The first block of each painting, by size then by name.
+pub(super) fn paintings(content: &Content) -> Arc<[Form]> {
+    let mut found: Vec<_> = (content.blocks.iter())
+        .filter_map(|(_, name, block)| {
+            let form = block.form.filter(|form| form.state == 0)?;
+            let (across, up) = form.painting()?.size;
+            Some((across * up, name, form))
+        })
+        .collect();
+    found.sort_by_key(|&(cells, name, _)| (cells, name));
+    found.into_iter().map(|(_, _, form)| form).collect()
+}
 
 /// Variants (a log lying down, a slab on top) give back the item of their first block.
 pub(super) fn block_items(content: &Content) -> Vec<Option<ItemId>> {

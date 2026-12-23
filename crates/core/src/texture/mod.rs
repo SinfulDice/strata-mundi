@@ -1,6 +1,7 @@
 //! Deterministic textures: procedural materials and text sprites drawn from a global palette,
 //! or PNG files, layered across packs and resource packs.
 
+mod art;
 mod color;
 mod cracks;
 mod generate;
@@ -13,6 +14,7 @@ mod recipe;
 mod relief;
 mod sprite;
 
+pub use art::ArtLayer;
 pub use color::{HexColor, Palette, PaletteFile, Ramp, parse_hex};
 pub use generate::{Generated, Source, generate, seed_of, upscale};
 pub use image::{Rgba, RgbaImage};

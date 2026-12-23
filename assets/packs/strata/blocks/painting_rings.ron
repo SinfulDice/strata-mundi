@@ -1,0 +1,20 @@
+// Rings within rings.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (2, 2), art: [
+        Rect(from: (0, 0), to: (31, 31), color: "#e8dcc0"),
+        Ring(at: (16, 16), inner: 11, outer: 13, color: "#3a51aa"),
+        Ring(at: (16, 16), inner: 7, outer: 9, color: "#2a8b90"),
+        Ring(at: (16, 16), inner: 3, outer: 5, color: "#e07e2a"),
+        Ring(at: (16, 16), outer: 1, color: "#b1382c"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

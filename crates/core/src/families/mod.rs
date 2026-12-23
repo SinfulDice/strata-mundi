@@ -23,7 +23,7 @@ mod tests;
 
 pub use defs::{BlockFamilyDef, BlockFormDef};
 
-use crate::content::{BlockDef, Dyes};
+use crate::content::{BlockDef, Dyes, MAX_SIDE, Placement, painting_size, painting_textures};
 use crate::cooking::{CookingDef, CuttingDef};
 use crate::crafting::RecipeDef;
 use crate::id::Identifier;
@@ -126,10 +126,55 @@ pub(crate) fn load_families(
         }
         .run();
     }
+    pictures(&layers.entries, &mut generated, errors);
     for (id, file) in &layers.missing {
         if !generated.left_out.contains(id) {
             errors.push(nothing_to_remove("blocks", id, file));
         }
     }
     (layers.entries, generated)
+}
+
+/// The textures of the paintings, one per cell; those without an item are told about with
+/// the one that has it.
+fn pictures(
+    blocks: &BTreeMap<Identifier, Sourced<BlockDef>>,
+    generated: &mut Generated,
+    errors: &mut Vec<PackError>,
+) {
+    let hung = (blocks.iter()).find(|(_, block)| {
+        block.value.has_item && matches!(block.value.placement, Placement::Painting { .. })
+    });
+    for (id, Sourced { value, source }) in blocks {
+        let Placement::Painting { size, art } = &value.placement else {
+            continue;
+        };
+        if let Some((item, _)) = hung.filter(|_| !value.has_item) {
+            generated.families.add(FamilyMember {
+                block: id.clone(),
+                form: item.clone(),
+                source: item.clone(),
+                material: item.clone(),
+                dye: None,
+            });
+        }
+        let within = painting_size(*size);
+        if within != *size {
+            let message = format!("a painting covers 1 to {MAX_SIDE} cells each way");
+            errors.push(PackError::invalid(source, message));
+        }
+        if value.has_item && within != (1, 1) {
+            let message = "a painting with an item covers one cell: the others follow by using it";
+            errors.push(PackError::invalid(source, message));
+        }
+        for (cell, name) in painting_textures(id, within) {
+            let value = TextureRecipe::Painting {
+                art: art.clone(),
+                size: within,
+                cell,
+            };
+            let source = source.clone();
+            (generated.textures).push((name, Sourced { value, source }));
+        }
+    }
 }

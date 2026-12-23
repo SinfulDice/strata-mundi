@@ -1,0 +1,17 @@
+// A cat, seated, looking at whoever passes.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (1, 1), art: [
+        Bands(from: 0, to: 16, colors: ["#7fa9a0", "#4d7d7c"]),
+        Drawing(at: (3, 3), colors: {'o': "#d98a3f", 'd': "#a85f28", 'w': "#f4ead6", 'k': "#26221f", 'p': "#e08a86"}, rows: ["o......o..", "oo....oo..", "oooooooo..", "okoooko...", "oowpwoo..o", "ooowwoo..o", ".oooooo.oo", ".oowwood.o", ".oowwoodoo", "ooowwoooo.", "oowoowoo..", "dd.dd.d..."]),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

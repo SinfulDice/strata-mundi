@@ -1,0 +1,2 @@
+// The wood and cloth around and behind a painting.
+Material(ramp: "oak_wood", pattern: Noise(cells: (4, 16), octaves: 1))

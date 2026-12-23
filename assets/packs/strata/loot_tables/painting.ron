@@ -1,0 +1,2 @@
+// Whatever picture it shows, one painting.
+LootTable(pools: [Pool(entries: [Item(item: "strata:painting")])])

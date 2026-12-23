@@ -1,0 +1,24 @@
+// The item: a small framed landscape.
+Sprite(
+    colors: {
+        'f': "#a87a48", 'd': "#6b4526", 'b': "#7fb4dc", 'l': "#cfe4ee", 'y': "#f7dc7a", 'g': "#6a9a45", 'h': "#4b7a35",
+    },
+    rows: [
+        "................",
+        "................",
+        "ffffffffffffffff",
+        "fbbbbbbbbbbbbbbd",
+        "fbbbbbbbbbyybbbd",
+        "fbllbbbbbbyybbbd",
+        "flllllbbbbbbbbbd",
+        "fbbbbbbbbbllllbd",
+        "fbbbgggbbbbbbbbd",
+        "fbggggggggbbbbbd",
+        "fgggggghhhggggbd",
+        "fgghhhhhhhhhgggd",
+        "fhhhhhhhhhhhhhhd",
+        "dddddddddddddddd",
+        "................",
+        "................",
+    ],
+)

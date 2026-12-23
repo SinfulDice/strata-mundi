@@ -1,7 +1,8 @@
 //! How a block is laid when placed: fixed, along an axis, attached or facing.
 
-use super::form::FormKind;
+use super::form::{FormKind, painting_size};
 use crate::id::Identifier;
+use crate::texture::ArtLayer;
 use serde::Deserialize;
 
 /// How a block turns when placed.
@@ -44,6 +45,9 @@ pub enum Placement {
     Table,
     /// Against a wall; shows what is put on it.
     Shelf,
+    /// A painting hung on a wall, `size` cells across and up, one picture over them all.
+    /// Every such block is a choice of the painting items: using one hangs the next.
+    Painting { size: (u8, u8), art: Vec<ArtLayer> },
     /// Shows the plant put in it (tag `strata:potted_plants`).
     Pot,
     /// Held by the clicked block: on the floor, against a wall or under a ceiling
@@ -73,7 +77,7 @@ pub enum Placement {
 
 impl Placement {
     /// The form of the placements that make one.
-    pub(crate) const fn form(&self) -> Option<FormKind> {
+    pub(crate) fn form(&self) -> Option<FormKind> {
         Some(match self {
             Self::Slab => FormKind::Slab,
             Self::Stairs => FormKind::Stairs,
@@ -90,6 +94,10 @@ impl Placement {
             Self::Table => FormKind::Table,
             Self::Shelf => FormKind::Shelf,
             Self::Pot => FormKind::Pot,
+            Self::Painting { size, .. } => {
+                let (across, up) = painting_size(*size);
+                FormKind::Painting(across, up)
+            }
             Self::Fixed | Self::Axis | Self::Attached { .. } | Self::Facing { .. } => return None,
         })
     }

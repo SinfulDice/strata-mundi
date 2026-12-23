@@ -1,0 +1,18 @@
+// A flower in its pot: the painting as it is first hung. Using it hangs the next one.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (1, 1), art: [
+        Bands(from: 0, to: 11, colors: ["#e9d8b0", "#dcc596"]),
+        Rect(from: (0, 11), to: (15, 15), color: "#8a5a3a"),
+        Drawing(at: (4, 2), colors: {'r': "#c8443a", 'y': "#f2c84b", 'g': "#4f7d3a", 'p': "#b5653c", 'd': "#8f4a2a"}, rows: ["..rrr...", ".rryrr..", ".ryyyr..", ".rryrr..", "..rrr...", "...g.g..", ".g.ggg..", ".gggg...", "..pppp..", "..pppd..", "..ppdd.."]),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    icon: Some("strata:painting"),
+    category: Some("strata:furniture"),
+)

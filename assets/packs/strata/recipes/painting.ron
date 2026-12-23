@@ -1,0 +1,6 @@
+// A canvas of wool, a frame, and a dye.
+Shaped(
+    pattern: ["SSS", "SWS", "SDS"],
+    key: {'S': Item("strata:stick"), 'W': Tag("strata:wools"), 'D': Tag("strata:dyes")},
+    result: Result(item: "strata:painting"),
+)

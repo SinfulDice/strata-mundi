@@ -6,13 +6,17 @@
 
 mod insert;
 mod joinery;
+mod painting;
 mod sign;
 mod slab;
 mod stairs;
 mod wall;
 
+pub(crate) use insert::painting_textures;
 pub(super) use insert::{form_look, insert_form};
 pub use joinery::{DoorState, GateState, TrapdoorState};
+pub(crate) use painting::painting_size;
+pub use painting::{MAX_SIDE, PaintingPart};
 pub use sign::SignState;
 pub use slab::Half;
 pub use stairs::{Corner, StairsState};
@@ -45,6 +49,8 @@ pub enum FormKind {
     Table,
     Shelf,
     Pot,
+    /// So many cells across and up.
+    Painting(u8, u8),
 }
 
 /// Member of a family of forms: state `state` of the blocks starting at `first`.
@@ -86,6 +92,7 @@ impl FormKind {
             Self::Ladder | Self::Chair | Self::Shelf => SIDES,
             Self::Chain => 3,
             Self::Carpet | Self::Pot => 1,
+            Self::Painting(across, up) => across * up * SIDES,
         }
     }
 
@@ -106,6 +113,8 @@ impl FormKind {
             Self::Chain => Shape::Model(Model::Chain(chain_axis(state))),
             Self::Carpet => Shape::Model(Model::Carpet),
             Self::Pot => Shape::Model(Model::Pot),
+            // As thin as a ladder.
+            Self::Painting(..) => Shape::Model(Model::Ladder(side_of(state))),
         }
     }
 
@@ -129,6 +138,9 @@ impl FormKind {
                 Axis::X => "__x".into(),
                 _ => "__z".into(),
             },
+            (Self::Painting(..), SIDES..) => {
+                format!("__{}_{}", side_name(side_of(state)), state / SIDES)
+            }
             _ => format!("__{}", side_name(side_of(state))),
         }
     }
@@ -144,6 +156,7 @@ impl FormKind {
                 | Self::Chair
                 | Self::Shelf
                 | Self::Pot
+                | Self::Painting(..)
         )
     }
 
@@ -192,6 +205,15 @@ impl Form {
 
     pub fn sign(self) -> Option<SignState> {
         self.decoded(FormKind::Sign, SignState::from_code)
+    }
+
+    pub fn painting(self) -> Option<PaintingPart> {
+        match self.kind {
+            FormKind::Painting(across, up) => {
+                Some(PaintingPart::from_code((across, up), self.state))
+            }
+            _ => None,
+        }
     }
 
     /// The side a ladder or a shelf hangs on, or that of a chair's back.

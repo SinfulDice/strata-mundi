@@ -1,0 +1,11 @@
+// Picks a flower: it gives a colour.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_log",
+    icon: "strata:poppy",
+    criteria: [Obtain(Tag("strata:flowers"))],
+    reward: Reward(
+        experience: 2,
+        recipes: ["strata:red_dye"],
+    ),
+)

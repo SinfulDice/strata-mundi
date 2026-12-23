@@ -1,0 +1,19 @@
+// A small boat on the sea.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (2, 1), art: [
+        Bands(from: 0, to: 9, colors: ["#8cc0de", "#d6e8ea"]),
+        Bands(from: 9, to: 16, colors: ["#3f86a8", "#2a5f8a"]),
+        Specks(from: 10, to: 15, count: 14, seed: 2, color: "#8fc6d6"),
+        Drawing(at: (9, 2), colors: {'w': "#f4efe2", 's': "#d9cfb8", 'm': "#5a3a24", 'b': "#8a4a2c", 'd': "#64331e"}, rows: [".....m.....", "....wm.....", "...wwms....", "..wwwmss...", ".wwwwmsss..", ".....m.....", "bbbbbbbbbbb", ".bbbbbbbbd.", "..ddddddd.."]),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)

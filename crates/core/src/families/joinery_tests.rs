@@ -31,8 +31,8 @@ fn joinery_never_turns_back_into_matter() {
     }
     assert_eq!(
         made,
-        5 * 9 + 2 + 16,
-        "nine forms per wood, pot, chain and carpets"
+        5 * 9 + 3 + 16,
+        "nine forms per wood, pot, chain, painting and carpets"
     );
     for cutting in content.cooking.cuttings() {
         assert_ne!(finished(cutting.result), Some(true), "{}", cutting.id);

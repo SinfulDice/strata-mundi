@@ -1,0 +1,8 @@
+// Flowers, the first source of colours.
+Tag(items: [
+    "strata:poppy",
+    "strata:dandelion",
+    "strata:cornflower",
+    "strata:daisy",
+    "strata:lavender",
+])

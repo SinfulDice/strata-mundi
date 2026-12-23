@@ -1,0 +1,11 @@
+// Hangs a painting.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_dye",
+    icon: "strata:painting",
+    criteria: [Place(Item("strata:painting"))],
+    reward: Reward(
+        experience: 5,
+        recipes: [],
+    ),
+)

@@ -1,0 +1,21 @@
+// Plain shapes stacked on a pale ground.
+Block(
+    textures: All("strata:canvas"),
+    placement: Painting(size: (1, 2), art: [
+        Rect(from: (0, 0), to: (15, 31), color: "#ece3cf"),
+        Diamond(at: (8, 8), radius: 5, color: "#3a51aa"),
+        Ring(at: (8, 17), outer: 4, color: "#c8443a"),
+        Ring(at: (8, 17), outer: 1, color: "#ece3cf"),
+        Rect(from: (4, 23), to: (11, 28), color: "#e0a92e"),
+        Rect(from: (8, 23), to: (11, 28), color: "#c88f1e"),
+        Frame(light: "#a87a48", dark: "#6b4526"),
+    ]),
+    render: Cutout,
+    solid: false,
+    light_opacity: 0,
+    hardness: 0.2,
+    sound: Some("strata:wood"),
+    flammability: Some((catch: 30, burn: 40)),
+    has_item: false,
+    loot: Some("strata:painting"),
+)
