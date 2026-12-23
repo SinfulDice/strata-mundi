@@ -40,7 +40,7 @@ fn every_state_has_its_own_name_and_code() {
             match kind {
                 FormKind::Stairs => assert_eq!(StairsState::from_code(state).code(), state),
                 FormKind::Wall => assert_eq!(WallState::from_code(state).code(), state),
-                FormKind::Slab => {}
+                _ => {}
             }
         }
     }

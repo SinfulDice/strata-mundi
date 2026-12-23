@@ -1,0 +1,8 @@
+Block(
+    textures: TopBottomSides(top: "strata:flower_pot_top", bottom: "strata:terracotta", sides: "strata:flower_pot"),
+    hardness: 0.0,
+    sound: Some("strata:stone"),
+    category: Some("strata:furniture"),
+    placement: Pot,
+    icon: Some("strata:flower_pot_icon"),
+)

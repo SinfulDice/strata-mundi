@@ -1,0 +1,15 @@
+// What a flower pot takes.
+Tag(items: [
+    "strata:poppy",
+    "strata:dandelion",
+    "strata:cornflower",
+    "strata:daisy",
+    "strata:lavender",
+    "strata:fern",
+    "strata:tall_grass",
+    "strata:bush",
+    "strata:dead_bush",
+    "strata:red_mushroom",
+    "strata:brown_mushroom",
+    "strata:cactus",
+])

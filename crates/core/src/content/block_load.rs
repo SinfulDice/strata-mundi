@@ -1,13 +1,13 @@
 //! Reading `blocks/`: every block file becomes one block, or several variants (turned,
 //! facing, attached, liquid levels).
 
-use super::form::insert_form;
+use super::form::{form_look, insert_form};
 use super::worked::WorkedRefs;
 use super::*;
 use crate::pack::{PackError, Sourced};
 use crate::shape::Shape;
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// What blocks may refer to that resource packs may restyle.
 pub(super) struct Presented<'a> {
@@ -52,15 +52,20 @@ pub(super) fn load_blocks(
                 "light_opacity and light_emission must be between 0 and 15",
             ));
         }
-        let faces = Face::ALL.map(|face| match value.textures.face(face) {
-            None => TextureId::MISSING,
-            Some(texture) => textures.layer(texture).unwrap_or_else(|| {
+        let texture = |name: &Identifier, source: &Path, errors: &mut Vec<PackError>| {
+            let layer = textures.layer(name);
+            if layer.is_none() {
                 errors.push(PackError::invalid(
-                    &source,
-                    format!("unknown texture `{texture}`"),
+                    source,
+                    format!("unknown texture `{name}`"),
                 ));
-                TextureId::MISSING
-            }),
+            }
+            layer
+        };
+        let faces = Face::ALL.map(|face| {
+            (value.textures.face(face))
+                .and_then(|name| texture(name, &source, errors))
+                .unwrap_or(TextureId::MISSING)
         });
         if let Some(set) = value
             .sound
@@ -157,11 +162,13 @@ pub(super) fn load_blocks(
             held_light: value.held_light.map(|light| light.clamp(1, 15)),
             shape: Shape::Full,
             form: None,
+            icon: value.icon.and_then(|icon| texture(&icon, &source, errors)),
         };
         refs.worked.push((id.clone(), value.worked, source.clone()));
         refs.unrolls
             .extend(unrolls.map(|unroll| (id.clone(), unroll, source.clone())));
         let lit = facing::lit_look(&placement, textures, &source, errors);
+        let form = form_look(&placement, textures, &source, errors);
         let inserted = match (fluid_def, &placement) {
             (Some(def), Placement::Fixed) => {
                 let pending = fluid::insert_fluid(&mut blocks, &id, block, def, &source, errors);
@@ -171,9 +178,6 @@ pub(super) fn load_blocks(
             }
             (Some(_), _) => false,
             (None, Placement::Fixed) => blocks.insert(id, block).is_some(),
-            (None, Placement::Slab) => insert_form(&mut blocks, &id, block, FormKind::Slab),
-            (None, Placement::Stairs) => insert_form(&mut blocks, &id, block, FormKind::Stairs),
-            (None, Placement::Wall) => insert_form(&mut blocks, &id, block, FormKind::Wall),
             (None, Placement::Axis) => turned::insert_turned(&mut blocks, &id, block),
             (None, Placement::Facing { .. }) => facing::insert_facing(&mut blocks, &id, block, lit),
             (
@@ -192,6 +196,7 @@ pub(super) fn load_blocks(
                 };
                 attached::insert_attached(&mut blocks, &id, block, sides, ceiling_texture)
             }
+            (None, _) => form.is_some_and(|form| insert_form(&mut blocks, &id, &block, form)),
         };
         if !inserted {
             errors.push(PackError::invalid(

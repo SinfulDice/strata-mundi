@@ -13,6 +13,8 @@ use crate::texture::TextureRecipe;
 
 /// Stands for the source in the pattern of a form.
 const SOURCE: char = '#';
+/// Texture of the upper half of a door.
+const UPPER: &str = "{}_upper";
 const COOKING_XP: f32 = 0.1;
 
 /// A form to make: drawn and named over `on`, crafted from `from`.
@@ -83,15 +85,27 @@ impl Expansion<'_> {
             Some(textures) => self.paint(textures, &source, id),
             None => source.textures.clone(),
         };
+        let placement = match (&form.placement, &form.textures) {
+            // A form drawn over a log stays one.
+            (Placement::Fixed, None) => source.placement.clone(),
+            (Placement::Door { .. }, Some(FormTextures::Halves { .. })) => Placement::Door {
+                upper: named(id, UPPER),
+            },
+            (placement, _) => placement.clone(),
+        };
+        let changes = &form.changes;
+        let icon = self.icon(form, &source, id);
         self.add_block(
             id.clone(),
             BlockDef {
                 textures,
-                placement: match form.placement {
-                    // A form drawn over a log stays one.
-                    Placement::Fixed if form.textures.is_none() => source.placement.clone(),
-                    ref placement => placement.clone(),
-                },
+                placement,
+                icon,
+                hardness: changes.hardness.unwrap_or(source.hardness),
+                render: changes.render.unwrap_or(source.render),
+                max_stack: changes.max_stack.unwrap_or(source.max_stack),
+                overhang: source.overhang.filter(|_| !changes.rigid),
+                climbable: changes.climbable || source.climbable,
                 category: form.category.clone().or(source.category.clone()),
                 loot: None,
                 has_item: true,
@@ -99,6 +113,18 @@ impl Expansion<'_> {
                 ..source
             },
         );
+    }
+
+    fn icon(
+        &mut self,
+        form: &BlockFormDef,
+        source: &BlockDef,
+        id: &Identifier,
+    ) -> Option<Identifier> {
+        let icon = named(id, "{}_icon")?;
+        let base = source.textures.face(Face::North)?.clone();
+        self.add_texture(icon.clone(), painted(form.icon.as_ref()?, base));
+        Some(icon)
     }
 
     /// The form's textures over that of the source's sides, named after the block.
@@ -112,7 +138,11 @@ impl Expansion<'_> {
             return source.textures.clone();
         };
         match textures {
-            FormTextures::All(paint) => {
+            FormTextures::All(paint) | FormTextures::Halves { lower: paint, .. } => {
+                if let (FormTextures::Halves { upper, .. }, Some(id)) = (textures, named(id, UPPER))
+                {
+                    self.add_texture(id, painted(upper, base.clone()));
+                }
                 self.add_texture(id.clone(), painted(paint, base));
                 BlockTextures::All(id.clone())
             }
@@ -223,9 +253,14 @@ fn result(item: &Identifier, count: u16) -> ResultDef {
 
 fn painted(paint: &FormPaint, base: Identifier) -> TextureRecipe {
     match paint {
-        FormPaint::Relief { smooth, rows } => TextureRecipe::Relief {
+        FormPaint::Relief {
+            smooth,
+            colors,
+            rows,
+        } => TextureRecipe::Relief {
             base,
             smooth: *smooth,
+            colors: colors.clone(),
             rows: rows.clone(),
         },
         FormPaint::Overlay { ramp, pattern } => TextureRecipe::Overlay {

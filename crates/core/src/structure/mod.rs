@@ -13,7 +13,7 @@ mod region;
 #[cfg(test)]
 mod tests;
 
-use crate::content::{BlockId, Content, Face, MAX_OVERHANG};
+use crate::content::{BlockId, Content, Face, FormKind, MAX_OVERHANG};
 use crate::coords::BlockPos;
 use crate::updates::{BlockAccess, Cell, cell};
 use region::Survey;
@@ -100,6 +100,10 @@ impl StructureRules {
             .blocks
             .iter()
             .map(|(_, _, block)| {
+                // An open gate still bears what stands on its posts.
+                if block.form.is_some_and(|form| form.kind == FormKind::Gate) {
+                    return Kind::Rigid;
+                }
                 let keeps =
                     block.container.is_some() || block.station.is_some() || block.furnace.is_some();
                 match (block.solid, block.anchor, block.overhang) {

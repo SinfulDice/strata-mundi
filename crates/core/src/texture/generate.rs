@@ -146,8 +146,18 @@ impl Context<'_, '_> {
             swap,
             seed,
         };
-        if let TextureRecipe::Relief { base, smooth, rows } = recipe {
-            return Ok(relief::carve(self.base(base, swap, depth)?, *smooth, rows));
+        if let TextureRecipe::Relief {
+            base,
+            smooth,
+            colors,
+            rows,
+        } = recipe
+        {
+            let colors = (colors.iter())
+                .map(|(&symbol, color)| Ok((symbol, painter.color(color)?)))
+                .collect::<Result<BTreeMap<_, _>, String>>()?;
+            let base = self.base(base, swap, depth)?;
+            return Ok(relief::carve(base, *smooth, &colors, rows));
         }
         let layer = recipe.paint_layer(&painter)?;
         let Some(base) = recipe.base() else {

@@ -1,0 +1,32 @@
+// Closes a hole in a floor or a ceiling.
+BlockForm(
+    id: "{}_trapdoor",
+    placement: Trapdoor,
+    category: Some("strata:joinery"),
+    textures: Some(All(Relief(
+        smooth: 0.7,
+        colors: {'I': ("iron", 1)},
+        rows: [
+            "6666666666666663",
+            "6II..........II3",
+            "6.33333..33333.3",
+            "6.3___6..3___6.3",
+            "6.3___6..3___6.3",
+            "6.3___6..3___6.3",
+            "6.36666..36666.3",
+            "6..............3",
+            "6..............3",
+            "6.33333..33333.3",
+            "6.3___6..3___6.3",
+            "6.3___6..3___6.3",
+            "6.3___6..3___6.3",
+            "6.36666..36666.3",
+            "6..............3",
+            "3333333333333333",
+        ],
+    ))),
+    changes: Changes(hardness: Some(3.0), render: Some(Cutout), rigid: true),
+    recipe: Some(FormRecipe(pattern: ["###", "###"], count: 2)),
+    tags: ["strata:trapdoors"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

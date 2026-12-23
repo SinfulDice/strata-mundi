@@ -31,11 +31,13 @@ pub enum TextureRecipe {
     },
     /// `base` carved: its colours evened out by `smooth` (0 to 1), then each pixel
     /// darkened (`1` to `4`, `4` the darkest) or lightened (`5` to `8`) by the character
-    /// of `rows`, `.` leaving it.
+    /// of `rows`, `.` leaving it, `_` cutting it out and those of `colors` painting it.
     Relief {
         base: Identifier,
         #[serde(default)]
         smooth: f32,
+        #[serde(default)]
+        colors: BTreeMap<char, ColorRef>,
         rows: Vec<String>,
     },
     /// Hand-drawn pixel art: one character per pixel, `.` = transparent.
@@ -220,7 +222,12 @@ impl TextureRecipe {
                 validate_weights(weights, variants.count())
             }
             Self::Connected { border, .. } => at_most("border", *border, BASE_SIZE / 4),
-            Self::Relief { smooth, rows, .. } => super::relief::validate(*smooth, rows),
+            Self::Relief {
+                smooth,
+                colors,
+                rows,
+                ..
+            } => super::relief::validate(*smooth, colors, rows),
             Self::Sprite { .. } | Self::Recolor { .. } => Ok(()),
         }
     }

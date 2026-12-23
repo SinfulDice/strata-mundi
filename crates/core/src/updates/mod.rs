@@ -13,6 +13,8 @@ mod fluid;
 mod forms;
 #[cfg(test)]
 mod forms_tests;
+#[cfg(test)]
+mod joinery_tests;
 mod rules;
 #[cfg(test)]
 mod support_tests;
@@ -258,8 +260,9 @@ impl BlockUpdates {
         }
     }
 
-    /// A neighbour changed: stairs and walls join it, liquids and fires wake up, unsupported blocks drop and fires
-    /// without fuel or next to water go out (returns the block and what replaced it, already written).
+    /// A neighbour changed: stairs, walls and fences join it, liquids and fires wake up,
+    /// unsupported blocks drop and fires without fuel or next to water go out (returns the
+    /// block and what replaced it, already written).
     fn react(&mut self, world: &mut impl BlockAccess, pos: BlockPos) -> Option<(BlockId, BlockId)> {
         let Cell::Block(block) = cell(world, pos) else {
             return None;
@@ -269,10 +272,10 @@ impl BlockUpdates {
             let out = self.fire_can_stay(world, pos) == Some(false);
             return (out && world.set_block(pos, BlockId::AIR)).then_some((block, BlockId::AIR));
         }
-        if self.rules.form(block).is_some() {
-            let joined = self
-                .rules
-                .joined(block, |side| cell(world, pos.neighbour(side)))?;
+        let joined = self
+            .rules
+            .joined(block, |side| cell(world, pos.neighbour(side)));
+        if let Some(joined) = joined {
             return world.set_block(pos, joined).then_some((block, joined));
         }
         if !self.rules.has_support_rule(block) {

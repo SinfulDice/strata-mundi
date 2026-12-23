@@ -1,13 +1,16 @@
-//! Shapes of blocks that do not fill their cell (slabs, stairs, walls): one description
-//! drives the mesh, the collision, the aim, the outline and the light. Every shape is
+//! Shapes of blocks that do not fill their cell (slabs, stairs, walls, joinery,
+//! furniture): one description drives the mesh, the collision, the aim, the outline and
+//! the light. Every shape is
 //! measured once (`geometry`) and shared by all the blocks that have it.
 
 mod geometry;
+mod models;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests;
 
 pub use geometry::{Edge, FaceRect};
+pub use models::Model;
 
 use crate::content::Face;
 use geometry::Geometry;
@@ -27,6 +30,7 @@ pub enum Shape {
     /// Eighths of the cell: bit `4·y + 2·z + x`, each 0 (west, down, north) or 1.
     Octants(u8),
     Wall(WallShape),
+    Model(Model),
 }
 
 /// A wall: a post in the middle, and an arm toward each linked side.
@@ -66,6 +70,7 @@ impl From<bool> for Shape {
 
 const WALLS: usize = 64;
 const FIRST_WALL: usize = 2 + 256;
+const FIRST_MODEL: usize = FIRST_WALL + WALLS;
 
 static GEOMETRIES: LazyLock<Vec<Geometry>> = LazyLock::new(|| {
     let octants = (0..=u8::MAX).map(Shape::Octants);
@@ -79,6 +84,7 @@ static GEOMETRIES: LazyLock<Vec<Geometry>> = LazyLock::new(|| {
     ([Shape::Empty, Shape::Full].into_iter())
         .chain(octants)
         .chain(walls)
+        .chain(Model::all().map(Shape::Model))
         .map(|shape| Geometry::of(shape.build()))
         .collect()
 });
@@ -98,6 +104,7 @@ impl Shape {
                     (wall.links & 15) | (u8::from(wall.post) << 4) | (u8::from(wall.raised) << 5);
                 FIRST_WALL + usize::from(code)
             }
+            Self::Model(model) => FIRST_MODEL + model.index(),
         }
     }
 
@@ -112,6 +119,7 @@ impl Shape {
             Self::Full => vec![Cuboid::new([0; 3], [UNIT; 3])],
             Self::Octants(mask) => octant_boxes(mask),
             Self::Wall(wall) => wall_boxes(wall),
+            Self::Model(model) => model.boxes(),
         }
     }
 
@@ -128,7 +136,7 @@ impl Shape {
         &self.geometry().boxes
     }
 
-    /// `boxes` as they stop bodies: walls reach half a block above their cell.
+    /// `boxes` as they stop bodies: walls and fences reach half a block above their cell.
     pub fn barrier(self) -> impl Iterator<Item = Cuboid> {
         let raise = self.overflows();
         self.boxes().iter().map(move |&cuboid| {
@@ -142,7 +150,11 @@ impl Shape {
 
     /// Whether `barrier` goes above the cell.
     pub fn overflows(self) -> bool {
-        matches!(self, Self::Wall(_))
+        match self {
+            Self::Wall(_) => true,
+            Self::Model(model) => model.is_tall(),
+            _ => false,
+        }
     }
 
     /// Visible faces, those between two boxes of the shape left out.
@@ -180,7 +192,8 @@ impl Shape {
     /// middle touches the edge of the cell. The top of a wall holds a torch.
     pub fn holds(self, face: Face) -> bool {
         match (self, face) {
-            (Self::Wall(_), Face::Up | Face::Down) => true,
+            (Self::Wall(_) | Self::Model(Model::Fence(_)), Face::Up | Face::Down) => true,
+            (Self::Model(Model::Chain(axis)), _) => axis == face.axis(),
             _ => self.hides(face, [7, 7, 9, 9]),
         }
     }

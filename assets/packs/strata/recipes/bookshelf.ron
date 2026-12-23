@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["PPP", "BBB", "PPP"],
+    key: {'P': Item("strata:oak_planks"), 'B': Item("strata:book")},
+    result: Result(item: "strata:bookshelf"),
+)

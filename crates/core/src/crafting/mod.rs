@@ -24,6 +24,9 @@ pub(crate) use recipe::{Names, ingredient, load_recipes};
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod grid_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests;
 
 #[cfg(test)]

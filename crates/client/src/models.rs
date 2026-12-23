@@ -137,7 +137,11 @@ impl ModelLibrary {
 /// A small copy of the block with its faces, or a thin picture of the item.
 fn item_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
     let half = DROPPED_SIZE / 2;
-    let (boxes, layers) = match kind {
+    let icon = match kind {
+        ItemKind::Block(block) => content.blocks.get(block).and_then(|b| b.flat_icon()),
+        ItemKind::Flat(_) => None,
+    };
+    let (boxes, layers) = match icon.map_or(kind, ItemKind::Flat) {
         ItemKind::Block(block) => {
             let block = content.blocks.get(block);
             let faces = block.map_or([0; 6], |b| b.faces.map(|f| u32::from(f.0)));

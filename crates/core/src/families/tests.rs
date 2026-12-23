@@ -167,21 +167,56 @@ fn every_french_source_says_its_gender() {
 /// What a block is worth in its material: a slab is half of it.
 fn worth(content: &Content, item: ItemId) -> Option<f64> {
     let name = content.items.identifier(item)?;
-    let material = content.families.material_of(name);
     let known = content.families.member(name).is_some()
         || content.families.of_material(name).next().is_some();
     if !known {
         return None;
     }
-    let _ = material;
     let ItemKind::Block(block) = content.items.get(item)?.kind else {
         return None;
     };
-    let form = content.blocks.get(block)?.form;
-    Some(match form.map(|form| form.kind) {
-        Some(FormKind::Slab) => 0.5,
-        _ => 1.0,
-    })
+    match content.blocks.get(block)?.form.map(|form| form.kind) {
+        Some(FormKind::Slab) => Some(0.5),
+        None | Some(FormKind::Stairs | FormKind::Wall) => Some(1.0),
+        // Joinery and furniture never turn back into anything (checked apart).
+        Some(_) => None,
+    }
+}
+
+/// Doors, fences, furniture…: spent for good, whatever sticks and books they also take.
+#[test]
+fn joinery_never_turns_back_into_matter() {
+    let content = base();
+    let finished = |item: ItemId| {
+        let ItemKind::Block(block) = content.items.get(item)?.kind else {
+            return None;
+        };
+        let kind = content.blocks.get(block)?.form?.kind;
+        Some(!matches!(
+            kind,
+            FormKind::Slab | FormKind::Stairs | FormKind::Wall
+        ))
+    };
+    let mut made = 0;
+    for (_, name, recipe) in content.recipes.iter() {
+        let used = recipe.ingredients();
+        assert!(
+            !used
+                .iter()
+                .flat_map(|i| i.items())
+                .any(|&item| finished(item) == Some(true)),
+            "{name}"
+        );
+        made += usize::from(finished(recipe.result) == Some(true));
+    }
+    assert_eq!(
+        made,
+        5 * 9 + 3,
+        "nine forms per wood, carpet, pot and chain"
+    );
+    for cutting in content.cooking.cuttings() {
+        assert_ne!(finished(cutting.result), Some(true), "{}", cutting.id);
+    }
 }
 
 /// A value of matter no recipe can raise: whatever the round trips between the grid, the

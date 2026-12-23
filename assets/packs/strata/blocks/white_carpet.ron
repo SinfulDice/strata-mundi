@@ -1,0 +1,8 @@
+Block(
+    textures: All("strata:white_carpet"),
+    hardness: 0.1,
+    sound: Some("strata:wool"),
+    category: Some("strata:furniture"),
+    placement: Carpet,
+    flammability: Some((catch: 60, burn: 20)),
+)

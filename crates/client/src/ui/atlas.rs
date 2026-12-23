@@ -1,5 +1,5 @@
 use super::rect::Rect;
-use strata_core::content::{Content, Face, ItemKind, RenderKind};
+use strata_core::content::{Content, Face, ItemKind};
 use strata_core::font::Font;
 use strata_core::texture::{Rgba, RgbaImage, shape_icon, upscale};
 
@@ -110,15 +110,15 @@ fn fitting_icon(count: usize, wanted: u32, font: (u32, u32)) -> u32 {
     size
 }
 
-/// Icon of an item: blocks drawn in three-quarter view, plants and other items flat.
+/// Icon of an item: blocks drawn in three-quarter view, plants, doors and other items flat.
 pub fn item_icon(content: &Content, kind: ItemKind, size: u32) -> Option<RgbaImage> {
     let image = |layer| content.textures.images.get(layer);
     match kind {
         ItemKind::Block(block) => {
             let block = content.blocks.get(block)?;
             let face = |f: Face| image(block.texture(f));
-            if block.render == RenderKind::Cross {
-                return Some(upscale(face(Face::North)?, size));
+            if let Some(icon) = block.flat_icon() {
+                return Some(upscale(image(icon)?, size));
             }
             let faces = [face(Face::Up)?, face(Face::South)?, face(Face::East)?];
             Some(shape_icon(block.item_shape(), faces, size))

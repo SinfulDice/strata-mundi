@@ -1,0 +1,31 @@
+// Its back toward where the player looks; sat on with a click.
+BlockForm(
+    id: "{}_chair",
+    placement: Chair,
+    category: Some("strata:furniture"),
+    textures: Some(All(Relief(
+        smooth: 0.85,
+        rows: [
+            "6666666666666666",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "2222222222222222",
+            "6666666666666666",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "2222222222222222",
+        ],
+    ))),
+    changes: Changes(hardness: Some(1.5), rigid: true),
+    recipe: Some(FormRecipe(pattern: ["#  ", "###", "S S"], key: {'S': Item("strata:stick")}, count: 2)),
+    tags: ["strata:chairs"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

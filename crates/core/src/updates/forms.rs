@@ -1,8 +1,11 @@
-//! Forms that follow their surroundings (stairs corners, wall links), and where a block
+//! Forms that follow their surroundings (stairs corners, wall and fence links, hinges), and where a block
 //! laid by hand goes: the same rules for the server and the client's prediction.
 
 use super::rules::{Cell, UpdateRules};
-use crate::content::{BlockId, FRONTS, Face, Facing, Form, FormKind, Half, StairsState, WallState};
+use crate::content::{
+    Axis, BlockId, DoorState, FRONTS, Face, Facing, Form, FormKind, GateState, Half, SignState,
+    StairsState, TrapdoorState, WallState,
+};
 use crate::coords::BlockPos;
 use crate::raycast::RayHit;
 use crate::shape::UNIT;
@@ -12,8 +15,8 @@ use crate::shape::UNIT;
 pub struct Laying {
     /// Face of the block clicked.
     pub clicked: Face,
-    /// The click is in the upper half of the clicked block.
-    pub upper: bool,
+    /// Where on it, in sixteenths (`RayHit::at`).
+    pub at: [u8; 3],
     /// Where the player looks (radians, 0 toward -Z).
     pub yaw: f32,
 }
@@ -22,7 +25,7 @@ impl From<Face> for Laying {
     fn from(clicked: Face) -> Self {
         Self {
             clicked,
-            upper: false,
+            at: [UNIT / 2; 3],
             yaw: 0.0,
         }
     }
@@ -32,23 +35,119 @@ impl Laying {
     pub fn new(hit: RayHit, yaw: f32) -> Self {
         Self {
             clicked: hit.face,
-            upper: hit.at[1] > UNIT / 2,
+            at: hit.at,
             yaw,
         }
     }
 
-    /// State of a form just laid, before it joins its neighbours.
-    fn state(self, kind: FormKind) -> u8 {
-        let half = Half::laid(self.clicked, self.upper);
+    /// The click is in the upper half of the clicked block.
+    fn is_high(self) -> bool {
+        self.at[1] > UNIT / 2
+    }
+
+    fn half(self) -> Half {
+        Half::laid(self.clicked, self.is_high())
+    }
+
+    /// The side the player looks toward.
+    fn ahead(self) -> Face {
+        Facing::front_toward_viewer(self.yaw).opposite()
+    }
+
+    /// The click is on the side `side` of the middle of the clicked block.
+    fn is_toward(self, side: Face) -> bool {
+        let middle = UNIT / 2;
+        match side {
+            Face::East => self.at[0] > middle,
+            Face::West => self.at[0] < middle,
+            Face::South => self.at[2] > middle,
+            Face::North => self.at[2] < middle,
+            Face::Up => self.at[1] > middle,
+            Face::Down => self.at[1] < middle,
+        }
+    }
+
+    /// Sides of walls to try, the clicked one first, then the one looked at.
+    fn walls(self) -> impl Iterator<Item = Face> {
+        let clicked = Some(self.clicked.opposite()).filter(|side| FRONTS.contains(side));
+        clicked.into_iter().chain([self.ahead()]).chain(FRONTS)
+    }
+
+    /// States of a form just laid, before it joins its neighbours, best first: the first
+    /// one something holds is taken.
+    fn states(self, kind: FormKind, hinge_right: impl FnOnce(Face) -> bool) -> Vec<u8> {
+        let (ahead, top) = (self.ahead(), self.half() == Half::Top);
+        let side = |face: Face| FRONTS.iter().position(|&f| f == face).unwrap_or(0) as u8;
         match kind {
-            FormKind::Slab => half.code(),
-            FormKind::Stairs => StairsState {
-                rise: Facing::front_toward_viewer(self.yaw).opposite(),
-                top: half == Half::Top,
-                corner: crate::content::Corner::Straight,
+            FormKind::Slab => vec![self.half().code()],
+            FormKind::Stairs => {
+                let corner = crate::content::Corner::Straight;
+                vec![
+                    StairsState {
+                        rise: ahead,
+                        top,
+                        corner,
+                    }
+                    .code(),
+                ]
             }
-            .code(),
-            FormKind::Wall => 0,
+            FormKind::Door => {
+                let right = hinge_right(ahead);
+                vec![
+                    DoorState {
+                        side: ahead.opposite(),
+                        right,
+                        open: false,
+                        upper: false,
+                    }
+                    .code(),
+                ]
+            }
+            FormKind::Trapdoor => {
+                let side = self.walls().next().unwrap_or(ahead);
+                vec![
+                    TrapdoorState {
+                        side,
+                        top,
+                        open: false,
+                    }
+                    .code(),
+                ]
+            }
+            FormKind::Gate => vec![
+                GateState {
+                    side: ahead,
+                    open: false,
+                }
+                .code(),
+            ],
+            FormKind::Ladder | FormKind::Shelf => self.walls().map(side).collect(),
+            FormKind::Chair => vec![side(ahead)],
+            FormKind::Chain => vec![match self.clicked.axis() {
+                Axis::Y => 0,
+                Axis::X => 1,
+                Axis::Z => 2,
+            }],
+            FormKind::Sign => {
+                let standing = SignState {
+                    front: ahead.opposite(),
+                    wall: false,
+                };
+                let hung = |wall: Face| SignState {
+                    front: wall.opposite(),
+                    wall: true,
+                };
+                let walls = self.walls().map(|wall| hung(wall).code());
+                match FRONTS.contains(&self.clicked) {
+                    true => walls.chain([standing.code()]).collect(),
+                    false => [standing.code()].into_iter().chain(walls).collect(),
+                }
+            }
+            FormKind::Wall
+            | FormKind::Fence
+            | FormKind::Table
+            | FormKind::Carpet
+            | FormKind::Pot => vec![0],
         }
     }
 }
@@ -77,18 +176,62 @@ impl UpdateRules {
             .map(|_| (front, double))
     }
 
-    /// `form` as laid by the player among its neighbours.
+    /// `form` as laid by the player among its neighbours, if something holds it there.
     pub(super) fn laid_form(
         &self,
         form: Form,
         laying: Laying,
         neighbour: impl Fn(Face) -> Cell,
-    ) -> BlockId {
-        let laid = Form {
-            state: laying.state(form.kind),
-            ..form
+    ) -> Option<BlockId> {
+        let hinge = |ahead| self.hinge_right(form, laying, ahead, &neighbour);
+        for state in laying.states(form.kind, hinge) {
+            if self.is_supported(form.with(state), &neighbour)? {
+                return Some(self.joined_form(Form { state, ..form }, neighbour));
+            }
+        }
+        None
+    }
+
+    /// Which hand a new door's hinge goes to: away from another door beside it (they
+    /// open like shutters), else against a wall, else the side clicked.
+    fn hinge_right(
+        &self,
+        form: Form,
+        laying: Laying,
+        ahead: Face,
+        neighbour: &impl Fn(Face) -> Cell,
+    ) -> bool {
+        let base = DoorState {
+            side: ahead.opposite(),
+            right: false,
+            open: false,
+            upper: false,
         };
-        self.joined_form(laid, neighbour)
+        let left = base.hinge();
+        let right = left.opposite();
+        let door = |side: Face| match neighbour(side) {
+            Cell::Block(block) => self
+                .form(block)
+                .filter(|other| other.first == form.first)
+                .and_then(Form::door)
+                .is_some_and(|other| !other.upper && other.side == base.side),
+            _ => false,
+        };
+        let wall = |side: Face| self.cell_is_covered(neighbour(side), side.opposite());
+        match (door(left), door(right)) {
+            (true, false) => return true,
+            (false, true) => return false,
+            _ => {}
+        }
+        match (wall(left), wall(right)) {
+            (true, false) => false,
+            (false, true) => true,
+            _ => laying.is_toward(right),
+        }
+    }
+
+    fn cell_is_covered(&self, cell: Cell, face: Face) -> bool {
+        matches!(cell, Cell::Block(block) if self.covers(block, face))
     }
 
     /// The block `block` becomes among its neighbours, when that changes it.
@@ -100,7 +243,6 @@ impl UpdateRules {
 
     fn joined_form(&self, form: Form, neighbour: impl Fn(Face) -> Cell) -> BlockId {
         let state = match form.kind {
-            FormKind::Slab => form.state,
             FormKind::Stairs => StairsState::from_code(form.state)
                 .joined(|side| match neighbour(side) {
                     Cell::Block(block) => self.form(block)?.stairs(),
@@ -110,21 +252,42 @@ impl UpdateRules {
             FormKind::Wall => self
                 .joined_wall(WallState::from_code(form.state), neighbour)
                 .code(),
+            FormKind::Fence => self.links(form.state, neighbour, |block, face| {
+                self.links_fence(block, face)
+            }),
+            FormKind::Table => self.links(form.state, neighbour, |block, _| {
+                self.is_kind(block, FormKind::Table)
+            }),
+            _ => form.state,
         };
         form.with(state)
     }
 
-    /// An unloaded neighbour changes nothing: it tells once it is there.
-    fn joined_wall(&self, wall: WallState, neighbour: impl Fn(Face) -> Cell) -> WallState {
+    /// The sides (bits in the order of `FRONTS`) whose neighbour is one `joins` accepts,
+    /// given its touching face. An unloaded neighbour changes nothing: it tells once it
+    /// is there.
+    fn links(
+        &self,
+        before: u8,
+        neighbour: impl Fn(Face) -> Cell,
+        joins: impl Fn(BlockId, Face) -> bool,
+    ) -> u8 {
         let mut links = 0;
         for (bit, side) in FRONTS.into_iter().enumerate() {
             let linked = match neighbour(side) {
-                Cell::Unloaded => wall.links & (1 << bit) != 0,
+                Cell::Unloaded => before & (1 << bit) != 0,
                 Cell::Wall => false,
-                Cell::Block(block) => self.links_wall(block, side.opposite()),
+                Cell::Block(block) => joins(block, side.opposite()),
             };
             links |= u8::from(linked) << bit;
         }
+        links
+    }
+
+    fn joined_wall(&self, wall: WallState, neighbour: impl Fn(Face) -> Cell) -> WallState {
+        let links = self.links(wall.links, &neighbour, |block, face| {
+            self.links_wall(block, face)
+        });
         let (post, raised) = match neighbour(Face::Up) {
             Cell::Unloaded => (wall.post, wall.raised),
             Cell::Wall => (false, false),
@@ -136,11 +299,22 @@ impl UpdateRules {
         WallState::new(links, post, raised)
     }
 
-    /// Whether a wall joins `block` through its side `face`: another wall, or a whole side.
+    /// Whether a wall joins `block` through its side `face`: another wall, a gate's post,
+    /// or a whole side.
     fn links_wall(&self, block: BlockId, face: Face) -> bool {
-        let wall = self
-            .form(block)
-            .is_some_and(|form| form.kind == FormKind::Wall);
-        wall || self.covers(block, face)
+        self.is_kind(block, FormKind::Wall) || self.links_post(block, face)
+    }
+
+    fn links_fence(&self, block: BlockId, face: Face) -> bool {
+        self.is_kind(block, FormKind::Fence) || self.links_post(block, face)
+    }
+
+    fn links_post(&self, block: BlockId, face: Face) -> bool {
+        let gate = self.form(block).and_then(Form::gate);
+        gate.is_some_and(|gate| gate.reaches(face)) || self.covers(block, face)
+    }
+
+    fn is_kind(&self, block: BlockId, kind: FormKind) -> bool {
+        self.form(block).is_some_and(|form| form.kind == kind)
     }
 }

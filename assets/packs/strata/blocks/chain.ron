@@ -1,0 +1,11 @@
+// Lies along the clicked face's axis.
+Block(
+    textures: All("strata:chain"),
+    render: Cutout,
+    hardness: 5.0,
+    tool: Some(BlockTool(kind: "strata:pickaxe", required: true)),
+    sound: Some("strata:metal"),
+    category: Some("strata:joinery"),
+    placement: Chain,
+    icon: Some("strata:chain_icon"),
+)

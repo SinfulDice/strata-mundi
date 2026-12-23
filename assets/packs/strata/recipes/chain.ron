@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["N", "I", "N"],
+    key: {'N': Item("strata:iron_nugget"), 'I': Item("strata:iron_ingot")},
+    result: Result(item: "strata:chain"),
+)

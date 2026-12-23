@@ -1,9 +1,9 @@
 //! What the packs write about families of blocks.
 
-use crate::content::Placement;
+use crate::content::{Placement, RenderKind};
 use crate::crafting::IngredientDef;
 use crate::id::Identifier;
-use crate::texture::Pattern;
+use crate::texture::{ColorRef, Pattern};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -72,6 +72,12 @@ pub struct BlockFormDef {
     /// How its textures are drawn over the source's, which it keeps if absent.
     #[serde(default)]
     pub textures: Option<FormTextures>,
+    /// Flat picture of the item, instead of the block seen at an angle.
+    #[serde(default)]
+    pub icon: Option<FormPaint>,
+    /// What it does not take from its source.
+    #[serde(default)]
+    pub changes: FormChanges,
     /// In a crafting grid, `#` being the source.
     #[serde(default)]
     pub recipe: Option<FormRecipe>,
@@ -94,7 +100,26 @@ pub struct BlockFormDef {
 #[derive(Debug, Clone, Deserialize)]
 pub enum FormTextures {
     All(FormPaint),
-    Column { end: FormPaint, side: FormPaint },
+    Column {
+        end: FormPaint,
+        side: FormPaint,
+    },
+    /// The two halves of a door.
+    Halves {
+        upper: FormPaint,
+        lower: FormPaint,
+    },
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename = "Changes", default, deny_unknown_fields)]
+pub struct FormChanges {
+    pub hardness: Option<f32>,
+    pub render: Option<RenderKind>,
+    pub max_stack: Option<u16>,
+    /// Never falls by structural integrity: what holds it is said by its placement.
+    pub rigid: bool,
+    pub climbable: bool,
 }
 
 /// A drawing over the source's texture (that of its sides).
@@ -103,6 +128,8 @@ pub enum FormPaint {
     Relief {
         #[serde(default)]
         smooth: f32,
+        #[serde(default)]
+        colors: BTreeMap<char, ColorRef>,
         rows: Vec<String>,
     },
     Overlay {

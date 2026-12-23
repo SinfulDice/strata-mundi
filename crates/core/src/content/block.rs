@@ -226,6 +226,9 @@ pub struct BlockDef {
     /// lantern, a torch.
     #[serde(default)]
     pub held_light: Option<u8>,
+    /// Flat picture of its item, instead of the block seen at an angle (doors, chains).
+    #[serde(default)]
+    pub icon: Option<Identifier>,
 }
 
 fn default_slipperiness() -> f32 {
@@ -292,6 +295,8 @@ pub struct Block {
     /// What it fills of its cell, for drawing, bodies, aim and light.
     pub shape: Shape,
     pub form: Option<super::Form>,
+    /// Flat picture of its item.
+    pub icon: Option<TextureId>,
 }
 
 impl Block {
@@ -334,6 +339,7 @@ impl Block {
             held_light: None,
             shape: Shape::Full,
             form: None,
+            icon: None,
         }
     }
 
@@ -361,12 +367,21 @@ impl Block {
                 super::UnrollPart::Rest => Support::new(side, true).or(unroll.foot),
             });
         }
+        if let Some(form) = self.form {
+            return form.support();
+        }
         match (self.attachment, self.rooted, self.hanging) {
             (Some(a), _, _) => Some(Support::new(a.support, false)),
             (None, true, _) => Some(Support::new(Face::Down, false)),
             (None, false, true) => Some(Support::new(Face::Up, true)),
             (None, false, false) => None,
         }
+    }
+
+    /// The picture of its item when it is drawn flat: its own, or that of a plant.
+    pub fn flat_icon(&self) -> Option<TextureId> {
+        (self.icon)
+            .or_else(|| (self.render == RenderKind::Cross).then(|| self.texture(Face::North)))
     }
 
     /// The shape of its item, on icons and on the ground.

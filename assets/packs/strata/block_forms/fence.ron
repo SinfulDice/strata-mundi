@@ -1,0 +1,9 @@
+// Posts and rails; too high to jump over. Reaches out like its planks.
+BlockForm(
+    id: "{}_fence",
+    placement: Fence,
+    category: Some("strata:joinery"),
+    recipe: Some(FormRecipe(pattern: ["#S#", "#S#"], key: {'S': Item("strata:stick")}, count: 3)),
+    tags: ["strata:fences"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

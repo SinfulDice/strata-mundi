@@ -47,7 +47,10 @@ pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
 pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
-pub use form::{Corner, Form, FormKind, Half, StairsState, WallState};
+pub use form::{
+    Corner, DoorState, Form, FormKind, GateState, Half, SignState, StairsState, TrapdoorState,
+    WallState,
+};
 pub use hit_box::{HitBox, HitShape, Support};
 pub use item::{
     BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,

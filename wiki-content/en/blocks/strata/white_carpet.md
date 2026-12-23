@@ -1,0 +1,23 @@
+## Description
+
+Tightly woven wool, soft under the feet.
+
+## Obtaining
+
+In the grid: two **wool** side by side make three carpets.
+
+## Usage
+
+Warming a stone floor, muffling steps, drawing a path.
+
+## Behaviour
+
+It lies **on the floor**, a sixteenth of a block thick: one walks on it without jumping. It drops when the floor goes and **burns very fast**.
+
+## Tips
+
+Best kept away from fireplaces.
+
+## Discovery in game
+
+The recipe is learnt with the first wool.

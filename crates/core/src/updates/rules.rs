@@ -51,7 +51,10 @@ impl UpdateRules {
             .iter()
             .map(|(id, _, block)| Traits {
                 solid: block.solid,
-                covered: match block.solid && block.render == RenderKind::Opaque {
+                covered: match block.solid
+                    && block.render == RenderKind::Opaque
+                    && !block.form.is_some_and(|form| form.kind.is_used())
+                {
                     true => block.shape.covered(),
                     false => 0,
                 },
@@ -65,6 +68,7 @@ impl UpdateRules {
                 attachment: block.attachment,
                 open: id == BlockId::AIR
                     || (!block.solid
+                        && block.form.is_none()
                         && block.fluid.is_none()
                         && (block.replaceable || block.support().is_some())),
                 fluid: block.fluid,
@@ -169,7 +173,7 @@ impl UpdateRules {
         let clicked = laying.clicked;
         let traits = self.traits(block);
         if let Some(form) = traits.form {
-            return Some(self.laid_form(form, laying, neighbour));
+            return self.laid_form(form, laying, neighbour);
         }
         if let Some(attachment) = traits.attachment {
             for (_, variant) in attachment.candidates(clicked.opposite()) {

@@ -1,0 +1,10 @@
+// A thin cover for floors.
+BlockForm(
+    id: "{}_carpet",
+    placement: Carpet,
+    category: Some("strata:furniture"),
+    changes: Changes(hardness: Some(0.1), rigid: true),
+    recipe: Some(FormRecipe(pattern: ["##"], count: 3)),
+    tags: ["strata:carpets"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

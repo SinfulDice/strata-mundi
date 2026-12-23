@@ -1,0 +1,10 @@
+// A gate between two fences.
+BlockForm(
+    id: "{}_fence_gate",
+    placement: Gate,
+    category: Some("strata:joinery"),
+    changes: Changes(rigid: true),
+    recipe: Some(FormRecipe(pattern: ["S#S", "S#S"], key: {'S': Item("strata:stick")}, count: 1)),
+    tags: ["strata:fence_gates"],
+    inherited_tags: ["strata:adventure_breakable", "strata:adventure_placeable"],
+)

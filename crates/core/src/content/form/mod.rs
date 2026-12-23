@@ -1,26 +1,50 @@
 //! Blocks laid in several forms by how they are placed and what surrounds them: slabs,
-//! stairs, walls. Each form is one block per state, side by side in the registry, all
-//! sharing the item and the name of the first one; which state a cell takes is worked
-//! out when it is placed and each time a neighbour changes, never while drawing.
+//! stairs, walls, doors, furniture… Each form is one block per state, side by side in the
+//! registry, all sharing the item and the name of the first one; which state a cell takes
+//! is worked out when it is placed, used, and each time a neighbour changes, never while
+//! drawing.
 
+mod insert;
+mod joinery;
+mod sign;
 mod slab;
 mod stairs;
 mod wall;
 
+pub(super) use insert::{form_look, insert_form};
+pub use joinery::{DoorState, GateState, TrapdoorState};
+pub use sign::SignState;
 pub use slab::Half;
 pub use stairs::{Corner, StairsState};
 pub use wall::WallState;
 
-use super::block::Block;
-use super::registry::{BlockId, Registry};
-use crate::id::Identifier;
-use crate::shape::{Shape, WallShape};
+use super::block::{Axis, Face};
+use super::facing::FRONTS;
+use super::hit_box::Support;
+use super::registry::BlockId;
+use crate::shape::{Model, Shape, WallShape};
+
+const SIDES: u8 = FRONTS.len() as u8;
+/// What a fence or a table may join: every set of four sides.
+const LINKS: u8 = 16;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FormKind {
     Slab,
     Stairs,
     Wall,
+    Door,
+    Trapdoor,
+    Gate,
+    Fence,
+    Ladder,
+    Chain,
+    Sign,
+    Carpet,
+    Chair,
+    Table,
+    Shelf,
+    Pot,
 }
 
 /// Member of a family of forms: state `state` of the blocks starting at `first`.
@@ -31,12 +55,37 @@ pub struct Form {
     pub state: u8,
 }
 
+fn side_code(side: Face) -> u8 {
+    FRONTS.iter().position(|&f| f == side).unwrap_or(0) as u8
+}
+
+fn side_of(code: u8) -> Face {
+    FRONTS[usize::from(code % SIDES)]
+}
+
+fn side_name(side: Face) -> &'static str {
+    ["north", "south", "east", "west"][usize::from(side_code(side))]
+}
+
+/// Chains hang upright first.
+fn chain_axis(code: u8) -> Axis {
+    [Axis::Y, Axis::X, Axis::Z][usize::from(code % 3)]
+}
+
 impl FormKind {
     pub const fn states(self) -> u8 {
         match self {
             Self::Slab => Half::ALL.len() as u8,
             Self::Stairs => StairsState::COUNT,
             Self::Wall => WallState::COUNT,
+            Self::Door => DoorState::COUNT,
+            Self::Trapdoor => TrapdoorState::COUNT,
+            Self::Gate => GateState::COUNT,
+            Self::Sign => SignState::COUNT,
+            Self::Fence | Self::Table => LINKS,
+            Self::Ladder | Self::Chair | Self::Shelf => SIDES,
+            Self::Chain => 3,
+            Self::Carpet | Self::Pot => 1,
         }
     }
 
@@ -45,6 +94,18 @@ impl FormKind {
             Self::Slab => Half::from_code(state).shape(),
             Self::Stairs => StairsState::from_code(state).shape(),
             Self::Wall => WallState::from_code(state).shape(),
+            Self::Door => DoorState::from_code(state).shape(),
+            Self::Trapdoor => TrapdoorState::from_code(state).shape(),
+            Self::Gate => GateState::from_code(state).shape(),
+            Self::Sign => SignState::from_code(state).shape(),
+            Self::Fence => Shape::Model(Model::Fence(state)),
+            Self::Table => Shape::Model(Model::Table(state)),
+            Self::Ladder => Shape::Model(Model::Ladder(side_of(state))),
+            Self::Chair => Shape::Model(Model::Chair(side_of(state))),
+            Self::Shelf => Shape::Model(Model::Shelf(side_of(state))),
+            Self::Chain => Shape::Model(Model::Chain(chain_axis(state))),
+            Self::Carpet => Shape::Model(Model::Carpet),
+            Self::Pot => Shape::Model(Model::Pot),
         }
     }
 
@@ -55,6 +116,43 @@ impl FormKind {
             (Self::Slab, _) => format!("__{}", Half::from_code(state).name()),
             (Self::Stairs, _) => StairsState::from_code(state).suffix(),
             (Self::Wall, _) => WallState::from_code(state).suffix(),
+            (Self::Door, _) => DoorState::from_code(state).suffix(),
+            (Self::Trapdoor, _) => TrapdoorState::from_code(state).suffix(),
+            (Self::Gate, _) => GateState::from_code(state).suffix(),
+            (Self::Sign, _) => SignState::from_code(state).suffix(),
+            (Self::Fence | Self::Table, _) => {
+                let letters = ['n', 's', 'e', 'w'].into_iter().enumerate();
+                let linked = letters.filter(|(side, _)| state & (1 << side) != 0);
+                format!("__{}", linked.map(|(_, c)| c).collect::<String>())
+            }
+            (Self::Chain, _) => match chain_axis(state) {
+                Axis::X => "__x".into(),
+                _ => "__z".into(),
+            },
+            _ => format!("__{}", side_name(side_of(state))),
+        }
+    }
+
+    /// A right click does something of its own (sneaking places against it instead).
+    pub const fn is_used(self) -> bool {
+        matches!(
+            self,
+            Self::Door
+                | Self::Trapdoor
+                | Self::Gate
+                | Self::Sign
+                | Self::Chair
+                | Self::Shelf
+                | Self::Pot
+        )
+    }
+
+    /// Things put in it by hand show on it: so many places.
+    pub const fn places(self) -> usize {
+        match self {
+            Self::Shelf => 3,
+            Self::Pot => 1,
+            _ => 0,
         }
     }
 }
@@ -64,19 +162,66 @@ impl Form {
         BlockId(self.first.0 + u16::from(state.min(self.kind.states() - 1)))
     }
 
+    fn decoded<T>(self, kind: FormKind, state: fn(u8) -> T) -> Option<T> {
+        (self.kind == kind).then(|| state(self.state))
+    }
+
     pub fn slab(self) -> Option<Half> {
-        (self.kind == FormKind::Slab).then(|| Half::from_code(self.state))
+        self.decoded(FormKind::Slab, Half::from_code)
     }
 
     pub fn stairs(self) -> Option<StairsState> {
-        (self.kind == FormKind::Stairs).then(|| StairsState::from_code(self.state))
+        self.decoded(FormKind::Stairs, StairsState::from_code)
     }
 
     pub fn wall(self) -> Option<WallState> {
-        (self.kind == FormKind::Wall).then(|| WallState::from_code(self.state))
+        self.decoded(FormKind::Wall, WallState::from_code)
     }
 
-    /// The shape its item shows: a wall alone would be a mere post.
+    pub fn door(self) -> Option<DoorState> {
+        self.decoded(FormKind::Door, DoorState::from_code)
+    }
+
+    pub fn trapdoor(self) -> Option<TrapdoorState> {
+        self.decoded(FormKind::Trapdoor, TrapdoorState::from_code)
+    }
+
+    pub fn gate(self) -> Option<GateState> {
+        self.decoded(FormKind::Gate, GateState::from_code)
+    }
+
+    pub fn sign(self) -> Option<SignState> {
+        self.decoded(FormKind::Sign, SignState::from_code)
+    }
+
+    /// The side a ladder or a shelf hangs on, or that of a chair's back.
+    pub fn back(self) -> Option<Face> {
+        matches!(
+            self.kind,
+            FormKind::Ladder | FormKind::Shelf | FormKind::Chair
+        )
+        .then(|| side_of(self.state))
+    }
+
+    /// The other half of a door: where it stands from this one, and its block.
+    pub fn other_half(self) -> Option<(Face, BlockId)> {
+        let door = self.door()?;
+        Some((door.toward_other(), self.with(door.other_half().code())))
+    }
+
+    /// What must hold it.
+    pub(super) fn support(self) -> Option<Support> {
+        let side = match self.kind {
+            FormKind::Door => (!self.door()?.upper).then_some(Face::Down)?,
+            FormKind::Carpet => Face::Down,
+            FormKind::Sign => self.sign()?.support(),
+            FormKind::Ladder | FormKind::Shelf => self.back()?,
+            _ => return None,
+        };
+        Some(Support::new(side, false))
+    }
+
+    /// The shape its item shows: a wall or a fence alone would be a mere post.
     pub fn item_shape(self) -> Shape {
         match self.kind {
             FormKind::Wall => Shape::Wall(WallShape {
@@ -84,6 +229,10 @@ impl Form {
                 post: true,
                 raised: false,
             }),
+            FormKind::Fence => Shape::Model(Model::Fence(0b1100)),
+            // Its front to the viewer.
+            FormKind::Chair | FormKind::Shelf => self.kind.shape(side_code(Face::North)),
+            FormKind::Gate => self.kind.shape(0),
             kind => kind.shape(self.state),
         }
     }
@@ -96,46 +245,4 @@ impl Form {
             1
         }
     }
-}
-
-/// Registers every state of the form: the first one under `id`, the others under
-/// `<name>__<state>`, without an item. `false` when a name is taken or the registry full.
-pub(super) fn insert_form(
-    blocks: &mut Registry<BlockId, Block>,
-    id: &Identifier,
-    block: Block,
-    kind: FormKind,
-) -> bool {
-    let names = (0..kind.states()).map(|state| {
-        Identifier::new(
-            id.namespace(),
-            &format!("{}{}", id.name(), kind.suffix(state)),
-        )
-    });
-    let Some(ids) = names
-        .collect::<Result<Vec<_>, _>>()
-        .ok()
-        .filter(|ids| ids.iter().all(|id| blocks.key(id).is_none()))
-        .filter(|ids| blocks.len() + ids.len() <= usize::from(u16::MAX) + 1)
-    else {
-        return false;
-    };
-    let first = BlockId(blocks.len() as u16);
-    for (state, id) in (0..kind.states()).zip(ids) {
-        let shape = kind.shape(state);
-        let variant = Block {
-            shape,
-            // Light goes through the open part of the cell; the covered sides stop it.
-            light_opacity: if shape.is_full() {
-                block.light_opacity
-            } else {
-                0
-            },
-            has_item: block.has_item && state == 0,
-            form: Some(Form { kind, first, state }),
-            ..block.clone()
-        };
-        blocks.insert(id, variant);
-    }
-    true
 }
