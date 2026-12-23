@@ -59,6 +59,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 48. [Arbre de progrès](arbre-de-progres.md) : progrès en pack (onglets, parents, conditions génériques, récompenses), évaluation par événements, écran en arbre, annonces, sauvegarde par joueur.
 49. [Familles de blocs](familles-de-blocs.md) : un matériau en pack, toutes ses formes générées.
 50. [Menuiserie et meubles](menuiserie-et-meubles.md) : portes, panneaux écrits, chaises, étagères et pots.
+51. [Couleurs, tableaux et bannières](couleurs-et-art.md) : teintures, blocs en seize couleurs, tableaux et motifs.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

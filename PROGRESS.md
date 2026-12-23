@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 16 — Construction et décoration
+- **Jalon en cours** : 17 — Outils d'équilibrage
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -49,7 +49,7 @@
   - [x] J15 Arbre de progrès : progrès en pack (`advancement_tabs/`, `advancements/`, 48 progrès dans l'onglet Survie, deux racines : premier bois et note du camp), conditions génériques (objet/tag obtenu, fabriqué, posé, cassé, cuit, grillé, consommé, porté, étudié, note lue, recette apprise, biome(s), dimension, hauteur, sommeil, amélioration, set, niveau, frapper/vaincre, statistique), parents validés (cycles, autre onglet), cachés, récompenses uniques ; évaluation serveur par événements + contrôle d'une seconde seulement si une condition périodique attend ; écran en arbre (zoom, défilement, clavier/souris/manette), touche L et onglet du journal, encart d'annonce (réglage), règle `advancements`, créatif tout visible sans état, sauvegarde par joueur (anciens mondes vides), wiki « Progrès », D127-D130, `docs/explications/arbre-de-progres.md`
     - Note pour v0.4 : appeler `progress(Event::Defeated(kind))` à la mort d'un mob (aucun appelant aujourd'hui) ; ajouter les onglets Aventure, Mécanique, Magie, Dimensions par fichiers `advancement_tabs/`. Note : pas de commande `/advancement` ; l'encart n'apparaît pas en spectateur ; « dormir dans un lit » ne dépend pas de la tente du camp (abri = `Sleep(Shelter)`).
     - Revue du J15 faite (voir « Revue du J15 » sous D130) : sacs comptés, validation des noms, recettes connues, tag `strata:foods`, rattrapage des anciens mondes par les statistiques, un seul `Progress` au chargement, cache et taille de vue, pluriels Fluent (nombres entiers), touches dans les indices, option à la création, captures DS en vrai 800 × 480 (`xdotool windowsize`, la fenêtre ignore `--size`).
-  - [ ] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
+  - [x] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
     - [x] J16a familles de blocs et matériaux (dalles, escaliers, murs, piliers, blocs taillés, polis, briques fissurées et moussues, générés depuis un matériau en pack) : 252 blocs posables, D131-D133, `docs/explications/familles-de-blocs.md`
       - Note pour J16b : une forme non pleine = une variante de `Shape` + `Form` (états) + `Placement` ; tout le reste (collision, visée, maillage, lumière) suit. Une menuiserie par essence se déclare en `block_forms/` et s'ajoute à `block_families/wood.ron`.
       - Note pour J16c : 16 couleurs = un bloc, 16 rampes de palette et `recolors` dans sa famille ; les noms générés demandent `.of`/`.gender` par matériau.
@@ -59,7 +59,9 @@
       - Note pour v0.4 : les mobs doivent respecter portes et barrières (`barrier()` = 1,5 bloc) ; une chaise pourrait les accueillir. Note pour la mécanique : porte et trappe en fer (rien ne les ouvrirait aujourd'hui).
       - Revue du J16a faite (« Revue du J16a » sous D133). Reste : l'eau laisse un trou sec autour des formes non pleines ; il faut un vrai bloc « gorgé d'eau » (drapeau à côté des blocs : écoulement, seaux, nage, lumière, sauvegarde, rendu), tâche à part à planifier.
       - Revue du J16b faite (« Revue du J16b » sous D138). Textures : 557 couches, il en faut 2 048 sur la carte ; au-dessous, repli propre (texture manquante).
-    - [ ] J16c couleurs et art : teintures (fleurs, minéraux), laine, béton, terre cuite et verre colorés, peintures générées, bannières et métier à bannières
+    - [x] J16c couleurs et art : 16 teintures (toutes accessibles, testé), laine, tapis, terre cuite, béton (poudre durcie par l'eau) et verre en 16 couleurs teintées au rendu, 11 tableaux, bannières à motifs et métier à bannières ; 497 blocs posables, 6 001 états, 634 couches ; D139-D143, `docs/explications/couleurs-et-art.md`, wiki « Couleurs »
+      - Note pour J17 : l'export doit lire les blocs générés par les familles (`Content::items` après chargement, pas les fichiers) et suivre les seize couleurs comme un groupe ; les coûts sont dans `equilibrage.md`.
+      - Note pour v0.4 : les moutons remplacent le métier à tisser comme source de laine (`strata:wool`). Restent : lits colorés, motifs sur la bannière au sol ou en main, dos des bannières uni. Le bloc « gorgé d'eau » (J16a) et la porte en fer (D134) sont toujours à faire.
   - [ ] J17 Outils d'équilibrage (crate `balance`)
   - [ ] J18 Clôture
 

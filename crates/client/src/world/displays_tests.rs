@@ -1,5 +1,6 @@
 use super::*;
 use std::path::Path;
+use strata_core::banner::{BannerLayer, BannerLayers};
 use strata_core::pack::PackSet;
 
 fn content() -> Content {
@@ -113,4 +114,31 @@ fn every_potted_plant_has_its_model() {
         let radius = models.radius(ModelKind::Potted(item)).unwrap();
         assert!(radius > 0.2 && radius < 1.0, "{item:?}");
     }
+}
+
+#[test]
+fn banners_show_known_patterns_from_their_front_the_nearest_first() {
+    let content = content();
+    let mut world = ClientWorld::default();
+    let layer = |pattern: &str| BannerLayer {
+        pattern: pattern.parse().unwrap(),
+        dye: "strata:blue".parse().unwrap(),
+    };
+    let layers = BannerLayers(vec![layer("strata:cross"), layer("gone:shape")]);
+    let banner = Some(BlockDisplay::Banner(layers));
+    let next = POS.neighbour(Face::East);
+    for pos in [POS, next] {
+        set(&mut world, &content, pos, "strata:red_banner__south");
+        world.show(pos, banner.clone());
+    }
+    let front = DVec3::new(3.5, 64.5, 20.0);
+    let seen = world.hung_banners(&content, front, 8, 64);
+    assert_eq!(seen.len(), 2, "seen from further than writing");
+    assert_eq!(seen[0].layers.len(), 1, "the unknown pattern is left out");
+    assert_eq!(world.hung_banners(&content, front, 8, 1).len(), 1);
+    assert!(world.hung_banners(&content, front, 0, 64).is_empty(), "off");
+    let behind = DVec3::new(3.5, 64.5, -4.0);
+    assert!(world.hung_banners(&content, behind, 8, 64).is_empty());
+    set(&mut world, &content, next, "strata:stone");
+    assert_eq!(world.hung_banners(&content, front, 8, 64).len(), 1);
 }

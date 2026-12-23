@@ -114,7 +114,7 @@ Par essence de bois sauf mention ; façon Minecraft, sauf ce qui est noté.
 | Chaise | 4 planches + 2 bâtons → 2 |
 | Table | 3 planches + 4 bâtons → 2 |
 | Étagère | 3 planches + 2 bâtons → 2 |
-| Tapis blanc | 2 laines → 3 |
+| Tapis (16 couleurs) | 2 blocs de laine → 3 |
 | Pot de fleurs | 3 terres cuites → 3 (Minecraft : 3 briques → 1) |
 | Chaîne | pépite, lingot, pépite de fer → 1 |
 
@@ -127,6 +127,36 @@ Par essence de bois sauf mention ; façon Minecraft, sauf ce qui est noté.
 | Distance du texte des panneaux | très bas 0, bas et DS 8, moyen 16, élevé 24, ultra 32 blocs |
 
 Règle vérifiée par un test sur toutes les familles : aucun aller-retour entre établi, tailleur et four ne rend plus de matière qu'il n'en prend. Combustibles : escalier et poutre en bois 300 ticks, dalle en bois 150. Portées en surplomb : celles du matériau (briques 6, briques de boue 4, grès rouge 3).
+
+### Couleurs, tableaux et bannières (v0.3, jalon 16c, `dyes/`, `recipes/`)
+
+Seize teintures : blanc, gris clair, gris, noir, marron, rouge, orange, jaune, vert clair, vert, cyan, bleu clair, bleu, violet, magenta, rose.
+
+| Teinture | Source (1 → 1) |
+|---|---|
+| Blanche, rouge, jaune, bleue, violette | pâquerette, coquelicot, pissenlit, bleuet, lavande |
+| Marron, noire | champignon brun, charbon (ou charbon de bois) |
+| Orange, cyan | roche ferrugineuse, roche vert-de-gris |
+| Verte | four : 1 cactus |
+| Gris clair, grise, vert clair, bleu clair, magenta, rose | mélange de 2 teintures → 2 |
+| Orange, verte, cyan, violette, marron | aussi par mélange de 2 → 2 |
+
+| Objet | Établi |
+|---|---|
+| Bloc de laine blanche | 4 laines → 4 (la laine vient du métier à tisser : 4 fibres) |
+| Laine, terre cuite, verre teints | 8 blocs de n'importe quelle couleur + 1 teinture → 8 |
+| Poudre de béton | 4 sables + 4 graviers + 1 teinture → 8 ; durcit au contact de l'eau |
+| Tableau | 7 bâtons + 1 bloc de laine + 1 teinture → 1 |
+| Bannière | 6 blocs de laine d'une couleur + 1 bâton → 1 |
+| Métier à bannières | 2 bâtons + 1 bloc de laine + 3 planches → 1 |
+
+| Valeur | Base |
+|---|---|
+| Couche de bannière | 1 teinture ; 6 couches au plus ; 16 motifs |
+| Copie d'une bannière | 1 bannière unie de la même couleur, sans teinture |
+| Images de tableau | 11, de 1 × 1 à 4 × 2 blocs ; changer d'image est gratuit |
+| Motifs de bannières visibles | 3 fois la distance des panneaux ; même plafond de nombre par préréglage |
+| Laine, tapis, bannières, tableaux | inflammables ; terre cuite, béton et verre ne brûlent pas |
 
 ## Cuisson et combustibles (v0.3, `cooking/`, `fuels/`)
 

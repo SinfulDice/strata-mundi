@@ -142,8 +142,8 @@ impl ClientWorld {
         faces
     }
 
-    /// The patterns of the `count` nearest banners seen from their front within `distance`
-    /// blocks, like the writing of signs.
+    /// The patterns of the `count` nearest banners seen from their front, `distance` being
+    /// how far signs are read.
     pub fn hung_banners(
         &self,
         content: &Content,
@@ -152,6 +152,7 @@ impl ClientWorld {
         count: u32,
     ) -> Vec<HungBanner> {
         let mut banners = Vec::new();
+        let distance = distance * BANNER_REACH;
         for (pos, shown) in self.displays.near(camera, distance) {
             let form = (content.blocks.get(self.block_at(pos))).and_then(|b| b.form);
             let (Shown::Banner(layers), Some(state)) = (shown, form.and_then(Form::banner)) else {
@@ -171,6 +172,9 @@ impl ClientWorld {
         banners
     }
 }
+
+/// A pattern is made out from further than writing, for a few rectangles only.
+const BANNER_REACH: u32 = 3;
 
 /// Whether the camera is on the side `front` of `centre`.
 fn is_before(camera: DVec3, centre: DVec3, front: Face) -> bool {

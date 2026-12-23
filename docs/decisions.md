@@ -1212,3 +1212,38 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
   - **Données de case par colonne** : `BlockEntities` devient un type qui tient aussi l'index par colonne ; il ne se modifie que par ses fonctions.
   - **Écrire un panneau** : le droit de casser est revérifié à l'écriture, sauf sur le panneau qu'on vient de poser. Mourir perd le texte non envoyé (le serveur n'accepte rien d'un mort).
   - **Couches de textures** (corrige la note du J16a) : le client demande la limite réelle de la carte ; le pack compte maintenant 557 couches. Si la carte en a moins, les animations et variantes qui ne tiennent pas sont abandonnées et une texture absente montre l'image « texture manquante », jamais celle d'un autre bloc, avec un avertissement clair au journal. Plusieurs tableaux : écarté, chaque face coûterait un choix de tableau pour des cartes qui n'existent presque plus. Vérifié en bridant la limite à 300.
+
+## D139 — Une teinte au rendu plutôt qu'une image par couleur (v0.3, jalon 16c)
+
+- Un bloc coloré garde un identifiant par couleur (`strata:red_wool`), mais les seize partagent **une texture grise** multipliée par la couleur de la teinture (`Paint.tint`), dans le maillage, les modèles, les particules et les icônes. Un pixel d'alpha 254 n'est jamais teint (hampe d'une bannière).
+- `dyes/*.ron` : couleur, ordre, objet. Une famille qui déclare `colors` est déclinée dans toutes les teintures des packs. L'ordre des teintures est celui des listes (créatif, livre).
+- **Mesures** : 557 couches avant, **634** après (dont 35 environ pour les tableaux et 16 pour les motifs) ; une image par couleur en aurait demandé environ 100 de plus. Mémoire du tableau en 16 × 16 avec mipmaps : 0,73 Mio → 0,83 Mio. États : 3 437 → **6 001**. Objets-blocs : 304 → **497**.
+- `white_carpet`, `white_terracotta`, `orange_`, `yellow_` et `red_terracotta` gardent leur identifiant : les anciens mondes ne changent pas.
+- La laine du métier à tisser (`strata:wool`) reste un ingrédient ; le bloc est `white_wool`, fait de quatre laines.
+- Terre cuite et béton ont dalle, escalier et muret ; laine : tapis et bannière ; verre et poudre : le bloc seul.
+
+## D140 — Teintures, toutes accessibles (v0.3, jalon 16c)
+
+- **Aucune source ajoutée** : fleurs, champignon, cactus, charbon et deux roches suffisent. Un test (`worldgen/tests/dyes.rs`) génère des colonnes, part de ce qu'elles contiennent, applique les recettes et exige les seize.
+- Mélanges de deux teintures donnant deux : ni gain ni perte. Un test interdit tout gain de matière par aller-retour.
+- Apprendre une couleur d'une famille apprend les autres (groupe de recettes). Progrès « fleur » et « première teinture » pour découvrir le reste sans wiki.
+
+## D141 — Béton : poudre durcie par l'eau (v0.3, jalon 16c)
+
+- Champ `hardens` d'un bloc : au contact de l'eau, la mise à jour de blocs le remplace. La poudre tombe comme le sable et durcit où elle s'arrête. Lave et autres liquides : sans effet.
+
+## D142 — Tableaux (v0.3, jalon 16c)
+
+- Un seul objet. Chaque image est un bloc du pack (`blocks/painting*.ron`) avec sa taille et son dessin (formes simples peintes au chargement) ; un état par morceau et par côté, donc rien à garder à côté du bloc.
+- À la pose, la première image ; **utiliser** le tableau passe à la suivante qui tient sur le mur libre, sans coût. Casse, mur perdu ou feu : l'ensemble part, comme les moitiés d'une porte (D135), et rend un tableau au plus.
+- Pas de titre : seulement des noms descriptifs. Aucun lore.
+
+## D143 — Bannières et métier (v0.3, jalon 16c)
+
+- Couches = liste (motif, teinture) dans les données de la pile, puis de la case (`strata:banner_layers`), donc coffre, sauvegarde et objet au sol sans code en plus. À la lecture, motifs ou teintures inconnus sont écartés et la liste coupée à six.
+- **Hauteur d'un bloc**, et non deux : aucune moitié à lier. Le dos est uni.
+- Le métier est un poste comme le tailleur : trois cases, liste de choix (`ChooseCut`), résultat ; aucun message nouveau côté client. Le serveur vérifie poste, portée, choix et ingrédients. La troisième case copie une bannière sur une bannière unie.
+- `BlockDisplay::Banner` décrit les motifs d'une case. **`PROTOCOL_VERSION` 20.**
+- **Dessin** : un rectangle teint par couche, dans le tampon de l'encre des panneaux (refait seulement quand la vue change), même plafond de nombre par préréglage. Distance triple de celle des panneaux : un motif se reconnaît de plus loin que du texte et ne coûte que six rectangles. 0 coupe tout.
+- **Pas fait** : lits colorés (un lit a deux moitiés et ses propres textures, à redessiner en gris) ; motifs sur la bannière au sol ou en main (la bannière unie y est montrée ; l'inventaire et l'infobulle les montrent).
+- **Tests (J16c)** : `core/families/colors_tests.rs`, `core/crafting/banner_loom_tests.rs`, `core/updates/hardening_tests.rs`, `worldgen/tests/dyes.rs`, `server/game/{paintings,banners}_tests.rs`, `client/{banner_cloth,world/displays}`. Scènes `colours.ron` et `paintings.ron` ; captures `screenshots/v0.3-{colours,banner-loom,paintings}-{ultra,ds}.png`.
