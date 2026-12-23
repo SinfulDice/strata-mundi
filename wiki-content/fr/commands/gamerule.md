@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort (ici et hors de Terra), hardcore (lecture seule : il se choisit à la création), monstres, aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, sorts, bestiaire, histoire), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides et feu.
+`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort, hardcore (lecture seule : il se choisit à la création), aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, notes), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides et feu.
 
 ## Syntaxe
 
@@ -8,7 +8,7 @@
 - `/gamerule <règle>` : affiche la valeur d'une règle.
 - `/gamerule <règle> <valeur>` : la change.
 
-Les règles oui/non prennent `true` ou `false` (`on` et `off` marchent aussi). `on_death` prend `drop`, `tomb` ou `keep` ; `away_death` prend `drop` ou `tomb` ; `durability` prend `break` ou `keep` ; `needs_rate` un pourcentage de 10 à 1000 ; `item_lifetime` un nombre de secondes (0 : pour toujours) ou `default` (la durée normale).
+Les règles oui/non prennent `true` ou `false` (`on` et `off` marchent aussi). `on_death` prend `drop`, `tomb` ou `keep` ; `durability` prend `break` ou `keep` ; `needs_rate` un pourcentage de 10 à 1000 ; `item_lifetime` un nombre de secondes (0 : pour toujours) ou `default` (la durée normale).
 
 ## Exemples
 

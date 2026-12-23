@@ -5,7 +5,7 @@ use super::{CreateForm, Page};
 use crate::screens::menu::Shared;
 use crate::ui::ScreenModel;
 use strata_core::inventory::DurabilityMode;
-use strata_core::survival::{AwayDeath, SurvivalOptions};
+use strata_core::survival::SurvivalOptions;
 
 /// Seconds items stay on the ground, offered in turn (`None`: as the packs say, 0:
 /// forever).
@@ -62,14 +62,11 @@ impl WorldOptionsModel<'_> {
             "structure" => &mut form.structural_integrity,
             "recipes" => &mut form.discover_recipes,
             "stats" => &mut form.discovery.stats,
-            "spells" => &mut form.discovery.spells,
-            "bestiary" => &mut form.discovery.bestiary,
             "lore" => &mut form.discovery.lore,
             "gear_mobility" => &mut form.gear_mobility,
             "storage_magnets" => &mut form.storage_magnets,
             "start_camp" => &mut form.start_camp,
             "advancements" => &mut form.advancements,
-            "monsters" => &mut form.monsters,
             "hunger" => &mut form.survival.hunger,
             "thirst" => &mut form.survival.thirst,
             "stamina" => &mut form.survival.stamina,
@@ -94,8 +91,6 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "structure" => self.toggle("ui-new-world-structure", "on", form.structural_integrity),
             "recipes" => self.toggle("ui-new-world-recipes", "discover", form.discover_recipes),
             "stats" => self.toggle("ui-new-world-stats", "discover", discovery.stats),
-            "spells" => self.toggle("ui-new-world-spells", "discover", discovery.spells),
-            "bestiary" => self.toggle("ui-new-world-bestiary", "discover", discovery.bestiary),
             "lore" => self.toggle("ui-new-world-lore", "discover", discovery.lore),
             "durability" => {
                 let keep = form.durability == DurabilityMode::KeepBroken;
@@ -107,7 +102,6 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "storage_magnets" => {
                 self.toggle("ui-new-world-magnets", "allowed", form.storage_magnets)
             }
-            "monsters" => self.toggle("ui-new-world-monsters", "on", form.monsters),
             "start_camp" => self.toggle("ui-new-world-start-camp", "on", form.start_camp),
             "advancements" => self.toggle("ui-new-world-advancements", "on", form.advancements),
             "hunger" => self.toggle("ui-new-world-hunger", "on", survival.hunger),
@@ -120,10 +114,6 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 &[("rate", survival.rate.to_string())],
             ),
             "item_lifetime" => self.item_lifetime(),
-            "away_death" => self.shared.tr_with(
-                "ui-new-world-away-death",
-                &[("mode", form.away_death.name().to_owned())],
-            ),
             _ => return None,
         })
     }
@@ -143,7 +133,6 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 let (spread, destroy) = next(&FIRE_STATES, (form.fire_spread, form.fire_destroy));
                 (form.fire_spread, form.fire_destroy) = (spread, destroy);
             }
-            "away_death" => form.away_death = next(&AwayDeath::ALL, form.away_death),
             "durability" => {
                 form.durability = match form.durability {
                     DurabilityMode::Break => DurabilityMode::KeepBroken,

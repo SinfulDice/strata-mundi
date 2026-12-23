@@ -34,9 +34,9 @@ ui-new-world-fluids = Fluides : { $flow ->
         [on] ils coulent
        *[off] figés
     }
-ui-new-world-day-cycle = Cycle jour/nuit : { $cycle ->
-        [on] activé
-       *[off] heure figée
+ui-new-world-day-cycle = Jour et nuit : { $cycle ->
+        [on] oui
+       *[off] figés
     }
 ui-new-world-fire = Feu : { $fire ->
         [all] se propage, détruit
@@ -53,7 +53,7 @@ ui-new-world-recipes = Recettes : { $discover ->
        *[off] toutes connues
     }
 ui-new-world-durability = Objets usés : { $keep ->
-        [on] gardés jusqu'à réparation
+        [on] à réparer
        *[off] se cassent
     }
 ui-new-world-gear-mobility = Mobilité (équipement) : { $allowed ->

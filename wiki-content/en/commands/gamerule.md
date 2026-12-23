@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death (here and outside Terra), hardcore (read only: chosen at creation), monsters, storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, spells, bestiary, history), equipment mobility, worn-out items, day/night cycle, liquids and fire.
+`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death, hardcore (read only: chosen at creation), storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, notes), equipment mobility, worn-out items, day/night cycle, liquids and fire.
 
 ## Syntax
 
@@ -8,7 +8,7 @@
 - `/gamerule <rule>`: shows a rule's value.
 - `/gamerule <rule> <value>`: changes it.
 
-Yes/no rules take `true` or `false` (`on` and `off` work too). `on_death` takes `drop`, `tomb` or `keep`; `away_death` takes `drop` or `tomb`; `durability` takes `break` or `keep`; `needs_rate` a percentage from 10 to 1000; `item_lifetime` a number of seconds (0: forever) or `default` (the usual time).
+Yes/no rules take `true` or `false` (`on` and `off` work too). `on_death` takes `drop`, `tomb` or `keep`; `durability` takes `break` or `keep`; `needs_rate` a percentage from 10 to 1000; `item_lifetime` a number of seconds (0: forever) or `default` (the usual time).
 
 ## Examples
 

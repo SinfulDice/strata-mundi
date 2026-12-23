@@ -62,11 +62,16 @@ impl Game {
         }
     }
 
-    fn send_journal(&mut self, open: Option<Identifier>) {
-        self.messages.push(ServerMessage::Journal {
-            lines: self.journal.clone(),
-            open,
-        });
+    /// The notes read, then the others when the world's history is all known (world
+    /// option, creative); the save only keeps those read.
+    pub(super) fn send_journal(&mut self, open: Option<Identifier>) {
+        let mut lines = self.journal.clone();
+        if !self.discovery().lore {
+            let unread =
+                (self.rules.messages.messages.keys()).filter(|id| !self.journal.contains(id));
+            lines.extend(unread.cloned());
+        }
+        self.messages.push(ServerMessage::Journal { lines, open });
     }
 
     /// Reads the note in this player slot (the hand or the off hand).

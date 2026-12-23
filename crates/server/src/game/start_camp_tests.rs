@@ -287,3 +287,33 @@ fn a_map_read_in_another_dimension_marks_the_place_in_its_own() {
         .collect();
     assert!(!kinds.contains(&"strata:marked".to_owned()), "{kinds:?}");
 }
+
+fn told_journal(w: &mut World) -> Vec<strata_core::id::Identifier> {
+    (w.game.take_messages().into_iter())
+        .filter_map(|message| match message {
+            ServerMessage::Journal { lines, .. } => Some(lines),
+            _ => None,
+        })
+        .next_back()
+        .unwrap()
+}
+
+#[test]
+fn every_note_is_known_when_the_history_is_not_to_discover() {
+    use strata_core::discovery::Discovery;
+    let mut w = survival();
+    w.game.write_journal(&[id("strata:camp_note")]);
+    assert_eq!(told_journal(&mut w), [id("strata:camp_note")]);
+    w.game.set_discovery(Discovery {
+        lore: false,
+        ..Discovery::default()
+    });
+    let all = told_journal(&mut w);
+    assert_eq!(all.len(), w.content.messages.messages.len());
+    assert_eq!(all[0], id("strata:camp_note"), "those read come first");
+    assert_eq!(w.game.journal(), [id("strata:camp_note")], "saved as read");
+    w.game.set_discovery(Discovery::default());
+    assert_eq!(told_journal(&mut w).len(), 1);
+    w.game.set_mode(GameMode::Creative);
+    assert_eq!(told_journal(&mut w).len(), all.len(), "creative knows all");
+}

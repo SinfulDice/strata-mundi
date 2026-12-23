@@ -96,6 +96,7 @@ impl Game {
     fn send_discovery(&mut self) {
         let discovery = self.discovery();
         self.messages.push(ServerMessage::Discovery(discovery));
+        self.send_journal(None);
     }
 
     /// World option: seconds items stay on the ground (`None`: as the packs say).

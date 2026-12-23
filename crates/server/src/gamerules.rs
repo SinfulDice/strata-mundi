@@ -5,7 +5,7 @@
 use crate::game::Game;
 use crate::save::WorldMeta;
 use strata_core::inventory::DurabilityMode;
-use strata_core::survival::{AwayDeath, DeathItems};
+use strata_core::survival::DeathItems;
 use strata_protocol::gamerules::{GAME_RULES, RuleSpec};
 
 /// A world option seen as text.
@@ -57,16 +57,6 @@ impl RuleValue for DeathItems {
     }
 }
 
-impl RuleValue for AwayDeath {
-    fn show(&self) -> String {
-        self.name().to_owned()
-    }
-
-    fn set(&mut self, text: &str) -> bool {
-        Self::from_name(text).map(|value| *self = value).is_some()
-    }
-}
-
 impl RuleValue for DurabilityMode {
     fn show(&self) -> String {
         match self {
@@ -89,7 +79,7 @@ impl RuleValue for DurabilityMode {
 type Field = fn(&mut WorldMeta) -> &mut dyn RuleValue;
 
 /// The field of each rule, by name (same names as `GAME_RULES`).
-const FIELDS: [(&str, Field); 26] = [
+const FIELDS: [(&str, Field); 22] = [
     ("hunger", |m| &mut m.survival.hunger),
     ("thirst", |m| &mut m.survival.thirst),
     ("stamina", |m| &mut m.survival.stamina),
@@ -97,15 +87,11 @@ const FIELDS: [(&str, Field); 26] = [
     ("fall_damage", |m| &mut m.survival.fall_damage),
     ("needs_rate", |m| &mut m.survival.rate),
     ("on_death", |m| &mut m.on_death),
-    ("away_death", |m| &mut m.away_death),
     ("hardcore", |m| &mut m.hardcore),
-    ("monsters", |m| &mut m.monsters),
     ("storage_magnets", |m| &mut m.storage_magnets),
     ("item_lifetime", |m| &mut m.item_lifetime),
     ("discover_recipes", |m| &mut m.discover_recipes),
     ("discover_stats", |m| &mut m.discovery.stats),
-    ("discover_spells", |m| &mut m.discovery.spells),
-    ("discover_bestiary", |m| &mut m.discovery.bestiary),
     ("discover_lore", |m| &mut m.discovery.lore),
     ("gear_mobility", |m| &mut m.gear_mobility),
     ("durability", |m| &mut m.durability),

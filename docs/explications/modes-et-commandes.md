@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu** (survie, créatif, aventure), si les **commandes de triche** sont permises, le **hardcore**, puis, sur la page « Plus d'options », chaque règle de survie (faim, soif, endurance, température, chutes, vitesse des besoins, monstres), chaque règle du monde (fluides, jour/nuit, feu, objets usés, mobilité, aimants, durée des objets au sol, affaires à la mort hors de Terra) et ce qui reste **à découvrir** (recettes, statistiques, sorts, bestiaire, histoire). En jeu, `/gamemode` et `/gamerule` changent tout cela ; un monde où l'on a triché est marqué dans la liste, sans que rien soit bloqué.
+Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu** (survie, créatif, aventure), si les **commandes de triche** sont permises, le **hardcore**, puis, sur la page « Plus d'options », chaque règle de survie (faim, soif, endurance, température, chutes, vitesse des besoins), chaque règle du monde (fluides, jour/nuit, feu, objets usés, mobilité, aimants, durée des objets au sol) et ce qui reste **à découvrir** (recettes, statistiques, sorts, bestiaire, histoire). En jeu, `/gamemode` et `/gamerule` changent tout cela ; un monde où l'on a triché est marqué dans la liste, sans que rien soit bloqué.
 
 ## Comment ça marche
 
@@ -45,6 +45,8 @@ Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut c
 Une seule vie, sans commandes de triche (les deux s'excluent à la création ; `/gamerule hardcore` est en lecture seule). Dès la mort, le monde est **verrouillé** et sauvegardé aussitôt : quitter ne l'annule pas. L'écran propose **Regarder (spectateur)** au lieu de Réapparaître : le joueur reste là où il est tombé, en spectateur, et le monde est **verrouillé** (`locked` dans `world.ron`) : `/gamemode` est refusé, et à la réouverture on est encore spectateur. La liste des mondes montre un **cœur rouge** pour un monde hardcore, **gris** une fois verrouillé.
 
 ### Savoir à découvrir
+
+**Options sans effet pour l'instant** : monstres (v0.4), bestiaire (v0.4), sorts (v0.9) et mort hors de Terra (v0.10) restent enregistrés dans le monde, mais ne sont montrés ni à la création ni par `/gamerule`. Une option visible doit toujours faire quelque chose ; elles reviendront avec leur contenu. Les **notes** (`discover_lore`), elles, marchent : tout connu, l'onglet Notes du journal montre aussi celles qu'on n'a pas lues. La sauvegarde ne garde que les notes vraiment lues : réactiver l'option cache de nouveau les autres.
 
 `WorldMeta::discovery` garde, pour les statistiques, les sorts, le bestiaire et l'histoire, s'ils sont à découvrir ou tous connus (les recettes ont leur option depuis le jalon 3). En créatif tout est connu. Le serveur envoie au client ce qui reste à découvrir (`ServerMessage::Discovery`, rangé dans `Gameplay::discovery`) ; le jalon 13 branchera le vrai savoir sur les statistiques : `Content::stats_known` (le seul point qui décide d'afficher une statistique) devra consulter `Discovery::stats_known`.
 

@@ -24,7 +24,7 @@ You **fly through blocks**, nothing hurts you, you touch nothing (no breaking, p
 
 ## World options
 
-At creation, the **More options…** page sets each point: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, monsters, liquids, day and night, fire, worn-out items, equipment mobility, storage magnets, how long items stay on the ground, belongings at death outside Terra, and what is **to discover** or **all known** (recipes, statistics, spells, bestiary, history). In game, `/gamerule` reads and changes these options.
+At creation, the **More options…** page sets each point: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, liquids, day and night, fire, worn-out items, equipment mobility, storage magnets, how long items stay on the ground, and what is **to discover** or **all known** (recipes, statistics, notes). In game, `/gamerule` reads and changes these options.
 
 ## Allowed commands
 

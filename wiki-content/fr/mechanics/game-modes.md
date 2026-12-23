@@ -24,7 +24,7 @@ On **vole à travers les blocs**, on ne subit rien, on ne touche à rien (ni cas
 
 ## Options du monde
 
-À la création, la page **Plus d'options…** règle chaque point : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, monstres, fluides, jour et nuit, feu, objets usés, mobilité de l'équipement, aimants de rangement, durée des objets au sol, affaires à la mort hors de Terra, et ce qui est **à découvrir** ou **tout connu** (recettes, statistiques, sorts, bestiaire, histoire). En jeu, `/gamerule` lit et change ces options.
+À la création, la page **Plus d'options…** règle chaque point : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, fluides, jour et nuit, feu, objets usés, mobilité de l'équipement, aimants de rangement, durée des objets au sol, et ce qui est **à découvrir** ou **tout connu** (recettes, statistiques, notes). En jeu, `/gamerule` lit et change ces options.
 
 ## Commandes autorisées
 

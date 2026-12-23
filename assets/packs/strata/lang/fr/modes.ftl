@@ -13,30 +13,14 @@ ui-new-world-fall-damage = Chutes : { $on ->
         [on] blessent
        *[off] sans dégâts
     }
-ui-new-world-monsters = Monstres : { $on ->
-        [on] oui
-       *[off] non
-    }
 ui-new-world-items-default = Objets au sol : normal
 ui-new-world-items-forever = Objets au sol : toujours
 ui-new-world-items-minutes = Objets au sol : { $minutes } min
-ui-new-world-away-death = Mort hors Terra : { $mode ->
-        [tomb] tombe
-       *[drop] sur place
-    }
 ui-new-world-stats = Stats : { $discover ->
         [on] à découvrir
        *[off] connues
     }
-ui-new-world-spells = Sorts : { $discover ->
-        [on] à découvrir
-       *[off] connus
-    }
-ui-new-world-bestiary = Bestiaire : { $discover ->
-        [on] à découvrir
-       *[off] connu
-    }
-ui-new-world-lore = Histoire : { $discover ->
+ui-new-world-lore = Notes : { $discover ->
         [on] à découvrir
        *[off] connue
     }

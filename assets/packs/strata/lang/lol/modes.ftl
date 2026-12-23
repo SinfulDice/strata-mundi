@@ -13,30 +13,14 @@ ui-new-world-fall-damage = FALLZ: { $on ->
         [on] OUCH
        *[off] NO OUCH
     }
-ui-new-world-monsters = SCARY THINGZ: { $on ->
-        [on] YESH
-       *[off] NOPE
-    }
 ui-new-world-items-default = FLOOR STUFFZ: NORMAL
 ui-new-world-items-forever = FLOOR STUFFZ: 4EVR
 ui-new-world-items-minutes = FLOOR STUFFZ: { $minutes } MIN
-ui-new-world-away-death = DED OUT TERRA: { $mode ->
-        [tomb] SLEEPY ROCK
-       *[drop] STAYZ THAR
-    }
 ui-new-world-stats = NUMBRZ: { $discover ->
         [on] FIND
        *[off] KNOW
     }
-ui-new-world-spells = MAGICZ: { $discover ->
-        [on] FIND
-       *[off] KNOW
-    }
-ui-new-world-bestiary = CRITTRZ: { $discover ->
-        [on] FIND
-       *[off] KNOW
-    }
-ui-new-world-lore = OLD STORIEZ: { $discover ->
+ui-new-world-lore = NOETZ: { $discover ->
         [on] FIND
        *[off] KNOW
     }

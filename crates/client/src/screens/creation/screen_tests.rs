@@ -6,7 +6,7 @@ use crate::screens::console::ConsoleLog;
 use crate::screens::menu::{self, Menu};
 use crate::settings::Settings;
 use crate::ui::{
-    Direction, Hit, Painter, Rect, UiAssets, UiAtlas, UiContext, draw_screen, navigate,
+    Direction, Hit, HitKind, Painter, Rect, UiAssets, UiAtlas, UiContext, draw_screen, navigate,
 };
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -77,36 +77,67 @@ fn fixture() -> Fixture {
     }
 }
 
+fn no_labels(_: crate::input::Action) -> (String, String) {
+    Default::default()
+}
+
+fn shared<'a>(
+    content: &'a Content,
+    settings: &'a mut Settings,
+    console: &'a ConsoleLog,
+    generation: &'a GenerationSources,
+    effects: &'a mut Vec<Effect>,
+) -> Shared<'a> {
+    Shared {
+        content,
+        settings,
+        worlds: &[],
+        icons: &[],
+        inventory: None,
+        container: None,
+        crafting: None,
+        levels: None,
+        focus: None,
+        key_labels: &no_labels,
+        newer_version: None,
+        console,
+        packs: &[],
+        generation,
+        statistics: None,
+        knowledge: None,
+        places: Default::default(),
+        progress: None,
+        effects,
+    }
+}
+
 impl Fixture {
     /// Draws `menu` on the smallest supported screen; returns its interactive elements.
     fn hits(&mut self, menu: &mut Menu) -> Vec<Hit> {
-        let key_labels = |_| (String::new(), String::new());
+        self.draw(menu, Rect::new(0, 0, 320, 220), |hits, _, _| hits)
+    }
+
+    /// Draws `menu` on `screen`, then lets `read` look at it.
+    fn draw<R>(
+        &mut self,
+        menu: &mut Menu,
+        screen: Rect,
+        read: impl FnOnce(Vec<Hit>, &dyn ScreenModel, &Painter) -> R,
+    ) -> R {
+        let language = self.settings.interface.language.clone();
         let key_label = |name: &str| name.to_owned();
-        let shared = Shared {
-            content: &self.content,
-            settings: &mut self.settings,
-            worlds: &[],
-            icons: &[],
-            inventory: None,
-            container: None,
-            crafting: None,
-            levels: None,
-            focus: None,
-            key_labels: &key_labels,
-            newer_version: None,
-            console: &self.console,
-            packs: &[],
-            generation: &self.generation,
-            statistics: None,
-            knowledge: None,
-            places: Default::default(),
-            progress: None,
-            effects: &mut Vec::new(),
-        };
+        let mut effects = Vec::new();
+        let shared = shared(
+            &self.content,
+            &mut self.settings,
+            &self.console,
+            &self.generation,
+            &mut effects,
+        );
         let ctx = UiContext {
             theme: &self.ui.theme,
             translations: &self.content.translations,
-            language: "fr",
+            language: &language,
             key_label: &key_label,
             offsets: None,
             editing: false,
@@ -115,34 +146,32 @@ impl Fixture {
         let def = menu.def(&self.ui.screens);
         let model = menu::model(menu, shared);
         let mut painter = Painter::new(&self.atlas, 1);
-        let screen = Rect::new(0, 0, 320, 220);
-        draw_screen(def, &mut painter, model.as_ref(), &ctx, screen, None)
+        let hits = draw_screen(def, &mut painter, model.as_ref(), &ctx, screen, None);
+        read(hits, model.as_ref(), &painter)
     }
 
     fn form(&mut self) -> CreateForm {
-        let key_labels = |_| (String::new(), String::new());
-        let shared = Shared {
-            content: &self.content,
-            settings: &mut self.settings,
-            worlds: &[],
-            icons: &[],
-            inventory: None,
-            container: None,
-            crafting: None,
-            levels: None,
-            focus: None,
-            key_labels: &key_labels,
-            newer_version: None,
-            console: &self.console,
-            packs: &[],
-            generation: &self.generation,
-            statistics: None,
-            knowledge: None,
-            places: Default::default(),
-            progress: None,
-            effects: &mut Vec::new(),
-        };
+        let mut effects = Vec::new();
+        let shared = shared(
+            &self.content,
+            &mut self.settings,
+            &self.console,
+            &self.generation,
+            &mut effects,
+        );
         CreateForm::new(&shared)
+    }
+
+    fn press(&mut self, menu: &mut Menu, id: &str) {
+        let mut effects = Vec::new();
+        let shared = shared(
+            &self.content,
+            &mut self.settings,
+            &self.console,
+            &self.generation,
+            &mut effects,
+        );
+        menu::model(menu, shared).activate(id, 0);
     }
 }
 
@@ -191,7 +220,6 @@ fn every_element_of_the_creation_pages_is_reachable() {
         "hunger",
         "fall_damage",
         "item_lifetime",
-        "away_death",
         "lore",
         "advancements",
         "done",
@@ -237,6 +265,54 @@ fn every_element_of_the_creation_pages_is_reachable() {
     assert!(ids(&hits).contains("biomes"));
     assert!(!ids(&hits).contains("layers"));
     assert_all_reachable(&hits, "single biome");
+}
+
+/// The captions wider than their button, two pixels kept free on each side.
+fn overflowing(hits: Vec<Hit>, model: &dyn ScreenModel, painter: &Painter) -> Vec<String> {
+    let buttons = hits.iter().filter(|hit| hit.kind == HitKind::Button);
+    buttons
+        .filter_map(|hit| Some((hit, model.text(&hit.id)?)))
+        .filter(|(hit, text)| painter.text_width(text) + 4 > hit.rect.w)
+        .map(|(_, text)| text)
+        .collect()
+}
+
+#[test]
+fn every_value_of_more_options_fits_its_button_at_800_by_480() {
+    let mut fixture = fixture();
+    let scale = crate::ui::auto_scale(800, 480, 8);
+    let screen = Rect::new(0, 0, 800 / scale, 480 / scale);
+    let mut all = BTreeSet::new();
+    for language in ["fr", "en", "lol"] {
+        fixture.settings.interface.language = language.to_owned();
+        let mut form = fixture.form();
+        form.page = Page::Options;
+        let mut menu = Menu::CreateWorld(Box::new(form));
+        // No option has more than eight values: every one comes up.
+        for _ in 0..8 {
+            let wide = fixture.draw(&mut menu, screen, overflowing);
+            all.extend(wide);
+            for hit in fixture.hits(&mut menu) {
+                if hit.id != "done" {
+                    fixture.press(&mut menu, &hit.id);
+                }
+            }
+        }
+    }
+    assert!(all.is_empty(), "{all:#?}");
+}
+
+#[test]
+fn options_without_effect_yet_are_not_offered() {
+    let mut fixture = fixture();
+    let mut form = fixture.form();
+    form.page = Page::Options;
+    let hits = fixture.hits(&mut Menu::CreateWorld(Box::new(form)));
+    for id in ["monsters", "away_death", "spells", "bestiary"] {
+        assert!(!ids(&hits).contains(id), "{id}");
+        let rule = strata_protocol::gamerules::GAME_RULES.iter();
+        assert!(rule.clone().all(|r| !r.name.ends_with(id)), "{id}");
+    }
 }
 
 #[test]
