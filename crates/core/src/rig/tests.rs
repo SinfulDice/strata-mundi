@@ -41,7 +41,7 @@ fn make(rig: &str, animation: &str) -> Result<Rig, String> {
     animation.validate()?;
     let mut rig = build::build(&def)?;
     rig.motion = Motion::bind(&animation, &def, &rig.bones)?;
-    rig.radius = build::radius(&rig);
+    rig.measure();
     Ok(rig)
 }
 
@@ -267,7 +267,7 @@ fn a_pose_never_jumps() {
 }
 
 #[test]
-fn movements_stay_within_the_amplitudes_and_the_radius() {
+fn movements_stay_within_the_amplitudes() {
     let rig = rig();
     let (arm, hand) = (rig.bone("arm").unwrap(), rig.bone("hand").unwrap());
     play_a_life(&rig, 0.01, |_, state| {
@@ -281,10 +281,41 @@ fn movements_stay_within_the_amplitudes_and_the_radius() {
         // Look, attack fading under the next one.
         assert!(hand.x.abs() <= (30.0 + 160.01_f32).to_radians());
         assert!(hand.y.abs() <= 60.01_f32.to_radians());
-        for corner in corners(&rig, &pose(&rig, state)) {
-            assert!(corner.length() <= rig.radius);
-        }
     });
+}
+
+/// The rigs of the base pack.
+fn packed() -> Vec<Rig> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+    let packs = PackSet::discover(&dir, &mut Vec::new());
+    let content = crate::content::Content::load(&packs, &PackSet::default()).0;
+    content.rigs.iter().map(|(_, _, rig)| rig.clone()).collect()
+}
+
+#[test]
+fn the_reach_holds_every_pose_and_fits_the_living() {
+    let packed = packed();
+    assert!(packed.len() >= 2);
+    for rig in packed.iter().chain([&rig()]) {
+        let [alive, dying] = [false, true].map(|dying| rig.reach(dying));
+        play_a_life(rig, 0.01, |time, state| {
+            // The dead of `play_a_life` start at 7.5 s.
+            let reach = if time > 7.5 { dying } else { alive };
+            for corner in corners(rig, &pose(rig, state)) {
+                assert!(corner.x.hypot(corner.z) <= reach.radius + 1e-4, "{time}");
+                assert!(corner.y >= reach.bottom - 1e-4, "{time}: {corner}");
+                assert!(corner.y <= reach.top + 1e-4, "{time}: {corner}");
+            }
+        });
+    }
+    for rig in &packed {
+        let mut rest = Vec::new();
+        rig.rest_pose(&mut rest);
+        let still = corners(rig, &rest);
+        let wide = still.iter().map(|c| c.x.hypot(c.z)).fold(0.0, f32::max);
+        let alive = rig.reach(false);
+        assert!(alive.radius < wide + 1.1, "{alive:?} for {wide} at rest");
+    }
 }
 
 #[test]

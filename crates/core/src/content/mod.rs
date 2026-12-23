@@ -208,9 +208,9 @@ impl Content {
         };
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
-        let entities = entity::load_entities(packs, &textures, &mut errors);
         let skins = skins::load_skins(&presentation, &palette, &mut errors);
         let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
+        let entities = entity::load_entities(packs, &textures, &rigs, &mut errors);
         let gear = Gear::load(packs, &mut errors);
         let known = item::Known {
             blocks: &blocks,

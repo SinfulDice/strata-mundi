@@ -88,6 +88,8 @@ fn broken_rigs_are_told_and_never_stop_the_game() {
         "loop.ron: cannot recolor `base:blue`: it is a recolor",
         "tiny.png: skin is 4×4 px",
         "stuck.ron: speeds",
+        "ghost.ron: unknown rig `base:nope`",
+        "both.ron: an entity has either a `rig`, or a `model` and its `texture`",
     ];
     for message in expected {
         assert!(
@@ -101,6 +103,19 @@ fn broken_rigs_are_told_and_never_stop_the_game() {
     }
     assert_eq!(swing(rig(&content, "broken:no_animation")), 0.0);
     assert!(content.rigs.key(&"broken:wide".parse().unwrap()).is_none());
+}
+
+#[test]
+fn a_species_names_its_rig_and_outlives_a_broken_one() {
+    let (content, _) = load(&["base", "broken"]);
+    let entity = |name: &str| content.entities.by_identifier(&name.parse().unwrap());
+    let beast = entity("base:beast").unwrap();
+    assert_eq!(beast.rig, content.rigs.key(&"base:beast".parse().unwrap()));
+    assert!(beast.rig.is_some() && beast.boxes.is_empty());
+    let ghost = entity("broken:ghost").unwrap();
+    assert!(ghost.rig.is_none());
+    assert_eq!(ghost.boxes[0].to, (4, 32, 4), "a box of its size");
+    assert!(entity("broken:both").is_none());
 }
 
 #[test]

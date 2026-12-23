@@ -51,7 +51,7 @@ pub fn build(def: &RigDef) -> Result<Rig, String> {
         cubes,
         skin: SkinId::MISSING,
         motion: Motion::default(),
-        radius: 0.0,
+        reach: Default::default(),
         texture_size: def.texture_size,
     })
 }
@@ -174,23 +174,4 @@ fn attachments(def: &RigDef, bones: &[Bone], scale: &Scale) -> Result<Vec<Attach
         });
     }
     Ok(built)
-}
-
-/// Bones only turn around their pivots and slide: lengths added along the chain bound
-/// every pose.
-pub fn radius(rig: &Rig) -> f32 {
-    let mut reach = Vec::with_capacity(rig.bones.len());
-    for (index, bone) in rig.bones.iter().enumerate() {
-        let (start, from) = match bone.parent {
-            Some(parent) => (reach[parent], rig.bones[parent].pivot),
-            None => (0.0, Vec3::ZERO),
-        };
-        reach.push(start + bone.pivot.distance(from) + rig.motion.farthest_slide(index));
-    }
-    let farthest = rig.cubes.iter().map(|cube| {
-        let pivot = rig.bones[cube.bone].pivot;
-        let (min, max) = cube.bounds();
-        reach[cube.bone] + (min - pivot).abs().max((max - pivot).abs()).length()
-    });
-    farthest.fold(0.0, f32::max)
 }

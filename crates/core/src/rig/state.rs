@@ -219,6 +219,18 @@ impl Action {
     }
 }
 
+/// Most weight a blow has while the one before it fades under it.
+pub(super) fn overlap(length: f32, blend: f32) -> f32 {
+    const STEPS: u32 = 64;
+    let step = blend / STEPS as f32;
+    let weight = |i: u32| {
+        let (start, end) = (i as f32 * step, (i + 1) as f32 * step);
+        // Both at their most within the step.
+        1.0 - start / blend + smooth(end / (length * EASE))
+    };
+    (0..STEPS).map(weight).fold(1.0, f32::max)
+}
+
 fn toward(value: &mut f32, on: bool, step: f32) {
     let step = if on { step } else { -step };
     *value = (*value + step).clamp(0.0, 1.0);

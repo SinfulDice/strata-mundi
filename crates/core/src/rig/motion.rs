@@ -2,6 +2,8 @@
 
 use super::Bone;
 use super::def::{AnimationDef, Channel, ClipDef, RigDef, TrackDef, Wave};
+use super::state::overlap;
+use glam::Vec3;
 
 const MAX_TRACKS: usize = 128;
 const MAX_AMOUNT: f32 = 360.0;
@@ -192,13 +194,59 @@ impl Motion {
         &self.clips[clip as usize]
     }
 
-    /// Most blocks the tracks can slide `bone` by, all playing at once.
-    pub(super) fn farthest_slide(&self, bone: usize) -> f32 {
-        let tracks = self.clips.iter().flat_map(|clip| &clip.tracks);
-        tracks
-            .filter(|t| t.bone == bone && t.channel.is_move())
-            .map(|t| t.center.abs() + t.amplitude.abs())
-            .sum()
+    /// How far `bone` can be moved. The weights of the lasting clips add up to 1, so the
+    /// farthest of them counts; the blows come on top.
+    pub(super) fn span(&self, bone: usize, dying: bool) -> Span {
+        let lasting = [Clip::Idle, Clip::Walk, Clip::Run, Clip::Air, Clip::Rest];
+        let last = if dying { Clip::Death } else { Clip::Idle };
+        let first = self.clip(last).span(bone);
+        let mut span = lasting.iter().fold(first, |widest, &clip| {
+            let span = self.clip(clip).span(bone);
+            Span {
+                angle: widest.angle.max(span.angle),
+                low: widest.low.min(span.low),
+                high: widest.high.max(span.high),
+            }
+        });
+        for clip in [Clip::Attack, Clip::Hurt] {
+            let clip = self.clip(clip);
+            let (blow, weight) = (clip.span(bone), overlap(clip.length, self.blend));
+            span.angle += blow.angle * weight;
+            span.low += blow.low.min(Vec3::ZERO) * weight;
+            span.high += blow.high.max(Vec3::ZERO) * weight;
+        }
+        let looks = self.looks.iter().filter(|look| look.bone == bone);
+        span.angle += looks.map(|look| look.max_pitch + look.max_yaw).sum::<f32>();
+        span
+    }
+}
+
+/// Most radians a bone turns by, and its slides in blocks.
+#[derive(Debug, Clone, Copy, Default)]
+pub(super) struct Span {
+    pub angle: f32,
+    pub low: Vec3,
+    pub high: Vec3,
+}
+
+impl BoundClip {
+    fn span(&self, bone: usize) -> Span {
+        let mut span = Span::default();
+        for track in self.tracks.iter().filter(|t| t.bone == bone) {
+            let (center, sweep) = (track.center, track.amplitude.abs());
+            let axis = match track.channel {
+                Channel::X => Vec3::X,
+                Channel::Y => Vec3::Y,
+                Channel::Z => Vec3::Z,
+                Channel::Pitch | Channel::Yaw | Channel::Roll => {
+                    span.angle += center.abs() + sweep;
+                    continue;
+                }
+            };
+            span.low += axis * (center - sweep);
+            span.high += axis * (center + sweep);
+        }
+        span
     }
 }
 

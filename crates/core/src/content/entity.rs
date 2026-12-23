@@ -1,11 +1,12 @@
 //! Entity types (`entities/<name>.ron`) and the box models that draw them
 //! (`models/<name>.ron`).
 
-use super::registry::{EntityTypeId, Registry, TextureId};
+use super::registry::{EntityTypeId, Registry, RigId, TextureId};
 use super::textures::TextureLibrary;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
 use crate::physics::{BoatHandling, BoxSize};
+use crate::rig::Rig;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -18,9 +19,15 @@ const MAX_BOXES: usize = 64;
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename = "Entity", deny_unknown_fields)]
 pub struct EntityDef {
-    pub model: Identifier,
+    /// Boxes painted all over with `texture`; or else an articulated `rig`.
+    #[serde(default)]
+    pub model: Option<Identifier>,
     /// Texture painted on every face of the model (repeated every block).
-    pub texture: Identifier,
+    #[serde(default)]
+    pub texture: Option<Identifier>,
+    /// Articulated model (`rigs/`), which has its own skin and moves.
+    #[serde(default)]
+    pub rig: Option<Identifier>,
     /// Collision box: square footprint width and height, in blocks.
     pub size: (f64, f64),
     /// Makes it a boat with this handling.
@@ -149,6 +156,8 @@ impl ModelBox {
 pub struct EntityType {
     pub boxes: Vec<ModelBox>,
     pub texture: TextureId,
+    /// Drawn instead of the boxes.
+    pub rig: Option<RigId>,
     pub size: BoxSize,
     pub boat: Option<BoatHandling>,
     pub dropped_item: Option<DroppedItemDef>,
@@ -159,12 +168,13 @@ pub struct EntityType {
 pub(super) fn load_entities(
     packs: &PackSet,
     textures: &TextureLibrary,
+    rigs: &Registry<RigId, Rig>,
     errors: &mut Vec<PackError>,
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
     let mut entities = Registry::default();
     for (id, Sourced { value, source }) in packs.layered::<EntityDef>("entities", errors) {
-        let Some(entity) = entity_type(value, &models, textures, &source, errors) else {
+        let Some(entity) = entity_type(value, &models, (textures, rigs), &source, errors) else {
             continue;
         };
         if entities.insert(id, entity).is_none() {
@@ -177,17 +187,10 @@ pub(super) fn load_entities(
 fn entity_type(
     def: EntityDef,
     models: &BTreeMap<Identifier, Vec<ModelBox>>,
-    textures: &TextureLibrary,
+    (textures, rigs): (&TextureLibrary, &Registry<RigId, Rig>),
     source: &Path,
     errors: &mut Vec<PackError>,
 ) -> Option<EntityType> {
-    let Some(boxes) = models.get(&def.model) else {
-        errors.push(PackError::invalid(
-            source,
-            format!("unknown model `{}`", def.model),
-        ));
-        return None;
-    };
     let (width, height) = def.size;
     let sized = |v: f64| v.is_finite() && (0.1..=4.0).contains(&v);
     if !sized(width) || !sized(height) {
@@ -197,16 +200,35 @@ fn entity_type(
         ));
         return None;
     }
-    let texture = textures.layer(&def.texture).unwrap_or_else(|| {
-        errors.push(PackError::invalid(
-            source,
-            format!("unknown texture `{}`", def.texture),
-        ));
-        TextureId::MISSING
-    });
+    let look = match (&def.rig, &def.model, &def.texture) {
+        (Some(rig), None, None) => rigged(rig, rigs, def.size, source, errors),
+        (None, Some(model), Some(texture)) => {
+            let Some(boxes) = models.get(model) else {
+                let message = format!("unknown model `{model}`");
+                errors.push(PackError::invalid(source, message));
+                return None;
+            };
+            let layer = textures.layer(texture);
+            if layer.is_none() {
+                let message = format!("unknown texture `{texture}`");
+                errors.push(PackError::invalid(source, message));
+            }
+            Look {
+                boxes: boxes.clone(),
+                texture: layer.unwrap_or(TextureId::MISSING),
+                rig: None,
+            }
+        }
+        _ => {
+            let message = "an entity has either a `rig`, or a `model` and its `texture`";
+            errors.push(PackError::invalid(source, message));
+            return None;
+        }
+    };
     Some(EntityType {
-        boxes: boxes.clone(),
-        texture,
+        boxes: look.boxes,
+        texture: look.texture,
+        rig: look.rig,
         size: BoxSize { width, height },
         boat: def
             .boat
@@ -237,6 +259,41 @@ fn entity_type(
             valid
         }),
     })
+}
+
+struct Look {
+    boxes: Vec<ModelBox>,
+    texture: TextureId,
+    rig: Option<RigId>,
+}
+
+/// A resource pack may break a rig: the species stays in the game, as a box of its size
+/// with the missing texture.
+fn rigged(
+    rig: &Identifier,
+    rigs: &Registry<RigId, Rig>,
+    (width, height): (f64, f64),
+    source: &Path,
+    errors: &mut Vec<PackError>,
+) -> Look {
+    let found = rigs.key(rig);
+    if found.is_none() {
+        errors.push(PackError::invalid(source, format!("unknown rig `{rig}`")));
+    }
+    let half = ((width * 8.0) as i32).max(1);
+    let stand_in = ModelBox {
+        from: (-half, 0, -half),
+        to: (half, ((height * 16.0) as i32).max(1), half),
+    };
+    Look {
+        boxes: if found.is_none() {
+            vec![stand_in]
+        } else {
+            Vec::new()
+        },
+        texture: TextureId::MISSING,
+        rig: found,
+    }
 }
 
 fn valid_orb(orb: &XpOrbDef, source: &Path, errors: &mut Vec<PackError>) -> bool {

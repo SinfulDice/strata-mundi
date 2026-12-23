@@ -9,11 +9,13 @@ mod def;
 mod motion;
 mod pose;
 mod quads;
+mod reach;
 mod state;
 
 pub use def::{AnimationDef, AttachPoint, Channel, ClipDef, LookDef, RigDef, TrackDef, Wave};
 pub use motion::Motion;
 pub use quads::RigQuad;
+pub use reach::Reach;
 pub use state::{AnimationInput, AnimationState};
 
 use crate::content::{Registry, RigId, SkinId};
@@ -33,10 +35,10 @@ pub struct Rig {
     pub skin: SkinId,
     /// How it moves, already tied to its bones.
     pub motion: Motion,
-    /// Sphere around the origin holding the model whatever its pose, for culling.
-    pub radius: f32,
     texture_size: (u32, u32),
     attachments: Vec<Attachment>,
+    /// Alive, then dying (it falls over): see `reach`.
+    reach: [Reach; 2],
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,6 +74,20 @@ pub struct Attachment {
 }
 
 impl Rig {
+    /// What holds the model whatever it plays, for culling; larger once `dying`.
+    pub fn reach(&self, dying: bool) -> Reach {
+        self.reach[usize::from(dying)]
+    }
+
+    fn measure(&mut self) {
+        self.reach = [false, true].map(|dying| reach::reach(self, dying));
+    }
+
+    /// Pixels of the skin as the model was drawn for.
+    pub fn texture_size(&self) -> (u32, u32) {
+        self.texture_size
+    }
+
     pub fn bone(&self, name: &str) -> Option<usize> {
         self.bones.iter().position(|bone| bone.name == name)
     }
@@ -107,7 +123,7 @@ pub(crate) fn load_rigs(
         if let Some(motion) = report(motion, &source, errors) {
             rig.motion = motion;
         }
-        rig.radius = build::radius(&rig);
+        rig.measure();
         if rigs.insert(id, rig).is_none() {
             errors.push(PackError::invalid(&source, "too many rigs"));
         }
