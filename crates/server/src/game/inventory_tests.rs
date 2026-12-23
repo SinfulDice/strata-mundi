@@ -278,7 +278,7 @@ fn quick_deposit_fills_chests_that_hold_the_item() {
     let pos = BlockPos::new(8, 64, 6);
     place_container(&mut w, barrel, pos);
     let stone = ItemStack::new(item(&w, "strata:stone"), 1, &w.game.rules);
-    w.game.block_entities.entry(pos).or_default().container = {
+    w.game.block_entities.at_or_new(pos).container = {
         let mut c = strata_core::inventory::Container::new(27);
         c.slots[0] = Some(stone);
         c

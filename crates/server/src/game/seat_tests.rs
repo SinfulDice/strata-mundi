@@ -10,7 +10,7 @@ use strata_core::raycast::RayHit;
 const GROUND: BlockPos = BlockPos { x: 10, y: 63, z: 8 };
 const CHAIR: BlockPos = BlockPos { x: 10, y: 64, z: 8 };
 
-fn seated() -> World {
+pub(super) fn seated() -> World {
     let mut w = world();
     lay(&mut w, RayHit::middle(GROUND, Face::Up), "strata:oak_chair");
     wait(&mut w, 3);
@@ -19,7 +19,7 @@ fn seated() -> World {
     w
 }
 
-fn is_seated(w: &World) -> bool {
+pub(super) fn is_seated(w: &World) -> bool {
     w.game
         .ecs
         .controls
@@ -34,7 +34,7 @@ fn input(w: &mut World, sequence: u32, input: MoveInput) {
     wait(w, 1);
 }
 
-fn feet(w: &World) -> DVec3 {
+pub(super) fn feet(w: &World) -> DVec3 {
     w.game.player_body().unwrap().position
 }
 
@@ -93,12 +93,14 @@ fn a_save_keeps_the_player_standing() {
 }
 
 #[test]
-fn a_blocked_way_out_leads_on_top_of_the_seat() {
+fn walled_in_one_gets_up_on_the_seat() {
     let mut w = seated();
     let stone = super::tests::block(&w.content, "strata:stone");
-    for y in [64, 65] {
-        let there = BlockPos::new(8, y, 8);
-        (w.game).set_block(&mut w.loader, there, stone, &mut Vec::new());
+    for (x, z) in (7..14).flat_map(|x| (5..12).map(move |z| (x, z))) {
+        for y in [64, 65].into_iter().filter(|_| (x, z) != (10, 8)) {
+            let there = BlockPos::new(x, y, z);
+            (w.game).set_block(&mut w.loader, there, stone, &mut Vec::new());
+        }
     }
     w.game.ask_to_stand();
     wait(&mut w, 1);

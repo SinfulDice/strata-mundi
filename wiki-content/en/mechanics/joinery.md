@@ -13,7 +13,7 @@ A door never closes on anyone. While sneaking, you place a block against it inst
 ## Fencing and climbing
 
 - **Fence**: it joins fences, gates and whole blocks. Nobody jumps over it.
-- **Ladder**: it hangs on the side of a block and is climbed; it drops if that block goes.
+- **Ladder**: it hangs on the side of a block and is climbed by walking toward it or jumping; an open trapdoor right above, on the same side, carries it on; it drops if that block goes.
 - **Chain**: upright or lying depending on the face you aim at. A lantern hangs under a chain.
 
 ## Signs

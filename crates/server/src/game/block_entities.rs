@@ -1,7 +1,8 @@
 //! Block entities restored from a save, and those whose block went away.
 
 use super::Game;
-use super::containers::{BlockEntities, block_centre};
+use super::containers::block_centre;
+use super::entity_map::BlockEntities;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::BlockPos;
@@ -16,7 +17,7 @@ impl Game {
         self.furnaces.clear();
         self.waiting_furnaces.clear();
         let mut thrown = Vec::new();
-        for (&pos, entity) in &mut self.block_entities {
+        for (&pos, entity) in self.block_entities.iter_mut() {
             let mut left = entity.container.normalize(&self.rules);
             left.extend(entity.upgrades.normalize(&self.rules));
             thrown.extend(left.into_iter().map(|stack| (pos, stack)));

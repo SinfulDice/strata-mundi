@@ -14,9 +14,8 @@ use strata_protocol::ServerMessage;
 use strata_protocol::commands::Feedback;
 
 impl Game {
-    /// Right click on a block: a kit in hand upgrades the block it is used on;
-    /// doors open, furniture serves;
-    /// otherwise the block opens (container, station, furnace).
+    /// Right click on a block: a kit in hand upgrades the block it is used on, doors open,
+    /// furniture serves; otherwise the block opens (container, station, furnace).
     pub(super) fn use_block(
         &mut self,
         loader: &mut ColumnLoader,
@@ -113,7 +112,7 @@ impl Game {
             return;
         };
         let furnace = self.rules.furnace(block).is_some();
-        let entity = self.block_entities.entry(pos).or_default();
+        let entity = self.block_entities.at_or_new(pos);
         if furnace {
             entity.furnace.get_or_insert_with(FurnaceState::default);
         }

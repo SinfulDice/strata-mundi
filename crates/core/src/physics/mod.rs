@@ -5,6 +5,7 @@ mod aabb;
 mod abilities;
 mod boat;
 mod body;
+mod climb;
 mod item;
 mod swim;
 
@@ -14,6 +15,7 @@ pub use boat::{
     BoatBody, BoatControls, BoatHandling, BoxSize, DEFAULT_SLIPPERINESS, liquid_surface, step_boat,
 };
 pub use body::{Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, step};
+pub use climb::Climb;
 pub use item::{ItemBody, step_item};
 pub use swim::LiquidCell;
 
@@ -39,8 +41,8 @@ pub trait Terrain {
     }
 
     /// A rope or a ladder: a body inside climbs.
-    fn climbable(&self, _x: i32, _y: i32, _z: i32) -> bool {
-        false
+    fn climb(&self, _x: i32, _y: i32, _z: i32) -> Option<Climb> {
+        None
     }
 }
 
@@ -66,17 +68,17 @@ impl<F: Fn(i32, i32, i32) -> bool> Terrain for F {
 pub struct TerrainFns<S, L, C> {
     pub solid: S,
     pub liquid: L,
-    pub climbable: C,
+    pub climb: C,
 }
 
 impl<S, L, C> Terrain for TerrainFns<S, L, C>
 where
     S: Solids,
     L: Fn(i32, i32, i32) -> Option<LiquidCell>,
-    C: Fn(i32, i32, i32) -> bool,
+    C: Fn(i32, i32, i32) -> Option<Climb>,
 {
-    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
-        (self.climbable)(x, y, z)
+    fn climb(&self, x: i32, y: i32, z: i32) -> Option<Climb> {
+        (self.climb)(x, y, z)
     }
 
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {

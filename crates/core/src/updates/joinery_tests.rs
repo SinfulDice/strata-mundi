@@ -193,7 +193,10 @@ fn a_trapdoor_closes_the_half_clicked() {
     let open = high.toggled(Face::North).unwrap();
     let def = content().blocks.get(open).unwrap();
     assert_eq!(def.shape, Shape::Model(Model::Panel(Face::West)));
-    assert!(def.climbable);
+    assert_eq!(
+        def.climb(),
+        Some(crate::physics::Climb::AboveLadder(Face::West))
+    );
 }
 
 #[test]

@@ -8,7 +8,7 @@ use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{Body, Terrain};
+use strata_core::physics::{Aabb, Terrain};
 use strata_core::survival::{
     Contact, EffectPulse, Exertion, Health, NeedHarm, Needs, NeedsContext, StatusEffects,
     SurvivalOptions, engine, fall_damage,
@@ -200,7 +200,7 @@ impl Game {
                 && loader.block(eye_cell).is_some(),
             ..Surroundings::default()
         };
-        for pos in touched_cells(&body) {
+        for pos in touched_cells(self.space_of(entity, &body)) {
             around.wet |= calm(pos).is_some();
             let contact = loader.block(pos).and_then(|block| survival.contact(block));
             if let Some(contact) = contact {
@@ -219,11 +219,10 @@ fn cell_of(point: DVec3) -> BlockPos {
     )
 }
 
-/// The cells the body's box overlaps, a little inside its faces (standing on lava does
+/// The cells a body's box overlaps, a little inside its faces (standing on lava does
 /// not count as being in it, the block under the feet aside).
-fn touched_cells(body: &Body) -> impl Iterator<Item = BlockPos> {
-    let aabb = body.aabb();
-    let (min, max) = (cell_of(aabb.min + 0.001), cell_of(aabb.max - 0.001));
+fn touched_cells(space: Aabb) -> impl Iterator<Item = BlockPos> {
+    let (min, max) = (cell_of(space.min + 0.001), cell_of(space.max - 0.001));
     (min.x..=max.x).flat_map(move |x| {
         (min.y..=max.y).flat_map(move |y| (min.z..=max.z).map(move |z| BlockPos::new(x, y, z)))
     })

@@ -1,4 +1,5 @@
 use super::abilities::{self, AbilityState, Mobility};
+use super::climb;
 use super::swim;
 use super::{Aabb, Solids, Terrain};
 use crate::content::LiquidMotion;
@@ -173,8 +174,7 @@ pub fn step(
             after_dry_move(body, input, settings, wish, blocked, &solid);
             if walking && !body.flying {
                 abilities::climb(body, input, &settings.mobility, wish, &solid);
-                let climbable = |x, y, z| !settings.no_clip && terrain.climbable(x, y, z);
-                abilities::climb_rope(body, input, &climbable);
+                climb::climb(body, input, wish, terrain, &solid);
             }
         }
         Some(motion) => {

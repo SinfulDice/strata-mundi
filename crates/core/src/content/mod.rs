@@ -5,6 +5,7 @@ mod attached;
 mod bed;
 mod block;
 mod block_load;
+mod block_queries;
 mod block_textures;
 mod container;
 mod cracks;
@@ -85,7 +86,7 @@ use crate::gear::Gear;
 use crate::id::Identifier;
 use crate::lang::Translations;
 use crate::pack::{PackError, PackSet};
-use crate::physics::LiquidCell;
+use crate::physics::{Climb, LiquidCell};
 use crate::shape::Shape;
 use crate::sky::{self, DayCycle, Sky};
 use crate::storage::{Storage, load_storage};
@@ -355,11 +356,11 @@ impl Content {
         self.tags.get(&tag).unwrap_or_default()
     }
 
-    /// Whether each block (by `BlockId`) is climbed (ropes, ladders).
-    pub fn climbable(&self) -> Vec<bool> {
+    /// How each block (by `BlockId`) is climbed (ropes, ladders).
+    pub fn climbs(&self) -> Vec<Option<Climb>> {
         self.blocks
             .iter()
-            .map(|(_, _, block)| block.climbable)
+            .map(|(_, _, block)| block.climb())
             .collect()
     }
 

@@ -105,7 +105,7 @@ impl Game {
         if !self.in_reach(pos) || !self.take_action() {
             return true;
         }
-        let entity = self.block_entities.entry(pos).or_default();
+        let entity = self.block_entities.at_or_new(pos);
         let mut excess = Vec::new();
         let Some((container, ticks)) = fit(entity, grill, &mut excess) else {
             return true;

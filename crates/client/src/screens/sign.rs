@@ -1,5 +1,5 @@
-//! A sign being written: its four lines, sent to the server when the screen closes
-//! whatever closes it. The server cuts and cleans them; here they only fit already.
+//! A sign being written: its four lines, sent to the server by the button and by going
+//! back. Dying drops them: the server takes nothing from the dead. The server cuts and cleans them; here they only fit already.
 
 use super::menu::{Effect, Menu, Shared};
 use super::{Screens, UiAction};

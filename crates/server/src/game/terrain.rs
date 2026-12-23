@@ -3,7 +3,7 @@
 use crate::loader::ColumnLoader;
 use crate::rules::BlockRules;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{DEFAULT_SLIPPERINESS, LiquidCell, Terrain, shape_at};
+use strata_core::physics::{Climb, DEFAULT_SLIPPERINESS, LiquidCell, Terrain, shape_at};
 use strata_core::shape::Shape;
 
 pub struct WorldTerrain<'a> {
@@ -28,9 +28,8 @@ impl Terrain for WorldTerrain<'_> {
         self.rules.liquid(block)
     }
 
-    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
-        (self.loader.block(BlockPos::new(x, y, z)))
-            .is_some_and(|block| self.rules.is_climbable(block))
+    fn climb(&self, x: i32, y: i32, z: i32) -> Option<Climb> {
+        self.rules.climb(self.loader.block(BlockPos::new(x, y, z))?)
     }
 
     fn slipperiness(&self, x: i32, y: i32, z: i32) -> f64 {

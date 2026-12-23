@@ -12,7 +12,7 @@ Posez-la contre la paroi d'un ravin ou sous un bloc : elle **se déroule jusqu'a
 
 ## Comportement
 
-On **grimpe** dans une corde : sauter ou avancer fait monter, s'accroupir fait tenir, sinon on glisse doucement vers le bas, sans dégâts de chute. Casser un morceau **reprend tout ce qui pend dessous** : les cordes tombent là où vous l'avez cassée, sans en perdre ni en gagner.
+On **grimpe** dans une corde : sauter, ou avancer contre un mur, fait monter, s'accroupir fait tenir, sinon on glisse doucement vers le bas, sans dégâts de chute. Casser un morceau **reprend tout ce qui pend dessous** : les cordes tombent là où vous l'avez cassée, sans en perdre ni en gagner.
 
 ## Conseils
 

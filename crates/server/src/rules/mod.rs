@@ -12,7 +12,7 @@ use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemRules;
-use strata_core::physics::LiquidCell;
+use strata_core::physics::{Climb, LiquidCell};
 use strata_core::shape::Shape;
 use strata_core::storage::{SlotLayout, Storage};
 use strata_core::survival::Survival;
@@ -40,7 +40,7 @@ pub struct BlockRules {
     /// The item of each block (what breaking it gives back).
     block_items: Vec<Option<ItemId>>,
     liquids: Vec<Option<LiquidCell>>,
-    climbable: Vec<bool>,
+    climbs: Vec<Option<Climb>>,
     unrolls: Vec<Option<strata_core::content::Unrolled>>,
     sleeping_spots: Vec<Option<strata_core::content::SleepingSpot>>,
     slipperiness: Vec<f32>,
@@ -103,7 +103,7 @@ impl BlockRules {
             items: Arc::new(content.items.clone()),
             block_items: block_items(content),
             liquids: content.liquids(),
-            climbable: content.climbable(),
+            climbs: content.climbs(),
             unrolls: content.blocks.iter().map(|(_, _, b)| b.unrolls).collect(),
             sleeping_spots: (content.blocks.iter())
                 .map(|(_, _, b)| b.sleeping_spot)
@@ -289,8 +289,8 @@ impl BlockRules {
     }
 
     /// Ropes and ladders: a body inside climbs instead of falling.
-    pub fn is_climbable(&self, block: BlockId) -> bool {
-        self.climbable.get(usize::from(block.0)) == Some(&true)
+    pub fn climb(&self, block: BlockId) -> Option<Climb> {
+        *self.climbs.get(usize::from(block.0))?
     }
 
     /// A tent or a sleeping bag.

@@ -8,15 +8,12 @@ use crate::inventory::ClientInventory;
 use crate::mining::{Mining, MiningInput};
 use crate::world::ClientWorld;
 use entity::aim_entity;
-use std::sync::Arc;
-use strata_core::content::{BlockId, Content, HitShape, ItemId, ItemKind, ToolDef};
-use strata_core::physics::LiquidCell;
+use strata_core::content::{BlockId, ItemId};
 use strata_core::raycast::RayHit;
-use strata_core::shape::Shape;
-use strata_core::updates::UpdateRules;
 use strata_protocol::{InventoryRequest, NetEntity, WorldAction};
 
 mod aim;
+mod block_info;
 mod entity;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
@@ -24,139 +21,12 @@ mod usable_tests;
 
 pub(crate) use aim::aim_source;
 use aim::{adventure_may_use, aim, use_item};
+pub use block_info::BlockInfo;
 
 /// Creative reach, in blocks from the eyes.
 const REACH: f64 = 5.0;
 /// Holding a button repeats the action this often (seconds), like Minecraft.
 const REPEAT_DELAY: f32 = 0.25;
-
-/// Block lookups the interaction code needs, built once from the content.
-pub struct BlockInfo {
-    pub content: Arc<Content>,
-    /// What each block stops bodies with.
-    shapes: Vec<Shape>,
-    hit_boxes: Vec<Option<HitShape>>,
-    items: Vec<Option<ItemId>>,
-    liquids: Vec<Option<LiquidCell>>,
-    climbable: Vec<bool>,
-    sources: Vec<bool>,
-    /// Which blocks need support, to predict placements as the server judges them.
-    pub updates: UpdateRules,
-    /// What adventure mode may break and place.
-    adventure: strata_core::content::AdventureRights,
-}
-
-impl BlockInfo {
-    pub fn new(content: Arc<Content>) -> Self {
-        let shapes = content.barriers();
-        let hit_boxes = content
-            .blocks
-            .iter()
-            .map(|(_, _, block)| block.hit_box())
-            .collect();
-        let items = content
-            .blocks
-            .iter()
-            .map(|(key, _, _)| content.block_name(key).and_then(|id| content.items.key(id)))
-            .collect();
-        let liquids = content.liquids();
-        let content_climbable = content.climbable();
-        let sources = content
-            .blocks
-            .iter()
-            .map(|(key, _, block)| block.fluid.is_some_and(|state| state.source == key))
-            .collect();
-        Self {
-            updates: UpdateRules::new(&content),
-            adventure: strata_core::content::AdventureRights::new(&content),
-            content,
-            shapes,
-            hit_boxes,
-            items,
-            liquids,
-            climbable: content_climbable,
-            sources,
-        }
-    }
-
-    pub fn is_solid(&self, block: BlockId) -> bool {
-        !self.shape(block).is_empty()
-    }
-
-    /// What the block stops bodies with.
-    pub fn shape(&self, block: BlockId) -> Shape {
-        (self.shapes.get(usize::from(block.0)))
-            .copied()
-            .unwrap_or(Shape::Empty)
-    }
-
-    pub fn hit_box(&self, block: BlockId) -> Option<HitShape> {
-        self.hit_boxes.get(usize::from(block.0)).copied().flatten()
-    }
-
-    pub fn is_climbable(&self, block: BlockId) -> bool {
-        self.climbable.get(usize::from(block.0)) == Some(&true)
-    }
-
-    /// Containers, work stations, furnaces, places to sleep, doors, chairs, signs… : right
-    /// click uses them.
-    pub fn is_usable(&self, block: BlockId) -> bool {
-        let bed = self.content.beds.get(block).is_some();
-        self.content.blocks.get(block).is_some_and(|def| {
-            bed || def.sleeping_spot.is_some()
-                || def.container.is_some()
-                || def.station.is_some()
-                || def.furnace.is_some()
-                || def.form.is_some_and(|form| form.kind.is_used())
-        })
-    }
-
-    /// Whether `block` is a grill that cooks `held` (laid on it with a right click).
-    pub fn grills(&self, block: BlockId, held: Option<ItemId>) -> bool {
-        let cooking = &self.content.cooking;
-        let grill = cooking.grill(block);
-        held.zip(grill)
-            .is_some_and(|(item, grill)| cooking.grilled(grill, item).is_some())
-    }
-
-    pub fn liquid(&self, block: BlockId) -> Option<LiquidCell> {
-        self.liquids.get(usize::from(block.0)).copied().flatten()
-    }
-
-    /// What an empty bucket can aim at: a liquid source counts as a full block.
-    fn bucket_hit_box(&self, block: BlockId) -> Option<HitShape> {
-        let source = self.sources.get(usize::from(block.0)) == Some(&true);
-        if source {
-            Some(HitShape::FULL)
-        } else {
-            self.hit_box(block)
-        }
-    }
-
-    /// Boats go on liquids too: any liquid counts as a full block.
-    fn boat_hit_box(&self, block: BlockId) -> Option<HitShape> {
-        match self.liquid(block) {
-            Some(_) => Some(HitShape::FULL),
-            None => self.hit_box(block),
-        }
-    }
-
-    pub fn item_of(&self, block: BlockId) -> Option<ItemId> {
-        self.items.get(usize::from(block.0)).copied().flatten()
-    }
-
-    /// Ticks of hitting that break `block` with the `held` tool (`None`: never).
-    pub fn break_ticks(&self, block: BlockId, held: Option<&ToolDef>) -> Option<u32> {
-        self.content.blocks.get(block)?.break_ticks(held)
-    }
-
-    pub fn block_of(&self, item: ItemId) -> Option<BlockId> {
-        match self.content.items.get(item)?.kind {
-            ItemKind::Block(block) => Some(block),
-            ItemKind::Flat(_) => None,
-        }
-    }
-}
 
 /// The stack in hand as breaking needs it.
 #[derive(Clone, Copy)]
@@ -176,6 +46,9 @@ pub struct Interaction {
     /// Survival breaking in progress, and the cracks to draw.
     pub mining: Mining,
     cooldown: f32,
+    /// The use button did something that is not repeated (a door opened, a seat taken):
+    /// held down, it does nothing more until it is let go.
+    use_spent: bool,
     /// Seconds since the last blow, and the hotbar slot it was given with (another slot
     /// starts the recharge over, as the server counts it from the last blow).
     since_blow: f32,
@@ -207,20 +80,25 @@ impl Interaction {
             self.blow_slot = hotbar.selected_index();
             self.since_blow = 0.0;
         }
+        if !input.is_held(Action::Use) || input.just_pressed(Action::Use) {
+            self.use_spent = false;
+        }
         if let Some(message) = self.entity_action(input) {
             return Some(message);
         }
         if let Some(open) = self.container_action(world, info, input, hotbar.selected()) {
             return Some(open);
         }
-        let cooldown = self.cooldown;
-        let triggered =
-            |action| input.just_pressed(action) || (input.is_held(action) && cooldown == 0.0);
+        let (cooldown, use_spent) = (self.cooldown, self.use_spent);
+        let triggered = |action| {
+            let repeats = cooldown == 0.0 && !(action == Action::Use && use_spent);
+            input.just_pressed(action) || (input.is_held(action) && repeats)
+        };
         let held = hotbar.selected();
         if input.just_pressed(Action::Use)
             && let Some(bag) = held.and_then(|item| info.content.bags.get(item))
         {
-            self.cooldown = REPEAT_DELAY;
+            self.spend_use();
             return self.use_bag(bag.placed, input, hotbar);
         }
         let aims_usable = self
@@ -231,7 +109,7 @@ impl Interaction {
             && let Some(slot) = crate::instruments::book_in_hand(hotbar, &info.content)
         {
             self.open_book = Some(slot);
-            self.cooldown = REPEAT_DELAY;
+            self.spend_use();
             return None;
         }
         if input.just_pressed(Action::Use)
@@ -239,14 +117,14 @@ impl Interaction {
             && (crate::instruments::read_page(hotbar, &info.content)
                 || crate::instruments::read_note(hotbar, &info.content))
         {
-            self.cooldown = REPEAT_DELAY;
+            self.spend_use();
             return None;
         }
         if input.just_pressed(Action::Use)
             && self.target.is_none()
             && crate::instruments::turn_compass(hotbar, &info.content)
         {
-            self.cooldown = REPEAT_DELAY;
+            self.spend_use();
             return None;
         }
         let action = held.and_then(|item| info.content.items.get(item)?.action);
@@ -304,6 +182,11 @@ impl Interaction {
 }
 
 impl Interaction {
+    fn spend_use(&mut self) {
+        self.cooldown = REPEAT_DELAY;
+        self.use_spent = true;
+    }
+
     /// Survival: holding the attack button on a block breaks it over time; creative
     /// breaks on click (in `update`).
     fn mine(
@@ -337,9 +220,8 @@ impl Interaction {
         action
     }
 
-    /// Right click on a container or a work station opens it, on a bed, a tent or a
-    /// sleeping bag sleeps (sneaking
-    /// places against it instead).
+    /// Right click uses the aimed block: opens a container, a station or a door, sleeps in
+    /// a bed, sits on a chair… (sneaking places against it instead).
     fn container_action(
         &mut self,
         world: &ClientWorld,
@@ -354,7 +236,7 @@ impl Interaction {
         if !opens {
             return None;
         }
-        self.cooldown = REPEAT_DELAY;
+        self.spend_use();
         Some(WorldAction::UseBlock {
             pos: target.block,
             at: target.at,
@@ -387,6 +269,7 @@ impl Interaction {
     fn entity_action(&mut self, input: &InputState) -> Option<WorldAction> {
         let entity = self.entity?;
         let message = if input.just_pressed(Action::Use) {
+            self.spend_use();
             WorldAction::Interact(entity)
         } else if input.just_pressed(Action::Attack) {
             WorldAction::Attack(entity)

@@ -202,7 +202,7 @@ fn a_ladder_is_climbed_and_drops_with_its_wall() {
         "strata:oak_ladder",
     );
     let ladder = w.loader.block(front).unwrap();
-    assert!(w.game.rules.is_climbable(ladder));
+    assert!(w.game.rules.climb(ladder).is_some());
     w.game
         .set_block(&mut w.loader, LOWER, BlockId::AIR, &mut Vec::new());
     assert_eq!(w.loader.block(front), Some(BlockId::AIR));

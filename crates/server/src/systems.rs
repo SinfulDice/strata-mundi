@@ -19,9 +19,9 @@ pub const SLEEP_TICKS: u32 = 20;
 
 /// Applies each player's queued inputs with the shared physics, at the pace of the clock,
 /// and records the last input sequence applied; a click waiting for the input just applied
-/// stops the tick's inputs there. A player sitting on a chair stays there
-/// (jumping or sneaking asks to get up). A riding player's inputs steer the boat instead; a new
-/// sneak press asks to get off, returned for the caller to settle.
+/// stops the tick's inputs there. A player sitting on a chair stays there (jumping or
+/// sneaking asks to get up). A riding player's inputs steer the boat instead; a new sneak
+/// press asks to get off, returned for the caller to settle.
 pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
     let mut dismounts = Vec::new();
     for (entity, control) in ecs.controls.iter_mut() {

@@ -91,10 +91,6 @@ fn variant(block: &Block, form: Form, look: FormLook) -> Block {
     if form.gate().is_some_and(|gate| gate.open) {
         variant.solid = false;
     }
-    // One climbs out of a ladder through the trapdoor above it.
-    if form.trapdoor().is_some_and(|trapdoor| trapdoor.open) {
-        variant.climbable = true;
-    }
     if let (Some(upper), Some(true)) = (look.upper, form.door().map(|door| door.upper)) {
         for face in [Face::North, Face::South, Face::East, Face::West] {
             variant.faces[face.index()] = upper;

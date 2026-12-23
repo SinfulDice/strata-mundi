@@ -19,6 +19,7 @@ mod damage;
 mod death;
 mod drops;
 mod dummy;
+mod entity_map;
 mod equipment;
 mod experience;
 mod falls;
@@ -40,6 +41,7 @@ mod placing;
 mod player;
 mod policy;
 mod rope;
+mod seat_exit;
 mod seats;
 mod setup;
 mod shelves;
@@ -57,8 +59,9 @@ mod vitals_view;
 mod work;
 mod world_settings;
 
-pub use containers::{BlockEntities, BlockEntity, OpenWindow};
+pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
+pub use entity_map::BlockEntities;
 pub use start_camp::CampSite;
 
 use crate::ecs::{Ecs, Entity};
@@ -348,6 +351,8 @@ mod mobility_tests;
 mod modes_tests;
 #[cfg(test)]
 mod rope_tests;
+#[cfg(test)]
+mod seat_exit_tests;
 #[cfg(test)]
 mod seat_tests;
 #[cfg(test)]

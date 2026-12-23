@@ -26,6 +26,6 @@ pub(super) fn terrain<'a>(
             })
         },
         liquid: move |x, y, z| info.liquid(block(BlockPos::new(x, y, z))),
-        climbable: move |x, y, z| info.is_climbable(block(BlockPos::new(x, y, z))),
+        climb: move |x, y, z| info.climb(block(BlockPos::new(x, y, z))),
     }
 }

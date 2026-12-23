@@ -69,7 +69,7 @@ impl Game {
         let Some(laid) = laid.flatten() else {
             return;
         };
-        let entity = self.block_entities.entry(pos).or_default();
+        let entity = self.block_entities.at_or_new(pos);
         let cut = entity.container.resize(form.kind.places());
         let refused = match entity.container.slots.get_mut(place) {
             Some(slot) => slot.replace(laid),

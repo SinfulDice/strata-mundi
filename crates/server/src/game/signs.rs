@@ -4,8 +4,9 @@
 
 use super::Game;
 use super::containers::BlockEntity;
+use crate::ecs::Writing;
 use crate::loader::ColumnLoader;
-use strata_core::content::BlockId;
+use strata_core::content::{BlockId, Form};
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::sign_text::SignText;
 use strata_protocol::{BlockDisplay, ServerMessage};
@@ -16,7 +17,7 @@ impl Game {
     pub(super) fn open_sign(&mut self, loader: &ColumnLoader, pos: BlockPos) {
         let allowed = loader.block(pos).is_some_and(|block| self.may_break(block));
         if allowed && self.take_action() {
-            self.write_on(pos);
+            self.write_on(pos, false);
         }
     }
 
@@ -27,35 +28,41 @@ impl Game {
             .form(block)
             .is_some_and(|form| form.sign().is_some())
         {
-            self.write_on(pos);
+            self.write_on(pos, true);
         }
     }
 
-    fn write_on(&mut self, pos: BlockPos) {
+    fn write_on(&mut self, sign: BlockPos, new: bool) {
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
-            control.writing = Some(pos);
+            control.writing = Some(Writing { sign, new });
         }
-        let text = (self.block_entities.get(&pos))
+        let text = (self.block_entities.get(&sign))
             .and_then(|entity| SignText::read_from(&entity.data))
             .unwrap_or_default();
-        self.messages.push(ServerMessage::SignOpened { pos, text });
+        self.messages
+            .push(ServerMessage::SignOpened { pos: sign, text });
     }
 
-    /// The text a client sends: only for the sign opened for it, still there and within
-    /// reach.
+    /// The text a client sends: only for the sign opened for it, still there, within
+    /// reach, and still theirs to write on (the game mode may have changed since).
     pub fn write_sign(&mut self, loader: &ColumnLoader, pos: BlockPos, text: &SignText) {
         let opened = (self.ecs.controls.get_mut(self.player)).and_then(|c| c.writing.take());
-        let sign = (loader.block(pos).and_then(|block| self.rules.form(block)))
-            .is_some_and(|form| form.sign().is_some());
+        let Some(opened) = opened.filter(|opened| opened.sign == pos) else {
+            return;
+        };
+        let allowed = loader.block(pos).is_some_and(|block| {
+            let sign = self.rules.form(block).and_then(Form::sign).is_some();
+            sign && (opened.new || self.may_break(block))
+        });
         let interacts = self.mode().interacts() && !self.is_dead();
-        if opened != Some(pos) || !sign || !interacts || !self.in_reach(pos) {
+        if !allowed || !interacts || !self.in_reach(pos) {
             return;
         }
         let text = text.cleaned();
         if text.is_blank() {
             self.block_entities.remove(&pos);
         } else {
-            text.write_to(&mut self.block_entities.entry(pos).or_default().data);
+            text.write_to(&mut self.block_entities.at_or_new(pos).data);
             self.progress(strata_core::advancement::Event::Furnished(
                 strata_core::advancement::Furnishing::WriteSign,
             ));
@@ -84,9 +91,8 @@ impl Game {
 
     /// What the blocks of a column just sent show.
     pub fn column_displays(&self, loader: &ColumnLoader, column: ColumnPos) -> Vec<ServerMessage> {
-        (self.block_entities.keys())
-            .filter(|pos| pos.column() == column)
-            .filter_map(|&pos| {
+        (self.block_entities.in_column(column))
+            .filter_map(|pos| {
                 let display = Some(self.display_at(loader, pos)?);
                 Some(ServerMessage::BlockShows { pos, display })
             })

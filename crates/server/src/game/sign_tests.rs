@@ -97,6 +97,21 @@ fn adventurers_read_the_signs_of_a_map_without_writing() {
 }
 
 #[test]
+fn a_mode_changed_while_writing_is_looked_at_again() {
+    let mut w = with_sign();
+    write(&mut w, "Bienvenue");
+    open(&mut w);
+    w.game.set_mode(GameMode::Adventure);
+    write(&mut w, "graffiti");
+    assert_eq!(read(&w), Some(text("Bienvenue")));
+
+    let mut w = with_sign();
+    w.game.set_mode(GameMode::Adventure);
+    write(&mut w, "le mien");
+    assert_eq!(read(&w), Some(text("le mien")), "just put down");
+}
+
+#[test]
 fn a_broken_sign_forgets_its_text() {
     let mut w = with_sign();
     write(&mut w, "Auberge");

@@ -4,7 +4,6 @@
 use super::{Game, MAX_REACH};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
-use std::collections::HashMap;
 use strata_core::content::{BlockId, Face, ItemId};
 use strata_core::cooking::FurnaceState;
 use strata_core::coords::BlockPos;
@@ -28,9 +27,6 @@ pub struct BlockEntity {
     /// Fire and cooking, for a furnace.
     pub furnace: Option<FurnaceState>,
 }
-
-/// The block entities of the dimension, by position.
-pub type BlockEntities = HashMap<BlockPos, BlockEntity>;
 
 /// The container a player has open: one block, both halves of a double chest, or a bag
 /// they carry.
@@ -179,7 +175,7 @@ impl Game {
         for &half in &window.halves {
             // Made empty the first time (a chest just placed or generated); the slots
             // cut off when the pack gave it fewer fall to the ground.
-            let entity = self.block_entities.entry(half).or_default();
+            let entity = self.block_entities.at_or_new(half);
             if self.rules.furnace(window.block).is_some() {
                 entity.furnace.get_or_insert_with(Default::default);
             }

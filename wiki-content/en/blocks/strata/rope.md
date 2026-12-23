@@ -12,7 +12,7 @@ Put it against the wall of a ravine or under a block: it **unrolls down to the g
 
 ## Behaviour
 
-You **climb** inside a rope: jumping or walking forward goes up, sneaking holds on, otherwise you slide down slowly, with no fall damage. Breaking a length **takes back everything hanging below it**: the ropes drop where you broke it, none lost and none gained.
+You **climb** inside a rope: jumping, or walking against a wall, goes up, sneaking holds on, otherwise you slide down slowly, with no fall damage. Breaking a length **takes back everything hanging below it**: the ropes drop where you broke it, none lost and none gained.
 
 ## Tips
 

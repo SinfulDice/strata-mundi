@@ -11,9 +11,9 @@ impl Game {
     /// Validated placement into a free (non-solid) cell that no player stands in: next to
     /// a solid block, or in place of a replaceable one (plants). Turned blocks (logs)
     /// follow the clicked face, attached ones (torches) lean on the clicked block; plants
-    /// and torches need their support. A bed puts its head down behind its foot, a door its upper half on
-    /// the lower one.
-    /// A slab against half of its like, or in its cell, makes it whole.
+    /// and torches need their support. A bed puts its head down behind its foot, a door
+    /// its upper half on the lower one. A slab against half of its like, or in its cell,
+    /// makes it whole.
     pub fn place_block(
         &mut self,
         loader: &mut ColumnLoader,
@@ -113,6 +113,7 @@ impl Game {
 
     pub(super) fn blocks_a_player(&self, pos: BlockPos, block: BlockId) -> bool {
         let shape = self.rules.shape(block);
-        (self.ecs.bodies.iter()).any(|(_, body)| body.aabb().overlaps_shape(pos, shape))
+        (self.ecs.bodies.iter())
+            .any(|(entity, body)| self.space_of(entity, body).overlaps_shape(pos, shape))
     }
 }

@@ -1,5 +1,5 @@
 use super::*;
-use crate::physics::{MovementSettings, step};
+use crate::physics::{Climb, MovementSettings, step};
 
 fn settings(mobility: Mobility) -> MovementSettings {
     MovementSettings {
@@ -197,8 +197,8 @@ impl crate::physics::Terrain for RopeWell {
         y < -1
     }
 
-    fn climbable(&self, x: i32, y: i32, z: i32) -> bool {
-        x == 0 && z == 0 && (0..20).contains(&y)
+    fn climb(&self, x: i32, y: i32, z: i32) -> Option<Climb> {
+        (x == 0 && z == 0 && (0..20).contains(&y)).then_some(Climb::Rope)
     }
 }
 

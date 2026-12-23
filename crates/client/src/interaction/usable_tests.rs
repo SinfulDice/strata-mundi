@@ -1,8 +1,17 @@
-use super::BlockInfo;
+use super::{BlockInfo, Interaction};
+use crate::camera::Camera;
+use crate::input::{Action, Binding, Bindings, InputState};
+use crate::inventory::ClientInventory;
+use crate::world::ClientWorld;
+use glam::DVec3;
 use std::path::Path;
 use std::sync::Arc;
-use strata_core::content::Content;
+use strata_core::chunk::{BiomeId, BiomeMap, Column};
+use strata_core::content::{BlockId, Content};
+use strata_core::coords::ColumnPos;
 use strata_core::pack::PackSet;
+use strata_protocol::WorldAction;
+use winit::keyboard::KeyCode;
 
 fn info() -> BlockInfo {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
@@ -37,5 +46,63 @@ fn a_book_gives_way_to_beds_tents_and_containers() {
     }
     for id in ["strata:stone", "strata:oak_fence", "strata:oak_table"] {
         assert!(!usable(&info, id), "{id}");
+    }
+}
+
+/// Presses use on a door, holds on once it is open and stone shows behind it, then
+/// presses again.
+fn hold_after_a_door(
+    bindings: Bindings,
+    binding: Binding,
+) -> (Option<WorldAction>, bool, Option<WorldAction>) {
+    let info = info();
+    let block = |id: &str| info.content.blocks.key(&id.parse().unwrap()).unwrap();
+    let mut world = ClientWorld::default();
+    let pos = ColumnPos { x: 0, z: 0 };
+    let mut column = Column::empty(pos);
+    column.set(8, 65, 6, block("strata:oak_trapdoor"));
+    column.set(8, 65, 5, block("strata:stone"));
+    world.insert(column, BiomeMap::uniform(BiomeId(0)));
+    let mut hotbar = ClientInventory::default();
+    hotbar.creative = true;
+    let stone = info.item_of(block("strata:stone"));
+    hotbar.set(hotbar.selected_index(), stone, &info.content.items);
+    let camera = Camera::new(DVec3::new(8.5, 65.1, 8.5), 0.0, 0.0, 70.0);
+    let mut input = InputState::new(bindings);
+    let mut play = Interaction::default();
+    let mut frame = |input: &mut InputState, world: &ClientWorld| {
+        let action = play.update(0.1, &camera, world, &info, input, &mut hotbar);
+        input.end_frame();
+        action
+    };
+    input.set_binding(binding, true);
+    let opened = frame(&mut input, &world);
+    world.set_block(8, 65, 6, BlockId::AIR);
+    let quiet = (0..20).all(|_| frame(&mut input, &world).is_none());
+    input.set_binding(binding, false);
+    frame(&mut input, &world);
+    input.set_binding(binding, true);
+    (opened, quiet, frame(&mut input, &world))
+}
+
+#[test]
+fn a_press_that_opened_something_does_nothing_more_until_let_go() {
+    let mut bindings = Bindings::default();
+    bindings.rebind(Action::Use, Binding::Key(KeyCode::KeyF));
+    let keyboard = bindings.bindings_for(Action::Use);
+    let usual = Bindings::default();
+    let uses: Vec<Binding> = usual.bindings_for(Action::Use).chain(keyboard).collect();
+    assert!(uses.iter().any(|b| matches!(b, Binding::Pad(_))));
+    assert!(uses.iter().any(|b| matches!(b, Binding::Mouse(_))));
+    assert!(uses.iter().any(|b| matches!(b, Binding::Key(_))));
+    for binding in uses {
+        let set = match binding {
+            Binding::Key(_) => bindings.clone(),
+            _ => usual.clone(),
+        };
+        let (opened, quiet, after) = hold_after_a_door(set, binding);
+        assert!(matches!(opened, Some(WorldAction::UseBlock { .. })));
+        assert!(quiet, "{binding:?} went on after the door");
+        assert!(matches!(after, Some(WorldAction::Place { .. })));
     }
 }

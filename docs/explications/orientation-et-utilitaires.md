@@ -31,7 +31,7 @@ graph TD
 - L'échelle a deux blocs : le **pied** (`strata:folding_ladder`, qui tient comme une corde et seul rend l'objet) et les **barreaux** au-dessus (`strata:folding_ladder_rung`, butin `nothing`), qui ne tiennent que par la longueur juste en dessous. Marteau, feu ou appui perdu : les barreaux tombent sans rien rendre, le pied rend une échelle, jamais plus.
 - Cliquer une corde avec des cordes la rallonge par le bas (la portée se mesure à la corde visée).
 - **Casser à la main** : le serveur retire d'abord les longueurs au-delà, de la plus éloignée de l'appui vers celle cassée (aucune ne tombe seule), puis rend une corde par longueur, une seule échelle pour toute la colonne. Les objets tombent là où l'on a cassé. Deux échelles pliantes ne se touchent jamais (pose et dépliage refusés).
-- **Grimper** (physique partagée client et serveur, `abilities::climb_rope`) : dans une case `climbable`, sauter ou avancer fait monter à 2,4 blocs/s, s'accroupir fait tenir, sinon on glisse à 2 blocs/s, sous le seuil d'une chute : aucun dégât.
+- **Grimper** (physique partagée client et serveur, `physics/climb.rs`) : dans une corde, sauter ou pousser contre un mur fait monter à 2,4 blocs/s ; sur une échelle fixe, il faut pousser vers le côté où elle tient (la longer ne fait pas décoller) ; une trappe ouverte ne prolonge qu'une échelle fixée juste dessous, du même côté ; s'accroupir fait tenir, sinon on glisse à 2 blocs/s, sous le seuil d'une chute : aucun dégât.
 
 ## Tente et sac de couchage
 

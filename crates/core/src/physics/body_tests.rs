@@ -229,7 +229,7 @@ fn walk_with(settings: &MovementSettings, shape: Shape, ticks: u32, jump: bool) 
     let terrain = crate::physics::TerrainFns {
         solid: world,
         liquid: |_, _, _| None,
-        climbable: |_, _, _| false,
+        climb: |_, _, _| None,
     };
     for _ in 0..ticks {
         step(&mut body, &input, settings, &terrain);

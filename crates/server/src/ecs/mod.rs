@@ -166,7 +166,15 @@ pub struct PlayerControl {
     /// Sitting on a chair.
     pub seat: Option<Seat>,
     /// The sign the server let them write on, until they do.
-    pub writing: Option<BlockPos>,
+    pub writing: Option<Writing>,
+}
+
+/// A sign opened for a player to write on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Writing {
+    pub sign: BlockPos,
+    /// They just put it down: theirs to write whatever they may break.
+    pub new: bool,
 }
 
 /// Where a player sits.

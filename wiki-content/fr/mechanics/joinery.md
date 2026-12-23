@@ -13,7 +13,7 @@ Une porte ne se referme jamais sur quelqu'un. Accroupi, vous posez un bloc contr
 ## Clore et grimper
 
 - **Barrière** : elle se relie aux barrières, aux portillons et aux blocs pleins. Personne ne saute par-dessus.
-- **Échelle** : elle se fixe sur le côté d'un bloc et se grimpe ; elle tombe si ce bloc disparaît.
+- **Échelle** : elle se fixe sur le côté d'un bloc et se grimpe en avançant vers elle ou en sautant ; une trappe ouverte juste au-dessus, du même côté, la prolonge ; elle tombe si ce bloc disparaît.
 - **Chaîne** : debout ou couchée selon la face visée. Une lanterne se suspend sous une chaîne.
 
 ## Panneaux
