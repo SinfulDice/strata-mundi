@@ -162,19 +162,19 @@ pub(crate) fn load_recipes(
     generated: BTreeMap<Identifier, GeneratedRecipe>,
     errors: &mut Vec<PackError>,
 ) -> Vec<(Identifier, Recipe)> {
-    let written = packs.layered::<RecipeDef>("recipes", errors).into_iter();
-    let mut entries: BTreeMap<_, _> = (generated.into_iter())
-        .map(|(id, made)| (id, (made.recipe, Some(made.group))))
-        .collect();
-    for (id, entry) in written {
-        // A file replacing a generated recipe stays in its group.
-        let group = entries.remove(&id).and_then(|(_, group)| group);
-        entries.insert(id, (entry, group));
+    // A file replacing a generated recipe stays in its group.
+    let mut groups = BTreeMap::new();
+    let mut base = BTreeMap::new();
+    for (id, made) in generated {
+        groups.insert(id.clone(), made.group);
+        base.insert(id, made.recipe);
     }
-    entries
+    packs
+        .layered_over("recipes", base, errors)
         .into_iter()
-        .filter_map(|(id, (Sourced { value, source }, group))| {
+        .filter_map(|(id, Sourced { value, source })| {
             let recipe = resolve(value, names, &source, errors)?;
+            let group = groups.remove(&id);
             Some((id, Recipe { group, ..recipe }))
         })
         .collect()

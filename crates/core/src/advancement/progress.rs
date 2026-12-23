@@ -245,7 +245,7 @@ fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifie
         (Criterion::Strike(want), Event::Struck(kind))
         | (Criterion::Defeat(want), Event::Defeated(kind)) => want.is_none_or(|w| w == kind),
         (Criterion::LearnRecipe(want), Event::LearnedRecipe(recipe)) => {
-            want.is_none_or(|w| w == recipe)
+            (want.as_ref()).is_none_or(|group| group.contains(&recipe))
         }
         (Criterion::Biome(want), Event::Biome(id))
         | (Criterion::Dimension(want), Event::Dimension(id)) => want == id,

@@ -3,7 +3,7 @@ use crate::id::Identifier;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::collections::{BTreeMap, HashMap};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// An entry and the file it came from (for error messages and the wiki).
 #[derive(Debug, Clone)]
@@ -61,6 +61,16 @@ impl Removals {
     }
 }
 
+/// A category read through every pack.
+#[derive(Debug)]
+pub struct Layers<T> {
+    pub entries: BTreeMap<Identifier, Sourced<T>>,
+    /// Entries a `remove.ron` (its path) took away and no later pack wrote again.
+    pub removed: BTreeMap<Identifier, PathBuf>,
+    /// Those of `removed`, or removed too early, that did not exist.
+    pub missing: Vec<(Identifier, PathBuf)>,
+}
+
 impl PackSet {
     /// Reads `category` in every pack, in priority order: later packs replace or remove
     /// earlier entries. Broken files are reported and skipped.
@@ -69,29 +79,59 @@ impl PackSet {
         category: &str,
         errors: &mut Vec<PackError>,
     ) -> BTreeMap<Identifier, Sourced<T>> {
-        let mut entries = BTreeMap::new();
+        self.layered_over(category, BTreeMap::new(), errors)
+    }
+
+    /// `layered`, over the entries `base` made beforehand.
+    pub fn layered_over<T: DeserializeOwned>(
+        &self,
+        category: &str,
+        base: BTreeMap<Identifier, Sourced<T>>,
+        errors: &mut Vec<PackError>,
+    ) -> BTreeMap<Identifier, Sourced<T>> {
+        let Layers {
+            entries, missing, ..
+        } = self.layers(category, base, errors);
+        errors.extend((missing.iter()).map(|(id, file)| nothing_to_remove(category, id, file)));
+        entries
+    }
+
+    /// `layered_over`, leaving the caller to report the removals of nothing.
+    pub fn layers<T: DeserializeOwned>(
+        &self,
+        category: &str,
+        base: BTreeMap<Identifier, Sourced<T>>,
+        errors: &mut Vec<PackError>,
+    ) -> Layers<T> {
+        let mut entries = base;
+        let (mut removed, mut missing) = (BTreeMap::new(), Vec::new());
         for pack in self.packs() {
-            for (id, path) in category_files(pack, category, "ron", errors) {
-                match read_ron::<T>(&path) {
+            for (id, source) in category_files(pack, category, "ron", errors) {
+                match read_ron::<T>(&source) {
                     Ok(value) => {
-                        entries.insert(
-                            id,
-                            Sourced {
-                                value,
-                                source: path,
-                            },
-                        );
+                        removed.remove(&id);
+                        entries.insert(id, Sourced { value, source });
                     }
                     Err(error) => errors.push(error),
                 }
             }
+            let file = pack.root.join("remove.ron");
             for id in pack.removals.get(category) {
                 if entries.remove(id).is_none() {
-                    let message = format!("cannot remove `{id}`: no such entry in `{category}`");
-                    errors.push(PackError::invalid(&pack.root.join("remove.ron"), message));
+                    missing.push((id.clone(), file.clone()));
                 }
+                removed.insert(id.clone(), file.clone());
             }
         }
-        entries
+        Layers {
+            entries,
+            removed,
+            missing,
+        }
     }
+}
+
+pub(crate) fn nothing_to_remove(category: &str, id: &Identifier, file: &Path) -> PackError {
+    let message = format!("cannot remove `{id}`: no such entry in `{category}`");
+    PackError::invalid(file, message)
 }

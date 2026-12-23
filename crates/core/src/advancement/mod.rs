@@ -90,8 +90,8 @@ pub enum Criterion {
     Study(ItemMatch),
     /// A note read (any, or this message).
     ReadNote(Option<Identifier>),
-    /// A recipe learnt (any, or this one).
-    LearnRecipe(Option<RecipeId>),
+    /// A recipe learnt: any, or one of these (a recipe and those learnt with it).
+    LearnRecipe(Option<Vec<RecipeId>>),
     Biome(Identifier),
     /// This many different biomes visited.
     Biomes(u32),

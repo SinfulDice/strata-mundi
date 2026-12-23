@@ -175,8 +175,7 @@ impl Content {
     pub fn load(packs: &PackSet, resource_packs: &PackSet) -> (Self, Vec<PackError>) {
         let mut errors = Vec::new();
         let presentation = PackSet::joined(packs, resource_packs);
-        let mut block_defs = packs.layered::<BlockDef>("blocks", &mut errors);
-        let mut generated = crate::families::load_families(packs, &mut block_defs, &mut errors);
+        let (block_defs, mut generated) = crate::families::load_families(packs, &mut errors);
         let painted = std::mem::take(&mut generated.textures);
         let textures = TextureLibrary::load(&presentation, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
@@ -340,14 +339,6 @@ impl Content {
             .get(&dimension.0)
             .cloned()
             .unwrap_or_else(Sky::fallback)
-    }
-
-    /// Whether each block (by `BlockId`) stops movement, for fast collision lookups.
-    pub fn solidity(&self) -> Vec<bool> {
-        self.blocks
-            .iter()
-            .map(|(_, _, block)| block.solid)
-            .collect()
     }
 
     /// What each block (by `BlockId`) stops bodies with.

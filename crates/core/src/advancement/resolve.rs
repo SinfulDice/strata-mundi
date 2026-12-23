@@ -156,7 +156,10 @@ impl Resolver<'_, '_> {
             }
             CriterionDef::LearnRecipe(None) => Criterion::LearnRecipe(None),
             CriterionDef::LearnRecipe(Some(id)) => match self.known.recipes.key(id) {
-                Some(recipe) => Criterion::LearnRecipe(Some(recipe)),
+                Some(recipe) => {
+                    let group = self.known.recipes.learnt_with(recipe).collect();
+                    Criterion::LearnRecipe(Some(group))
+                }
                 None => {
                     self.unknown("recipe", id);
                     return None;

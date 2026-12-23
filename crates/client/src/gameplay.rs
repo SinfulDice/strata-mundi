@@ -21,7 +21,8 @@ use strata_core::cinematic::Cinematic;
 use strata_core::content::HitShape;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
-use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput, Terrain, TerrainFns, shape_at};
+use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput};
+
 use strata_core::sign_text::SignText;
 use strata_core::sky::DayCycle;
 use strata_protocol::commands::Feedback;
@@ -33,9 +34,11 @@ use strata_protocol::{
 mod messages;
 mod modes;
 mod setup;
+mod terrain;
 mod toasts;
 mod vitals;
 
+use terrain::terrain;
 pub use vitals::ClientVitals;
 
 /// Field of view widening while sprinting, and how fast it eases in and out (per second).
@@ -375,30 +378,5 @@ impl Gameplay {
         let buttons = i32::from(input.just_pressed(Action::HotbarNext))
             - i32::from(input.just_pressed(Action::HotbarPrevious));
         self.inventory.scroll(buttons - input.scroll_steps());
-    }
-}
-
-/// The same solidity and liquid rules as the server (`shape_at`), on the client's copy
-/// of the world; with `before: Some(input)`, as the server had it when it applied that
-/// input (the cells predicted by later clicks keep the server's block).
-fn terrain<'a>(
-    view: &'a WorldView,
-    info: &'a BlockInfo,
-    border: i32,
-    before: Option<u32>,
-) -> impl Terrain + 'a {
-    let block = move |pos| {
-        before
-            .and_then(|input| view.predictions.block_before(pos, input))
-            .unwrap_or_else(|| view.world.block_at(pos))
-    };
-    TerrainFns {
-        solid: move |x, y, z| {
-            shape_at(BlockPos::new(x, y, z), border, |pos| {
-                view.world.is_loaded(pos).then(|| info.shape(block(pos)))
-            })
-        },
-        liquid: move |x, y, z| info.liquid(block(BlockPos::new(x, y, z))),
-        climbable: move |x, y, z| info.is_climbable(block(BlockPos::new(x, y, z))),
     }
 }

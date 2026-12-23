@@ -9,7 +9,7 @@ use crate::id::Identifier;
 use crate::pack::{PackError, Sourced};
 use crate::texture::TextureRecipe;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(super) type Forms = BTreeMap<Identifier, Sourced<BlockFormDef>>;
 
@@ -18,6 +18,8 @@ pub(super) struct Expansion<'a> {
     pub family: &'a BlockFamilyDef,
     pub source: &'a Path,
     pub blocks: &'a mut BTreeMap<Identifier, Sourced<BlockDef>>,
+    /// Blocks a pack removes.
+    pub removed: &'a BTreeMap<Identifier, PathBuf>,
     pub generated: &'a mut Generated,
     pub errors: &'a mut Vec<PackError>,
 }
@@ -50,7 +52,19 @@ impl<'a> Expansion<'a> {
         self.errors.push(PackError::invalid(self.source, message));
     }
 
+    /// Whether a pack removes `block`, which is then not made.
+    pub(super) fn is_removed(&mut self, block: &Identifier) -> bool {
+        let removed = self.removed.contains_key(block);
+        if removed {
+            self.generated.left_out.insert(block.clone());
+        }
+        removed
+    }
+
     fn is_material(&mut self, material: &Identifier) -> bool {
+        if self.is_removed(material) {
+            return false;
+        }
         let Some(Sourced { value, .. }) = self.blocks.get(material) else {
             self.error(format!("unknown material `{material}`"));
             return false;
@@ -77,6 +91,9 @@ impl<'a> Expansion<'a> {
             self.error(format!("recolors: `{name}` cannot name a block"));
             return None;
         };
+        if self.is_removed(&copy) {
+            return None;
+        }
         let mut def = self.blocks.get(material)?.value.clone();
         // One texture for each of the material's, the first one named like the block.
         let mut painted: Vec<(Identifier, Identifier)> = Vec::new();

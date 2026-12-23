@@ -92,15 +92,9 @@ where
     }
 }
 
-/// What counts as solid for movement, the same on both sides: below the world and beyond
-/// the border is solid, above it is air. `block` tells whether a loaded block stops
-/// movement, `None` when its column is not loaded (solid, so nobody falls through a world
-/// that has not arrived yet).
-pub fn solid_at(pos: BlockPos, border: i32, block: impl Fn(BlockPos) -> Option<bool>) -> bool {
-    !shape_at(pos, border, |pos| block(pos).map(Shape::from)).is_empty()
-}
-
-/// `solid_at` with the shape of each block.
+/// What stops bodies, the same on both sides: below the world and beyond the border is
+/// solid, above it is air. `block` gives the shape of a loaded block, `None` when its
+/// column is not loaded (solid, so nobody falls through a world that has not arrived yet).
 pub fn shape_at(pos: BlockPos, border: i32, block: impl Fn(BlockPos) -> Option<Shape>) -> Shape {
     if pos.y < 0 || !pos.is_inside_border(border) {
         return Shape::Full;

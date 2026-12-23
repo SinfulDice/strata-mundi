@@ -41,7 +41,7 @@ impl Expansion<'_> {
             ));
             return None;
         };
-        if self.family.except.contains(&block) {
+        if self.family.except.contains(&block) || self.is_removed(&block) {
             return None;
         }
         if self.generated.families.member(&block).is_some() {
@@ -74,9 +74,6 @@ impl Expansion<'_> {
     }
 
     fn add_form_block(&mut self, making: &Making<'_>, id: &Identifier) {
-        if self.blocks.contains_key(id) {
-            return;
-        }
         let Some(source) = self.blocks.get(&making.on).map(|b| b.value.clone()) else {
             return;
         };
@@ -94,6 +91,7 @@ impl Expansion<'_> {
             (placement, _) => placement.clone(),
         };
         let changes = &form.changes;
+        // A file of the pack may use the form's textures without drawing them again.
         let icon = self.icon(form, &source, id);
         self.add_block(
             id.clone(),

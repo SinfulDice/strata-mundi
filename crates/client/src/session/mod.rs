@@ -1,4 +1,5 @@
 mod apply;
+mod events;
 mod frame;
 mod overlay;
 mod reload;
@@ -8,31 +9,25 @@ use crate::app::{ClientConfig, ClientError};
 use crate::audio::{Audio, Hearing, MusicPlace, listener_at};
 use crate::bench::BenchRun;
 use crate::debug_overlay::DebugOverlay;
-use crate::input::{Action, Binding, Gamepads, InputState};
+use crate::input::{Gamepads, InputState};
 use crate::launcher::Launcher;
 use crate::mesher::BlockTable;
 use crate::models::ModelLibrary;
 use crate::render::{Gpu, PostProcess, RenderOptions, Renderer, TextureFiltering, WindowSurface};
 use crate::screens::Screens;
-use crate::settings::RENDER_DISTANCE;
 use crate::settings::Settings;
 use crate::sign_ink::SignInk;
 use crate::sleep::SleepWatcher;
 use crate::stage::Stage;
 use crate::world::requested_view_distance;
-use glam::Vec2;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use strata_core::content::Content;
-use winit::event::{DeviceEvent, MouseScrollDelta, WindowEvent};
-use winit::keyboard::PhysicalKey;
 use winit::window::{CursorGrabMode, Window};
 
 const MAX_FRAME_SECONDS: f32 = 0.1;
 /// Frames per second while the window is in the background (the world goes on).
 const BACKGROUND_FPS: u32 = 5;
-/// Pixels of trackpad scrolling counted as one wheel notch.
-const PIXELS_PER_NOTCH: f64 = 40.0;
 
 /// Everything that lives while the game window is open.
 pub struct Session {
@@ -125,52 +120,6 @@ impl Session {
             }
         }
         Ok(session)
-    }
-
-    pub fn handle_window_event(&mut self, event: WindowEvent) {
-        match event {
-            WindowEvent::Resized(size) => self.surface.resize(&self.gpu, size.width, size.height),
-            WindowEvent::Focused(focused) => {
-                self.focused = focused;
-                if !focused {
-                    self.input.release_all();
-                }
-            }
-            WindowEvent::KeyboardInput { event, .. } => {
-                let pressed = event.state.is_pressed();
-                if let (PhysicalKey::Code(code), Some(text), true) =
-                    (event.physical_key, &event.text, pressed)
-                {
-                    self.screens.learn_key(code, text);
-                    self.input.add_text(text);
-                }
-                if let (PhysicalKey::Code(code), false) = (event.physical_key, event.repeat) {
-                    self.input.set_binding(Binding::Key(code), pressed);
-                }
-            }
-            WindowEvent::MouseInput { state, button, .. } => {
-                self.input
-                    .set_binding(Binding::Mouse(button), state.is_pressed());
-            }
-            WindowEvent::MouseWheel { delta, .. } => self.input.add_scroll(match delta {
-                MouseScrollDelta::LineDelta(_, y) => y,
-                MouseScrollDelta::PixelDelta(p) => (p.y / PIXELS_PER_NOTCH) as f32,
-            }),
-            WindowEvent::CursorMoved { position, .. } => {
-                self.input.set_cursor((position.x, position.y));
-            }
-            WindowEvent::Touch(_) => self.input.note_touch(),
-            _ => {}
-        }
-    }
-
-    pub fn handle_device_event(&mut self, event: DeviceEvent) {
-        if let DeviceEvent::MouseMotion { delta } = event
-            && self.cursor_captured
-        {
-            self.input
-                .add_mouse_motion(Vec2::new(delta.0 as f32, delta.1 as f32));
-        }
     }
 
     /// When the next frame may start: `None` for "now" (no limit).
@@ -358,32 +307,6 @@ impl Session {
             .sky_frame()
             .with_fog_tint(fog_tint)
             .under_ground(openness);
-    }
-
-    fn handle_system_actions(&mut self) -> Result<(), ClientError> {
-        if self.input.just_pressed(Action::ToggleDebug) {
-            self.debug.toggle();
-        }
-        if self.input.just_pressed(Action::RenderDistanceDown) {
-            self.set_render_distance(self.applied.graphics.render_distance.saturating_sub(1));
-        }
-        if self.input.just_pressed(Action::RenderDistanceUp) {
-            self.set_render_distance(self.applied.graphics.render_distance + 1);
-        }
-        if self.input.just_pressed(Action::ReloadResources) {
-            self.reload_resources()?;
-        }
-        Ok(())
-    }
-
-    /// Changes how far the world is loaded, while playing.
-    pub fn set_render_distance(&mut self, distance: u32) {
-        let distance = distance.clamp(RENDER_DISTANCE.0, RENDER_DISTANCE.1);
-        tracing::info!(distance, "render distance");
-        self.screens.change_settings(|s| {
-            s.graphics.render_distance = distance;
-            s.preset = None;
-        });
     }
 
     fn set_cursor_captured(&mut self, captured: bool) {

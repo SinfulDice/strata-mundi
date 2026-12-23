@@ -8,12 +8,8 @@ use crate::shape::{FaceRect, Shape, UNIT};
 /// Shade of each visible face, lit from above like the world.
 const SHADES: [f32; 3] = [1.0, 0.8, 0.6];
 
-/// `size` × `size` icon of a whole block; faces may be any (square) texture size.
-pub fn block_icon(top: &RgbaImage, south: &RgbaImage, east: &RgbaImage, size: u32) -> RgbaImage {
-    shape_icon(Shape::Full, [top, south, east], size)
-}
-
-/// Icon of a block of any shape, from its top, south and east textures.
+/// `size` × `size` icon of a block of any shape, from its top, south and east textures
+/// (square, of any size).
 pub fn shape_icon(shape: Shape, textures: [&RgbaImage; 3], size: u32) -> RgbaImage {
     let mut icon = RgbaImage::new(size, size, Rgba([0; 4]));
     let half = size as f32 / 2.0;
@@ -93,7 +89,7 @@ mod tests {
     #[test]
     fn faces_land_where_expected() {
         let white = RgbaImage::new(16, 16, Rgba([200, 200, 200, 255]));
-        let icon = block_icon(&white, &white, &white, 32);
+        let icon = shape_icon(Shape::Full, [&white; 3], 32);
         assert_eq!(icon.get(16, 4), Rgba([200, 200, 200, 255]), "top face");
         assert_eq!(icon.get(6, 20), Rgba([160, 160, 160, 255]), "left face");
         assert_eq!(icon.get(26, 20), Rgba([120, 120, 120, 255]), "right face");

@@ -5,7 +5,6 @@ use super::defs::{CookingDef, CuttingDef, FuelDef, FurnaceTier, KitTarget};
 use super::{Cooking, CookingRecipe, CuttingRecipe};
 use crate::content::{Block, BlockId, Item, ItemId, Registry};
 use crate::crafting::{Ingredient, Names, ResultDef, ingredient};
-use crate::families::layered_over;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
 use std::collections::{BTreeMap, HashMap};
@@ -30,8 +29,8 @@ pub(crate) fn load_cooking(
         .map(|(id, Sourced { value, .. })| (id, value))
         .collect();
     check_tiers(names.items, blocks, &tiers, errors);
-    let written = packs.layered::<CookingDef>("cooking", errors);
-    let recipes = layered_over(written, generated.0)
+    let recipes = packs
+        .layered_over("cooking", generated.0, errors)
         .into_iter()
         .filter_map(|(id, Sourced { value, source })| {
             let ingredient = ingredient(value.ingredient, names, &source, errors)?;
@@ -47,8 +46,8 @@ pub(crate) fn load_cooking(
             })
         })
         .collect();
-    let written = packs.layered::<CuttingDef>("stonecutting", errors);
-    let cuttings: Vec<CuttingRecipe> = layered_over(written, generated.1)
+    let cuttings: Vec<CuttingRecipe> = packs
+        .layered_over("stonecutting", generated.1, errors)
         .into_iter()
         .filter_map(|(id, Sourced { value, source })| {
             let ingredient = ingredient(value.ingredient, names, &source, errors)?;

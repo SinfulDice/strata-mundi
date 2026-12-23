@@ -12,6 +12,9 @@ mod make;
 mod names;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod pack_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests;
 
 pub use defs::{BlockFamilyDef, BlockFormDef};
@@ -20,9 +23,9 @@ use crate::content::BlockDef;
 use crate::cooking::{CookingDef, CuttingDef};
 use crate::crafting::RecipeDef;
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced};
+use crate::pack::{PackError, PackSet, Sourced, nothing_to_remove};
 use crate::texture::TextureRecipe;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A block of a family, and what it is made of.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -80,6 +83,8 @@ pub(crate) struct Generated {
     pub tags: BTreeMap<Identifier, Vec<Identifier>>,
     /// By tag: blocks that get it if their material (first) has it.
     pub heirs: BTreeMap<Identifier, Vec<(Identifier, Identifier)>>,
+    /// Blocks not made because a pack removes them.
+    pub left_out: BTreeSet<Identifier>,
 }
 
 #[derive(Debug)]
@@ -89,12 +94,13 @@ pub(crate) struct GeneratedRecipe {
     pub group: Identifier,
 }
 
-/// Reads the families and adds their blocks to `blocks` (those of the packs win).
+/// Reads the blocks, then the families that add theirs: those of the packs win, and a
+/// block a pack removes is not made either.
 pub(crate) fn load_families(
     packs: &PackSet,
-    blocks: &mut BTreeMap<Identifier, Sourced<BlockDef>>,
     errors: &mut Vec<PackError>,
-) -> Generated {
+) -> (BTreeMap<Identifier, Sourced<BlockDef>>, Generated) {
+    let mut layers = packs.layers::<BlockDef>("blocks", BTreeMap::new(), errors);
     let forms = packs.layered::<BlockFormDef>("block_forms", errors);
     let families = packs.layered::<BlockFamilyDef>("block_families", errors);
     let mut generated = Generated::default();
@@ -103,21 +109,17 @@ pub(crate) fn load_families(
             forms: &forms,
             family: &value,
             source: &source,
-            blocks: &mut *blocks,
+            blocks: &mut layers.entries,
+            removed: &layers.removed,
             generated: &mut generated,
             errors: &mut *errors,
         }
         .run();
     }
-    generated
-}
-
-/// `explicit` over `generated`: the packs' own files win.
-pub(crate) fn layered_over<T>(
-    explicit: BTreeMap<Identifier, Sourced<T>>,
-    generated: BTreeMap<Identifier, Sourced<T>>,
-) -> BTreeMap<Identifier, Sourced<T>> {
-    let mut entries = generated;
-    entries.extend(explicit);
-    entries
+    for (id, file) in &layers.missing {
+        if !generated.left_out.contains(id) {
+            errors.push(nothing_to_remove("blocks", id, file));
+        }
+    }
+    (layers.entries, generated)
 }

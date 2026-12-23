@@ -260,9 +260,8 @@ impl BlockUpdates {
         }
     }
 
-    /// A neighbour changed: stairs, walls and fences join it, liquids and fires wake up,
-    /// unsupported blocks drop and fires without fuel or next to water go out (returns the
-    /// block and what replaced it, already written).
+    /// A neighbour changed: the block joins it, wakes up or goes. Returns the block and
+    /// what replaced it, already written.
     fn react(&mut self, world: &mut impl BlockAccess, pos: BlockPos) -> Option<(BlockId, BlockId)> {
         let Cell::Block(block) = cell(world, pos) else {
             return None;
