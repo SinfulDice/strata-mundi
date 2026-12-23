@@ -15,6 +15,8 @@ Une ligne de saisie en bas de l'écran, les réponses au-dessus :
 | `/help [commande]` | liste les commandes ou en détaille une | client |
 | `/tp <x> <y> <z>` | téléporte ; `~` = sa propre coordonnée, `~5` = 5 blocs plus loin | serveur |
 | `/give <objet>` | met l'objet dans la case choisie (`stone` = `strata:stone`) | serveur |
+| `/kit <palier>` | équipe le joueur comme au palier `start`, `iron` ou `diamond` (dossier `loadouts/` des packs) ; ce qui ne tient pas tombe au sol | serveur |
+| `/know all` | révèle toutes les recettes et statistiques, en une seule ligne de réponse | serveur |
 | `/gamemode <survival\|creative\|adventure\|spectator>` | mode de jeu du joueur (voir [modes et commandes](modes-et-commandes.md)) | serveur |
 | `/gamerule [règle] [valeur]` | lit ou change les options du monde | serveur |
 | `/time <set\|add\|query> [valeur]` | heure du monde : `day`, `noon`, `night`, `midnight` ou un nombre de ticks (une journée = 24 000 ticks = 20 minutes) ; `set` avance toujours jusqu'au prochain moment demandé, sans retour en arrière ; `query` donne l'heure, la durée et le numéro du jour | serveur |

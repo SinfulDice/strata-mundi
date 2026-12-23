@@ -11,6 +11,8 @@ pub enum Arg {
     Number,
     /// An item identifier (`strata:stone`).
     Item,
+    /// The equipment of a stage of the game, from the packs.
+    Loadout,
     /// A cinematic identifier from the packs.
     Cinematic,
     /// A command name (for `/help`).
@@ -52,7 +54,7 @@ impl CommandSpec {
 
 pub const TIME_PRESETS: [&str; 4] = ["day", "noon", "night", "midnight"];
 
-pub const COMMANDS: [CommandSpec; 12] = [
+pub const COMMANDS: [CommandSpec; 14] = [
     CommandSpec {
         name: "help",
         args: &[Arg::Command],
@@ -128,6 +130,18 @@ pub const COMMANDS: [CommandSpec; 12] = [
             Arg::Number,
             Arg::Choice(&["levels", "points"]),
         ],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "kit",
+        args: &[Arg::Loadout],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "know",
+        args: &[Arg::Choice(&["all"])],
         runs: Runs::Server,
         cheat: true,
     },

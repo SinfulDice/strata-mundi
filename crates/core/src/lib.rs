@@ -26,6 +26,7 @@ pub mod inventory;
 pub mod knowledge;
 pub mod lang;
 pub mod light;
+pub mod loadout;
 pub mod messages;
 pub mod pack;
 pub mod physics;

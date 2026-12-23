@@ -55,6 +55,7 @@ fn candidates_for(arg: Arg, first: Option<&str>, content: &Content) -> Vec<Strin
             .iter()
             .map(|(_, id, _)| id.to_string())
             .collect(),
+        Arg::Loadout => content.loadouts.keys().map(ToString::to_string).collect(),
         Arg::Cinematic => content.cinematics.keys().map(ToString::to_string).collect(),
         Arg::Command => COMMANDS.iter().map(|c| c.name.to_owned()).collect(),
         Arg::GameRule => GAME_RULES.iter().map(|r| r.name.to_owned()).collect(),

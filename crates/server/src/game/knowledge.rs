@@ -208,6 +208,26 @@ impl Game {
         new
     }
 
+    /// Every recipe and every item's statistics at once (`/know all`), without a notice
+    /// or an advancement for each: nothing was learnt by playing. Returns how many
+    /// recipes and items are new.
+    pub fn know_everything(&mut self) -> (usize, usize) {
+        let recipes = self.ecs.recipes.get_mut(self.player).map_or(0, |known| {
+            let before = known.len();
+            known.extend(self.rules.recipes.iter().map(|(id, _, _)| id));
+            known.len() - before
+        });
+        let hiding = (self.rules.items().iter())
+            .filter(|(_, _, item)| item.has_hidden_stats())
+            .map(|(id, _, _)| id);
+        let items = self.ecs.studies.get_mut(self.player).map_or(0, |studies| {
+            hiding.filter(|&item| studies.study(item)).count()
+        });
+        self.recipes_changed();
+        self.studies_changed();
+        (recipes, items)
+    }
+
     /// The names of what `recipes` make, as translation keys, one per line.
     pub(super) fn recipe_names(&self, recipes: &[RecipeId]) -> String {
         let made: BTreeSet<ItemId> = (recipes.iter())

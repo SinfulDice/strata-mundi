@@ -152,6 +152,8 @@ pub struct Content {
     pub messages: crate::messages::Messages,
     /// The camp new survival worlds start in (`start_camp.ron`).
     pub camp: Option<crate::camp::StartCamp>,
+    /// What a player of each stage carries (`loadouts/`).
+    pub loadouts: BTreeMap<Identifier, crate::loadout::Loadout>,
     /// The progress tree (`advancements/`, `advancement_tabs/`).
     pub advancements: crate::advancement::Advancements,
     /// Every dye, and the one each item is.
@@ -250,6 +252,7 @@ impl Content {
             messages: &messages,
         };
         let camp = crate::camp::load_camp(packs, &camp_sources, &mut errors);
+        let loadouts = crate::loadout::load_loadouts(packs, &items, &mut errors);
         let advancement_sources = crate::advancement::AdvancementSources {
             items: &items,
             tags: &tags,
@@ -305,6 +308,7 @@ impl Content {
             knowledge,
             messages,
             camp,
+            loadouts,
             advancements,
             dyes,
             dye_items,

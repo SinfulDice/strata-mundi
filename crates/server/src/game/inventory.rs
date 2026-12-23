@@ -213,6 +213,12 @@ impl Game {
         left
     }
 
+    /// Equips the player with `loadout`; what does not fit falls to the ground.
+    pub fn equip_loadout(&mut self, loadout: &strata_core::loadout::Loadout) {
+        let left = self.with_inventory(|inventory, rules| loadout.equip(inventory, rules));
+        self.throw_all(left.unwrap_or_default());
+    }
+
     /// The item in the selected hotbar slot; a broken one is no better than a hand.
     pub(super) fn held_item(&self) -> Option<ItemId> {
         let inventory = self.ecs.inventories.get(self.player)?;

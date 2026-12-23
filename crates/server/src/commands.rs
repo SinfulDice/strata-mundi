@@ -1,6 +1,8 @@
 //! Console commands that touch the world. The server alone runs them; answers are
 //! translation keys so the client shows them in the player's language.
 
+mod stages;
+
 use crate::game::Game;
 use crate::gamerules;
 use crate::save::WorldMeta;
@@ -70,6 +72,8 @@ impl Console<'_> {
             "daycycle" => self.day_cycle(args),
             "fire" => self.fire(args),
             "xp" => self.experience(args),
+            "kit" => self.kit(args),
+            "know" => self.know(args),
             _ => None,
         }
     }
