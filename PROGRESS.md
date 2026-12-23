@@ -13,6 +13,10 @@
   - [x] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
   - [x] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
 - [ ] J2 — Modèle du joueur
+  - [ ] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
+  - [ ] J2b — Armure, sac à dos, cape et accessoires visibles
+  - [ ] J2c — Skins : PNG documenté, éditeur simple en jeu
+  - [ ] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
 - [ ] J4 — IA comportementale
 - [ ] J5 — Apparition
