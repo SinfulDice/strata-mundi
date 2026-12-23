@@ -270,7 +270,7 @@ mod tests {
         assert_eq!((camp.tent, camp.chest), (Some((1, 0)), Some((3, 0))));
         let bread = content.items.key(&"strata:bread".parse().unwrap()).unwrap();
         assert!(camp.supplies.contains(&(bread, 4)));
-        assert_eq!(camp.notes.len(), 1);
+        assert_eq!(camp.notes.len(), 2);
         assert!(camp.hint.is_some());
         let taiga = "strata:taiga".parse().unwrap();
         let fir = content.blocks.key(&"strata:fir_log".parse().unwrap());

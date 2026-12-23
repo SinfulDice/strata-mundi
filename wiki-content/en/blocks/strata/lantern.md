@@ -4,7 +4,7 @@ A small iron cage whose golden heart glows without flickering. Sturdier and brig
 
 ## Obtaining
 
-In creative: the Building tab of the inventory, or `/give lantern`. It isn't found in nature.
+A **torch** surrounded by eight **iron nuggets** in the grid; the recipe is learnt with the first iron ingot.
 
 ## Usage
 
@@ -20,7 +20,7 @@ A lantern reaches a little further than a torch: handy in the middle of a large 
 
 ## Discovery in game
 
-It's waiting for you in the Building tab. Aim at it to read its name at the top of the screen.
+The advancement “Acquire hardware” teaches the recipe. Aim at it to read its name at the top of the screen.
 
 ## In hand
 

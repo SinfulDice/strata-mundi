@@ -99,3 +99,4 @@ item-strata-dash_belt = Ceinture de course
 item-strata-leaping_boots = Bottes de saut
 item-strata-crampon_boots = Bottes à crampons
 item-strata-wool = Laine
+item-strata-flint = Silex

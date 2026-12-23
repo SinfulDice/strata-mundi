@@ -15,7 +15,9 @@ The surface of a liquid **slopes** with the flow: full near the source, almost f
 - With your head in a liquid, the view fades into a blue (water) or orange (lava) **fog**.
 - Flying in creative, liquids don't get in the way.
 
-## The bucket (creative)
+## The bucket
+
+Three iron ingots in a V in the grid: the recipe is learnt with the first iron ingot. In survival, the filled bucket takes the place of the empty one, and is empty again once poured.
 
 In the **Tools** tab of the creative inventory:
 - the **water bucket** and the **lava bucket** pour a source with a **right click**, against the targeted block;

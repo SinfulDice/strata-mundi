@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:furnace",
     icon: "strata:iron_ingot",
     criteria: [Obtain(Item("strata:iron_ingot"))],
-    reward: Reward(experience: 20),
+    reward: Reward(
+        experience: 20,
+        recipes: ["strata:bucket", "strata:flint_and_steel", "strata:lantern"],
+    ),
 )

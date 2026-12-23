@@ -127,10 +127,15 @@ impl World<'_> {
         let processes: Vec<Process> = processes.cloned().collect();
         let seconds = |ticks: u32| f64::from(ticks) / f64::from(TICKS_PER_SECOND);
         // Charcoal burns to make charcoal: a fuel that must be cooked first is left out,
-        // or its cost would go round in circles.
+        // or its cost would go round in circles. So is a lava bucket: smelted iron too,
+        // and the way to a lava lake has no price here.
         let cooked = |item: ItemId| {
             let made = |p: &Process| p.kind == Kind::Cook && p.result == item;
-            !sources.contains_key(&item) && processes.iter().any(made)
+            let bucket = content
+                .items
+                .get(item)
+                .is_some_and(|i| i.remainder.is_some());
+            bucket || !sources.contains_key(&item) && processes.iter().any(made)
         };
         let fuels: BTreeMap<ItemId, f64> = (content.cooking.fuels())
             .filter(|(item, _)| !cooked(*item))

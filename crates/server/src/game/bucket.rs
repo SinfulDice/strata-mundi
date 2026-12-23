@@ -178,6 +178,29 @@ mod tests {
     }
 
     #[test]
+    fn in_survival_a_bucket_fills_and_empties_and_flint_wears() {
+        let mut w = world();
+        w.game.set_mode(strata_protocol::GameMode::Survival);
+        let (water, empty) = (item(&w, "strata:water_bucket"), item(&w, "strata:bucket"));
+        let ground = BlockPos::new(11, 63, 8);
+        let above = ground.neighbour(Face::Up);
+        let held = |w: &World| w.game.inventory().slots.slots[0].clone().unwrap();
+        hold(&mut w, &["strata:water_bucket"], 0);
+        w.game.use_item(&mut w.loader, water, ground, Face::Up);
+        assert_eq!(held(&w).item, empty, "poured");
+        wait(&mut w, 5);
+        let taken = w.game.use_item(&mut w.loader, empty, above, Face::Up);
+        assert_eq!(taken, vec![(above, BlockId::AIR)]);
+        assert_eq!(held(&w).item, water, "filled again");
+        wait(&mut w, 40);
+        hold(&mut w, &["strata:flint_and_steel"], 0);
+        let (flint, new) = (item(&w, "strata:flint_and_steel"), held(&w).durability);
+        let lit = w.game.use_item(&mut w.loader, flint, ground, Face::Up);
+        assert_eq!(lit.len(), 1);
+        assert_eq!(held(&w).durability, new.map(|uses| uses - 1));
+    }
+
+    #[test]
     fn flint_and_steel_lights_a_fire_that_water_puts_out() {
         let mut w = world();
         hold(&mut w, &["strata:flint_and_steel"], 0);

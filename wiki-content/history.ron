@@ -9,6 +9,7 @@
     entries: {
         "mechanics/starting-camp": [(version: "0.3.0", change: Added)],
         "mechanics/advancements": [(version: "0.3.0", change: Added)],
+        "items/strata/flint": [(version: "0.3.0", change: Added)],
         "items/strata/bread": [(version: "0.3.0", change: Added)],
         "items/strata/leaf_note": [(version: "0.3.0", change: Added)],
         "items/strata/moon_note": [(version: "0.3.0", change: Added)],
@@ -145,7 +146,10 @@
         "blocks/strata/glass": [(version: "0.1.0", change: Added)],
         "blocks/strata/gold_ore": [(version: "0.1.0", change: Added)],
         "blocks/strata/grass_block": [(version: "0.1.0", change: Added)],
-        "blocks/strata/gravel": [(version: "0.1.0", change: Added)],
+        "blocks/strata/gravel": [
+            (version: "0.1.0", change: Added),
+            (version: "0.3.0", change: Changed(fr: "Donne parfois un silex.", en: "Sometimes gives a flint.", lol: "SUMTIEMZ GIVEZ SHARPY ROK.")),
+        ],
         "blocks/strata/ice": [
             (version: "0.1.0", change: Added),
             (version: "0.2.0", change: Changed(fr: "Les bateaux y glissent très vite.", en: "Boats slide on it very fast.", lol: "FLOATEEZ SLIDE ON IT SUPR FAST.")),
@@ -161,6 +165,7 @@
             (version: "0.2.1", change: Changed(fr: "Se suspend aussi sous un bloc, et tombe si on casse ce bloc.", en: "Can also hang under a block, and drops if that block is broken.", lol: "CAN ALSO HANG UNDR A BLOK, AN FALLZ IF U BREAK TEH BLOK.")),
             (version: "0.3.0", change: Changed(fr: "Éclaire autour du joueur qui la tient.", en: "Lights around the player holding it.", lol: "MAEKS LITE IN UR PAW.")),
             (version: "0.3.0", change: Changed(fr: "Se suspend aussi sous une chaîne.", en: "Also hangs under a chain.", lol: "HANGZ UNDR CHAYNZ 2.")),
+            (version: "0.3.0", change: Changed(fr: "Se fabrique avec une torche et des pépites de fer.", en: "Made from a torch and iron nuggets.", lol: "MAEK IT WIF FIRE STIK AN TINY METUL.")),
         ],
         "blocks/strata/sand": [(version: "0.1.0", change: Added)],
         "blocks/strata/sandstone": [(version: "0.1.0", change: Added)],
@@ -274,10 +279,14 @@
                 lol: "DARKR NITEZ AN FOG TINTD BY TEH BIOM.",
             )),
         ],
-        "mechanics/fire": [(version: "0.2.0", change: Added)],
+        "mechanics/fire": [
+            (version: "0.2.0", change: Added),
+            (version: "0.3.0", change: Changed(fr: "Le briquet se fabrique en survie.", en: "Flint and steel can be made in survival.", lol: "U CAN MAEK SPARKY ROKZ IN SURVIVL.")),
+        ],
         "mechanics/fluids": [
             (version: "0.2.0", change: Added),
             (version: "0.2.1", change: Changed(fr: "L'eau file vers le trou le plus proche (4 blocs au plus) au lieu de s'étaler partout ; portée de 7 blocs.", en: "Water heads for the nearest hole (4 blocks at most) instead of spreading everywhere; it reaches 7 blocks.", lol: "WATUR GOEZ TO TEH CLOSEST HOLE (4 BLOKZ MAX) INSTED OV SPREDDIN EVRYWAER; IT GOEZ 7 BLOKZ.")),
+            (version: "0.3.0", change: Changed(fr: "Le seau se fabrique en survie.", en: "The bucket can be made in survival.", lol: "U CAN MAEK TEH BUKKIT IN SURVIVL.")),
         ],
         "mechanics/game-modes": [
             (version: "0.1.0", change: Added),

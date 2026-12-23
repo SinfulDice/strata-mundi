@@ -4,6 +4,7 @@ item-strata-leaf_note = Leaf Note
 item-strata-moon_note = Moon Note
 item-strata-scribbled_map = Scribbled Map
 message-strata-camp_note = [LORE TO WRITE] A kind note left in the camp's chest.
+message-strata-camp_moon_note = [LORE TO WRITE] A mocking note, found under the camp's supplies.
 message-strata-camp_dream = [LORE TO WRITE] A mocking line that appeared in the journal during the night.
 message-strata-camp_arrival = [LORE TO WRITE] The traveller's first lines, on waking in their camp.
 message-strata-camp_map = [LORE TO WRITE] A few words scribbled by the map's cross.

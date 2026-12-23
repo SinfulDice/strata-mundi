@@ -1,0 +1,4 @@
+Shapeless(
+    ingredients: [Item("strata:iron_ingot"), Item("strata:flint")],
+    result: Result(item: "strata:flint_and_steel"),
+)

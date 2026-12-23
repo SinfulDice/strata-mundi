@@ -4,7 +4,7 @@ A loose page torn from a notebook: a few recipes scribbled on it.
 
 ## Obtaining
 
-For now in creative (Materials tab) or with the `/give` command; chests of the camp and loot will hold some.
+One in the chest of the **starting camp**; later, in other loot.
 
 ## Usage
 

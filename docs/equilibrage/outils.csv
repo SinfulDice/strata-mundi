@@ -9,11 +9,11 @@ strata:stone_hammer;Marteau de mineur en pierre;stone;pickaxe;1;2,4;262;0,95;1,9
 strata:stone_hoe;Houe en pierre;stone;hoe;1;4;131;;;5,93;2 strata:cobblestone + 0,25 strata:jungle_log
 strata:stone_pickaxe;Pioche en pierre;stone;pickaxe;1;4;131;0,6;1,15;6,83;3 strata:cobblestone + 0,25 strata:jungle_log
 strata:stone_shovel;Pelle en pierre;stone;shovel;1;4;131;;;5,03;1 strata:cobblestone + 0,25 strata:jungle_log
-strata:golden_axe;Hache en or;gold;axe;2;12;48;;;187,6;2,4 strata:gold_ore + 0,95 strata:jungle_log
-strata:golden_hammer;Marteau de mineur en or;gold;pickaxe;2;7,2;96;0,35;0,65;309,92;4 strata:gold_ore + 1,42 strata:jungle_log
-strata:golden_hoe;Houe en or;gold;hoe;2;12;48;;;126,44;1,6 strata:gold_ore + 0,72 strata:jungle_log
-strata:golden_pickaxe;Pioche en or;gold;pickaxe;2;12;48;0,2;0,4;187,6;2,4 strata:gold_ore + 0,95 strata:jungle_log
-strata:golden_shovel;Pelle en or;gold;shovel;2;12;48;;;65,28;0,8 strata:gold_ore + 0,48 strata:jungle_log
+strata:golden_axe;Hache en or;gold;axe;2;12;48;;;209,29;2,4 strata:gold_ore + 0,95 strata:jungle_log
+strata:golden_hammer;Marteau de mineur en or;gold;pickaxe;2;7,2;96;0,35;0,65;346,07;4 strata:gold_ore + 1,42 strata:jungle_log
+strata:golden_hoe;Houe en or;gold;hoe;2;12;48;;;140,9;1,6 strata:gold_ore + 0,72 strata:jungle_log
+strata:golden_pickaxe;Pioche en or;gold;pickaxe;2;12;48;0,2;0,4;209,29;2,4 strata:gold_ore + 0,95 strata:jungle_log
+strata:golden_shovel;Pelle en or;gold;shovel;2;12;48;;;72,51;0,8 strata:gold_ore + 0,48 strata:jungle_log
 strata:chisel;Burin;iron;chisel;2;6;128;;;38,04;0,8 strata:iron_ore + 0,36 strata:jungle_log
 strata:iron_axe;Hache en fer;iron;axe;2;6;250;;;109,05;2,4 strata:iron_ore + 0,95 strata:jungle_log
 strata:iron_hammer;Marteau de mineur en fer;iron;pickaxe;2;3,6;500;0,65;1,25;179;4 strata:iron_ore + 1,42 strata:jungle_log
@@ -22,8 +22,8 @@ strata:iron_pickaxe;Pioche en fer;iron;pickaxe;2;6;250;0,4;0,75;109,05;2,4 strat
 strata:iron_shovel;Pelle en fer;iron;shovel;2;6;250;;;39,1;0,8 strata:iron_ore + 0,48 strata:jungle_log
 strata:multi_tool;Outil multi-usage;iron;pickaxe axe shovel;2;6;150;0,4;0,75;179;4 strata:iron_ore + 1,42 strata:jungle_log
 strata:sickle;Faucille;iron;sickle;2;6;250;;;107,99;2,4 strata:iron_ore + 0,83 strata:jungle_log
-strata:diamond_axe;Hache en diamant;diamond;axe;3;8;1561;;;295,56;3 strata:diamond + 0,25 strata:jungle_log
-strata:diamond_hammer;Marteau de mineur en diamant;diamond;pickaxe;3;4,8;3122;0,5;0,95;489,85;5 strata:diamond + 0,25 strata:jungle_log
-strata:diamond_hoe;Houe en diamant;diamond;hoe;3;8;1561;;;198,42;2 strata:diamond + 0,25 strata:jungle_log
-strata:diamond_pickaxe;Pioche en diamant;diamond;pickaxe;3;8;1561;0,3;0,6;295,56;3 strata:diamond + 0,25 strata:jungle_log
-strata:diamond_shovel;Pelle en diamant;diamond;shovel;3;8;1561;;;101,27;1 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_axe;Hache en diamant;diamond;axe;3;8;1561;;;576,4;3 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_hammer;Marteau de mineur en diamant;diamond;pickaxe;3;4,8;3122;0,5;0,95;957,91;5 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_hoe;Houe en diamant;diamond;hoe;3;8;1561;;;385,64;2 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_pickaxe;Pioche en diamant;diamond;pickaxe;3;8;1561;0,3;0,6;576,4;3 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_shovel;Pelle en diamant;diamond;shovel;3;8;1561;;;194,88;1 strata:diamond + 0,25 strata:jungle_log

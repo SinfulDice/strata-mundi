@@ -9,11 +9,11 @@ cargo run --release -p balance -- export   # tableaux et rapport dans docs/equil
 cargo run --release -p balance -- worlds   # mondes de test dans test-worlds/
 ```
 
-À relancer après chaque changement de recette, d'outil, d'armure ou de génération. Deux exports du même contenu donnent exactement les mêmes fichiers : dans Git, seules les lignes vraiment changées apparaissent.
+À relancer après chaque changement de recette, d'outil, d'armure ou de génération. Un test le rappelle : il compare une **empreinte** des packs, écrite en tête du rapport, avec les packs du moment (textures, sons et traductions ne comptent pas). Deux exports du même contenu donnent exactement les mêmes fichiers : dans Git, seules les lignes vraiment changées apparaissent.
 
 ## Les fichiers
 
-Commence par `docs/equilibrage/rapport.md` : il dit en tête ce qui est dans la cible et ce qui ne l'est pas. Les `.csv` s'ouvrent dans LibreOffice ou Excel (séparateur : virgule ; décimales : point).
+Commence par `docs/equilibrage/rapport.md` : il dit en tête ce qui est dans la cible et ce qui ne l'est pas. Les `.csv` s'ouvrent dans LibreOffice ou Excel (réglages français : séparateur `;`, virgule décimale).
 
 | Fichier | Contenu |
 |---|---|
@@ -26,7 +26,7 @@ Commence par `docs/equilibrage/rapport.md` : il dit en tête ce qui est dans la 
 
 ## Comment un coût est calculé
 
-Une matière première coûte le temps de la trouver et de la casser. Un objet fabriqué coûte ses ingrédients, plus le geste, plus une part de l'attente au four. S'il y a plusieurs recettes, la moins chère gagne. Le calcul refuse les boucles : une recette qui rendrait plus qu'elle ne prend, ou un objet qui aurait besoin de lui-même, arrête l'export avec une erreur.
+Une matière première coûte le temps de la trouver et de la casser. L'usure de l'outil compte aussi : une pioche qui dure 250 blocs perd 1/250 de son prix à chacun. Un objet fabriqué coûte ses ingrédients, plus le geste, plus une part de l'attente au four. S'il y a plusieurs recettes, la moins chère gagne. Le calcul refuse les boucles : une recette qui rendrait plus qu'elle ne prend, ou un objet qui aurait besoin de lui-même, arrête l'export avec une erreur.
 
 Les coûts de référence supposent des outils en pierre, et mieux seulement pour ce que la pierre ne casse pas.
 

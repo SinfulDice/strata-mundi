@@ -139,3 +139,7 @@ ui-new-world-advancements = Advancements: { $on ->
         [on] yes
        *[off] no
     }
+advancement-strata-bucket = Bucket list
+advancement-strata-bucket-hint = Three iron ingots make a bucket: fill it at a source of water, or carefully of lava.
+advancement-strata-flint_and_steel = Bright spark
+advancement-strata-flint_and_steel-hint = Gravel sometimes hides flint: with an iron ingot, it makes flint and steel.

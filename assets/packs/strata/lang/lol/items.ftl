@@ -99,3 +99,4 @@ item-strata-dash_belt = ZOOMIES BELTZ
 item-strata-leaping_boots = BOING FOOT BOXEZ
 item-strata-crampon_boots = POKEY FOOT BOXEZ
 item-strata-wool = FLOOF
+item-strata-flint = SHARPY ROK

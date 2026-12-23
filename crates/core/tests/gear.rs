@@ -220,7 +220,7 @@ fn tooltips_tell_damage_protection_and_upgrades() {
     assert!(sword.contains("Dégâts : 6"), "{sword}");
     assert!(sword.contains("amélioration : artisanal ×1"), "{sword}");
     let plate = tooltip("strata:diamond_plate_chestplate", "en");
-    assert!(plate.contains("Protection: 8 (heavy armour)"), "{plate}");
+    assert!(plate.contains("Protection: 7 (heavy armour)"), "{plate}");
     let multi = tooltip("strata:multi_tool", "en");
     assert!(multi.contains("pickaxe, axe, shovel"), "{multi}");
     let sickle = tooltip("strata:sickle", "fr");

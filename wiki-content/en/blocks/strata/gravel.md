@@ -4,7 +4,7 @@ A cheerful jumble of little pebbles, grey, beige and brown. Gravel never quite m
 
 ## Obtaining
 
-In creative: the Natural tab of the inventory, or `/give gravel`. In the world, it carpets the ocean floor and forms the shores and shallow beds along forests, mountains and snowy tundra.
+In creative: the Natural tab of the inventory, or `/give gravel`. In the world, it carpets the ocean floor and forms the shores and shallow beds along forests, mountains and snowy tundra. One time in eight it gives a **flint** instead of itself, with or without a shovel.
 
 ## Usage
 

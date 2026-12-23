@@ -3,7 +3,7 @@ Ore(
     block: "strata:diamond_ore",
     deep_block: Some("strata:deep_diamond_ore"),
     vein_size: 5,
-    per_column: 1.2,
+    per_column: 0.7,
     min_y: 5,
     max_y: 28,
 )

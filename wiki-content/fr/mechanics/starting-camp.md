@@ -6,7 +6,7 @@ L'option **Camp de départ** (écran « Plus d'options » à la création du mon
 
 ## Le coffre
 
-Quatre pains, trois pommes, une pioche et une hache en bois, huit torches, trois **pages de recettes** (survie : feu de camp, lit, bouteille, gourde ; bivouac : tente, sac de couchage ; orientation : boussole, horloge), une **note signée** et une **carte griffonnée**.
+Quatre pains, trois pommes, une pioche et une hache en bois, huit torches, cinq **pages de recettes** (survie : feu de camp, lit, bouteille, gourde ; bivouac : tente, sac de couchage ; orientation : boussole, horloge ; cordages : corde, échelle pliante ; écriture : papier, livre), deux **notes signées** et une **carte griffonnée**.
 
 ## La tente
 

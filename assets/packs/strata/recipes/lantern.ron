@@ -1,0 +1,6 @@
+// A torch in a small iron cage.
+Shaped(
+    pattern: ["NNN", "NTN", "NNN"],
+    key: {'N': Item("strata:iron_nugget"), 'T': Item("strata:torch")},
+    result: Result(item: "strata:lantern"),
+)

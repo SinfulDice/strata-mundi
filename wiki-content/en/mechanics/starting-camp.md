@@ -6,7 +6,7 @@ The **Starting camp** option (« More options » screen when creating the world)
 
 ## The chest
 
-Four breads, three apples, a wooden pickaxe and axe, eight torches, three **recipe pages** (survival: campfire, bed, bottle, waterskin; camping: tent, sleeping bag; orientation: compass, clock), a **signed note** and a **scribbled map**.
+Four breads, three apples, a wooden pickaxe and axe, eight torches, five **recipe pages** (survival: campfire, bed, bottle, waterskin; camping: tent, sleeping bag; orientation: compass, clock; ropes: rope, folding ladder; writing: paper, book), two **signed notes** and a **scribbled map**.
 
 ## The tent
 

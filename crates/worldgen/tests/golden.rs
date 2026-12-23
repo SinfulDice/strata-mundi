@@ -10,8 +10,9 @@ use strata_core::generation::WorldgenSettings;
 use strata_worldgen::{Generator, Seed};
 
 /// Changed by v0.2.1 milestone 2 (larger climate shapes, heat bands, broader mountain
-/// ranges, trunks through neighbouring crowns, deposit signs after trees).
-const EXPECTED: u64 = 0x97c8_fde0_427c_6b22;
+/// ranges, trunks through neighbouring crowns, deposit signs after trees), then by v0.3
+/// milestone 17 (rarer diamond).
+const EXPECTED: u64 = 0xce89_2a1c_1495_3aaa;
 
 fn fnv(hash: &mut u64, bytes: &[u8]) {
     for &byte in bytes {

@@ -1,0 +1,8 @@
+// Bright spark: Flint hides in gravel; struck on iron, it lights a fire.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:flint_and_steel",
+    criteria: [Obtain(Item("strata:flint_and_steel"))],
+    reward: Reward(experience: 5),
+)

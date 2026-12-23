@@ -139,3 +139,7 @@ ui-new-world-advancements = Progrès : { $on ->
         [on] oui
        *[off] non
     }
+advancement-strata-bucket = De l'eau dans les mains
+advancement-strata-bucket-hint = Trois lingots de fer font un seau : remplis-le à une source d'eau, ou de lave avec prudence.
+advancement-strata-flint_and_steel = L'étincelle
+advancement-strata-flint_and_steel-hint = Le gravier cache parfois du silex : avec un lingot de fer, il fait un briquet.

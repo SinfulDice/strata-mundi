@@ -65,12 +65,19 @@ fn the_camp_chest_holds_food_a_tool_light_pages_a_note_and_a_map() {
     assert_eq!(count("strata:bread"), 4);
     assert_eq!(count("strata:wooden_pickaxe"), 1);
     assert_eq!(count("strata:torch"), 8);
-    assert_eq!(count("strata:recipe_page_survival"), 1);
+    for page in ["survival", "camping", "orientation", "utilities", "writing"] {
+        assert_eq!(count(&format!("strata:recipe_page_{page}")), 1, "{page}");
+    }
     let note = stacks
         .iter()
         .find(|s| s.item == item(&w, "strata:leaf_note"))
         .unwrap();
     assert_eq!(note_message(&note.data), Some(id("strata:camp_note")));
+    let moon = stacks
+        .iter()
+        .find(|s| s.item == item(&w, "strata:moon_note"));
+    let message = moon.and_then(|note| note_message(&note.data));
+    assert_eq!(message, Some(id("strata:camp_moon_note")));
     let map = stacks
         .iter()
         .find(|s| s.item == item(&w, "strata:scribbled_map"))

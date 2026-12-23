@@ -136,3 +136,7 @@ ui-new-world-advancements = THINGZ I DID: { $on ->
         [on] YESH
        *[off] NOPE
     }
+advancement-strata-bucket = BUKKIT!!
+advancement-strata-bucket-hint = 3 METUL MAEKZ A BUKKIT. PUT WATUR IN IT. OR HOT JUICE, BE CAREFUL.
+advancement-strata-flint_and_steel = SPARKY SPARKY
+advancement-strata-flint_and_steel-hint = CRUNCHY ROCKZ HAZ SHARPY ROK SUMTIEMZ. ADD METUL = FIRE!!

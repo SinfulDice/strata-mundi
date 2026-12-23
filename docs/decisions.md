@@ -1278,10 +1278,49 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - Hypothèses du joueur moyen (`player.rs`) et tolérance (facteur 1,5) écrites **avant** le premier calcul de progression, puis laissées telles quelles.
 - « Palier atteint » = pioche, hache, pelle, épée et armure de plates. Le document de règles ne le précise pas ; **à confirmer par l'utilisateur**, car le verdict en dépend.
-- Résultat : fer 0,94 h (cible 1 h), diamant 3,67 h (cible 5 h) pour l'équipement complet, dans la tolérance ; mais première pioche en 0,18 h et 1,38 h, bien en dessous des cibles. **Aucune valeur de pack changée** : rien n'est tranché tant que la définition ne l'est pas.
-- Signalé sans être corrigé : le bonus de l'ensemble de diamant dépasse le plafond de 80 % et ne sert à rien ; seaux et briquet n'ont pas de recette, donc module d'économie et amélioration de réservoir non plus.
+- **Définition retenue pour l'instant** : équipement complet (l'utilisateur pourra en changer). Résultats après la revue : voir D156.
+- Signalé à la première version, traité par D154 et D155 : objets sans source, ensemble de diamant au-dessus du plafond.
 
 ## D153 — Mondes de test (v0.3, jalon 17)
 
 - Décrits en pack (`test_worlds/`), écrits par `balance -- worlds`, versionnés dans `test-worlds/` (environ 70 Ko en tout) : sans bloc modifié, une sauvegarde ne contient que la graine et le joueur.
 - Un test ouvre les fichiers versionnés avec le vrai serveur : un changement de format qui les casse se voit aussitôt. À régénérer à chaque version.
+
+### Revue du J17
+
+- **Coûts** : l'usure des outils entre dans chaque coût (usage ÷ utilisations × prix de l'outil) ; les prix se recalculent jusqu'à se stabiliser. Un outil qui dépense plus d'un minerai qu'il n'en rapporte est écarté (la pioche en or sur l'or).
+- **Progression** : l'escalier n'est creusé qu'une fois et se prolonge ; les allers-retours d'un palier sont partagés entre ses deux étapes ; toutes les pioches usées sont payées, y compris le fer de celles usées pour le diamant.
+- **Grottes** : le sol sous les feuillages et au-dessus de la lave n'est plus compté. Il gonflait le temps de recherche : le diamant tombait en réalité à 2,83 h, hors cible.
+- **Tableaux périmés** : le rapport porte l'empreinte des fichiers `.ron` des packs, hors dossiers cosmétiques (textures, langues, sons…). Un test échoue si elle ne correspond plus et cite la commande à lancer. Un changement du seul code de `balance` n'est pas détecté.
+- **CSV** pour tableur français : UTF-8 avec BOM, `;`, virgule décimale.
+- **Combustibles** : le seau de lave n'est pas compté dans les coûts, comme le charbon de bois (il faut du fer fondu pour le faire, et le trajet jusqu'à la lave n'est pas chiffré).
+- Stations exigées aussi pour la cuisson et la taille. Les trousses n'en demandent pas : elles s'utilisent sur le bloc posé, déjà compté comme ingrédient.
+- `/kit` : nom traduit (`loadout-<espace>-<nom>`), identifiant complet hors `strata`. Mondes de test fer et diamant marqués « commandes utilisées ». Règle d'usure de l'armure partagée (`ArmorRules::wear`).
+
+## D154 — Seau, briquet et lanterne en survie (v0.3, jalon 17)
+
+- Seau : 3 lingots de fer. Briquet : 1 lingot et 1 silex. Lanterne : torche et 8 pépites de fer. Les trois recettes viennent avec le progrès « Forger le fer ».
+- **Silex** : nouveau matériau, une chance sur huit en cassant du gravier (le gravier n'est alors pas rendu). Environ 5 s par silex : ni attente ni abondance.
+- Progrès « seau » (rempli d'eau ou de lave ; apprend l'amélioration de réservoir et le module d'économie, que le seau rend fabricables) et « briquet ».
+- Pages « cordages » et « écriture » : dans le coffre du camp, comme prévu par D122. Note à la lune : deuxième note du coffre, texte `[LORE À ÉCRIRE]`, emplacement à valider.
+- **Pierre lumineuse** : pas de source. La lanterne éclaire autant et l'Infernum (v0.10) est son lieu naturel. Les autres objets sans source le sont exprès ; la raison de chacun est dans `crates/balance/src/tests.rs`.
+
+## D155 — Protection : le plafond ne mange plus les bonus (v0.3, jalon 17)
+
+- Baisser seulement les plates de diamant ne suffisait pas : le bonus d'ensemble (+4) oblige à rester sous 16 pour tenir dans les 20 points comptés, soit au niveau du fer (15), et le renfort compte **par pièce** (jusqu'à +12).
+- Deux changements : plates de diamant 20 → **18** (3 / 7 / 5 / 3) et 4 % → **3 %** par point, donc plafond de 80 % à 27 points au lieu de 20.
+
+| Ensemble, bonus compris | Avant | Après | Après, renfort I partout |
+|---|---|---|---|
+| Plates de fer | 18 pts, 72 % | 18 pts, 54 % | 22 pts, 66 % |
+| Écailles de diamant (plus légères) | 19 pts, 76 % | 19 pts, 57 % | 23 pts, 69 % |
+| Plates de diamant | 24 pts, 80 % (plafond) | 22 pts, 66 % | 26 pts, 78 % |
+
+- Toute armure protège donc un peu moins. À revoir avec les monstres (v0.4), qui n'existent pas encore. Les renforts II et III sur quatre plates de diamant touchent le plafond : ils servent surtout à durer, ou à l'atteindre avec moins de pièces.
+
+## D156 — Diamant plus rare (v0.3, jalon 17)
+
+- Après la revue, l'équipement en diamant complet sortait à 2,83 h, sous la limite de 3,33 h. `per_column` des filons de diamant : 1,2 → **0,7**. Hypothèses inchangées.
+- **Résultat** : fer 0,86 h (cible 1 h), diamant 4,22 h (cible 5 h), équipement complet. Première pioche : 0,17 h et 1,3 h.
+- L'estimation reste sensible au joueur : de 2,86 h (grottes seules) à 8,34 h (tunnels seuls) pour le diamant.
+- Le monde d'une graine change (test `golden` mis à jour) : dans un monde existant, seules les colonnes pas encore visitées ont la nouvelle rareté.

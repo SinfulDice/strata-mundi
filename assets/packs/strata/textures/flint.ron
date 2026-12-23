@@ -1,0 +1,27 @@
+// A dark flake with a sharp edge, chipped along one side.
+Sprite(
+    colors: {
+        'O': ("flint", 0),
+        'f': ("flint", 1),
+        'F': ("flint", 2),
+        'H': ("gravel", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        ".........OO.....",
+        "........OHfO....",
+        ".......OHFfO....",
+        "......OHFffO....",
+        ".....OHFfffO....",
+        ".....OHFffO.....",
+        "....OHFFffO.....",
+        "....OHFfffO.....",
+        "....OFffffO.....",
+        "....OFfffO......",
+        ".....OffO.......",
+        "......OO........",
+        "................",
+        "................",
+    ],
+)

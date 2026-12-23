@@ -4,7 +4,7 @@ Une petite cage de fer dont le cœur doré brille sans vaciller. Plus solide et 
 
 ## Obtention
 
-En créatif : onglet Construction de l'inventaire, ou `/give lantern`. On ne la trouve pas dans la nature.
+Une **torche** entourée de huit **pépites de fer** à la grille ; la recette s'apprend avec le premier lingot de fer.
 
 ## Utilisations
 
@@ -20,7 +20,7 @@ Une lanterne éclaire un peu plus loin qu'une torche : pratique au centre d'une 
 
 ## Découverte en jeu
 
-Elle attend dans l'onglet Construction. Visez-la pour lire son nom en haut de l'écran.
+Le progrès « Forger le fer » apprend la recette. Visez-la pour lire son nom en haut de l'écran.
 
 ## En main
 

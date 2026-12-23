@@ -3,151 +3,154 @@ strata:acacia_log;Bûche d'acacia;mains nues;strata:acacia_log;;1;3,25;18,44;0;2
 strata:acacia_log;Bûche d'acacia;wood;strata:acacia_log;strata:wooden_axe;1;1,75;18,44;0,13;20,32;177
 strata:acacia_log;Bûche d'acacia;stone;strata:acacia_log;strata:stone_axe;1;1;18,44;0,05;19,49;185
 strata:acacia_log;Bûche d'acacia;iron;strata:acacia_log;strata:iron_axe;1;0,75;18,44;0,44;19,63;183
-strata:acacia_log;Bûche d'acacia;diamond;strata:acacia_log;strata:diamond_axe;1;0,65;18,44;0,19;19,28;187
+strata:acacia_log;Bûche d'acacia;diamond;strata:acacia_log;strata:diamond_axe;1;0,65;18,44;0,37;19,46;185
 strata:apple;Pomme;mains nues;strata:oak_leaves;;0,05;0,55;0,3;0;16,99;212
 strata:berries;Baies;mains nues;strata:bush;;0,5;0,25;52,42;0;105,33;34
 strata:birch_log;Bûche de bouleau;mains nues;strata:birch_log;;1;3,25;2,03;0;5,28;681
 strata:birch_log;Bûche de bouleau;wood;strata:birch_log;strata:wooden_axe;1;1,75;2,03;0,13;3,91;920
 strata:birch_log;Bûche de bouleau;stone;strata:birch_log;strata:stone_axe;1;1;2,03;0,05;3,09;1166
 strata:birch_log;Bûche de bouleau;iron;strata:birch_log;strata:iron_axe;1;0,75;2,03;0,44;3,22;1118
-strata:birch_log;Bûche de bouleau;diamond;strata:birch_log;strata:diamond_axe;1;0,65;2,03;0,19;2,87;1253
+strata:birch_log;Bûche de bouleau;diamond;strata:birch_log;strata:diamond_axe;1;0,65;2,03;0,37;3,05;1179
 strata:brown_mushroom;Champignon brun;mains nues;strata:brown_mushroom;;1;0,25;51,03;0;51,28;70
 strata:cactus;Cactus;mains nues;strata:cactus;;1;0,85;41,93;0;42,78;84
 strata:coal;Charbon;wood;strata:coal_ore;strata:wooden_pickaxe;1;2,5;32,25;1,52;36,27;99
 strata:coal;Charbon;stone;strata:coal_ore;strata:stone_pickaxe;1;1,4;31,47;0,95;33,82;106
-strata:coal;Charbon;gold;strata:coal_ore;strata:golden_pickaxe;1;0,65;25,28;93,19;119,13;30
+strata:coal;Charbon;gold;strata:coal_ore;strata:golden_pickaxe;1;0,65;25,28;103,97;129,9;28
 strata:coal;Charbon;iron;strata:coal_ore;strata:iron_pickaxe;1;1;28,68;8,97;38,65;93
-strata:coal;Charbon;diamond;strata:coal_ore;strata:diamond_pickaxe;1;0,85;27,14;4,17;32,16;112
+strata:coal;Charbon;diamond;strata:coal_ore;strata:diamond_pickaxe;1;0,85;27,14;8,14;36,13;100
 strata:cobblestone;Pierre taillée;wood;strata:stone;strata:wooden_pickaxe;1;1,4;0;0,13;1,53;2357
 strata:cobblestone;Pierre taillée;stone;strata:stone;strata:stone_pickaxe;1;0,85;0;0,05;0,9;3989
-strata:cobblestone;Pierre taillée;gold;strata:stone;strata:golden_pickaxe;1;0,45;0;3,91;4,36;826
+strata:cobblestone;Pierre taillée;gold;strata:stone;strata:golden_pickaxe;1;0,45;0;4,36;4,81;748
 strata:cobblestone;Pierre taillée;iron;strata:stone;strata:iron_pickaxe;1;0,65;0;0,44;1,09;3314
-strata:cobblestone;Pierre taillée;diamond;strata:stone;strata:diamond_pickaxe;1;0,55;0;0,19;0,74;4868
+strata:cobblestone;Pierre taillée;diamond;strata:stone;strata:diamond_pickaxe;1;0,55;0;0,37;0,92;3915
 strata:copper_ore;Minerai de cuivre;stone;strata:copper_ore;strata:stone_pickaxe;1;1,4;35,19;1,06;37,65;96
-strata:copper_ore;Minerai de cuivre;gold;strata:copper_ore;strata:golden_pickaxe;1;0,65;27,66;101,66;129,96;28
+strata:copper_ore;Minerai de cuivre;gold;strata:copper_ore;strata:golden_pickaxe;1;0,65;27,66;113,41;141,71;25
 strata:copper_ore;Minerai de cuivre;iron;strata:copper_ore;strata:iron_pickaxe;1;1;31,78;9,9;42,68;84
-strata:copper_ore;Minerai de cuivre;diamond;strata:copper_ore;strata:diamond_pickaxe;1;0,85;29,89;4,58;35,33;102
+strata:copper_ore;Minerai de cuivre;diamond;strata:copper_ore;strata:diamond_pickaxe;1;0,85;29,89;8,94;39,68;91
 strata:cornflower;Bleuet;mains nues;strata:cornflower;;1;0,25;21,01;0;21,26;169
 strata:daisy;Pâquerette;mains nues;strata:daisy;;1;0,25;22,64;0;22,89;157
 strata:dandelion;Pissenlit;mains nues;strata:dandelion;;1;0,25;13,72;0;13,97;258
 strata:deep_copper_ore;Minerai de cuivre profond;stone;strata:deep_copper_ore;strata:stone_pickaxe;1;1,95;34,64;1,06;37,65;96
-strata:deep_copper_ore;Minerai de cuivre profond;gold;strata:deep_copper_ore;strata:golden_pickaxe;1;0,85;27,46;101,66;129,96;28
+strata:deep_copper_ore;Minerai de cuivre profond;gold;strata:deep_copper_ore;strata:golden_pickaxe;1;0,85;27,46;113,41;141,71;25
 strata:deep_copper_ore;Minerai de cuivre profond;iron;strata:deep_copper_ore;strata:iron_pickaxe;1;1,4;31,38;9,9;42,68;84
-strata:deep_copper_ore;Minerai de cuivre profond;diamond;strata:deep_copper_ore;strata:diamond_pickaxe;1;1,1;29,64;4,58;35,33;102
+strata:deep_copper_ore;Minerai de cuivre profond;diamond;strata:deep_copper_ore;strata:diamond_pickaxe;1;1,1;29,64;8,94;39,68;91
 strata:deep_gold_ore;Minerai d'or profond;iron;strata:deep_gold_ore;strata:iron_pickaxe;1;1,4;67,53;20,48;89,41;40
-strata:deep_gold_ore;Minerai d'or profond;diamond;strata:deep_gold_ore;strata:diamond_pickaxe;1;1,1;63,84;9,51;74,45;48
+strata:deep_gold_ore;Minerai d'or profond;diamond;strata:deep_gold_ore;strata:diamond_pickaxe;1;1,1;63,84;18,55;83,49;43
 strata:deep_iron_ore;Minerai de fer profond;stone;strata:deep_iron_ore;strata:stone_pickaxe;1;1,95;38,59;1,18;41,72;86
-strata:deep_iron_ore;Minerai de fer profond;gold;strata:deep_iron_ore;strata:golden_pickaxe;1;0,85;31,13;114,8;146,78;25
+strata:deep_iron_ore;Minerai de fer profond;gold;strata:deep_iron_ore;strata:golden_pickaxe;1;0,85;31,13;128,07;160,05;22
 strata:deep_iron_ore;Minerai de fer profond;iron;strata:deep_iron_ore;strata:iron_pickaxe;1;1,4;35,21;11,05;47,66;76
-strata:deep_iron_ore;Minerai de fer profond;diamond;strata:deep_iron_ore;strata:diamond_pickaxe;1;1,1;33,42;5,14;39,66;91
+strata:deep_iron_ore;Minerai de fer profond;diamond;strata:deep_iron_ore;strata:diamond_pickaxe;1;1,1;33,42;10,03;44,54;81
 strata:deep_stone;Roche profonde;wood;strata:deep_stone;strata:wooden_pickaxe;1;2,5;0;0,13;2,63;1370
 strata:deep_stone;Roche profonde;stone;strata:deep_stone;strata:stone_pickaxe;1;1,4;0;0,05;1,45;2479
-strata:deep_stone;Roche profonde;gold;strata:deep_stone;strata:golden_pickaxe;1;0,65;0;3,91;4,56;790
+strata:deep_stone;Roche profonde;gold;strata:deep_stone;strata:golden_pickaxe;1;0,65;0;4,36;5,01;718
 strata:deep_stone;Roche profonde;iron;strata:deep_stone;strata:iron_pickaxe;1;1;0;0,44;1,44;2506
-strata:deep_stone;Roche profonde;diamond;strata:deep_stone;strata:diamond_pickaxe;1;0,85;0;0,19;1,04;3463
-strata:diamond;Diamant;gold;strata:diamond_ore;strata:golden_pickaxe;1;0,65;80,15;215,58;296,37;12
-strata:diamond;Diamant;iron;strata:diamond_ore;strata:iron_pickaxe;1;1;92,48;19,8;113,28;32
-strata:diamond;Diamant;diamond;strata:diamond_ore;strata:diamond_pickaxe;1;0,85;87,06;9,24;97,15;37
+strata:deep_stone;Roche profonde;diamond;strata:deep_stone;strata:diamond_pickaxe;1;0,85;0;0,37;1,22;2952
+strata:diamond;Diamant;gold;strata:diamond_ore;strata:golden_pickaxe;1;0,65;145,39;432,45;578,49;6
+strata:diamond;Diamant;iron;strata:diamond_ore;strata:iron_pickaxe;1;1;167,14;35,4;203,54;18
+strata:diamond;Diamant;diamond;strata:diamond_ore;strata:diamond_pickaxe;1;0,85;157,63;32,28;190,76;19
 strata:dirt;Terre;mains nues;strata:dirt;;1;1;0,02;0;1,02;3540
 strata:dirt;Terre;wood;strata:dirt;strata:wooden_shovel;1;0,65;0,02;0,09;0,76;4762
 strata:dirt;Terre;stone;strata:dirt;strata:stone_shovel;1;0,45;0,02;0,04;0,51;7124
 strata:dirt;Terre;iron;strata:dirt;strata:iron_shovel;1;0,4;0,02;0,16;0,57;6279
-strata:dirt;Terre;diamond;strata:dirt;strata:diamond_shovel;1;0,35;0,02;0,06;0,43;8336
+strata:dirt;Terre;diamond;strata:dirt;strata:diamond_shovel;1;0,35;0,02;0,12;0,49;7320
 strata:ferrous_rock;Roche ferrugineuse;wood;strata:ferrous_rock;strata:wooden_pickaxe;1;1,6;2,35;0,13;4,08;883
 strata:ferrous_rock;Roche ferrugineuse;stone;strata:ferrous_rock;strata:stone_pickaxe;1;0,95;2,35;0,05;3,35;1074
-strata:ferrous_rock;Roche ferrugineuse;gold;strata:ferrous_rock;strata:golden_pickaxe;1;0,5;2,35;3,91;6,76;533
+strata:ferrous_rock;Roche ferrugineuse;gold;strata:ferrous_rock;strata:golden_pickaxe;1;0,5;2,35;4,36;7,21;499
 strata:ferrous_rock;Roche ferrugineuse;iron;strata:ferrous_rock;strata:iron_pickaxe;1;0,7;2,35;0,44;3,49;1033
-strata:ferrous_rock;Roche ferrugineuse;diamond;strata:ferrous_rock;strata:diamond_pickaxe;1;0,6;2,35;0,19;3,14;1147
+strata:ferrous_rock;Roche ferrugineuse;diamond;strata:ferrous_rock;strata:diamond_pickaxe;1;0,6;2,35;0,37;3,32;1085
 strata:fir_log;Bûche de sapin;mains nues;strata:fir_log;;1;3,25;1,58;0;4,83;746
 strata:fir_log;Bûche de sapin;wood;strata:fir_log;strata:wooden_axe;1;1,75;1,58;0,13;3,46;1042
 strata:fir_log;Bûche de sapin;stone;strata:fir_log;strata:stone_axe;1;1;1,58;0,05;2,63;1368
 strata:fir_log;Bûche de sapin;iron;strata:fir_log;strata:iron_axe;1;0,75;1,58;0,44;2,76;1302
-strata:fir_log;Bûche de sapin;diamond;strata:fir_log;strata:diamond_axe;1;0,65;1,58;0,19;2,42;1489
+strata:fir_log;Bûche de sapin;diamond;strata:fir_log;strata:diamond_axe;1;0,65;1,58;0,37;2,6;1386
+strata:flint;Silex;mains nues;strata:gravel;;0,12;1,15;0,02;0;9,34;386
+strata:flint;Silex;wood;strata:gravel;strata:wooden_shovel;0,12;0,7;0,02;0,09;6,45;558
+strata:flint;Silex;stone;strata:gravel;strata:stone_shovel;0,12;0,5;0,02;0,04;4,44;810
+strata:flint;Silex;iron;strata:gravel;strata:iron_shovel;0,12;0,4;0,02;0,16;4,59;785
+strata:flint;Silex;diamond;strata:gravel;strata:diamond_shovel;0,12;0,4;0,02;0,12;4,34;830
 strata:gold_ore;Minerai d'or;iron;strata:gold_ore;strata:iron_pickaxe;1;1;67,93;20,48;89,41;40
-strata:gold_ore;Minerai d'or;diamond;strata:gold_ore;strata:diamond_pickaxe;1;0,85;64,09;9,51;74,45;48
-strata:gravel;Gravier;mains nues;strata:gravel;;1;1,15;0,02;0;1,17;3085
-strata:gravel;Gravier;wood;strata:gravel;strata:wooden_shovel;1;0,7;0,02;0,09;0,81;4466
-strata:gravel;Gravier;stone;strata:gravel;strata:stone_shovel;1;0,5;0,02;0,04;0,56;6481
-strata:gravel;Gravier;iron;strata:gravel;strata:iron_shovel;1;0,4;0,02;0,16;0,57;6278
-strata:gravel;Gravier;diamond;strata:gravel;strata:diamond_shovel;1;0,4;0,02;0,06;0,48;7470
+strata:gold_ore;Minerai d'or;diamond;strata:gold_ore;strata:diamond_pickaxe;1;0,85;64,09;18,55;83,49;43
+strata:gravel;Gravier;mains nues;strata:gravel;;0,88;1,15;0,02;0;1,33;2699
+strata:gravel;Gravier;wood;strata:gravel;strata:wooden_shovel;0,88;0,7;0,02;0,09;0,92;3908
+strata:gravel;Gravier;stone;strata:gravel;strata:stone_shovel;0,88;0,5;0,02;0,04;0,63;5671
+strata:gravel;Gravier;iron;strata:gravel;strata:iron_shovel;0,88;0,4;0,02;0,16;0,66;5493
+strata:gravel;Gravier;diamond;strata:gravel;strata:diamond_shovel;0,88;0,4;0,02;0,12;0,62;5813
 strata:iron_ore;Minerai de fer;stone;strata:iron_ore;strata:stone_pickaxe;1;1,4;39,14;1,18;41,72;86
-strata:iron_ore;Minerai de fer;gold;strata:iron_ore;strata:golden_pickaxe;1;0,65;31,33;114,8;146,78;25
+strata:iron_ore;Minerai de fer;gold;strata:iron_ore;strata:golden_pickaxe;1;0,65;31,33;128,07;160,05;22
 strata:iron_ore;Minerai de fer;iron;strata:iron_ore;strata:iron_pickaxe;1;1;35,61;11,05;47,66;76
-strata:iron_ore;Minerai de fer;diamond;strata:iron_ore;strata:diamond_pickaxe;1;0,85;33,67;5,14;39,66;91
+strata:iron_ore;Minerai de fer;diamond;strata:iron_ore;strata:diamond_pickaxe;1;0,85;33,67;10,03;44,54;81
 strata:jungle_log;Bûche de jungle;mains nues;strata:jungle_log;;1;3,25;1,44;0;4,69;767
 strata:jungle_log;Bûche de jungle;wood;strata:jungle_log;strata:wooden_axe;1;1,75;1,44;0,13;3,32;1084
 strata:jungle_log;Bûche de jungle;stone;strata:jungle_log;strata:stone_axe;1;1;1,44;0,05;2,49;1443
 strata:jungle_log;Bûche de jungle;iron;strata:jungle_log;strata:iron_axe;1;0,75;1,44;0,44;2,63;1369
-strata:jungle_log;Bûche de jungle;diamond;strata:jungle_log;strata:diamond_axe;1;0,65;1,44;0,19;2,28;1578
+strata:jungle_log;Bûche de jungle;diamond;strata:jungle_log;strata:diamond_axe;1;0,65;1,44;0,37;2,46;1462
 strata:lavender;Lavande;mains nues;strata:lavender;;1;0,25;44,45;0;44,7;81
 strata:mud;Boue;mains nues;strata:mud;;1;1;1,16;0;2,16;1663
 strata:mud;Boue;wood;strata:mud;strata:wooden_shovel;1;0,65;1,16;0,09;1,9;1891
 strata:mud;Boue;stone;strata:mud;strata:stone_shovel;1;0,45;1,16;0,04;1,65;2178
 strata:mud;Boue;iron;strata:mud;strata:iron_shovel;1;0,4;1,16;0,16;1,72;2092
-strata:mud;Boue;diamond;strata:mud;strata:diamond_shovel;1;0,35;1,16;0,06;1,58;2279
+strata:mud;Boue;diamond;strata:mud;strata:diamond_shovel;1;0,35;1,16;0,12;1,64;2196
 strata:mushroom_stem;Pied de champignon;mains nues;strata:mushroom_stem;;1;0,55;54,49;0;55,04;65
 strata:mushroom_stem;Pied de champignon;wood;strata:mushroom_stem;strata:wooden_axe;1;0,4;54,49;0,13;55,02;65
 strata:mushroom_stem;Pied de champignon;stone;strata:mushroom_stem;strata:stone_axe;1;0,35;54,49;0,05;54,89;66
-strata:mushroom_stem;Pied de champignon;diamond;strata:mushroom_stem;strata:diamond_axe;1;0,25;54,49;0,19;54,93;66
 strata:oak_log;Bûche de chêne;mains nues;strata:oak_log;;1;3,25;3,52;0;6,77;532
 strata:oak_log;Bûche de chêne;wood;strata:oak_log;strata:wooden_axe;1;1,75;3,52;0,13;5,4;667
 strata:oak_log;Bûche de chêne;stone;strata:oak_log;strata:stone_axe;1;1;3,52;0,05;4,57;787
 strata:oak_log;Bûche de chêne;iron;strata:oak_log;strata:iron_axe;1;0,75;3,52;0,44;4,71;765
-strata:oak_log;Bûche de chêne;diamond;strata:oak_log;strata:diamond_axe;1;0,65;3,52;0,19;4,36;825
-strata:obsidian;Obsidienne;diamond;strata:obsidian;strata:diamond_pickaxe;1;9,65;9644,65;0,19;9654,49;0
+strata:oak_log;Bûche de chêne;diamond;strata:oak_log;strata:diamond_axe;1;0,65;3,52;0,37;4,54;793
+strata:obsidian;Obsidienne;diamond;strata:obsidian;strata:diamond_pickaxe;1;9,65;9644,65;0,37;9654,67;0
 strata:orange_terracotta;Terre cuite orange;wood;strata:orange_terracotta;strata:wooden_pickaxe;1;1,2;0,23;0,13;1,56;2314
 strata:orange_terracotta;Terre cuite orange;stone;strata:orange_terracotta;strata:stone_pickaxe;1;0,75;0,23;0,05;1,03;3491
-strata:orange_terracotta;Terre cuite orange;gold;strata:orange_terracotta;strata:golden_pickaxe;1;0,45;0,23;3,91;4,59;785
+strata:orange_terracotta;Terre cuite orange;gold;strata:orange_terracotta;strata:golden_pickaxe;1;0,45;0,23;4,36;5,04;714
 strata:orange_terracotta;Terre cuite orange;iron;strata:orange_terracotta;strata:iron_pickaxe;1;0,6;0,23;0,44;1,27;2845
-strata:orange_terracotta;Terre cuite orange;diamond;strata:orange_terracotta;strata:diamond_pickaxe;1;0,5;0,23;0,19;0,92;3920
+strata:orange_terracotta;Terre cuite orange;diamond;strata:orange_terracotta;strata:diamond_pickaxe;1;0,5;0,23;0,37;1,1;3278
 strata:plant_fiber;Fibre végétale;mains nues;strata:tall_grass;;0,25;0,25;0,41;0;2,64;1365
 strata:poppy;Coquelicot;mains nues;strata:poppy;;1;0,25;13,84;0;14,09;256
 strata:red_mushroom;Champignon rouge;mains nues;strata:red_mushroom_block;;0,3;0,55;12,46;0;43,37;83
 strata:red_mushroom;Champignon rouge;wood;strata:red_mushroom_block;strata:wooden_axe;0,3;0,4;12,46;0,13;43,29;83
 strata:red_mushroom;Champignon rouge;stone;strata:red_mushroom_block;strata:stone_axe;0,3;0,35;12,46;0,05;42,88;84
-strata:red_mushroom;Champignon rouge;diamond;strata:red_mushroom_block;strata:diamond_axe;0,3;0,25;12,46;0,19;43;84
 strata:red_sand;Sable rouge;mains nues;strata:red_sand;;1;1;0,59;0;1,59;2262
 strata:red_sand;Sable rouge;wood;strata:red_sand;strata:wooden_shovel;1;0,65;0,59;0,09;1,33;2706
 strata:red_sand;Sable rouge;stone;strata:red_sand;strata:stone_shovel;1;0,45;0,59;0,04;1,08;3334
 strata:red_sand;Sable rouge;iron;strata:red_sand;strata:iron_shovel;1;0,4;0,59;0,16;1,15;3136
-strata:red_sand;Sable rouge;diamond;strata:red_sand;strata:diamond_shovel;1;0,35;0,59;0,06;1,01;3577
+strata:red_sand;Sable rouge;diamond;strata:red_sand;strata:diamond_shovel;1;0,35;0,59;0,12;1,07;3376
 strata:red_terracotta;Terre cuite rouge;wood;strata:red_terracotta;strata:wooden_pickaxe;1;1,2;0,39;0,13;1,72;2096
 strata:red_terracotta;Terre cuite rouge;stone;strata:red_terracotta;strata:stone_pickaxe;1;0,75;0,39;0,05;1,19;3018
-strata:red_terracotta;Terre cuite rouge;gold;strata:red_terracotta;strata:golden_pickaxe;1;0,45;0,39;3,91;4,75;758
+strata:red_terracotta;Terre cuite rouge;gold;strata:red_terracotta;strata:golden_pickaxe;1;0,45;0,39;4,36;5,2;692
 strata:red_terracotta;Terre cuite rouge;iron;strata:red_terracotta;strata:iron_pickaxe;1;0,6;0,39;0,44;1,43;2523
-strata:red_terracotta;Terre cuite rouge;diamond;strata:red_terracotta;strata:diamond_pickaxe;1;0,5;0,39;0,19;1,08;3333
+strata:red_terracotta;Terre cuite rouge;diamond;strata:red_terracotta;strata:diamond_pickaxe;1;0,5;0,39;0,37;1,26;2857
 strata:sand;Sable;mains nues;strata:sand;;1;1;0,03;0;1,03;3507
 strata:sand;Sable;wood;strata:sand;strata:wooden_shovel;1;0,65;0,03;0,09;0,77;4703
 strata:sand;Sable;stone;strata:sand;strata:stone_shovel;1;0,45;0,03;0,04;0,51;6991
 strata:sand;Sable;iron;strata:sand;strata:iron_shovel;1;0,4;0,03;0,16;0,58;6175
-strata:sand;Sable;diamond;strata:sand;strata:diamond_shovel;1;0,35;0,03;0,06;0,44;8155
+strata:sand;Sable;diamond;strata:sand;strata:diamond_shovel;1;0,35;0,03;0,12;0,5;7180
 strata:sandstone;Grès;wood;strata:sandstone;strata:wooden_pickaxe;1;0,85;0,12;0,13;1,09;3291
 strata:sandstone;Grès;stone;strata:sandstone;strata:stone_pickaxe;1;0,55;0,12;0,05;0,72;5006
-strata:sandstone;Grès;gold;strata:sandstone;strata:golden_pickaxe;1;0,35;0,12;3,91;4,38;823
+strata:sandstone;Grès;gold;strata:sandstone;strata:golden_pickaxe;1;0,35;0,12;4,36;4,83;746
 strata:sandstone;Grès;iron;strata:sandstone;strata:iron_pickaxe;1;0,45;0,12;0,44;1;3589
-strata:sandstone;Grès;diamond;strata:sandstone;strata:diamond_pickaxe;1;0,4;0,12;0,19;0,71;5097
+strata:sandstone;Grès;diamond;strata:sandstone;strata:diamond_pickaxe;1;0,4;0,12;0,37;0,89;4062
 strata:snow_block;Bloc de neige;wood;strata:snow_block;strata:wooden_shovel;1;0,4;0,43;0,09;0,92;3921
 strata:snow_block;Bloc de neige;stone;strata:snow_block;strata:stone_shovel;1;0,35;0,43;0,04;0,82;4403
-strata:snow_block;Bloc de neige;gold;strata:snow_block;strata:golden_shovel;1;0,25;0,43;1,36;2,04;1765
+strata:snow_block;Bloc de neige;gold;strata:snow_block;strata:golden_shovel;1;0,25;0,43;1,51;2,19;1644
 strata:snow_block;Bloc de neige;iron;strata:snow_block;strata:iron_shovel;1;0,3;0,43;0,16;0,89;4065
-strata:snow_block;Bloc de neige;diamond;strata:snow_block;strata:diamond_shovel;1;0,25;0,43;0,06;0,74;4838
+strata:snow_block;Bloc de neige;diamond;strata:snow_block;strata:diamond_shovel;1;0,25;0,43;0,12;0,8;4478
 strata:terracotta;Terre cuite;wood;strata:terracotta;strata:wooden_pickaxe;1;1,2;0,08;0,13;1,41;2562
 strata:terracotta;Terre cuite;stone;strata:terracotta;strata:stone_pickaxe;1;0,75;0,08;0,05;0,88;4089
-strata:terracotta;Terre cuite;gold;strata:terracotta;strata:golden_pickaxe;1;0,45;0,08;3,91;4,44;811
+strata:terracotta;Terre cuite;gold;strata:terracotta;strata:golden_pickaxe;1;0,45;0,08;4,36;4,89;736
 strata:terracotta;Terre cuite;iron;strata:terracotta;strata:iron_pickaxe;1;0,6;0,08;0,44;1,11;3230
-strata:terracotta;Terre cuite;diamond;strata:terracotta;strata:diamond_pickaxe;1;0,5;0,08;0,19;0,77;4689
+strata:terracotta;Terre cuite;diamond;strata:terracotta;strata:diamond_pickaxe;1;0,5;0,08;0,37;0,95;3799
 strata:verdigris_rock;Roche vert-de-gris;wood;strata:verdigris_rock;strata:wooden_pickaxe;1;1,6;1,72;0,13;3,45;1044
 strata:verdigris_rock;Roche vert-de-gris;stone;strata:verdigris_rock;strata:stone_pickaxe;1;0,95;1,72;0,05;2,72;1322
-strata:verdigris_rock;Roche vert-de-gris;gold;strata:verdigris_rock;strata:golden_pickaxe;1;0,5;1,72;3,91;6,13;587
+strata:verdigris_rock;Roche vert-de-gris;gold;strata:verdigris_rock;strata:golden_pickaxe;1;0,5;1,72;4,36;6,58;547
 strata:verdigris_rock;Roche vert-de-gris;iron;strata:verdigris_rock;strata:iron_pickaxe;1;0,7;1,72;0,44;2,86;1260
-strata:verdigris_rock;Roche vert-de-gris;diamond;strata:verdigris_rock;strata:diamond_pickaxe;1;0,6;1,72;0,19;2,51;1434
+strata:verdigris_rock;Roche vert-de-gris;diamond;strata:verdigris_rock;strata:diamond_pickaxe;1;0,6;1,72;0,37;2,69;1338
 strata:white_terracotta;Terre cuite blanche;wood;strata:white_terracotta;strata:wooden_pickaxe;1;1,2;0,35;0,13;1,68;2145
 strata:white_terracotta;Terre cuite blanche;stone;strata:white_terracotta;strata:stone_pickaxe;1;0,75;0,35;0,05;1,15;3122
-strata:white_terracotta;Terre cuite blanche;gold;strata:white_terracotta;strata:golden_pickaxe;1;0,45;0,35;3,91;4,71;764
+strata:white_terracotta;Terre cuite blanche;gold;strata:white_terracotta;strata:golden_pickaxe;1;0,45;0,35;4,36;5,16;697
 strata:white_terracotta;Terre cuite blanche;iron;strata:white_terracotta;strata:iron_pickaxe;1;0,6;0,35;0,44;1,39;2595
-strata:white_terracotta;Terre cuite blanche;diamond;strata:white_terracotta;strata:diamond_pickaxe;1;0,5;0,35;0,19;1,04;3460
+strata:white_terracotta;Terre cuite blanche;diamond;strata:white_terracotta;strata:diamond_pickaxe;1;0,5;0,35;0,37;1,22;2950
 strata:yellow_terracotta;Terre cuite jaune;wood;strata:yellow_terracotta;strata:wooden_pickaxe;1;1,2;0,35;0,13;1,68;2147
 strata:yellow_terracotta;Terre cuite jaune;stone;strata:yellow_terracotta;strata:stone_pickaxe;1;0,75;0,35;0,05;1,15;3126
-strata:yellow_terracotta;Terre cuite jaune;gold;strata:yellow_terracotta;strata:golden_pickaxe;1;0,45;0,35;3,91;4,71;765
+strata:yellow_terracotta;Terre cuite jaune;gold;strata:yellow_terracotta;strata:golden_pickaxe;1;0,45;0,35;4,36;5,16;698
 strata:yellow_terracotta;Terre cuite jaune;iron;strata:yellow_terracotta;strata:iron_pickaxe;1;0,6;0,35;0,44;1,39;2598
-strata:yellow_terracotta;Terre cuite jaune;diamond;strata:yellow_terracotta;strata:diamond_pickaxe;1;0,5;0,35;0,19;1,04;3465
+strata:yellow_terracotta;Terre cuite jaune;diamond;strata:yellow_terracotta;strata:diamond_pickaxe;1;0,5;0,35;0,37;1,22;2954

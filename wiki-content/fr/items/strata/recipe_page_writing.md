@@ -4,7 +4,7 @@ Une page volante arrachée à un carnet : quelques recettes griffonnées.
 
 ## Obtention
 
-Pour l'instant en créatif (onglet Matériaux) ou par la commande `/give` ; on en trouvera dans les coffres du camp et dans les butins.
+Une dans le coffre du **camp de départ** ; plus tard, dans d'autres butins.
 
 ## Utilisations
 

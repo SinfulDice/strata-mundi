@@ -29,7 +29,7 @@ StartCamp(
         "strata:badlands": {'L': "strata:acacia_log"},
     },
     // What the traveller still has: food, a tool, light, and the pages of what a newcomer
-    // needs first (campfire, bed, water; tent; compass).
+    // needs first (campfire, bed, water; tent; compass; rope; book).
     chest: [
         ("strata:bread", 4),
         ("strata:apple", 3),
@@ -39,8 +39,10 @@ StartCamp(
         ("strata:recipe_page_survival", 1),
         ("strata:recipe_page_camping", 1),
         ("strata:recipe_page_orientation", 1),
+        ("strata:recipe_page_utilities", 1),
+        ("strata:recipe_page_writing", 1),
     ],
-    notes: ["strata:camp_note"],
+    notes: ["strata:camp_note", "strata:camp_moon_note"],
     journal: ["strata:camp_arrival", "strata:camp_dream"],
     // A scribbled map marks the nearest ore deposit (rusty or green stones on the ground).
     hint: Some(Hint(

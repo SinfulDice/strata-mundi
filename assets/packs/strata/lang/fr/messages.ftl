@@ -4,6 +4,7 @@ item-strata-leaf_note = Note à la feuille
 item-strata-moon_note = Note à la lune
 item-strata-scribbled_map = Carte griffonnée
 message-strata-camp_note = [LORE À ÉCRIRE] Une note bienveillante laissée dans le coffre du camp.
+message-strata-camp_moon_note = [LORE À ÉCRIRE] Une note moqueuse, trouvée sous les provisions du camp.
 message-strata-camp_dream = [LORE À ÉCRIRE] Une ligne moqueuse apparue dans le journal pendant la nuit.
 message-strata-camp_arrival = [LORE À ÉCRIRE] Les premières lignes du voyageur, au réveil dans son camp.
 message-strata-camp_map = [LORE À ÉCRIRE] Quelques mots griffonnés près de la croix de la carte.

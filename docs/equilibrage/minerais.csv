@@ -1,6 +1,6 @@
 ﻿minerai;hauteurs;blocs_par_colonne;par_100_m_de_tunnel;par_1000_blocs_de_sol_de_grotte
-strata:coal_ore;0 à 15;42,69;2,2;15,52
-strata:coal_ore;16 à 31;42,69;2,8;15,87
+strata:coal_ore;0 à 15;42,69;2,19;15,52
+strata:coal_ore;16 à 31;42,69;2,79;15,86
 strata:coal_ore;32 à 47;42,69;2,87;15,93
 strata:coal_ore;48 à 63;42,69;3,09;14,9
 strata:coal_ore;64 à 79;42,69;3,17;17,43
@@ -26,15 +26,15 @@ strata:copper_ore;128 à 143;24,63;2,33;14,87
 strata:copper_ore;144 à 159;24,63;2,21;11,26
 strata:copper_ore;160 à 175;24,63;3,18;11,55
 strata:copper_ore;176 à 191;24,63;1,97;22,59
-strata:diamond_ore;0 à 15;3,97;0,79;6,84
-strata:diamond_ore;16 à 31;3,97;0,86;5,24
+strata:diamond_ore;0 à 15;2,27;0,44;3,87
+strata:diamond_ore;16 à 31;2,27;0,46;2,87
 strata:gold_ore;0 à 15;11,66;0,91;8,81
-strata:gold_ore;16 à 31;11,66;1,2;6,85
+strata:gold_ore;16 à 31;11,66;1,18;6,85
 strata:gold_ore;32 à 47;11,66;1,17;7,79
 strata:gold_ore;48 à 63;11,66;1,42;7,5
 strata:gold_ore;64 à 79;11,66;0,6;3,13
 strata:iron_ore;0 à 15;32,15;1,56;12,5
-strata:iron_ore;16 à 31;32,15;2,63;11,81
+strata:iron_ore;16 à 31;32,15;2,62;11,65
 strata:iron_ore;32 à 47;32,15;2,22;11,68
 strata:iron_ore;48 à 63;32,15;3,39;11,37
 strata:iron_ore;64 à 79;32,15;3,38;14,3

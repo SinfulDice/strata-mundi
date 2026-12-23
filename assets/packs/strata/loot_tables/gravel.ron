@@ -1,0 +1,4 @@
+// Gravel, or a flint one time in eight.
+LootTable(pools: [
+    Pool(entries: [Itself(weight: 7), Item(item: "strata:flint")]),
+])

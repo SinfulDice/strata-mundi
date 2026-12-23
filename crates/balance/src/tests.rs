@@ -9,34 +9,33 @@ use strata_protocol::{ClientMessage, ServerMessage, local_pair};
 use strata_server::{IntegratedServer, ServerConfig, WorldSettings, save};
 use strata_worldgen::{Generator, Seed};
 
-/// Items of the base pack nothing gives in survival yet (creative, debugging, or waiting
-/// for a later version). A name to add here is a hole in the game: is it wanted?
-const WITHOUT_SOURCE: [&str; 25] = [
-    "bedrock",
-    "brown_mushroom_block",
-    "bucket",
-    "coal_ore",
-    "deep_coal_ore",
-    "deep_diamond_ore",
-    "diamond_ore",
-    "farmland",
-    "flint_and_steel",
-    "fuel_module",
-    "glowstone",
-    "grass_block",
-    "ice",
-    "lantern",
-    "lava_bucket",
-    "moon_note",
-    "mycelium",
-    "podzol",
-    "portal",
-    "recipe_page_utilities",
-    "recipe_page_writing",
-    "red_mushroom_block",
-    "snowy_grass_block",
-    "tank_upgrade",
-    "water_bucket",
+/// Items of the base pack nothing gives in survival, on purpose, and why. A name missing
+/// here is a hole in the game: give it a source, or its reason.
+const WITHOUT_SOURCE: [(&str, &str); 15] = [
+    ("bedrock", "holds up the world: unbreakable"),
+    (
+        "brown_mushroom_block",
+        "gives its mushrooms; silk touch later (v0.9)",
+    ),
+    ("coal_ore", "gives its coal; silk touch later"),
+    ("deep_coal_ore", "gives its coal; silk touch later"),
+    ("deep_diamond_ore", "gives its diamond; silk touch later"),
+    ("diamond_ore", "gives its diamond; silk touch later"),
+    ("farmland", "made on the spot with a hoe, gives dirt"),
+    (
+        "glowstone",
+        "waits for the Infernum, its home (v0.10); the lantern shines as much",
+    ),
+    ("grass_block", "gives dirt; silk touch later"),
+    ("ice", "melts away; silk touch later"),
+    ("mycelium", "gives dirt; silk touch later"),
+    ("podzol", "gives dirt; silk touch later"),
+    ("portal", "a test block, replaced by real portals (v0.10)"),
+    (
+        "red_mushroom_block",
+        "gives its mushrooms; silk touch later",
+    ),
+    ("snowy_grass_block", "gives dirt; silk touch later"),
 ];
 
 fn root() -> PathBuf {
@@ -104,7 +103,7 @@ fn the_export_is_complete_and_always_the_same() {
         .collect();
     let mut without = without;
     without.sort_unstable();
-    assert_eq!(without, WITHOUT_SOURCE);
+    assert_eq!(without, WITHOUT_SOURCE.map(|(item, _)| item));
     for dir in [first, second] {
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -197,6 +196,24 @@ fn better_swords_kill_faster_and_better_armour_lasts_longer() {
     assert_eq!(combat::duel(&game, None, &[]).unwrap().weapon_wear, 0.0);
 }
 
+/// The set bonus counts in full, and so does a first reinforcement of every piece.
+#[test]
+fn no_armour_wastes_its_bonus_nor_a_reinforcement() {
+    let game = game();
+    let rules = &game.content.survival.rules.armor;
+    for stage in gear::stages(&game) {
+        let set = combat::worn(&game, &stage.armor).protection;
+        assert_eq!(
+            combat::wasted_protection(&game, &stage),
+            0,
+            "{}",
+            stage.tier
+        );
+        let reinforced = f32::from(set + stage.armor.len() as u16) * rules.per_point;
+        assert!(reinforced <= rules.max, "{}", stage.tier);
+    }
+}
+
 /// Opens a copy of a world with the real server; what the player carries.
 fn open(game: &Game, saves: &Path, id: &str) -> PlayerInventory {
     let (folder, meta) = save::open(saves, id).unwrap();
@@ -254,7 +271,11 @@ fn the_committed_test_worlds_are_small_and_open() {
         let (folder, _) = save::open(&copy, id).unwrap();
         folder.read_player().unwrap().unwrap().recipes.len()
     };
-    assert_eq!(known("test-3-diamant"), game.content.recipes.len());
+    assert_eq!(
+        known("test-3-diamant"),
+        game.content.recipes.len(),
+        "recipes changed; run: cargo run --release -p balance -- worlds"
+    );
     assert!(known("test-1-debut") < known("test-2-fer"));
     let (_, meta) = save::open(&copy, "test-1-debut").unwrap();
     assert!(meta.camp.is_some(), "the starting camp is laid out");

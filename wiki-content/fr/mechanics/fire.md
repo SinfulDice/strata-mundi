@@ -2,9 +2,9 @@
 
 Le **feu** est un bloc de flammes qui éclaire (niveau 15), vieillit et se propage. Il tient sur un bloc solide ou à côté d'un bloc inflammable. À chaque pas (un peu plus d'une seconde et demie), il prend de l'âge, peut **consumer** un voisin inflammable (parfois en lui laissant une flamme) et **allumer l'air** autour de lui, jusqu'à quatre blocs au-dessus, quand cet air touche quelque chose qui brûle. Plus il est vieux, moins il se propage ; un feu sans combustible s'éteint vite, et tout incendie finit par mourir de lui-même.
 
-## Le briquet (créatif)
+## Le briquet
 
-Dans l'onglet **Outils** de l'inventaire créatif, le **briquet** allume un feu d'un **clic droit** sur la face visée, si un feu peut tenir à cet endroit (pas à côté de l'eau). Le serveur vérifie chaque usage (portée, place libre), comme pour poser un bloc.
+Un lingot de fer et un **silex** à la grille ; le silex tombe du gravier, une fois sur huit. Il s'use : 64 feux. Le **briquet** allume un feu d'un **clic droit** sur la face visée, si un feu peut tenir à cet endroit (pas à côté de l'eau). Le serveur vérifie chaque usage (portée, place libre), comme pour poser un bloc.
 
 ## Ce qui brûle
 

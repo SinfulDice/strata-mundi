@@ -15,7 +15,9 @@ La surface d'un liquide **penche** selon l'écoulement : pleine près de la sour
 - La tête dans un liquide, la vue se perd dans un **brouillard** bleu (eau) ou orange (lave).
 - En vol créatif, les liquides ne gênent pas.
 
-## Le seau (créatif)
+## Le seau
+
+Trois lingots de fer en V à la grille : la recette s'apprend avec le premier lingot de fer. En survie, le seau rempli prend la place du seau vide, et redevient vide une fois versé.
 
 Dans l'onglet **Outils** de l'inventaire créatif :
 - le **seau d'eau** et le **seau de lave** posent une source d'un **clic droit**, contre le bloc visé ;

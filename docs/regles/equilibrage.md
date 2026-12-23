@@ -256,7 +256,7 @@ Armures : protection par pièce (tête / torse / jambes / pieds), utilisations =
 | Mailles d'or | intermédiaire | 1 / 4 / 3 / 1 | 9 | 6 | anneaux d'or |
 | Plates d'or | lourde | 2 / 5 / 4 / 2 | 13 | 7 | lingots d'or |
 | Écailles de diamant | intermédiaire | 3 / 6 / 5 / 2 | 16 | 28 | écailles de diamant (1 diamant → 2) |
-| Plates de diamant | lourde | 3 / 8 / 6 / 3 | 20 | 33 | diamants |
+| Plates de diamant | lourde | 3 / 7 / 5 / 3 | 18 | 33 | diamants |
 
 | Poids (par pièce) | Vitesse | Endurance | Mana |
 |---|---|---|---|
@@ -441,7 +441,7 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17).
 | Endurance | 100 ; sprint 0,6/tick, saut 6, esquive 20 (attaques : jalon 10) ; +1/tick après 15 ticks ; reprise du sprint à 25 ; maximum −2,5 % (intermédiaire) / −5 % (lourde) par pièce |
 | Souffle | 15 s (+5 amulette) ; noyade 2 PV / s |
 | Chute | 1 PV par bloc au-delà de 3 |
-| Armure | 4 % par point de protection, 80 % au plus ; résistances en % (stat `strata:fire_resistance`) |
+| Armure | 3 % par point de protection, 80 % au plus (atteint à 27 points) ; résistances en % (stat `strata:fire_resistance`) |
 | Invulnérabilité | 10 ticks |
 | Lave / feu | 4 / 1 PV toutes les 0,5 s au contact + brûlure 8 / 4 s (1 PV / s, seule à traverser l'invulnérabilité, éteinte dans l'eau) ; suffocation 1 PV / 0,5 s |
 
@@ -538,6 +538,17 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Table d'étude | gratuite ; détruit le tag `strata:rare` (diamant) | la recette d'un objet rare a un prix |
 | Recettes de départ | planches, bâtons, établi, outils bois/pierre, torches, coffre, four, tannerie, métier, table d'étude | — |
 | Pages de base | orientation, cordages, bivouac, écriture | recettes du J12 non connues d'emblée |
+
+## Seau, briquet, lanterne et diamant (v0.3, jalon 17)
+
+| Élément | Valeur |
+|---|---|
+| Seau | 3 lingots de fer ; vidé ou rempli en survie |
+| Silex | 1 chance sur 8 en cassant du gravier (à la place du gravier) |
+| Briquet | 1 lingot de fer + 1 silex ; 64 utilisations |
+| Lanterne | 1 torche + 8 pépites de fer |
+| Filons de diamant (`features/diamond_ore.ron`) | 0,7 par colonne (1,2 avant le jalon 17), hauteurs 5 à 28 |
+| Palier « atteint » pour les estimations | équipement complet : pioche, hache, pelle, épée, plates |
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 

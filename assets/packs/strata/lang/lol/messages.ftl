@@ -4,6 +4,7 @@ item-strata-leaf_note = LEEF NOET
 item-strata-moon_note = MUN NOET
 item-strata-scribbled_map = SKRIBBL MAP
 message-strata-camp_note = [LORE 2 RITE] A NICE NOET LEFT IN TEH CAMP BOX.
+message-strata-camp_moon_note = [LORE 2 RITE] A MEEN NOET, UNDR TEH CAMP SNAKZ.
 message-strata-camp_dream = [LORE 2 RITE] A MEEN LIEN DAT APPEERD IN TEH JURNAL IN TEH NITE.
 message-strata-camp_arrival = [LORE 2 RITE] TEH FURST LIENZ OF TEH WALKR, WEN WAKIN UP IN CAMP.
 message-strata-camp_map = [LORE 2 RITE] SUM WURDZ SKRIBBLD NEXT 2 TEH MAP X.

@@ -4,7 +4,7 @@ Un joyeux bric-à-brac de petits cailloux gris, beiges et bruns. Le gravier n'a 
 
 ## Obtention
 
-En créatif : onglet Nature de l'inventaire, ou `/give gravel`. Dans le monde, il tapisse le fond de l'océan et forme les rivages et le lit des eaux peu profondes au bord des forêts, des montagnes et de la toundra enneigée.
+En créatif : onglet Nature de l'inventaire, ou `/give gravel`. Dans le monde, il tapisse le fond de l'océan et forme les rivages et le lit des eaux peu profondes au bord des forêts, des montagnes et de la toundra enneigée. Une fois sur huit, il rend un **silex** au lieu de lui-même, avec ou sans pelle.
 
 ## Utilisations
 

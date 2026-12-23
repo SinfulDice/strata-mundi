@@ -1,0 +1,12 @@
+// Bucket list: Three iron ingots make a bucket: it carries water, or lava.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:iron",
+    icon: "strata:bucket",
+    criteria: [Obtain(Item("strata:water_bucket")), Obtain(Item("strata:lava_bucket"))],
+    any: true,
+    reward: Reward(
+        experience: 5,
+        recipes: ["strata:tank_upgrade", "strata:fuel_module"],
+    ),
+)

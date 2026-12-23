@@ -99,3 +99,4 @@ item-strata-dash_belt = Runner's Belt
 item-strata-leaping_boots = Leaping Boots
 item-strata-crampon_boots = Crampon Boots
 item-strata-wool = Wool
+item-strata-flint = Flint

@@ -3,5 +3,5 @@ Item(
     tier: "strata:diamond",
     category: Some("strata:armor"),
     equip: Some(Chest),
-    armor: Some(Armor(protection: 8, weight: "strata:heavy")),
+    armor: Some(Armor(protection: 7, weight: "strata:heavy")),
 )
