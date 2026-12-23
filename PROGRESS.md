@@ -2,79 +2,20 @@
 
 ## État
 
-- **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 18 — Clôture
-  - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
-  - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
-  - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
-    - [x] J3a grille/recettes/livre (recettes et tags en pack, 2×2 et établi 3×3 côté serveur, Maj-clic, restes, recettes apprises et expérimentation, option « recettes à découvrir », journal avec livre de recettes)
-    - [x] J3b fours, tailleur, fours améliorables (combustibles, cuisson et taille en pack, façade orientée et allumée, fours actifs seulement, kits sur place, modules, écrans, sauvegarde)
-  - [x] J4 Outils, armes, armures (tiers, poids, outils spécialisés, marteau de mineur, durabilité, améliorations génériques, réparation)
-    - [x] J4a tiers, outils, armes, armures, outils spécialisés, durabilité (tiers et poids d'armure en pack, pioche/hache/pelle/houe/épée par tier, cisailles, faucille, burin, outil multi-usage, armures légère/intermédiaire/lourde, protection dans l'inventaire, option « objets usés » ; armure portée non dessinée faute de modèle de joueur en 3e personne, D076)
-    - Note pour J13 : les statistiques des infobulles (dégâts, protection, emplacements) passent toutes par `Content::stats_known` (toujours vrai) : y brancher le savoir.
-    - [x] J4b marteau de mineur, améliorations génériques, enclume, réparation (améliorations en pack par briques, calcul unique des statistiques, non-cumul, enclume et son écran, réparation par matériau ou objet identique, marteaux à zone 3×1 → 5×5, contour et choix de zone ; XP affichée mais offerte jusqu'au J9 : `Game::can_pay_xp`/`pay_xp`, D082 ; pas d'usure d'enclume)
-  - [x] J5 Accessoires et sets
-    - [x] J5a emplacements d'accessoires (46 cases, migration), stats portées uniques (armure + accessoires + sets, non-cumul), sets en pack, mobilité (double saut, esquive, escalade) partagée serveur/client, option de monde, joaillier (établi générique `Bench`, `bench_recipes/`), accessoires et bottes, laine provisoire, wiki
-    - [x] J5b captures (inventaire, infobulle d'ensemble fr/en/lol, joaillier, DS), docs (accessoires-et-sets.md, D086-D089, équilibrage), wiki
-    - Note pour J6 : forge, tannerie, métier à tisser = établis `Bench` (D089) ; y déplacer les bottes de mobilité (armurier). Note pour J8 : lire `WornStat::MaxHealth`, `Breath`, `Insulation` dans `worn_stats`. Note pour J13 : recettes d'établi toutes connues.
-  - [x] J6 Stations de travail spécialisées (forge avec charbon en ingrédient, tannerie, métier à tisser sur l'établi générique ; armures, anneaux, écailles, bottes de mobilité, cuir, tissu, laine, cape déplacés à leur station ; écran propre par établi : `benches/` (disposition, couleur), bandes, aide, liste qui défile ; page wiki « Stations de travail » ; D091-D092)
-    - Note pour J7 : convertir d'abord les modules de four en améliorations (D085). Note pour v0.4 : cuir et laine provisoires déjà à la tannerie et au métier, remplacer les ingrédients par peaux et laine de mouton.
-  - [x] J7 Rangement (sac à dos, bourses, coffres et tonneaux améliorables)
-    - [x] J7a convergence des modules de four en améliorations (un seul système, migration des sauvegardes), coffres et tonneaux par tier en pack (bois 27, fer 45, or 63, diamant 81 ; 0 à 3 emplacements), kits sur place (coffre double : deux kits), tri, filtre, compression (pépites, blocs), destruction, aimant (option de monde), écran qui défile et panneau d'améliorations à la manette, textures par tier, wiki « Rangement », D093-D096
-    - [x] J7b sac à dos (case du dos, contenu dans l'objet, touche B / croix haut et clic droit, posé comme un bloc sans jamais perdre son contenu, tiers cuir → diamant par kit sur le sac posé, ramassage, nourrissage préparé, établi intégré, réservoir, pas de sac dans un sac), bourses et sacoches par tag, sauvegarde par nom des piles portées, wiki, D097-D098
-    - Note pour J8 : brancher la brique `Feed` (`Upkeep::feed` d'un sac porté) sur la faim. Note pour J10 : à la mort, un sac tombe entier (contenu dans l'objet) ; la tombe le garde tel quel.
-    - Note pour J11 : l'option de monde « Aimants » (`WorldMeta::storage_magnets`) doit devenir modifiable par `/gamerule`.
-  - [x] J8 Jauges de survie (vie, faim, soif, température, endurance, dégâts, soins, HUD)
-    - [x] J8a vie, faim/saturation, soif (bouteilles, gourde, eau salée à purifier, boire accroupi à la source), endurance (armure lourde), souffle, dégâts (chute, noyade, lave, feu, suffocation, faim, soif, saignement) avec armure, résistances et invulnérabilité, effets non cumulables, nourriture et soins en pack, manger en maintenant le clic, nourrissage du sac, HUD (barres déplaçables, éclair et secousse réglables), options de monde, sauvegarde, évanouissement provisoire au lieu de la mort (D099-D101)
-    - [x] J8b température (contributions nommées en pack : biome jour/nuit, nuit, altitude, eau et humidité, source de chaleur la plus forte, abri, vêtements, dimension, contributions en plus ; lissage ; zones froid/chaud puis gel/coup de chaleur avec résistances ; échelle du HUD, ligne, conseil, bords givrés ou chauds réglables ; option de monde ; sauvegarde ; feu de camp ; wiki « Température », D102)
-    - Note pour J14 : feu de camp prêt (chaleur, lumière) ; la cuisson sur le feu de camp reste à faire. Note pour v0.5 : météo et saisons = contributions dans `Surroundings::extra`.
-    - Note pour J10 : remplacer `Game::faint` par la mort ; attaques = `Exertion::attacks` et `Game::hurt` ; usure de l'armure sous les coups ; effet `strata:bleeding` prêt pour les armes. Note pour J9 : barre `experience` déjà dans le HUD (jauge optionnelle, `Bars::gauge`). Note : la jauge de progression du clic droit n'a pas pu être capturée sous Xvfb (le clic droit simulé n'arrive pas au jeu) ; testée côté serveur.
-  - [x] J9 Expérience (points et niveaux, courbe en pack `experience.ron`, orbes en pack : attirance, ramassage, fusion par grille, durée de vie, limite ; minerais par tables de butin, four au retrait des résultats et four cassé ; enclume payée en niveaux avec prix coloré et refus, gratuite en créatif ; barre et niveau au HUD ; `/xp` ; sons ; sauvegarde ; wiki « Expérience » ; D104)
-    - Note pour J10 : la mort lâche `Experience::death_drop` (7 par niveau, 100 au plus, `experience.ron`) en orbes avec `Game::spawn_xp`, puis remet les points à zéro (`set_experience`). Note pour v0.4 : les mobs donnent leur XP par `spawn_xp`. Note pour v0.9 : la magie paie par `pay_xp(XpCost::Points | Levels)`. Le refus d'enclume n'est écrit que dans la note rouge de l'écran et la console (les `Feedback` ne s'affichent qu'en console).
-  - [x] J10 Combat simple et mort (lit, tombe, messages, statistiques) : coups chargés façon 1.9 (portée et ligne de vue vérifiées par le serveur, critiques en tombant, recul, endurance, usure de l'arme et de l'armure, indicateur de recharge réglable), mannequin d'entraînement (entité de pack, dégâts affichés, ne meurt pas) ; mort façon Minecraft (écran de mort, toutes les cases et l'XP lâchées, réapparition), option « À la mort : tout lâcher / tombe / tout garder » et hardcore à la création du monde ; messages de mort humoristiques par cause (3 variantes, fr/en/lol) ; lit (deux blocs en pack `beds/`, point de réapparition, nuit sautée avec fondu, danger proche, lit cassé ou obstrué) ; tombe protégée (cases rendues aux mêmes indices, propriétaire, XP, remonte hors de la lave et du vide) ; statistiques en pack (`statistics/`, sauvegardées, écran depuis le menu pause, le journal et la mort) ; wiki (combat, mort, statistiques, lit, tombe) ; D105-D107
-    - Note pour J11 : `/gamerule` doit piloter `WorldMeta::on_death` (`Game::set_death_items`) et `hardcore` (`Game::set_hardcore`) ; le reste du hardcore (monde verrouillé après la mort, icône) est à faire. Note pour v0.4 : les mobs ont une `Health` et un `Body` dans l'ECS : `Game::danger_near` (lit) les voit déjà ; leurs coups utilisent le type `strata:attack` ; compter `strata:mob_kills` ; `attack_entity` vise aujourd'hui les seuls mannequins (`target_box`) : y ajouter la boîte des mobs ; l'effet `strata:bleeding` reste à donner par certaines armes.
-  - [x] J11 Options de monde et modes (intégrité structurelle, gamemode, gamerule, spectateur, aventure, commandes autorisées)
-    - [x] J11a création du monde (mode, commandes autorisées, page « Plus d'options »), découverte à la carte, `/gamemode` (4 modes, par joueur), `/gamerule` (registre de règles), monde marqué, créatif/spectateur/aventure (tags `strata:adventure_*`), hardcore verrouillé, icônes de la liste des mondes, console à la manette (pause → Commandes), D108-D112, `docs/explications/modes-et-commandes.md`, wiki (gamemode, gamerule, modes de jeu, mort)
-    - Note pour J11b : ajouter la règle `structural_integrity` en une ligne dans `protocol::gamerules::GAME_RULES` et une dans `server::gamerules::FIELDS` (+ bouton dans `assets/ui/world_options.ron`, bloc « Monde », la page est pleine : regrouper ou passer `away_death` en demi-largeur). Note pour J13 : `Content::stats_known` doit consulter `Discovery::stats_known` (le client a `Gameplay::discovery`, le serveur `Game::discovery()`, tout connu en créatif). Note pour v0.4 : `WorldMeta::monsters` et les spectateurs invisibles pour les mobs. Note pour v0.10 : `WorldMeta::away_death`.
-    - [x] J11b intégrité structurelle (portée `overhang` par bloc en pack, examen borné autour des changements, chute comme du sable, option de monde à la création et `/gamerule structural_integrity`, désactivée dans les anciens mondes, aperçu « Portée : n / m » sous le viseur avec réglage, portée dans le wiki des blocs, un seul bouton pour le feu, benchmark `structure`, D113, `docs/explications/integrite-structurelle.md`, wiki « Intégrité structurelle »)
-    - Note : sur « Plus d'options », le bouton « Faim et soif : vitesse 100 % » déborde en anglais sous 800 × 480 (antérieur au J11b).
-  - [x] J12 Orientation et utilitaires : cordes qui se déroulent dans un ravin et échelles pliantes de 4 blocs (grimpables, reprises sans duplication, `unrolls`/`climbable`), tente et sac de couchage (sommeil sans changer la réapparition, sac roulé au matin, `sleeping_spot`), lanterne et torche tenues (lumière dans le shader, réglage complète/réduite/désactivée), livres écrits, signés et copiés (bornés, écran clavier et manette), boussole (spawn ou lit, choix dans l'objet), horloge, coordonnées en option, bande de cap avec repères (`Landmarks`), D114-D118, `docs/explications/orientation-et-utilitaires.md`, wiki « Orientation »
-    - Note pour J13 : aucune recette du J12 n'est connue d'emblée (corde, échelle, tente, sac, papier, livre, livre et plume, copie, boussole, horloge) ; l'infobulle des livres passe par `Content::book_stack_lines`. Note pour J14 : la tente ne change pas le point de réapparition (D115) ; la tente du camp doit être le premier point de réapparition par un mécanisme à part. Note pour v0.7 : nouvelles sortes de repères (balises, quêtes) = nouvelles entrées de `Game::landmarks` et une couleur `landmark_<nom>` dans le thème. Note : tente et sac dessinés en plans croisés faute de modèles de blocs ; la lumière tenue traverse les murs (D116).
-    - [x] Revue du J12 corrigée : échelle pied/barreaux (marteau, feu, appui perdu sans duplication), auteur des livres fixé par le serveur (réglage « Nom du joueur »), pages bornées, repères par dimension et recalculés au changement, cibles de boussole dans `protocol`, défaut de la lumière tenue selon le préréglage, modules < 400 lignes (note dans D118).
-  - [x] J13 Savoir et journal : statistiques cachées jusqu'à comprendre l'objet (20 utilisations, 10 pour le bois, une minute portée = 1, bonus d'ensemble atteint, table d'étude ; compteurs serveur jamais envoyés, `ServerMessage::Studied` au déblocage ; `knowledge.ron`), infobulles à deux versions, pages de recettes (`recipe_pages/`, lues au clic droit, consommées), table d'étude (détruit seulement le tag `strata:rare`), journal en onglets Recettes/Objets/Bestiaire (à venir)/Lieux/Statistiques, quêtes et sorts masqués, sauvegarde par joueur (`studies`, anciens mondes vides), statistique « Objets étudiés », D119-D122, `docs/explications/savoir-et-journal.md`, wiki « Savoir et journal », table d'étude et pages
-    - Note pour J14 : le camp peut mettre des pages de recettes (`strata:recipe_page_*`) et une table d'étude dans son coffre ; le « journal vierge » est l'écran Journal (aucun objet journal n'existe). Note pour v0.4 : remplir l'onglet Bestiaire (`JournalSection::Bestiary`, option `discovery.bestiary`) ; compter une utilisation de l'arme sur les mobs (déjà via `wear_held`). Note pour v0.7/v0.9 : ajouter les onglets Quêtes et Sorts à `JournalSection::ALL` et `journal.ron`. Note : les lignes de l'onglet Lieux gardent une place d'icône vide (liste générique) ; la table d'étude dit encore « Étudier » sans objet posé (sans effet).
-  - [x] J14 Camp de départ : camp en pack (`start_camp.ron`) posé une fois par le serveur près du point d'apparition (terrain plat et sec, déterministe, bois des sièges selon le biome), option de monde « Camp de départ » (survie et aventure, pas en créatif), coffre (pain, pommes, outils en bois, torches, pages survie/bivouac/orientation, note de Sanatrix, carte griffonnée vers le gisement de fer ou cuivre le plus proche), tente = réapparition sans lit, messages signés (`signers/`, `messages/`, notes lisibles gardées, onglet Notes du journal, lignes au réveil dont une de Somnifer), repères camp et lieu marqué, cuisson sur le feu de camp (`grills/`), D123-D126, `docs/explications/camp-de-depart.md`, wiki « Camp de départ »
-    - Note pour J15 : progrès possibles « lire une note », « cuire sur un feu de camp », « dormir dans un lit » (remplace la tente du camp). Note pour v0.7 : la cible de la carte (`hint` de `start_camp.ron`) peut devenir le premier village ; textes du camp et des notes `[LORE À ÉCRIRE]` (emplacements.md). Note : la nourriture posée sur un feu n'est pas dessinée ; la capture ultra du coffre précède la ligne « Clic droit en main » de l'infobulle (visible sur la DS) ; taper la graine sous Xvfb n'a pas marché (captures sur graines au hasard).
-    - Revue du J14 faite (voir « Revue du J14 » sous D126) : `camp_laid`, meilleur emplacement et feuilles coupées, provisions dans le sac sans emplacement, tente optionnelle vérifiée à l'arrivée, carte avec dimension, gril robuste, modules < 400 lignes. Note pour v1.0 : camp rangé au niveau du monde (dette multijoueur, D124).
-  - [x] J15 Arbre de progrès : progrès en pack (`advancement_tabs/`, `advancements/`, 59 progrès à la clôture dans l'onglet Survie, deux racines : premier bois et note du camp), conditions génériques (objet/tag obtenu, fabriqué, posé, cassé, cuit, grillé, consommé, porté, étudié, note lue, recette apprise, biome(s), dimension, hauteur, sommeil, amélioration, set, niveau, frapper/vaincre, statistique), parents validés (cycles, autre onglet), cachés, récompenses uniques ; évaluation serveur par événements + contrôle d'une seconde seulement si une condition périodique attend ; écran en arbre (zoom, défilement, clavier/souris/manette), touche L et onglet du journal, encart d'annonce (réglage), règle `advancements`, créatif tout visible sans état, sauvegarde par joueur (anciens mondes vides), wiki « Progrès », D127-D130, `docs/explications/arbre-de-progres.md`
-    - Note pour v0.4 : appeler `progress(Event::Defeated(kind))` à la mort d'un mob (aucun appelant aujourd'hui) ; ajouter les onglets Aventure, Mécanique, Magie, Dimensions par fichiers `advancement_tabs/`. Note : pas de commande `/advancement` ; l'encart n'apparaît pas en spectateur ; « dormir dans un lit » ne dépend pas de la tente du camp (abri = `Sleep(Shelter)`).
-    - Revue du J15 faite (voir « Revue du J15 » sous D130) : sacs comptés, validation des noms, recettes connues, tag `strata:foods`, rattrapage des anciens mondes par les statistiques, un seul `Progress` au chargement, cache et taille de vue, pluriels Fluent (nombres entiers), touches dans les indices, option à la création, captures DS en vrai 800 × 480 (`xdotool windowsize`, la fenêtre ignore `--size`).
-  - [x] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
-    - [x] J16a familles de blocs et matériaux (dalles, escaliers, murs, piliers, blocs taillés, polis, briques fissurées et moussues, générés depuis un matériau en pack) : 252 blocs posables, D131-D133, `docs/explications/familles-de-blocs.md`
-      - Note pour J16b : une forme non pleine = une variante de `Shape` + `Form` (états) + `Placement` ; tout le reste (collision, visée, maillage, lumière) suit. Une menuiserie par essence se déclare en `block_forms/` et s'ajoute à `block_families/wood.ron`.
-      - Note pour J16c : 16 couleurs = un bloc, 16 rampes de palette et `recolors` dans sa famille ; les noms générés demandent `.of`/`.gender` par matériau.
-      - Note : chaque bloc ajouté décale l'empreinte de référence du test d'incendie (identifiants numériques) ; vérifier que le nombre de blocs brûlés ne change pas.
-    - [x] J16b menuiserie et éléments fonctionnels : portes (moitiés liées, paires), trappes, barrières, portillons, échelles, panneaux écrits, tapis, chaînes, bibliothèques, chaises (s'asseoir), tables, étagères, pots de fleurs, dans les 5 bois ; 5 progrès qui apprennent les recettes ; 304 blocs posables, D134-D138, `docs/explications/menuiserie-et-meubles.md`, wiki « Menuiserie et meubles »
-      - Note pour J16c : la forme `block_forms/carpet.ron` existe ; `white_carpet` est un bloc à part, à remplacer par la famille des laines colorées en gardant son identifiant. Peintures et bannières peuvent passer par `BlockDisplay` (nouvelle variante) et le tuyau des modèles.
-      - Note pour v0.4 : les mobs doivent respecter portes et barrières (`barrier()` = 1,5 bloc) ; une chaise pourrait les accueillir. Note pour la mécanique : porte et trappe en fer (rien ne les ouvrirait aujourd'hui).
-      - Revue du J16a faite (« Revue du J16a » sous D133). Reste : l'eau laisse un trou sec autour des formes non pleines ; il faut un vrai bloc « gorgé d'eau » (drapeau à côté des blocs : écoulement, seaux, nage, lumière, sauvegarde, rendu), tâche à part à planifier.
-      - Revue du J16b faite (« Revue du J16b » sous D138). Textures : 557 couches, il en faut 2 048 sur la carte ; au-dessous, repli propre (texture manquante).
-    - [x] J16c couleurs et art : 16 teintures (toutes accessibles, testé), laine, tapis, terre cuite, béton (poudre durcie par l'eau) et verre en 16 couleurs teintées au rendu, 11 tableaux, bannières à motifs et métier à bannières ; 497 blocs posables, 6 001 états, 634 couches ; D139-D143, `docs/explications/couleurs-et-art.md`, wiki « Couleurs »
-      - Note pour J17 : l'export doit lire les blocs générés par les familles (`Content::items` après chargement, pas les fichiers) et suivre les seize couleurs comme un groupe ; les coûts sont dans `equilibrage.md`.
-      - Note pour v0.4 : les moutons remplacent le métier à tisser comme source de laine (`strata:wool`). Restent : lits colorés, motifs sur la bannière au sol ou en main, dos des bannières uni. Le bloc « gorgé d'eau » (J16a) et la porte en fer (D134) sont toujours à faire.
-  - [x] J17 Outils d'équilibrage : crate `balance`, `/kit`, `/know all`, seau, briquet, lanterne, silex en survie (D150-D156), `docs/explications/outils-equilibrage.md`
-  - [ ] J18 Clôture
-    - [x] J18a Manques avant clôture : test de bout en bout jusqu'à la pioche en diamant, tests d'effet des options, options sans contenu retirées de l'écran, `docs/explications/equilibrage.md`, recettes enseignées par l'arbre, version 0.3.0, corrections de revue (D157)
-    - [ ] J18b Procédure « Fin de version » (critères un par un, visual-tester, perf-check, wiki strict, rapport, allègement de ce fichier, tag `v0.3.0`)
-    - Note pour v0.4 : remontrer les options `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`) ; v0.9 : `discover_spells` ; v0.10 : `away_death`.
+- **Dernière version** : v0.3 — Survie, **terminée** le 23/12/2026, en attente de l'essai de l'utilisateur et du tag `v0.3.0`. Détail, mesures et façon de tester : `docs/versions/v0.3.md`.
+- **Prochaine version** : v0.4 — Créatures. **Ne pas la commencer avant l'accord de l'utilisateur.**
+- v0.2.1, v0.2 et v0.1 terminées : détail dans `docs/versions/`.
+- **Dernière session** : 23/12/2026.
 
 ## À trancher par l'utilisateur
 
+La liste numérotée complète est dans le rapport de la v0.3 (« Choix à trancher par l'utilisateur »). Les choix qui bloquent ou orientent la suite :
+
 - **Palier « atteint »** : équipement complet (retenu pour l'instant) ou première pioche ? Les estimations sont dans la cible dans le premier cas, trop courtes dans le second (D152, D156).
-- **Note à la lune** : son emplacement (deuxième note du coffre du camp) et son texte.
-- **Les deux notes** : noms « Note à la feuille » et « Note à la lune », et leurs symboles (serpent autour d'une feuille, œil fermé sous un croissant de lune).
-- **Eau de mer au seau** : versée loin de la mer, elle devient douce (choix de design, D157). À garder ou non.
-- **Progrès derrière la note du camp** : sans camp de départ, « Note à la feuille » et ses suites (cuisine au feu, nuit sous tente, lit) ne peuvent pas s'accomplir. Leurs recettes s'apprennent autrement (D157). Les rattacher à un autre progrès ?
+- **Notes du camp** : emplacement et texte de la « Note à la lune » ; noms et symboles des deux notes (serpent autour d'une feuille, œil fermé sous un croissant de lune).
+- **Eau de mer au seau** : versée loin de la mer, elle devient douce (D157). À garder ou non.
+- **Progrès derrière la note du camp** : sans camp, la note, le repas au feu, la nuit sous abri et le lit ne peuvent pas s'accomplir. Leurs recettes s'apprennent autrement (D157). Les rattacher à un autre progrès ?
+- **Essais** : ressenti des poids d'armure, FPS sur PC (`perf-reports/`), Direct3D 12 (D103).
 
 ## Blocages
 
@@ -82,15 +23,72 @@ Aucun.
 
 ## Reports
 
-- **v0.4** : saignement donné par des armes ; revue de la protection à 3 % par point face aux monstres (D155).
+- **v0.4** : saignement donné par des armes ; protection à 3 % par point à revoir face aux monstres (D155).
 - **v0.10 (Infernum)** : source de la pierre lumineuse (D154).
-- **Sans version fixée** : blocs gorgés d'eau (tâche à part, voir la revue du J16a) ; lits colorés ; motifs d'une bannière au sol ou en main ; nourriture dessinée sur le feu de camp ; tente en 3D ; lumière tenue qui traverse les murs (D116).
-- **À vérifier sur une vraie machine** : DX12 (D103) ; 634 couches de textures.
+- **Sans version fixée** : blocs gorgés d'eau (drapeau à côté des blocs : écoulement, seaux, nage, lumière, sauvegarde, rendu ; voir la revue du J16a sous D133) ; porte et trappe en fer (D134) ; lits colorés ; motifs d'une bannière lâchée au sol ou en main, dos des bannières ; nourriture dessinée sur le feu de camp ; tente et sac de couchage en 3D ; lumière tenue qui traverse les murs (D116) ; écran d'attente au chargement.
+- **À vérifier sur une vraie machine** : DX12 (D103) ; 634 couches de textures (il en faut 2 048 disponibles).
+- **Release** : le Flatpak (runtime 25.08) n'a pas été essayé ; il est facultatif et ne bloque plus la publication. La v0.2.1 a un tag mais pas de release, pour cette raison.
 
-## Défauts signalés
+## Notes pour les versions suivantes
 
-- [x] **Minage sous les pieds** (signalé le 18/11/2026, toujours présent après la v0.2.1) : quand le joueur casse le bloc sur lequel il se tient, il a l'impression d'être téléporté sur le bloc du dessous au lieu de tomber. Cause : le serveur cassait le bloc avant d'appliquer les entrées envoyées avant le clic, et le client rejouait ces entrées sur le monde prédit ; la correction vers le bas s'appliquait d'un coup. Correction (D090) : clics exécutés après les entrées qui les précèdent, rejeu sur le terrain d'avant le clic, petites corrections lissées. Tests `input_order_tests` (serveur, créatif et survie) et `player.rs`.
+### v0.4 — Créatures
 
-## Tâches intercalées
+- **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
+- **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
+- **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.
+- **Journal et progrès** : remplir `JournalSection::Bestiary` ; nouveaux onglets par fichiers `advancement_tabs/`.
+- **Blocs** : les mobs respectent portes et barrières (`barrier()` = 1,5 bloc).
+- **Butin** : peaux et tonte remplacent les recettes provisoires du cuir (tannerie) et de la laine (métier à tisser, `strata:wool`).
+- **Armure portée** : à dessiner avec le modèle de joueur (D076).
 
-- [x] **Windows en un exe** (fait le 30/11/2026, D103, `docs/explications/distribution.md` ; DX12 non testé sur machine réelle) (demandée le 24/11/2026, à faire juste après J8, orchestrée comme un jalon) : assets (packs, textures, traductions, ui) intégrés au binaire, dossier `packs/` à côté de l'exe prioritaire s'il existe (mods) ; CRT statique sur Windows (`+crt-static` dans `.cargo/config.toml`) ; backend DX12 de wgpu en repli si Vulkan absent ; la CI attache un `strata-windows.exe` portable à chaque release (le .msi reste en option) ; README : téléchargement, double-clic, avertissement SmartScreen ; décision dans `docs/decisions.md`.
+### Plus tard
+
+- **v0.5** : météo et saisons = contributions de température dans `Surroundings::extra`.
+- **v0.7** : la carte du camp (`hint` de `start_camp.ron`) peut viser le premier village ; nouveaux repères = entrées de `Game::landmarks` et couleur `landmark_<nom>` dans le thème ; onglet Quêtes dans `JournalSection::ALL` et `journal.ron`.
+- **v0.9** : la magie paie par `pay_xp(XpCost::Points | Levels)` ; remontrer `discover_spells` ; onglet Sorts.
+- **v0.10** : remontrer `away_death` (`WorldMeta::away_death`).
+- **v1.0** : camp rangé au niveau du monde (dette multijoueur, D124).
+
+### Pièges connus
+
+- Chaque bloc ajouté décale l'empreinte de référence du test d'incendie (identifiants numériques) : vérifier que le nombre de blocs brûlés ne change pas.
+- Après un changement de recette, d'outil, d'armure ou de génération : relancer `cargo run --release -p balance -- export` (un test le rappelle).
+- Une forme de bloc non pleine = une variante de `Shape`, `Form` et `Placement` ; une menuiserie par essence se déclare dans `block_forms/` et `block_families/wood.ron`. Les noms générés demandent `.of` et `.gender` par matériau.
+- Les pages du wiki écrites à la main vieillissent : à chaque clôture, chercher « pour l'instant » et « pas encore » dans `wiki-content/`.
+
+## Environnement
+
+- Session cloud : Ubuntu 24.04, 4 cœurs, 15 Go de RAM, sans GPU ; Vulkan logiciel (lavapipe). Mettre `CARGO_INCREMENTAL=0` : le disque est limité.
+- Fenêtre et `--bench-scene` sous **Xvfb**. Les clics y arrivent ; le clic droit et les touches n'arrivent pas toujours au jeu. Pour une vraie fenêtre de 800 × 480 : `xdotool windowsize` (la fenêtre ignore `--size`).
+- La vitesse de la machine varie du simple au double dans la même heure : comparer deux versions en alternant leurs bancs, et regarder aussi ceux de la CI.
+- Machine de l'utilisateur : portable Linux Mint 22.3, i5-1235U, Iris Xe, 16 Go. Console DS pas encore construite.
+
+## Mesures
+
+Dernière valeur de chaque opération ; l'historique est dans les rapports de version.
+
+| Date | Machine | Profil | FPS moyen / 1 % low | Mémoire | Source |
+|---|---|---|---|---|---|
+| — | PC utilisateur (v0.3) | ultra et DS | **à mesurer** | à mesurer | — |
+| 14/11/2026 | PC utilisateur (v0.2.1) | ultra | 82,7 / 37,7 | 311 Mio | `perf-reports/2026-11-14-sinfuldice-njx0pu-ultra-flyover.md` |
+| 14/11/2026 | PC utilisateur, 4 cœurs (v0.2.1) | DS | 512,2 / 180,7 (pas une mesure du N100) | 193 Mio | `perf-reports/2026-11-14-sinfuldice-njx0pu-ds-flyover.md` |
+| 23/12/2026 | Cloud (v0.3) | DS | sans valeur | 286 Mio (processus : 317) | `perf-reports/2026-12-23-cloud-ds-flyover.md` |
+
+Lancement en cloud : 0,7 s (cible < 5 s). Chargement en profil DS : ≈ 9,8 s (cible < 10 s).
+
+Bancs CPU du 23/12/2026 (cloud, `cargo bench --workspace --bench '*'`, passe la plus calme) :
+
+| Opération | Temps |
+|---|---|
+| Génération d'une colonne (plaine / montagne / caverne / gisement) | 1,81 / 2,12 / 1,81 / 1,41 ms |
+| Carte des biomes d'une colonne | 0,18 ms |
+| Lumière d'une colonne / torche posée puis cassée | 1,15 / 0,46 ms (colonne : +12 % depuis la v0.2.1) |
+| Maillage : surface / damier / eau / frontière / escaliers et murets | 0,25 / 1,80 / 0,32 / 0,26 / 8,0 ms |
+| Teintes d'une colonne / voisinage | 7,9 / 39 µs |
+| Grand écoulement | 6,65 ms (+11 % depuis la v0.2.1 en mesures alternées) |
+| Incendie de plaine, 40 ticks | 32,2 ms |
+| Particules, une image à 2 000 | 0,42 ms (+20 % depuis la v0.2.1 en mesures alternées) |
+| Mixage audio, avancé / stéréo | 0,43 ms / 11 µs |
+| Intégrité structurelle : bloc dans la pierre / mine qui s'effondre / aperçu | 61 µs / 1,1 ms / 7,8 µs |
+| Recherche de chaleur : grotte froide / pièce chauffée | 98 ns / 3,9 µs |
+| 100 panneaux : rien ne change / tout change | 7,8 µs / 0,41 ms |
