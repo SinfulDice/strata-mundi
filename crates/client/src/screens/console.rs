@@ -78,15 +78,25 @@ impl ConsoleLog {
 fn translated_arg(name: &str, value: &str, content: &Content, language: &str) -> String {
     match name {
         "usage" | "mode" | "place" => content.translations.text(language, value),
-        // Translation keys, one per line (items learnt).
-        "names" => {
-            let names: Vec<String> = (value.lines())
-                .map(|key| content.translations.text(language, key))
-                .collect();
-            names.join(", ")
-        }
+        "names" => named(value, content, language),
         _ => value.to_owned(),
     }
+}
+
+/// Translation keys, one per line (items learnt), as the first name « and 3 more »: a
+/// notice is one line of the smallest screen, and the journal lists them all.
+fn named(keys: &str, content: &Content, language: &str) -> String {
+    let texts = &content.translations;
+    let mut keys = keys.lines();
+    let Some(first) = keys.next().map(|key| texts.text(language, key)) else {
+        return String::new();
+    };
+    let more = keys.count();
+    if more == 0 {
+        return first;
+    }
+    let args = [("names", first), ("count", more.to_string())];
+    texts.text_with(language, "names-more", &args)
 }
 
 /// The line being typed.
@@ -310,6 +320,25 @@ mod tests {
         assert_eq!(complete("/zzz", &content), "/zzz");
         let hint = hint("/g", &content, "fr");
         assert!(hint.contains("give") && hint.contains("gamemode"));
+    }
+
+    #[test]
+    fn a_whole_armour_understood_at_once_is_told_on_one_line() {
+        let content = content();
+        let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        let packs = PackSet::discover(&assets.join("packs"), &mut Vec::new());
+        let ui = crate::ui::UiAssets::load(&assets.join("ui"), &packs, &mut Vec::new()).unwrap();
+        let font = ui.font.font(1);
+        for language in ["fr", "en", "lol"] {
+            let pieces = ["helmet", "chestplate", "leggings", "boots"];
+            let keys = pieces.map(|p| format!("item-strata-diamond_plate_{p}"));
+            let studied = Feedback::ok("knowledge-studied", &[("names", keys.join("\n"))]);
+            let line = feedback_text(&studied, &content, language);
+            assert!(line.contains('3'), "three more: {line}");
+            assert!(font.width(&line) <= 390, "{} {line}", font.width(&line));
+            let one = named(&keys[0], &content, language);
+            assert!(!one.contains('('), "{one}");
+        }
     }
 
     #[test]

@@ -34,3 +34,4 @@ ui-journal-place-here = Ici
 ui-journal-place-distance = À { $distance } blocs
 ui-inventory-protection-partial = { $known }+?
 knowledge-unknown-number = ?
+names-more = { $names } (et { $count } de plus)

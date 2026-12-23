@@ -35,6 +35,7 @@ const CODE_KEYS: &[&str] = &[
     "ui-journal-place-here",
     "ui-journal-place-distance",
     "knowledge-studied",
+    "names-more",
     "knowledge-page-learned",
     "knowledge-page-known",
     "knowledge-study-done",

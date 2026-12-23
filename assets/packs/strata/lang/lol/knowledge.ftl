@@ -34,3 +34,4 @@ ui-journal-place-here = RITE HERE
 ui-journal-place-distance = { $distance } BLOKZ AWAI
 ui-inventory-protection-partial = { $known }+???
 knowledge-unknown-number = ?
+names-more = { $names } (AN { $count } MOAR)
