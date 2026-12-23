@@ -10,8 +10,20 @@ const MAX_SPEED: f32 = 100.0;
 const EASE: f32 = 0.25;
 /// Longest step, in seconds: a frozen game does not spin legs.
 const MAX_STEP: f32 = 0.25;
-/// Clips playing at once: each, and the previous attack and hurt fading out.
-pub(super) const PLAYING: usize = 10;
+/// Clips playing at once: each, and the previous blows fading out.
+pub(super) const PLAYING: usize = 17;
+
+/// What carries a creature: one at a time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Stance {
+    #[default]
+    Ground,
+    Air,
+    Swim,
+    Climb,
+    /// Sitting or lying.
+    Rest,
+}
 
 /// What the game asks this frame.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -22,8 +34,12 @@ pub struct AnimationInput {
     /// Radians relative to the body: yaw positive to the right, pitch positive up.
     pub look_yaw: f32,
     pub look_pitch: f32,
-    pub airborne: bool,
-    pub resting: bool,
+    pub stance: Stance,
+    /// Blocks per second upwards, for climbing.
+    pub rise: f32,
+    pub sneaking: bool,
+    pub working: bool,
+    pub consuming: bool,
     pub dead: bool,
 }
 
@@ -36,11 +52,19 @@ pub struct AnimationState {
     gait: f64,
     look_yaw: f32,
     look_pitch: f32,
+    /// Cycles of climbing.
+    ascent: f64,
     air: f32,
+    swim: f32,
+    climb: f32,
     rest: f32,
     death: f32,
+    sneak: Layer,
+    work: Layer,
+    consume: Layer,
     attack: Action,
     hurt: Action,
+    swap: Action,
 }
 
 /// A clip in play: which, how much of it (0 to 1), and how many cycles in.
@@ -49,6 +73,13 @@ pub(super) struct Playing {
     pub clip: Clip,
     pub weight: f32,
     pub cycles: f64,
+}
+
+/// A clip going round and round over the others while it is asked for.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+struct Layer {
+    weight: f32,
+    cycles: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -84,11 +115,18 @@ impl AnimationState {
             gait: 0.0,
             look_yaw: 0.0,
             look_pitch: 0.0,
+            ascent: 0.0,
             air: 0.0,
+            swim: 0.0,
+            climb: 0.0,
             rest: 0.0,
             death: 0.0,
+            sneak: Layer::default(),
+            work: Layer::default(),
+            consume: Layer::default(),
             attack: action,
             hurt: action,
+            swap: action,
         }
     }
 
@@ -98,6 +136,15 @@ impl AnimationState {
 
     pub fn hurt(&mut self) {
         self.hurt.start();
+    }
+
+    pub fn swap(&mut self) {
+        self.swap.start();
+    }
+
+    /// Part of the last swap played, 1 once over.
+    pub fn swapped(&self) -> f32 {
+        self.swap.current.progress
     }
 
     /// The death animation has reached its end.
@@ -130,13 +177,29 @@ impl AnimationState {
         if stride > 0.0 {
             self.gait += f64::from(self.speed * dt / stride);
         }
-        toward(&mut self.air, input.airborne, dt / blend);
-        toward(&mut self.rest, input.resting, dt / blend);
+        let climbed = finite(input.rise).clamp(-MAX_SPEED, MAX_SPEED) * dt;
+        self.ascent += f64::from(climbed / motion.clip(Clip::Climb).length.max(0.01));
+        for (stance, weight) in [
+            (Stance::Air, &mut self.air),
+            (Stance::Swim, &mut self.swim),
+            (Stance::Climb, &mut self.climb),
+            (Stance::Rest, &mut self.rest),
+        ] {
+            toward(weight, input.stance == stance, dt / blend);
+        }
+        for (clip, on, layer) in [
+            (Clip::Sneak, input.sneaking, &mut self.sneak),
+            (Clip::Work, input.working, &mut self.work),
+            (Clip::Consume, input.consuming, &mut self.consume),
+        ] {
+            layer.advance(on, dt, motion.clip(clip).length, blend);
+        }
         let dying = motion.clip(Clip::Death).length.max(0.01);
         toward(&mut self.death, input.dead, dt / dying);
         self.attack
             .advance(dt, motion.clip(Clip::Attack).length, blend);
         self.hurt.advance(dt, motion.clip(Clip::Hurt).length, blend);
+        self.swap.advance(dt, motion.clip(Clip::Swap).length, blend);
     }
 
     /// How much it moves, and how much of that is running (0 to 1).
@@ -158,10 +221,18 @@ impl AnimationState {
 
     pub(super) fn playing(&self, motion: &Motion) -> [Playing; PLAYING] {
         let (moving, running) = self.gaits(motion);
-        let (air, rest, death) = (smooth(self.air), smooth(self.rest), smooth(self.death));
+        let death = smooth(self.death);
         let alive = 1.0 - death;
-        let awake = alive * (1.0 - rest);
-        let ground = awake * (1.0 - air);
+        // Each takes its part of what the ones before it leave.
+        let mut left = alive;
+        let mut take = |part: f32| {
+            let taken = left * smooth(part);
+            left -= taken;
+            taken
+        };
+        let (rest, climb) = (take(self.rest), take(self.climb));
+        let (swim, air) = (take(self.swim), take(self.air));
+        let ground = left;
         let timed = |clip: Clip| self.clock / f64::from(motion.clip(clip).length.max(0.01));
         let play = |clip, weight, cycles| Playing {
             clip,
@@ -172,18 +243,36 @@ impl AnimationState {
             let weight = shot.weight * shot.envelope() * alive;
             play(clip, weight, f64::from(shot.progress))
         };
+        let layer = |clip, layer: Layer| play(clip, smooth(layer.weight) * alive, layer.cycles);
         [
             play(Clip::Idle, ground * (1.0 - moving), timed(Clip::Idle)),
             play(Clip::Walk, ground * moving * (1.0 - running), self.gait),
             play(Clip::Run, ground * moving * running, self.gait),
-            play(Clip::Air, awake * air, timed(Clip::Air)),
-            play(Clip::Rest, alive * rest, timed(Clip::Rest)),
+            play(Clip::Air, air, timed(Clip::Air)),
+            play(Clip::Swim, swim, timed(Clip::Swim)),
+            play(Clip::Climb, climb, self.ascent),
+            play(Clip::Rest, rest, timed(Clip::Rest)),
+            layer(Clip::Sneak, self.sneak),
+            layer(Clip::Work, self.work),
+            layer(Clip::Consume, self.consume),
             shot(Clip::Attack, self.attack.current),
             shot(Clip::Attack, self.attack.fading),
             shot(Clip::Hurt, self.hurt.current),
             shot(Clip::Hurt, self.hurt.fading),
+            shot(Clip::Swap, self.swap.current),
+            shot(Clip::Swap, self.swap.fading),
             play(Clip::Death, death, f64::from(self.death)),
         ]
+    }
+}
+
+impl Layer {
+    fn advance(&mut self, on: bool, dt: f32, length: f32, blend: f32) {
+        if self.weight <= 0.0 {
+            self.cycles = 0.0;
+        }
+        toward(&mut self.weight, on, dt / blend);
+        self.cycles += f64::from(dt / length.max(0.01));
     }
 }
 

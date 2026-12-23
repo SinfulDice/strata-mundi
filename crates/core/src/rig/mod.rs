@@ -12,11 +12,12 @@ mod quads;
 mod reach;
 mod state;
 
+pub(crate) use build::turn_degrees;
 pub use def::{AnimationDef, AttachPoint, Channel, ClipDef, LookDef, RigDef, TrackDef, Wave};
 pub use motion::Motion;
 pub use quads::RigQuad;
 pub use reach::Reach;
-pub use state::{AnimationInput, AnimationState};
+pub use state::{AnimationInput, AnimationState, Stance};
 
 use crate::content::{Registry, RigId, SkinId};
 use crate::pack::{PackError, PackSet, Sourced};

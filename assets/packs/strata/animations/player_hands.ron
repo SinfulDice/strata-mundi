@@ -1,0 +1,54 @@
+// The arms in the player's own view. Its strides are those of `player`, so that the hand
+// sways at each step; `sway` settings only slow them to a stop.
+Animation(
+    walk_speed: 2.0,
+    run_speed: 5.6,
+    idle: (length: 4, tracks: [
+        (role: "root", channel: Y, amplitude: 0.12, fine: true),
+    ]),
+    walk: (length: 1.8, tracks: [
+        (role: "root", channel: X, amplitude: 0.45),
+        (role: "root", channel: Y, amplitude: -0.5, wave: Bounce),
+    ]),
+    run: (length: 3.1, tracks: [
+        (role: "root", channel: X, amplitude: 0.8),
+        (role: "root", channel: Y, amplitude: -0.9, wave: Bounce),
+        (role: "main_side", channel: Roll, amplitude: 1.5),
+        (role: "off_side", channel: Roll, amplitude: 1.5),
+    ]),
+    air: (length: 2, tracks: [
+        (role: "root", channel: Y, center: 0.5, amplitude: 0.15),
+    ]),
+    climb: (length: 1.4, tracks: [
+        (role: "root", channel: Y, amplitude: 0.9),
+    ]),
+    sneak: (tracks: [
+        (role: "root", channel: Y, center: -0.5),
+    ]),
+    work: (length: 0.4, tracks: [
+        (role: "main_side", channel: Yaw, center: -12, amplitude: 12, phase: -0.25),
+        (role: "main_arm", channel: Pitch, center: -6, amplitude: 20),
+        (role: "main_side", channel: Z, center: -1.2, amplitude: 1.2),
+    ]),
+    consume: (length: 0.36, tracks: [
+        (role: "main_side", channel: Yaw, center: -24),
+        (role: "main_side", channel: X, center: -2),
+        (role: "main_side", channel: Y, center: 1, amplitude: 0.5),
+        (role: "main_side", channel: Z, center: 1.5),
+    ]),
+    attack: (length: 0.32, tracks: [
+        (role: "main_side", channel: Yaw, center: -26),
+        (role: "main_arm", channel: Pitch, center: -8, amplitude: 24),
+        (role: "main_side", channel: Z, center: -2.5),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Y, center: -0.8),
+    ]),
+    swap: (length: 0.36, tracks: [
+        (role: "main_side", channel: Y, center: -13),
+    ]),
+    death: (length: 0.9, tracks: [
+        (role: "root", channel: Y, center: -16),
+        (role: "off_arm", channel: Pitch, center: -20),
+    ]),
+)

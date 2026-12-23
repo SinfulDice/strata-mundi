@@ -42,7 +42,7 @@ pub fn build(def: &RigDef) -> Result<Rig, String> {
             name: bone.name.clone(),
             parent,
             pivot: scale.point(bone.pivot).map_err(inside)?,
-            rest: rotation(bone.rotation).map_err(inside)?,
+            rest: turn_degrees(bone.rotation).map_err(inside)?,
         });
     }
     Ok(Rig {
@@ -61,7 +61,8 @@ pub fn turn(angles: Vec3) -> Quat {
     Quat::from_euler(EulerRot::YXZ, -angles.y, angles.x, -angles.z)
 }
 
-fn rotation((pitch, yaw, roll): (f32, f32, f32)) -> Result<Quat, String> {
+/// `turn` in degrees, checked.
+pub fn turn_degrees((pitch, yaw, roll): (f32, f32, f32)) -> Result<Quat, String> {
     let angles = Vec3::new(pitch, yaw, roll);
     if angles.is_finite() && angles.abs().max_element() <= 360.0 {
         Ok(turn(angles * std::f32::consts::PI / 180.0))
@@ -168,7 +169,7 @@ fn attachments(def: &RigDef, bones: &[Bone], scale: &Scale) -> Result<Vec<Attach
             point,
             bone,
             local: Affine3A::from_rotation_translation(
-                rotation(attachment.rotation).map_err(inside)?,
+                turn_degrees(attachment.rotation).map_err(inside)?,
                 scale.point(attachment.at).map_err(inside)?,
             ),
         });

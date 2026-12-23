@@ -336,3 +336,15 @@ fn signs_seats_and_displays_survive_serialization() {
     let written = ClientMessage::WriteSign { pos, text };
     assert_eq!(round_trip(&written), written);
 }
+
+#[test]
+fn what_is_seen_of_a_player_survives_serialization() {
+    use crate::{PlayerView, Posture, Task};
+    let view = PlayerView {
+        posture: Posture::Climbing,
+        sneaking: true,
+        held: [Some(ItemId(7)), None],
+        task: Some(Task::Mining),
+    };
+    assert_eq!(round_trip(&view), view);
+}

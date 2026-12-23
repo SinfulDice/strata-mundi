@@ -1,0 +1,6 @@
+// The handle is at the bottom left of the picture, the head at the top right.
+Grip(
+    fits: [Tool, Weapon],
+    held: Hold(size: 13, grab: (3.5, 3.5, 8), turn: (0, -90, 28)),
+    view: Hold(size: 12, grab: (3.5, 3.5, 8), turn: (0, -80, -24)),
+)

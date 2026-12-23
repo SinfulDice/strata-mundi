@@ -229,8 +229,17 @@ fn play_a_life(rig: &Rig, dt: f32, mut step: impl FnMut(f32, &AnimationState)) {
             },
             look_yaw: if time % 1.0 < 0.5 { 3.0 } else { -3.0 },
             look_pitch: (time * 3.0).sin() * 2.0,
-            airborne: (2.7..3.2).contains(&time),
-            resting: (4.5..6.0).contains(&time),
+            stance: match time {
+                2.7..3.2 => Stance::Air,
+                4.5..5.5 => Stance::Rest,
+                5.5..5.8 => Stance::Climb,
+                6.0..6.6 => Stance::Swim,
+                _ => Stance::Ground,
+            },
+            rise: 1.5,
+            sneaking: (1.5..2.5).contains(&time),
+            working: (0.5..0.8).contains(&time) || (6.4..7.0).contains(&time),
+            consuming: (3.0..4.0).contains(&time),
             dead: time > 7.5,
         };
         // Attacks started before the end of the last one, at irregular times.
@@ -239,6 +248,7 @@ fn play_a_life(rig: &Rig, dt: f32, mut step: impl FnMut(f32, &AnimationState)) {
             state.attack();
             if hits % 2 == 0 {
                 state.hurt();
+                state.swap();
             }
         }
         state.advance(&rig.motion, &input, dt);
@@ -314,7 +324,8 @@ fn the_reach_holds_every_pose_and_fits_the_living() {
         let still = corners(rig, &rest);
         let wide = still.iter().map(|c| c.x.hypot(c.z)).fold(0.0, f32::max);
         let alive = rig.reach(false);
-        assert!(alive.radius < wide + 1.1, "{alive:?} for {wide} at rest");
+        // The player's is the widest: a swimmer lies down, arms ahead.
+        assert!(alive.radius < wide + 1.8, "{alive:?} for {wide} at rest");
     }
 }
 
@@ -344,7 +355,7 @@ fn a_mirrored_bone_reflects_the_other() {
     let rig = rig();
     let mut state = AnimationState::new(0);
     let flying = AnimationInput {
-        airborne: true,
+        stance: Stance::Air,
         ..Default::default()
     };
     for _ in 0..100 {
@@ -479,7 +490,7 @@ fn spiders_birds_and_fish_need_no_code() {
         "the tip swings more: {widest:?}"
     );
     let flying = AnimationInput {
-        airborne: true,
+        stance: Stance::Air,
         ..walking(0.0)
     };
     for _ in 0..50 {
@@ -487,4 +498,41 @@ fn spiders_birds_and_fish_need_no_code() {
     }
     let [right, left] = ["right_wing", "left_wing"].map(|wing| angles(&state, wing).z);
     assert!(right != 0.0 && right == -left);
+}
+
+#[test]
+fn layers_add_to_the_walk_and_swimming_falls_back_on_flying() {
+    let more = MOVE.replace(
+        "death:",
+        "sneak: (tracks: [(role: \"arm\", channel: Roll, center: 15)]), climb: (length: 2, \
+         tracks: [(role: \"hand\", channel: Pitch, amplitude: 20)]), death:",
+    );
+    let rig = make(RIG, &more).unwrap();
+    let [arm, hand] = ["arm", "hand"].map(|name| rig.bone(name).unwrap());
+    let settle = |input: AnimationInput, seconds: f32| {
+        let mut state = AnimationState::new(0);
+        for _ in 0..(seconds / 0.01) as u32 {
+            state.advance(&rig.motion, &input, 0.01);
+        }
+        rig.moves(&state, 1.0)
+    };
+    let roll = |moves: &pose::Moves| moves[arm].angles.z.to_degrees();
+    let sneaking = AnimationInput {
+        sneaking: true,
+        ..walking(1.0)
+    };
+    let sneaked = settle(sneaking, 1.3);
+    assert!((roll(&sneaked) - 15.0).abs() < 1e-3);
+    let walked = settle(walking(1.0), 1.3)[arm].angles.x;
+    assert!(walked.abs() > 0.05 && (sneaked[arm].angles.x - walked).abs() < 1e-4);
+    let on = |stance, rise| AnimationInput {
+        stance,
+        rise,
+        ..Default::default()
+    };
+    assert!((roll(&settle(on(Stance::Swim, 0.0), 1.0)) - 40.0).abs() < 1e-3);
+    // Half a block up a ladder of two blocks per cycle: the top of the wave.
+    let climbed = settle(on(Stance::Climb, 0.5), 1.0)[hand].angles.x;
+    assert!((climbed.to_degrees() - 20.0).abs() < 0.5, "{climbed}");
+    assert!(settle(on(Stance::Climb, 0.0), 1.0)[hand].angles.x.abs() < 1e-4);
 }

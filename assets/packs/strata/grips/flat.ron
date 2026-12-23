@@ -1,0 +1,6 @@
+// Food, ingots, plants: pinched by the bottom of the picture.
+Grip(
+    fits: [Flat],
+    held: Hold(size: 7.5, grab: (8, 3, 8), turn: (0, -90, 20), at: (0, -1.2, -1.2)),
+    view: Hold(size: 7, grab: (8, 3, 8), turn: (0, -60, 0), at: (0, 0.8, -1)),
+)

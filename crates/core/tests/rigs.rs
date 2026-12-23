@@ -4,7 +4,7 @@ use std::path::Path;
 use strata_core::content::{Content, SkinId};
 use strata_core::pack::PackSet;
 use strata_core::rig::{AnimationInput, AnimationState, AttachPoint, Rig};
-use strata_core::texture::{Rgba, RgbaImage};
+use strata_core::texture::{Rgba, RgbaImage, unfold};
 
 /// The packs `names` of the `rigs` fixtures, last wins.
 fn load(names: &[&str]) -> (Content, Vec<String>) {
@@ -125,17 +125,19 @@ fn visible_faces_of_the_game_models_are_painted() {
     for (_, id, rig) in content.rigs.iter() {
         assert_ne!(rig.skin, SkinId::MISSING, "{id}");
         let image = skin(&content, rig);
-        for quad in rig.quads() {
-            let [from, _, to, _] = quad.corners.map(|(_, uv)| uv);
-            let center = (from + to) / 2.0;
-            let x = (center.x * image.width() as f32) as u32;
-            let y = (center.y * image.height() as f32) as u32;
-            let bone = &rig.bones[quad.bone].name;
-            assert_eq!(
-                image.get(x, y).0[3],
-                255,
-                "{id}, bone `{bone}` at ({x}, {y})"
-            );
+        let scale = image.width() / rig.texture_size().0;
+        // An outer layer (hair, sleeves) may be clear.
+        for cube in rig.cubes.iter().filter(|cube| cube.inflate == 0.0) {
+            for face in unfold(cube.uv, cube.size) {
+                if face.width == 0 || face.height == 0 {
+                    continue;
+                }
+                let x = (face.x + face.width / 2) * scale;
+                let y = (face.y + face.height / 2) * scale;
+                let bone = &rig.bones[cube.bone].name;
+                let alpha = image.get(x, y).0[3];
+                assert_eq!(alpha, 255, "{id}, bone `{bone}` at ({x}, {y})");
+            }
         }
     }
 }
@@ -147,6 +149,9 @@ fn feet_stay_near_the_ground() {
         ("strata:cow", 1.2),
         ("strata:cow", 6.0),
         ("strata:zombie", 1.0),
+        ("strata:player", 1.3),
+        ("strata:player", 4.3),
+        ("strata:player", 5.6),
     ] {
         let rig = rig(&content, name);
         let mut state = AnimationState::new(1);
@@ -182,4 +187,35 @@ fn the_cow_and_the_zombie_have_what_later_milestones_hang_on_them() {
     for point in [AttachPoint::MainHand, AttachPoint::Head, AttachPoint::Back] {
         assert!(zombie.attachment(point).is_some(), "{point:?}");
     }
+}
+
+#[test]
+fn the_player_fits_their_body_and_shares_their_skin_with_their_hands() {
+    use strata_core::physics::{EYE_HEIGHT, HEIGHT};
+    let content = game();
+    let [body, hands] = ["strata:player", "strata:player_hands"].map(|name| rig(&content, name));
+    assert_eq!(body.skin, hands.skin);
+    let head = &body.cubes[body
+        .cubes
+        .iter()
+        .position(|cube| body.bones[cube.bone].name == "head")
+        .unwrap()];
+    let top = f64::from(head.max.y);
+    assert!((HEIGHT - 0.05..=HEIGHT + 0.01).contains(&top), "{top}");
+    let eyes = (EYE_HEIGHT - f64::from(head.min.y)) / f64::from(head.max.y - head.min.y);
+    assert!((0.5..0.75).contains(&eyes), "eyes at {eyes} of the head");
+    for point in [
+        AttachPoint::MainHand,
+        AttachPoint::OffHand,
+        AttachPoint::Head,
+        AttachPoint::Neck,
+        AttachPoint::Chest,
+        AttachPoint::Back,
+    ] {
+        assert!(body.attachment(point).is_some(), "{point:?}");
+    }
+    // Each part has its own place on the skin, the same for both.
+    let mut places = std::collections::HashSet::new();
+    assert!(body.cubes.iter().all(|cube| places.insert(cube.uv)));
+    assert!(hands.cubes.iter().all(|cube| places.contains(&cube.uv)));
 }

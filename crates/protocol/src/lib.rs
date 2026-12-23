@@ -7,6 +7,7 @@ pub mod gamerules;
 mod inventory;
 mod local;
 mod messages;
+mod player_view;
 mod progress;
 mod vitals;
 mod worlds;
@@ -21,6 +22,7 @@ pub use messages::{
     EntityAction, EntityState, Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage,
     WorldAction,
 };
+pub use player_view::{PlayerView, Posture, Task};
 pub use progress::ProgressView;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};

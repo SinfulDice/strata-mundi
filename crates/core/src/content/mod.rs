@@ -16,6 +16,7 @@ mod facing;
 mod fire;
 mod fluid;
 mod form;
+mod grip;
 mod hardening;
 mod hit_box;
 mod item;
@@ -58,6 +59,7 @@ pub use form::{
     StairsState, TrapdoorState, WallState,
 };
 pub(crate) use form::{painting_size, painting_textures};
+pub use grip::{Grip, GripDef, GripFamily, Grips, HoldDef};
 pub use hit_box::{HitBox, HitShape, Support};
 pub use item::{
     BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,
@@ -115,6 +117,8 @@ pub struct Content {
     pub skins: Registry<SkinId, RgbaImage>,
     /// Articulated models and how they move (`rigs/`, `animations/`).
     pub rigs: Registry<RigId, Rig>,
+    /// How things are held (`grips/`).
+    pub grips: Grips,
     pub translations: Translations,
     pub cinematics: BTreeMap<Identifier, Cinematic>,
     /// Day cycles and skies by dimension.
@@ -219,6 +223,7 @@ impl Content {
             dyes: &dyes,
         };
         let mut items = item::load_items(packs, &known, &textures, &mut errors);
+        let grips = Grips::load(&presentation, &items, &mut errors);
         let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
@@ -295,6 +300,7 @@ impl Content {
             textures,
             skins,
             rigs,
+            grips,
             translations,
             cinematics,
             days,

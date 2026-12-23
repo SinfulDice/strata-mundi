@@ -16,13 +16,32 @@ pub enum Clip {
     Walk,
     Run,
     Air,
+    Swim,
+    Climb,
     Rest,
+    Sneak,
+    Work,
+    Consume,
     Attack,
     Hurt,
+    Swap,
     Death,
 }
 
-pub(super) const CLIPS: usize = 8;
+pub(super) const CLIPS: usize = 14;
+/// Their weights add up to 1.
+const LASTING: [Clip; 7] = [
+    Clip::Idle,
+    Clip::Walk,
+    Clip::Run,
+    Clip::Air,
+    Clip::Swim,
+    Clip::Climb,
+    Clip::Rest,
+];
+/// Added over them.
+const LAYERS: [Clip; 3] = [Clip::Sneak, Clip::Work, Clip::Consume];
+const SHOTS: [Clip; 3] = [Clip::Attack, Clip::Hurt, Clip::Swap];
 
 #[derive(Debug, Clone, Default)]
 pub struct Motion {
@@ -68,9 +87,15 @@ impl AnimationDef {
             ("walk", &self.walk),
             ("run", &self.run),
             ("air", &self.air),
+            ("swim", self.swim.as_ref().unwrap_or(&self.air)),
+            ("climb", self.climb.as_ref().unwrap_or(&self.walk)),
             ("rest", &self.rest),
+            ("sneak", &self.sneak),
+            ("work", &self.work),
+            ("consume", &self.consume),
             ("attack", &self.attack),
             ("hurt", &self.hurt),
+            ("swap", &self.swap),
             ("death", &self.death),
         ]
     }
@@ -167,7 +192,7 @@ impl Motion {
                     }
                 })
             });
-            let travelled = matches!(name, "walk" | "run");
+            let travelled = matches!(name, "walk" | "run" | "climb");
             BoundClip {
                 length: clip.length * if travelled { rig.pace } else { 1.0 },
                 tracks: tracks.collect(),
@@ -195,12 +220,11 @@ impl Motion {
     }
 
     /// How far `bone` can be moved. The weights of the lasting clips add up to 1, so the
-    /// farthest of them counts; the blows come on top.
+    /// farthest of them counts; the layers and the blows come on top.
     pub(super) fn span(&self, bone: usize, dying: bool) -> Span {
-        let lasting = [Clip::Idle, Clip::Walk, Clip::Run, Clip::Air, Clip::Rest];
         let last = if dying { Clip::Death } else { Clip::Idle };
         let first = self.clip(last).span(bone);
-        let mut span = lasting.iter().fold(first, |widest, &clip| {
+        let mut span = LASTING.iter().fold(first, |widest, &clip| {
             let span = self.clip(clip).span(bone);
             Span {
                 angle: widest.angle.max(span.angle),
@@ -208,12 +232,13 @@ impl Motion {
                 high: widest.high.max(span.high),
             }
         });
-        for clip in [Clip::Attack, Clip::Hurt] {
-            let clip = self.clip(clip);
-            let (blow, weight) = (clip.span(bone), overlap(clip.length, self.blend));
-            span.angle += blow.angle * weight;
-            span.low += blow.low.min(Vec3::ZERO) * weight;
-            span.high += blow.high.max(Vec3::ZERO) * weight;
+        let layers = LAYERS.map(|clip| (clip, 1.0));
+        let shots = SHOTS.map(|clip| (clip, overlap(self.clip(clip).length, self.blend)));
+        for (clip, weight) in layers.into_iter().chain(shots) {
+            let added = self.clip(clip).span(bone);
+            span.angle += added.angle * weight;
+            span.low += added.low.min(Vec3::ZERO) * weight;
+            span.high += added.high.max(Vec3::ZERO) * weight;
         }
         let looks = self.looks.iter().filter(|look| look.bone == bone);
         span.angle += looks.map(|look| look.max_pitch + look.max_yaw).sum::<f32>();

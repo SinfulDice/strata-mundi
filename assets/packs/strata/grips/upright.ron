@@ -1,0 +1,6 @@
+// Held straight up by the foot.
+Grip(
+    items: ["strata:torch", "strata:lantern"],
+    held: Hold(size: 12, grab: (8, 2, 8), turn: (-60, 0, 0)),
+    view: Hold(size: 10, grab: (8, 3, 8), turn: (0, -20, 0)),
+)

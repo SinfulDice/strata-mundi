@@ -116,17 +116,34 @@ pub struct AnimationDef {
     pub walk: ClipDef,
     #[serde(default)]
     pub run: ClipDef,
-    /// Flying, falling or swimming off the ground; `length`: seconds per cycle.
+    /// Flying or falling; `length`: seconds per cycle.
     #[serde(default)]
     pub air: ClipDef,
+    /// `length`: seconds per cycle; plays `air` if left out.
+    #[serde(default)]
+    pub swim: Option<ClipDef>,
+    /// On a ladder or a rope; `length`: blocks climbed per cycle; plays `walk` if left out.
+    #[serde(default)]
+    pub climb: Option<ClipDef>,
     /// Sitting or lying down; `length`: seconds per cycle.
     #[serde(default)]
     pub rest: ClipDef,
+    /// These three play over the others for as long as they last (`length`: seconds per
+    /// cycle): crouching, hitting the same thing again and again, eating or drinking.
+    #[serde(default)]
+    pub sneak: ClipDef,
+    #[serde(default)]
+    pub work: ClipDef,
+    #[serde(default)]
+    pub consume: ClipDef,
     /// Played once in `length` seconds, over the others; eased in and out.
     #[serde(default)]
     pub attack: ClipDef,
     #[serde(default)]
     pub hurt: ClipDef,
+    /// Another thing in hand; the held item changes halfway.
+    #[serde(default)]
+    pub swap: ClipDef,
     /// Reached in `length` seconds, then held.
     #[serde(default)]
     pub death: ClipDef,
