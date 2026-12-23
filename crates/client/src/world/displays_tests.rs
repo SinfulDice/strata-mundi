@@ -28,8 +28,9 @@ fn a_sign_is_read_from_its_front_within_the_chosen_distance() {
     set(&mut world, &content, POS, "strata:oak_sign__south");
     world.show(POS, sign("Auberge"));
     let (front, behind) = (DVec3::new(3.5, 64.5, 8.0), DVec3::new(3.5, 64.5, 0.0));
-    let seen =
-        |world: &ClientWorld, eyes, distance| world.written_signs(&content, eyes, distance).len();
+    let seen = |world: &ClientWorld, eyes, distance| {
+        world.written_signs(&content, eyes, distance, 64).len()
+    };
     assert_eq!(seen(&world, front, 16), 1);
     assert_eq!(seen(&world, behind, 16), 0, "its back is blank");
     assert_eq!(seen(&world, front, 2), 0, "too far");
@@ -39,6 +40,26 @@ fn a_sign_is_read_from_its_front_within_the_chosen_distance() {
     world.show(POS, sign("Auberge"));
     set(&mut world, &content, POS, "strata:stone");
     assert_eq!(seen(&world, front, 16), 0, "the sign is gone");
+}
+
+#[test]
+fn only_the_nearest_signs_are_written_in_a_steady_order() {
+    let content = content();
+    let mut world = ClientWorld::default();
+    for x in 0..10 {
+        let pos = BlockPos::new(x, 64, 3);
+        set(&mut world, &content, pos, "strata:oak_sign__south");
+        world.show(pos, sign(&x.to_string()));
+    }
+    let names = |x: f64| -> Vec<String> {
+        let eyes = DVec3::new(x, 64.5, 5.0);
+        (world.written_signs(&content, eyes, 16, 3).iter())
+            .map(|face| face.text.0[0].clone())
+            .collect()
+    };
+    assert_eq!(names(0.0), ["0", "1", "2"]);
+    assert_eq!(names(9.0), ["7", "8", "9"]);
+    assert_eq!(names(5.6), names(5.4), "the same signs in the same order");
 }
 
 #[test]
@@ -74,13 +95,13 @@ fn a_column_gone_or_sent_again_forgets_what_it_showed() {
     set(&mut world, &content, POS, "strata:oak_sign__south");
     let eyes = DVec3::new(3.5, 64.5, 6.0);
     assert!(
-        world.written_signs(&content, eyes, 16).is_empty(),
+        world.written_signs(&content, eyes, 16, 64).is_empty(),
         "no column then"
     );
     world.show(POS, sign("Auberge"));
     world.remove(POS.column());
     set(&mut world, &content, POS, "strata:oak_sign__south");
-    assert!(world.written_signs(&content, eyes, 16).is_empty());
+    assert!(world.written_signs(&content, eyes, 16, 64).is_empty());
 }
 
 #[test]

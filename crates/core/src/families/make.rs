@@ -214,6 +214,7 @@ impl Expansion<'_> {
             key,
             result: result(into, recipe.count),
             starting: false,
+            group: None,
         };
         let source = self.source.to_owned();
         let recipe = GeneratedRecipe {

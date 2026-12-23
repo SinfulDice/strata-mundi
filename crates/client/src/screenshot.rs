@@ -154,7 +154,12 @@ pub fn render_image(
         view.graphics.item_distance,
     ));
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());
-    renderer.models.signs = world.written_signs(content, position, view.graphics.sign_distance);
+    renderer.models.signs = world.written_signs(
+        content,
+        position,
+        view.graphics.sign_distance,
+        view.graphics.sign_count,
+    );
     let table = BlockTable::from_content(content);
     if world.is_inside_opaque(view.camera.position, &table) {
         tracing::warn!(

@@ -196,8 +196,8 @@ impl UpdateRules {
         None
     }
 
-    /// Which hand a new door's hinge goes to: away from another door beside it (they
-    /// open like shutters), else against a wall, else the side clicked.
+    /// Which hand a new door's hinge goes to: the other hand than that of a door beside it
+    /// (they open together, `DoorState::pairs_with`), else against a wall, else the side clicked.
     fn hinge_right(
         &self,
         form: Form,
@@ -218,13 +218,12 @@ impl UpdateRules {
                 .form(block)
                 .filter(|other| other.first == form.first)
                 .and_then(Form::door)
-                .is_some_and(|other| !other.upper && other.side == base.side),
-            _ => false,
+                .filter(|other| !other.upper && other.side == base.side),
+            _ => None,
         };
         let wall = |side: Face| self.cell_is_covered(neighbour(side), side.opposite());
         match (door(left), door(right)) {
-            (true, false) => return true,
-            (false, true) => return false,
+            (Some(other), None) | (None, Some(other)) => return !other.right,
             _ => {}
         }
         match (wall(left), wall(right)) {

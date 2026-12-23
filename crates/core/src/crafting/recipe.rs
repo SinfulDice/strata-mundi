@@ -23,6 +23,9 @@ pub enum RecipeDef {
         result: ResultDef,
         #[serde(default)]
         starting: bool,
+        /// See `Recipe::group`: joins the recipes a block family makes for a form.
+        #[serde(default)]
+        group: Option<Identifier>,
     },
     /// The ingredients in any cells.
     Shapeless {
@@ -30,6 +33,8 @@ pub enum RecipeDef {
         result: ResultDef,
         #[serde(default)]
         starting: bool,
+        #[serde(default)]
+        group: Option<Identifier>,
     },
 }
 
@@ -174,7 +179,7 @@ pub(crate) fn load_recipes(
         .into_iter()
         .filter_map(|(id, Sourced { value, source })| {
             let recipe = resolve(value, names, &source, errors)?;
-            let group = groups.remove(&id);
+            let group = groups.remove(&id).or(recipe.group);
             Some((id, Recipe { group, ..recipe }))
         })
         .collect()
@@ -186,21 +191,24 @@ fn resolve(
     source: &Path,
     errors: &mut Vec<PackError>,
 ) -> Option<Recipe> {
-    let (shape, result, starting) = match def {
+    let (shape, result, starting, group) = match def {
         RecipeDef::Shaped {
             pattern,
             key,
             result,
             starting,
+            group,
         } => (
             shaped(&pattern, &key, names, source, errors)?,
             result,
             starting,
+            group,
         ),
         RecipeDef::Shapeless {
             ingredients,
             result,
             starting,
+            group,
         } => {
             if ingredients.is_empty() || ingredients.len() > MAX_GRID * MAX_GRID {
                 errors.push(PackError::invalid(source, "1 to 9 ingredients"));
@@ -210,7 +218,7 @@ fn resolve(
                 .into_iter()
                 .map(|def| ingredient(def, names, source, errors))
                 .collect::<Option<Vec<_>>>()?;
-            (RecipeShape::Shapeless(list), result, starting)
+            (RecipeShape::Shapeless(list), result, starting, group)
         }
     };
     let Some(item) = names.items.key(&result.item) else {
@@ -235,7 +243,7 @@ fn resolve(
         count: result.count.clamp(1, max),
         starting,
         copies: result.copy,
-        group: None,
+        group,
     })
 }
 

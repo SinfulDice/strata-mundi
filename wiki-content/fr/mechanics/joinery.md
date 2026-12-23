@@ -20,7 +20,7 @@ Une porte ne se referme jamais sur quelqu'un. Accroupi, vous posez un bloc contr
 
 Posez un panneau au sol ou contre un mur : son écran s'ouvre. Quatre lignes de 18 caractères. **Entrée** et les **flèches** passent d'une ligne à l'autre ; à la manette, un clavier s'affiche. Utilisez le panneau de nouveau pour changer le texte. En mode aventure, les panneaux se lisent mais ne s'écrivent pas.
 
-Le réglage **Graphismes → Panneaux lisibles** choisit la distance à laquelle le texte est dessiné (0 : jamais).
+Le réglage **Graphismes → Panneaux lisibles** choisit la distance à laquelle le texte est dessiné (0 : jamais) ; **Panneaux affichés**, combien au plus, les plus proches d'abord.
 
 ## Meubles
 

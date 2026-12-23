@@ -20,7 +20,7 @@ A door never closes on anyone. While sneaking, you place a block against it inst
 
 Put a sign on the ground or against a wall: its screen opens. Four lines of 18 characters. **Enter** and the **arrows** go from line to line; with a gamepad, a keyboard shows. Use the sign again to change the text. In adventure mode signs are read, not written.
 
-The setting **Graphics → Readable signs** chooses how far the writing is drawn (0: never).
+The setting **Graphics → Readable signs** chooses how far the writing is drawn (0: never); **Signs written**, how many at most, the nearest first.
 
 ## Furniture
 

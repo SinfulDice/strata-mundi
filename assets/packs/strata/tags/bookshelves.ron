@@ -1,0 +1,2 @@
+// The other woods come from `block_forms/bookshelf.ron`.
+Tag(items: ["strata:bookshelf"])

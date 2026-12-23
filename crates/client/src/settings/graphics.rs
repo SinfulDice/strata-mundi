@@ -172,6 +172,9 @@ pub struct GraphicsSettings {
     /// How far the writing on signs is drawn, in blocks (0: never).
     #[serde(default = "default_sign_distance")]
     pub sign_distance: u32,
+    /// How many signs at most have their writing drawn, the nearest first.
+    #[serde(default = "default_sign_count")]
+    pub sign_count: u32,
     /// How far a lantern or a torch in hand lights.
     #[serde(default)]
     pub held_light: crate::held_light::HeldLightMode,
@@ -263,6 +266,12 @@ impl GraphicsSettings {
                 Preset::High => 24,
                 Preset::Ultra => 32,
             },
+            sign_count: match preset {
+                Preset::VeryLow | Preset::Low | Preset::Ds => 16,
+                Preset::Medium => 32,
+                Preset::High => 64,
+                Preset::Ultra => 128,
+            },
             held_light: match preset {
                 Preset::VeryLow => crate::held_light::HeldLightMode::Off,
                 Preset::Low | Preset::Ds => crate::held_light::HeldLightMode::Reduced,
@@ -301,6 +310,10 @@ fn default_sign_distance() -> u32 {
     16
 }
 
+fn default_sign_count() -> u32 {
+    32
+}
+
 /// Stored value meaning "as many as the machine allows".
 pub const AUTO_THREADS: usize = 0;
 
@@ -314,6 +327,7 @@ pub const BRIGHTNESS: (u32, u32) = (0, 100);
 pub const BIOME_BLEND: (u32, u32) = (0, crate::mesher::MAX_BLEND_RADIUS);
 pub const ITEM_DISTANCE: (u32, u32) = (4, 64);
 pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
+pub const SIGN_COUNT: (u32, u32) = (8, 256);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
 pub const ANISOTROPY: [u32; 5] = [1, 2, 4, 8, 16];
 /// More threads than this is never useful, whatever the file says.
@@ -331,6 +345,7 @@ impl GraphicsSettings {
         clamp(&mut self.biome_blend, BIOME_BLEND);
         clamp(&mut self.item_distance, ITEM_DISTANCE);
         clamp(&mut self.sign_distance, SIGN_DISTANCE);
+        clamp(&mut self.sign_count, SIGN_COUNT);
         if self.max_texture_size != 0 {
             self.max_texture_size = self.max_texture_size.clamp(16, 4096);
         }

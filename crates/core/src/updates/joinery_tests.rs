@@ -64,6 +64,24 @@ fn a_hinge_goes_to_the_wall_the_other_door_or_the_click() {
     assert!(second.pairs_with(form(first).door().unwrap()));
 }
 
+/// Out in the open, the first hinge is only where one clicked: the second door follows
+/// it, on either side.
+#[test]
+fn doors_side_by_side_open_together_wherever_the_first_was_clicked() {
+    let here = at(0, GROUND, 0);
+    for click in [[2, 16, 8], [14, 16, 8]] {
+        for beside in [-1, 1] {
+            let mut world = Plane::new();
+            let first = laid(&world, here, "strata:oak_door", Face::Up, click).unwrap();
+            put(&mut world, here, first);
+            for second in [[2, 16, 8], [14, 16, 8]] {
+                let second = door(&world, at(beside, GROUND, 0), second);
+                assert!(second.pairs_with(form(first).door().unwrap()), "{click:?}");
+            }
+        }
+    }
+}
+
 #[test]
 fn a_door_stands_on_the_floor_and_falls_with_it() {
     let mut world = Plane::new();

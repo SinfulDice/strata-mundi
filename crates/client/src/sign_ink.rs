@@ -1,5 +1,6 @@
 //! The writing on signs: each character of the interface's pixel font becomes a few ink
-//! rectangles on the board. Worked out once per text, and kept while the sign is near.
+//! rectangles on the board. Worked out once per text and kept while the sign is near; the
+//! vertices are made again only when the signs shown change, wherever the camera goes.
 //! The text is only ever drawn character by character: nothing in it is interpreted.
 
 use crate::models::ModelVertex;
@@ -21,8 +22,8 @@ const RAISED: f32 = 1.0;
 /// In front of the board, so that both never fight for the same depth.
 const LIFT: f32 = 1.0 / 128.0;
 
-/// A sign to write this frame.
-#[derive(Debug, Clone)]
+/// A sign to write.
+#[derive(Debug, Clone, PartialEq)]
 pub struct WrittenFace {
     pub text: Arc<SignText>,
     pub centre: DVec3,
@@ -47,6 +48,8 @@ pub struct SignInk {
     font: Option<Font>,
     layer: u32,
     written: HashMap<Arc<SignText>, Written>,
+    shown: Vec<WrittenFace>,
+    vertices: Vec<ModelVertex>,
 }
 
 impl SignInk {
@@ -58,47 +61,70 @@ impl SignInk {
         Self {
             font,
             layer: layer.map_or(0, |layer| u32::from(layer.0)),
-            written: HashMap::new(),
+            ..Self::default()
         }
     }
 
-    /// Appends the ink of `faces`, relative to `camera`; texts gone from view are
-    /// forgotten.
-    pub fn write<'a>(
-        &mut self,
-        faces: impl Iterator<Item = &'a WrittenFace>,
-        camera: DVec3,
-        out: &mut Vec<ModelVertex>,
-    ) {
+    /// Writes `faces`, unless they are those already written; returns whether anything
+    /// changed. Texts gone from view are forgotten.
+    pub fn refresh(&mut self, faces: &[WrittenFace]) -> bool {
+        if self.shown == faces {
+            return false;
+        }
+        self.shown.clear();
+        self.shown.extend_from_slice(faces);
+        self.vertices.clear();
         let Some(font) = &self.font else {
-            return;
+            return true;
         };
         for written in self.written.values_mut() {
             written.used = false;
         }
-        for face in faces {
+        let anchor = anchor_of(&self.shown);
+        for face in &self.shown {
             let written = (self.written.entry(Arc::clone(&face.text))).or_insert_with(|| Written {
                 strokes: strokes(font, &face.text),
                 used: true,
             });
             written.used = true;
-            place(&written.strokes, face, self.layer, camera, out);
+            place(
+                &written.strokes,
+                face,
+                self.layer,
+                anchor,
+                &mut self.vertices,
+            );
         }
         self.written.retain(|_, written| written.used);
+        true
     }
+
+    /// The ink, around `anchor`.
+    pub fn vertices(&self) -> &[ModelVertex] {
+        &self.vertices
+    }
+
+    pub fn anchor(&self) -> DVec3 {
+        anchor_of(&self.shown)
+    }
+}
+
+/// Vertices keep small numbers whatever the coordinates of the signs.
+fn anchor_of(faces: &[WrittenFace]) -> DVec3 {
+    faces.first().map_or(DVec3::ZERO, |face| face.centre)
 }
 
 fn place(
     strokes: &[Stroke],
     face: &WrittenFace,
     layer: u32,
-    camera: DVec3,
+    anchor: DVec3,
     out: &mut Vec<ModelVertex>,
 ) {
     let (x, _, z) = face.front.offset();
     let front = Vec3::new(x as f32, 0.0, z as f32);
     let right = Vec3::new(front.z, 0.0, -front.x);
-    let origin = (face.centre - camera).as_vec3() + front * LIFT;
+    let origin = (face.centre - anchor).as_vec3() + front * LIFT;
     let max = f32::from(MAX_LIGHT);
     let light = [face.light.sky(), face.light.block()].map(|level| f32::from(level) / max);
     for stroke in strokes {

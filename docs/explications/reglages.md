@@ -52,6 +52,7 @@ Le fichier est écrit quand un changement est fini (pas à chaque image d'un gli
 - **Brouillard** : dans le shader des blocs, le lointain se fond dans la couleur du ciel, ce qui cache la limite du monde chargé.
 - **Mipmaps** : des copies réduites de chaque texture pour les blocs lointains (moins de scintillement). **Anisotropie** : sols nets vus de biais, au prix de pixels adoucis de près.
 - **Panneaux lisibles** (0 à 48 blocs, 0 = jamais) : distance du texte écrit sur les panneaux. Chaque caractère coûte quelques rectangles. Préréglages : coupé en très bas, 8 en bas et DS, 32 en ultra.
+- **Panneaux affichés** (8 à 256) : nombre de panneaux dont le texte est dessiné, les plus proches d'abord. Préréglages : 16 en bas et DS, 32, 64, puis 128 en ultra.
 - **Végétation** (complète, réduite, désactivée) : les plantes en croix coûtent 4 quadrilatères chacune. « Réduite » n'en dessine qu'une sur trois, choisie par un hachage de sa position (toujours les mêmes, pas de scintillement) ; « désactivée » saute la passe. Préréglages : désactivée en très bas, réduite en DS, complète ailleurs. Seul l'affichage change : les plantes restent dans le monde.
 - **Limite d'images/s** et **arrière-plan** : la boucle attend avant l'image suivante (`ControlFlow::WaitUntil`) ; fenêtre inactive = 5 images/s, ce qui économise la batterie du DS.
 

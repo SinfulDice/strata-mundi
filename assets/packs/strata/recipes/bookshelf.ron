@@ -2,4 +2,6 @@ Shaped(
     pattern: ["PPP", "BBB", "PPP"],
     key: {'P': Item("strata:oak_planks"), 'B': Item("strata:book")},
     result: Result(item: "strata:bookshelf"),
+    // Learnt with those of the other woods, which `block_families/wood.ron` makes.
+    group: Some("strata:bookshelf"),
 )

@@ -22,6 +22,11 @@ struct Camera {
 @group(1) @binding(0) var block_textures: texture_2d_array<f32>;
 @group(1) @binding(1) var block_sampler: sampler;
 
+// The layer to sample: that of missing textures when the card could not take this one.
+fn uploaded(layer: u32) -> u32 {
+    return select(0u, layer, layer < textureNumLayers(block_textures));
+}
+
 fn fogged(color: vec3<f32>, relative: vec3<f32>) -> vec3<f32> {
     let distance = mix(length(relative.xz), length(relative), camera.effects.z);
     let amount = clamp((distance - camera.options.y) / max(camera.options.z - camera.options.y, 1.0), 0.0, 1.0);

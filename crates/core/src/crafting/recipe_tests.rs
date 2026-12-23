@@ -37,6 +37,7 @@ fn shaped(pattern: &[&str], result: &str, count: u16) -> RecipeDef {
             copy: false,
         },
         starting: false,
+        group: None,
     }
 }
 

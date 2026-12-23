@@ -5,7 +5,7 @@ use super::ranges::{cycle, cycle_threads, range_slot};
 use crate::held_light::HeldLightMode;
 use crate::settings::{
     ANISOTROPY, BIOME_BLEND, BRIGHTNESS, DEAD_ZONE, FOV, ITEM_DISTANCE, RENDER_DISTANCE,
-    RENDER_SCALE, SENSITIVITY, SIGN_DISTANCE, VERTICAL_DISTANCE, VOLUME,
+    RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, VERTICAL_DISTANCE, VOLUME,
 };
 use crate::settings::{
     AUTO_THREADS, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting, MapPreview,
@@ -33,6 +33,7 @@ pub enum Setting {
     BiomeBlend,
     ItemDistance,
     SignDistance,
+    SignCount,
     HeldLight,
     Stars,
     Clouds,
@@ -170,6 +171,7 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::Stars => (on_off(shared, g.stars), None),
         Setting::Clouds => (shared.tr(&format!("clouds-{}", g.clouds.id())), None),
         Setting::Mipmaps => (on_off(shared, g.mipmaps), None),
+        Setting::SignCount => (g.sign_count.to_string(), gauge(g.sign_count, SIGN_COUNT)),
         Setting::MaxTextureSize if g.max_texture_size == 0 => (shared.tr("option-unlimited"), None),
         Setting::MaxTextureSize => (g.max_texture_size.to_string(), None),
         Setting::Anisotropy if g.anisotropy <= 1 => (shared.tr("ui-off"), None),

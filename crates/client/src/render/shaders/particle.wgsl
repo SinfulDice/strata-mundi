@@ -44,7 +44,7 @@ fn vs_main(
 
 @fragment
 fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
-    let texel = textureSample(block_textures, block_sampler, input.uv, input.layer);
+    let texel = textureSample(block_textures, block_sampler, input.uv, uploaded(input.layer));
     if texel.a < 0.5 {
         discard;
     }

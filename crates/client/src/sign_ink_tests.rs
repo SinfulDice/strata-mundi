@@ -84,13 +84,38 @@ fn texts_out_of_view_are_forgotten() {
         front: Face::South,
         light: PackedLight::OPEN_SKY,
     };
-    let mut out = Vec::new();
-    writer.write([&face, &face].into_iter(), DVec3::ZERO, &mut out);
+    assert!(writer.refresh(&[face.clone(), face.clone()]));
     assert_eq!(writer.written.len(), 1, "one text, worked out once");
     assert!(
-        out.iter().all(|v| v.position[2] > 0.5),
+        writer.vertices().iter().all(|v| v.position[2] > 0.0),
         "in front of the board"
     );
-    writer.write([].into_iter(), DVec3::ZERO, &mut out);
-    assert!(writer.written.is_empty());
+    assert!(writer.refresh(&[]));
+    assert!(writer.written.is_empty() && writer.vertices().is_empty());
+}
+
+#[test]
+fn the_same_signs_are_written_once_until_one_changes() {
+    let mut writer = SignInk {
+        font: Some(font()),
+        ..SignInk::default()
+    };
+    let face = |x: f64, line: &str| WrittenFace {
+        text: Arc::new(text([line, "", "", ""])),
+        centre: DVec3::new(x, 64.5, 30_000_000.5),
+        front: Face::South,
+        light: PackedLight::OPEN_SKY,
+    };
+    let signs = [face(0.5, "Auberge"), face(3.5, "Taverne")];
+    assert!(writer.refresh(&signs));
+    let near = |v: &ModelVertex| v.position.iter().all(|c| c.abs() < 5.0);
+    assert!(writer.vertices().iter().all(near), "around the first sign");
+    let again = [face(0.5, "Auberge"), face(3.5, "Taverne")];
+    assert!(!writer.refresh(&again), "nothing new to send");
+    assert!(writer.refresh(&[face(0.5, "Auberge"), face(3.5, "Fermé")]));
+    let darker = WrittenFace {
+        light: PackedLight::new(3, 0),
+        ..face(0.5, "Auberge")
+    };
+    assert!(writer.refresh(&[darker]));
 }

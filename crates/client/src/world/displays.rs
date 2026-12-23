@@ -5,6 +5,7 @@ use super::ClientWorld;
 use crate::models::{ModelKind, ModelPose};
 use crate::sign_ink::WrittenFace;
 use glam::DVec3;
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::Arc;
 use strata_core::content::{Axis, Content, Face, Form, FormKind, ItemId};
@@ -108,13 +109,14 @@ impl ClientWorld {
         models
     }
 
-    /// The written faces of signs seen from their front within `distance` blocks
-    /// (0: none).
+    /// The written faces of the `count` nearest signs seen from their front within
+    /// `distance` blocks (0: none), always in the same order for the same signs.
     pub fn written_signs(
         &self,
         content: &Content,
         camera: DVec3,
         distance: u32,
+        count: u32,
     ) -> Vec<WrittenFace> {
         let mut faces = Vec::new();
         for (pos, shown) in self.displays.near(camera, distance) {
@@ -133,6 +135,16 @@ impl ClientWorld {
                 });
             }
         }
+        let count = count as usize;
+        if faces.len() > count {
+            let far = |face: &WrittenFace| face.centre.distance_squared(camera);
+            faces.sort_by(|a, b| far(a).total_cmp(&far(b)));
+            faces.truncate(count);
+        }
+        faces.sort_by(|a, b| {
+            let key = |face: &WrittenFace| face.centre.to_array();
+            key(a).partial_cmp(&key(b)).unwrap_or(Ordering::Equal)
+        });
         faces
     }
 }

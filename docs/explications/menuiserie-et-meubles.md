@@ -40,13 +40,18 @@ Le texte d'un panneau et les objets d'une étagère sont dans les données de la
 
 Un joueur peut écrire n'importe quoi, par exemple `<c:red>` ou `{ $x }`. Le serveur coupe à 4 lignes de 18 caractères et retire les caractères invisibles ; le client dessine chaque caractère comme une image. Rien n'est jamais interprété.
 
+### Un texte écrit une fois
+
+Le client ne refait l'encre et ne l'envoie à la carte que si les panneaux en vue changent. Les points sont placés autour du premier panneau ; quand la caméra bouge, seul ce point d'origine change. Pour 100 panneaux : 400 µs et 5,5 Mo par image avant, 11 µs et rien à envoyer maintenant (banc `signs`).
+
 ### S'asseoir
 
-Assis, le serveur tient le corps du joueur et ignore la marche. Il garde la place d'avant pour le relever au bon endroit. La sauvegarde écrit toujours un joueur debout.
+Assis, le serveur tient le corps du joueur et ignore la marche. Il garde la place d'avant et la vérifie à chaque tick : si elle n'est plus libre, n'a plus de sol, ou si l'on a changé de chaise trop loin, il en cherche une à côté (`seat_exit.rs`), jamais à travers un mur. La sauvegarde écrit toujours un joueur debout.
 
 ## Régler
 
 - **Graphismes → Panneaux lisibles** : distance du texte (8 blocs sur la DS, 0 pour couper).
+- **Graphismes → Panneaux affichés** : combien de panneaux au plus, les plus proches d'abord (16 sur la DS).
 - **Graphismes → Objets au sol visibles** : vaut aussi pour les étagères et les pots.
 
 ## Où regarder

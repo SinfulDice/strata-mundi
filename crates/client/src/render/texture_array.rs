@@ -1,5 +1,5 @@
 use crate::settings::GraphicsSettings;
-use strata_core::content::TextureLibrary;
+use strata_core::content::{TextureId, TextureLibrary};
 use strata_core::texture::{Layout, Rgba, RgbaImage};
 use wgpu::util::DeviceExt;
 
@@ -65,8 +65,9 @@ pub struct TextureArray {
 impl TextureArray {
     /// Layers all have the library resolution (`TextureLibrary` scales them on load),
     /// halved down to `filtering.max_size`. A card with fewer layers than the packs need
-    /// gets the first ones only: the shader clamps the others to the last one (wrong
-    /// pictures rather than no game).
+    /// gets the first ones only: a texture that lost its frames or variants keeps its own
+    /// picture, one that did not fit shows the missing texture (`uploaded` in light.wgsl),
+    /// never the picture of another.
     pub fn new(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -79,7 +80,8 @@ impl TextureArray {
             tracing::warn!(
                 count = layers.len(),
                 max,
-                "more textures than the card supports"
+                "the graphics card takes fewer textures than the packs have: some blocks lose \
+                 their variants or show the missing texture; use fewer resource packs"
             );
             layers.truncate(max);
         }
@@ -127,12 +129,12 @@ impl TextureArray {
         let sampler = device.create_sampler(&sampler_for(filtering));
         let animations = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("texture animations"),
-            contents: bytemuck::cast_slice(&animation_table(library)),
+            contents: bytemuck::cast_slice(&animation_table(library, layers.len())),
             usage: wgpu::BufferUsages::STORAGE,
         });
         let variants = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("texture variants"),
-            contents: bytemuck::cast_slice(&variant_table(library)),
+            contents: bytemuck::cast_slice(&variant_table(library, layers.len())),
             usage: wgpu::BufferUsages::STORAGE,
         });
         Self {
@@ -144,14 +146,21 @@ impl TextureArray {
     }
 }
 
+/// Whether every image of `texture` is among the `uploaded` first layers.
+fn fits(library: &TextureLibrary, texture: TextureId, uploaded: usize) -> bool {
+    let last = library.layout(texture).images.saturating_sub(1);
+    usize::from(library.image_layer(texture, last).0) < uploaded
+}
+
 /// Per layer: `first_extra:16 frames:8 frame_time:8`, 0 for layers that do not move.
 /// The shader picks image `(ticks / frame_time) % frames`, like `TextureLayout::frame_at`.
-fn animation_table(library: &TextureLibrary) -> Vec<u32> {
+fn animation_table(library: &TextureLibrary, uploaded: usize) -> Vec<u32> {
     let mut table = vec![0; library.layer_count().max(1)];
     for (texture, _, _) in library.images.iter() {
         let layout = library.layout(texture);
         if let Layout::Animated { frame_time } = layout.layout
             && layout.images > 1
+            && fits(library, texture, uploaded)
         {
             let first = u32::from(library.image_layer(texture, 1).0);
             table[usize::from(texture.0)] =
@@ -166,14 +175,15 @@ fn animation_table(library: &TextureLibrary) -> Vec<u32> {
 /// `start` indexes the totals (0 for layers without variants). The fragment shader picks
 /// the first image whose total exceeds `position_hash % total`, like
 /// `TextureLayout::random_index`.
-fn variant_table(library: &TextureLibrary) -> Vec<u32> {
+fn variant_table(library: &TextureLibrary, uploaded: usize) -> Vec<u32> {
     let mut table = vec![0; library.layer_count().max(1) * 2];
     for (texture, _, _) in library.images.iter() {
         let layout = library.layout(texture);
         let Layout::Random { weights } = &layout.layout else {
             continue;
         };
-        if layout.images < 2 || weights.len() < layout.images as usize {
+        let whole = layout.images >= 2 && weights.len() >= layout.images as usize;
+        if !whole || !fits(library, texture, uploaded) {
             continue;
         }
         let start = table.len() as u32;
@@ -270,86 +280,5 @@ fn half(image: &RgbaImage) -> RgbaImage {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn halving_ignores_transparent_colours() {
-        let mut image = RgbaImage::new(2, 2, Rgba([0, 0, 0, 0]));
-        image.set(0, 0, Rgba([200, 100, 50, 255]));
-        let small = half(&image);
-        assert_eq!(small.get(0, 0), Rgba([200, 100, 50, 63]));
-    }
-
-    /// What `variant_layer` in block.wgsl does with the table.
-    fn variant_layer(table: &[u32], layer: u32, hash: u32) -> u32 {
-        let entry = table[layer as usize * 2 + 1];
-        let (start, images) = ((entry >> 8) as usize, entry & 0xff);
-        if images < 2 {
-            return layer;
-        }
-        let totals = &table[start..start + images as usize];
-        let roll = hash % totals[totals.len() - 1].max(1);
-        match totals.iter().position(|&total| roll < total).unwrap_or(0) {
-            0 => layer,
-            index => table[layer as usize * 2] + index as u32 - 1,
-        }
-    }
-
-    #[test]
-    fn the_variant_table_picks_like_the_layout() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
-        let packs = strata_core::pack::PackSet::discover(&dir, &mut Vec::new());
-        let (content, _) = strata_core::content::Content::load(&packs, &Default::default());
-        let library = &content.textures;
-        let table = variant_table(library);
-        let mut checked = 0;
-        for (texture, _, _) in library.images.iter() {
-            let layout = library.layout(texture);
-            if !matches!(layout.layout, Layout::Random { .. }) {
-                continue;
-            }
-            for hash in 0..500 {
-                let expected = library.image_layer(texture, layout.random_index(hash)).0;
-                let picked = variant_layer(&table, u32::from(texture.0), hash);
-                assert_eq!(picked, u32::from(expected), "{texture:?} hash {hash}");
-            }
-            checked += 1;
-        }
-        assert!(checked >= 3, "stone, grass, dirt and sand have variants");
-    }
-
-    /// Whatever the packs, the console keeps its block textures small: 2 048 layers of
-    /// a 512-pixel pack fit in 16 MiB at the DS preset's 32-pixel cap.
-    #[test]
-    fn the_ds_texture_array_fits_its_memory_budget() {
-        use crate::settings::{GraphicsSettings, Preset};
-        const BUDGET: u64 = 16 * 1024 * 1024;
-        let ds = TextureFiltering::for_settings(&GraphicsSettings::for_preset(Preset::Ds));
-        assert_eq!((ds.fitted_size(512), ds.fitted_size(16)), (32, 16));
-        assert!(ds.array_bytes(2048, 512) <= BUDGET);
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
-        let packs = strata_core::pack::PackSet::discover(&dir, &mut Vec::new());
-        let (content, _) = strata_core::content::Content::load(&packs, &Default::default());
-        let library = &content.textures;
-        let base = ds.array_bytes(library.layer_count(), library.resolution);
-        assert!(base <= BUDGET / 8, "{base} bytes");
-        let ultra = TextureFiltering::for_settings(&GraphicsSettings::for_preset(Preset::Ultra));
-        assert_eq!(ultra.fitted_size(512), 512, "no cap on a PC");
-    }
-
-    #[test]
-    fn anisotropy_switches_to_linear_filtering() {
-        let off = sampler_for(TextureFiltering::default());
-        assert_eq!(off.mag_filter, wgpu::FilterMode::Nearest);
-        let on = sampler_for(TextureFiltering {
-            mipmaps: true,
-            anisotropy: 8,
-            max_size: 0,
-        });
-        assert_eq!(
-            (on.mag_filter, on.anisotropy_clamp),
-            (wgpu::FilterMode::Linear, 8)
-        );
-    }
-}
+#[path = "texture_array_tests.rs"]
+mod tests;

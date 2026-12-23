@@ -27,6 +27,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::Particles,
     Setting::ItemDistance,
     Setting::SignDistance,
+    Setting::SignCount,
     Setting::HeldLight,
     Setting::MapPreview,
     Setting::MeshThreads,

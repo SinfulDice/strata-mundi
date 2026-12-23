@@ -1,7 +1,7 @@
 //! Small packs written for the test over the base one: overrides, removals, colours,
 //! errors.
 
-use super::tests::id;
+use super::tests::{base, id};
 use super::*;
 use crate::advancement::{Event, ProgressState};
 use crate::content::Content;
@@ -143,6 +143,19 @@ fn an_advancement_asking_for_one_recipe_takes_any_of_its_group() {
     };
     assert!(learn("strata:oak_slab") && learn("strata:birch_slab"));
     assert!(!learn("strata:oak_stairs"));
+}
+
+/// The oak bookshelf is older than its family: it is written apart but belongs to it.
+#[test]
+fn the_oak_bookshelf_goes_with_the_others() {
+    let content = base();
+    let recipe = |name: &str| content.recipes.key(&id(name)).unwrap();
+    let group: Vec<_> = (content.recipes.learnt_with(recipe("strata:bookshelf"))).collect();
+    assert_eq!(group.len(), 5);
+    assert!(group.contains(&recipe("strata:birch_bookshelf")));
+    let tag = content.tags.get(&id("strata:bookshelves")).unwrap();
+    let oak = content.items.key(&id("strata:bookshelf")).unwrap();
+    assert_eq!((tag.len(), tag.contains(&oak)), (5, true));
 }
 
 #[test]

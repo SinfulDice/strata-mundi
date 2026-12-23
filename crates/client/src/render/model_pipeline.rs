@@ -1,4 +1,5 @@
-//! Draws entity models with the block textures and camera, in one draw call per frame.
+//! Draws entity models with the block textures and camera, in one draw call per frame,
+//! and the writing on signs in another, sent to the card only when it changes.
 
 use super::Gpu;
 use super::block_pipeline::BlockPipeline;
@@ -8,20 +9,27 @@ use super::mesh::StreamBuffer;
 use crate::camera::Camera;
 use crate::models::{ModelKind, ModelLibrary, ModelPose, ModelVertex};
 use crate::sign_ink::{SignInk, WrittenFace};
+use glam::Vec3;
 use strata_core::light::PackedLight;
 
 pub struct ModelPipeline {
     pub library: ModelLibrary,
     /// Entities to draw this frame, with the light of their cell.
     pub entities: Vec<(ModelKind, ModelPose, PackedLight)>,
-    /// The writing on signs, and those to write this frame.
+    /// The writing on signs, and those in view.
     pub ink: SignInk,
     pub signs: Vec<WrittenFace>,
     pipeline: wgpu::RenderPipeline,
     vertices: StreamBuffer,
     scratch: Vec<ModelVertex>,
     count: u32,
+    ink_vertices: StreamBuffer,
+    /// Where the ink is from the camera.
+    ink_origin: Vec3,
 }
+
+/// Bytes of the origin the vertices are placed around (`vec4<f32>`).
+const ORIGIN_SIZE: u32 = 16;
 
 impl ModelPipeline {
     pub fn new(
@@ -34,7 +42,7 @@ impl ModelPipeline {
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("model layout"),
             bind_group_layouts: &[Some(camera_layout), Some(texture_layout)],
-            immediate_size: 0,
+            immediate_size: ORIGIN_SIZE,
         });
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("models"),
@@ -77,6 +85,8 @@ impl ModelPipeline {
             vertices: StreamBuffer::new("model vertices", wgpu::BufferUsages::VERTEX),
             scratch: Vec::new(),
             count: 0,
+            ink_vertices: StreamBuffer::new("sign vertices", wgpu::BufferUsages::VERTEX),
+            ink_origin: Vec3::ZERO,
         }
     }
 
@@ -94,25 +104,33 @@ impl ModelPipeline {
                     .place((kind, pose, light), camera.position, &mut self.scratch);
             }
         }
-        let seen = self.signs.iter().filter(|sign| {
-            let centre = camera.relative(sign.centre);
-            frustum.intersects_box(centre - 0.5, centre + 0.5)
-        });
-        self.ink.write(seen, camera.position, &mut self.scratch);
         self.count = self.scratch.len() as u32;
         if self.count > 0 {
             self.vertices
                 .write(gpu, bytemuck::cast_slice(&self.scratch));
         }
+        if self.ink.refresh(&self.signs) && !self.ink.vertices().is_empty() {
+            self.ink_vertices
+                .write(gpu, bytemuck::cast_slice(self.ink.vertices()));
+        }
+        self.ink_origin = camera.relative(self.ink.anchor());
     }
 
     pub(super) fn draw(&self, pass: &mut wgpu::RenderPass<'_>, blocks: &BlockPipeline) {
-        let Some(buffer) = self.vertices.buffer().filter(|_| self.count > 0) else {
-            return;
-        };
-        pass.set_pipeline(&self.pipeline);
-        blocks.set_groups(pass);
-        pass.set_vertex_buffer(0, buffer.slice(..));
-        pass.draw(0..self.count, 0..1);
+        let ink = self.ink.vertices().len() as u32;
+        let drawn = [
+            (&self.vertices, self.count, Vec3::ZERO),
+            (&self.ink_vertices, ink, self.ink_origin),
+        ];
+        for (vertices, count, origin) in drawn {
+            let Some(buffer) = vertices.buffer().filter(|_| count > 0) else {
+                continue;
+            };
+            pass.set_pipeline(&self.pipeline);
+            blocks.set_groups(pass);
+            pass.set_immediates(0, bytemuck::bytes_of(&origin.extend(0.0).to_array()));
+            pass.set_vertex_buffer(0, buffer.slice(..));
+            pass.draw(0..count, 0..1);
+        }
     }
 }

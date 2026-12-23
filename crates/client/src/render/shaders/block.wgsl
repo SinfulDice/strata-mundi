@@ -192,7 +192,7 @@ fn lit(input: VertexOutput) -> vec3<f32> {
 // Opaque and cutout blocks: pixels are either kept or dropped (leaves, glass frames).
 @fragment
 fn fs_cutout(input: VertexOutput) -> @location(0) vec4<f32> {
-    let texel = textureSample(block_textures, block_sampler, rippled(input.uv, input.wave), variant_layer(input));
+    let texel = textureSample(block_textures, block_sampler, rippled(input.uv, input.wave), uploaded(variant_layer(input)));
     if texel.a < 0.5 {
         discard;
     }
@@ -202,6 +202,6 @@ fn fs_cutout(input: VertexOutput) -> @location(0) vec4<f32> {
 // Translucent blocks (water, ice): blended, never discarded.
 @fragment
 fn fs_translucent(input: VertexOutput) -> @location(0) vec4<f32> {
-    let texel = textureSample(block_textures, block_sampler, rippled(input.uv, input.wave), variant_layer(input));
+    let texel = textureSample(block_textures, block_sampler, rippled(input.uv, input.wave), uploaded(variant_layer(input)));
     return vec4<f32>(fogged(texel.rgb * input.tint * lit(input), input.relative), texel.a);
 }
