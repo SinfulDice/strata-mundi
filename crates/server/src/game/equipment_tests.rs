@@ -307,3 +307,53 @@ fn an_old_world_that_knew_moved_armour_recipes_gets_a_forge_once() {
     let recipe = w.game.rules.recipes.making(forge).next().unwrap().0;
     assert!(w.game.known_recipes().contains(&recipe));
 }
+
+/// Protection, walking speed and stamina of a full set of `names`.
+fn trade_off(names: [&str; 4]) -> (u16, f64, f32) {
+    let mut w = survival();
+    wear(&mut w, &names);
+    wait(&mut w, 1);
+    let speed = w.game.movement().unwrap().speed;
+    let stamina = w.game.vitals_view().unwrap().max_stamina;
+    (w.game.equipment().stats.protection, speed, stamina)
+}
+
+#[test]
+fn each_armour_weight_trades_protection_for_ease() {
+    let leather = trade_off([
+        "strata:leather_cap",
+        "strata:leather_tunic",
+        "strata:leather_pants",
+        "strata:leather_boots",
+    ]);
+    let mail = trade_off([
+        "strata:iron_mail_coif",
+        "strata:iron_mail_shirt",
+        "strata:iron_mail_leggings",
+        "strata:iron_mail_boots",
+    ]);
+    let plate = trade_off([
+        "strata:iron_plate_helmet",
+        "strata:iron_plate_chestplate",
+        "strata:iron_plate_leggings",
+        "strata:iron_plate_boots",
+    ]);
+    let scale = trade_off([
+        "strata:diamond_scale_helmet",
+        "strata:diamond_scale_chestplate",
+        "strata:diamond_scale_leggings",
+        "strata:diamond_scale_boots",
+    ]);
+    let diamond = trade_off([
+        "strata:diamond_plate_helmet",
+        "strata:diamond_plate_chestplate",
+        "strata:diamond_plate_leggings",
+        "strata:diamond_plate_boots",
+    ]);
+    for (medium, heavy) in [(mail, plate), (scale, diamond)] {
+        assert!(leather.0 < medium.0 && medium.0 < heavy.0, "protection");
+        assert_eq!(leather.1, medium.1, "medium walks as fast as light");
+        assert!(medium.1 > heavy.1, "heavy slows");
+        assert!(leather.2 > medium.2 && medium.2 > heavy.2, "stamina");
+    }
+}

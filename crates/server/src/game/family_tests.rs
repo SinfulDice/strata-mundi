@@ -189,3 +189,37 @@ fn older_worlds_keep_every_block_and_forms_are_saved() {
     }
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+#[test]
+fn at_least_two_hundred_building_and_decoration_blocks_can_be_placed() {
+    let mut w = world();
+    let shelves = [
+        "strata:building",
+        "strata:colours",
+        "strata:furniture",
+        "strata:joinery",
+    ];
+    let items: Vec<BlockId> = (w.content.items.iter())
+        .filter(|(_, _, item)| {
+            let category = item.category.as_ref().map(ToString::to_string);
+            category.is_some_and(|c| shelves.contains(&c.as_str()))
+        })
+        .filter_map(|(_, _, item)| match item.kind {
+            strata_core::content::ItemKind::Block(block) => Some(block),
+            strata_core::content::ItemKind::Flat(_) => None,
+        })
+        .collect();
+    let mut placed = 0;
+    let mut refused = Vec::new();
+    for block in items {
+        w.loader.set_block(CELL, BlockId::AIR);
+        w.loader.set_block(CELL.neighbour(Face::Up), BlockId::AIR);
+        wait(&mut w, 2);
+        if place(&mut w, GROUND, Face::Up, block).is_empty() {
+            refused.push(w.content.blocks.identifier(block).unwrap().to_string());
+        } else {
+            placed += 1;
+        }
+    }
+    assert!(placed >= 200, "only {placed}, refused: {refused:?}");
+}

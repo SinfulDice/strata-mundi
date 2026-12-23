@@ -154,6 +154,38 @@ fn the_dead_neither_move_nor_act_until_they_respawn_with_full_gauges() {
 }
 
 #[test]
+fn belongings_dropped_at_death_are_all_taken_back_after_coming_back() {
+    let mut w = loaded();
+    w.game.set_spawn(DVec3::new(1.5, 64.0, 1.5));
+    let before = totals(&w);
+    kill(&mut w);
+    assert!(w.game.respawn(&w.loader));
+    super::tests::wait(&mut w, 60);
+    assert!(
+        w.game.inventory().slots.slots.iter().all(Option::is_none),
+        "too far away yet"
+    );
+    // Walks back to where the body fell (yaw 0: right is +x, backward is +z).
+    for wish in [[1.0, 0.0], [0.0, -1.0]] {
+        super::vitals_tests::walk(
+            &mut w,
+            MoveInput {
+                wish,
+                ..MoveInput::default()
+            },
+            33,
+        );
+    }
+    super::vitals_tests::walk(&mut w, MoveInput::default(), 40);
+    let left: Vec<_> = (w.game.ecs.drops.iter())
+        .map(|(_, d)| (d.stack.item, d.body.position))
+        .collect();
+    assert!(left.is_empty(), "still on the ground: {left:?}");
+    assert_eq!(totals(&w), before, "each item once");
+    assert!(w.game.experience(w.game.player).points > 0, "and the orbs");
+}
+
+#[test]
 fn hardcore_has_no_coming_back() {
     let mut w = survival();
     w.game.set_hardcore(true);

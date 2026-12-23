@@ -300,3 +300,28 @@ fn place_container(w: &mut World, container: BlockId, pos: BlockPos) {
     let changes = place(w, pos.neighbour(Face::Down), Face::Up, container);
     assert_eq!(changes, vec![(pos, container)]);
 }
+
+/// Items left of one lying since `age` seconds in a world with this lifetime option.
+fn left_after(option: Option<u32>, age: u32) -> usize {
+    let mut w = world();
+    let stone = ItemStack::new(item(&w, "strata:stone"), 1, &w.game.rules);
+    let far = DVec3::new(2.5, 64.0, 2.5);
+    w.game.spawn_drop(stone, far, DVec3::ZERO);
+    w.game.set_item_lifetime(option);
+    for (_, drop) in w.game.ecs.drops.iter_mut() {
+        drop.age = age * crate::clock::TICKS_PER_SECOND;
+    }
+    wait(&mut w, 1);
+    w.game.ecs.drops.len()
+}
+
+#[test]
+fn the_lifetime_option_shortens_lengthens_or_ends_the_expiry() {
+    let pack = world().game.rules.dropped_item_entity().unwrap().1.lifetime;
+    assert_eq!(left_after(None, pack), 0);
+    assert_eq!(left_after(None, pack - 1), 1);
+    assert_eq!(left_after(Some(30), 30), 0);
+    assert_eq!(left_after(Some(30), 29), 1);
+    assert_eq!(left_after(Some(pack * 2), pack), 1);
+    assert_eq!(left_after(Some(0), 100 * pack), 1, "zero: forever");
+}

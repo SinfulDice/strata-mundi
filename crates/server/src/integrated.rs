@@ -390,3 +390,6 @@ fn biome_infos(generator: &Generator) -> Vec<BiomeInfo> {
         })
         .collect()
 }
+
+#[cfg(test)]
+mod diamond_tests;

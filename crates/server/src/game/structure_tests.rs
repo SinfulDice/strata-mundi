@@ -44,6 +44,30 @@ fn without_the_option_the_beam_floats() {
     assert_eq!(w.loader.block(BlockPos::new(9, 66, 8)), Some(planks(&w)));
 }
 
+/// Whether the far end of a beam floating as generated stays up once the other end, ten
+/// blocks away, is broken.
+fn far_end_stays(radius: u16) -> bool {
+    let mut w = world();
+    w.game.set_structure_settings(StructureSettings {
+        radius,
+        ..StructureSettings::default()
+    });
+    let planks = planks(&w);
+    for x in 2..=12 {
+        w.loader.set_block(BlockPos::new(x, 66, 8), planks);
+    }
+    let end = BlockPos::new(12, 66, 8);
+    assert!(!w.game.break_block(&mut w.loader, end).is_empty());
+    wait(&mut w, 40);
+    w.loader.block(BlockPos::new(2, 66, 8)) == Some(planks)
+}
+
+#[test]
+fn the_radius_says_how_far_a_change_brings_things_down() {
+    assert!(!far_end_stays(16), "the whole beam is looked at");
+    assert!(far_end_stays(4), "beyond four blocks, counted as held");
+}
+
 #[test]
 fn a_placed_block_beyond_its_reach_falls() {
     let mut w = world();

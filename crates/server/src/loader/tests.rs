@@ -8,14 +8,22 @@ use strata_core::content::Content;
 use strata_core::pack::PackSet;
 use strata_worldgen::{Generator, Seed, WorldgenContent};
 
-pub fn loader() -> ColumnLoader {
-    let mut errors = Vec::new();
+fn packs() -> PackSet {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
-    let packs = PackSet::discover(&dir, &mut errors);
-    let (content, _) = Content::load(&packs, &PackSet::default());
+    PackSet::discover(&dir, &mut Vec::new())
+}
+
+/// The terrain of seed 1 with the blocks of `content`.
+pub fn generator(content: &Content) -> Arc<Generator> {
     let terra = "strata:terra".parse().unwrap();
-    let worldgen = WorldgenContent::load(&packs, &content.blocks, &terra, &mut errors).unwrap();
-    let generator = Arc::new(Generator::new(Seed(1), Arc::new(worldgen)));
+    let mut errors = Vec::new();
+    let worldgen = WorldgenContent::load(&packs(), &content.blocks, &terra, &mut errors).unwrap();
+    Arc::new(Generator::new(Seed(1), Arc::new(worldgen)))
+}
+
+pub fn loader() -> ColumnLoader {
+    let (content, _) = Content::load(&packs(), &PackSet::default());
+    let generator = generator(&content);
     let names = Arc::new(BlockNames::new(&content.blocks));
     let store = RegionStore::in_memory(names);
     ColumnLoader::new(GenerationWorkers::spawn(2, generator).unwrap(), store)

@@ -10,7 +10,7 @@ use strata_core::pack::PackSet;
 use strata_core::physics::BoatBody;
 use strata_protocol::{GameMode, NewWorld};
 
-pub(super) fn content() -> Arc<Content> {
+pub(crate) fn content() -> Arc<Content> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     Arc::new(Content::load(&packs, &PackSet::default()).0)
@@ -153,7 +153,7 @@ fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
     std::fs::remove_dir_all(saves).unwrap();
 }
 
-pub(super) fn new_world(name: &str) -> (std::path::PathBuf, save::WorldFolder, WorldMeta) {
+pub(crate) fn new_world(name: &str) -> (std::path::PathBuf, save::WorldFolder, WorldMeta) {
     let saves = std::env::temp_dir().join(format!("strata-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&saves);
     let new = NewWorld {
@@ -186,7 +186,7 @@ pub(super) fn new_world(name: &str) -> (std::path::PathBuf, save::WorldFolder, W
     (saves, folder, meta)
 }
 
-pub(super) fn settings(folder: &save::WorldFolder, meta: WorldMeta) -> WorldSettings {
+pub(crate) fn settings(folder: &save::WorldFolder, meta: WorldMeta) -> WorldSettings {
     WorldSettings {
         meta,
         folder: Some(folder.clone()),

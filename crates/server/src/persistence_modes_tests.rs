@@ -140,3 +140,21 @@ fn worlds_older_than_structural_integrity_keep_it_off() {
     );
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+#[test]
+fn a_stopped_day_cycle_keeps_the_hour_while_the_world_goes_on() {
+    let (saves, folder, mut meta) = new_world("day-cycle");
+    meta.day_time = 6_000;
+    meta.day_cycle = false;
+    let mut persistence = Persistence::new(settings(&folder, meta), content());
+    let played = persistence.meta.play_ticks;
+    for _ in 0..50 {
+        persistence.count_tick();
+    }
+    assert_eq!(persistence.meta.day_time, 6_000);
+    assert_eq!(persistence.meta.play_ticks, played + 50);
+    persistence.meta.day_cycle = true;
+    persistence.count_tick();
+    assert_eq!(persistence.meta.day_time, 6_001);
+    std::fs::remove_dir_all(saves).unwrap();
+}

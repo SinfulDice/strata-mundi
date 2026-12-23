@@ -117,6 +117,24 @@ fn heavy_armour_lowers_the_stamina_and_hunger_stops_the_sprint() {
 }
 
 #[test]
+fn falls_are_harmless_without_the_option() {
+    let mut w = survival();
+    w.game.set_survival_options(SurvivalOptions {
+        fall_damage: false,
+        ..SurvivalOptions::default()
+    });
+    w.game.take_messages();
+    place_body(&mut w, DVec3::new(8.5, 100.0, 8.5));
+    walk(&mut w, MoveInput::default(), 80);
+    assert!(w.game.player_body().unwrap().on_ground, "landed");
+    assert_eq!(health(&w), 20.0);
+    assert!(hurts(&mut w).is_empty());
+    w.game.set_survival_options(SurvivalOptions::default());
+    walk(&mut w, MoveInput::default(), 2);
+    assert_eq!(health(&w), 20.0, "the old fall is not counted afterwards");
+}
+
+#[test]
 fn falls_hurt_and_armour_softens_them() {
     let mut w = survival();
     place_body(&mut w, DVec3::new(8.5, 80.0, 8.5));

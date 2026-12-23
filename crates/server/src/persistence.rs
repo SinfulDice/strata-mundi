@@ -338,7 +338,7 @@ mod entities;
 
 #[cfg(test)]
 #[path = "persistence_tests.rs"]
-mod tests;
+pub(crate) mod tests;
 
 #[cfg(test)]
 #[path = "persistence_storage_tests.rs"]
