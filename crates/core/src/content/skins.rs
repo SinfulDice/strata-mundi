@@ -81,9 +81,7 @@ fn read_sources(packs: &PackSet, errors: &mut Vec<PackError>) -> Sources {
             }
         }
         for (id, path) in category_files(pack, "skins", "png", errors) {
-            let image = read_png(&path)
-                .and_then(|image| check_size((image.width(), image.height())).map(|()| image));
-            match image {
+            match read_png(&path, check_size) {
                 Ok(image) => {
                     sources.insert(id, (Loaded::Image(image), path));
                 }

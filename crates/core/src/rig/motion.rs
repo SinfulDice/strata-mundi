@@ -7,6 +7,9 @@ use glam::Vec3;
 
 const MAX_TRACKS: usize = 128;
 const MAX_AMOUNT: f32 = 360.0;
+const MAX_LENGTH: f32 = 600.0;
+/// The body of a creature stays there meanwhile.
+const MAX_DEATH: f32 = 5.0;
 const SIXTEENTH: f32 = 1.0 / 16.0;
 
 /// The parts of an animation; the index of each in `Motion::clips`.
@@ -110,8 +113,15 @@ impl AnimationDef {
             return Err("`blend` must be between 0.01 and 5 seconds".into());
         }
         for (name, clip) in self.clips() {
-            if !(0.01..=600.0).contains(&clip.length) {
-                return Err(format!("`{name}`: `length` must be between 0.01 and 600"));
+            let longest = if name == "death" {
+                MAX_DEATH
+            } else {
+                MAX_LENGTH
+            };
+            if !(0.01..=longest).contains(&clip.length) {
+                return Err(format!(
+                    "`{name}`: `length` must be between 0.01 and {longest}"
+                ));
             }
             if clip.tracks.len() > MAX_TRACKS {
                 return Err(format!("`{name}`: at most {MAX_TRACKS} tracks"));
@@ -163,8 +173,8 @@ impl Motion {
         for bone in &rig.bones {
             if let Some(role) = bone.roles.iter().find(|role| !animation.moves(role)) {
                 return Err(format!(
-                    "bone `{}`: animation `{}` moves no role `{role}`",
-                    bone.name, rig.animation
+                    "bone `{}`: its animation moves no role `{role}`",
+                    bone.name
                 ));
             }
         }

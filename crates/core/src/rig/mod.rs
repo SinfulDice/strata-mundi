@@ -20,9 +20,11 @@ pub use reach::Reach;
 pub use state::{AnimationInput, AnimationState, Stance};
 
 use crate::content::{Registry, RigId, SkinId};
+use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
 use crate::texture::RgbaImage;
 use glam::{Affine3A, Quat, Vec3};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 /// Most bones in a rig: one frame's pose fits on the stack.
@@ -34,9 +36,12 @@ pub struct Rig {
     pub bones: Vec<Bone>,
     pub cubes: Vec<Cube>,
     pub skin: SkinId,
+    /// The rig it is worn over, whose bones and pose it shares.
+    pub over: Option<RigId>,
     /// How it moves, already tied to its bones.
     pub motion: Motion,
     texture_size: (u32, u32),
+    density: f32,
     attachments: Vec<Attachment>,
     /// Alive, then dying (it falls over): see `reach`.
     reach: [Reach; 2],
@@ -94,6 +99,20 @@ impl Rig {
         self.texture_size
     }
 
+    /// Pixels per block it was drawn for.
+    pub fn density(&self) -> f32 {
+        self.density
+    }
+
+    /// How many times finer than the model `skin` is, `None` if it does not fit: it may be
+    /// larger by a whole factor.
+    pub fn skin_factor(&self, skin: &RgbaImage) -> Option<u32> {
+        let (width, height) = self.texture_size;
+        let factor = skin.width() / width.max(1);
+        let fits = (width * factor, height * factor) == (skin.width(), skin.height());
+        (factor > 0 && fits).then_some(factor)
+    }
+
     pub fn bone(&self, name: &str) -> Option<usize> {
         self.bones.iter().position(|bone| bone.name == name)
     }
@@ -115,19 +134,24 @@ pub(crate) fn load_rigs(
         let checked = value.validate();
         report(checked, source, errors).is_some()
     });
+    let defs = packs.layered::<RigDef>("rigs", errors);
+    // A rig is loaded before those worn over it.
+    let (worn, plain): (Vec<_>, Vec<_>) =
+        (defs.into_iter()).partition(|(_, def)| def.value.over.is_some());
     let mut rigs = Registry::default();
-    for (id, Sourced { value, source }) in packs.layered::<RigDef>("rigs", errors) {
-        let Some(mut rig) = report(build::build(&value), &source, errors) else {
+    for (id, Sourced { value, source }) in plain.into_iter().chain(worn) {
+        let built = match &value.over {
+            None => build::build(&value),
+            Some(base) => build_over(&value, base, &rigs),
+        };
+        let Some(mut rig) = report(built, &source, errors) else {
             continue;
         };
-        let skin = find_skin(&value, skins);
+        let skin = find_skin(&value, &rig, skins);
         rig.skin = report(skin, &source, errors).unwrap_or(SkinId::MISSING);
-        let motion = match animations.get(&value.animation) {
-            Some(animation) => Motion::bind(&animation.value, &value, &rig.bones),
-            None => Err(format!("unknown animation `{}`", value.animation)),
-        };
-        if let Some(motion) = report(motion, &source, errors) {
-            rig.motion = motion;
+        if rig.over.is_none() {
+            let motion = bind(&value, &animations, &rig.bones);
+            rig.motion = report(motion, &source, errors).unwrap_or_default();
         }
         rig.measure();
         if rigs.insert(id, rig).is_none() {
@@ -137,23 +161,48 @@ pub(crate) fn load_rigs(
     rigs
 }
 
+fn build_over(def: &RigDef, base: &Identifier, rigs: &Registry<RigId, Rig>) -> Result<Rig, String> {
+    let known = rigs.key(base).and_then(|id| Some((id, rigs.get(id)?)));
+    let (id, under) = known.ok_or_else(|| format!("over an unknown rig `{base}`"))?;
+    if under.over.is_some() {
+        return Err(format!("over `{base}`, which is itself over another rig"));
+    }
+    if def.animation.is_some() {
+        return Err("no `animation`, it moves like the rig it is over".into());
+    }
+    let mut rig = build::build_over(def, under)?;
+    rig.over = Some(id);
+    Ok(rig)
+}
+
+fn bind(
+    def: &RigDef,
+    animations: &BTreeMap<Identifier, Sourced<AnimationDef>>,
+    bones: &[Bone],
+) -> Result<Motion, String> {
+    let name = def.animation.as_ref().ok_or("no `animation`")?;
+    let animation = animations.get(name);
+    let animation = animation.ok_or_else(|| format!("unknown animation `{name}`"))?;
+    Motion::bind(&animation.value, def, bones)
+}
+
 fn report<T>(result: Result<T, String>, source: &Path, errors: &mut Vec<PackError>) -> Option<T> {
     result
         .map_err(|message| errors.push(PackError::invalid(source, message)))
         .ok()
 }
 
-/// A skin may be drawn finer than its rig says, by a whole factor.
-fn find_skin(def: &RigDef, skins: &Registry<SkinId, RgbaImage>) -> Result<SkinId, String> {
+fn find_skin(
+    def: &RigDef,
+    rig: &Rig,
+    skins: &Registry<SkinId, RgbaImage>,
+) -> Result<SkinId, String> {
     let known = skins
         .key(&def.skin)
         .and_then(|id| Some((id, skins.get(id)?)));
     let (id, image) = known.ok_or_else(|| format!("unknown skin `{}`", def.skin))?;
-    let (width, height) = def.texture_size;
-    let factor = image.width() / width.max(1);
-    if id != SkinId::MISSING
-        && (factor == 0 || (width * factor, height * factor) != (image.width(), image.height()))
-    {
+    if id != SkinId::MISSING && rig.skin_factor(image).is_none() {
+        let (width, height) = def.texture_size;
         return Err(format!(
             "skin `{}` is {}×{} px, the rig expects {width}×{height} or a multiple",
             def.skin,
@@ -165,5 +214,4 @@ fn find_skin(def: &RigDef, skins: &Registry<SkinId, RgbaImage>) -> Result<SkinId
 }
 
 #[cfg(test)]
-#[path = "tests.rs"]
 mod tests;

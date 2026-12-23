@@ -231,6 +231,9 @@ fn draw_rows(
     colors: &BTreeMap<char, ColorRef>,
     painter: &Painter<'_>,
 ) -> Result<(), String> {
+    if at.0 >= image.width() || at.1 >= image.height() {
+        return Err(format!("drawing starts at {at:?}, outside the skin"));
+    }
     for (y, row) in (at.1..).zip(rows) {
         for (x, symbol) in (at.0..).zip(row.chars()) {
             if symbol == '.' {
@@ -317,6 +320,10 @@ mod tests {
         assert!(error("(8, 9000)", "").contains("8×9000"));
         let drawing = r#"Drawing(at: (0, 0), rows: ["x"])"#;
         assert!(error("(32, 32)", drawing).contains("`x` which has no color"));
+        for at in ["(4294967295, 0)", "(0, 4294967295)"] {
+            let drawing = format!(r#"Drawing(at: {at}, rows: ["..", ".."])"#);
+            assert!(error("(32, 32)", &drawing).contains("outside the skin"));
+        }
         let unknown = cube("(0, 0)").replace("hide", "nope");
         assert!(error("(32, 32)", &unknown).contains("ramp `nope`"));
     }

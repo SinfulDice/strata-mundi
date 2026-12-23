@@ -83,6 +83,8 @@ fn broken_rigs_are_told_and_never_stop_the_game() {
         "no_skin.ron: unknown skin `base:nope`",
         "no_animation.ron: unknown animation `base:nope`",
         "odd_skin.ron: skin `broken:odd` is 32×32 px, the rig expects 32×16",
+        "no_base.ron: over an unknown rig `base:nope`",
+        "misfit.ron: bone `wheel`: not in the rig it is over",
         "typo.ron:2:",
         "wide.ron: bone `body`: the 30×4×4 cube at uv (0, 0) leaves the 32×16 texture",
         "loop.ron: cannot recolor `base:blue`: it is a recolor",
@@ -103,6 +105,17 @@ fn broken_rigs_are_told_and_never_stop_the_game() {
     }
     assert_eq!(swing(rig(&content, "broken:no_animation")), 0.0);
     assert!(content.rigs.key(&"broken:wide".parse().unwrap()).is_none());
+}
+
+#[test]
+fn a_rig_worn_over_another_names_it_and_reaches_farther() {
+    let (content, _) = load(&["base"]);
+    let [beast, armour] = ["base:beast", "base:armour"].map(|name| rig(&content, name));
+    let base = content.rigs.key(&"base:beast".parse().unwrap());
+    assert_eq!((beast.over, armour.over), (None, base));
+    assert_eq!(armour.bones, beast.bones);
+    assert!((swing(armour) - swing(beast)).abs() < 1e-3);
+    assert!(armour.reach(false).radius > beast.reach(false).radius);
 }
 
 #[test]

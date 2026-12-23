@@ -2,7 +2,7 @@
 
 use super::Rig;
 use super::motion::Span;
-use glam::{Affine3A, Vec3};
+use glam::{Affine3A, Mat3A, Vec3, Vec3A};
 
 /// An upright cylinder around the feet, in blocks: it holds the model whatever its yaw.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -10,6 +10,47 @@ pub struct Reach {
     pub radius: f32,
     pub bottom: f32,
     pub top: f32,
+}
+
+impl Reach {
+    /// What holds both.
+    pub fn union(self, other: Self) -> Self {
+        Self {
+            radius: self.radius.max(other.radius),
+            bottom: self.bottom.min(other.bottom),
+            top: self.top.max(other.top),
+        }
+    }
+
+    /// With `margin` blocks more on every side.
+    pub fn grown(self, margin: f32) -> Self {
+        Self {
+            radius: self.radius + margin,
+            bottom: self.bottom - margin,
+            top: self.top + margin,
+        }
+    }
+
+    /// Of the same model drawn `scale` times as large.
+    pub fn scaled(self, scale: f32) -> Self {
+        Self {
+            radius: self.radius * scale,
+            bottom: self.bottom * scale,
+            top: self.top * scale,
+        }
+    }
+}
+
+/// The box of slides along the axes of a parent turned by `turn`, in the model's own.
+fn turned(span: Span, turn: Mat3A) -> Span {
+    let absolute = Mat3A::from_cols(turn.x_axis.abs(), turn.y_axis.abs(), turn.z_axis.abs());
+    let center = turn * Vec3A::from((span.low + span.high) / 2.0);
+    let half = absolute * Vec3A::from((span.high - span.low) / 2.0);
+    Span {
+        low: (center - half).into(),
+        high: (center + half).into(),
+        ..span
+    }
 }
 
 /// Where a point can be: a ball, anywhere along a slide.
@@ -61,7 +102,11 @@ pub(super) fn reach(rig: &Rig, dying: bool) -> Reach {
         .map(|(bone, place)| place.transform_point3(bone.pivot))
         .collect();
     let spans: Vec<_> = (0..rig.bones.len())
-        .map(|bone| rig.motion.span(bone, dying))
+        .map(|bone| {
+            let parent = rig.bones[bone].parent;
+            let turn = parent.map_or(Mat3A::IDENTITY, |parent| rest[parent].matrix3);
+            turned(rig.motion.span(bone, dying), turn)
+        })
         .collect();
     let mut corners = rig.cubes.iter().flat_map(|cube| {
         let (min, max) = cube.bounds();

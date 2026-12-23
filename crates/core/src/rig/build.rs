@@ -10,9 +10,69 @@ const MAX_CUBES: usize = 256;
 /// Farthest a coordinate goes from the origin, in blocks.
 const MAX_EXTENT: f32 = 16.0;
 const MAX_INFLATE: f32 = 8.0;
+/// Farthest two equal pivots or turns are, once rounded.
+const SAME: f32 = 1e-3;
 
 /// Everything but the skin and the motion.
 pub fn build(def: &RigDef) -> Result<Rig, String> {
+    check(def)?;
+    let scale = Scale(1.0 / def.density);
+    let mut bones = Vec::with_capacity(def.bones.len());
+    let mut cubes = Vec::new();
+    for (index, (bone, parent)) in parents_first(&def.bones)?.into_iter().enumerate() {
+        let inside = |message| format!("bone `{}`: {message}", bone.name);
+        let pivot = bone.pivot.ok_or_else(|| inside("no `pivot`".into()))?;
+        append_cubes(bone, index, def, &mut cubes).map_err(inside)?;
+        bones.push(Bone {
+            name: bone.name.clone(),
+            parent,
+            pivot: scale.point(pivot).map_err(inside)?,
+            rest: turn_degrees(bone.rotation).map_err(inside)?,
+        });
+    }
+    assemble(def, bones, cubes)
+}
+
+/// A model worn over `base`: its cubes go on the bones of `base`, so that they are always
+/// drawn with the matrices of its pose. What its bones repeat must be the same.
+pub fn build_over(def: &RigDef, base: &Rig) -> Result<Rig, String> {
+    check(def)?;
+    let mut cubes = Vec::new();
+    for (place, bone) in def.bones.iter().enumerate() {
+        let inside = |message| format!("bone `{}`: {message}", bone.name);
+        let index = base.bone(&bone.name);
+        let index = index.ok_or_else(|| inside("not in the rig it is over".into()))?;
+        if def.bones[..place].iter().any(|b| b.name == bone.name) {
+            return Err(inside("written twice".into()));
+        }
+        same_bone(bone, base, index, 1.0 / def.density).map_err(inside)?;
+        append_cubes(bone, index, def, &mut cubes).map_err(inside)?;
+    }
+    let mut rig = assemble(def, base.bones.clone(), cubes)?;
+    rig.motion = base.motion.clone();
+    Ok(rig)
+}
+
+fn same_bone(bone: &BoneDef, base: &Rig, index: usize, scale: f32) -> Result<(), String> {
+    let under = &base.bones[index];
+    let parent = under.parent.map(|parent| &base.bones[parent].name);
+    let pivot = bone.pivot.map(|(x, y, z)| Vec3::new(x, y, z) * scale);
+    let turned = bone.rotation != (0.0, 0.0, 0.0);
+    let differs = if bone.parent.is_some() && bone.parent.as_ref() != parent {
+        "parent"
+    } else if pivot.is_some_and(|pivot| !pivot.abs_diff_eq(under.pivot, SAME)) {
+        "pivot"
+    } else if turned && !turn_degrees(bone.rotation)?.abs_diff_eq(under.rest, SAME) {
+        "rotation"
+    } else if !bone.roles.is_empty() {
+        return Err("no `roles`, it moves like the rig it is over".into());
+    } else {
+        return Ok(());
+    };
+    Err(format!("its `{differs}` is not that of the rig it is over"))
+}
+
+fn check(def: &RigDef) -> Result<(), String> {
     check_size(def.texture_size)?;
     if !(1.0..=128.0).contains(&def.density) {
         return Err("`density` must be between 1 and 128 pixels per block".into());
@@ -26,33 +86,40 @@ pub fn build(def: &RigDef) -> Result<Rig, String> {
             "a rig has 1 to {MAX_BONES} bones and at most {MAX_CUBES} cubes"
         ));
     }
-    let ordered = parents_first(&def.bones)?;
-    let scale = Scale(1.0 / def.density);
-    let mut bones = Vec::with_capacity(ordered.len());
-    let mut cubes = Vec::with_capacity(cube_count);
-    for (index, &(bone, parent)) in ordered.iter().enumerate() {
-        let inside = |message| format!("bone `{}`: {message}", bone.name);
-        for cube in &bone.cubes {
-            cubes.push(build_cube(cube, index, def, &scale).map_err(inside)?);
-        }
-        if ![bone.phase, bone.gain].iter().all(|v| v.abs() <= 100.0) {
-            return Err(inside("`phase` and `gain` must be within ±100".into()));
-        }
-        bones.push(Bone {
-            name: bone.name.clone(),
-            parent,
-            pivot: scale.point(bone.pivot).map_err(inside)?,
-            rest: turn_degrees(bone.rotation).map_err(inside)?,
-        });
+    let finite = |bone: &BoneDef| [bone.phase, bone.gain].iter().all(|v| v.abs() <= 100.0);
+    match def.bones.iter().find(|bone| !finite(bone)) {
+        Some(bone) => Err(format!(
+            "bone `{}`: `phase` and `gain` must be within ±100",
+            bone.name
+        )),
+        None => Ok(()),
     }
+}
+
+fn append_cubes(
+    bone: &BoneDef,
+    index: usize,
+    def: &RigDef,
+    cubes: &mut Vec<Cube>,
+) -> Result<(), String> {
+    let scale = Scale(1.0 / def.density);
+    for cube in &bone.cubes {
+        cubes.push(build_cube(cube, index, def, &scale)?);
+    }
+    Ok(())
+}
+
+fn assemble(def: &RigDef, bones: Vec<Bone>, cubes: Vec<Cube>) -> Result<Rig, String> {
     Ok(Rig {
-        attachments: attachments(def, &bones, &scale)?,
+        attachments: attachments(def, &bones, &Scale(1.0 / def.density))?,
         bones,
         cubes,
         skin: SkinId::MISSING,
+        over: None,
         motion: Motion::default(),
         reach: Default::default(),
         texture_size: def.texture_size,
+        density: def.density,
     })
 }
 

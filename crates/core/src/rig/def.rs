@@ -14,7 +14,12 @@ pub struct RigDef {
     pub skin: Identifier,
     /// Size of the skin the `uv` are written for.
     pub texture_size: (u32, u32),
-    pub animation: Identifier,
+    /// Another rig this one is worn over (armour, wool, saddle): it is drawn with the pose
+    /// of that one. Its bones only need a name and cubes, and it has no `animation`.
+    #[serde(default)]
+    pub over: Option<Identifier>,
+    #[serde(default)]
+    pub animation: Option<Identifier>,
     #[serde(default = "sixteen")]
     pub density: f32,
     /// Multiplies the strides and speeds of the animation: above 1 for longer legs.
@@ -32,13 +37,15 @@ pub struct BoneDef {
     #[serde(default)]
     pub parent: Option<String>,
     /// In the model at rest, like the cubes, before any rotation.
-    pub pivot: Triple,
+    #[serde(default)]
+    pub pivot: Option<Triple>,
     #[serde(default)]
     pub rotation: Triple,
     /// What animations move it by.
     #[serde(default)]
     pub roles: Vec<String>,
-    /// Part of a cycle (0 to 1) it is ahead of the other bones of its roles.
+    /// Part of a wave (0 to 1) it is ahead of the other bones of its roles, whatever the
+    /// `frequency`: at 0.5, two legs are always opposed.
     #[serde(default)]
     pub phase: f32,
     /// Multiplies its movements.

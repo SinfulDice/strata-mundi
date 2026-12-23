@@ -147,11 +147,6 @@ impl AnimationState {
         self.swap.current.progress
     }
 
-    /// The death animation has reached its end.
-    pub fn is_death_over(&self) -> bool {
-        self.death >= 1.0
-    }
-
     /// Moves on by `seconds`.
     pub fn advance(&mut self, motion: &Motion, input: &AnimationInput, seconds: f32) {
         let dt = finite(seconds).clamp(0.0, MAX_STEP);

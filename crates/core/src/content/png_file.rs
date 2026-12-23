@@ -8,26 +8,32 @@ pub const ACCEPTED_SIZES: [u32; 3] = [16, 32, 64];
 /// Reads a square 16, 32 or 64 px PNG as RGBA, or a vertical strip of such squares
 /// (animation frames, top to bottom).
 pub fn read_texture_png(path: &Path) -> Result<RgbaImage, String> {
-    let image = read_png(path)?;
-    let (width, height) = (image.width(), image.height());
-    let frames = height / width.max(1);
-    if !ACCEPTED_SIZES.contains(&width)
-        || !height.is_multiple_of(width)
-        || !(1..=MAX_IMAGES).contains(&frames)
-    {
-        return Err(format!(
+    read_png(path, |(width, height)| {
+        let frames = height / width.max(1);
+        if ACCEPTED_SIZES.contains(&width)
+            && height.is_multiple_of(width)
+            && (1..=MAX_IMAGES).contains(&frames)
+        {
+            return Ok(());
+        }
+        Err(format!(
             "texture is {width}×{height} px; expected 16×16, 32×32 or 64×64, or a vertical \
              strip of {MAX_IMAGES} such squares at most"
-        ));
-    }
-    Ok(image)
+        ))
+    })
 }
 
-/// Reads a PNG of any size as RGBA.
-pub fn read_png(path: &Path) -> Result<RgbaImage, String> {
+/// Reads a PNG as RGBA. `check` judges the size it claims before any memory is taken for
+/// its pixels.
+pub fn read_png(
+    path: &Path,
+    check: impl FnOnce((u32, u32)) -> Result<(), String>,
+) -> Result<RgbaImage, String> {
     let bytes = crate::vfs::read(path).map_err(|e| e.to_string())?;
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
+    let header = decoder.read_header_info().map_err(|e| e.to_string())?;
+    check((header.width, header.height))?;
     let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
     let size = reader
         .output_buffer_size()
@@ -66,4 +72,29 @@ pub fn missing_texture(size: u32) -> RgbaImage {
         }
     }
     image
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The signature and header of a picture this large, without its pixels.
+    fn header(width: u32, height: u32) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        let mut encoder = png::Encoder::new(&mut bytes, width, height);
+        encoder.set_color(png::ColorType::Rgba);
+        drop(encoder.write_header().unwrap());
+        bytes
+    }
+
+    #[test]
+    fn a_huge_picture_is_refused_before_it_takes_memory() {
+        let path = std::env::temp_dir().join(format!("strata-huge-{}.png", std::process::id()));
+        std::fs::write(&path, header(60_000, 60_000)).unwrap();
+        let texture = read_texture_png(&path).unwrap_err();
+        let skin = read_png(&path, crate::texture::check_size).unwrap_err();
+        std::fs::remove_file(&path).unwrap();
+        assert!(texture.contains("60000×60000"), "{texture}");
+        assert!(skin.contains("60000×60000"), "{skin}");
+    }
 }

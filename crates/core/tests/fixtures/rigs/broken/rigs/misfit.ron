@@ -1,0 +1,1 @@
+Rig(skin: "base:plain", texture_size: (32, 16), over: "base:beast", bones: [(name: "wheel")])
