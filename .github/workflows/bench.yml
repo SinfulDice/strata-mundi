@@ -27,7 +27,11 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           if [ -n "$tag" ]; then
             git worktree add ../baseline "$tag"
-            (cd ../baseline && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target" cargo bench --workspace --bench '*' -- --save-baseline release)
+            # Its own target folder: two checkouts with the same crate version mix up their builds.
+            (cd ../baseline && cargo bench --workspace --bench '*' -- --save-baseline release)
+            mkdir -p target
+            rm -rf target/criterion
+            cp -r ../baseline/target/criterion target/criterion
           fi
       - name: Current benchmarks
         run: |

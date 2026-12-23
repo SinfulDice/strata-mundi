@@ -34,10 +34,12 @@ jobs:
           path: dist/strata-linux
 
   flatpak:
+    # Optional like the .msi: its runtime comes from outside and failed the whole v0.2.1 release.
     needs: linux
+    continue-on-error: true
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-24.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
     steps:
       - uses: actions/checkout@v4
@@ -89,7 +91,9 @@ jobs:
 
   publish:
     needs: [linux, flatpak, windows]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/')
+      && needs.linux.result == 'success' && needs.windows.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
