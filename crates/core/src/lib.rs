@@ -31,6 +31,7 @@ pub mod messages;
 pub mod pack;
 pub mod physics;
 pub mod raycast;
+pub mod rig;
 pub mod rng;
 pub mod shape;
 pub mod sign_text;

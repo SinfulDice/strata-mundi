@@ -1,0 +1,51 @@
+// Four legs: two diagonal legs swing together. `root` holds the whole creature; its
+// dip at each step keeps the swinging feet on the ground.
+Animation(
+    walk_speed: 1.2,
+    run_speed: 5.0,
+    look: [(role: "head", max_pitch: 45, max_yaw: 65)],
+    idle: (length: 4.0, tracks: [
+        (role: "head", channel: Pitch, amplitude: 2),
+        (role: "tail", channel: Roll, amplitude: 9, frequency: 2, fine: true),
+        (role: "ear", channel: Roll, amplitude: 7, frequency: 3, fine: true),
+    ]),
+    walk: (length: 1.4, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 28),
+        (role: "root", channel: Y, amplitude: -1.4, wave: Bounce),
+        (role: "head", channel: Pitch, amplitude: 3, frequency: 2, fine: true),
+        (role: "tail", channel: Roll, amplitude: 12, fine: true),
+    ]),
+    run: (length: 2.6, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 42),
+        (role: "root", channel: Y, amplitude: -2, wave: Bounce),
+        (role: "root", channel: Pitch, amplitude: 3, frequency: 2, fine: true),
+        (role: "head", channel: Pitch, center: -6, amplitude: 5, frequency: 2, fine: true),
+        (role: "tail", channel: Pitch, center: -35, amplitude: 8, frequency: 2, fine: true),
+    ]),
+    air: (length: 0.8, tracks: [
+        (role: "front_leg", channel: Pitch, center: 25),
+        (role: "back_leg", channel: Pitch, center: -25),
+        (role: "leg", channel: Pitch, amplitude: 14),
+    ]),
+    rest: (length: 5.0, tracks: [
+        (role: "root", channel: Y, center: -10),
+        (role: "front_leg", channel: Pitch, center: -84),
+        (role: "back_leg", channel: Pitch, center: 84),
+        (role: "back_leg", channel: X, center: 0.8),
+        (role: "head", channel: Pitch, center: -6, amplitude: 2),
+        (role: "ear", channel: Roll, amplitude: 7, frequency: 3, fine: true),
+    ]),
+    attack: (length: 0.5, tracks: [
+        (role: "head", channel: Pitch, center: -38),
+        (role: "root", channel: Z, center: -4),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 7),
+        (role: "head", channel: Pitch, center: 18),
+    ]),
+    death: (length: 0.9, tracks: [
+        (role: "root", channel: Roll, center: 90),
+        (role: "head", channel: Pitch, center: -12),
+        (role: "leg", channel: Pitch, center: 8),
+    ]),
+)

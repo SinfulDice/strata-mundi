@@ -1,0 +1,1 @@
+Animation(walk_speed: 1, run_speed: 0, walk: (tracks: [(role: "leg", channel: Pitch, amplitude: 10)]))

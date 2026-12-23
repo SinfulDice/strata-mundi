@@ -135,11 +135,24 @@ registry_id!(
     TextureId
 );
 
+registry_id!(
+    /// Numeric id of an articulated model (client-side only).
+    RigId
+);
+registry_id!(
+    /// Numeric id of the texture of an articulated model; 0 is the "missing" one.
+    SkinId
+);
+
 impl BlockId {
     pub const AIR: Self = Self(0);
 }
 
 impl TextureId {
+    pub const MISSING: Self = Self(0);
+}
+
+impl SkinId {
     pub const MISSING: Self = Self(0);
 }
 

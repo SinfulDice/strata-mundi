@@ -26,6 +26,7 @@ mod particle;
 mod placement;
 mod png_file;
 mod registry;
+mod skins;
 mod tags;
 mod textures;
 mod tint;
@@ -73,7 +74,8 @@ pub use particle::{
 };
 pub use png_file::{ACCEPTED_SIZES, missing_texture};
 pub use registry::{
-    BlockId, EntityTypeId, ItemId, ParticleId, RecipeId, Registry, RegistryId, SoundId, TextureId,
+    BlockId, EntityTypeId, ItemId, ParticleId, RecipeId, Registry, RegistryId, RigId, SkinId,
+    SoundId, TextureId,
 };
 pub use tags::{ItemTags, TagDef};
 pub use textures::{MAX_LAYERS, TextureLayout, TextureLibrary, missing_id, position_hash};
@@ -91,8 +93,10 @@ use crate::gear::Gear;
 use crate::id::Identifier;
 use crate::lang::Translations;
 use crate::pack::{PackError, PackSet};
+use crate::rig::Rig;
 use crate::sky::{self, DayCycle, Sky};
 use crate::storage::{Storage, load_storage};
+use crate::texture::RgbaImage;
 use crate::upgrade::{Upgrades, load_upgrades};
 use crate::worn::{Worn, bound_worn_effects, load_worn};
 use block_load::{BlockRefs, Presented, load_blocks};
@@ -107,6 +111,10 @@ pub struct Content {
     /// Liquids by source block.
     pub fluids: BTreeMap<BlockId, Fluid>,
     pub textures: TextureLibrary,
+    /// Textures of the articulated models, each of its own size (`skins/`).
+    pub skins: Registry<SkinId, RgbaImage>,
+    /// Articulated models and how they move (`rigs/`, `animations/`).
+    pub rigs: Registry<RigId, Rig>,
     pub translations: Translations,
     pub cinematics: BTreeMap<Identifier, Cinematic>,
     /// Day cycles and skies by dimension.
@@ -188,7 +196,8 @@ impl Content {
         let dyes = Dyes::load(packs, &mut errors);
         let (block_defs, mut generated) = crate::families::load_families(packs, &dyes, &mut errors);
         let painted = std::mem::take(&mut generated.textures);
-        let textures = TextureLibrary::load(&presentation, painted, &mut errors);
+        let palette = textures::load_palette(&presentation, &mut errors);
+        let textures = TextureLibrary::load(&presentation, &palette, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
         let sounds = audio::load_sounds(&presentation, &mut errors);
         let presented = Presented {
@@ -200,6 +209,8 @@ impl Content {
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
         let entities = entity::load_entities(packs, &textures, &mut errors);
+        let skins = skins::load_skins(&presentation, &palette, &mut errors);
+        let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
         let gear = Gear::load(packs, &mut errors);
         let known = item::Known {
             blocks: &blocks,
@@ -282,6 +293,8 @@ impl Content {
             entities,
             fluids,
             textures,
+            skins,
+            rigs,
             translations,
             cinematics,
             days,

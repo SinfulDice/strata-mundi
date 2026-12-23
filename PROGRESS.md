@@ -10,7 +10,7 @@
 ### Jalons de la v0.4
 
 - [ ] J1 — Modèles et animation
-  - [ ] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
+  - [x] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
   - [ ] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
 - [ ] J2 — Modèle du joueur
 - [ ] J3 — Physique et pathfinding
@@ -51,6 +51,7 @@ Aucun.
 
 ### v0.4 — Créatures
 
+- **Modèles articulés (J1a, D158)** : `Content::rigs` et `Content::skins`, module `strata_core::rig`. J1b doit relier une espèce à son `RigId`, faire avancer un `AnimationState` par entité et dessiner `Rig::quads()`. Le mode d'emploi est dans `docs/explications/modeles-et-animation.md`.
 - **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
 - **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.

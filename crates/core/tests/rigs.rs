@@ -1,0 +1,170 @@
+#![allow(clippy::unwrap_used)]
+
+use std::path::Path;
+use strata_core::content::{Content, SkinId};
+use strata_core::pack::PackSet;
+use strata_core::rig::{AnimationInput, AnimationState, AttachPoint, Rig};
+use strata_core::texture::{Rgba, RgbaImage};
+
+/// The packs `names` of the `rigs` fixtures, last wins.
+fn load(names: &[&str]) -> (Content, Vec<String>) {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rigs");
+    let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
+    let mut errors = Vec::new();
+    let packs = PackSet::named(&dir, &names, &mut errors);
+    let (content, more) = Content::load(&packs, &PackSet::default());
+    errors.extend(more);
+    (content, errors.iter().map(ToString::to_string).collect())
+}
+
+fn game() -> Content {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+    let packs = PackSet::discover(&dir, &mut Vec::new());
+    let (content, errors) = Content::load(&packs, &PackSet::default());
+    assert!(errors.is_empty(), "{errors:#?}");
+    content
+}
+
+fn rig<'a>(content: &'a Content, name: &str) -> &'a Rig {
+    content.rigs.by_identifier(&name.parse().unwrap()).unwrap()
+}
+
+fn skin<'a>(content: &'a Content, rig: &Rig) -> &'a RgbaImage {
+    content.skins.get(rig.skin).unwrap()
+}
+
+/// Farthest any bone turns while walking.
+fn swing(rig: &Rig) -> f32 {
+    let mut state = AnimationState::new(0);
+    let walking = AnimationInput {
+        speed: 1.0,
+        ..Default::default()
+    };
+    let mut widest = 0.0_f32;
+    for _ in 0..300 {
+        state.advance(&rig.motion, &walking, 0.02);
+        let mut pose = Vec::new();
+        rig.pose(&state, 1.0, &mut pose);
+        for bone in pose {
+            let (_, rotation, _) = bone.to_scale_rotation_translation();
+            widest = widest.max(rotation.to_axis_angle().1.to_degrees());
+        }
+    }
+    widest
+}
+
+#[test]
+fn a_pack_replaces_and_removes_rigs_skins_and_animations() {
+    let (base, errors) = load(&["base"]);
+    assert!(errors.is_empty(), "{errors:#?}");
+    let (over, errors) = load(&["base", "top"]);
+    assert!(errors.is_empty(), "{errors:#?}");
+    let gone = "base:gone".parse().unwrap();
+    assert!(base.rigs.key(&gone).is_some() && over.rigs.key(&gone).is_none());
+    assert!(base.skins.key(&gone).is_some() && over.skins.key(&gone).is_none());
+
+    let [before, after] = [&base, &over].map(|c| rig(c, "base:beast"));
+    assert_eq!(skin(&base, before).get(5, 5), Rgba::rgb(0x80, 0x40, 0x20));
+    let png = skin(&over, after);
+    assert_eq!((png.width(), png.get(5, 5)), (64, Rgba::rgb(1, 2, 3)));
+    assert!((swing(before) - 10.0).abs() < 0.5, "{}", swing(before));
+    assert!((swing(after) - 45.0).abs() < 1.0, "{}", swing(after));
+
+    let [before, after] = [&base, &over].map(|c| rig(c, "base:other"));
+    assert_eq!(before.cubes[0].size, (4, 4, 4));
+    assert_eq!(after.cubes[0].size, (2, 4, 4));
+    assert_eq!(skin(&over, after).get(5, 5), Rgba::rgb(0, 0, 255));
+}
+
+#[test]
+fn broken_rigs_are_told_and_never_stop_the_game() {
+    let (content, errors) = load(&["base", "broken"]);
+    let expected = [
+        "no_skin.ron: unknown skin `base:nope`",
+        "no_animation.ron: unknown animation `base:nope`",
+        "odd_skin.ron: skin `broken:odd` is 32×32 px, the rig expects 32×16",
+        "typo.ron:2:",
+        "wide.ron: bone `body`: the 30×4×4 cube at uv (0, 0) leaves the 32×16 texture",
+        "loop.ron: cannot recolor `base:blue`: it is a recolor",
+        "tiny.png: skin is 4×4 px",
+        "stuck.ron: speeds",
+    ];
+    for message in expected {
+        assert!(
+            errors.iter().any(|e| e.contains(message)),
+            "{message}: {errors:#?}"
+        );
+    }
+    assert_eq!(errors.len(), expected.len(), "{errors:#?}");
+    for name in ["broken:no_skin", "broken:odd_skin"] {
+        assert_eq!(rig(&content, name).skin, SkinId::MISSING);
+    }
+    assert_eq!(swing(rig(&content, "broken:no_animation")), 0.0);
+    assert!(content.rigs.key(&"broken:wide".parse().unwrap()).is_none());
+}
+
+#[test]
+fn visible_faces_of_the_game_models_are_painted() {
+    let content = game();
+    assert!(!content.rigs.is_empty());
+    for (_, id, rig) in content.rigs.iter() {
+        assert_ne!(rig.skin, SkinId::MISSING, "{id}");
+        let image = skin(&content, rig);
+        for quad in rig.quads() {
+            let [from, _, to, _] = quad.corners.map(|(_, uv)| uv);
+            let center = (from + to) / 2.0;
+            let x = (center.x * image.width() as f32) as u32;
+            let y = (center.y * image.height() as f32) as u32;
+            let bone = &rig.bones[quad.bone].name;
+            assert_eq!(
+                image.get(x, y).0[3],
+                255,
+                "{id}, bone `{bone}` at ({x}, {y})"
+            );
+        }
+    }
+}
+
+#[test]
+fn feet_stay_near_the_ground() {
+    let content = game();
+    for (name, speed) in [
+        ("strata:cow", 1.2),
+        ("strata:cow", 6.0),
+        ("strata:zombie", 1.0),
+    ] {
+        let rig = rig(&content, name);
+        let mut state = AnimationState::new(1);
+        let input = AnimationInput {
+            speed,
+            ..Default::default()
+        };
+        for _ in 0..300 {
+            state.advance(&rig.motion, &input, 0.02);
+            let mut pose = Vec::new();
+            rig.pose(&state, 1.0, &mut pose);
+            let heights = rig.quads().flat_map(|quad| {
+                let bone = pose[quad.bone];
+                quad.corners.map(|(at, _)| bone.transform_point3(at).y)
+            });
+            let lowest = heights.fold(f32::MAX, f32::min);
+            assert!(
+                (-0.16..0.16).contains(&lowest),
+                "{name} at {speed}: {lowest}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_cow_and_the_zombie_have_what_later_milestones_hang_on_them() {
+    let content = game();
+    let cow = rig(&content, "strata:cow");
+    for point in [AttachPoint::Head, AttachPoint::Neck, AttachPoint::Back] {
+        assert!(cow.attachment(point).is_some(), "{point:?}");
+    }
+    let zombie = rig(&content, "strata:zombie");
+    for point in [AttachPoint::MainHand, AttachPoint::Head, AttachPoint::Back] {
+        assert!(zombie.attachment(point).is_some(), "{point:?}");
+    }
+}

@@ -44,10 +44,10 @@ impl TextureLibrary {
     /// `generated` textures are used where no pack has one.
     pub(crate) fn load(
         packs: &PackSet,
+        palette: &Palette,
         generated: Vec<(Identifier, Sourced<TextureRecipe>)>,
         errors: &mut Vec<PackError>,
     ) -> Self {
-        let palette = load_palette(packs, errors);
         let mut sources: BTreeMap<_, _> = (generated.into_iter())
             .map(|(id, Sourced { value, source })| (id, (Loaded::Recipe(value), source)))
             .collect();
@@ -76,7 +76,7 @@ impl TextureLibrary {
             .images
             .insert(missing_id(), missing_texture(resolution));
         for (id, (loaded, path)) in &sources {
-            let mut generated = generate(id, &lookup, &palette).unwrap_or_else(|message| {
+            let mut generated = generate(id, &lookup, palette).unwrap_or_else(|message| {
                 errors.push(PackError::invalid(path, message));
                 Generated {
                     images: vec![missing_texture(BASE_SIZE)],
@@ -207,7 +207,7 @@ pub fn missing_id() -> Identifier {
     Identifier::builtin("engine", "missing")
 }
 
-fn load_palette(packs: &PackSet, errors: &mut Vec<PackError>) -> Palette {
+pub(super) fn load_palette(packs: &PackSet, errors: &mut Vec<PackError>) -> Palette {
     let mut palette = Palette::default();
     for pack in packs.packs() {
         let path = pack.root.join("palette.ron");

@@ -1,0 +1,224 @@
+//! An animation tied to the bones of one rig: no name is looked up while playing.
+
+use super::Bone;
+use super::def::{AnimationDef, Channel, ClipDef, RigDef, TrackDef, Wave};
+
+const MAX_TRACKS: usize = 128;
+const MAX_AMOUNT: f32 = 360.0;
+const SIXTEENTH: f32 = 1.0 / 16.0;
+
+/// The parts of an animation; the index of each in `Motion::clips`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Clip {
+    Idle,
+    Walk,
+    Run,
+    Air,
+    Rest,
+    Attack,
+    Hurt,
+    Death,
+}
+
+pub(super) const CLIPS: usize = 8;
+
+#[derive(Debug, Clone, Default)]
+pub struct Motion {
+    pub walk_speed: f32,
+    pub run_speed: f32,
+    pub blend: f32,
+    pub(super) clips: [BoundClip; CLIPS],
+    pub(super) looks: Vec<BoundLook>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct BoundClip {
+    pub length: f32,
+    pub tracks: Vec<BoundTrack>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(super) struct BoundTrack {
+    pub bone: usize,
+    pub channel: Channel,
+    /// Radians or blocks.
+    pub center: f32,
+    pub amplitude: f32,
+    pub frequency: f32,
+    pub phase: f32,
+    pub wave: Wave,
+    pub fine: bool,
+}
+
+/// Radians.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct BoundLook {
+    pub bone: usize,
+    pub share: f32,
+    pub max_pitch: f32,
+    pub max_yaw: f32,
+}
+
+impl AnimationDef {
+    fn clips(&self) -> [(&'static str, &ClipDef); CLIPS] {
+        [
+            ("idle", &self.idle),
+            ("walk", &self.walk),
+            ("run", &self.run),
+            ("air", &self.air),
+            ("rest", &self.rest),
+            ("attack", &self.attack),
+            ("hurt", &self.hurt),
+            ("death", &self.death),
+        ]
+    }
+
+    pub(super) fn validate(&self) -> Result<(), String> {
+        let speeds =
+            0.01 <= self.walk_speed && self.walk_speed < self.run_speed && self.run_speed <= 100.0;
+        if !speeds {
+            return Err("speeds: 0.01 ≤ `walk_speed` < `run_speed` ≤ 100".into());
+        }
+        if !(0.01..=5.0).contains(&self.blend) {
+            return Err("`blend` must be between 0.01 and 5 seconds".into());
+        }
+        for (name, clip) in self.clips() {
+            if !(0.01..=600.0).contains(&clip.length) {
+                return Err(format!("`{name}`: `length` must be between 0.01 and 600"));
+            }
+            if clip.tracks.len() > MAX_TRACKS {
+                return Err(format!("`{name}`: at most {MAX_TRACKS} tracks"));
+            }
+            if let Some(track) = clip.tracks.iter().find(|track| !track.is_valid()) {
+                return Err(format!(
+                    "`{name}`: track of `{}`: center and amplitude within ±{MAX_AMOUNT}, \
+                     frequency from 0 to 32, phase within ±1",
+                    track.role
+                ));
+            }
+        }
+        let bad = |value: f32, max: f32| !(0.0..=max).contains(&value);
+        let wrong = (self.look.iter()).find(|look| {
+            bad(look.share, 1.0) || bad(look.max_pitch, 90.0) || bad(look.max_yaw, 180.0)
+        });
+        wrong.map_or(Ok(()), |look| {
+            let role = &look.role;
+            Err(format!(
+                "look of `{role}`: share up to 1, max_pitch up to 90, max_yaw up to 180"
+            ))
+        })
+    }
+
+    fn moves(&self, role: &str) -> bool {
+        let tracks = self.clips().into_iter().flat_map(|(_, clip)| &clip.tracks);
+        tracks.map(|track| &track.role).any(|r| r == role)
+            || self.look.iter().any(|look| look.role == role)
+    }
+}
+
+impl TrackDef {
+    fn is_valid(&self) -> bool {
+        self.center.abs() <= MAX_AMOUNT
+            && self.amplitude.abs() <= MAX_AMOUNT
+            && (0.0..=32.0).contains(&self.frequency)
+            && self.phase.abs() <= 1.0
+    }
+}
+
+impl Motion {
+    /// An animation may move roles the rig does not have (a cow without a mane), but a
+    /// role of the rig nothing moves is a typing mistake.
+    pub(super) fn bind(
+        animation: &AnimationDef,
+        rig: &RigDef,
+        bones: &[Bone],
+    ) -> Result<Self, String> {
+        for bone in &rig.bones {
+            if let Some(role) = bone.roles.iter().find(|role| !animation.moves(role)) {
+                return Err(format!(
+                    "bone `{}`: animation `{}` moves no role `{role}`",
+                    bone.name, rig.animation
+                ));
+            }
+        }
+        let players = |role: &str| {
+            let bones = bones.iter().enumerate();
+            let defs = bones.filter_map(|(index, bone)| {
+                Some((index, rig.bones.iter().find(|def| def.name == bone.name)?))
+            });
+            let role = role.to_owned();
+            defs.filter(move |(_, def)| def.roles.contains(&role))
+        };
+        let clips = animation.clips().map(|(name, clip)| {
+            let tracks = clip.tracks.iter().flat_map(|track| {
+                players(&track.role).map(move |(bone, def)| {
+                    let gain = def.gain * track.channel.unit() * reflect(def.mirror, track.channel);
+                    BoundTrack {
+                        bone,
+                        channel: track.channel,
+                        center: track.center * gain,
+                        amplitude: track.amplitude * gain,
+                        frequency: track.frequency,
+                        phase: track.phase + def.phase,
+                        wave: track.wave,
+                        fine: track.fine,
+                    }
+                })
+            });
+            let travelled = matches!(name, "walk" | "run");
+            BoundClip {
+                length: clip.length * if travelled { rig.pace } else { 1.0 },
+                tracks: tracks.collect(),
+            }
+        });
+        let looks = animation.look.iter().flat_map(|look| {
+            players(&look.role).map(|(bone, _)| BoundLook {
+                bone,
+                share: look.share,
+                max_pitch: look.max_pitch.to_radians(),
+                max_yaw: look.max_yaw.to_radians(),
+            })
+        });
+        Ok(Self {
+            walk_speed: animation.walk_speed * rig.pace,
+            run_speed: animation.run_speed * rig.pace,
+            blend: animation.blend,
+            looks: looks.collect(),
+            clips,
+        })
+    }
+
+    pub(super) fn clip(&self, clip: Clip) -> &BoundClip {
+        &self.clips[clip as usize]
+    }
+
+    /// Most blocks the tracks can slide `bone` by, all playing at once.
+    pub(super) fn farthest_slide(&self, bone: usize) -> f32 {
+        let tracks = self.clips.iter().flat_map(|clip| &clip.tracks);
+        tracks
+            .filter(|t| t.bone == bone && t.channel.is_move())
+            .map(|t| t.center.abs() + t.amplitude.abs())
+            .sum()
+    }
+}
+
+impl Channel {
+    pub(super) fn is_move(self) -> bool {
+        matches!(self, Self::X | Self::Y | Self::Z)
+    }
+
+    fn unit(self) -> f32 {
+        if self.is_move() {
+            SIXTEENTH
+        } else {
+            std::f32::consts::PI / 180.0
+        }
+    }
+}
+
+fn reflect(mirror: bool, channel: Channel) -> f32 {
+    match channel {
+        Channel::Yaw | Channel::Roll | Channel::X if mirror => -1.0,
+        _ => 1.0,
+    }
+}

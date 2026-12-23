@@ -8,6 +8,23 @@ pub const ACCEPTED_SIZES: [u32; 3] = [16, 32, 64];
 /// Reads a square 16, 32 or 64 px PNG as RGBA, or a vertical strip of such squares
 /// (animation frames, top to bottom).
 pub fn read_texture_png(path: &Path) -> Result<RgbaImage, String> {
+    let image = read_png(path)?;
+    let (width, height) = (image.width(), image.height());
+    let frames = height / width.max(1);
+    if !ACCEPTED_SIZES.contains(&width)
+        || !height.is_multiple_of(width)
+        || !(1..=MAX_IMAGES).contains(&frames)
+    {
+        return Err(format!(
+            "texture is {width}×{height} px; expected 16×16, 32×32 or 64×64, or a vertical \
+             strip of {MAX_IMAGES} such squares at most"
+        ));
+    }
+    Ok(image)
+}
+
+/// Reads a PNG of any size as RGBA.
+pub fn read_png(path: &Path) -> Result<RgbaImage, String> {
     let bytes = crate::vfs::read(path).map_err(|e| e.to_string())?;
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
@@ -17,17 +34,6 @@ pub fn read_texture_png(path: &Path) -> Result<RgbaImage, String> {
         .ok_or_else(|| "image too large".to_string())?;
     let mut buffer = vec![0; size];
     let info = reader.next_frame(&mut buffer).map_err(|e| e.to_string())?;
-    let frames = info.height / info.width.max(1);
-    if !ACCEPTED_SIZES.contains(&info.width)
-        || info.height % info.width != 0
-        || !(1..=MAX_IMAGES).contains(&frames)
-    {
-        return Err(format!(
-            "texture is {}×{} px; expected 16×16, 32×32 or 64×64, or a vertical strip of \
-             {MAX_IMAGES} such squares at most",
-            info.width, info.height
-        ));
-    }
     let channels = info.color_type.samples();
     let pixels = buffer[..info.buffer_size()]
         .chunks(info.line_size)

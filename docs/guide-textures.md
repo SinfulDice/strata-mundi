@@ -154,6 +154,40 @@ Le réglage graphique « Variantes de textures » désactive variantes et raccor
 - Le tableau de textures de la carte graphique a **au moins 256 couches** sur toute machine Vulkan (2 048 sur la plupart) ; chaque image compte pour une couche. Le jeu de base compte près de 500 textures depuis les familles de blocs : une carte limitée à 256 couches montrerait de mauvaises images (le jeu tourne quand même et le dit dans le journal).
 - Une texture animée, connectée ou à variantes ne peut pas en contenir une autre (pas d'animation de variantes).
 
+## Peaux des créatures
+
+Une créature n'utilise pas une texture de bloc mais une **peau** (`skins/<nom>.ron` ou `.png`) : l'image de tous ses cubes dépliés. Pour remplacer celle de la vache, place `skins/strata/cow.png` dans ton pack de ressources. Sa taille est celle du modèle (64×64 pour la vache) ou un multiple entier (128×128…), 512 px de côté au plus.
+
+Un cube de largeur `l`, hauteur `h` et profondeur `p` posé en `uv: (u, v)` se déplie ainsi (vu de l'extérieur) :
+
+```
+            u+p       u+p+l
+  v           | dessus  | dessous |
+  v+p  | droite | avant | gauche | arrière |
+         p        l       p        l          hauteur h
+```
+
+« Droite » est le côté droit de la créature. Le bas du dessus, et le haut du dessous, touchent l'avant.
+
+En recette, les couches sont peintes l'une sur l'autre :
+
+```ron
+Skin(
+    size: (64, 64),
+    colors: { 'c': ("cow_patch", 2), 'k': "#1d1512" },
+    layers: [
+        // un motif sur les six faces d'un cube, bords assombris de 20 %
+        Cube(uv: (0, 28), size: (8, 8, 6), ramp: "cow_hide", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        // un motif sur un rectangle
+        Fill(at: (4, 16), size: (4, 4), ramp: "zombie_tunic", pattern: Noise(cells: (8, 3), octaves: 2)),
+        // des pixels ; `.` laisse la couche du dessous
+        Drawing(at: (6, 37), rows: ["ck.cc.kc"]),
+    ],
+)
+```
+
+`Recolor(base: "strata:cow", swap: {"cow_hide": "coal"})` donne la même peau avec d'autres rampes. La `base` doit être une recette `Skin`, pas un PNG ni un autre `Recolor`.
+
 ## Particules
 
 Les particules (éclats d'un bloc cassé, gouttes sous les plafonds, éclaboussures, bulles) sont décrites dans `particles/<nom>.ron` ; un pack de ressources peut les remplacer.

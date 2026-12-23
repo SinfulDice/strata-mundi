@@ -1,0 +1,47 @@
+// Two legs, two arms: each arm swings with the opposite leg.
+Animation(
+    walk_speed: 1.0,
+    run_speed: 5.6,
+    look: [(role: "head", max_pitch: 85, max_yaw: 75)],
+    idle: (length: 3.5, tracks: [
+        (role: "arm", channel: Roll, center: 2, amplitude: 1.5, fine: true),
+        (role: "arm", channel: Pitch, amplitude: 1.5, frequency: 2, fine: true),
+        (role: "head", channel: Pitch, amplitude: 1, fine: true),
+    ]),
+    walk: (length: 1.5, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 30),
+        (role: "arm", channel: Pitch, amplitude: 22),
+        (role: "root", channel: Y, amplitude: -1.6, wave: Bounce),
+        (role: "body", channel: Yaw, amplitude: 3, fine: true),
+    ]),
+    run: (length: 2.6, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 48),
+        (role: "arm", channel: Pitch, amplitude: 42),
+        (role: "root", channel: Y, amplitude: -2.4, wave: Bounce),
+        (role: "body", channel: Pitch, center: -6),
+        (role: "body", channel: Yaw, amplitude: 5, fine: true),
+    ]),
+    air: (length: 1.2, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 16),
+        (role: "arm", channel: Roll, center: 18, amplitude: 5),
+    ]),
+    rest: (length: 4.0, tracks: [
+        (role: "root", channel: Y, center: -10),
+        (role: "leg", channel: Pitch, center: 84),
+        (role: "leg", channel: Yaw, center: 8),
+        (role: "arm", channel: Pitch, center: 25),
+    ]),
+    attack: (length: 0.35, tracks: [
+        (role: "striking_arm", channel: Pitch, center: 75, amplitude: 25),
+        (role: "body", channel: Yaw, center: -14),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "body", channel: Pitch, center: 10),
+        (role: "root", channel: Roll, amplitude: 6),
+        (role: "head", channel: Pitch, center: 12),
+    ]),
+    death: (length: 0.9, tracks: [
+        (role: "root", channel: Pitch, center: 90),
+        (role: "arm", channel: Roll, center: 25),
+    ]),
+)

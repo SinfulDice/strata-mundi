@@ -29,6 +29,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 19. [Le wiki](wiki.md) : génération depuis les packs, textes, images, publication.
 20. [Fluides](fluides.md) : eau et lave qui coulent, file de blocs actifs, nage, seau.
 21. [Bateaux et entités](bateaux-et-entites.md) : types d'entité en pack, physique du bateau, modèles en boîtes.
+    - [Modèles articulés et animation](modeles-et-animation.md) : os, cubes, peaux, mélange des mouvements.
 22. [Lumière](lumiere.md) : ciel et blocs 0-15, propagation, thread dédié, lissage par sommet, shader.
 23. [Jour, nuit et ciel](jour-nuit-et-ciel.md) : cycle du soleil, lune, étoiles, nuages, heure envoyée au client.
 24. [Feu](feu.md) : âge, propagation, options `/fire`, briquet.

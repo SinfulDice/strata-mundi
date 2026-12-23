@@ -1,0 +1,49 @@
+// The root turns around the right hooves, so that a dead cow lies on its side.
+Rig(
+    skin: "strata:cow",
+    texture_size: (64, 64),
+    animation: "strata:quadruped",
+    bones: [
+        (name: "root", pivot: (6, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 17, 0), cubes: [
+            (from: (-6, 12, -9), size: (12, 10, 18), uv: (0, 0)),
+            (from: (-2, 10, 2), size: (4, 2, 5), uv: (44, 34)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 19, -8), roles: ["head"], cubes: [
+            (from: (-4, 16, -15), size: (8, 8, 6), uv: (0, 28)),
+            (from: (-3, 15.5, -17), size: (6, 4, 2), uv: (44, 28)),
+            (from: (4, 22, -12), size: (2, 1, 1), uv: (12, 42)),
+            (from: (5, 23, -12), size: (1, 2, 1), uv: (12, 44)),
+            (from: (-6, 22, -12), size: (2, 1, 1), uv: (12, 42), mirror: true),
+            (from: (-6, 23, -12), size: (1, 2, 1), uv: (12, 44), mirror: true),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (4, 21, -11), rotation: (0, 0, 12), roles: ["ear"], cubes: [
+            (from: (4, 19.5, -11.5), size: (3, 2, 1), uv: (18, 42)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-4, 21, -11), rotation: (0, 0, -12), roles: ["ear"], mirror: true, phase: 0.2, cubes: [
+            (from: (-7, 19.5, -11.5), size: (3, 2, 1), uv: (18, 42), mirror: true),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 21, 9), rotation: (-9, 0, 0), roles: ["tail"], cubes: [
+            (from: (-1, 11, 9), size: (2, 10, 1), uv: (0, 42)),
+        ]),
+        (name: "front_right_leg", parent: "root", pivot: (3.9, 12, -6), roles: ["leg", "front_leg"], cubes: [
+            (from: (1.9, 0, -8), size: (4, 12, 4), uv: (28, 28)),
+        ]),
+        (name: "front_left_leg", parent: "root", pivot: (-3.9, 12, -6), roles: ["leg", "front_leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-5.9, 0, -8), size: (4, 12, 4), uv: (28, 28), mirror: true),
+        ]),
+        (name: "back_right_leg", parent: "root", pivot: (3.9, 12, 6), roles: ["leg", "back_leg"], phase: 0.5, cubes: [
+            (from: (1.9, 0, 4), size: (4, 12, 4), uv: (28, 28)),
+        ]),
+        (name: "back_left_leg", parent: "root", pivot: (-3.9, 12, 6), roles: ["leg", "back_leg"], mirror: true, cubes: [
+            (from: (-5.9, 0, 4), size: (4, 12, 4), uv: (28, 28), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 24, -12)),
+        (point: Neck, bone: "head", at: (0, 17, -9)),
+        (point: Mouth, bone: "head", at: (0, 16, -17)),
+        (point: Back, bone: "body", at: (0, 22, 0)),
+        (point: Seat, bone: "body", at: (0, 22, 0)),
+    ],
+)

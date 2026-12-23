@@ -1343,3 +1343,17 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Rien n'est effacé par une pose** : un seau ou un bloc ne va que dans l'air, un liquide, le feu ou une plante remplaçable (`Game::gives_way`). Une torche, une lanterne, un feu de camp ou un panneau refuse la pose. Un test parcourt tous les blocs.
 - **Le seau « dessale » l'eau de mer** : choix de design, inchangé. Le sel est une propriété du biome, pas du bloc d'eau. Le seau ne se boit pas et ne remplit pas de gourde : il faudrait d'abord verser la source, et une source versée suit son biome. Marquer le seau n'aurait donc aucun effet. Transporter de l'eau de mer loin de la mer pour la boire coûte trois lingots ; à revoir si l'équilibrage de la soif le demande.
 - **Protection** : valeur par défaut du code alignée sur le pack (3 % par point, D155).
+
+## D158 — Modèles articulés et animation (v0.4, jalon 1a)
+
+- **Trois nouvelles catégories de pack** : `rigs/` (os, cubes, attaches), `skins/` (textures dépliées), `animations/`. Les `models/` en boîtes des bateaux et du mannequin restent tels quels. Tout est lu à travers les packs de contenu **puis** les packs de ressources : un modèle ne change que l'apparence, jamais la boîte de collision.
+- **Rôles plutôt qu'espèces** : une animation bouge des rôles (`leg`, `head`, `wing`…), un os dit quels rôles il joue, avec sa `phase`, son `gain` et son `mirror`. Une seule animation sert à tous les quadrupèdes. Un rôle de l'os que l'animation ne connaît pas est une erreur (faute de frappe) ; l'inverse est permis (une vache sans crinière).
+- **Coordonnées absolues** : pivots et cubes sont donnés dans le modèle au repos, comme dans Blockbench. Les os peuvent être écrits dans n'importe quel ordre. Angles en degrés `(tangage, lacet, roulis)`, de même sens que le regard du joueur.
+- **Points d'attache fermés** : `MainHand`, `OffHand`, `Head`, `Neck`, `Chest`, `Back`, `Mouth`, `Seat`. C'est le code qui y accroche les choses : un nom inventé est une erreur de lecture.
+- **Peaux à part du tableau de textures** : elles ont chacune leur taille (16 à 512 px), le tableau des blocs n'a qu'une résolution. Un PNG peut être un multiple entier de la taille annoncée. `Recolor` change les rampes d'une peau dessinée (pelages, laines).
+- **Pas de saut** : la vitesse et le regard sont lissés, les poids des mouvements en découlent. Le pas avance avec la **distance** parcourue, pas le temps : les pieds glissent peu. Une attaque relancée avant sa fin s'efface sous la nouvelle ; une troisième pendant cet effacement (0,15 s) est ignorée.
+- **Attaque, blessure** : jouées une fois, adoucies aux deux bouts. **Mort** : atteinte puis tenue. `air` et `rest` ajoutés dès maintenant pour les oiseaux, la nage, les familiers assis et le sommeil.
+- **Entités lointaines** : `detail` va de 1 à 0 et retire peu à peu le regard et les pistes `fine`. Gain mesuré faible (environ 20 %) : au loin, mieux vaut surtout calculer moins souvent.
+- **Mesure** (banc `rig`, machine cloud) : 100 créatures par image, 0,11 ms de près, 0,09 ms au loin.
+- **Rayon d'élimination** : somme des longueurs le long de la chaîne d'os, valable pour toute pose, donc large (3,8 blocs pour la vache).
+- **Laine et armures** : prévues comme un second modèle, aux mêmes os et aux cubes gonflés (`inflate`), posé avec les matrices du premier. Aucun champ de plus dans le format.
