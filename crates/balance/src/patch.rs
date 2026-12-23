@@ -1,0 +1,108 @@
+//! A square of generated columns, and the tunnels dug through it.
+
+use crate::survey::Survey;
+use std::collections::BTreeSet;
+use strata_core::content::BlockId;
+use strata_core::coords::{ColumnPos, WORLD_HEIGHT};
+use strata_worldgen::Generator;
+
+/// Columns and blocks along a side.
+const COLUMNS: i32 = 3;
+pub const SIDE: i32 = COLUMNS * 16;
+/// Heights between two tunnels, and between the rows of tunnels of one height.
+const TUNNEL_STEP: usize = 3;
+const TUNNEL_ROWS: [i32; 3] = [8, 24, 40];
+/// Rock left above a tunnel, for it to be one.
+const ROOF: i32 = 4;
+
+type Cell = (i32, i32, i32);
+
+pub struct Patch {
+    blocks: Vec<BlockId>,
+    water: BlockId,
+}
+
+fn index((x, y, z): Cell) -> Option<usize> {
+    let inside = (0..SIDE).contains(&x) && (0..SIDE).contains(&z) && (0..WORLD_HEIGHT).contains(&y);
+    inside.then_some(((y * SIDE + z) * SIDE + x) as usize)
+}
+
+impl Patch {
+    pub fn generate(generator: &Generator, corner: ColumnPos, water: BlockId) -> Self {
+        let mut blocks = vec![BlockId::AIR; (SIDE * SIDE * WORLD_HEIGHT) as usize];
+        for i in 0..COLUMNS * COLUMNS {
+            let (cx, cz) = (i % COLUMNS, i / COLUMNS);
+            let column = generator.generate(ColumnPos {
+                x: corner.x + cx,
+                z: corner.z + cz,
+            });
+            for y in 0..WORLD_HEIGHT {
+                for (x, z) in (0..256).map(|n| (n % 16, n / 16)) {
+                    if let Some(at) = index((cx * 16 + x, y, cz * 16 + z)) {
+                        blocks[at] = column.get(x as u32, y, z as u32);
+                    }
+                }
+            }
+        }
+        Self { blocks, water }
+    }
+
+    fn get(&self, cell: Cell) -> BlockId {
+        index(cell).map_or(BlockId::AIR, |at| self.blocks[at])
+    }
+
+    /// Highest block at the middle of the patch, water aside.
+    fn ground(&self, x: i32, z: i32) -> i32 {
+        let solid = |y: &i32| ![BlockId::AIR, self.water].contains(&self.get((x, *y, z)));
+        (0..WORLD_HEIGHT).rev().find(solid).unwrap_or(0)
+    }
+
+    pub fn measure(&self, survey: &mut Survey, ores: &[BlockId]) {
+        survey.count_patch(self.ground(SIDE / 2, SIDE / 2));
+        for block in self.blocks.iter().filter(|&&b| b != BlockId::AIR) {
+            *survey.blocks.entry(*block).or_default() += 1;
+        }
+        for y in (2..WORLD_HEIGHT).step_by(TUNNEL_STEP) {
+            for z in TUNNEL_ROWS {
+                self.tunnel(y, z, survey, ores);
+            }
+        }
+    }
+
+    /// Two blocks high, one wide, straight along x: what it breaks and the ores its walls,
+    /// floor and ceiling show.
+    fn tunnel(&self, y: i32, z: i32, survey: &mut Survey, ores: &[BlockId]) {
+        let mut seen: BTreeSet<Cell> = BTreeSet::new();
+        for x in (0..SIDE).filter(|&x| self.ground(x, z) > y + ROOF) {
+            let layer = survey.layers.entry(y).or_default();
+            layer.metres += 1;
+            for cell in [(x, y, z), (x, y + 1, z)] {
+                let block = self.get(cell);
+                if block != BlockId::AIR && !ores.contains(&block) {
+                    *layer.dug.entry(block).or_default() += 1;
+                }
+            }
+            let shown = [(0, 0), (1, 0), (-1, 0), (2, 0), (0, 1), (1, 1), (0, -1), (1, -1)];
+            for (dy, dz) in shown {
+                self.follow_vein((x, y + dy, z + dz), &mut seen, ores);
+            }
+        }
+        for cell in seen {
+            let layer = survey.layers.entry(y).or_default();
+            *layer.ores.entry(self.get(cell)).or_default() += 1;
+        }
+    }
+
+    /// Adds the vein of `start` to `seen`: every ore block touching it, corners included.
+    fn follow_vein(&self, start: Cell, seen: &mut BTreeSet<Cell>, ores: &[BlockId]) {
+        let mut open = vec![start];
+        while let Some((x, y, z)) = open.pop() {
+            if !ores.contains(&self.get((x, y, z))) || !seen.insert((x, y, z)) {
+                continue;
+            }
+            for n in (0..27).filter(|&n| n != 13) {
+                open.push((x + n % 3 - 1, y + n / 3 % 3 - 1, z + n / 9 - 1));
+            }
+        }
+    }
+}

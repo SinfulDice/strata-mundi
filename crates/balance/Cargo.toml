@@ -1,0 +1,19 @@
+[package]
+name = "balance"
+description = "Balancing tools: tables of the packs' numbers, simulations and test worlds."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+strata-core.workspace = true
+strata-worldgen.workspace = true
+strata-server.workspace = true
+strata-protocol.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true
