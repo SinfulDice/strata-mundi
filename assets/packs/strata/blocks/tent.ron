@@ -5,6 +5,7 @@ Block(
     textures: All("strata:tent"),
     render: Cross,
     solid: false,
+    stops_camera: true,
     light_opacity: 0,
     hardness: 0.8,
     tool: Some(BlockTool(kind: "strata:axe")),

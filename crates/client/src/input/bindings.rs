@@ -89,6 +89,15 @@ fn up_from_walking() -> HandOver {
     }
 }
 
+/// To reload resources, the first that is free.
+const RELOAD_KEYS: [KeyCode; 5] = [
+    KeyCode::F6,
+    KeyCode::F9,
+    KeyCode::F10,
+    KeyCode::F4,
+    KeyCode::F12,
+];
+
 /// F5 and the d-pad right now change the view; resources are read again with F6, and the
 /// d-pad left no longer walks sideways alone.
 fn give_room_to_the_views(all: &mut ByAction) {
@@ -101,12 +110,14 @@ fn give_room_to_the_views(all: &mut ByAction) {
         let to = Action::ChangeView;
         hand_over(all, HandOver { binding, from, to });
     }
-    let f6 = Binding::Key(KeyCode::F6);
-    if reloaded_with_f5
-        && !is_taken(all, f6, Action::ReloadResources)
-        && let Some(reload) = all.get_mut(&Action::ReloadResources)
-    {
-        reload.push(f6);
+    if reloaded_with_f5 {
+        let free = |key: &Binding| !is_taken(all, *key, Action::ReloadResources);
+        let key = RELOAD_KEYS.map(Binding::Key).into_iter().find(free);
+        match (key, all.get_mut(&Action::ReloadResources)) {
+            (Some(key), Some(reload)) if !reload.contains(&key) => reload.push(key),
+            (None, _) => tracing::warn!("no key left to reload resources: pick one in the options"),
+            _ => {}
+        }
     }
     if let Some(left) = all.get_mut(&Action::MoveLeft) {
         left.retain(|binding| *binding != Binding::Pad(PadButton::DPadLeft));
@@ -291,6 +302,13 @@ mod tests {
         assert_eq!(of(&old, Action::ChangeView), [f5, right]);
         assert_eq!(of(&old, Action::ReloadResources), [f6]);
         assert_eq!(of(&old, Action::MoveRight), [Binding::Key(KeyCode::KeyD)]);
+        // F6 taken as well: the next free key reloads.
+        old.insert(Action::Dash, vec![f6]);
+        assert_eq!(
+            of(&old, Action::ReloadResources),
+            [Binding::Key(KeyCode::F9)]
+        );
+        old.remove(&Action::Dash);
         // Already used for something else: left alone.
         old.insert(Action::Drop, vec![f5]);
         old.insert(Action::ReloadResources, vec![]);

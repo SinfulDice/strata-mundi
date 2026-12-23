@@ -196,6 +196,11 @@ impl Session {
         let pause = self.screens.wants_pause() || self.suspended;
         self.renderer.advance_time(frame_seconds);
         self.renderer.immersion = None;
+        let world_seconds = if pause { 0.0 } else { frame_seconds };
+        // Before the camera, which may ride one of them.
+        if let Some(view) = self.stage.view_mut() {
+            (view.world.entities).advance(f64::from(world_seconds));
+        }
         let (view, eyes, body, biomes, daylight, place) = match &mut self.stage {
             Stage::Empty => return,
             Stage::Title(title) => {
@@ -271,8 +276,6 @@ impl Session {
             }
         };
         let (camera, yaw) = (eyes.position, eyes.yaw);
-        let world_seconds = if pause { 0.0 } else { frame_seconds };
-        view.world.entities.advance(f64::from(world_seconds));
         let (size, graphics) = (self.surface.size(), &self.applied.graphics);
         let seen = CreatureView::new(&self.content, &eyes, size, graphics);
         view.world

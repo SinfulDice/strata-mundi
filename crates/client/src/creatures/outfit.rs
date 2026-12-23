@@ -54,10 +54,10 @@ impl Outfit {
     }
 
     /// What holds `rig` with everything on it.
-    pub fn reach(&self, content: &Content, rig: &Rig, dying: bool) -> Reach {
+    pub fn reach(&self, content: &Content, rig: &Rig, down: bool) -> Reach {
         let worn = self.layers.iter();
         worn.filter_map(|(id, _)| content.rigs.get(*id))
-            .fold(rig.reach(dying), |all, worn| all.union(worn.reach(dying)))
+            .fold(rig.reach(down), |all, worn| all.union(worn.reach(down)))
             .grown(self.margin)
     }
 }

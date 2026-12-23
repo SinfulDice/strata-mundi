@@ -79,7 +79,7 @@ impl ClientEntities {
                 && let Some(rig) = view.content.rigs.get(creature.rig)
             {
                 let (puppet, outfit) = (&creature.puppet, &creature.outfit);
-                let reach = outfit.reach(view.content, rig, puppet.is_dying());
+                let reach = outfit.reach(view.content, rig, puppet.is_down());
                 let distance = seen.distance(entity.pose().position, reach, puppet.scale());
                 let cost = Cost {
                     bones: rig.bones.len(),

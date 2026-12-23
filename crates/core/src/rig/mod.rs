@@ -43,7 +43,7 @@ pub struct Rig {
     texture_size: (u32, u32),
     density: f32,
     attachments: Vec<Attachment>,
-    /// Alive, then dying (it falls over): see `reach`.
+    /// Up, then down (dying or asleep): see `reach`.
     reach: [Reach; 2],
 }
 
@@ -80,9 +80,10 @@ pub struct Attachment {
 }
 
 impl Rig {
-    /// What holds the model whatever it plays, for culling; larger once `dying`.
-    pub fn reach(&self, dying: bool) -> Reach {
-        self.reach[usize::from(dying)]
+    /// What holds the model whatever it plays, for culling; larger once `down`: dying or
+    /// asleep.
+    pub fn reach(&self, down: bool) -> Reach {
+        self.reach[usize::from(down)]
     }
 
     /// How long it takes to fall over.
@@ -91,7 +92,7 @@ impl Rig {
     }
 
     fn measure(&mut self) {
-        self.reach = [false, true].map(|dying| reach::reach(self, dying));
+        self.reach = [false, true].map(|down| reach::reach(self, down));
     }
 
     /// Pixels of the skin as the model was drawn for.

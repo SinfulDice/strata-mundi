@@ -21,6 +21,16 @@ pub enum Stage {
     Playing(Box<InWorld>),
 }
 
+impl Stage {
+    pub fn view_mut(&mut self) -> Option<&mut WorldView> {
+        match self {
+            Self::Empty => None,
+            Self::Title(title) => Some(&mut title.view),
+            Self::Playing(world) => Some(&mut world.game.view),
+        }
+    }
+}
+
 pub struct TitleScene {
     pub view: WorldView,
     pub camera: Camera,

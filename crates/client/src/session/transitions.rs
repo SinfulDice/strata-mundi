@@ -51,11 +51,7 @@ impl Session {
 
     /// The particles of the world on screen, if any.
     pub(super) fn particles_mut(&mut self) -> Option<&mut ParticleSystem> {
-        match &mut self.stage {
-            Stage::Title(title) => Some(&mut title.view.particles),
-            Stage::Playing(world) => Some(&mut world.game.view.particles),
-            Stage::Empty => None,
-        }
+        self.stage.view_mut().map(|view| &mut view.particles)
     }
 
     /// Creatures move with the rigs of the packs in use.
@@ -74,20 +70,15 @@ impl Session {
     /// Meshing restarted with the current settings, for the world on screen.
     pub(super) fn remesh(&mut self) -> Result<(), ClientError> {
         let meshing = self.new_meshing()?;
-        let view = match &mut self.stage {
-            Stage::Title(title) => &mut title.view,
-            Stage::Playing(world) => &mut world.game.view,
-            Stage::Empty => return Ok(()),
-        };
-        view.replace_meshing(meshing);
+        if let Some(view) = self.stage.view_mut() {
+            view.replace_meshing(meshing);
+        }
         Ok(())
     }
 
     pub(super) fn set_lighting(&mut self, mode: crate::settings::Lighting) {
-        match &mut self.stage {
-            Stage::Title(title) => title.view.set_lighting(mode),
-            Stage::Playing(world) => world.game.view.set_lighting(mode),
-            Stage::Empty => {}
+        if let Some(view) = self.stage.view_mut() {
+            view.set_lighting(mode);
         }
     }
 
@@ -124,6 +115,7 @@ impl Session {
     }
     /// Saves and closes the world being played, if any (also when the window closes).
     pub fn leave_world(&mut self) {
+        self.screens.save_settings();
         let icon = self.capture_icon();
         if let Stage::Playing(world) = std::mem::replace(&mut self.stage, Stage::Empty) {
             world.leave(icon);

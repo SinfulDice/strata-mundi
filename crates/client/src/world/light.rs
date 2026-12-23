@@ -142,7 +142,7 @@ impl ClientWorld {
         }
     }
 
-    pub fn entity_light(&self, position: DVec3) -> PackedLight {
+    fn entity_light(&self, position: DVec3) -> PackedLight {
         let at = (position + DVec3::Y * ENTITY_LIGHT_HEIGHT).floor();
         self.light_at(BlockPos::new(at.x as i32, at.y as i32, at.z as i32))
     }

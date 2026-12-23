@@ -41,7 +41,8 @@ Une piste suit la formule `centre + amplitude × vague`. La vague monte et desce
 | `air` | vole, tombe | secondes par cycle |
 | `swim` | nage (`air` s'il manque) | secondes par cycle |
 | `climb` | échelle (`walk` s'il manque) | blocs montés par cycle |
-| `rest` | assis, couché | secondes par cycle |
+| `rest` | assis | secondes par cycle |
+| `lie` | endormi au sol (`rest` s'il manque) | secondes par cycle |
 | `sneak`, `work`, `consume` | **s'ajoute** aux autres : accroupi, mine, mange | secondes par cycle |
 | `attack`, `hurt`, `swap` | une fois (`swap` : change d'objet, à mi-course) | durée |
 | `death` | atteint puis tenu | durée (5 s au plus) |

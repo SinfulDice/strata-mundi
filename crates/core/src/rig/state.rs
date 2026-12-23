@@ -11,7 +11,7 @@ const EASE: f32 = 0.25;
 /// Longest step, in seconds: a frozen game does not spin legs.
 const MAX_STEP: f32 = 0.25;
 /// Clips playing at once: each, and the previous blows fading out.
-pub(super) const PLAYING: usize = 17;
+pub(super) const PLAYING: usize = 18;
 
 /// What carries a creature: one at a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -21,8 +21,10 @@ pub enum Stance {
     Air,
     Swim,
     Climb,
-    /// Sitting or lying.
+    /// Sitting.
     Rest,
+    /// On the ground, asleep.
+    Lie,
 }
 
 /// What the game asks this frame.
@@ -58,6 +60,7 @@ pub struct AnimationState {
     swim: f32,
     climb: f32,
     rest: f32,
+    lie: f32,
     death: f32,
     sneak: Layer,
     work: Layer,
@@ -120,6 +123,7 @@ impl AnimationState {
             swim: 0.0,
             climb: 0.0,
             rest: 0.0,
+            lie: 0.0,
             death: 0.0,
             sneak: Layer::default(),
             work: Layer::default(),
@@ -179,6 +183,7 @@ impl AnimationState {
             (Stance::Swim, &mut self.swim),
             (Stance::Climb, &mut self.climb),
             (Stance::Rest, &mut self.rest),
+            (Stance::Lie, &mut self.lie),
         ] {
             toward(weight, input.stance == stance, dt / blend);
         }
@@ -225,6 +230,7 @@ impl AnimationState {
             left -= taken;
             taken
         };
+        let lie = take(self.lie);
         let (rest, climb) = (take(self.rest), take(self.climb));
         let (swim, air) = (take(self.swim), take(self.air));
         let ground = left;
@@ -247,6 +253,7 @@ impl AnimationState {
             play(Clip::Swim, swim, timed(Clip::Swim)),
             play(Clip::Climb, climb, self.ascent),
             play(Clip::Rest, rest, timed(Clip::Rest)),
+            play(Clip::Lie, lie, timed(Clip::Lie)),
             layer(Clip::Sneak, self.sneak),
             layer(Clip::Work, self.work),
             layer(Clip::Consume, self.consume),

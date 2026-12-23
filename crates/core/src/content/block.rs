@@ -125,6 +125,10 @@ pub const MAX_OVERHANG: u8 = 16;
 pub struct BlockDef {
     #[serde(default = "yes")]
     pub solid: bool,
+    /// The camera outside the player's body stops before it even though they go through (a
+    /// tent).
+    #[serde(default)]
+    pub stops_camera: bool,
     #[serde(default)]
     pub render: RenderKind,
     /// How much light the block stops, 0 (none) to 15 (all).
@@ -260,6 +264,7 @@ fn one() -> f32 {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Block {
     pub solid: bool,
+    pub stops_camera: bool,
     pub render: RenderKind,
     pub light_opacity: u8,
     pub light_emission: u8,
@@ -310,6 +315,7 @@ impl Block {
     pub fn air() -> Self {
         Self {
             solid: false,
+            stops_camera: false,
             render: RenderKind::Invisible,
             light_opacity: 0,
             light_emission: 0,

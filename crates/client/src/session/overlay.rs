@@ -7,11 +7,12 @@ impl Session {
         if !self.debug.visible {
             return Vec::new();
         }
-        let camera = self.camera();
         let game = match &self.stage {
             Stage::Playing(world) => Some(&world.game),
             _ => None,
         };
+        // Where the player is and looks, whatever the view.
+        let camera = game.map_or_else(|| self.camera(), |game| game.eyes());
         let adapter = self.gpu.adapter.get_info();
         self.debug.lines(&DebugView {
             content: &self.content,

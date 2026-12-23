@@ -2,7 +2,7 @@
 //! drawn closer by walls. Aiming always goes from the eyes.
 
 use crate::camera::Camera;
-use glam::DVec3;
+use glam::{DVec3, IVec3};
 use serde::{Deserialize, Serialize};
 use strata_core::physics::{Aabb, Solids};
 use strata_core::raycast::ray_box;
@@ -60,8 +60,21 @@ const EARLY: f64 = 0.7;
 /// Speeds towards the player and away from them (per second).
 const CLOSER: f64 = 14.0;
 const FARTHER: f64 = 5.0;
-/// Nearer to the eyes than this, the body would fill the screen: it is not drawn.
-pub const BODY_FROM: f64 = 0.7;
+/// Nearer to the eyes, or to the middle of the body, than the first of each, the body would
+/// fill the screen: it is not drawn, until the camera is past the second.
+const FROM_EYES: (f64, f64) = (0.65, 0.8);
+const FROM_MIDDLE: (f64, f64) = (0.4, 0.5);
+/// Height of the body, hair and helmet included.
+const BODY_HEIGHT: f64 = 2.0;
+
+/// Whether `camera` is too near a body standing at `feet` to show it; `before`: it was.
+pub fn body_hides(camera: &Camera, eyes: &Camera, feet: DVec3, before: bool) -> bool {
+    let limit = |(near, far): (f64, f64)| if before { far } else { near };
+    let from_feet = camera.position - feet;
+    let in_body = (0.0..BODY_HEIGHT).contains(&from_feet.y)
+        && from_feet.with_y(0.0).length() < limit(FROM_MIDDLE);
+    in_body || camera.position.distance(eyes.position) < limit(FROM_EYES)
+}
 
 #[derive(Debug, Clone, Default)]
 pub struct ViewCamera {
@@ -114,21 +127,43 @@ impl ViewCamera {
     }
 }
 
-/// The eyes, lowered when a ceiling or raised when a floor is closer than the margin.
+/// The eyes, lowered when a ceiling or raised when a floor is closer than the margin; half
+/// way when both are.
 fn free_pivot(eyes: DVec3, solids: &impl Solids) -> DVec3 {
-    let room = |at: DVec3| !around(at, MARGIN - 1e-6).collides(solids);
-    [0.0, -0.05, -0.1, -0.15, -0.2, 0.1, 0.2]
-        .into_iter()
-        .map(|offset| eyes + DVec3::Y * offset)
-        .find(|&at| room(at))
-        .unwrap_or(eyes)
+    let half = MARGIN - 1e-6;
+    let near = Aabb {
+        min: eyes - half,
+        max: eyes + half,
+    };
+    let (mut lowest, mut highest) = (f64::NEG_INFINITY, f64::INFINITY);
+    let (low, high) = (near.min.floor().as_ivec3(), near.max.floor().as_ivec3());
+    for (x, y, z) in cells(low, high) {
+        let corner = DVec3::new(x.into(), y.into(), z.into());
+        for cuboid in solids.at(x, y, z).boxes() {
+            let (min, max) = cuboid.bounds();
+            let (min, max) = (corner + DVec3::from(min), corner + DVec3::from(max));
+            if !(min.cmplt(near.max) & near.min.cmplt(max)).all() {
+                continue;
+            }
+            if min.y >= eyes.y {
+                highest = highest.min(min.y - MARGIN);
+            } else if max.y <= eyes.y {
+                lowest = lowest.max(max.y + MARGIN);
+            }
+        }
+    }
+    let y = if lowest > highest {
+        f64::midpoint(lowest, highest)
+    } else {
+        eyes.y.clamp(lowest, highest)
+    };
+    eyes.with_y(y)
 }
 
-fn around(centre: DVec3, half: f64) -> Aabb {
-    Aabb {
-        min: centre - half,
-        max: centre + half,
-    }
+fn cells(low: IVec3, high: IVec3) -> impl Iterator<Item = (i32, i32, i32)> {
+    (low.x..=high.x).flat_map(move |x| {
+        (low.y..=high.y).flat_map(move |y| (low.z..=high.z).map(move |z| (x, y, z)))
+    })
 }
 
 /// How far a box `margin` around `from` goes along `direction` before touching a block,
@@ -143,22 +178,18 @@ fn clear_distance(
     let low = (from.min(end) - margin).floor().as_ivec3();
     let high = (from.max(end) + margin).floor().as_ivec3();
     let mut clear = reach;
-    for x in low.x..=high.x {
-        for y in low.y..=high.y {
-            for z in low.z..=high.z {
-                let corner = DVec3::new(x.into(), y.into(), z.into());
-                for cuboid in solids.at(x, y, z).boxes() {
-                    let (min, max) = cuboid.bounds();
-                    let min = corner + DVec3::from(min) - margin;
-                    let max = corner + DVec3::from(max) + margin;
-                    let entry = if (min.cmplt(from) & from.cmplt(max)).all() {
-                        heads_for(from, direction, min + margin, max - margin)
-                    } else {
-                        ray_box(from, direction, min, max, clear)
-                    };
-                    clear = entry.map_or(clear, |entry| clear.min(entry));
-                }
-            }
+    for (x, y, z) in cells(low, high) {
+        let corner = DVec3::new(x.into(), y.into(), z.into());
+        for cuboid in solids.at(x, y, z).boxes() {
+            let (min, max) = cuboid.bounds();
+            let min = corner + DVec3::from(min) - margin;
+            let max = corner + DVec3::from(max) + margin;
+            let entry = if (min.cmplt(from) & from.cmplt(max)).all() {
+                heads_for(from, direction, min + margin, max - margin)
+            } else {
+                ray_box(from, direction, min, max, clear)
+            };
+            clear = entry.map_or(clear, |entry| clear.min(entry));
         }
     }
     clear

@@ -105,9 +105,8 @@ impl Screens {
             None => {}
         }
         // Written once the change is over, not at every frame of a drag or held arrow.
-        if self.settings_dirty && !input.is_held(Action::Attack) && held_arrows(input) == (0, 0) {
-            self.settings.save(&self.settings_path);
-            self.settings_dirty = false;
+        if !input.is_held(Action::Attack) && held_arrows(input) == (0, 0) {
+            self.save_settings();
         }
         Handled {
             used: true,

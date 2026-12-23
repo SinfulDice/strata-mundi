@@ -11,6 +11,7 @@ use crate::render::{
 use crate::settings::{GraphicsSettings, Lighting, ParticleMode};
 use crate::sign_ink::SignInk;
 use crate::sky::{SkyFrame, sky_openness};
+use crate::view_camera::body_hides;
 use crate::world::ClientWorld;
 use std::fs::File;
 use std::io::BufWriter;
@@ -182,10 +183,11 @@ pub fn render_image(
     );
     if let Some((avatar, _)) = &avatar {
         let cell = eyes.position.floor().as_ivec3();
+        let feet = eyes.position - glam::DVec3::Y * strata_core::physics::EYE_HEIGHT;
         let around = Surroundings {
             content,
             camera,
-            eyes: eyes.position,
+            body: !body_hides(camera, eyes, feet, false),
             light: world.light_at(BlockPos::new(cell.x, cell.y, cell.z)),
             hand_light: f32::from(view.graphics.held_light.level(view.held_light)),
             hands: true,

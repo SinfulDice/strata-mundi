@@ -22,6 +22,7 @@ pub enum Clip {
     Swim,
     Climb,
     Rest,
+    Lie,
     Sneak,
     Work,
     Consume,
@@ -31,8 +32,8 @@ pub enum Clip {
     Death,
 }
 
-pub(super) const CLIPS: usize = 14;
-/// Their weights add up to 1.
+pub(super) const CLIPS: usize = 15;
+/// Their weights add up to 1, with `DOWN`.
 const LASTING: [Clip; 7] = [
     Clip::Idle,
     Clip::Walk,
@@ -42,6 +43,8 @@ const LASTING: [Clip; 7] = [
     Clip::Climb,
     Clip::Rest,
 ];
+/// Those of a creature on the ground.
+const DOWN: [Clip; 2] = [Clip::Lie, Clip::Death];
 /// Added over them.
 const LAYERS: [Clip; 3] = [Clip::Sneak, Clip::Work, Clip::Consume];
 const SHOTS: [Clip; 3] = [Clip::Attack, Clip::Hurt, Clip::Swap];
@@ -93,6 +96,7 @@ impl AnimationDef {
             ("swim", self.swim.as_ref().unwrap_or(&self.air)),
             ("climb", self.climb.as_ref().unwrap_or(&self.walk)),
             ("rest", &self.rest),
+            ("lie", self.lie.as_ref().unwrap_or(&self.rest)),
             ("sneak", &self.sneak),
             ("work", &self.work),
             ("consume", &self.consume),
@@ -231,10 +235,10 @@ impl Motion {
 
     /// How far `bone` can be moved. The weights of the lasting clips add up to 1, so the
     /// farthest of them counts; the layers and the blows come on top.
-    pub(super) fn span(&self, bone: usize, dying: bool) -> Span {
-        let last = if dying { Clip::Death } else { Clip::Idle };
-        let first = self.clip(last).span(bone);
-        let mut span = LASTING.iter().fold(first, |widest, &clip| {
+    pub(super) fn span(&self, bone: usize, down: bool) -> Span {
+        let first = self.clip(Clip::Idle).span(bone);
+        let more = DOWN.iter().filter(|_| down);
+        let mut span = LASTING.iter().chain(more).fold(first, |widest, &clip| {
             let span = self.clip(clip).span(bone);
             Span {
                 angle: widest.angle.max(span.angle),

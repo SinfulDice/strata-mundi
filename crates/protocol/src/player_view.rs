@@ -25,6 +25,8 @@ pub enum Posture {
     Climbing,
     /// On a chair or in a boat.
     Sitting,
+    /// Asleep, on their back.
+    Lying,
 }
 
 /// What the main hand does for as long as it lasts.

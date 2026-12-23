@@ -128,6 +128,16 @@ impl Gameplay {
         self.cinematic = Some(PlayingShot::new(shot, origin, &self.camera));
     }
 
+    /// The player's own eyes, whatever has the camera.
+    pub fn eyes(&self) -> Camera {
+        let mut eyes = self.camera.clone();
+        if let Some(playing) = &self.cinematic {
+            eyes.position = playing.origin();
+            [eyes.yaw, eyes.pitch] = playing.look();
+        }
+        eyes
+    }
+
     pub fn stop_cinematic(&mut self) {
         if let Some(playing) = self.cinematic.take() {
             playing.restore(&mut self.camera);
@@ -138,11 +148,12 @@ impl Gameplay {
     pub fn update(&mut self, dt: f32, input: &InputState, connection: &ClientConnection) {
         self.furnace_clock.follow(self.container.as_mut(), dt);
         if let Some(playing) = &mut self.cinematic {
-            if !playing.advance(dt, &mut self.camera) {
-                self.stop_cinematic();
+            if playing.advance(dt, &mut self.camera) {
+                self.cancel_breaking(connection);
+                return;
             }
-            self.cancel_breaking(connection);
-            return;
+            // Over: the eyes are found again in this very image.
+            self.stop_cinematic();
         }
         self.sneaking = input.is_held(Action::Sneak);
         apply_look(&mut self.camera, input, dt, &self.controls);

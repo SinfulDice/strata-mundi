@@ -56,7 +56,7 @@ pub use fluid::{
 };
 pub use form::{
     CHAIR_SEAT, Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart,
-    SignState, StairsState, TrapdoorState, WallState,
+    SITTING_EYES, SignState, StairsState, TrapdoorState, WallState,
 };
 pub(crate) use form::{painting_size, painting_textures};
 pub use grip::{Grip, GripDef, GripFamily, Grips, HoldDef};

@@ -79,7 +79,17 @@ impl Grips {
         errors: &mut Vec<PackError>,
     ) -> Self {
         let mut grips = Self::default();
-        for (_, Sourced { value, source }) in packs.layered::<GripDef>("grips", errors) {
+        let mut fitted = Vec::new();
+        for (rank, Sourced { value, source }) in packs.ranked::<GripDef>("grips", errors) {
+            let targets = (value.fits.iter().map(|family| format!("{family:?}")))
+                .chain(value.items.iter().map(|id| format!("`{id}`")));
+            for target in targets {
+                if fitted.contains(&(rank, target.clone())) {
+                    let message = format!("{target} already has a grip in this pack");
+                    errors.push(PackError::invalid(&source, message));
+                }
+                fitted.push((rank, target));
+            }
             let grip = match value.build() {
                 Ok(grip) => grip,
                 Err(message) => {
@@ -214,5 +224,35 @@ mod tests {
             let hold: HoldDef = ron::from_str(text).unwrap();
             assert!(hold.build().is_err(), "{text}");
         }
+    }
+
+    #[test]
+    fn the_last_pack_decides_and_two_grips_in_one_are_reported() {
+        let dir = std::env::temp_dir().join(format!("strata-grips-{}", std::process::id()));
+        let write = |pack: &str, name: &str, size: f32| {
+            let folder = dir.join(pack).join("grips");
+            std::fs::create_dir_all(&folder).unwrap();
+            let priority = if pack == "abc" { 5 } else { 0 };
+            let manifest =
+                format!("(namespace: \"{pack}\", version: \"1.0.0\", priority: {priority})");
+            std::fs::write(dir.join(pack).join("pack.ron"), manifest).unwrap();
+            let grip = format!("Grip(fits: [Tool], held: (size: {size:.1}))");
+            std::fs::write(folder.join(name), grip).unwrap();
+        };
+        write("strata", "tool.ron", 8.0);
+        write("abc", "tool.ron", 16.0);
+        let load = |errors: &mut Vec<PackError>| {
+            let packs = PackSet::discover(&dir, errors);
+            Grips::load(&packs, &Registry::default(), errors)
+        };
+        let mut errors = Vec::new();
+        let grips = load(&mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let side = |grips: &Grips| grips.families[&GripFamily::Tool].held.matrix3.x_axis.x;
+        assert_eq!(side(&grips), 1.0, "the pack of highest priority");
+        write("abc", "other.ron", 12.0);
+        load(&mut errors);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

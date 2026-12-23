@@ -47,8 +47,7 @@ pub struct Avatar {
     /// The body's yaw.
     facing: f32,
     feet: Option<DVec3>,
-    view: PlayerView,
-    /// What is seen in the hands, behind `view` while they change.
+    /// What is seen in the hands, behind what they hold while they change.
     shown: [Option<ItemId>; 2],
     changing: bool,
     clock: f64,
@@ -61,7 +60,6 @@ impl Default for Avatar {
             hands: Puppet::new(NetEntity(0)),
             facing: 0.0,
             feet: None,
-            view: PlayerView::default(),
             shown: [None; 2],
             changing: false,
             clock: 0.0,
@@ -69,18 +67,15 @@ impl Default for Avatar {
     }
 }
 
-/// The rigs of the body and of the arms, if the packs have them.
-fn rigs(content: &Content) -> Option<[(RigId, &Rig); 2]> {
-    let find = |name: &str| {
-        let id = content.rigs.key(&name.parse().ok()?)?;
-        Some((id, content.rigs.get(id)?))
-    };
-    Some([find(BODY_RIG)?, find(HANDS_RIG)?])
+/// `BODY_RIG` or `HANDS_RIG`, if the packs have it.
+fn rig_of<'a>(content: &'a Content, name: &str) -> Option<(RigId, &'a Rig)> {
+    let id = content.rigs.key(&name.parse().ok()?)?;
+    Some((id, content.rigs.get(id)?))
 }
 
 /// The body's model, if the packs have it.
 pub fn body_rig(content: &Content) -> Option<&Rig> {
-    content.rigs.by_identifier(&BODY_RIG.parse().ok()?)
+    Some(rig_of(content, BODY_RIG)?.1)
 }
 
 const BODY_RIG: &str = "strata:player";
@@ -89,11 +84,11 @@ const HANDS_RIG: &str = "strata:player_hands";
 impl Avatar {
     /// A blow given or taken, death.
     pub fn act(&mut self, content: &Content, action: EntityAction) {
-        let Some([(_, body), (_, hands)]) = rigs(content) else {
-            return;
-        };
-        self.body.act(action, body, self.facing);
-        self.hands.act(action, hands, self.facing);
+        for (puppet, name) in [(&mut self.body, BODY_RIG), (&mut self.hands, HANDS_RIG)] {
+            if let Some((_, rig)) = rig_of(content, name) {
+                puppet.act(action, rig, self.facing);
+            }
+        }
     }
 
     pub fn is_dead(&self) -> bool {
@@ -101,23 +96,14 @@ impl Avatar {
     }
 
     /// The player now looks like `now`, `dt` seconds after the last image.
-    pub fn advance(
-        &mut self,
-        content: &Content,
-        now: &PlayerFrame,
-        dt: f32,
-        quality: AnimationQuality,
-    ) {
-        let Some([(_, body), (_, hands)]) = rigs(content) else {
-            return;
-        };
+    /// The option that stills creatures is not for them: their moves tell what they do.
+    pub fn advance(&mut self, content: &Content, now: &PlayerFrame, dt: f32) {
         let before = (self.feet)
             .filter(|before| before.distance(now.feet) < TELEPORT)
             .unwrap_or(now.feet);
         if self.feet.is_none() {
             self.facing = now.look[0];
             self.shown = now.view.held;
-            self.view = now.view;
         }
         self.feet = Some(now.feet);
         self.turn(now, now.feet - before, dt);
@@ -128,7 +114,6 @@ impl Avatar {
             consuming: now.view.task == Some(Task::Consuming),
         };
         self.change_items(now.view.held);
-        self.view = now.view;
         self.clock += f64::from(dt);
         let after = ModelPose {
             position: now.feet,
@@ -138,12 +123,15 @@ impl Avatar {
             position: before,
             ..after
         };
-        let refresh = quality.refresh(0.0);
+        let refresh = AnimationQuality::Full.refresh(0.0);
         let steady = if now.sway { from } else { after };
-        for (puppet, rig, from) in [
-            (&mut self.body, body, from),
-            (&mut self.hands, hands, steady),
+        for (puppet, name, from) in [
+            (&mut self.body, BODY_RIG, from),
+            (&mut self.hands, HANDS_RIG, steady),
         ] {
+            let Some((_, rig)) = rig_of(content, name) else {
+                continue;
+            };
             puppet.face(now.look[0], now.look[1]);
             puppet.hold(posing);
             puppet.follow(from, after, f64::from(dt));

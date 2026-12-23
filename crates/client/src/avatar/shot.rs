@@ -2,7 +2,6 @@
 
 use super::{Avatar, PlayerFrame};
 use crate::camera::Camera;
-use crate::creatures::AnimationQuality;
 use crate::seats::chair_seat;
 use crate::view_camera::{ViewCamera, ViewMode};
 use crate::world::ClientWorld;
@@ -35,6 +34,7 @@ pub enum PlayerPose {
     Swimming,
     Climbing,
     Sitting,
+    Lying,
     Mining,
     Eating,
     Attacking,
@@ -43,7 +43,7 @@ pub enum PlayerPose {
 }
 
 impl PlayerPose {
-    pub const ALL: [(&'static str, PlayerPose); 13] = [
+    pub const ALL: [(&'static str, PlayerPose); 14] = [
         ("standing", Self::Standing),
         ("walking", Self::Walking),
         ("running", Self::Running),
@@ -52,6 +52,7 @@ impl PlayerPose {
         ("swimming", Self::Swimming),
         ("climbing", Self::Climbing),
         ("sitting", Self::Sitting),
+        ("lying", Self::Lying),
         ("mining", Self::Mining),
         ("eating", Self::Eating),
         ("attacking", Self::Attacking),
@@ -77,6 +78,7 @@ impl PlayerPose {
             Self::Swimming => Posture::Swimming,
             Self::Climbing => Posture::Climbing,
             Self::Sitting => Posture::Sitting,
+            Self::Lying => Posture::Lying,
             _ => Posture::Standing,
         }
     }
@@ -114,6 +116,7 @@ impl PlayerShot {
         let solids = |x, y, z| {
             let block = content.blocks.get(world.block_at(BlockPos::new(x, y, z)));
             match block {
+                Some(block) if block.stops_camera => Shape::Full,
                 Some(block) if block.solid => block.shape,
                 _ => Shape::Empty,
             }
@@ -153,7 +156,7 @@ impl PlayerShot {
                 seat_yaw: seat.map(|(_, yaw)| yaw),
                 sway: true,
             };
-            avatar.advance(content, &frame, STEP, AnimationQuality::Full);
+            avatar.advance(content, &frame, STEP);
             if let Some((done, _)) = action.take_if(|(_, before)| left <= *before) {
                 avatar.act(content, done);
             }

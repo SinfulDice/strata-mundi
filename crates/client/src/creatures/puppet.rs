@@ -164,6 +164,11 @@ impl Puppet {
         self.remaining.is_some()
     }
 
+    /// Lying on the ground, or falling there.
+    pub fn is_down(&self) -> bool {
+        self.is_dying() || self.posing.stance == Stance::Lie
+    }
+
     /// The end of a dead creature was shown.
     pub fn is_gone(&self) -> bool {
         self.remaining.is_some_and(|remaining| remaining <= 0.0)

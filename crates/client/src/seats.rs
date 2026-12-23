@@ -52,6 +52,9 @@ mod tests {
             // A front turned to the viewer is on the side behind their look.
             assert_eq!(Facing::front_toward_viewer(yaw), back);
             assert_eq!(chair_seat(&content, &world, BlockPos::new(3, 65, 3)), None);
+            let eyes = feet.y + strata_core::physics::EYE_HEIGHT;
+            let told = 64.0 + strata_core::content::SITTING_EYES;
+            assert!((eyes - told).abs() < 0.01, "{eyes} drawn, {told} seen from");
         }
     }
 }

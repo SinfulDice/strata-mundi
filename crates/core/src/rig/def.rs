@@ -132,9 +132,12 @@ pub struct AnimationDef {
     /// On a ladder or a rope; `length`: blocks climbed per cycle; plays `walk` if left out.
     #[serde(default)]
     pub climb: Option<ClipDef>,
-    /// Sitting or lying down; `length`: seconds per cycle.
+    /// Sitting; `length`: seconds per cycle.
     #[serde(default)]
     pub rest: ClipDef,
+    /// Asleep; `length`: seconds per cycle; plays `rest` if left out.
+    #[serde(default)]
+    pub lie: Option<ClipDef>,
     /// These three play over the others for as long as they last (`length`: seconds per
     /// cycle): crouching, hitting the same thing again and again, eating or drinking.
     #[serde(default)]

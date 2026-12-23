@@ -9,12 +9,14 @@ use crate::held_light::held_level;
 use crate::render::Renderer;
 use crate::seats::chair_seat;
 use crate::settings::{GraphicsSettings, InterfaceSettings};
-use crate::view_camera::{ViewCamera, ViewMode};
+use crate::view_camera::{ViewCamera, ViewMode, body_hides};
+use crate::world::ClientWorld;
 use glam::DVec3;
 use strata_core::content::Content;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::OFFHAND;
 use strata_core::physics::EYE_HEIGHT;
+use strata_core::shape::Shape;
 use strata_protocol::{EntityAction, GameMode, PlayerView, Posture, Task, WorldAction};
 
 pub struct Seen {
@@ -27,6 +29,8 @@ pub struct Seen {
     pub camera: Camera,
     follow: ViewCamera,
     avatar: Avatar,
+    /// The camera is in the player's body, or nearly: it is not drawn.
+    inside: bool,
     /// Seconds since the feet left the ground.
     off_ground: f32,
     /// The arm strikes in this image.
@@ -44,6 +48,7 @@ impl Seen {
             camera,
             follow: ViewCamera::default(),
             avatar: Avatar::default(),
+            inside: true,
             off_ground: 0.0,
             swing: false,
             hurt: 0.0,
@@ -88,7 +93,10 @@ impl Gameplay {
     pub fn look_from(&mut self, dt: f32) {
         let view = (self.view_mode(), self.seen.distance);
         let terrain = terrain(&self.view, &self.info, self.border, None);
-        let solids = |x, y, z| strata_core::physics::Terrain::shape(&terrain, x, y, z);
+        let solids = |x, y, z| {
+            let canvas = canvas_at(&self.info.content, &self.view.world, BlockPos::new(x, y, z));
+            canvas.unwrap_or_else(|| strata_core::physics::Terrain::shape(&terrain, x, y, z))
+        };
         self.seen.camera = self.seen.follow.place(&self.camera, view, dt, &solids);
     }
 
@@ -107,27 +115,26 @@ impl Gameplay {
             return;
         };
         self.act_out(content);
+        let own_eyes = self.eyes();
+        let hands = self.cinematic.is_none() && self.death.is_none() && self.aims_ahead();
         let avatar = &mut self.seen.avatar;
-        avatar.advance(content, &frame, dt, graphics.animation_quality);
+        avatar.advance(content, &frame, dt);
         let eyes = frame.feet + DVec3::Y * EYE_HEIGHT;
         let cell = eyes.floor().as_ivec3();
         let light = (self.view.world).light_at(BlockPos::new(cell.x, cell.y, cell.z));
         let level = graphics
             .held_light
             .level(held_level(&self.inventory, content));
+        self.seen.inside = body_hides(&self.seen.camera, &own_eyes, frame.feet, self.seen.inside);
         let around = Surroundings {
             content,
             camera: &self.seen.camera,
-            eyes: if self.cinematic.is_some() {
-                eyes
-            } else {
-                self.camera.position
-            },
             light,
             hand_light: f32::from(level),
-            hands: self.cinematic.is_none() && self.death.is_none(),
+            body: !self.seen.inside,
+            hands,
         };
-        avatar.show(&around, renderer);
+        self.seen.avatar.show(&around, renderer);
     }
 
     /// Blows given, blows taken, death and return.
@@ -168,6 +175,7 @@ impl Gameplay {
             false => eating.then_some(Task::Consuming),
         };
         let item = |index| self.inventory.stack(index).map(|stack| stack.item);
+        let eyes = self.eyes();
         Some(PlayerFrame {
             view: PlayerView {
                 posture,
@@ -176,7 +184,7 @@ impl Gameplay {
                 task,
             },
             feet: seat.map_or_else(|| player.feet(), |(feet, _)| feet),
-            look: [self.camera.yaw, self.camera.pitch],
+            look: [eyes.yaw, eyes.pitch],
             seat_yaw: seat.map(|(_, yaw)| yaw),
             sway: self.seen.sway,
         })
@@ -194,6 +202,12 @@ impl Gameplay {
             shortest_turn(0.0, pose.yaw),
         ))
     }
+}
+
+/// What stops the camera but not the player (a tent).
+fn canvas_at(content: &Content, world: &ClientWorld, at: BlockPos) -> Option<Shape> {
+    let block = content.blocks.get(world.block_at(at))?;
+    block.stops_camera.then_some(Shape::Full)
 }
 
 #[cfg(test)]

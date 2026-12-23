@@ -39,6 +39,15 @@ impl PlayingShot {
         self.time < self.shot.duration()
     }
 
+    /// Yaw and pitch of the player meanwhile, and where their eyes are.
+    pub fn look(&self) -> [f32; 2] {
+        [self.look.0, self.look.1]
+    }
+
+    pub fn origin(&self) -> DVec3 {
+        self.origin
+    }
+
     pub fn restore(&self, camera: &mut Camera) {
         (camera.yaw, camera.pitch) = self.look;
     }

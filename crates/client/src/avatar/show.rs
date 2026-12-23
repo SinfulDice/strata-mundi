@@ -1,12 +1,11 @@
 //! Puts the player in the image.
 
-use super::{Avatar, rigs};
+use super::{Avatar, BODY_RIG, HANDS_RIG, rig_of};
 use crate::camera::Camera;
 use crate::creatures::{CreatureFrame, Drawn, Layer};
 use crate::models::{ModelKind, ModelPlace, yaw_rotation};
 use crate::render::Renderer;
-use crate::view_camera::BODY_FROM;
-use glam::{Affine3A, DVec3, Mat3A, Vec3, Vec3A};
+use glam::{Affine3A, Mat3A, Vec3, Vec3A};
 use strata_core::content::{Content, GripFamily, ItemId};
 use strata_core::light::PackedLight;
 use strata_core::rig::{AttachPoint, Rig};
@@ -21,12 +20,12 @@ const NOTHING: Affine3A = Affine3A {
 pub struct Surroundings<'a> {
     pub content: &'a Content,
     pub camera: &'a Camera,
-    /// The player's own.
-    pub eyes: DVec3,
     /// Of the cell they are in.
     pub light: PackedLight,
     /// Level of the light in their hand.
     pub hand_light: f32,
+    /// The body is far enough to be seen, else the arms are.
+    pub body: bool,
     /// Alive, awake and looking through their eyes: the arms show there.
     pub hands: bool,
 }
@@ -40,7 +39,7 @@ impl Avatar {
             renderer.models.library.hold(around.content, item);
         }
         let frame = &mut renderer.creatures.frame;
-        if around.camera.position.distance(around.eyes) > BODY_FROM {
+        if around.body {
             let held = self.show_body(around, frame);
             renderer.models.entities.extend(held);
         } else if around.hands {
@@ -54,7 +53,7 @@ impl Avatar {
         around: &Surroundings<'_>,
         frame: &mut CreatureFrame,
     ) -> Vec<(ModelKind, ModelPlace, PackedLight)> {
-        let (Some([(id, rig), _]), Some(feet)) = (rigs(around.content), self.feet) else {
+        let (Some((id, rig)), Some(feet)) = (rig_of(around.content, BODY_RIG), self.feet) else {
             return Vec::new();
         };
         let pose = self.body.pose();
@@ -72,7 +71,9 @@ impl Avatar {
             light: around.light,
             flash: self.body.flash(),
         };
-        frame.add(Layer::World, &body);
+        if !frame.add(Layer::World, &body) {
+            return Vec::new();
+        }
         let turned = Affine3A::from_quat(yaw_rotation(self.facing));
         self.items(around.content, rig, pose, false)
             .map(|(kind, matrix)| {
@@ -90,7 +91,7 @@ impl Avatar {
         around: &Surroundings<'_>,
         frame: &mut CreatureFrame,
     ) -> Vec<(ModelKind, Affine3A, PackedLight)> {
-        let Some([_, (id, rig)]) = rigs(around.content) else {
+        let Some((id, rig)) = rig_of(around.content, HANDS_RIG) else {
             return Vec::new();
         };
         let mut pose = self.hands.pose().to_vec();
@@ -115,8 +116,11 @@ impl Avatar {
             light: around.light,
             flash: self.hands.flash(),
         };
-        frame.add(Layer::View, &hands);
-        items
+        if frame.add(Layer::View, &hands) {
+            items
+        } else {
+            Vec::new()
+        }
     }
 
     /// What the hands hold, from the model of `rig` posed.

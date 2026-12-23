@@ -88,3 +88,49 @@ fn the_arm_strikes_for_what_is_done_at_once() {
     let face = strata_core::content::Face::Up;
     assert!(!strikes(true, Some(WorldAction::StartBreak { pos, face })));
 }
+
+fn orbit() -> strata_core::cinematic::Cinematic {
+    ron::from_str(
+        "(keyframes: [(time: 0.0, pos: (4.0, 2.0, 0.0), yaw: 90.0, pitch: -30.0),
+                      (time: 1.0, pos: (0.0, 9.0, 4.0), yaw: 200.0, pitch: -50.0)])",
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_cinematic_does_not_turn_the_player_nor_end_away_from_their_eyes() {
+    let mut game = game();
+    let input = InputState::new(Bindings::default());
+    let (client, _server) = local_pair();
+    let mut body = strata_core::physics::Body::at(EYES - DVec3::Y * EYE_HEIGHT);
+    body.on_ground = true;
+    let movement = strata_core::physics::MovementSettings::default();
+    game.player = Some(crate::player::LocalPlayer::new(body, movement));
+    game.camera.yaw = 0.3;
+    game.play(orbit());
+    let content = Arc::clone(&game.info.content);
+    game.update(0.5, &input, &client);
+    assert_ne!(game.camera.yaw, 0.3, "the shot has the camera");
+    let frame = game.player_frame(&content, 0.016).unwrap();
+    assert_eq!(frame.look, [0.3, 0.0]);
+    assert_eq!(game.eyes().position, EYES);
+    game.update(0.6, &input, &client);
+    assert!(game.cinematic.is_none());
+    assert!(
+        game.camera.position.distance(EYES) < 0.3,
+        "{}",
+        game.camera.position
+    );
+}
+
+#[test]
+fn a_tent_stops_the_camera() {
+    let mut game = game();
+    let content = Arc::clone(&game.info.content);
+    let tent = content.blocks.key(&"strata:tent".parse().unwrap()).unwrap();
+    game.view.world.set_block(0, 61, 2, tent);
+    game.seen.mode = ViewMode::Behind;
+    game.look_from(0.016);
+    let z = game.seen.camera.position.z;
+    assert!((1.0..2.0).contains(&z), "{z}");
+}

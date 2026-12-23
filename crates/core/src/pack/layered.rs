@@ -90,6 +90,23 @@ impl PackSet {
         self.layered_over(category, BTreeMap::new(), errors)
     }
 
+    /// `layered`, in the order of the packs they come from, with the rank of each: for
+    /// entries that name the things they are for, so that the last pack has the last word.
+    pub fn ranked<T: DeserializeOwned>(
+        &self,
+        category: &str,
+        errors: &mut Vec<PackError>,
+    ) -> Vec<(usize, Sourced<T>)> {
+        let packs = self.packs();
+        let rank = |source: &Path| packs.iter().rposition(|p| source.starts_with(&p.root));
+        let entries = self.layered(category, errors).into_values();
+        let mut ranked: Vec<_> = entries
+            .map(|entry| (rank(&entry.source).unwrap_or(0), entry))
+            .collect();
+        ranked.sort_by_key(|(rank, _)| *rank);
+        ranked
+    }
+
     /// `layered`, over the entries `base` made beforehand.
     pub fn layered_over<T: DeserializeOwned>(
         &self,

@@ -48,6 +48,13 @@ Animation(
         (role: "leg", channel: Yaw, center: 7),
         (role: "arm", channel: Pitch, center: 30, amplitude: 1, fine: true),
     ]),
+    // On the back, arms along the body.
+    lie: (length: 5, tracks: [
+        (role: "root", channel: Pitch, center: 90),
+        (role: "root", channel: Y, center: 2),
+        (role: "body", channel: Pitch, center: 0, amplitude: 0.6, fine: true),
+        (role: "arm", channel: Roll, center: -5),
+    ]),
     sneak: (tracks: [
         (role: "body", channel: Pitch, center: -24),
         (role: "head", channel: Pitch, center: 22),

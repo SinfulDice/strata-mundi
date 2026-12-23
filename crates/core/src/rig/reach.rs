@@ -95,7 +95,7 @@ impl Place {
 
 /// Follows each corner of the cubes from its bone up to the root, every bone turned as far
 /// as its animation can.
-pub(super) fn reach(rig: &Rig, dying: bool) -> Reach {
+pub(super) fn reach(rig: &Rig, down: bool) -> Reach {
     let mut rest: Vec<Affine3A> = Vec::with_capacity(rig.bones.len());
     rig.rest_pose(&mut rest);
     let pivots: Vec<Vec3> = (rig.bones.iter().zip(&rest))
@@ -105,7 +105,7 @@ pub(super) fn reach(rig: &Rig, dying: bool) -> Reach {
         .map(|bone| {
             let parent = rig.bones[bone].parent;
             let turn = parent.map_or(Mat3A::IDENTITY, |parent| rest[parent].matrix3);
-            turned(rig.motion.span(bone, dying), turn)
+            turned(rig.motion.span(bone, down), turn)
         })
         .collect();
     let mut corners = rig.cubes.iter().flat_map(|cube| {

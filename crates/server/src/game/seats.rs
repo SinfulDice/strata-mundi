@@ -6,12 +6,11 @@ use super::seat_exit::seat as above_chair;
 use crate::ecs::{Entity, Seat};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use strata_core::content::SITTING_EYES;
 use strata_core::coords::BlockPos;
 use strata_core::physics::{Aabb, Body, EYE_HEIGHT};
 use strata_protocol::ServerMessage;
 
-/// Eyes of a sitting player above the floor.
-const SITTING_EYES: f64 = 1.25;
 impl Game {
     pub(super) fn sit_down(&mut self, loader: &ColumnLoader, chair: BlockPos) {
         let taken = (self.ecs.controls.iter())

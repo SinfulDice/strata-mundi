@@ -36,7 +36,7 @@ const DT: f32 = 1.0 / 60.0;
 fn walk(avatar: &mut Avatar, content: &Content, mut now: PlayerFrame, velocity: DVec3) {
     for step in 0..60 {
         now.feet = velocity * f64::from(step) * f64::from(DT);
-        avatar.advance(content, &now, DT, AnimationQuality::Full);
+        avatar.advance(content, &now, DT);
     }
 }
 
@@ -78,21 +78,21 @@ fn another_item_comes_up_once_the_first_is_down() {
     let sword = item(&content, "strata:iron_sword");
     let stone = item(&content, "strata:stone");
     let mut avatar = Avatar::default();
-    avatar.advance(&content, &frame([sword, None]), DT, AnimationQuality::Full);
+    avatar.advance(&content, &frame([sword, None]), DT);
     assert_eq!(avatar.shown[0], sword, "there from the start");
     let mut frames = 0;
     while avatar.shown[0] != stone {
-        avatar.advance(&content, &frame([stone, None]), DT, AnimationQuality::Full);
+        avatar.advance(&content, &frame([stone, None]), DT);
         frames += 1;
         assert!(frames < 60, "never changes");
     }
     assert!(frames > 5, "at once");
     // Changed several times on the way: the last one is shown in the end.
     for held in [sword, stone, None, sword] {
-        avatar.advance(&content, &frame([held, None]), DT, AnimationQuality::Full);
+        avatar.advance(&content, &frame([held, None]), DT);
     }
     for _ in 0..60 {
-        avatar.advance(&content, &frame([sword, None]), DT, AnimationQuality::Full);
+        avatar.advance(&content, &frame([sword, None]), DT);
     }
     assert_eq!(avatar.shown[0], sword);
 }
@@ -110,9 +110,9 @@ fn body_and_hands_hold_things_with_finite_matrices() {
     let around = Surroundings {
         content: &content,
         camera: &camera,
-        eyes,
         light: PackedLight::OPEN_SKY,
         hand_light: 0.0,
+        body: true,
         hands: true,
     };
     for posture in [
@@ -151,8 +151,26 @@ fn the_local_player_is_drawn_where_they_are_at_once() {
     for step in 0..10 {
         now.feet = DVec3::new(0.0, 0.0, f64::from(step) * -0.07);
         now.look = [step as f32 * 0.05, 0.1];
-        avatar.advance(&content, &now, DT, AnimationQuality::Reduced);
+        avatar.advance(&content, &now, DT);
         assert_eq!(avatar.feet, Some(now.feet));
         assert_eq!(avatar.body.gaze(), Some(now.look));
     }
+}
+
+#[test]
+fn a_pack_without_arms_keeps_the_body() {
+    let mut content = content();
+    let mut rigs = strata_core::content::Registry::default();
+    for (_, name, rig) in content.rigs.iter() {
+        if name.to_string() != HANDS_RIG {
+            rigs.insert(name.clone(), rig.clone()).unwrap();
+        }
+    }
+    content.rigs = rigs;
+    let mut avatar = Avatar::default();
+    avatar.advance(&content, &frame([None; 2]), DT);
+    let (id, rig) = rig_of(&content, BODY_RIG).unwrap();
+    assert_eq!(avatar.body.pose().len(), rig.bones.len());
+    assert!(content.rigs.get(id).is_some());
+    assert!(avatar.hands.pose().is_empty());
 }

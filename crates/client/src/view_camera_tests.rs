@@ -145,3 +145,37 @@ fn straight_up_and_down_stay_finite() {
         assert!(is_free(&camera, &floor));
     }
 }
+
+#[test]
+fn a_low_ceiling_lowers_the_camera_without_steps() {
+    let ceiling = |_: i32, y: i32, _: i32| !(0..2).contains(&y);
+    let mut before: Option<f64> = None;
+    for step in 0..=100 {
+        let mut eyes = eyes(0.0, 0.0);
+        eyes.position.y = 1.62 + f64::from(step) * 0.0025;
+        let y = behind(&eyes, &ceiling).position.y;
+        assert!(y <= 2.0 - MARGIN + 1e-6);
+        assert!(
+            before.is_none_or(|before| (y - before).abs() < 0.003),
+            "{y}"
+        );
+        before = Some(y);
+    }
+}
+
+#[test]
+fn the_body_hides_from_a_camera_in_it_and_does_not_flicker() {
+    let eyes = eyes(0.0, 0.0);
+    let feet = EYES - DVec3::Y * 1.62;
+    let at = |offset: DVec3, before| {
+        let mut camera = eyes.clone();
+        camera.position = EYES + offset;
+        body_hides(&camera, &eyes, feet, before)
+    };
+    assert!(at(DVec3::ZERO, false));
+    assert!(!at(DVec3::Z * 0.7, false) && at(DVec3::Z * 0.7, true));
+    assert!(!at(DVec3::Z * 0.9, true));
+    let legs = DVec3::new(0.0, -1.3, 0.2);
+    assert!(at(legs, false), "looking straight up");
+    assert!(!at(legs + DVec3::Z, true));
+}

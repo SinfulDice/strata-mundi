@@ -272,6 +272,13 @@ impl Screens {
         self.last_cursor = None;
     }
 
+    /// Writes the settings changed since last time.
+    pub fn save_settings(&mut self) {
+        if std::mem::take(&mut self.settings_dirty) {
+            self.settings.save(&self.settings_path);
+        }
+    }
+
     /// Changes settings from outside the menus (F7/F8); written like menu changes.
     pub fn change_settings(&mut self, change: impl FnOnce(&mut Settings)) {
         change(&mut self.settings);

@@ -119,6 +119,7 @@ pub(super) fn load_blocks(
         let fluid_def = value.fluid;
         let block = Block {
             solid: value.solid,
+            stops_camera: value.stops_camera,
             render: value.render,
             light_opacity: value.light_opacity.min(15),
             light_emission: value.light_emission.min(15),

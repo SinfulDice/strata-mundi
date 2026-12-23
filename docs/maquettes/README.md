@@ -36,4 +36,4 @@ Chaque planche montre l'écran titre, l'écran d'options et l'inventaire créati
 | [`theme-2-bois.png`](theme-2-bois.png) | **Bois chaleureux** | Panneaux de bois brun, accent doré : rappelle l'établi et la cabane. |
 | [`theme-3-parchemin.png`](theme-3-parchemin.png) | **Parchemin** | Panneaux clairs et encre sombre, accent rouille : le carnet d'un explorateur. |
 
-Réponds avec le numéro ou le nom, ou panache (« le bois, mais l'accent du parchemin »). Les couleurs de chaque maquette sont dans `docs/maquettes/themes/<n>-<nom>.ron` ; pour essayer en jeu, copie le fichier sur `assets/ui/theme.ron` (ou appuie sur F5 en jeu après la copie).
+Réponds avec le numéro ou le nom, ou panache (« le bois, mais l'accent du parchemin »). Les couleurs de chaque maquette sont dans `docs/maquettes/themes/<n>-<nom>.ron` ; pour essayer en jeu, copie le fichier sur `assets/ui/theme.ron` (ou appuie sur F6 en jeu après la copie).

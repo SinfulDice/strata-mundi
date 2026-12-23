@@ -27,8 +27,9 @@ La caméra part des yeux et recule. On fait glisser une petite boîte (20 cm aut
 - Cette distance libre est une **limite dure** : la caméra n'est jamais plus loin.
 - Une boîte plus large repère les murs proches **avant** qu'ils ne gênent : la caméra commence à se rapprocher en douceur.
 - Elle s'éloigne plus lentement qu'elle ne s'approche. Quand rien ne bouge, elle ne bouge pas.
-- Sous un plafond bas, elle part d'un peu plus bas que les yeux.
-- À moins de 70 cm des yeux, le corps remplirait l'écran : on montre les bras à la place.
+- Sous un plafond bas, elle part d'un peu plus bas que les yeux, juste ce qu'il faut.
+- Certains blocs l'arrêtent sans arrêter le joueur : la toile de tente (`stops_camera` dans `blocks/`).
+- Tout près des yeux, ou dans le corps quand on regarde droit en l'air, le corps remplirait l'écran : on montre les bras à la place (de devant, rien). Il y a deux seuils (65 et 80 cm), sinon corps et bras clignoteraient à la limite.
 
 ### Le corps
 
@@ -43,6 +44,8 @@ C'est un second modèle (`player_hands`) avec la même peau. Son origine est l'�
 - son **propre champ de vision** (65°), pour rester pareil quel que soit celui du joueur ;
 - la **tranche de profondeur la plus proche**, donc aucun mur ne passe devant ;
 - la lumière de la cellule des yeux, et pas de brouillard.
+
+L'option « Animation des créatures » ne les fige pas : leurs gestes disent ce que fait le joueur.
 
 Le bras gauche n'apparaît que s'il tient quelque chose. Changer d'objet baisse la main, qui remonte avec le nouveau.
 
