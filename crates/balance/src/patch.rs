@@ -19,6 +19,8 @@ type Cell = (i32, i32, i32);
 
 pub struct Patch {
     blocks: Vec<BlockId>,
+    /// Height of the highest block of each `[z * SIDE + x]`, water aside.
+    tops: Vec<i32>,
     water: BlockId,
 }
 
@@ -44,17 +46,33 @@ impl Patch {
                 }
             }
         }
-        Self { blocks, water }
+        let mut patch = Self {
+            blocks,
+            tops: Vec::new(),
+            water,
+        };
+        patch.tops = (0..SIDE * SIDE)
+            .map(|n| patch.find_top(n % SIDE, n / SIDE))
+            .collect();
+        patch
+    }
+
+    fn find_top(&self, x: i32, z: i32) -> i32 {
+        let solid = |y: &i32| self.is_solid((x, *y, z));
+        (0..WORLD_HEIGHT).rev().find(solid).unwrap_or(0)
+    }
+
+    fn is_solid(&self, cell: Cell) -> bool {
+        ![BlockId::AIR, self.water].contains(&self.get(cell))
     }
 
     fn get(&self, cell: Cell) -> BlockId {
         index(cell).map_or(BlockId::AIR, |at| self.blocks[at])
     }
 
-    /// Highest block at the middle of the patch, water aside.
     fn ground(&self, x: i32, z: i32) -> i32 {
-        let solid = |y: &i32| ![BlockId::AIR, self.water].contains(&self.get((x, *y, z)));
-        (0..WORLD_HEIGHT).rev().find(solid).unwrap_or(0)
+        let top = self.tops.get((z * SIDE + x) as usize);
+        top.copied().unwrap_or(0)
     }
 
     pub fn measure(&self, survey: &mut Survey, ores: &[BlockId]) {
@@ -62,11 +80,51 @@ impl Patch {
         for block in self.blocks.iter().filter(|&&b| b != BlockId::AIR) {
             *survey.blocks.entry(*block).or_default() += 1;
         }
+        self.caves(survey, ores);
         for y in (2..WORLD_HEIGHT).step_by(TUNNEL_STEP) {
             for z in TUNNEL_ROWS {
                 self.tunnel(y, z, survey, ores);
             }
         }
+    }
+
+    /// Caves: every floor a player may stand on, and the veins showing in the open space.
+    fn caves(&self, survey: &mut Survey, ores: &[BlockId]) {
+        let mut seen: BTreeSet<Cell> = BTreeSet::new();
+        for (x, z) in (0..SIDE * SIDE).map(|n| (n % SIDE, n / SIDE)) {
+            for y in 1..self.ground(x, z) - ROOF {
+                let cell = (x, y, z);
+                if self.is_floor(cell) {
+                    survey.caves.entry(y).or_default().floor += 1;
+                } else if ores.contains(&self.get(cell)) && self.is_open(cell) {
+                    self.follow_vein(cell, &mut seen, ores);
+                }
+            }
+        }
+        for cell in seen {
+            let layer = survey.caves.entry(cell.1).or_default();
+            *layer.ores.entry(self.get(cell)).or_default() += 1;
+        }
+    }
+
+    fn is_floor(&self, (x, y, z): Cell) -> bool {
+        let air = |y| self.get((x, y, z)) == BlockId::AIR;
+        air(y) && air(y + 1) && self.is_solid((x, y - 1, z))
+    }
+
+    fn is_open(&self, (x, y, z): Cell) -> bool {
+        let around = [
+            (1, 0, 0),
+            (-1, 0, 0),
+            (0, 1, 0),
+            (0, -1, 0),
+            (0, 0, 1),
+            (0, 0, -1),
+        ];
+        around.iter().any(|(dx, dy, dz)| {
+            let next = (x + dx, y + dy, z + dz);
+            index(next).is_some() && self.get(next) == BlockId::AIR
+        })
     }
 
     /// Two blocks high, one wide, straight along x: what it breaks and the ores its walls,
@@ -82,7 +140,16 @@ impl Patch {
                     *layer.dug.entry(block).or_default() += 1;
                 }
             }
-            let shown = [(0, 0), (1, 0), (-1, 0), (2, 0), (0, 1), (1, 1), (0, -1), (1, -1)];
+            let shown = [
+                (0, 0),
+                (1, 0),
+                (-1, 0),
+                (2, 0),
+                (0, 1),
+                (1, 1),
+                (0, -1),
+                (1, -1),
+            ];
             for (dy, dz) in shown {
                 self.follow_vein((x, y + dy, z + dz), &mut seen, ores);
             }

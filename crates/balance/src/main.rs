@@ -1,27 +1,102 @@
+// The tables that use the rest come with the next commit.
+#![allow(dead_code)]
+
+mod cost;
 mod game;
+mod gather;
+mod gear;
+mod loot;
+mod mining;
 mod patch;
+mod player;
+mod process;
 mod survey;
-use strata_worldgen::Feature;
+use std::collections::BTreeMap;
 fn main() -> anyhow::Result<()> {
     let game = game::Game::load(std::path::Path::new("assets"))?;
-    let t = std::time::Instant::now();
-    let mut ores = vec![];
-    for f in &game.worldgen.features {
-        match f {
-            Feature::Ore { block, deep_block, .. } => { ores.push(*block); ores.extend(*deep_block); }
-            _ => {}
+    let ores = mining::ores(&game);
+    let blocks: Vec<_> = ores.iter().flat_map(|o| o.blocks.clone()).collect();
+    let plan = survey::Plan {
+        seeds: 1..5,
+        side: 4,
+        spacing: 61,
+    };
+    let s = survey::Survey::run(&game.worldgen, &plan, &blocks);
+    let player = player::Player::default();
+    let w = mining::World {
+        game: &game,
+        survey: &s,
+        player: &player,
+        ores: &ores,
+    };
+    let stages = gear::stages(&game);
+    for st in &stages {
+        println!(
+            "{} {:?} {:?}",
+            st.tier,
+            st.equipment()
+                .iter()
+                .map(|&i| game.item_id(i))
+                .collect::<Vec<_>>(),
+            st.pickaxe.map(|i| game.item_id(i))
+        );
+        if let Some(t) = st
+            .pickaxe
+            .and_then(|p| game.content.items.get(p)?.tool.clone())
+        {
+            for o in &ores {
+                let r = |y: &mining::Yield| mining::ore_rate(y, o) * 3600.0;
+                println!(
+                    "   {} {:?}: tunnel {:.0}/h caves {:.0}/h mix {:.0}/h wear {:.0}/h",
+                    game.block_id(o.blocks[0]),
+                    o.heights,
+                    r(&w.tunnel(o.heights.clone(), &t)),
+                    r(&w.caves(o.heights.clone(), &t)),
+                    r(&w.mine(o.heights.clone(), &t)),
+                    w.mine(o.heights.clone(), &t).wear * 3600.0
+                );
+            }
         }
     }
-    let plan = survey::Plan::default();
-    let s = survey::Survey::run(&game.worldgen, &plan, &ores);
-    println!("{:?} columns {} ground {}", t.elapsed(), s.columns, s.ground_height());
-    for &o in &ores { println!("{} {:.2}/col", game.block_id(o), s.density(o)); }
-    for y in (0..180).step_by(12) {
-        let l = s.between(y..y + 12);
-        print!("y{y}: {} m, dug/m {:.2} ", l.metres, l.dug.values().sum::<u64>() as f64 / l.metres as f64);
-        for (b, n) in &l.ores { print!(" {}={:.4}", game.block_id(*b).trim_start_matches("strata:"), *n as f64 / l.metres as f64); }
-        println!();
+    let all: Vec<_> = game
+        .content
+        .items
+        .iter()
+        .filter(|(_, _, i)| i.tool.is_some())
+        .map(|(k, _, _)| k)
+        .collect();
+    let src = w.sources(&all);
+    let c = cost::Costs::new(cost::Economy {
+        processes: process::all(&game, &player),
+        gathered: src.iter().map(|(&i, s)| (i, s.seconds())).collect(),
+        fuels: game
+            .content
+            .cooking
+            .fuels()
+            .map(|(i, t)| (i, f64::from(t) / 20.0))
+            .collect(),
+        remainders: game
+            .content
+            .items
+            .iter()
+            .filter_map(|(i, _, e)| Some((i, e.remainder?)))
+            .collect::<BTreeMap<_, _>>(),
+        furnace_wait: 0.25,
+    })?;
+    for (k, id, _) in game.content.items.iter() {
+        if c.bill(k).is_none() {
+            print!("{id} ");
+        }
     }
-    println!("{}", s.blocks.len());
+    println!();
+    for (k, s) in &src {
+        println!(
+            "{} from {} with {:?} {:.2}s",
+            game.item_id(*k),
+            game.block_id(s.block),
+            s.tool.map(|t| game.item_id(t)),
+            s.seconds()
+        );
+    }
     Ok(())
 }

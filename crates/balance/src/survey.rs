@@ -54,6 +54,15 @@ pub struct Layer {
     pub ores: BTreeMap<BlockId, u64>,
 }
 
+/// What the caves of one height show, in blocks.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Hollow {
+    /// Floors to walk on, each one block square.
+    pub floor: u64,
+    /// Ores in the open, with the whole of their vein.
+    pub ores: BTreeMap<BlockId, u64>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Survey {
     /// Columns (16×16) generated.
@@ -61,6 +70,7 @@ pub struct Survey {
     pub blocks: BTreeMap<BlockId, u64>,
     /// By height of the tunnel's floor.
     pub layers: BTreeMap<i32, Layer>,
+    pub caves: BTreeMap<i32, Hollow>,
     /// Sum of the ground heights, one per patch.
     ground: i64,
     patches: i64,
@@ -102,6 +112,11 @@ impl Survey {
         self.ground += other.ground;
         self.patches += other.patches;
         merge(&mut self.blocks, other.blocks);
+        for (y, layer) in other.caves {
+            let own = self.caves.entry(y).or_default();
+            own.floor += layer.floor;
+            merge(&mut own.ores, layer.ores);
+        }
         for (y, layer) in other.layers {
             let own = self.layers.entry(y).or_default();
             own.metres += layer.metres;
@@ -127,8 +142,18 @@ impl Survey {
         count as f64 / self.columns.max(1) as f64
     }
 
+    /// The caves of `heights`, together.
+    pub fn caves_between(&self, heights: Range<i32>) -> Hollow {
+        let mut all = Hollow::default();
+        for layer in self.caves.range(heights).map(|(_, layer)| layer) {
+            all.floor += layer.floor;
+            merge(&mut all.ores, layer.ores.clone());
+        }
+        all
+    }
+
     /// The tunnels whose floor lies in `heights`, together.
-    pub fn between(&self, heights: Range<i32>) -> Layer {
+    pub fn tunnels_between(&self, heights: Range<i32>) -> Layer {
         let mut all = Layer::default();
         for layer in self.layers.range(heights).map(|(_, layer)| layer) {
             all.metres += layer.metres;

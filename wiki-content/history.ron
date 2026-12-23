@@ -45,6 +45,8 @@
         ],
         "mechanics/statistics": [(version: "0.3.0", change: Added)],
         "commands/xp": [(version: "0.3.0", change: Added)],
+        "commands/kit": [(version: "0.3.0", change: Added)],
+        "commands/know": [(version: "0.3.0", change: Added)],
         "commands/gamerule": [(version: "0.3.0", change: Added)],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed": [(version: "0.3.0", change: Added)],
