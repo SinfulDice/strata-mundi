@@ -10,8 +10,9 @@ use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::pack::{PackError, read_ron};
+use strata_core::sign_text::SignText;
 use strata_core::updates::{BlockAccess, BlockUpdates, FluidSettings, UpdateRules};
-use strata_protocol::{EntityState, NetEntity};
+use strata_protocol::{BlockDisplay, EntityState, NetEntity};
 
 #[derive(Debug, Deserialize)]
 struct SceneFile {
@@ -19,6 +20,11 @@ struct SceneFile {
     /// Entities shown as they are (a boat on a pond).
     #[serde(default)]
     entities: Vec<SceneEntity>,
+    /// What signs say and what stands on shelves and in pots, by position.
+    #[serde(default)]
+    signs: Vec<(Corner, Vec<String>)>,
+    #[serde(default)]
+    shown: Vec<(Corner, Vec<Option<Identifier>>)>,
     /// Changes made after the fills, which wake the liquids around them (a breach).
     #[serde(default)]
     edits: Vec<Fill>,
@@ -62,6 +68,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
         bounds,
     };
     simulate(&mut scene, path, content, &file.edits, file.ticks)?;
+    show(&mut world, path, content, file.signs, file.shown)?;
     for (index, entity) in file.entities.into_iter().enumerate() {
         let kind = content
             .entities
@@ -87,6 +94,32 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
         world.entities.spawn_from(state, content);
     }
     Ok(world)
+}
+
+fn show(
+    world: &mut ClientWorld,
+    path: &Path,
+    content: &Content,
+    signs: Vec<(Corner, Vec<String>)>,
+    shown: Vec<(Corner, Vec<Option<Identifier>>)>,
+) -> Result<(), PackError> {
+    for ((x, y, z), lines) in signs {
+        let mut lines = lines.into_iter();
+        let text = SignText(std::array::from_fn(|_| lines.next().unwrap_or_default()));
+        let display = BlockDisplay::Sign(text.cleaned());
+        world.show(BlockPos::new(x, y, z), Some(display));
+    }
+    for ((x, y, z), items) in shown {
+        let find = |id: Identifier| {
+            let unknown = || PackError::invalid(path, format!("unknown item `{id}`"));
+            content.items.key(&id).ok_or_else(unknown)
+        };
+        let items: Result<Vec<_>, _> = (items.into_iter())
+            .map(|i| i.map(find).transpose())
+            .collect();
+        world.show(BlockPos::new(x, y, z), Some(BlockDisplay::Items(items?)));
+    }
+    Ok(())
 }
 
 fn fill_block(path: &Path, content: &Content, fill: &Fill) -> Result<BlockId, PackError> {

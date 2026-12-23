@@ -202,7 +202,7 @@ fn item_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
         ItemKind::Block(block) => content.blocks.get(block).and_then(|b| b.flat_icon()),
         ItemKind::Flat(_) => None,
     };
-    let (boxes, layers) = match icon.map_or(kind, ItemKind::Flat) {
+    let (boxes, layers): (Vec<_>, _) = match icon.map_or(kind, ItemKind::Flat) {
         ItemKind::Block(block) => {
             let block = content.blocks.get(block);
             let faces = block.map_or([0; 6], |b| b.faces.map(|f| u32::from(f.0)));
@@ -219,10 +219,25 @@ fn item_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
                 from: (-half, 0, 0),
                 to: (half, DROPPED_SIZE, 1),
             };
-            (vec![corners_of(&picture)], [u32::from(texture.0); 6])
+            return thin_picture(&picture, u32::from(texture.0));
         }
     };
     mesh_between(&boxes, layers, 16.0 / DROPPED_SIZE as f32)
+}
+
+/// The front and the back of a thin box, each with the whole picture: its edges would
+/// only show stray slices of it.
+fn thin_picture(model_box: &ModelBox, layer: u32) -> ModelMesh {
+    let mut picture = mesh(
+        std::slice::from_ref(model_box),
+        [layer; 6],
+        16.0 / DROPPED_SIZE as f32,
+    );
+    picture.corners = picture.corners[12..24].to_vec();
+    for corner in &mut picture.corners {
+        corner.uv.x += 0.5;
+    }
+    picture
 }
 
 /// A small box with the whole picture centred on each face (an experience orb), instead
@@ -322,6 +337,20 @@ mod tests {
         ModelLibrary {
             meshes: vec![mesh(&boxes, [3; 6], 1.0)],
             ..ModelLibrary::default()
+        }
+    }
+
+    #[test]
+    fn a_picture_is_whole_on_both_sides() {
+        let picture = ModelBox {
+            from: (-2, 0, 0),
+            to: (2, 4, 1),
+        };
+        let mesh = thin_picture(&picture, 3);
+        assert_eq!(mesh.corners.len(), 12);
+        for corner in &mesh.corners {
+            assert!((0.0..=1.0).contains(&corner.uv.x), "{:?}", corner.uv);
+            assert!((-1.0..=0.0).contains(&corner.uv.y), "{:?}", corner.uv);
         }
     }
 
