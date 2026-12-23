@@ -42,6 +42,7 @@ mod paintings;
 mod placing;
 mod player;
 mod policy;
+mod rewards;
 mod rope;
 mod seat_exit;
 mod seats;
@@ -194,6 +195,8 @@ pub struct Game {
     camp_check: bool,
     /// The advancements made and the criteria met.
     progress: strata_core::advancement::ProgressState,
+    /// Without the tree: what its recipes still to teach wait for (`rewards.rs`).
+    recipe_progress: strata_core::advancement::ProgressState,
     /// World option: the progress tree is recorded.
     advancements_on: bool,
     /// The progress as the client last knew it (revision, recording).
@@ -341,6 +344,8 @@ mod mobility_tests;
 mod modes_tests;
 #[cfg(test)]
 mod paintings_tests;
+#[cfg(test)]
+mod reward_tests;
 #[cfg(test)]
 mod rope_tests;
 #[cfg(test)]

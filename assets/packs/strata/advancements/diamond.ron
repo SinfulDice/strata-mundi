@@ -6,6 +6,18 @@ Advancement(
     criteria: [Obtain(Item("strata:diamond"))],
     reward: Reward(
         experience: 50,
-        recipes: ["strata:diamond_furnace_kit", "strata:diamond_storage_kit", "strata:diamond_backpack_kit"],
+        recipes: [
+            "strata:diamond_furnace_kit",
+            "strata:diamond_storage_kit",
+            "strata:diamond_backpack_kit",
+            "strata:diamond_block",
+            "strata:diamond_from_block",
+            "strata:diamond_furnace",
+            "strata:diamond_smoker",
+            "strata:diamond_blast_furnace",
+            "strata:diamond_chest",
+            "strata:diamond_barrel",
+            "strata:output_module",
+        ],
     ),
 )

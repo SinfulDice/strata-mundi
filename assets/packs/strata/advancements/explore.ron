@@ -4,6 +4,15 @@ Advancement(
     parent: "strata:first_log",
     icon: "strata:compass",
     criteria: [Biomes(5)],
-    reward: Reward(experience: 20),
+    reward: Reward(
+        experience: 20,
+        recipes: [
+            "strata:oak_boat",
+            "strata:birch_boat",
+            "strata:fir_boat",
+            "strata:acacia_boat",
+            "strata:jungle_boat",
+        ],
+    ),
     order: 2,
 )

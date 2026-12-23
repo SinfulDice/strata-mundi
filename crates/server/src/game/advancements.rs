@@ -7,16 +7,13 @@ use super::Game;
 use crate::loader::ColumnLoader;
 use std::collections::BTreeSet;
 use std::sync::Arc;
-use strata_core::advancement::{
-    AdvancementId, Advancements, Event, ProgressState, Reward, SavedProgress, Trigger,
-};
+use strata_core::advancement::{AdvancementId, Event, ProgressState, SavedProgress, Trigger};
 use strata_core::bag::BagContents;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
-use strata_core::inventory::ItemStack;
 use strata_core::survival::engine;
-use strata_protocol::{GameMode, ProgressView, ServerMessage};
+use strata_protocol::{ProgressView, ServerMessage};
 
 /// An event about a block family's item (placed, mined).
 type FamilyEvent = fn(ItemId) -> Event<'static>;
@@ -25,7 +22,8 @@ type FamilyEvent = fn(ItemId) -> Event<'static>;
 const CHECK_TICKS: u64 = 20;
 
 impl Game {
-    /// World option: the progress tree is recorded (else nothing is made, nor told).
+    /// World option: the progress tree is recorded (else nothing is made nor told, only
+    /// its recipes are taught).
     pub fn set_advancements(&mut self, on: bool) {
         if self.advancements_on != on {
             self.advancements_on = on;
@@ -40,14 +38,11 @@ impl Game {
             let advancements = Arc::clone(&self.rules.advancements);
             let made = advancements.settle_all(&mut self.progress);
             self.made(&advancements, &made);
-            self.inventory_progress();
+        } else {
+            self.follow_recipes();
         }
+        self.inventory_progress();
         self.send_progress();
-    }
-
-    /// Survival and adventure only: creative and spectators make nothing.
-    pub fn records_progress(&self) -> bool {
-        self.advancements_on && matches!(self.mode(), GameMode::Survival | GameMode::Adventure)
     }
 
     #[cfg(test)]
@@ -66,8 +61,10 @@ impl Game {
         if self.records_progress() {
             let made = advancements.settle_all(&mut self.progress);
             self.made(&advancements, &made);
-            self.catch_up_with_statistics();
         }
+        self.relearn_rewards();
+        self.follow_recipes();
+        self.catch_up_with_statistics();
         self.send_progress();
     }
 
@@ -107,18 +104,8 @@ impl Game {
         self.progress.to_saved(&self.rules.advancements)
     }
 
-    /// Shows `event` to the advancements waiting for it.
-    pub(super) fn progress(&mut self, event: Event<'_>) {
-        if !self.records_progress() {
-            return;
-        }
-        let advancements = Arc::clone(&self.rules.advancements);
-        let made = advancements.record(&mut self.progress, &event);
-        self.made(&advancements, &made);
-    }
-
     fn listens(&self, trigger: Trigger) -> bool {
-        self.records_progress() && self.rules.advancements.listens(trigger, &self.progress)
+        (self.followed()).is_some_and(|state| self.rules.advancements.listens(trigger, state))
     }
 
     /// The inventory changed: what is held and worn now.
@@ -152,7 +139,7 @@ impl Game {
     /// Once a second: height, biome, dimension, level, statistics and set bonuses, each
     /// only while an advancement waits for it.
     pub(super) fn progress_tick(&mut self, loader: &ColumnLoader) {
-        if !self.tick.is_multiple_of(CHECK_TICKS) || !self.records_progress() {
+        if !self.tick.is_multiple_of(CHECK_TICKS) || self.followed().is_none() {
             return;
         }
         if let Some(position) = self.player_body().map(|body| body.position) {
@@ -182,9 +169,8 @@ impl Game {
             self.progress(Event::Level(self.experience_view().level));
         }
         if self.listens(Trigger::Statistic) {
-            let advancements = Arc::clone(&self.rules.advancements);
-            let made = advancements.record(&mut self.progress, &Event::Statistics(&self.stats));
-            self.made(&advancements, &made);
+            let stats = self.stats.clone();
+            self.progress(Event::Statistics(&stats));
         }
         let bonus = || {
             self.equipment()
@@ -197,39 +183,6 @@ impl Game {
             self.progress(Event::SetBonus);
         }
         self.send_progress();
-    }
-
-    /// Rewards and toasts of the advancements just made. Rewarded items may meet other
-    /// criteria at once: the inventory is looked at again (each advancement is made
-    /// once, so this ends).
-    fn made(&mut self, advancements: &Advancements, made: &[AdvancementId]) {
-        let mut gave_items = false;
-        for entry in made.iter().filter_map(|&a| advancements.get(a)) {
-            self.give_reward(&entry.reward);
-            gave_items |= !entry.reward.items.is_empty();
-            self.messages
-                .push(ServerMessage::AdvancementMade(entry.id.clone()));
-        }
-        if gave_items {
-            self.inventory_progress();
-        }
-        if !made.is_empty() {
-            self.send_progress();
-        }
-    }
-
-    fn give_reward(&mut self, reward: &Reward) {
-        for &(item, count) in &reward.items {
-            let stack = ItemStack::new(item, count, &self.rules);
-            let left = self.give(stack);
-            self.throw_all(left);
-        }
-        if reward.experience > 0 {
-            self.grant_xp(self.player, reward.experience);
-        }
-        if !reward.recipes.is_empty() {
-            self.learn_recipes(&reward.recipes);
-        }
     }
 
     /// Sends the progress if it changed since the client last had it.

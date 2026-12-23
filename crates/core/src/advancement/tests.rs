@@ -89,52 +89,43 @@ fn the_survival_tab_loads_whole_translated_and_laid_out() {
     assert!(ancestors >= 8);
 }
 
-/// Recipes the player cannot be left to guess: one per item an advancement asks for.
+/// The starting camp may be missing (world option) or already emptied: neither its pages
+/// nor what hangs from its note may be the only way to a recipe.
 #[test]
-fn what_the_tree_asks_to_make_is_taught_or_told() {
+fn every_recipe_is_taught_without_the_starting_camp() {
     let content = content();
+    let advancements = &content.advancements;
+    let note = Some(advancements.key(&id("strata:camp_note")).unwrap());
+    let out_of_reach = |entry: &Advancement| {
+        let mut at = entry.parent;
+        while at.is_some() && at != note {
+            at = at.and_then(|a| advancements.get(a)).and_then(|a| a.parent);
+        }
+        at.is_some()
+    };
     let mut taught: BTreeSet<RecipeId> = content.recipes.starting().collect();
-    for advancement in &content.advancements.list {
-        for &recipe in &advancement.reward.recipes {
+    for entry in advancements.list.iter().filter(|a| !out_of_reach(a)) {
+        for &recipe in &entry.reward.recipes {
             taught.extend(content.recipes.learnt_with(recipe));
         }
     }
-    for recipes in content.knowledge.pages.values() {
-        taught.extend(recipes.iter().copied());
-    }
-    // The pattern is in the hint itself.
+    // The hints of their advancements give the pattern.
     let told = [
         "strata:iron_pickaxe",
         "strata:diamond_pickaxe",
-        "strata:front_door",
+        "strata:oak_door",
     ];
-    // Smelted, mined or worked at a station: the crafting grid is a detour.
-    let found = |item: ItemId| {
-        let name = content.items.identifier(item).unwrap().to_string();
-        ["_ingot", "strata:diamond", "strata:cobblestone"]
-            .iter()
-            .any(|end| name.ends_with(end))
-    };
-    let mut untaught = Vec::new();
-    for advancement in &content.advancements.list {
-        for criterion in &advancement.criteria {
-            let (Criterion::Obtain(ItemMatch::Items(items))
-            | Criterion::Craft(ItemMatch::Items(items))
-            | Criterion::Place(ItemMatch::Items(items))) = criterion
-            else {
-                continue;
-            };
-            let recipes: Vec<RecipeId> = (content.recipes.iter())
-                .filter(|(_, _, r)| items.contains(&r.result) && !found(r.result))
-                .map(|(key, _, _)| key)
-                .collect();
-            let name = advancement.id.to_string();
-            let known = recipes.is_empty() || recipes.iter().any(|r| taught.contains(r));
-            if !known && !told.contains(&name.as_str()) {
-                untaught.push(name);
-            }
-        }
+    for name in told {
+        taught.extend(
+            content
+                .recipes
+                .learnt_with(content.recipes.key(&id(name)).unwrap()),
+        );
     }
+    let untaught: Vec<_> = (content.recipes.iter())
+        .filter(|(key, _, _)| !taught.contains(key))
+        .map(|(_, name, _)| name.to_string())
+        .collect();
     assert!(untaught.is_empty(), "never taught: {untaught:?}");
 }
 

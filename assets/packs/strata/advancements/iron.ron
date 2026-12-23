@@ -12,6 +12,12 @@ Advancement(
             "strata:lantern",
             "strata:anvil",
             "strata:forge",
+            "strata:iron_block",
+            "strata:iron_nugget",
+            "strata:iron_ingot_from_block",
+            "strata:iron_ingot_from_nuggets",
+            "strata:shears",
+            "strata:chisel",
         ],
     ),
 )

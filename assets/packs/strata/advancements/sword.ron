@@ -5,7 +5,12 @@ Advancement(
     icon: "strata:wooden_sword",
     criteria: [Obtain(Tag("strata:weapons"))],
     reward: Reward(
-        recipes: ["strata:training_dummy"],
+        recipes: [
+            "strata:training_dummy",
+            "strata:bandage",
+            "strata:medical_kit",
+            "strata:ammo_pouch",
+        ],
     ),
     order: -1,
 )

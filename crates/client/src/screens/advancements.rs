@@ -201,7 +201,8 @@ impl AdvancementsModel<'_> {
                 &[("points", reward.experience.to_string())],
             )
         });
-        // Named by the hints and the journal: only counted here, the line is short.
+        // Several are only counted, the line is short: the notice of the reward and the
+        // journal name them.
         let recipes = match reward.recipes.as_slice() {
             [] => None,
             [only] => (content.recipes.get(*only)).map(|r| content.item_name(r.result, language)),

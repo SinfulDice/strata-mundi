@@ -5,6 +5,13 @@ Advancement(
     icon: "strata:copper_ingot",
     criteria: [Obtain(Item("strata:copper_ingot"))],
     reward: Reward(
-        recipes: ["strata:jeweller"],
+        recipes: [
+            "strata:jeweller",
+            "strata:compass",
+            "strata:copper_block",
+            "strata:copper_nugget",
+            "strata:copper_ingot_from_block",
+            "strata:copper_ingot_from_nuggets",
+        ],
     ),
 )

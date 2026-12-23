@@ -4,4 +4,20 @@ Advancement(
     parent: "strata:cobblestone",
     icon: "strata:stone_pickaxe",
     criteria: [Obtain(Item("strata:stone_pickaxe"))],
+    reward: Reward(
+        recipes: [
+            "strata:stone_hammer",
+            "strata:polished_stone",
+            "strata:stone_bricks",
+            "strata:sandstone",
+            "strata:red_sandstone",
+            "strata:cut_sandstone",
+            "strata:mud",
+            "strata:mud_bricks",
+            "strata:stone_wall",
+            "strata:stone_pillar",
+            "strata:chiseled_stone_bricks",
+            "strata:mossy_stone_bricks",
+        ],
+    ),
 )

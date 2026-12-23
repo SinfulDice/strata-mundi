@@ -24,6 +24,9 @@ pub enum Event<'a> {
     Studied(ItemId),
     ReadNote(&'a Identifier),
     LearnedRecipe(RecipeId),
+    /// A recipe an advancement rewarded: it counts where that very recipe is asked for,
+    /// but is no discovery.
+    TaughtRecipe(RecipeId),
     Biome(&'a Identifier),
     Dimension(&'a Identifier),
     /// The height of the player's feet.
@@ -51,7 +54,7 @@ impl Event<'_> {
             Self::Wearing(_) => Trigger::Wear,
             Self::Studied(_) => Trigger::Study,
             Self::ReadNote(_) => Trigger::ReadNote,
-            Self::LearnedRecipe(_) => Trigger::LearnRecipe,
+            Self::LearnedRecipe(_) | Self::TaughtRecipe(_) => Trigger::LearnRecipe,
             Self::Biome(_) => Trigger::Biome,
             Self::Dimension(_) => Trigger::Dimension,
             Self::Height(_) => Trigger::Height,
@@ -246,6 +249,9 @@ fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifie
         | (Criterion::Defeat(want), Event::Defeated(kind)) => want.is_none_or(|w| w == kind),
         (Criterion::LearnRecipe(want), Event::LearnedRecipe(recipe)) => {
             (want.as_ref()).is_none_or(|group| group.contains(&recipe))
+        }
+        (Criterion::LearnRecipe(Some(group)), Event::TaughtRecipe(recipe)) => {
+            group.contains(&recipe)
         }
         (Criterion::Biome(want), Event::Biome(id))
         | (Criterion::Dimension(want), Event::Dimension(id)) => want == id,

@@ -5,4 +5,12 @@ Advancement(
     icon: "strata:apple",
     criteria: [Consume(Tag("strata:foods"))],
     order: 1,
+    reward: Reward(
+        recipes: [
+            "strata:bowl",
+            "strata:mushroom_stew",
+            "strata:glass_bottle",
+            "strata:waterskin",
+        ],
+    ),
 )

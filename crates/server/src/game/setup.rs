@@ -83,6 +83,7 @@ impl Game {
             camp: None,
             camp_check: false,
             progress: Default::default(),
+            recipe_progress: Default::default(),
             advancements_on: true,
             progress_sent: None,
         };

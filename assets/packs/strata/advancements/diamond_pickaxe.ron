@@ -4,5 +4,14 @@ Advancement(
     parent: "strata:diamond",
     icon: "strata:diamond_pickaxe",
     criteria: [Obtain(Item("strata:diamond_pickaxe"))],
-    reward: Reward(experience: 100),
+    reward: Reward(
+        experience: 100,
+        recipes: [
+            "strata:diamond_axe",
+            "strata:diamond_shovel",
+            "strata:diamond_hoe",
+            "strata:diamond_sword",
+            "strata:diamond_hammer",
+        ],
+    ),
 )

@@ -190,6 +190,15 @@ impl Game {
             }
             return Vec::new();
         }
+        let new = self.insert_recipes(recipes);
+        for &recipe in &new {
+            self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
+        }
+        new
+    }
+
+    /// Adds `recipes` and those learnt with them; returns those of `recipes` that are new.
+    pub(super) fn insert_recipes(&mut self, recipes: &[RecipeId]) -> Vec<RecipeId> {
         let Some(known) = self.ecs.recipes.get_mut(self.player) else {
             return Vec::new();
         };
@@ -201,9 +210,6 @@ impl Game {
         known.extend(groups);
         if !new.is_empty() {
             self.recipes_changed();
-        }
-        for &recipe in &new {
-            self.progress(strata_core::advancement::Event::LearnedRecipe(recipe));
         }
         new
     }

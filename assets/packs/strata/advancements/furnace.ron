@@ -6,6 +6,9 @@ Advancement(
     criteria: [Place(Item("strata:furnace"))],
     reward: Reward(
         experience: 10,
-        recipes: ["strata:smoker"],
+        recipes: [
+            "strata:smoker",
+            "strata:bricks",
+        ],
     ),
 )

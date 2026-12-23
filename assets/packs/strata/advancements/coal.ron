@@ -4,4 +4,12 @@ Advancement(
     parent: "strata:stone_tools",
     icon: "strata:coal",
     criteria: [Obtain(Tag("strata:coals"))],
+    reward: Reward(
+        recipes: [
+            "strata:paper",
+            "strata:book",
+            "strata:writable_book",
+            "strata:written_book_copy",
+        ],
+    ),
 )

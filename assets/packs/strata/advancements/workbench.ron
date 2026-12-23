@@ -4,5 +4,21 @@ Advancement(
     parent: "strata:planks",
     icon: "strata:crafting_table",
     criteria: [Craft(Item("strata:crafting_table"))],
-    reward: Reward(experience: 5),
+    reward: Reward(
+        experience: 5,
+        recipes: [
+            "strata:campfire",
+            "strata:rope",
+            "strata:folding_ladder",
+            "strata:red_bed",
+            "strata:sleeping_bag",
+            "strata:tent",
+            "strata:barrel",
+            "strata:white_wool",
+            "strata:oak_slab",
+            "strata:oak_stairs",
+            "strata:oak_beam",
+            "strata:oak_planks_from_oak_slab",
+        ],
+    ),
 )

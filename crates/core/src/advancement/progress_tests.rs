@@ -72,7 +72,12 @@ fn each_kind_of_condition_is_met_by_its_event_only() {
         (
             Criterion::LearnRecipe(None),
             Event::LearnedRecipe(RecipeId(0)),
-            Event::Upgraded,
+            Event::TaughtRecipe(RecipeId(0)),
+        ),
+        (
+            Criterion::LearnRecipe(Some(vec![RecipeId(0)])),
+            Event::TaughtRecipe(RecipeId(0)),
+            Event::TaughtRecipe(RecipeId(1)),
         ),
         (
             Criterion::Biome(desert.clone()),
