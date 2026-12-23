@@ -22,7 +22,7 @@ On mange, boit ou applique un soin en **maintenant le clic droit** (gâchette de
 
 Chute (au-delà de trois blocs), noyade, lave, feu (et brûlure qui continue jusqu'à ce qu'on plonge dans l'eau), tête prise dans un bloc, faim, soif, saignement. L'armure réduit les coups et les chutes, pas la faim ni la lave ; les résistances (comme celle au feu) viennent de l'équipement et plus tard des potions et des sorts. Après un coup, on est brièvement protégé d'un coup plus faible. L'écran rougit et la vue tremble un instant : les deux se règlent dans les options (Interface).
 
-À zéro point de vie, pour l'instant, on **s'évanouit** et on se réveille au point de départ avec toutes ses affaires. La vraie mort (objets lâchés, tombe) arrive avec le combat.
+À zéro point de vie, on **meurt** : les affaires et l'expérience tombent au sol (ou restent dans une tombe, selon l'option du monde), et on revient à son lit, à la tente du camp ou au point de départ. Détails : [Mort](death.html).
 
 ## Le découvrir en jeu
 

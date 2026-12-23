@@ -16,7 +16,7 @@ Bloc solide et **translucide** : on voit à travers, en légèrement teinté. On
 
 ## Conseils
 
-Cassez un bloc de glace pour ouvrir un trou dans le lac gelé ; l'eau en dessous ne bougera pas, puisque l'eau ne coule pas encore.
+Cassez un bloc de glace pour ouvrir un trou dans le lac gelé ; l'eau en dessous est glaciale, n'y restez pas.
 
 ## Découverte en jeu
 

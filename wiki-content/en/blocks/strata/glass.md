@@ -12,11 +12,11 @@ Windows, glass roofs, greenhouses, aquariums, underwater observatories. Anything
 
 ## Behaviour
 
-A solid, **transparent** block: only its frame is drawn, the rest lets everything show through. You can walk on it without trouble. Two glass blocks side by side don't merge into one big pane yet: each block keeps its own frame.
+A solid, **transparent** block: only its frame is drawn, the rest lets everything show through. You can walk on it without trouble. Two glass blocks side by side merge into one big pane; the **Texture variants** option controls it.
 
 ## Tips
 
-Combine glass and still water for an underwater corridor: place the panes where the water is, then dig out the inside.
+For an underwater corridor: place the panes where the water is, then dig out the inside.
 
 ## Discovery in game
 

@@ -12,7 +12,7 @@ Chalets, bibliothèques imaginaires, coques de bateaux à quai, charpentes sombr
 
 ## Comportement
 
-Bloc plein et opaque, immobile. Comme les planches de chêne, elles ne brûlent pas et ne pourrissent pas pour l'instant.
+Bloc plein et opaque, immobile. Comme les planches de chêne, elles **brûlent** : gardez le feu à distance.
 
 ## Conseils
 

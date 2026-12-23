@@ -12,7 +12,7 @@ Bloc de construction universel : murs, fondations, tours qui défient les nuages
 
 ## Comportement
 
-Bloc plein et opaque. Elle ne tombe pas, ne fond pas, ne bouge pas : la sérénité incarnée. Les grottes la traversent en longs tunnels sinueux.
+Bloc plein et opaque. Elle ne brûle pas, ne fond pas et porte loin : la sérénité incarnée. Les grottes la traversent en longs tunnels sinueux.
 
 ## Conseils
 

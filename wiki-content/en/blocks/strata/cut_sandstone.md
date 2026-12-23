@@ -12,7 +12,7 @@ A full building block, mined with a pickaxe.
 
 ## Behaviour
 
-It does not burn or fall.
+It does not burn.
 
 ## Tips
 

@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give deep_gold_ore`. In the 
 
 ## Usage
 
-A decorative block for now. It **can't be harvested yet**: in creative, breaking it makes it vanish.
+Mined with an **iron pickaxe** or better: a weaker one breaks it for nothing. In a furnace or a blast furnace, it becomes a gold ingot.
 
 ## Behaviour
 
@@ -16,7 +16,7 @@ A full, opaque, motionless block, from the deep stone family, and harder than or
 
 ## Tips
 
-The contrast between the gold and the dark rock makes it easy to spot: bring a torch… well, keep your eyes peeled, light hasn't arrived yet.
+The contrast between the gold and the dark rock makes it easy to spot: a torch or a lantern in hand is enough.
 
 ## Discovery in game
 

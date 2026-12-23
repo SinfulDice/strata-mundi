@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give deep_iron_ore`. Dans le m
 
 ## Utilisations
 
-Bloc décoratif pour l'instant. Il n'est **pas encore récoltable** : en créatif, le casser le fait disparaître.
+Se mine avec une **pioche en pierre** ou mieux : une pioche plus faible le casse sans rien donner. Au four ou au haut fourneau, il devient un lingot de fer.
 
 ## Comportement
 

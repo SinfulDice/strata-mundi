@@ -12,7 +12,7 @@ Un bloc de construction plein, qui se casse à la pioche.
 
 ## Comportement
 
-Il ne brûle pas et ne tombe pas.
+Il ne brûle pas.
 
 ## Conseils
 

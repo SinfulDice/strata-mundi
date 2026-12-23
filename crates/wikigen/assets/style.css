@@ -37,7 +37,7 @@ h2 { border-bottom: 1px solid var(--line); padding-bottom: .15rem; }
 .infobox img { display: block; margin: 0 auto .5rem; max-width: 100%; image-rendering: pixelated; }
 .infobox table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .infobox th { text-align: left; color: var(--dim); font-weight: 600; padding: .2rem .4rem .2rem 0; vertical-align: top; }
-.infobox td { padding: .2rem 0; }
+.infobox td { padding: .2rem 0; overflow-wrap: anywhere; }
 .infobox img.icon { display: inline; margin: 0 .3rem 0 0; }
 .icon { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: .3rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; padding: 0; list-style: none; }
@@ -46,9 +46,10 @@ h2 { border-bottom: 1px solid var(--line); padding-bottom: .15rem; }
 .cards li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .cards img { width: 100%; display: block; }
 .cards a { display: block; padding: .5rem .7rem; font-weight: 600; }
-table.data { border-collapse: collapse; margin: .5rem 0 1rem; }
-table.data th, table.data td { border: 1px solid var(--line); padding: .3rem .6rem; text-align: left; vertical-align: top; }
-table.data th { background: var(--panel); }
+.cards p { margin: 0; padding: 0 .7rem .6rem; }
+table.data, main > table { border-collapse: collapse; margin: .5rem 0 1rem; }
+table.data th, table.data td, main > table th, main > table td { border: 1px solid var(--line); padding: .3rem .6rem; text-align: left; vertical-align: top; }
+table.data th, main > table th { background: var(--panel); }
 kbd { background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35rem; font: .9em monospace; }
 code { background: var(--panel); padding: 0 .25rem; border-radius: 3px; }
 .missing { color: var(--dim); font-style: italic; }
@@ -58,7 +59,7 @@ footer { text-align: center; color: var(--dim); font-size: .85rem; padding: 1rem
 .recipes { display: flex; flex-wrap: wrap; gap: 1rem; }
 .recipe { display: flex; align-items: center; gap: .5rem; margin: 0; flex-wrap: wrap; }
 .recipe figcaption { flex-basis: 100%; font-size: .85rem; color: var(--muted, #888); }
-.recipe .grid { border-collapse: collapse; }
+.recipe .grid { display: table; border-collapse: collapse; }
 .recipe .grid td, .recipe .cell { width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); background: var(--panel); text-align: center; vertical-align: middle; position: relative; display: table-cell; }
 .recipe .cell { display: inline-flex; align-items: center; justify-content: center; }
 .recipe img { width: 32px; height: 32px; image-rendering: pixelated; }

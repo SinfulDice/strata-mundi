@@ -13,7 +13,7 @@ Du gravier, beaucoup d'eau, et le plaisir de se sentir tout petit.
 ## Comportement
 
 - **Fond** : gravier.
-- **Eau** : statique, très profonde.
+- **Eau** : très profonde ; elle coule si on lui ouvre un passage.
 - **Végétation** : aucune pour l'instant.
 
 ## Conseils

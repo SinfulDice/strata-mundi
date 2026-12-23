@@ -6,8 +6,9 @@ use crate::site::{Ctx, Page};
 use strata_core::id::Identifier;
 
 /// Sections shown as cards on the home page (path, title key, description key).
-const SECTIONS: [(&str, &str, &str); 6] = [
+const SECTIONS: [(&str, &str, &str); 7] = [
     ("blocks/index.html", "wiki-nav-blocks", "wiki-home-blocks"),
+    ("items/index.html", "wiki-nav-items", "wiki-home-items"),
     ("biomes/index.html", "wiki-nav-biomes", "wiki-home-biomes"),
     (
         "mechanics/index.html",

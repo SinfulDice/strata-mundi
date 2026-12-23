@@ -12,7 +12,7 @@ Planchers, murs, toitures, meubles imaginaires, maisons douillettes. Associées 
 
 ## Comportement
 
-Bloc plein et opaque, immobile. Il ne brûle pas et ne pourrit pas pour l'instant : vos maisons en bois sont à l'abri de tout, sauf de vos propres rénovations.
+Bloc plein et opaque, immobile. Il **brûle** : gardez le feu et la lave loin de vos maisons en bois.
 
 ## Conseils
 

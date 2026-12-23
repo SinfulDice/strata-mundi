@@ -4,7 +4,7 @@ Un tronc de bouleau à l'écorce blanche striée de noir, avec des cernes clairs
 
 ## Obtention
 
-En créatif : onglet Nature de l'inventaire, ou `/give birch_log`. Dans le monde, il forme le tronc des bouleaux dans les **forêts**, mêlés aux chênes (et bientôt en forêts de bouleaux) : un arbre haut et fin, à la couronne ronde et étroite.
+En créatif : onglet Nature de l'inventaire, ou `/give birch_log`. Dans le monde, il forme le tronc des bouleaux dans les **forêts**, mêlés aux chênes, et dans les **forêts de bouleaux** : un arbre haut et fin, à la couronne ronde et étroite.
 
 ## Utilisations
 

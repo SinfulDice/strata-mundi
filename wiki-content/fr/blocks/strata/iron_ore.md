@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give iron_ore`. Dans le monde,
 
 ## Utilisations
 
-Bloc décoratif pour l'instant : les minerais ne sont **pas encore récoltables**, et le casser en créatif le fait simplement disparaître. Il prendra toute son importance avec la survie.
+Se mine avec une **pioche en pierre** ou mieux : une pioche plus faible le casse sans rien donner. Au four ou au haut fourneau, il devient un lingot de fer.
 
 ## Comportement
 

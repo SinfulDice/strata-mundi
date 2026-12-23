@@ -12,7 +12,7 @@ Grandes traversées, bases sous-marines, phares sur des îlots de sable, et une 
 
 ## Comportement
 
-- **Eau** : statique, jusqu'au niveau de la mer. Elle ne coule pas et on la traverse comme de l'air.
+- **Eau** : jusqu'au niveau de la mer. On y nage, et elle coule si on lui ouvre un passage. Elle est **salée** : à purifier avant de la boire.
 - **Fond** : une couche de gravier, puis la pierre.
 - **Terres émergées** : du sable, dessus comme dessous.
 - **Végétation** : aucune, pour l'instant.

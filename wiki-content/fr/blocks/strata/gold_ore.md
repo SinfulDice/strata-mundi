@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give gold_ore`. Dans le monde,
 
 ## Utilisations
 
-Bloc décoratif pour l'instant, et quel décor ! Les minerais ne sont **pas encore récoltables** : le casser en créatif le fait disparaître.
+Se mine avec une **pioche en fer** ou mieux : une pioche plus faible le casse sans rien donner. Au four ou au haut fourneau, il devient un lingot d'or.
 
 ## Comportement
 

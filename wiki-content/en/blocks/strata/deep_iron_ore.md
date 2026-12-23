@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give deep_iron_ore`. In the 
 
 ## Usage
 
-A decorative block for now. It **can't be harvested yet**: in creative, breaking it makes it vanish.
+Mined with a **stone pickaxe** or better: a weaker one breaks it for nothing. In a furnace or a blast furnace, it becomes an iron ingot.
 
 ## Behaviour
 

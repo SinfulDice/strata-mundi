@@ -12,7 +12,7 @@ Desert decoration, dry gardens, very dissuasive fences (in looks, at least).
 
 ## Behaviour
 
-A solid, motionless block. For now, **it doesn't prick**: damage arrives with survival. It doesn't grow after the world is generated either, and in creative it can be placed on any solid block.
+A solid, motionless block. **It doesn't prick**: touching it is safe. It doesn't grow after the world is generated either, and in creative it can be placed on any solid block.
 
 ## Tips
 

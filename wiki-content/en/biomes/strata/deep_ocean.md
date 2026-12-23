@@ -13,7 +13,7 @@ Gravel, lots of water, and the joy of feeling very small.
 ## Behaviour
 
 - **Floor**: gravel.
-- **Water**: static, very deep.
+- **Water**: very deep; it flows when a way is opened.
 - **Vegetation**: none yet.
 
 ## Tips

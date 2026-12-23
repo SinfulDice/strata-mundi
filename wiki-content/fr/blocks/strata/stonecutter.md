@@ -16,7 +16,7 @@ Chaque taille utilise un bloc. En fermant l'écran, le bloc posé revient dans l
 
 ## Conseils
 
-Plus simple que l'établi : une pierre donne une brique, sans perte. D'autres familles de blocs (dalles, escaliers…) viendront.
+Plus simple que l'établi : une pierre donne une brique, sans perte. Il taille aussi les dalles, les escaliers et les murets.
 
 ## Découverte en jeu
 

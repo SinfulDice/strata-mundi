@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give copper_ore`. In the wor
 
 ## Usage
 
-A decorative block for now: ores **can't be harvested yet**, and breaking one in creative simply makes it vanish.
+Mined with a **stone pickaxe** or better: a weaker one breaks it for nothing. In a furnace or a blast furnace, it becomes a copper ingot.
 
 ## Behaviour
 

@@ -12,7 +12,7 @@ A full building block, mined with a pickaxe and kept as it is.
 
 ## Behaviour
 
-It does not burn or fall. Another stroke of the chisel moves on to the next pattern: patterned stone bricks.
+It does not burn. Another stroke of the chisel moves on to the next pattern: patterned stone bricks.
 
 ## Tips
 

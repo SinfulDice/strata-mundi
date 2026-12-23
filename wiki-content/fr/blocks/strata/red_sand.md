@@ -12,7 +12,7 @@ Déserts colorés, chemins, jardins d'inspiration martienne.
 
 ## Comportement
 
-Bloc plein et opaque. Comme le sable ordinaire, il ne tombe pas encore.
+Bloc plein et opaque. Comme le sable ordinaire, il tombe dès qu'il n'a rien dessous, si l'intégrité structurelle du monde est active (c'est le cas par défaut).
 
 ## Conseils
 

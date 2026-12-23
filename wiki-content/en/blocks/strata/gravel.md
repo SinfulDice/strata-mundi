@@ -12,7 +12,7 @@ Garden paths, mountain trails, the banks of an artificial river. It gives a natu
 
 ## Behaviour
 
-A full, opaque block. Like sand, **it doesn't fall yet**: until gravity arrives, it stays perched wherever you put it, even over thin air.
+A full, opaque block. Like sand, **it falls** as soon as there is nothing beneath it, if the world's structural integrity is on (the default).
 
 ## Tips
 

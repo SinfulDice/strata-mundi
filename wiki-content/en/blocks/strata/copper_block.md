@@ -12,7 +12,7 @@ Placed like a building block. Broken with a pickaxe.
 
 ## Behaviour
 
-It does not burn and does not fall.
+It does not burn.
 
 ## Tips
 

@@ -12,7 +12,7 @@ Construction aux teintes sombres, sols de caves, contrastes avec la pierre clair
 
 ## Comportement
 
-Bloc plein et opaque, immobile. Elle est plus dure que la pierre : cela ne change rien en créatif, où tout se casse d'un clic, mais ça comptera quand la survie arrivera.
+Bloc plein et opaque, immobile. Elle est plus dure que la pierre : en survie, elle est plus longue à miner ; en créatif, tout se casse d'un clic.
 
 ## Conseils
 

@@ -12,7 +12,7 @@ Floors, walls, roofs, imaginary furniture, cosy houses. Paired with oak logs, th
 
 ## Behaviour
 
-A full, opaque, motionless block. It neither burns nor rots for now: your wooden houses are safe from everything except your own renovations.
+A full, opaque, motionless block. It **burns**: keep fire and lava away from your wooden houses.
 
 ## Tips
 

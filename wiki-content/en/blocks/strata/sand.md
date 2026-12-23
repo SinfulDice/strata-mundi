@@ -12,7 +12,7 @@ Beaches, zen gardens, giant sandcastles. It's also the only ground cacti grow on
 
 ## Behaviour
 
-A full, opaque block. For now, **sand doesn't fall**: gravity hasn't reached the world yet, so your sand arches stand up on their own. Enjoy it while it lasts.
+A full, opaque block. **It falls** as soon as there is nothing beneath it, if the world's structural integrity is on (the default). Without it, it stays in the air.
 
 ## Tips
 

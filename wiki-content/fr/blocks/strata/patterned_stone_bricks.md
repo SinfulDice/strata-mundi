@@ -12,7 +12,7 @@ Un bloc de construction plein, qui se casse à la pioche et se garde tel quel.
 
 ## Comportement
 
-Il ne brûle pas et ne tombe pas. Un nouveau coup de burin ramène des briques de pierre unies.
+Il ne brûle pas. Un nouveau coup de burin ramène des briques de pierre unies.
 
 ## Conseils
 

@@ -12,7 +12,7 @@ Colourful deserts, paths, Mars-inspired gardens.
 
 ## Behaviour
 
-Full, opaque block. Like regular sand, it doesn't fall yet.
+A full, opaque block. Like regular sand, it falls as soon as there is nothing beneath it, if the world's structural integrity is on (the default).
 
 ## Tips
 

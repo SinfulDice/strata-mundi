@@ -12,7 +12,7 @@ Un bloc de construction plein ; il entre dans la recette du haut fourneau.
 
 ## Comportement
 
-Il ne brûle pas et ne tombe pas.
+Il ne brûle pas.
 
 ## Conseils
 

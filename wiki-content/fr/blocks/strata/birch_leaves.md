@@ -4,7 +4,7 @@ Un feuillage d'un vert tendre, ajouré de petits trous par lesquels passe le cie
 
 ## Obtention
 
-En créatif : onglet Nature de l'inventaire, ou `/give birch_leaves`. Dans le monde, elles forment la couronne des bouleaux, dans les **forêts**, mêlés aux chênes (et bientôt en forêts de bouleaux).
+En créatif : onglet Nature de l'inventaire, ou `/give birch_leaves`. Dans le monde, elles forment la couronne des bouleaux, dans les **forêts**, mêlés aux chênes, et dans les **forêts de bouleaux**.
 
 ## Utilisations
 

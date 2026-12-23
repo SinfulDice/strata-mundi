@@ -12,7 +12,7 @@ Crops will grow on it once farming arrives; for now it decorates vegetable patch
 
 ## Behaviour
 
-It does not burn or fall. A hoe does nothing to dirt covered by a block.
+It does not burn. A hoe does nothing to dirt covered by a block.
 
 ## Tips
 

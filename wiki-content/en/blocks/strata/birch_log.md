@@ -4,7 +4,7 @@ A birch trunk with white bark streaked with black, with pale, almost creamy ring
 
 ## Obtaining
 
-In creative: the Natural tab of the inventory, or `/give birch_log`. In the world, it forms the trunks of birch trees in **forests**, among the oaks (and soon in birch forests): a tree tall and slender, with a narrow round crown.
+In creative: the Natural tab of the inventory, or `/give birch_log`. In the world, it forms the trunks of birch trees in **forests**, among the oaks, and in **birch forests**: a tree tall and slender, with a narrow round crown.
 
 ## Usage
 

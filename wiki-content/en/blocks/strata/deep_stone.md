@@ -12,7 +12,7 @@ Dark-toned building, cellar floors, contrast with pale stone. It's also the rock
 
 ## Behaviour
 
-A full, opaque, motionless block. It is harder than stone: that changes nothing in creative, where everything breaks in one click, but it will matter once survival arrives.
+A full, opaque, motionless block. It is harder than stone: in survival it takes longer to mine; in creative everything breaks in one click.
 
 ## Tips
 

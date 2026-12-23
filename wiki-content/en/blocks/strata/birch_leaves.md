@@ -4,7 +4,7 @@ Soft green foliage, full of little holes the sky shines through.
 
 ## Obtaining
 
-In creative: the Natural tab of the inventory, or `/give birch_leaves`. In the world, they form the crown of birch trees in **forests**, among the oaks (and soon in birch forests).
+In creative: the Natural tab of the inventory, or `/give birch_leaves`. In the world, they form the crown of birch trees in **forests**, among the oaks, and in **birch forests**.
 
 ## Usage
 

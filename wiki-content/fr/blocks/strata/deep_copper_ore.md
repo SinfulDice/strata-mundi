@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give deep_copper_ore`. Dans le
 
 ## Utilisations
 
-Bloc décoratif pour l'instant : les minerais ne sont **pas encore récoltables**.
+Se mine avec une **pioche en pierre** ou mieux : une pioche plus faible le casse sans rien donner. Au four ou au haut fourneau, il devient un lingot de cuivre.
 
 ## Comportement
 

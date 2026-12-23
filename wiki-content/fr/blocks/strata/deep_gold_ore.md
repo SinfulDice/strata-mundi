@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give deep_gold_ore`. Dans le m
 
 ## Utilisations
 
-Bloc décoratif pour l'instant. Il n'est **pas encore récoltable** : en créatif, le casser le fait disparaître.
+Se mine avec une **pioche en fer** ou mieux : une pioche plus faible le casse sans rien donner. Au four ou au haut fourneau, il devient un lingot d'or.
 
 ## Comportement
 
@@ -16,7 +16,7 @@ Bloc plein et opaque, immobile, de la famille de la roche profonde, et plus dur 
 
 ## Conseils
 
-Le contraste entre l'or et la roche sombre le rend facile à repérer : éclairez-vous… enfin, ouvrez l'œil, la lumière n'est pas encore arrivée.
+Le contraste entre l'or et la roche sombre le rend facile à repérer : une torche ou une lanterne en main suffit.
 
 ## Découverte en jeu
 

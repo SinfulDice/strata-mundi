@@ -12,7 +12,7 @@ Long crossings, underwater bases, lighthouses on sandy islets, and a huge supply
 
 ## Behaviour
 
-- **Water**: static, up to sea level. It doesn't flow and you pass through it like air.
+- **Water**: up to sea level. You swim in it, and it flows when a way is opened. It is **salty**: purify it before drinking.
 - **Floor**: a layer of gravel, then stone.
 - **Land above water**: sand, on top and underneath.
 - **Vegetation**: none, for now.

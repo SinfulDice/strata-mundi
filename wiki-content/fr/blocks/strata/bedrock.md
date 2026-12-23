@@ -8,7 +8,7 @@ En créatif : onglet Nature de l'inventaire, ou `/give bedrock`. Dans le monde, 
 
 ## Utilisations
 
-En créatif, c'est un bloc de décoration au caractère bien trempé. En survie, il servira de limite définitive : ce qui est en dessous restera hors d'atteinte.
+En créatif, c'est un bloc de décoration au caractère bien trempé. En survie, c'est la limite définitive : ce qui est en dessous reste hors d'atteinte.
 
 ## Comportement
 

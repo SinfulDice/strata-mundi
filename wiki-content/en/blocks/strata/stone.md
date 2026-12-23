@@ -12,7 +12,7 @@ The all-purpose building block: walls, foundations, towers that tickle the cloud
 
 ## Behaviour
 
-A full, opaque block. It doesn't fall, doesn't melt, doesn't move: serenity in block form. Caves wind through it in long twisting tunnels.
+A full, opaque block. It doesn't burn, doesn't melt and reaches far without support: serenity in block form. Caves wind through it in long twisting tunnels.
 
 ## Tips
 

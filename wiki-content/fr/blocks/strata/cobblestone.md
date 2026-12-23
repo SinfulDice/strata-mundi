@@ -8,7 +8,7 @@ Casser de la pierre avec une pioche donne de la pierre taillée. En créatif : o
 
 ## Utilisations
 
-Bloc de construction robuste et abondant. Elle servira bientôt à bâtir les premiers fours.
+Bloc de construction robuste et abondant. Elle donne les outils en pierre et le premier four.
 
 ## Comportement
 

@@ -16,7 +16,7 @@ Each cut uses one block. Closing the screen gives the block laid back to the inv
 
 ## Tips
 
-Simpler than the crafting table: one stone gives one brick, nothing lost. More block families (slabs, stairs…) will come.
+Simpler than the crafting table: one stone gives one brick, nothing lost. It also cuts slabs, stairs and walls.
 
 ## Discovery in game
 

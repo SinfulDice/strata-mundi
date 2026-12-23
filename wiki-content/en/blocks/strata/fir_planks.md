@@ -12,7 +12,7 @@ Chalets, imaginary libraries, hulls of boats that never leave the dock, dark raf
 
 ## Behaviour
 
-A full, opaque, motionless block. Like oak planks, they neither burn nor rot for now.
+A full, opaque, motionless block. Like oak planks, they **burn**: keep fire away.
 
 ## Tips
 

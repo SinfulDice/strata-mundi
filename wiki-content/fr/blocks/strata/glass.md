@@ -12,11 +12,11 @@ Fenêtres, verrières, serres, aquariums, observatoires sous-marins. Tout ce qui
 
 ## Comportement
 
-Bloc solide et **transparent** : seul son cadre est dessiné, le reste laisse tout voir. On marche dessus sans problème. Deux blocs de verre côte à côte ne fusionnent pas encore en une seule grande vitre : chaque bloc garde son cadre.
+Bloc solide et **transparent** : seul son cadre est dessiné, le reste laisse tout voir. On marche dessus sans problème. Deux blocs de verre côte à côte se fondent en une seule grande vitre ; l'option **Variantes de textures** le règle.
 
 ## Conseils
 
-Combinez le verre et l'eau statique pour un couloir sous-marin : posez les vitres à la place de l'eau, puis creusez l'intérieur.
+Un couloir sous-marin : posez les vitres à la place de l'eau, puis creusez l'intérieur.
 
 ## Découverte en jeu
 

@@ -12,7 +12,7 @@ Une route naturelle pour explorer sans se perdre, une source d'eau toujours à p
 
 ## Comportement
 
-- **Eau** : statique, jusqu'au niveau de la mer, comme l'océan. Elle ne coule pas (pas encore de courant à remonter).
+- **Eau** : jusqu'au niveau de la mer, comme l'océan. Elle n'a pas de courant, mais coule si on lui ouvre un passage.
 - **Fond** : du sable, sur toute la largeur du lit.
 - **Berges** : en pente douce, sans falaise ni surplomb : on en sort toujours à pied.
 - **Végétation** : aucune dans le lit.

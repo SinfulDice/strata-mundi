@@ -12,7 +12,7 @@ Allées de jardin, chemins de montagne, berges de rivière artificielle. Il donn
 
 ## Comportement
 
-Bloc plein et opaque. Comme le sable, **il ne tombe pas encore** : en attendant la gravité, il reste perché là où vous l'avez mis, même au-dessus du vide.
+Bloc plein et opaque. Comme le sable, **il tombe** dès qu'il n'a rien dessous, si l'intégrité structurelle du monde est active (c'est le cas par défaut).
 
 ## Conseils
 

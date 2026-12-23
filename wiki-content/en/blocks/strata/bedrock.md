@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give bedrock`. In the world,
 
 ## Usage
 
-In creative, it's a decorative block with plenty of character. In survival, it will be a hard limit: whatever lies beneath stays out of reach.
+In creative, it's a decorative block with plenty of character. In survival, it is a hard limit: whatever lies beneath stays out of reach.
 
 ## Behaviour
 

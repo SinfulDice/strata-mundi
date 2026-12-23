@@ -12,7 +12,7 @@ Décoration de désert, jardins secs, clôtures très dissuasives (d'aspect, du 
 
 ## Comportement
 
-Bloc solide et immobile. Pour l'instant, **il ne pique pas** : les dégâts arriveront avec la survie. Il ne pousse pas non plus après la génération du monde, et se pose sur n'importe quel bloc solide en créatif.
+Bloc solide et immobile. **Il ne pique pas** : on le touche sans danger. Il ne pousse pas non plus après la génération du monde, et se pose sur n'importe quel bloc solide en créatif.
 
 ## Conseils
 

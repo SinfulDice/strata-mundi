@@ -1,6 +1,6 @@
 ## Description
 
-Bushy, bright green oak foliage, full of little gaps through which you can glimpse the sky. Perfect for a nap in the shade (symbolic shade, until light arrives).
+Bushy, bright green oak foliage, full of little gaps through which you can glimpse the sky. Perfect for a nap in the shade.
 
 ## Obtaining
 

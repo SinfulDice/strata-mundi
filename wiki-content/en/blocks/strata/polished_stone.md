@@ -12,7 +12,7 @@ A full building block; it goes into the blast furnace's recipe.
 
 ## Behaviour
 
-It does not burn or fall.
+It does not burn.
 
 ## Tips
 

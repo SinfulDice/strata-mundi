@@ -8,7 +8,7 @@ Breaking stone with a pickaxe gives cobblestone. In creative: Building tab, or `
 
 ## Uses
 
-A sturdy, plentiful building block. It will soon build the first furnaces.
+A sturdy, plentiful building block. It makes stone tools and the first furnace.
 
 ## Behaviour
 

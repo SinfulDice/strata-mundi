@@ -19,7 +19,7 @@ Sandstone galore right under the surface, wide open spaces for monumental builds
 
 ## Tips
 
-The desert is perfect for trying out builds: the land is open and sand is easy to level. And since it doesn't fall yet, your arches stand up on their own.
+The desert is perfect for trying out builds: the land is open and sand is easy to level. Mind your arches: sand falls when there is nothing beneath it.
 
 ## Discovery in game
 

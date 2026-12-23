@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give gold_ore`. In the world
 
 ## Usage
 
-A decorative block for now, and what a decoration! Ores **can't be harvested yet**: breaking it in creative makes it vanish.
+Mined with an **iron pickaxe** or better: a weaker one breaks it for nothing. In a furnace or a blast furnace, it becomes a gold ingot.
 
 ## Behaviour
 

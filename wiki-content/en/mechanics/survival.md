@@ -22,7 +22,7 @@ Eat, drink or apply care by **holding the right button** (right trigger on a gam
 
 Falls (beyond three blocks), drowning, lava, fire (and burning that goes on until you dive in water), the head inside a block, hunger, thirst, bleeding. Armour lessens blows and falls, not hunger nor lava; resistances (like fire resistance) come from equipment, and later from potions and spells. After a hit, you are briefly safe from a weaker one. The screen flashes red and the view shakes for a moment: both can be set in the options (Interface).
 
-At zero health, for now, you **faint** and wake up at the starting point with all your things. Real death (dropped items, tomb) comes with combat.
+At zero health you **die**: belongings and experience fall to the ground (or stay in a gravestone, depending on the world option), and you come back to your bed, the camp's tent or the starting point. Details: [Death](death.html).
 
 ## Finding out in game
 

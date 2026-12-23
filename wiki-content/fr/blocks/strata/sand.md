@@ -12,7 +12,7 @@ Plages, jardins zen, pâtés de sable géants. C'est aussi le seul sol sur leque
 
 ## Comportement
 
-Bloc plein et opaque. Pour l'instant, **le sable ne tombe pas** : la gravité n'est pas encore arrivée dans le monde, alors vos arches de sable tiennent toutes seules. Profitez-en, ça ne durera pas éternellement.
+Bloc plein et opaque. **Il tombe** dès qu'il n'a rien dessous, si l'intégrité structurelle du monde est active (c'est le cas par défaut). Sans elle, il reste en l'air.
 
 ## Conseils
 

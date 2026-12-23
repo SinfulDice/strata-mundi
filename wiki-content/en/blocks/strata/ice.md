@@ -8,7 +8,7 @@ In creative: the Natural tab of the inventory, or `/give ice`. In the world, it 
 
 ## Usage
 
-Skating rinks (no sliding yet), frosted windows, snow palaces. It also forms a natural bridge to walk across frozen lakes.
+Skating rinks (boats slide on them), frosted windows, snow palaces. It also forms a natural bridge to walk across frozen lakes.
 
 ## Behaviour
 
@@ -16,7 +16,7 @@ A solid, **translucent** block: you can see through it, slightly tinted. It's sa
 
 ## Tips
 
-Break an ice block to open a hole in the frozen lake; the water underneath won't budge, since water doesn't flow yet.
+Break an ice block to open a hole in the frozen lake; the water underneath is freezing cold, so don't stay in it.
 
 ## Discovery in game
 

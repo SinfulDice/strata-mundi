@@ -1,6 +1,6 @@
 ## Description
 
-Un feuillage de chêne touffu et bien vert, plein de petits trous par lesquels on aperçoit le ciel. Idéal pour une sieste à l'ombre (symbolique, en attendant la lumière).
+Un feuillage de chêne touffu et bien vert, plein de petits trous par lesquels on aperçoit le ciel. Idéal pour une sieste à l'ombre.
 
 ## Obtention
 

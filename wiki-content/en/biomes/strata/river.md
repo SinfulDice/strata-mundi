@@ -12,7 +12,7 @@ A natural road for exploring without getting lost, a water source always close a
 
 ## Behaviour
 
-- **Water**: static, up to sea level, like the ocean. It doesn't flow (no current to swim against yet).
+- **Water**: up to sea level, like the ocean. It has no current, but flows when a way is opened.
 - **Bed**: sand, across the whole width.
 - **Banks**: gently sloping, with no cliffs or overhangs: you can always walk out.
 - **Vegetation**: none in the bed.

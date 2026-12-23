@@ -8,7 +8,7 @@ Versez de l'eau sur une **source de lave** (ou laissez l'eau couler jusqu'à ell
 
 ## Utilisations
 
-Construction et décor sombre. Sa grande dureté servira quand le minage prendra du temps (v0.3).
+Construction et décor sombre. Très dure, elle ne se récolte qu'avec une **pioche en diamant**.
 
 ## Comportement
 

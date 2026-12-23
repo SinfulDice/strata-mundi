@@ -12,7 +12,7 @@ Les cultures y pousseront quand l'agriculture arrivera ; pour l'instant, elle d�
 
 ## Comportement
 
-Elle ne brûle pas et ne tombe pas. Une houe n'agit pas sur une terre couverte par un bloc.
+Elle ne brûle pas. Une houe n'agit pas sur une terre couverte par un bloc.
 
 ## Conseils
 

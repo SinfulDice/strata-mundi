@@ -19,7 +19,7 @@ Grès à volonté juste sous la surface, grands espaces pour des constructions m
 
 ## Conseils
 
-Le désert est parfait pour tester des constructions : le terrain est dégagé et le sable se nivelle facilement. Et comme il ne tombe pas encore, vos arches tiennent toutes seules.
+Le désert est parfait pour tester des constructions : le terrain est dégagé et le sable se nivelle facilement. Attention aux arches : le sable tombe s'il n'a rien dessous.
 
 ## Découverte en jeu
 

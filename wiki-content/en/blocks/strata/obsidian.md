@@ -8,7 +8,7 @@ Pour water onto a **lava source** (or let water flow to it): the lava sets into 
 
 ## Usage
 
-Building and dark decoration. Its great hardness will matter once mining takes time (v0.3).
+Building and dark decoration. Very hard, it is only harvested with a **diamond pickaxe**.
 
 ## Behaviour
 
