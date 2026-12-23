@@ -9,9 +9,10 @@
 
 ### Jalons de la v0.4
 
-- [ ] J1 — Modèles et animation
+- [x] J1 — Modèles et animation
   - [x] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
   - [x] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
+  - [x] J1c — Corrections de la revue (D162)
 - [ ] J2 — Modèle du joueur
   - [x] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
   - [ ] J2b — Armure, sac à dos, cape et accessoires visibles
@@ -55,12 +56,12 @@ Aucun.
 
 ### v0.4 — Créatures
 
-- **Modèles articulés (J1, D158, D159)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
-- **J2b, équipement visible** : `Avatar` (`client/avatar/`) garde le corps (`body`) et les bras (`hands`), des `Puppet`. Armure = second modèle aux mêmes os (`inflate`), ajouté dans `show_body` avec la même pose, et dans `show_hands` (couche `Layer::View`) pour les manches ; les os sont alors envoyés deux fois. Sac, cape : `rig.attached(Back | Neck, pose)`. Ce qui est porté doit entrer dans `PlayerView` (`protocol`). `inflate` déjà pris par la seconde couche de peau : 0,5 (tête), 0,35 (corps), 0,3 (bras), 0,25 (jambes) ; l'armure doit être plus large.
-- **J2c, skins** : places de la peau dans `docs/guide-textures.md`. `CreaturePipeline::load` refait l'atlas entier : pas d'ajout à chaud. `show_body` et `show_hands` prennent `rig.skin` : c'est là que la peau choisie doit entrer. Couleurs : rampes `player_*`.
+- **Modèles articulés (J1, D158, D159, D162)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
+- **J2b, équipement visible** : `Avatar` (`client/avatar/`) garde le corps (`body`) et les bras (`hands`), des `Puppet`. Armure = modèle avec `over: "strata:player"` (et un autre `over: "strata:player_hands"` pour les manches). Donner un `Outfit` à chacun des deux, l'habiller par `wear`, le refaire par `fit` au rechargement des packs, puis passer `outfit.layers()` dans le champ `over` des `Drawn` de `show_body` et `show_hands` (aujourd'hui vide). Mobs : `ClientEntities::dress`. Sac, cape : `rig.attached(Back | Neck, pose)`. Ce qui est porté doit entrer dans `PlayerView` (`protocol`). `inflate` déjà pris par la seconde couche de peau : 0,5 (tête), 0,35 (corps), 0,3 (bras), 0,25 (jambes) ; l'armure doit être plus large.
+- **J2c, skins** : places de la peau dans `docs/guide-textures.md`. `CreaturePipeline::set_custom_skin` écrit la peau choisie dans sa place réservée ; à rappeler après chaque `load`, qui l'oublie. `show_body` et `show_hands` prennent `rig.skin` : y mettre `frame.custom_skin` quand il existe. Couleurs : rampes `player_*`.
 - **J2d, cosmétiques** : chapeaux par `rig.attached(Head, pose)` ; coiffe déjà peinte dans la couche du dessus de la tête.
 - **À essayer en jeu (J2a)** : le ressenti (vitesse de la caméra, balancement, coups) n'a été vu que sur des images fixes.
-- **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : pas encore d'échelle dans l'instance.
+- **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : `ClientEntities::resize` ; il manque l'échelle dans le protocole et une boîte de visée à la même taille. Grosse tête : modèle séparé (D162).
 - **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
 - **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.

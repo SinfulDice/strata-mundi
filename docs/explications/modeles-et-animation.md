@@ -30,7 +30,7 @@ Les **attaches** (`MainHand`, `Head`, `Back`, `Seat`…) sont des points accroch
 
 ### Les rôles
 
-L'animation ne connaît pas la vache : elle bouge des **rôles**. « Les `leg` balancent de 28 degrés à chaque pas. » Chaque os dit quel rôle il joue et avec quel décalage : une patte à `phase: 0.5` est en avant quand l'autre est en arrière. `mirror: true` inverse les mouvements de côté (l'aile gauche reflète la droite), `gain` les amplifie.
+L'animation ne connaît pas la vache : elle bouge des **rôles**. « Les `leg` balancent de 28 degrés à chaque pas. » Chaque os dit quel rôle il joue et avec quel décalage : une patte à `phase: 0.5` est en avant quand l'autre est en arrière. La `phase` est une part de **vague**, pas de cycle : avec `frequency: 2`, 0,5 oppose toujours deux pattes. `mirror: true` inverse les mouvements de côté (l'aile gauche reflète la droite), `gain` les amplifie.
 
 Une piste suit la formule `centre + amplitude × vague`. La vague monte et descend (`Sine`) ou rebondit (`Bounce`, le corps à chaque pas).
 
@@ -44,7 +44,7 @@ Une piste suit la formule `centre + amplitude × vague`. La vague monte et desce
 | `rest` | assis, couché | secondes par cycle |
 | `sneak`, `work`, `consume` | **s'ajoute** aux autres : accroupi, mine, mange | secondes par cycle |
 | `attack`, `hurt`, `swap` | une fois (`swap` : change d'objet, à mi-course) | durée |
-| `death` | atteint puis tenu | durée |
+| `death` | atteint puis tenu | durée (5 s au plus) |
 
 ### Mélanger sans à-coups
 
@@ -80,7 +80,7 @@ graph LR
     F --> G[Un appel de dessin par modèle]
 ```
 
-1. **Une fois, au chargement** : les faces de tous les modèles et toutes les peaux (réunies dans une seule image, l'**atlas**) partent sur la carte graphique.
+1. **Une fois, au chargement** : les faces de tous les modèles et toutes les peaux (réunies dans une seule image, l'**atlas**) partent sur la carte graphique. L'atlas est borné à 64 Mo : si un pack a trop de grandes peaux, elles sont réduites, sauf celle du joueur.
 2. **À chaque image**, on ne garde que les créatures assez proches et dans le champ de la caméra.
 3. Chacune donne ses **matrices d'os** et une **instance** : sa place, son cap, sa lumière, sa peau.
 4. La carte dessine toutes les vaches en **un seul appel** : même géométrie, instance différente. C'est le **rendu instancié**.
@@ -89,7 +89,7 @@ Les places sont relatives à la caméra : même à des millions de blocs de l'or
 
 ### Est-elle à l'écran ?
 
-`rig.reach` est un cylindre autour des pieds qui contient la créature **quoi qu'elle fasse**. On le calcule au chargement, à partir des plus grands angles que l'animation permet. S'il touche le champ de vision, on dessine. Un cylindre trop petit ferait disparaître un museau au bord de l'écran, un trop grand ferait dessiner pour rien.
+`rig.reach` est un cylindre autour des pieds qui contient la créature **quoi qu'elle fasse**. On le calcule au chargement, à partir des plus grands angles que l'animation permet. S'il touche le champ de vision, on dessine. Ce que la créature porte agrandit le cylindre. Un cylindre trop petit ferait disparaître un museau au bord de l'écran, un trop grand ferait dessiner pour rien.
 
 ### Entre deux ticks
 
@@ -99,7 +99,7 @@ La vitesse des pattes vient de la distance vraiment parcourue vers l'avant. Une 
 
 ### Coups, blessures, mort
 
-Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue son mouvement et teinte la créature en rouge un court instant. Après `Die`, le client garde la créature jusqu'à la fin de sa chute, même si le serveur l'a déjà oubliée.
+Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue son mouvement et teinte la créature en rouge un court instant. Après `Die`, le client garde la créature jusqu'à la fin de sa chute, même si le serveur l'a déjà oubliée et même si les packs sont rechargés entre-temps.
 
 ### Réglages
 
@@ -111,7 +111,21 @@ Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue s
 ## Accrocher ou superposer quelque chose
 
 - `puppet.pose()` donne les matrices de la dernière pose ; `rig.attached(point, pose)` la place d'un objet accroché.
-- `CreatureFrame::add` accepte n'importe quel modèle avec n'importe quelle pose : une armure est un second modèle aux mêmes os, ajouté avec la pose du premier.
+- Une armure, une laine ou une selle est un second modèle **enfilé** sur le premier. Son fichier le nomme avec `over` et ne répète que le nom des os qui portent des cubes :
+
+```ron
+Rig(skin: "strata:iron_armor", texture_size: (64, 32), over: "strata:player", bones: [
+    (name: "body", cubes: [(from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 0), inflate: 0.8)]),
+])
+```
+
+- Au chargement, ces cubes sont attachés aux os du modèle de dessous. Il n'y a donc qu'une pose à calculer et à envoyer, et l'armure suit le corps exactement. Un os qui n'existe pas est signalé.
+- `ClientEntities::dress` habille une créature : une liste de modèles (`Worn`), chacun avec une peau au choix, et une marge pour ce qu'elle tient. `Outfit` garde cette liste et vérifie ce qui convient.
+- `CreatureFrame::add` dessine une créature (`Drawn`) et ses couches (`over`), ou rien si l'image est pleine.
+
+### Petits et géants
+
+`ClientEntities::resize` donne une échelle à une créature. Un veau à moitié taille fait deux fois plus de pas pour la même distance, un géant se voit de plus loin. L'échelle ne change pas les proportions : pour une grosse tête de bébé, il faut un modèle à part, qui peut garder la peau et l'animation de l'adulte.
 
 Le joueur se sert des deux : voir [Le joueur à l'écran](joueur-a-l-ecran.md).
 
@@ -128,8 +142,9 @@ Le joueur se sert des deux : voir [Le joueur à l'écran](joueur-a-l-ecran.md).
 | Faces à dessiner | `crates/core/src/rig/quads.rs` |
 | Peinture des peaux | `crates/core/src/texture/skin.rs`, `crates/core/src/content/skins.rs` |
 | Espèces | `crates/core/src/content/entity.rs` |
-| Positions, regards, coups reçus du serveur | `crates/client/src/entities.rs` |
+| Positions, regards, coups reçus du serveur | `crates/client/src/entities.rs`, `entities/creatures.rs` |
 | Pose et rythme d'une créature | `crates/client/src/creatures/{puppet,cadence}.rs` |
+| Ce qu'une créature porte | `crates/client/src/creatures/outfit.rs` |
 | Contenu d'une image | `crates/client/src/creatures/frame.rs` |
 | Carte graphique | `crates/client/src/render/creature_pipeline.rs`, `creature_mesh.rs`, `skin_atlas.rs`, `shaders/creature.wgsl` |
 | Vache, zombie | `assets/packs/strata/{entities,rigs,skins,animations}/` |

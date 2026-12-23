@@ -1356,14 +1356,14 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Entités lointaines** : `detail` va de 1 à 0 et retire peu à peu le regard et les pistes `fine`. Gain mesuré faible (environ 20 %) : au loin, mieux vaut surtout calculer moins souvent.
 - **Mesure** (banc `rig`, machine cloud) : 100 créatures par image, 0,11 ms de près, 0,09 ms au loin.
 - **Rayon d'élimination** : somme des longueurs le long de la chaîne d'os, valable pour toute pose, donc large (3,8 blocs pour la vache). Remplacé par `Rig::reach` (D159).
-- **Laine et armures** : prévues comme un second modèle, aux mêmes os et aux cubes gonflés (`inflate`), posé avec les matrices du premier. Aucun champ de plus dans le format.
+- **Laine et armures** : prévues comme un second modèle, aux mêmes os et aux cubes gonflés (`inflate`), posé avec les matrices du premier. Champ `over` et contrôle des os au chargement : D162.
 
 ## D159 — Dessin des créatures (v0.4, jalon 1b)
 
 - **Espèce → modèle** : `EntityDef` a soit `rig`, soit `model` et `texture`. Un `rig` inconnu (pack de ressources cassé) est signalé et l'espèce reste en jeu, dessinée comme une boîte magenta à sa taille : un pack d'apparence ne retire jamais une espèce. `strata:cow` et `strata:zombie` existent comme espèces, sans rien qui les fasse apparaître avant les jalons suivants ; la scène `creatures` les montre.
-- **Instances** : tous les modèles dans un seul tampon de sommets, envoyé au chargement. Par image : un tampon des matrices d'os (`storage`, 48 octets par os) et une instance de 56 octets par créature ; un appel de dessin par modèle. Le numéro du premier os est dans l'instance et non déduit de `instance_index`, dont le sens change entre Vulkan et DX12.
+- **Instances** : tous les modèles dans un seul tampon de sommets, envoyé au chargement. Par image : un tampon des matrices d'os (`storage`, 48 octets par os) et une instance de 60 octets par créature ; un appel de dessin par modèle. Le numéro du premier os est dans l'instance et non déduit de `instance_index`, dont le sens change entre Vulkan et DX12.
 - **Plafond** : 16 384 os par image (0,8 Mo réservés une fois, donc une liaison qui ne change jamais), soit plus de 1 000 créatures. Au-delà, les plus éloignées ne sont pas dessinées.
-- **Peaux en atlas** (étagères, carré doublé jusqu'à tout contenir), sans mipmaps : leurs tailles vont de 16 à 512 px, un tableau de textures gaspillerait. La place dans l'atlas est donnée par instance : un même modèle pourra porter plusieurs peaux. `max_texture_size` réduit aussi les peaux plus fines que 16 px par bloc.
+- **Peaux en atlas** (étagères ; taille et plafond revus en D162), sans mipmaps : leurs tailles vont de 16 à 512 px, un tableau de textures gaspillerait. La place dans l'atlas est donnée par instance : un même modèle pourra porter plusieurs peaux. `max_texture_size` réduit aussi les peaux plus fines que lui, `density` comprise.
 - **Éclairage** : même `light.wgsl` que les blocs ; l'ombrage des faces est mélangé selon la normale, égal à celui des blocs quand la face est droite. Lumière de la cellule des pieds, comme les autres entités. Pas d'ombre au sol : aucune entité n'en a.
 - **Élimination** : `Rig::reach` remplace `Rig::radius`. Cylindre autour des pieds, calculé au chargement en suivant chaque coin de cube le long de ses os avec l'angle et le glissement les plus grands que l'animation permet ; un second, plus large, sert aux mourants. Vache : 1,7 bloc au lieu de 3,8. C'est une borne, pas un échantillon : rien ne disparaît au bord de l'écran.
 - **Niveaux de détail** : la position glisse à chaque image, seule la pose est calculée moins souvent. Animation complète : chaque image jusqu'à 16 blocs, puis 30, 15 et 8 fois par seconde ; réduite : chaque image jusqu'à 6 blocs, puis 15, 10 et 5. Chaque créature a son décalage, tiré de son numéro.
@@ -1394,3 +1394,19 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Corps caché à moins de 0,7 bloc des yeux** : les bras le remplacent, comme à la première personne.
 - **Bras** : champ de vision fixe de 65°, élargi sous un rapport d'image de 1,6 ; tranche de profondeur 0,96 à 1 ; ni mur ni brouillard devant.
 - **Captures** : ni bras ni corps sans `--view`. Les captures de référence antérieures restent donc comparables. Les scènes de bench n'en montrent pas non plus : les mesures restent comparables.
+
+## D162 — Corrections de la revue du jalon 1 (v0.4)
+
+- **Modèles superposés** : un modèle à enfiler nomme celui qu'il recouvre (`over`). Ses os n'ont qu'un nom et des cubes, attachés au chargement aux os du modèle de dessous : ses matrices sont justes par construction, quel que soit l'ordre des os. Un os inconnu, un pivot ou un parent différent est une erreur du pack, et le modèle est écarté. Un modèle `over` ne peut pas en recouvrir un autre.
+- **Ce qui est porté** (`Outfit`) est gardé **par nom** : les numéros changent au rechargement des packs. Les couches partagent les matrices de la créature. Elle est dessinée avec tout ce qu'elle porte, ou pas du tout.
+- **Budget d'une image** : 16 384 os et 4 096 modèles (couches comprises), dont 128 os et 64 modèles réservés au joueur, ajouté en dernier.
+- **Élimination** : cylindre qui contient le modèle et ses couches, plus une marge pour ce qui est accroché sans être une couche (objet tenu). Le glissement d'un os sous un parent tourné au repos est maintenant suivi dans le bon sens.
+- **Échelle par créature** dans l'instance, pas dans les os : les normales restent justes. Elle joue sur l'élimination, la cadence et la vitesse des pattes ; une grande créature se voit de plus loin d'autant. **Bébé à grosse tête : un modèle séparé** (mêmes rôles, même animation, même peau), en plus de l'échelle. Une échelle d'os demanderait un champ de format, des normales à corriger et une borne d'élimination plus complexe, pour un résultat moins libre.
+- **Atlas des peaux** : 4 096 pixels de côté au plus (64 Mo), pas forcément carré, écrit directement sur la carte sans copie entière en mémoire. S'il déborde, les plus grandes peaux sont réduites de moitié en moitié, avec un avertissement ; jamais celle du joueur. Une peau n'est réduite que si elle reste au moins aussi fine que `max_texture_size` : celle du joueur (17,2 px par bloc) garde donc sa taille à 16.
+- **Peau choisie en jeu (J2c)** : 512×512 pixels réservés dans l'atlas, remplis par `CreaturePipeline::set_custom_skin`. Une texture à part aurait demandé une seconde liaison et un appel de dessin de plus.
+- **Erreurs de la carte** : `Gpu::guarded` retient les erreurs de validation et de mémoire. Un chargement refusé laisse les créatures d'avant.
+- **Rechargement des packs** : l'animation, le regard et la mort en cours continuent ; seule la pose est refaite.
+- **`phase` d'un os** : reste une part d'**onde**, la documentation était fausse. La multiplier par la fréquence mettrait les deux jambes d'accord dans la nage du joueur.
+- **Mort** : 5 s au plus. **PNG** : taille contrôlée sur l'en-tête, avant toute allocation.
+- **Tests sans carte** : le moteur factice `noop` de `wgpu`, pour les tests seulement, vérifie les ressources sans GPU.
+- **Captures** : 0 à 3 pixels changent par image. L'atlas a changé de taille, et l'arrondi choisit l'autre texel quand un pixel tombe juste entre deux.
