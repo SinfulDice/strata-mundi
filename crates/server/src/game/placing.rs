@@ -8,7 +8,7 @@ use strata_core::raycast::RayHit;
 use strata_core::updates::{BlockChange, Laying, cell};
 
 impl Game {
-    /// Validated placement into a free (non-solid) cell that no player stands in: next to
+    /// Validated placement into a free cell (`gives_way`) that no player stands in: next to
     /// a solid block, or in place of a replaceable one (plants). Turned blocks (logs)
     /// follow the clicked face, attached ones (torches) lean on the clicked block; plants
     /// and torches need their support. A bed puts its head down behind its foot, a door
@@ -97,12 +97,17 @@ impl Game {
             return Some(against);
         }
         let target = against.neighbour(face);
-        let current = loader.block(target)?;
-        (self.rules.is_solid(aimed)
-            && !self.rules.is_solid(current)
-            && self.rules.form(current).is_none()
-            && target.is_valid(self.border))
-        .then_some(target)
+        let gives_way = self.gives_way(loader.block(target)?);
+        (self.rules.is_solid(aimed) && gives_way && target.is_valid(self.border)).then_some(target)
+    }
+
+    /// Air, liquids, fire and the plants made for it: anything else (a torch, a lantern)
+    /// would vanish without its item.
+    fn gives_way(&self, block: BlockId) -> bool {
+        block == BlockId::AIR
+            || self.rules.is_replaceable(block)
+            || self.rules.liquid(block).is_some()
+            || self.rules.updates().fire(block).is_some()
     }
 
     /// A block with a front (furnace) turns it toward the player placing it.

@@ -345,6 +345,8 @@ mod modes_tests;
 #[cfg(test)]
 mod paintings_tests;
 #[cfg(test)]
+mod placing_tests;
+#[cfg(test)]
 mod reward_tests;
 #[cfg(test)]
 mod rope_tests;
