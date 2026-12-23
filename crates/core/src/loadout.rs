@@ -64,12 +64,6 @@ impl Loadout {
         }
         left
     }
-
-    /// The armour it wears, one piece per slot.
-    pub fn armor(&self, items: &Registry<ItemId, Item>) -> Vec<ItemId> {
-        let armor = |&item: &ItemId| items.get(item).is_some_and(|i| i.gear.armor.is_some());
-        self.worn.iter().copied().filter(armor).collect()
-    }
 }
 
 /// `count` of `item`, in stacks as full as they may be.

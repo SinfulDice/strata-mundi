@@ -541,6 +541,13 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
+Résultats : [`rapport.md`](../equilibrage/rapport.md) et les CSV de `docs/equilibrage/` ; mode d'emploi : [`outils-equilibrage.md`](../explications/outils-equilibrage.md).
+
+- **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.
+- **Simulations** : la même crate simule des combats (dégâts par seconde contre vie et résistances, temps pour vaincre un boss avec l'équipement d'un palier) et des temps de production ; les résultats sont comparés aux cibles ci-dessus et les écarts signalés dans le rapport de version.
+- **Mondes de test** : `test-worlds/` contient une sauvegarde par palier (début, fer, diamant, chaque dimension, Caelum), régénérée à chaque version, pour tester un boss sans rejouer.
+- **Commandes de test** : `/kit <palier>` équipe le joueur comme à un palier donné (voie magique, mécanique ou mixte), `/boss <id>` invoque un boss, `/know all` révèle tout.
+
 ## Camp de départ (v0.3, `start_camp.ron`, `grills/`)
 
 | Élément | Valeur |
@@ -549,8 +556,3 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Recherche du terrain | carré de 32 blocs autour du point d'apparition, dénivelé ≤ 1 bloc (comblé) |
 | Carte | gisement de fer ou de cuivre le plus proche, 768 blocs au plus |
 | Feu de camp (gril) | 4 pièces à la fois, sans combustible, 300 % du temps de four (pomme : 30 s), nourriture seulement |
-
-- **Tableur généré** : `cargo run -p balance -- export` produit des CSV dans `docs/equilibrage/` (armes, armures, outils, recettes et coûts, mobs, boss, sorts, temps de farm) ouvrables dans LibreOffice ou Excel, avec comparaisons par palier.
-- **Simulations** : la même crate simule des combats (dégâts par seconde contre vie et résistances, temps pour vaincre un boss avec l'équipement d'un palier) et des temps de production ; les résultats sont comparés aux cibles ci-dessus et les écarts signalés dans le rapport de version.
-- **Mondes de test** : `test-worlds/` contient une sauvegarde par palier (début, fer, diamant, chaque dimension, Caelum), régénérée à chaque version, pour tester un boss sans rejouer.
-- **Commandes de test** : `/kit <palier>` équipe le joueur comme à un palier donné (voie magique, mécanique ou mixte), `/boss <id>` invoque un boss, `/know all` révèle tout.

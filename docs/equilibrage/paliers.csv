@@ -1,0 +1,6 @@
+palier,niveau,vitesse_pioche,utilisations_pioche,degats_par_s,protection,absorbe_pct,coups_pour_tuer_son_egal,secondes_pour_tuer_son_egal,cout_equipement_s,matieres_premieres
+strata:wood,0,2,59,6.4,0,0,5,2.6,25.38,3.12 strata:jungle_log
+strata:stone,1,4,131,8,0,0,4,1.95,23.04,9 strata:cobblestone + 0.88 strata:jungle_log
+strata:gold,2,12,48,8,15,60,10,5.85,1686.57,26.4 strata:deep_gold_ore + 13.24 strata:jungle_log
+strata:iron,2,6,250,9.6,18,72,12,7.15,1220.9,26.4 strata:deep_iron_ore + 13.24 strata:jungle_log
+strata:diamond,3,8,1561,11.2,24,80,15,9.1,3477.02,33 strata:diamond + 5.54 strata:jungle_log

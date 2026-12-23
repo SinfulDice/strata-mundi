@@ -3,7 +3,7 @@
 
 use crate::game::Game;
 use crate::player::Player;
-use strata_core::content::{ItemAction, ItemId, StationDef, TICKS_PER_SECOND};
+use strata_core::content::{BlockId, Item, ItemAction, ItemId, StationDef, TICKS_PER_SECOND};
 use strata_core::crafting::Ingredient;
 use strata_core::id::Identifier;
 
@@ -17,6 +17,7 @@ pub enum Kind {
     Work,
     Harden,
     Sign,
+    Upgrade,
 }
 
 impl Kind {
@@ -31,6 +32,7 @@ impl Kind {
             Self::Work => "outil sur bloc",
             Self::Harden => "au contact de l'eau",
             Self::Sign => "signature",
+            Self::Upgrade => "trousse d'amélioration",
         }
     }
 }
@@ -59,6 +61,7 @@ pub fn all(game: &Game, player: &Player) -> Vec<Process> {
     list.extend(cuttings(game, player));
     list.extend(fillings(game, player));
     list.extend(worked(game, player));
+    list.extend(kits(game, player));
     list
 }
 
@@ -209,6 +212,37 @@ fn worked(game: &Game, player: &Player) -> Vec<Process> {
             }
         }
     }
+    list
+}
+
+/// Kits used on a furnace, a chest or a backpack put down.
+fn kits(game: &Game, player: &Player) -> Vec<Process> {
+    let content = &game.content;
+    let rules = strata_server::BlockRules::new(content);
+    let carried = |block: BlockId| {
+        let bag = |(_, _, item): &(ItemId, &Identifier, &Item)| {
+            let placed = item.bag.as_ref().and_then(|bag| bag.placed.as_ref());
+            placed.is_some() && placed == content.blocks.identifier(block)
+        };
+        let item = content.items.iter().find(bag).map(|(item, _, _)| item);
+        item.or_else(|| game.block_item(block))
+    };
+    let mut list = Vec::new();
+    for (kit, id, item) in content.items.iter() {
+        let Some(def) = &item.kit else {
+            continue;
+        };
+        for (block, _, _) in content.blocks.iter() {
+            let Some(upgraded) = rules.upgraded_by(block, def) else {
+                continue;
+            };
+            if let Some((from, to)) = carried(block).zip(carried(upgraded)) {
+                let inputs = vec![(vec![from], 1.0), (vec![kit], 1.0)];
+                list.push(process(id, Kind::Upgrade, inputs, (to, 1), player));
+            }
+        }
+    }
+    list.dedup_by(|a, b| (a.result, &a.inputs) == (b.result, &b.inputs));
     list
 }
 

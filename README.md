@@ -64,6 +64,7 @@ puis connecter le profileur [Tracy](https://github.com/wolfpld/tracy) (version c
 | `crates/protocol` | Messages client ↔ serveur |
 | `crates/client` | Rendu, entrées, interface |
 | `crates/app` | Le binaire du jeu |
+| `crates/balance` | Outil d'équilibrage : tableaux, simulations, mondes de test (`test-worlds/`) |
 | `docs/` | Conception, règles, versions, explications |
 
 Le manuel technique, écrit pour les débutants, est dans [`docs/explications/`](docs/explications/README.md).

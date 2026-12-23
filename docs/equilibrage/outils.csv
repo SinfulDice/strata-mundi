@@ -1,0 +1,29 @@
+objet,nom,palier,genres,niveau,vitesse,utilisations,pierre_s,pierre_profonde_s,cout_s,matieres_premieres
+strata:shears,Cisailles,,shears,0,5,238,,,73.14,1.6 strata:deep_iron_ore + 0.47 strata:jungle_log
+strata:wooden_axe,Hache en bois,wood,axe,0,2,59,,,7.44,1 strata:jungle_log
+strata:wooden_hoe,Houe en bois,wood,hoe,0,2,59,,,6.33,0.75 strata:jungle_log
+strata:wooden_pickaxe,Pioche en bois,wood,pickaxe,0,2,59,1.15,2.25,7.44,1 strata:jungle_log
+strata:wooden_shovel,Pelle en bois,wood,shovel,0,2,59,,,5.22,0.5 strata:jungle_log
+strata:stone_axe,Hache en pierre,stone,axe,1,4,131,,,6.66,3 strata:cobblestone + 0.25 strata:jungle_log
+strata:stone_hammer,Marteau de mineur en pierre,stone,pickaxe,1,2.4,262,0.95,1.9,8.36,5 strata:cobblestone + 0.25 strata:jungle_log
+strata:stone_hoe,Houe en pierre,stone,hoe,1,4,131,,,5.81,2 strata:cobblestone + 0.25 strata:jungle_log
+strata:stone_pickaxe,Pioche en pierre,stone,pickaxe,1,4,131,0.6,1.15,6.66,3 strata:cobblestone + 0.25 strata:jungle_log
+strata:stone_shovel,Pelle en pierre,stone,shovel,1,4,131,,,4.96,1 strata:cobblestone + 0.25 strata:jungle_log
+strata:golden_axe,Hache en or,gold,axe,2,12,48,,,153.15,2.4 strata:deep_gold_ore + 0.95 strata:jungle_log
+strata:golden_hammer,Marteau de mineur en or,gold,pickaxe,2,7.2,96,0.35,0.65,252.51,4 strata:deep_gold_ore + 1.42 strata:jungle_log
+strata:golden_hoe,Houe en or,gold,hoe,2,12,48,,,103.47,1.6 strata:deep_gold_ore + 0.72 strata:jungle_log
+strata:golden_pickaxe,Pioche en or,gold,pickaxe,2,12,48,0.2,0.4,153.15,2.4 strata:deep_gold_ore + 0.95 strata:jungle_log
+strata:golden_shovel,Pelle en or,gold,shovel,2,12,48,,,53.79,0.8 strata:deep_gold_ore + 0.48 strata:jungle_log
+strata:chisel,Burin,iron,chisel,2,6,128,,,38.62,0.8 strata:deep_iron_ore + 0.36 strata:jungle_log
+strata:iron_axe,Hache en fer,iron,axe,2,6,250,,,110.82,2.4 strata:deep_iron_ore + 0.95 strata:jungle_log
+strata:iron_hammer,Marteau de mineur en fer,iron,pickaxe,2,3.6,500,0.65,1.25,181.96,4 strata:deep_iron_ore + 1.42 strata:jungle_log
+strata:iron_hoe,Houe en fer,iron,hoe,2,6,250,,,75.25,1.6 strata:deep_iron_ore + 0.72 strata:jungle_log
+strata:iron_pickaxe,Pioche en fer,iron,pickaxe,2,6,250,0.4,0.75,110.82,2.4 strata:deep_iron_ore + 0.95 strata:jungle_log
+strata:iron_shovel,Pelle en fer,iron,shovel,2,6,250,,,39.68,0.8 strata:deep_iron_ore + 0.48 strata:jungle_log
+strata:multi_tool,Outil multi-usage,iron,pickaxe axe shovel,2,6,150,0.4,0.75,181.96,4 strata:deep_iron_ore + 1.42 strata:jungle_log
+strata:sickle,Faucille,iron,sickle,2,6,250,,,109.76,2.4 strata:deep_iron_ore + 0.83 strata:jungle_log
+strata:diamond_axe,Hache en diamant,diamond,axe,3,8,1561,,,315.92,3 strata:diamond + 0.25 strata:jungle_log
+strata:diamond_hammer,Marteau de mineur en diamant,diamond,pickaxe,3,4.8,3122,0.5,0.95,523.79,5 strata:diamond + 0.25 strata:jungle_log
+strata:diamond_hoe,Houe en diamant,diamond,hoe,3,8,1561,,,211.98,2 strata:diamond + 0.25 strata:jungle_log
+strata:diamond_pickaxe,Pioche en diamant,diamond,pickaxe,3,8,1561,0.3,0.6,315.92,3 strata:diamond + 0.25 strata:jungle_log
+strata:diamond_shovel,Pelle en diamant,diamond,shovel,3,8,1561,,,108.05,1 strata:diamond + 0.25 strata:jungle_log

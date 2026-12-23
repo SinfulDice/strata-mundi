@@ -104,6 +104,10 @@ impl World<'_> {
                 Feature::Tree(_) | Feature::Pillar { .. } | Feature::Plants(_) => {}
             }
         }
+        // Lava meeting water: obsidian and its like, as rare as what the survey misses.
+        for fluid in self.game.content.fluids.values() {
+            blocks.extend(fluid.hardens.iter().flat_map(|h| [h.source, h.flowing]));
+        }
         for biome in worldgen.biomes() {
             blocks.extend([biome.surface, biome.subsurface, biome.underwater]);
             blocks.extend(biome.peaks.iter().map(|(_, block)| *block));

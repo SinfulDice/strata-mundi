@@ -1,0 +1,204 @@
+#![allow(clippy::unwrap_used)]
+
+use super::*;
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use strata_core::inventory::PlayerInventory;
+use strata_protocol::{ClientMessage, ServerMessage, local_pair};
+use strata_server::{IntegratedServer, ServerConfig, WorldSettings, save};
+use strata_worldgen::{Generator, Seed};
+
+/// Items of the base pack nothing gives in survival yet (creative, debugging, or waiting
+/// for a later version). A name to add here is a hole in the game: is it wanted?
+const WITHOUT_SOURCE: [&str; 25] = [
+    "bedrock",
+    "brown_mushroom_block",
+    "bucket",
+    "coal_ore",
+    "deep_coal_ore",
+    "deep_diamond_ore",
+    "diamond_ore",
+    "farmland",
+    "flint_and_steel",
+    "fuel_module",
+    "glowstone",
+    "grass_block",
+    "ice",
+    "lantern",
+    "lava_bucket",
+    "moon_note",
+    "mycelium",
+    "podzol",
+    "portal",
+    "recipe_page_utilities",
+    "recipe_page_writing",
+    "red_mushroom_block",
+    "snowy_grass_block",
+    "tank_upgrade",
+    "water_bucket",
+];
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn game() -> Game {
+    Game::load(&root().join("assets")).unwrap()
+}
+
+/// Few columns: enough to run everything, not to trust the numbers.
+fn small() -> Plan {
+    Plan {
+        seeds: 1..3,
+        side: 2,
+        spacing: 61,
+    }
+}
+
+fn temp(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("strata-balance-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn files(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    let mut all = BTreeMap::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
+        if path.is_dir() {
+            let inner = files(&path).into_iter();
+            all.extend(inner.map(|(file, bytes)| (format!("{name}/{file}"), bytes)));
+        } else {
+            all.insert(name, std::fs::read(&path).unwrap());
+        }
+    }
+    all
+}
+
+/// `Costs::new` fails on a cost that needs itself: an export is the proof there is none.
+#[test]
+fn the_export_is_complete_and_always_the_same() {
+    let game = game();
+    let (first, second) = (temp("export-a"), temp("export-b"));
+    export(&game, &small(), &first).unwrap();
+    export(&game, &small(), &second).unwrap();
+    let tables = files(&first);
+    assert_eq!(tables, files(&second));
+    assert_eq!(tables.len(), 9);
+    for (name, bytes) in &tables {
+        let lines = String::from_utf8_lossy(bytes).lines().count();
+        assert!(lines > 5, "{name} is nearly empty");
+    }
+    let costs = String::from_utf8_lossy(&tables["couts.csv"]).into_owned();
+    let without: Vec<&str> = (costs.lines())
+        .filter(|line| line.contains(",aucune,"))
+        .map(|line| line.split(',').next().unwrap())
+        .map(|id| id.strip_prefix("strata:").unwrap())
+        .collect();
+    let mut without = without;
+    without.sort_unstable();
+    assert_eq!(without, WITHOUT_SOURCE);
+    for dir in [first, second] {
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn verdicts_leave_some_room_around_the_target() {
+    assert_eq!(report::verdict(5.0, 5.0), "dans la cible");
+    assert_eq!(report::verdict(7.4, 5.0), "dans la cible");
+    assert!(report::verdict(7.6, 5.0).contains("trop long"));
+    assert!(report::verdict(3.2, 5.0).contains("trop court"));
+}
+
+#[test]
+fn better_swords_kill_faster_and_better_armour_lasts_longer() {
+    let game = game();
+    let stages = gear::stages(&game);
+    let stage = |name: &str| stages.iter().find(|s| s.tier.name() == name).unwrap();
+    let (iron, diamond) = (stage("iron"), stage("diamond"));
+    let blows = |sword, armor: &[_]| combat::duel(&game, sword, armor).unwrap().blows;
+    assert!(blows(diamond.sword, &[]) < blows(None, &[]));
+    assert!(blows(iron.sword, &iron.armor) > blows(iron.sword, &[]));
+    assert!(blows(iron.sword, &diamond.armor) > blows(iron.sword, &iron.armor));
+    assert_eq!(combat::duel(&game, None, &[]).unwrap().weapon_wear, 0.0);
+}
+
+/// Opens a copy of a world with the real server; what the player carries.
+fn open(game: &Game, saves: &Path, id: &str) -> PlayerInventory {
+    let (folder, meta) = save::open(saves, id).unwrap();
+    let generator = Arc::new(Generator::new(Seed(meta.seed), Arc::clone(&game.worldgen)));
+    let (client, connection) = local_pair();
+    let config = ServerConfig {
+        dimension: strata_core::dimension::DimensionId("strata:terra".parse().unwrap()),
+        generator,
+        content: Arc::clone(&game.content),
+        generation_threads: 1,
+        view_distance: 2,
+        world: WorldSettings {
+            meta,
+            folder: Some(folder),
+            autosave_ticks: 0,
+            backups: None,
+        },
+    };
+    let server = IntegratedServer::spawn(connection, config).unwrap();
+    let limit = Instant::now() + Duration::from_secs(120);
+    let inventory = loop {
+        assert!(Instant::now() < limit, "`{id}` does not start");
+        match client.try_recv().ok().unwrap() {
+            Some(ServerMessage::Welcome { inventory, .. }) => break *inventory,
+            _ => std::thread::sleep(Duration::from_millis(5)),
+        }
+    };
+    client.send(ClientMessage::Disconnect { icon: None });
+    server.join().unwrap();
+    inventory
+}
+
+#[test]
+fn the_committed_test_worlds_are_small_and_open() {
+    let game = game();
+    let committed = files(&root().join("test-worlds"));
+    let copy = temp("worlds");
+    for (name, bytes) in &committed {
+        let path = copy.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
+    }
+    assert!(committed.values().map(Vec::len).sum::<usize>() < 1_000_000);
+    let holds = |inventory: &PlayerInventory, item: &str| {
+        let item = game.content.items.key(&item.parse().unwrap()).unwrap();
+        (inventory.slots.slots.iter().flatten()).any(|stack| stack.item == item)
+    };
+    let start = open(&game, &copy, "test-1-debut");
+    assert!(start.slots.slots.iter().all(Option::is_none));
+    let iron = open(&game, &copy, "test-2-fer");
+    assert!(holds(&iron, "strata:iron_pickaxe"));
+    let diamond = open(&game, &copy, "test-3-diamant");
+    assert!(holds(&diamond, "strata:diamond_plate_chestplate"));
+    let known = |id: &str| {
+        let (folder, _) = save::open(&copy, id).unwrap();
+        folder.read_player().unwrap().unwrap().recipes.len()
+    };
+    assert_eq!(known("test-3-diamant"), game.content.recipes.len());
+    assert!(known("test-1-debut") < known("test-2-fer"));
+    let (_, meta) = save::open(&copy, "test-1-debut").unwrap();
+    assert!(meta.camp.is_some(), "the starting camp is laid out");
+    std::fs::remove_dir_all(copy).unwrap();
+}
+
+#[test]
+fn test_worlds_are_always_the_same_and_replace_the_old_ones() {
+    let game = game();
+    let out = temp("generated");
+    worlds::write(&game, &out).unwrap();
+    let first = files(&out);
+    worlds::write(&game, &out).unwrap();
+    assert_eq!(files(&out), first);
+    assert_eq!(first.len(), 5, "three worlds, two with a player");
+    std::fs::remove_dir_all(out).unwrap();
+}

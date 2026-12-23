@@ -1,7 +1,11 @@
-// The tables that use the rest come with the next commit.
-#![allow(dead_code)]
+//! Balancing tools. `export` writes the tables and the report of `docs/equilibrage/`, all
+//! computed from the packs and from generated worlds; `worlds` writes the saves of
+//! `test-worlds/`.
 
+mod combat;
 mod cost;
+mod csv;
+mod economy;
 mod game;
 mod gather;
 mod gear;
@@ -10,93 +14,74 @@ mod mining;
 mod patch;
 mod player;
 mod process;
+mod production;
+mod progression;
+mod report;
 mod survey;
-use std::collections::BTreeMap;
+mod tables;
+mod tables_world;
+#[cfg(test)]
+mod tests;
+mod worlds;
+
+use clap::{Parser, Subcommand};
+use game::Game;
+use mining::World;
+use player::Player;
+use std::path::{Path, PathBuf};
+use strata_core::content::BlockId;
+use survey::{Plan, Survey};
+
+#[derive(Debug, Parser)]
+#[command(name = "balance", about = "Balancing tools of Strata Mundi")]
+struct Args {
+    /// Game assets (packs).
+    #[arg(long, default_value = "assets")]
+    assets: PathBuf,
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Write the CSV tables and the report (a few minutes in a debug build).
+    Export {
+        #[arg(long, default_value = "docs/equilibrage")]
+        out: PathBuf,
+    },
+    /// Write the test worlds described by the packs, replacing those already there.
+    Worlds {
+        #[arg(long, default_value = "test-worlds")]
+        out: PathBuf,
+    },
+}
+
 fn main() -> anyhow::Result<()> {
-    let game = game::Game::load(std::path::Path::new("assets"))?;
-    let ores = mining::ores(&game);
-    let blocks: Vec<_> = ores.iter().flat_map(|o| o.blocks.clone()).collect();
-    let plan = survey::Plan {
-        seeds: 1..5,
-        side: 4,
-        spacing: 61,
-    };
-    let s = survey::Survey::run(&game.worldgen, &plan, &blocks);
-    let player = player::Player::default();
-    let w = mining::World {
-        game: &game,
-        survey: &s,
-        player: &player,
+    let args = Args::parse();
+    let game = Game::load(&args.assets)?;
+    match args.command {
+        Command::Export { out } => export(&game, &Plan::default(), &out),
+        Command::Worlds { out } => worlds::write(&game, &out),
+    }
+}
+
+fn export(game: &Game, plan: &Plan, out: &Path) -> anyhow::Result<()> {
+    let ores = mining::ores(game);
+    let blocks: Vec<BlockId> = ores.iter().flat_map(|ore| ore.blocks.clone()).collect();
+    let survey = Survey::run(&game.worldgen, plan, &blocks);
+    let world = World {
+        game,
+        survey: &survey,
+        player: &Player::default(),
         ores: &ores,
     };
-    let stages = gear::stages(&game);
-    for st in &stages {
-        println!(
-            "{} {:?} {:?}",
-            st.tier,
-            st.equipment()
-                .iter()
-                .map(|&i| game.item_id(i))
-                .collect::<Vec<_>>(),
-            st.pickaxe.map(|i| game.item_id(i))
-        );
-        if let Some(t) = st
-            .pickaxe
-            .and_then(|p| game.content.items.get(p)?.tool.clone())
-        {
-            for o in &ores {
-                let r = |y: &mining::Yield| mining::ore_rate(y, o) * 3600.0;
-                println!(
-                    "   {} {:?}: tunnel {:.0}/h caves {:.0}/h mix {:.0}/h wear {:.0}/h",
-                    game.block_id(o.blocks[0]),
-                    o.heights,
-                    r(&w.tunnel(o.heights.clone(), &t)),
-                    r(&w.caves(o.heights.clone(), &t)),
-                    r(&w.mine(o.heights.clone(), &t)),
-                    w.mine(o.heights.clone(), &t).wear * 3600.0
-                );
-            }
-        }
-    }
-    let all: Vec<_> = game
-        .content
-        .items
-        .iter()
-        .filter(|(_, _, i)| i.tool.is_some())
-        .map(|(k, _, _)| k)
-        .collect();
-    let src = w.sources(&all);
-    let c = cost::Costs::new(cost::Economy {
-        processes: process::all(&game, &player),
-        gathered: src.iter().map(|(&i, s)| (i, s.seconds())).collect(),
-        fuels: game
-            .content
-            .cooking
-            .fuels()
-            .map(|(i, t)| (i, f64::from(t) / 20.0))
-            .collect(),
-        remainders: game
-            .content
-            .items
-            .iter()
-            .filter_map(|(i, _, e)| Some((i, e.remainder?)))
-            .collect::<BTreeMap<_, _>>(),
-        furnace_wait: 0.25,
-    })?;
-    for (k, id, _) in game.content.items.iter() {
-        if c.bill(k).is_none() {
-            print!("{id} ");
-        }
-    }
-    println!();
-    for (k, s) in &src {
-        println!(
-            "{} from {} with {:?} {:.2}s",
-            game.item_id(*k),
-            game.block_id(s.block),
-            s.tool.map(|t| game.item_id(t)),
-            s.seconds()
-        );
-    }
+    let stages = gear::stages(game);
+    let book = tables::Book {
+        world: &world,
+        stages: &stages,
+        ledger: &world.reference(&stages)?,
+    };
+    book.write(out)?;
+    std::fs::write(out.join("rapport.md"), report::write(&book)?)?;
     Ok(())
 }

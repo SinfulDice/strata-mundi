@@ -1247,3 +1247,29 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Dessin** : un rectangle teint par couche, dans le tampon de l'encre des panneaux (refait seulement quand la vue change), même plafond de nombre par préréglage. Distance triple de celle des panneaux : un motif se reconnaît de plus loin que du texte et ne coûte que six rectangles. 0 coupe tout.
 - **Pas fait** : lits colorés (un lit a deux moitiés et ses propres textures, à redessiner en gris) ; motifs sur la bannière au sol ou en main (la bannière unie y est montrée ; l'inventaire et l'infobulle les montrent).
 - **Tests (J16c)** : `core/families/colors_tests.rs`, `core/crafting/banner_loom_tests.rs`, `core/updates/hardening_tests.rs`, `worldgen/tests/dyes.rs`, `server/game/{paintings,banners}_tests.rs`, `client/{banner_cloth,world/displays}`. Scènes `colours.ron` et `paintings.ron` ; captures `screenshots/v0.3-{colours,banner-loom,paintings}-{ultra,ds}.png`.
+
+## D150 — Paliers de `/kit` en pack, `/know all` sans annonce (v0.3, jalon 17)
+
+- `loadouts/<nom>.ron` : ce qui est porté, la main gauche et les objets. Paliers `start`, `iron`, `diamond`. Ce qui ne tient pas dans l'inventaire tombe au sol.
+- `/know all` révèle recettes et statistiques sans annonce ni progrès : c'est un outil de test.
+
+## D151 — Crate `balance` (v0.3, jalon 17)
+
+- Binaire sans GPU. Aucune dépendance nouvelle : le CSV tient en quelques lignes, `clap` et `serde` servaient déjà.
+- **Coûts** : un seul graphe de procédés (établi, stations, fours, taille, kits, travail du sol…), le moins cher gagne. Boucle gagnante ou objet dépendant de lui-même : erreur, donc échec du test. Le charbon de bois n'est pas compté comme combustible, sinon son coût dépendrait de lui-même.
+- **Objets sans source** : liste explicite dans `crates/balance/src/tests.rs`. Un nouvel objet impossible à obtenir fait échouer le test.
+- **Rareté** mesurée sur 2 592 colonnes de 8 graines, jamais déduite des fichiers.
+- Rapport et noms de colonnes en français, dans le code : c'est un outil de développement, pas un texte du jeu.
+- Monstres, boss et sorts : ni table ni code tant qu'ils n'existent pas.
+
+## D152 — Estimation de la progression (v0.3, jalon 17)
+
+- Hypothèses du joueur moyen (`player.rs`) et tolérance (facteur 1,5) écrites **avant** le premier calcul de progression, puis laissées telles quelles.
+- « Palier atteint » = pioche, hache, pelle, épée et armure de plates. Le document de règles ne le précise pas ; **à confirmer par l'utilisateur**, car le verdict en dépend.
+- Résultat : fer 0,94 h (cible 1 h), diamant 3,67 h (cible 5 h) pour l'équipement complet, dans la tolérance ; mais première pioche en 0,18 h et 1,38 h, bien en dessous des cibles. **Aucune valeur de pack changée** : rien n'est tranché tant que la définition ne l'est pas.
+- Signalé sans être corrigé : le bonus de l'ensemble de diamant dépasse le plafond de 80 % et ne sert à rien ; seaux et briquet n'ont pas de recette, donc module d'économie et amélioration de réservoir non plus.
+
+## D153 — Mondes de test (v0.3, jalon 17)
+
+- Décrits en pack (`test_worlds/`), écrits par `balance -- worlds`, versionnés dans `test-worlds/` (environ 70 Ko en tout) : sans bloc modifié, une sauvegarde ne contient que la graine et le joueur.
+- Un test ouvre les fichiers versionnés avec le vrai serveur : un changement de format qui les casse se voit aussitôt. À régénérer à chaque version.

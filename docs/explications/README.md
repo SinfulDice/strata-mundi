@@ -60,6 +60,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 49. [Familles de blocs](familles-de-blocs.md) : un matériau en pack, toutes ses formes générées.
 50. [Menuiserie et meubles](menuiserie-et-meubles.md) : portes, panneaux écrits, chaises, étagères et pots.
 51. [Couleurs, tableaux et bannières](couleurs-et-art.md) : teintures, blocs en seize couleurs, tableaux et motifs.
+52. [Outils d'équilibrage](outils-equilibrage.md) : crate `balance`, tableaux CSV, rapport, estimation de progression, mondes de test.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 
@@ -88,6 +89,7 @@ graph TD
 | `server` | Le « maître du jeu » : simule le monde 20 fois par seconde, décide de tout, sauvegarde. | `core`, `worldgen`, `protocol` |
 | `client` | Ce que voit et touche le joueur : affichage (dont ciel, nuages, teintes de biome et particules), son (mixeur, 3D, musique), clavier, manette, menus. Il ne modifie jamais le monde lui-même, il **demande** au serveur. | `core`, `protocol` |
 | `app` | Le programme qu'on lance : il démarre un serveur et un client dans le même processus. | tous |
+| `balance` | Outil à part : calcule les coûts, simule combats et progression, écrit les mondes de test. | `core`, `worldgen`, `protocol`, `server` |
 
 ## Outils du projet
 
