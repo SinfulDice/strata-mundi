@@ -25,8 +25,17 @@ fn a_book_gives_way_to_beds_tents_and_containers() {
         "strata:red_bed_head",
         "strata:tent",
         "strata:sleeping_bag",
+        "strata:oak_door",
+        "strata:fir_trapdoor",
+        "strata:oak_fence_gate",
+        "strata:oak_sign",
+        "strata:oak_chair",
+        "strata:oak_shelf",
+        "strata:flower_pot",
     ] {
         assert!(usable(&info, id), "{id}");
     }
-    assert!(!usable(&info, "strata:stone"));
+    for id in ["strata:stone", "strata:oak_fence", "strata:oak_table"] {
+        assert!(!usable(&info, id), "{id}");
+    }
 }

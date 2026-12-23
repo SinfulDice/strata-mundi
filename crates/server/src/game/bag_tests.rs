@@ -285,7 +285,7 @@ fn a_kit_raises_a_backpack_put_down_keeping_everything() {
         .place_block(&mut w.loader, RayHit::middle(GROUND, Face::Up), placed);
     put(&mut w, selected, "strata:iron_backpack_kit", 1);
     wait(&mut w, 3);
-    w.game.use_block(&mut w.loader, PUT_DOWN);
+    w.game.use_block(&mut w.loader, PUT_DOWN, [8; 3]);
     let iron = block(&w.content, "strata:placed_iron_backpack");
     assert_eq!(w.loader.block(PUT_DOWN), Some(iron));
     assert_eq!(w.game.block_entities[&PUT_DOWN].container.len(), 45);

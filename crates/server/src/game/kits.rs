@@ -15,12 +15,17 @@ use strata_protocol::commands::Feedback;
 
 impl Game {
     /// Right click on a block: a kit in hand upgrades the block it is used on;
+    /// doors open, furniture serves;
     /// otherwise the block opens (container, station, furnace).
     pub(super) fn use_block(
         &mut self,
         loader: &mut ColumnLoader,
         pos: BlockPos,
+        at: [u8; 3],
     ) -> Vec<BlockChange> {
+        if let Some(changes) = self.use_form(loader, pos, at) {
+            return changes;
+        }
         if self.use_bed(loader, pos)
             || self.use_sleeping_spot(loader, pos)
             || self.use_grill(loader, pos)

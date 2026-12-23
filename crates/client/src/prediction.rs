@@ -167,7 +167,9 @@ pub(crate) fn predicted_placement(
         against
     } else {
         let target = against.neighbour(face);
-        (info.is_solid(aimed) && !info.is_solid(world.block_at(target))).then_some(target)?
+        let current = world.block_at(target);
+        let taken = info.is_solid(current) || blocks.get(current)?.form.is_some();
+        (info.is_solid(aimed) && !taken).then_some(target)?
     };
     let placed = blocks.get(block)?;
     let cell_at = |pos: BlockPos| match world.is_loaded(pos) {
@@ -179,9 +181,16 @@ pub(crate) fn predicted_placement(
         .placed_variant(block, Laying::new(hit, yaw), |side| {
             cell_at(target.neighbour(side))
         });
+    let head_room = |variant: BlockId| {
+        let half = blocks.get(variant).and_then(|b| b.form?.other_half());
+        half.is_none_or(|(side, _)| {
+            let above = world.block_at(target.neighbour(side));
+            above == BlockId::AIR || blocks.get(above).is_some_and(|b| b.replaceable)
+        })
+    };
     let allowed = placed.has_item && block != BlockId::AIR && world.is_loaded(target);
     variant
-        .filter(|&variant| allowed && free(target, variant))
+        .filter(|&variant| allowed && free(target, variant) && head_room(variant))
         .map(|variant| (target, variant))
 }
 

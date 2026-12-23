@@ -11,7 +11,8 @@ impl Game {
     /// Validated placement into a free (non-solid) cell that no player stands in: next to
     /// a solid block, or in place of a replaceable one (plants). Turned blocks (logs)
     /// follow the clicked face, attached ones (torches) lean on the clicked block; plants
-    /// and torches need their support. A bed puts its head down behind its foot.
+    /// and torches need their support. A bed puts its head down behind its foot, a door its upper half on
+    /// the lower one.
     /// A slab against half of its like, or in its cell, makes it whole.
     pub fn place_block(
         &mut self,
@@ -50,7 +51,7 @@ impl Game {
         let held = self
             .held_item()
             .is_some_and(|item| self.rules.block_item(block) == Some(item));
-        let head = variant.and_then(|variant| self.bed_head(loader, target, variant));
+        let head = variant.and_then(|variant| self.second_half(loader, target, variant));
         let allowed = ((self.rules.is_placeable(block) && held) || bag)
             && self.may_place(block)
             && self.in_reach(reached)
@@ -74,6 +75,7 @@ impl Game {
                 self.consume_held();
             }
             self.unroll(loader, target, variant, &mut changes);
+            self.write_new_sign(target, variant);
         }
         changes
     }
@@ -96,6 +98,7 @@ impl Game {
         let current = loader.block(target)?;
         (self.rules.is_solid(aimed)
             && !self.rules.is_solid(current)
+            && self.rules.form(current).is_none()
             && target.is_valid(self.border))
         .then_some(target)
     }

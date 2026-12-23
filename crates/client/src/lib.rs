@@ -36,6 +36,7 @@ mod screens;
 pub mod screenshot;
 mod session;
 pub mod settings;
+pub mod sign_ink;
 pub mod sky;
 mod sleep;
 mod stage;

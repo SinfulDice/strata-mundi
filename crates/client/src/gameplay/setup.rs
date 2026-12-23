@@ -51,6 +51,8 @@ impl Gameplay {
             landmarks: Vec::new(),
             journal: Vec::new(),
             open_note: None,
+            open_sign: None,
+            seat: None,
             progress: Default::default(),
             toasts: Default::default(),
         }

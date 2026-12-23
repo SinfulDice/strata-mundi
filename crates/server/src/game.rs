@@ -27,6 +27,7 @@ mod grill;
 mod hammer;
 mod instruments;
 mod inventory;
+mod joinery;
 mod kits;
 mod knowledge;
 mod landmarks;
@@ -39,7 +40,10 @@ mod placing;
 mod player;
 mod policy;
 mod rope;
+mod seats;
 mod setup;
+mod shelves;
+mod signs;
 mod start_camp;
 mod stats;
 mod storage;
@@ -216,6 +220,7 @@ impl Game {
         for rider in dismounts {
             self.dismount(loader, rider);
         }
+        self.seats_tick(loader);
         let terrain = terrain::WorldTerrain {
             loader,
             rules: &self.rules,
@@ -251,6 +256,7 @@ impl Game {
         self.updates.tick(&mut world, &mut changes);
         self.settle_falls(loader);
         self.settle_beds(loader, ticked, &mut changes);
+        self.settle_doors(loader, ticked, &mut changes);
         self.forget_heat(&changes, !arrived.is_empty());
         wake_boats(&mut self.ecs, &self.rules, &changes);
         self.settle_block_entities(loader, &changes[ticked..]);
@@ -277,6 +283,7 @@ impl Game {
         self.updates.set_block(&mut world, pos, block, changes);
         self.settle_falls(loader);
         self.settle_beds(loader, before, changes);
+        self.settle_doors(loader, before, changes);
         wake_boats(&mut self.ecs, &self.rules, changes);
         self.settle_block_entities(loader, &changes[before..]);
     }
@@ -330,6 +337,8 @@ mod instruments_tests;
 #[cfg(test)]
 mod inventory_tests;
 #[cfg(test)]
+mod joinery_tests;
+#[cfg(test)]
 mod knowledge_tests;
 #[cfg(test)]
 mod mining_tests;
@@ -339,6 +348,12 @@ mod mobility_tests;
 mod modes_tests;
 #[cfg(test)]
 mod rope_tests;
+#[cfg(test)]
+mod seat_tests;
+#[cfg(test)]
+mod shelf_tests;
+#[cfg(test)]
+mod sign_tests;
 #[cfg(test)]
 mod start_camp_tests;
 #[cfg(test)]

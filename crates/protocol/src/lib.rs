@@ -17,8 +17,8 @@ pub use inventory::{
 };
 pub use local::{ClientConnection, Disconnected, ServerConnection, local_pair};
 pub use messages::{
-    ActionId, BiomeInfo, COMPASS_TARGETS, ClientMessage, DAY_TIME_PERIOD, DayState, EntityState,
-    Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage, WorldAction,
+    ActionId, BiomeInfo, BlockDisplay, COMPASS_TARGETS, ClientMessage, DAY_TIME_PERIOD, DayState,
+    EntityState, Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage, WorldAction,
 };
 pub use progress::ProgressView;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
@@ -36,4 +36,4 @@ pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
 }
 
 /// Bumped whenever a message changes in an incompatible way.
-pub const PROTOCOL_VERSION: u32 = 18;
+pub const PROTOCOL_VERSION: u32 = 19;

@@ -1,0 +1,13 @@
+// A wooden door closed: a low thud against its frame.
+Sound(
+    category: Blocks,
+    subtitle: "subtitle-door-closed",
+    volume: 0.45,
+    pitch: (0.9, 1.08),
+    variants: 4,
+    duration: 0.28,
+    layers: [
+        Modes(modes: [(hz: (110, 150), decay: (0.09, 0.14)), (hz: (280, 350), decay: (0.05, 0.08), gain: 0.5), (hz: (800, 950), decay: (0.02, 0.035), gain: 0.2)]),
+        Noise(color: White, filter: BandPass((hz: (700, 1300))), envelope: (attack: 0.0005, decay: (0.01, 0.02)), gain: 0.6),
+    ],
+)

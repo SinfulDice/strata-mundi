@@ -348,6 +348,7 @@ impl Renderer {
         self.columns.clear();
         self.overlays.clear();
         self.models.entities.clear();
+        self.models.signs.clear();
         self.particles.instances.clear();
     }
 

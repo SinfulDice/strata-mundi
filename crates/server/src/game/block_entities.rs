@@ -6,6 +6,7 @@ use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::BlockPos;
 use strata_core::updates::BlockChange;
+use strata_protocol::ServerMessage;
 
 impl Game {
     /// Restores the saved contents, made valid for the current packs (what no longer
@@ -45,11 +46,16 @@ impl Game {
                 if grill {
                     return self.rules.cooking.grill(block).is_some();
                 }
+                if self.keeps_display(entity, block) {
+                    return true;
+                }
                 self.rules.layout(block).is_some()
                     && entity.furnace.is_some() == self.rules.furnace(block).is_some()
             });
             if !kept && let Some(mut entity) = self.block_entities.remove(&pos) {
                 self.magnets.at.remove(&pos);
+                self.messages
+                    .push(ServerMessage::BlockShows { pos, display: None });
                 let centre = block_centre(pos);
                 if let Some(bag) = self.bag_taken_up(&mut entity) {
                     self.spawn_drop(bag, centre, DVec3::ZERO);

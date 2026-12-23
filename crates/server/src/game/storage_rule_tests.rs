@@ -115,7 +115,10 @@ fn a_kit_that_would_part_a_double_chest_is_refused() {
     w.game.with_inventory(|inventory, rules| {
         *inventory.selected_slot_mut() = Some(ItemStack::new(kit, 2, rules));
     });
-    assert!(w.game.use_block(&mut w.loader, A).is_empty(), "refused");
+    assert!(
+        w.game.use_block(&mut w.loader, A, [8; 3]).is_empty(),
+        "refused"
+    );
     let iron = block(&w.content, "strata:iron_chest");
     assert_eq!(
         [w.loader.block(A), w.loader.block(B)],

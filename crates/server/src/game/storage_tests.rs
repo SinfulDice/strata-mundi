@@ -94,7 +94,7 @@ fn a_kit_raises_a_double_chest_in_place_keeping_everything() {
     click(&mut w, SlotRef::player(1), Click::Transfer);
     let kit = item(&w, "strata:gold_storage_kit");
     hold(&mut w, Some(kit));
-    w.game.use_block(&mut w.loader, A);
+    w.game.use_block(&mut w.loader, A, [8; 3]);
     let gold = block(&w.content, "strata:gold_chest");
     assert_eq!(
         w.loader.block(A),
@@ -105,7 +105,7 @@ fn a_kit_raises_a_double_chest_in_place_keeping_everything() {
         *inventory.selected_slot_mut() = Some(ItemStack::new(kit, 2, rules));
     });
     wait(&mut w, 3);
-    let changes = w.game.use_block(&mut w.loader, A);
+    let changes = w.game.use_block(&mut w.loader, A, [8; 3]);
     assert_eq!(changes.len(), 2, "both halves go up together");
     assert_eq!(
         [w.loader.block(A), w.loader.block(B)],
@@ -149,7 +149,7 @@ fn a_wrong_kit_changes_nothing() {
     chest(&mut w, "strata:barrel", &[A]);
     let kit = item(&w, "strata:gold_storage_kit");
     hold(&mut w, Some(kit));
-    assert!(w.game.use_block(&mut w.loader, A).is_empty());
+    assert!(w.game.use_block(&mut w.loader, A, [8; 3]).is_empty());
     assert_eq!(w.loader.block(A), Some(block(&w.content, "strata:barrel")));
     assert!(w.game.inventory().selected_stack().is_some(), "kit kept");
 }

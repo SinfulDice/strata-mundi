@@ -282,6 +282,9 @@ impl Screens {
         if !text.is_empty() {
             self.with_model(game, content, |m| m.type_text(&field, &text));
         }
+        if self.change_sign_line(input, &field) {
+            return false;
+        }
         let cursor = self.cursor(input);
         let clicked_elsewhere = input.just_pressed(Action::Attack)
             && cursor

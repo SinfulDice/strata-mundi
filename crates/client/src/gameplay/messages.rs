@@ -54,6 +54,12 @@ impl Gameplay {
             ServerMessage::Column { column, biomes } => self.view.insert(*column, biomes),
             ServerMessage::UnloadColumn(pos) => self.view.remove(pos, renderer),
             ServerMessage::BlockChanged { pos, block } => self.view.receive_block(pos, block),
+            ServerMessage::BlockShows { pos, display } => self.view.world.show(pos, display),
+            ServerMessage::SignOpened { pos, text } => self.open_sign = Some((pos, text)),
+            ServerMessage::Seated(chair) => {
+                self.seat = chair;
+                self.follow_seat();
+            }
             ServerMessage::ActionDone(id) => self.view.acknowledge(id),
             ServerMessage::Cracking {
                 breaker,
@@ -117,9 +123,7 @@ impl Gameplay {
             ServerMessage::StructuralIntegrity(on) => self.structural_integrity = on,
             ServerMessage::Mounted(mount) => {
                 self.interaction.mount = mount;
-                if let Some(player) = &mut self.player {
-                    player.riding = mount.is_some();
-                }
+                self.follow_seat();
             }
             ServerMessage::DayTime { time, cycle } => match &mut self.day {
                 Some(day) => day.receive(time, cycle),

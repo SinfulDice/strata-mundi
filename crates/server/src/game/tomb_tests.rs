@@ -24,7 +24,7 @@ fn gravestone(w: &World) -> BlockId {
 
 fn open(w: &mut World, pos: BlockPos) {
     w.game.respawn(&w.loader);
-    w.game.use_block(&mut w.loader, pos);
+    w.game.use_block(&mut w.loader, pos, [8; 3]);
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn a_taken_slot_sends_its_stack_elsewhere_in_the_inventory() {
     kill(&mut w);
     w.game.respawn(&w.loader);
     put(&mut w, 0, "strata:cobblestone", 5);
-    w.game.use_block(&mut w.loader, GRAVE);
+    w.game.use_block(&mut w.loader, GRAVE, [8; 3]);
     assert_eq!(slot(&w, 0).unwrap().item, item(&w, "strata:cobblestone"));
     let dirt = item(&w, "strata:dirt");
     assert_eq!(w.game.inventory().slots.count(dirt), 12);
@@ -152,6 +152,6 @@ fn sneaking_places_against_a_gravestone_instead_of_opening_it() {
     kill(&mut w);
     w.game.respawn(&w.loader);
     w.game.ecs.controls.get_mut(w.game.player).unwrap().sneaking = true;
-    w.game.use_block(&mut w.loader, GRAVE);
+    w.game.use_block(&mut w.loader, GRAVE, [8; 3]);
     assert_eq!(w.loader.block(GRAVE), Some(gravestone(&w)));
 }

@@ -358,6 +358,12 @@ impl Content {
             .collect()
     }
 
+    /// What a flower pot takes (tag `strata:potted_plants`).
+    pub fn potted_plants(&self) -> &[ItemId] {
+        let tag = Identifier::builtin("strata", "potted_plants");
+        self.tags.get(&tag).unwrap_or_default()
+    }
+
     /// Whether each block (by `BlockId`) is climbed (ropes, ladders).
     pub fn climbable(&self) -> Vec<bool> {
         self.blocks

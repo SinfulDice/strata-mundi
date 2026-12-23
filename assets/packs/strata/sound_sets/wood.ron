@@ -3,4 +3,6 @@ SoundSet(
     step: "strata:step_wood",
     breaking: "strata:break_wood",
     place: "strata:place_wood",
+    open: "strata:open_wood",
+    close: "strata:close_wood",
 )

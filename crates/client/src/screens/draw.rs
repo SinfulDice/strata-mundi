@@ -325,6 +325,8 @@ fn game_hint(game: &Gameplay, content: &Content, language: &str) -> Option<Strin
         "bed-leave"
     } else if game.is_riding() {
         "hud-dismount"
+    } else if game.seat.is_some() {
+        "hud-stand-up"
     } else {
         return None;
     };

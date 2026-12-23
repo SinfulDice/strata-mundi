@@ -108,6 +108,7 @@ pub fn render_biomes(
             particles: Default::default(),
             cracks: Vec::new(),
             held_light: 0,
+            sign_font: None,
         };
         let path = image_path(dir, &biome.id);
         capture(content, &mut world, &view, &path)

@@ -13,14 +13,14 @@ use strata_core::raycast::RayHit;
 const GROUND: BlockPos = BlockPos { x: 11, y: 63, z: 8 };
 const CELL: BlockPos = BlockPos { x: 11, y: 64, z: 8 };
 
-fn lay(w: &mut World, hit: RayHit, name: &str) -> Vec<BlockChange> {
+pub(super) fn lay(w: &mut World, hit: RayHit, name: &str) -> Vec<BlockChange> {
     wait(w, 3);
     let block = block(&w.content, name);
     hold(w, w.game.rules.block_item(block));
     w.game.place_block(&mut w.loader, hit, block)
 }
 
-fn name_at(w: &World, pos: BlockPos) -> String {
+pub(super) fn name_at(w: &World, pos: BlockPos) -> String {
     let block = w.loader.block(pos).unwrap();
     w.content.blocks.identifier(block).unwrap().to_string()
 }

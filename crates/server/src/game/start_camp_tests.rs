@@ -107,7 +107,7 @@ fn without_a_bed_the_player_comes_back_to_the_camp_tent_then_to_their_bed() {
     wait(&mut w, 2);
     w.game.set_daylight(1.0);
     let foot = BlockPos::new(8, 64, 6);
-    w.game.use_block(&mut w.loader, foot);
+    w.game.use_block(&mut w.loader, foot, [8; 3]);
     assert!(w.game.bed().is_some());
     let back = die_and_respawn(&mut w);
     assert!(

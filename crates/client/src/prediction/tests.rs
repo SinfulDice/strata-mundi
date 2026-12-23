@@ -341,3 +341,34 @@ fn torches_and_lanterns_are_predicted_on_every_face() {
     let beside = predict(&s, place(FLOATING, Face::East, lantern), None);
     assert_eq!(beside, None, "no wall lantern");
 }
+
+#[test]
+fn a_door_is_predicted_only_where_both_halves_fit() {
+    let mut s = scene();
+    let door = s.block("strata:oak_door");
+    let ground = BlockPos::new(3, 63, 3);
+    let place = WorldAction::Place {
+        against: ground,
+        face: Face::Up,
+        at: RayHit::middle(ground, Face::Up).at,
+        block: door,
+    };
+    let (pos, half) = predict(&s, place, None).unwrap();
+    assert_eq!(pos, ground.neighbour(Face::Up));
+    let form = s.info.content.blocks.get(half).unwrap().form.unwrap();
+    assert!(
+        !form.door().unwrap().upper,
+        "the server adds the other half"
+    );
+    let stone = s.block("strata:stone");
+    s.world.set_block(3, 65, 3, stone);
+    assert_eq!(predict(&s, place, None), None, "no room for the upper half");
+    s.world.set_block(3, 65, 3, AIR);
+    let open_gate = s.block("strata:oak_fence_gate__north_open");
+    s.world.set_block(3, 64, 3, open_gate);
+    assert_eq!(
+        predict(&s, place, None),
+        None,
+        "an open gate is still there"
+    );
+}

@@ -263,6 +263,9 @@ impl IntegratedServer {
                 return false;
             }
             ClientMessage::Command(line) => self.run_command(&line),
+            ClientMessage::WriteSign { pos, text } => {
+                self.game.write_sign(&self.loader, pos, &text)
+            }
             ClientMessage::AskStatistics => self.game.send_statistics(),
             ClientMessage::Respawn => {
                 self.game.respawn(&self.loader);
@@ -360,10 +363,17 @@ impl IntegratedServer {
     fn stream_columns(&mut self, viewer: &Viewer) {
         for event in self.loader.update(viewer) {
             let message = match event {
-                LoadEvent::Loaded(column, biomes) => ServerMessage::Column {
-                    column: Box::new(column),
-                    biomes,
-                },
+                LoadEvent::Loaded(column, biomes) => {
+                    let pos = column.pos;
+                    self.connection.send(ServerMessage::Column {
+                        column: Box::new(column),
+                        biomes,
+                    });
+                    for shown in self.game.column_displays(&self.loader, pos) {
+                        self.connection.send(shown);
+                    }
+                    continue;
+                }
                 LoadEvent::Unloaded(pos) => ServerMessage::UnloadColumn(pos),
             };
             self.connection.send(message);

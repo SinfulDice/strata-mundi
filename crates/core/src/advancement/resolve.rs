@@ -1,7 +1,7 @@
 //! Names in advancement files resolved against what the packs define: items, tags,
 //! recipes, entities, statistics, messages, biomes and dimensions.
 
-use super::{Criterion, ItemMatch, Reward, SleepPlace};
+use super::{Criterion, Furnishing, ItemMatch, Reward, SleepPlace};
 use crate::content::{Block, BlockId, EntityType, EntityTypeId, Item, ItemId, ItemTags, Registry};
 use crate::crafting::Recipes;
 use crate::id::Identifier;
@@ -38,6 +38,7 @@ pub(super) enum CriterionDef {
     Below(i32),
     Above(i32),
     Sleep(SleepPlace),
+    Furnish(Furnishing),
     Upgrade,
     SetBonus,
     Level(u32),
@@ -179,6 +180,7 @@ impl Resolver<'_, '_> {
             CriterionDef::Below(y) => Criterion::Below(*y),
             CriterionDef::Above(y) => Criterion::Above(*y),
             CriterionDef::Sleep(place) => Criterion::Sleep(*place),
+            CriterionDef::Furnish(what) => Criterion::Furnish(*what),
             CriterionDef::Upgrade => Criterion::Upgrade,
             CriterionDef::SetBonus => Criterion::SetBonus,
             CriterionDef::Level(level) => Criterion::Level(*level),

@@ -9,6 +9,7 @@ use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, PlayerInventory};
 use strata_core::physics::{Body, MoveInput, MovementSettings};
+use strata_core::sign_text::SignText;
 use strata_core::sky::DayCycleDef;
 
 /// Ticks between two `ServerMessage::DayTime` while the time goes on.
@@ -48,6 +49,17 @@ pub enum ClientMessage {
     /// The player's name (from the settings), written as the author of the books they
     /// sign; bounded by the server.
     PlayerName(String),
+    /// What the player wrote on the sign the server opened (`SignOpened`).
+    WriteSign { pos: BlockPos, text: SignText },
+}
+
+/// What a block shows of its contents: drawn by the client, never obeyed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BlockDisplay {
+    /// Plain characters, whatever they look like.
+    Sign(SignText),
+    /// One per place, in order along the block (a shelf, a flower pot).
+    Items(Vec<Option<ItemId>>),
 }
 
 /// Clicks the server keeps waiting for their turn; the client predicts no more clicks
@@ -85,7 +97,11 @@ pub enum WorldAction {
         face: Face,
     },
     /// Right click on a block that does something of its own (opens a chest).
-    UseBlock { pos: BlockPos },
+    UseBlock {
+        pos: BlockPos,
+        /// Where on it (`RayHit::at`): which place of a shelf.
+        at: [u8; 3],
+    },
     /// Starts eating, drinking or applying `item`, held in hotbar slot `slot`, until
     /// `StopUse` (or another item, or another slot) stops it.
     StartUse { item: ItemId, slot: u8 },
@@ -195,6 +211,19 @@ pub enum ServerMessage {
         pos: BlockPos,
         block: BlockId,
     },
+    /// What the block at `pos` shows (`None`: nothing any more). Sent after its column,
+    /// and each time it changes.
+    BlockShows {
+        pos: BlockPos,
+        display: Option<BlockDisplay>,
+    },
+    /// The player may write on this sign, which says `text` now.
+    SignOpened {
+        pos: BlockPos,
+        text: SignText,
+    },
+    /// The player sits on this block, or stands again (`None`).
+    Seated(Option<BlockPos>),
     /// Block action `id` is done or refused; the `BlockChanged` it caused (or, when
     /// refused, the actual state of the cells it aimed at) came before.
     ActionDone(ActionId),

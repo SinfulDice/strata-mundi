@@ -123,7 +123,7 @@ impl Game {
                 against,
                 face,
             } => self.use_item(loader, item, against, face),
-            WorldAction::UseBlock { pos } => self.use_block(loader, pos),
+            WorldAction::UseBlock { pos, at } => self.use_block(loader, pos, at),
             WorldAction::StartUse { item, slot } => {
                 self.start_use(item, slot);
                 Vec::new()
@@ -212,13 +212,12 @@ fn rate_limited(action: WorldAction) -> bool {
 /// Every cell the action may have changed, as the client could predict it.
 fn aimed_cells(action: WorldAction) -> Vec<BlockPos> {
     let (against, face): (BlockPos, Option<Face>) = match action {
-        WorldAction::Break { pos } => (pos, None),
+        WorldAction::Break { pos } | WorldAction::UseBlock { pos, .. } => (pos, None),
         WorldAction::Place { against, face, .. } | WorldAction::Use { against, face, .. } => {
             (against, Some(face))
         }
         WorldAction::Interact(_)
         | WorldAction::Attack(_)
-        | WorldAction::UseBlock { .. }
         | WorldAction::StartBreak { .. }
         | WorldAction::StopBreak
         | WorldAction::StartUse { .. }

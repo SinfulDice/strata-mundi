@@ -4,7 +4,7 @@
 use crate::world::ClientWorld;
 use glam::DVec3;
 use strata_core::audio::SoundSet;
-use strata_core::content::{Block, BlockId, Content, RenderKind, SoundId};
+use strata_core::content::{Block, BlockId, Content, Form, RenderKind, SoundId};
 use strata_core::coords::BlockPos;
 use strata_core::physics::Body;
 use strata_core::rng::Rng;
@@ -26,6 +26,9 @@ pub struct BlockSounds {
     pub yields: bool,
     /// How much it muffles sound through it: 0 (air, plants) to 1 (full solid block).
     pub density: f32,
+    /// A door, a trapdoor or a gate. The upper half of a door says nothing: both move at
+    /// once.
+    leaf: Option<Form>,
 }
 
 /// Sounds of each block, by `BlockId`.
@@ -50,6 +53,9 @@ impl SoundTable {
                     set,
                     liquid: block.fluid.is_some(),
                     yields: id == BlockId::AIR || block.replaceable || block.fluid.is_some(),
+                    leaf: block
+                        .form
+                        .filter(|form| form.door().is_none_or(|door| !door.upper)),
                     density: set.density.unwrap_or_else(|| density(block)),
                 }
             })
@@ -64,13 +70,23 @@ impl SoundTable {
             .unwrap_or_default()
     }
 
-    /// Breaking `old` or placing `new`, like the server decided.
+    /// Breaking `old`, placing `new` or opening one into the other, like the server decided.
     pub fn changed(&self, pos: BlockPos, old: BlockId, new: BlockId) -> Option<Cue> {
         if old == new {
             return None;
         }
         let (before, after) = (self.get(old), self.get(new));
-        let sound = if after.yields && !before.liquid {
+        let turned = before
+            .leaf
+            .zip(after.leaf)
+            .filter(|(old, new)| old.first == new.first && old.is_open() != new.is_open());
+        let sound = if let Some((_, leaf)) = turned {
+            if leaf.is_open() {
+                after.set.open
+            } else {
+                after.set.close
+            }
+        } else if after.yields && !before.liquid {
             before.set.breaking
         } else if before.yields && !after.liquid {
             after.set.place

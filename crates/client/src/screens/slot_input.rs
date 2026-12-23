@@ -43,6 +43,7 @@ impl Screens {
         };
         self.follow_book(game, content);
         self.follow_note(game);
+        self.follow_sign(game);
         let station = std::mem::take(&mut game.crafting.station_opened);
         if std::mem::take(&mut game.container_opened) || station {
             let shown =

@@ -351,3 +351,24 @@ fn a_huge_fill_starts_few_sounds() {
         .count();
     assert_eq!(near, 1, "neighbouring breaks are heard as one");
 }
+
+#[test]
+fn doors_sound_open_and_closed_once_for_both_halves() {
+    let table = SoundTable::from_content(content());
+    let pos = BlockPos::new(0, 64, 0);
+    let sound = |old: &str, new: &str| {
+        table
+            .changed(pos, block(old), block(new))
+            .map(|cue| cue.sound)
+    };
+    let (shut, open) = ("oak_door", "oak_door__north_open");
+    assert_eq!(sound(shut, open), Some(sound_id("open_wood")));
+    assert_eq!(sound(open, shut), Some(sound_id("close_wood")));
+    assert_eq!(
+        sound("oak_door__north_upper", "oak_door__north_open_upper"),
+        None
+    );
+    let gate = ("oak_fence_gate", "oak_fence_gate__south_open");
+    assert_eq!(sound(gate.0, gate.1), Some(sound_id("open_wood")));
+    assert_eq!(sound(shut, "air"), Some(sound_id("break_wood")));
+}

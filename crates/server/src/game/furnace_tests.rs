@@ -125,7 +125,7 @@ fn a_kit_upgrades_a_furnace_in_place_keeping_everything() {
     wait(&mut w, 300);
     let kit = item(&w, "strata:gold_furnace_kit");
     hold(&mut w, Some(kit));
-    let refused = w.game.use_block(&mut w.loader, SPOT);
+    let refused = w.game.use_block(&mut w.loader, SPOT, [8; 3]);
     assert!(refused.is_empty(), "a gold kit needs an iron furnace");
     wait(&mut w, 2);
     let before = w.game.block_entities[&SPOT].clone();
@@ -134,7 +134,7 @@ fn a_kit_upgrades_a_furnace_in_place_keeping_everything() {
     let front = furnace_block(&w).facing.unwrap().front;
     let kit = item(&w, "strata:iron_furnace_kit");
     hold(&mut w, Some(kit));
-    let changes = w.game.use_block(&mut w.loader, SPOT);
+    let changes = w.game.use_block(&mut w.loader, SPOT, [8; 3]);
     assert_eq!(changes.len(), 1);
     let upgraded = w.loader.block(SPOT).unwrap();
     assert_eq!(

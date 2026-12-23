@@ -85,7 +85,7 @@ fn a_bed_sets_the_respawn_point_and_the_player_comes_back_beside_it() {
     let mut w = bedroom();
     w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
     w.game.set_daylight(1.0);
-    w.game.use_block(&mut w.loader, HEAD);
+    w.game.use_block(&mut w.loader, HEAD, [8; 3]);
     assert_eq!(notices(&mut w), ["bed-set", "bed-too-early"]);
     assert_eq!(w.game.bed(), Some(FOOT));
     assert!(!sleeping(&w));
@@ -97,7 +97,7 @@ fn a_bed_sets_the_respawn_point_and_the_player_comes_back_beside_it() {
 fn sleeping_through_the_night_brings_the_morning() {
     let mut w = bedroom();
     w.game.set_daylight(0.0);
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     assert!(sleeping(&w));
     wait(&mut w, 99);
     assert!(!w.game.take_morning());
@@ -115,11 +115,11 @@ fn sleeping_through_the_night_brings_the_morning() {
 fn a_hit_or_a_step_gets_the_sleeper_up() {
     let mut w = bedroom();
     w.game.set_daylight(0.0);
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     w.game.hurt(w.game.player, &engine("attack"), 1.0);
     assert!(!sleeping(&w));
     wait(&mut w, 2);
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     let step = strata_core::physics::MoveInput {
         wish: [0.0, 1.0],
         ..Default::default()
@@ -127,7 +127,7 @@ fn a_hit_or_a_step_gets_the_sleeper_up() {
     w.game.queue_input(1, step);
     assert!(!sleeping(&w));
     wait(&mut w, 2);
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     assert!(sleeping(&w));
     let start = strata_protocol::WorldAction::StartBreak {
         pos: BlockPos::new(9, 63, 9),
@@ -152,7 +152,7 @@ fn danger_close_by_keeps_the_player_awake() {
         .ecs
         .healths
         .insert(creature, strata_core::survival::Health::full(20.0));
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     assert!(notices(&mut w).contains(&"bed-danger".to_owned()));
     assert!(!sleeping(&w));
     // A training dummy is no danger.
@@ -164,7 +164,7 @@ fn danger_close_by_keeps_the_player_awake() {
         .unwrap();
     w.game.spawn_dummy(kind, at, 0.0).unwrap();
     wait(&mut w, 2);
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     assert!(sleeping(&w));
 }
 
@@ -172,7 +172,7 @@ fn danger_close_by_keeps_the_player_awake() {
 fn breaking_a_half_takes_the_bed_and_the_player_comes_back_at_the_spawn() {
     let mut w = bedroom();
     w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     put(&mut w, 0, "strata:diamond_axe", 1);
     assert_eq!(w.game.bed(), Some(FOOT));
     mine(&mut w, HEAD);
@@ -231,7 +231,7 @@ fn a_bed_of_another_dimension_is_not_where_the_player_comes_back() {
 fn an_obstructed_bed_sends_the_player_to_the_spawn() {
     let mut w = bedroom();
     w.game.set_spawn(DVec3::new(2.5, 64.0, 2.5));
-    w.game.use_block(&mut w.loader, FOOT);
+    w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     for x in 6..=10 {
         for z in 3..=8 {
             for y in [64, 65, 66] {

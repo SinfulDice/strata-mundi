@@ -5,7 +5,7 @@ use super::ranges::{cycle, cycle_threads, range_slot};
 use crate::held_light::HeldLightMode;
 use crate::settings::{
     ANISOTROPY, BIOME_BLEND, BRIGHTNESS, DEAD_ZONE, FOV, ITEM_DISTANCE, RENDER_DISTANCE,
-    RENDER_SCALE, SENSITIVITY, VERTICAL_DISTANCE, VOLUME,
+    RENDER_SCALE, SENSITIVITY, SIGN_DISTANCE, VERTICAL_DISTANCE, VOLUME,
 };
 use crate::settings::{
     AUTO_THREADS, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting, MapPreview,
@@ -32,6 +32,7 @@ pub enum Setting {
     TextureVariants,
     BiomeBlend,
     ItemDistance,
+    SignDistance,
     HeldLight,
     Stars,
     Clouds,
@@ -160,6 +161,11 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::ItemDistance => (
             g.item_distance.to_string(),
             gauge(g.item_distance, ITEM_DISTANCE),
+        ),
+        Setting::SignDistance if g.sign_distance == 0 => (shared.tr("ui-off"), None),
+        Setting::SignDistance => (
+            g.sign_distance.to_string(),
+            gauge(g.sign_distance, SIGN_DISTANCE),
         ),
         Setting::Stars => (on_off(shared, g.stars), None),
         Setting::Clouds => (shared.tr(&format!("clouds-{}", g.clouds.id())), None),

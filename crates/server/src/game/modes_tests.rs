@@ -120,7 +120,7 @@ fn adventure_neither_tills_nor_upgrades_unmarked_blocks() {
     assert!(w.loader.set_block(BESIDE, furnace));
     hold_named(&mut w, "strata:iron_furnace_kit");
     wait(&mut w, 3);
-    assert!(w.game.use_block(&mut w.loader, BESIDE).is_empty());
+    assert!(w.game.use_block(&mut w.loader, BESIDE, [8; 3]).is_empty());
     assert_eq!(w.loader.block(BESIDE), Some(furnace));
 
     let mut w = in_mode(world(), GameMode::Survival);
@@ -158,7 +158,10 @@ fn adventure_neither_pours_nor_lights() {
         };
         assert!(!w.game.mode_allows(action));
     }
-    assert!(w.game.mode_allows(WorldAction::UseBlock { pos: BESIDE }));
+    assert!(w.game.mode_allows(WorldAction::UseBlock {
+        pos: BESIDE,
+        at: [8; 3]
+    }));
 }
 
 #[test]

@@ -7,12 +7,16 @@ use super::frustum::Frustum;
 use super::mesh::StreamBuffer;
 use crate::camera::Camera;
 use crate::models::{ModelKind, ModelLibrary, ModelPose, ModelVertex};
+use crate::sign_ink::{SignInk, WrittenFace};
 use strata_core::light::PackedLight;
 
 pub struct ModelPipeline {
     pub library: ModelLibrary,
     /// Entities to draw this frame, with the light of their cell.
     pub entities: Vec<(ModelKind, ModelPose, PackedLight)>,
+    /// The writing on signs, and those to write this frame.
+    pub ink: SignInk,
+    pub signs: Vec<WrittenFace>,
     pipeline: wgpu::RenderPipeline,
     vertices: StreamBuffer,
     scratch: Vec<ModelVertex>,
@@ -67,6 +71,8 @@ impl ModelPipeline {
         Self {
             library: ModelLibrary::default(),
             entities: Vec::new(),
+            ink: SignInk::default(),
+            signs: Vec::new(),
             pipeline,
             vertices: StreamBuffer::new("model vertices", wgpu::BufferUsages::VERTEX),
             scratch: Vec::new(),
@@ -88,6 +94,11 @@ impl ModelPipeline {
                     .place((kind, pose, light), camera.position, &mut self.scratch);
             }
         }
+        let seen = self.signs.iter().filter(|sign| {
+            let centre = camera.relative(sign.centre);
+            frustum.intersects_box(centre - 0.5, centre + 0.5)
+        });
+        self.ink.write(seen, camera.position, &mut self.scratch);
         self.count = self.scratch.len() as u32;
         if self.count > 0 {
             self.vertices

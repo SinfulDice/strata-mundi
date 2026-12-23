@@ -16,6 +16,7 @@ use crate::render::{Gpu, PostProcess, RenderOptions, Renderer, TextureFiltering,
 use crate::screens::Screens;
 use crate::settings::RENDER_DISTANCE;
 use crate::settings::Settings;
+use crate::sign_ink::SignInk;
 use crate::sleep::SleepWatcher;
 use crate::stage::Stage;
 use crate::world::requested_view_distance;
@@ -75,6 +76,7 @@ impl Session {
         renderer.vertical_distance = applied.graphics.vertical_distance;
         renderer.options = RenderOptions::from_settings(&applied);
         renderer.models.library = ModelLibrary::from_content(&config.content);
+        renderer.models.ink = SignInk::new(&config.content, Some(config.ui.font.font(1)));
         let table = Arc::new(BlockTable::from_content(&config.content));
         let bench = config.bench.map(|bench| BenchRun::new(bench, &gpu));
         let screens = Screens::new(
@@ -319,6 +321,10 @@ impl Session {
         entities.clear();
         let item_distance = self.applied.graphics.item_distance;
         entities.extend(view.world.entity_models(camera, item_distance));
+        entities.extend((view.world).shown_items(&self.content, camera, item_distance));
+        let sign_distance = self.applied.graphics.sign_distance;
+        self.renderer.models.signs =
+            (view.world).written_signs(&self.content, camera, sign_distance);
         let particle_seconds = if pause {
             0.0
         } else {

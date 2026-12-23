@@ -1,0 +1,22 @@
+// The ink of what is written on signs: one plain colour.
+Sprite(
+    colors: {'i': ("coal", 1)},
+    rows: [
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiii",
+    ],
+)

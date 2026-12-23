@@ -169,6 +169,9 @@ pub struct GraphicsSettings {
     /// How far items lying on the ground are drawn, in blocks.
     #[serde(default = "default_item_distance")]
     pub item_distance: u32,
+    /// How far the writing on signs is drawn, in blocks (0: never).
+    #[serde(default = "default_sign_distance")]
+    pub sign_distance: u32,
     /// How far a lantern or a torch in hand lights.
     #[serde(default)]
     pub held_light: crate::held_light::HeldLightMode,
@@ -253,6 +256,13 @@ impl GraphicsSettings {
                 Preset::High => 32,
                 Preset::Ultra => 48,
             },
+            sign_distance: match preset {
+                Preset::VeryLow => 0,
+                Preset::Low | Preset::Ds => 8,
+                Preset::Medium => 16,
+                Preset::High => 24,
+                Preset::Ultra => 32,
+            },
             held_light: match preset {
                 Preset::VeryLow => crate::held_light::HeldLightMode::Off,
                 Preset::Low | Preset::Ds => crate::held_light::HeldLightMode::Reduced,
@@ -287,6 +297,10 @@ fn default_item_distance() -> u32 {
     32
 }
 
+fn default_sign_distance() -> u32 {
+    16
+}
+
 /// Stored value meaning "as many as the machine allows".
 pub const AUTO_THREADS: usize = 0;
 
@@ -299,6 +313,7 @@ pub const FOV: (u32, u32) = (50, 110);
 pub const BRIGHTNESS: (u32, u32) = (0, 100);
 pub const BIOME_BLEND: (u32, u32) = (0, crate::mesher::MAX_BLEND_RADIUS);
 pub const ITEM_DISTANCE: (u32, u32) = (4, 64);
+pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
 pub const ANISOTROPY: [u32; 5] = [1, 2, 4, 8, 16];
 /// More threads than this is never useful, whatever the file says.
@@ -315,6 +330,7 @@ impl GraphicsSettings {
         clamp(&mut self.brightness, BRIGHTNESS);
         clamp(&mut self.biome_blend, BIOME_BLEND);
         clamp(&mut self.item_distance, ITEM_DISTANCE);
+        clamp(&mut self.sign_distance, SIGN_DISTANCE);
         if self.max_texture_size != 0 {
             self.max_texture_size = self.max_texture_size.clamp(16, 4096);
         }
@@ -360,9 +376,11 @@ mod tests {
         assert_eq!(ds.clouds, CloudMode::Flat);
         assert_eq!(ds.particles, ParticleMode::Reduced);
         assert!(ds.item_distance < GraphicsSettings::for_preset(Preset::Ultra).item_distance);
+        assert!((1..16).contains(&ds.sign_distance));
         assert_eq!(ds.map_preview, MapPreview::Coarse);
         let very_low = GraphicsSettings::for_preset(Preset::VeryLow);
         assert_eq!(very_low.particles, ParticleMode::Off);
+        assert_eq!(very_low.sign_distance, 0);
     }
 
     #[test]

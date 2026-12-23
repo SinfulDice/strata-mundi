@@ -22,6 +22,7 @@ use strata_core::content::HitShape;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput, Terrain, TerrainFns, shape_at};
+use strata_core::sign_text::SignText;
 use strata_core::sky::DayCycle;
 use strata_protocol::commands::Feedback;
 use strata_protocol::{
@@ -99,6 +100,10 @@ pub struct Gameplay {
     pub journal: Vec<strata_core::id::Identifier>,
     /// A note just read: the journal opens on it.
     pub open_note: Option<strata_core::id::Identifier>,
+    /// The sign the server lets the player write on: its screen opens.
+    pub open_sign: Option<(BlockPos, SignText)>,
+    /// The chair the player sits on.
+    pub seat: Option<BlockPos>,
     /// The progress tree as the server last sent it.
     pub progress: strata_protocol::ProgressView,
     /// Advancements just made, told in turn.
@@ -319,13 +324,21 @@ impl Gameplay {
     pub fn player_body(&self) -> Option<Body> {
         self.player
             .as_ref()
-            .filter(|_| !self.is_riding())
+            .filter(|_| !self.is_riding() && self.seat.is_none())
             .map(|player| player.body)
     }
 
     /// Whether the player sits in a boat (the HUD tells how to get off).
     pub fn is_riding(&self) -> bool {
         self.interaction.mount.is_some()
+    }
+
+    /// In a boat or on a chair, the server alone moves the player.
+    fn follow_seat(&mut self) {
+        let held = self.is_riding() || self.seat.is_some();
+        if let Some(player) = &mut self.player {
+            player.riding = held;
+        }
     }
 
     fn ease_sprint_zoom(&mut self, dt: f32, sprinting: bool) {

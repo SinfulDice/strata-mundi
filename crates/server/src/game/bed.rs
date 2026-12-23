@@ -5,7 +5,7 @@
 use super::Game;
 use crate::loader::{Bounded, ColumnLoader};
 use glam::DVec3;
-use strata_core::content::{BedHalf, BlockId, Face};
+use strata_core::content::{BedHalf, BlockId, Face, Form};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::updates::BlockChange;
@@ -238,23 +238,25 @@ impl Game {
             .find(|&pos| free(pos) && free(pos.neighbour(Face::Up)))
     }
 
-    /// The head of a bed foot `variant` put down at `target`: `Some(None)` for other
-    /// blocks, `None` when the head has no room.
-    pub(super) fn bed_head(
+    /// The other half of a bed foot or a door `variant` put down at `target`:
+    /// `Some(None)` for other blocks, `None` when it has no room.
+    pub(super) fn second_half(
         &self,
         loader: &ColumnLoader,
         target: BlockPos,
         variant: BlockId,
     ) -> Option<Option<(BlockPos, BlockId)>> {
-        let Some(half) = self.rules.beds.get(variant) else {
+        let door = self.rules.form(variant).and_then(Form::other_half);
+        let bed = (self.rules.beds.get(variant)).map(|half| (half.other_pos(target), half.other));
+        let second = door.map(|(side, other)| (target.neighbour(side), other));
+        let Some((pos, other)) = second.or(bed) else {
             return Some(None);
         };
-        let head = half.other_pos(target);
-        let current = loader.block(head)?;
+        let current = loader.block(pos)?;
         let room = (current == BlockId::AIR || self.rules.is_replaceable(current))
-            && head.is_valid(self.border)
-            && !self.blocks_a_player(head, half.other);
-        room.then_some(Some((head, half.other)))
+            && pos.is_valid(self.border)
+            && !self.blocks_a_player(pos, other);
+        room.then_some(Some((pos, other)))
     }
 
     /// A bed half gone takes the other with it (without loot: the half broken gives the

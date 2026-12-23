@@ -251,7 +251,7 @@ impl Persistence {
     }
 
     fn player_data(&self, game: &Game, dimension: &DimensionId) -> Option<PlayerData> {
-        let body = *game.player_body()?;
+        let body = game.saved_body()?;
         let items = &self.content.items;
         Some(PlayerData {
             dimension: dimension.0.clone(),

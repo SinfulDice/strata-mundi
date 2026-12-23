@@ -291,3 +291,24 @@ fn a_book_message_keeps_at_most_the_pages_a_book_holds() {
     };
     assert_eq!(pages.len(), strata_core::book::MAX_PAGES);
 }
+
+#[test]
+fn signs_seats_and_displays_survive_serialization() {
+    let pos = BlockPos::new(3, 64, -7);
+    let text = SignText(["Ici", "", "{ $x }", ""].map(String::from));
+    let shows = |display| ServerMessage::BlockShows { pos, display };
+    for message in [
+        shows(Some(BlockDisplay::Sign(text.clone()))),
+        shows(Some(BlockDisplay::Items(vec![None, Some(ItemId(4)), None]))),
+        shows(None),
+        ServerMessage::Seated(Some(pos)),
+        ServerMessage::SignOpened {
+            pos,
+            text: text.clone(),
+        },
+    ] {
+        assert_eq!(round_trip(&message), message);
+    }
+    let written = ClientMessage::WriteSign { pos, text };
+    assert_eq!(round_trip(&written), written);
+}

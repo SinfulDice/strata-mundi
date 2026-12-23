@@ -7,6 +7,7 @@ use crate::app::ClientError;
 use crate::mesher::BlockTable;
 use crate::models::ModelLibrary;
 use crate::render::{PostProcess, RenderOptions, Renderer, TextureFiltering, UiPipeline};
+use crate::sign_ink::SignInk;
 use crate::ui::UiAtlas;
 use std::sync::Arc;
 use strata_core::content::Content;
@@ -43,6 +44,7 @@ impl Session {
         renderer.vertical_distance = graphics.vertical_distance;
         renderer.options = RenderOptions::from_settings(&self.applied);
         renderer.models.library = ModelLibrary::from_content(&content);
+        renderer.models.ink = SignInk::new(&content, Some(ui.font.font(1)));
         self.renderer = renderer;
         self.post = post;
         self.table = Arc::new(BlockTable::from_content(&content));

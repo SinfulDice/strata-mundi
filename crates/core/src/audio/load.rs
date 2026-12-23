@@ -30,6 +30,9 @@ pub struct SoundSetDef {
     pub step: Option<Identifier>,
     #[serde(default)]
     pub breaking: Option<Identifier>,
+    /// A door, a trapdoor or a gate opened and closed.
+    pub open: Option<Identifier>,
+    pub close: Option<Identifier>,
     #[serde(default)]
     pub place: Option<Identifier>,
     /// Falling into it (liquids).
@@ -59,6 +62,8 @@ fn ambient_chance() -> f32 {
 pub struct SoundSet {
     pub step: Option<SoundId>,
     pub breaking: Option<SoundId>,
+    pub open: Option<SoundId>,
+    pub close: Option<SoundId>,
     pub place: Option<SoundId>,
     pub enter: Option<SoundId>,
     pub swim: Option<SoundId>,
@@ -178,6 +183,8 @@ fn resolve_set(
     SoundSet {
         step: find(&def.step),
         breaking: find(&def.breaking),
+        open: find(&def.open),
+        close: find(&def.close),
         place: find(&def.place),
         enter: find(&def.enter),
         swim: find(&def.swim),

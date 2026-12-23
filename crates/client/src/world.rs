@@ -13,6 +13,7 @@ use strata_core::light::{ColumnLight, PackedLight, SectionLight};
 use strata_protocol::{MAX_VIEW_DISTANCE, MIN_VIEW_DISTANCE};
 
 mod biomes;
+mod displays;
 
 use biomes::TintCache;
 mod light;
@@ -47,6 +48,7 @@ pub struct ClientWorld {
     /// Fog colour factor of each biome, linear (read every frame).
     biome_fog: Vec<glam::Vec3>,
     tints: TintCache,
+    displays: displays::Displays,
     /// Counts the changes of blocks, to know when a cached look is stale.
     revision: u64,
 }
@@ -62,6 +64,7 @@ impl ClientWorld {
         self.columns.insert(pos, Arc::new(column));
         self.biomes.insert(pos, Arc::new(biomes));
         self.forget_tints_around(pos);
+        self.displays.forget(pos);
         self.light.remove(&pos);
         self.refresh_top(pos);
     }
@@ -71,6 +74,7 @@ impl ClientWorld {
         self.columns.remove(&pos);
         self.biomes.remove(&pos);
         self.tints.forget(pos);
+        self.displays.forget(pos);
         self.light.remove(&pos);
         self.tops.remove(&pos);
     }

@@ -26,7 +26,7 @@ fn campfire_with_apples(apples: u16) -> World {
 }
 
 fn lay(w: &mut World) {
-    w.game.use_block(&mut w.loader, FIRE);
+    w.game.use_block(&mut w.loader, FIRE, [8; 3]);
     wait(w, 2);
 }
 

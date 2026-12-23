@@ -7,6 +7,7 @@ use crate::render::{
     Renderer, Target, TextureFiltering,
 };
 use crate::settings::{GraphicsSettings, Lighting, ParticleMode};
+use crate::sign_ink::SignInk;
 use crate::sky::{SkyFrame, sky_openness};
 use crate::world::ClientWorld;
 use std::fs::File;
@@ -15,6 +16,7 @@ use std::path::{Path, PathBuf};
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
+use strata_core::font::Font;
 use strata_core::light::LightTable;
 use strata_core::sky::Moment;
 use strata_core::texture::RgbaImage;
@@ -50,6 +52,8 @@ pub struct View {
     pub cracks: Vec<(BlockPos, usize)>,
     /// The level of a light held by the camera's player (a lantern), 0 for none.
     pub held_light: u8,
+    /// The pixel font, for what is written on signs.
+    pub sign_font: Option<Font>,
 }
 
 /// Particles frozen at one moment: a block broken at the start, then `seconds` of
@@ -144,6 +148,13 @@ pub fn render_image(
     renderer.models.entities = world
         .entity_models(position, view.graphics.item_distance)
         .collect();
+    renderer.models.entities.extend(world.shown_items(
+        content,
+        position,
+        view.graphics.item_distance,
+    ));
+    renderer.models.ink = SignInk::new(content, view.sign_font.clone());
+    renderer.models.signs = world.written_signs(content, position, view.graphics.sign_distance);
     let table = BlockTable::from_content(content);
     if world.is_inside_opaque(view.camera.position, &table) {
         tracing::warn!(

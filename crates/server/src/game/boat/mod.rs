@@ -98,6 +98,7 @@ impl Game {
     /// Sits the player in `boat` (already checked to be free).
     pub(super) fn mount(&mut self, boat: Entity) {
         let player = self.player;
+        self.leave_seat();
         let Some(seat) = self.ecs.boats.get_mut(boat) else {
             return;
         };
@@ -111,8 +112,11 @@ impl Game {
             .push(ServerMessage::Mounted(Some(NetEntity(boat.to_bits()))));
     }
 
-    /// Unlinks the rider from their boat, leaving the body where it is.
+    /// Unlinks the rider from their boat (or chair), leaving the body where it is.
     pub(super) fn leave_boat(&mut self, rider: Entity) -> Option<Entity> {
+        if rider == self.player {
+            self.leave_seat();
+        }
         let boat = self.ecs.mounts.remove(rider)?;
         if let Some(seat) = self.ecs.boats.get_mut(boat) {
             seat.pilot = None;

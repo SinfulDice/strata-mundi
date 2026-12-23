@@ -35,7 +35,7 @@ fn sleeping(w: &World) -> bool {
 
 fn sleep_the_night(w: &mut World) -> bool {
     w.game.set_daylight(0.0);
-    w.game.use_block(&mut w.loader, SPOT);
+    w.game.use_block(&mut w.loader, SPOT, [8; 3]);
     assert!(sleeping(w));
     wait(w, 100);
     w.game.take_morning()
@@ -83,6 +83,6 @@ fn a_tent_keeps_a_bed_already_set() {
 fn a_tent_is_slept_in_only_at_night() {
     let mut w = camp("strata:tent");
     w.game.set_daylight(1.0);
-    w.game.use_block(&mut w.loader, SPOT);
+    w.game.use_block(&mut w.loader, SPOT, [8; 3]);
     assert!(!sleeping(&w));
 }

@@ -5,8 +5,8 @@ use crate::mining_rules::MiningRules;
 use std::sync::Arc;
 use strata_core::bag::Bags;
 use strata_core::content::{
-    BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, FurnaceDef, Item,
-    ItemAction, ItemId, Registry, StationDef, XpOrbDef,
+    BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, Form, FurnaceDef,
+    Item, ItemAction, ItemId, Registry, StationDef, XpOrbDef,
 };
 use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
@@ -27,6 +27,7 @@ use tables::{block_items, xp_orb_entity};
 pub struct BlockRules {
     /// What each block stops bodies with.
     shapes: Vec<Shape>,
+    forms: Vec<Option<Form>>,
     placeable: Vec<bool>,
     breakable: Vec<bool>,
     replaceable: Vec<bool>,
@@ -70,6 +71,8 @@ pub struct BlockRules {
     /// The two halves of each bed.
     pub beds: Arc<strata_core::content::Beds>,
     gravestone: Option<BlockId>,
+    /// What a flower pot takes.
+    pub potted: Arc<[ItemId]>,
     /// What adventure mode lets a player break and place.
     pub adventure: Arc<strata_core::content::AdventureRights>,
     /// The name of each block's family (statistics).
@@ -86,6 +89,7 @@ impl BlockRules {
     pub fn new(content: &Content) -> Self {
         Self {
             shapes: content.barriers(),
+            forms: content.blocks.iter().map(|(_, _, b)| b.form).collect(),
             placeable: content
                 .blocks
                 .iter()
@@ -161,6 +165,7 @@ impl BlockRules {
                     .map(|(id, _, _)| content.block_name(id).cloned())
                     .collect(),
             ),
+            potted: content.potted_plants().into(),
             gravestone: (content.survival.rules.gravestone.as_ref())
                 .and_then(|id| content.blocks.key(id)),
             updates: Arc::new(UpdateRules::new(content)),
@@ -177,6 +182,11 @@ impl BlockRules {
         (self.shapes.get(usize::from(block.0)))
             .copied()
             .unwrap_or(Shape::Empty)
+    }
+
+    /// Its family of forms (door, sign, shelf…) and its state in it.
+    pub fn form(&self, block: BlockId) -> Option<Form> {
+        self.forms.get(usize::from(block.0)).copied().flatten()
     }
 
     /// Placing while aiming at it replaces it (plants).

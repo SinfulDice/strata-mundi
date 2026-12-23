@@ -59,11 +59,12 @@ pub struct ScreenDefs {
     pub death: ScreenDef,
     pub statistics: ScreenDef,
     pub book: ScreenDef,
+    pub sign: ScreenDef,
     pub advancements: ScreenDef,
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 21] {
+    fn all(&self) -> [&ScreenDef; 22] {
         [
             &self.hud,
             &self.inventory,
@@ -85,6 +86,7 @@ impl ScreenDefs {
             &self.death,
             &self.statistics,
             &self.book,
+            &self.sign,
             &self.advancements,
         ]
     }
@@ -133,6 +135,7 @@ impl UiAssets {
             death: read("death")?,
             statistics: read("statistics")?,
             book: read("book")?,
+            sign: read("sign")?,
             advancements: read("advancements")?,
         };
         let theme = read_or_report(&ui_dir.join("theme.ron"), errors);

@@ -3,7 +3,8 @@
 
 use bytemuck::{Pod, Zeroable};
 use glam::{DVec3, Vec2, Vec3};
-use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox};
+use std::collections::BTreeMap;
+use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox, RenderKind};
 use strata_core::light::{MAX_LIGHT, PackedLight};
 use strata_core::shape::{Shape, UNIT};
 
@@ -58,18 +59,28 @@ struct ModelMesh {
     radius: f32,
 }
 
-/// What is drawn: an entity's own model, or an item lying on the ground.
+/// What is drawn: an entity's own model, or an item lying on the ground, laid on a shelf
+/// or planted in a pot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelKind {
     Entity(EntityTypeId),
     Item(ItemId),
+    Shown(ItemId),
+    Potted(ItemId),
 }
+
+/// Items on shelves are a little larger than those on the ground.
+const SHOWN_SCALE: f32 = 1.25;
+/// Width of a potted plant's crossed planes, and of a thicker one (a cactus).
+const POTTED_PLANT: f32 = 10.0 * SIXTEENTH;
+const POTTED_BLOCK: f32 = 5.0 * SIXTEENTH;
 
 /// The models of every entity type and of every item on the ground.
 #[derive(Debug, Clone, Default)]
 pub struct ModelLibrary {
     meshes: Vec<ModelMesh>,
     items: Vec<ModelMesh>,
+    potted: BTreeMap<ItemId, ModelMesh>,
 }
 
 impl ModelLibrary {
@@ -90,19 +101,27 @@ impl ModelLibrary {
             .iter()
             .map(|(_, _, item)| item_mesh(content, item.kind))
             .collect();
-        Self { meshes, items }
+        let potted = (content.potted_plants().iter())
+            .filter_map(|&item| Some((item, potted_mesh(content, content.items.get(item)?.kind))))
+            .collect();
+        Self {
+            meshes,
+            items,
+            potted,
+        }
     }
 
     fn mesh(&self, kind: ModelKind) -> Option<&ModelMesh> {
         match kind {
             ModelKind::Entity(kind) => self.meshes.get(usize::from(kind.0)),
-            ModelKind::Item(item) => self.items.get(usize::from(item.0)),
+            ModelKind::Potted(item) => self.potted.get(&item),
+            ModelKind::Item(item) | ModelKind::Shown(item) => self.items.get(usize::from(item.0)),
         }
     }
 
     /// Radius of the sphere around the origin that holds the model.
     pub fn radius(&self, kind: ModelKind) -> Option<f32> {
-        self.mesh(kind).map(|mesh| mesh.radius)
+        (self.mesh(kind)).map(|mesh| mesh.radius * scale_of(kind))
     }
 
     /// Appends the triangles of `kind` at `pose`, lit by `light`, relative to `camera`.
@@ -118,9 +137,10 @@ impl ModelLibrary {
             return;
         };
         let origin = (pose.position - camera).as_vec3();
+        let scale = scale_of(kind);
         let (sin, cos) = pose.yaw.sin_cos();
         out.extend(mesh.corners.iter().map(|corner| {
-            let p = corner.position;
+            let p = corner.position * scale;
             // Turns the model's front (-Z) towards the yaw: (0, -1) → (sin, -cos).
             let turned = Vec3::new(p.x * cos - p.z * sin, p.y, p.x * sin + p.z * cos);
             ModelVertex {
@@ -131,6 +151,47 @@ impl ModelLibrary {
                 light,
             }
         }));
+    }
+}
+
+fn scale_of(kind: ModelKind) -> f32 {
+    match kind {
+        ModelKind::Shown(_) => SHOWN_SCALE,
+        _ => 1.0,
+    }
+}
+
+/// A plant in its pot: two crossed planes, or a small block for one that is not flat.
+fn potted_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
+    let ItemKind::Block(id) = kind else {
+        return item_mesh(content, kind);
+    };
+    let Some(block) = content.blocks.get(id) else {
+        return ModelMesh::default();
+    };
+    let layers = block.faces.map(|face| u32::from(face.0));
+    if block.render != RenderKind::Cross {
+        let half = POTTED_BLOCK / 2.0;
+        let stem = (
+            Vec3::new(-half, 0.0, -half),
+            Vec3::new(half, POTTED_PLANT, half),
+        );
+        return mesh_between(&[stem], layers, 1.0);
+    }
+    let half = POTTED_PLANT / 2.0 * std::f32::consts::FRAC_1_SQRT_2;
+    let plane = |z: f32| {
+        let corner = |side: f32, up: f32| Corner {
+            position: Vec3::new(side * half, up * POTTED_PLANT, side * z * half),
+            uv: Vec2::new(0.5 + side * 0.5, 1.0 - up),
+            shade: 1.0,
+            layer: layers[2],
+        };
+        let quad = [(-1.0, 0.0), (1.0, 0.0), (1.0, 1.0), (-1.0, 1.0)];
+        [0, 1, 2, 0, 2, 3].map(|i: usize| corner(quad[i].0, quad[i].1))
+    };
+    ModelMesh {
+        corners: [plane(1.0), plane(-1.0)].concat(),
+        radius: POTTED_PLANT * 1.2,
     }
 }
 
@@ -260,7 +321,7 @@ mod tests {
         }];
         ModelLibrary {
             meshes: vec![mesh(&boxes, [3; 6], 1.0)],
-            items: Vec::new(),
+            ..ModelLibrary::default()
         }
     }
 

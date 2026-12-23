@@ -154,6 +154,14 @@ impl Session {
                 }
                 return Ok(());
             }
+            UiAction::WriteSign { pos, text } => {
+                if let Stage::Playing(world) = &self.stage {
+                    world
+                        .connection
+                        .send(ClientMessage::WriteSign { pos, text });
+                }
+                return Ok(());
+            }
             UiAction::Respawn => {
                 if let Stage::Playing(world) = &self.stage {
                     world.connection.send(ClientMessage::Respawn);

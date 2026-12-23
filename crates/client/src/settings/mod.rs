@@ -15,7 +15,7 @@ pub use game::{GameSettings, MAX_PLAYER_NAME};
 pub use graphics::{
     ANISOTROPY, AUTO_THREADS, BIOME_BLEND, BRIGHTNESS, CloudMode, DEFAULT_BRIGHTNESS, FOV,
     GraphicsSettings, ITEM_DISTANCE, Lighting, MapPreview, ParticleMode, Preset, RENDER_DISTANCE,
-    RENDER_SCALE, VERTICAL_DISTANCE, Vegetation, default_worker_threads,
+    RENDER_SCALE, SIGN_DISTANCE, VERTICAL_DISTANCE, Vegetation, default_worker_threads,
 };
 pub use interface::{ColorFilter, FontChoice, InterfaceSettings, MAX_SCALE};
 pub use sound::{MusicFrequency, SoundSettings, SpatialAudio, VOLUME};

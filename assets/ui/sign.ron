@@ -1,0 +1,20 @@
+// A sign being written, above the on-screen keyboard: its four lines as plain text fields.
+Screen(
+    root: [
+        Shade,
+        Panel(
+            id: "window",
+            anchor: Top,
+            at: (0, 6),
+            size: (196, 112),
+            children: [
+                Label(id: "heading", anchor: Top, at: (0, 5), text: "ui-sign-heading"),
+                TextField(id: "line_0", anchor: Top, at: (0, 20), size: (172, 13), placeholder: "ui-sign-line"),
+                TextField(id: "line_1", anchor: Top, at: (0, 36), size: (172, 13), placeholder: "ui-sign-line"),
+                TextField(id: "line_2", anchor: Top, at: (0, 52), size: (172, 13), placeholder: "ui-sign-line"),
+                TextField(id: "line_3", anchor: Top, at: (0, 68), size: (172, 13), placeholder: "ui-sign-line"),
+                Button(id: "done", anchor: Bottom, at: (0, -5), size: (120, 16), text: "ui-sign-done"),
+            ],
+        ),
+    ],
+)

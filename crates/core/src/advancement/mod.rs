@@ -58,6 +58,16 @@ pub enum SleepPlace {
     Anywhere,
 }
 
+/// What furniture is good for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub enum Furnishing {
+    Sit,
+    WriteSign,
+    /// Every place of a shelf taken.
+    FillShelf,
+    PotPlant,
+}
+
 /// One condition of an advancement, resolved.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Criterion {
@@ -91,6 +101,7 @@ pub enum Criterion {
     /// Feet at this height or higher.
     Above(i32),
     Sleep(SleepPlace),
+    Furnish(Furnishing),
     /// An upgrade put in an item at the anvil.
     Upgrade,
     /// A set bonus reached.
@@ -127,6 +138,7 @@ pub enum Trigger {
     Dimension,
     Height,
     Sleep,
+    Furnish,
     Upgrade,
     SetBonus,
     Level,
@@ -153,6 +165,7 @@ impl Criterion {
             Self::Dimension(_) => Trigger::Dimension,
             Self::Below(_) | Self::Above(_) => Trigger::Height,
             Self::Sleep(_) => Trigger::Sleep,
+            Self::Furnish(_) => Trigger::Furnish,
             Self::Upgrade => Trigger::Upgrade,
             Self::SetBonus => Trigger::SetBonus,
             Self::Level(_) => Trigger::Level,

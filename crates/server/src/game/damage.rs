@@ -35,6 +35,7 @@ impl Game {
             self.last_harm = Some(kind.clone());
             self.count_health("damage_taken", dealt);
             self.wake_up();
+            self.ask_to_stand();
             if def.is_some_and(|d| d.armor) && defences.protection > 0 {
                 self.wear_armor(amount);
             }

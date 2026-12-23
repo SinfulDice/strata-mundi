@@ -1,7 +1,7 @@
 //! One player's progress: the advancements made, the criteria met toward the others,
 //! and how an event moves them on.
 
-use super::{AdvancementId, Advancements, Criterion, SleepPlace, Trigger};
+use super::{AdvancementId, Advancements, Criterion, Furnishing, SleepPlace, Trigger};
 use crate::content::{EntityTypeId, ItemId, RecipeId};
 use crate::id::Identifier;
 use crate::stats::Statistics;
@@ -29,6 +29,7 @@ pub enum Event<'a> {
     /// The height of the player's feet.
     Height(i32),
     Slept(SleepPlace),
+    Furnished(Furnishing),
     Upgraded,
     SetBonus,
     Level(u32),
@@ -55,6 +56,7 @@ impl Event<'_> {
             Self::Dimension(_) => Trigger::Dimension,
             Self::Height(_) => Trigger::Height,
             Self::Slept(_) => Trigger::Sleep,
+            Self::Furnished(_) => Trigger::Furnish,
             Self::Upgraded => Trigger::Upgrade,
             Self::SetBonus => Trigger::SetBonus,
             Self::Level(_) => Trigger::Level,
@@ -253,6 +255,7 @@ fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifie
         (Criterion::Sleep(want), Event::Slept(place)) => {
             *want == SleepPlace::Anywhere || *want == place
         }
+        (Criterion::Furnish(want), Event::Furnished(done)) => *want == done,
         (Criterion::Upgrade, Event::Upgraded) | (Criterion::SetBonus, Event::SetBonus) => true,
         (Criterion::Level(level), Event::Level(at)) => at >= *level,
         (

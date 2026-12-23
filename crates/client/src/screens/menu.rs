@@ -21,8 +21,10 @@ use crate::inventory::ClientInventory;
 use crate::settings::Settings;
 use crate::ui::{Rect, ScreenDef, ScreenDefs, ScreenModel};
 use strata_core::content::Content;
+use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::knowledge::ItemKnowledge;
+use strata_core::sign_text::SignText;
 use strata_protocol::{NewWorld, OpenedContainer, WorldSummary};
 
 /// Outside a game (and in tests), nothing is hidden.
@@ -68,6 +70,8 @@ pub enum Menu {
     Advancements(super::advancements::AdvancementsState),
     /// A book in hand, read or written.
     Book(super::book::BookState),
+    /// A sign being written.
+    Sign(super::sign::SignState),
 }
 
 impl Menu {
@@ -94,6 +98,7 @@ impl Menu {
             Self::Statistics(_) => &defs.statistics,
             Self::Advancements(_) => &defs.advancements,
             Self::Book(_) => &defs.book,
+            Self::Sign(_) => &defs.sign,
         }
     }
 
@@ -148,6 +153,10 @@ pub enum UiAction {
     Respawn,
     /// The statistics screen opened: ask the server for them.
     AskStatistics,
+    WriteSign {
+        pos: BlockPos,
+        text: SignText,
+    },
 }
 
 /// What every model may read or change besides its own state.
@@ -316,6 +325,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             shared,
         }),
         Menu::Book(state) => Box::new(super::book::BookModel { state, shared }),
+        Menu::Sign(state) => Box::new(super::sign::SignModel { state, shared }),
         Menu::Advancements(state) => Box::new(super::advancements::AdvancementsModel {
             state,
             progress: shared.progress,

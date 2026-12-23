@@ -19,7 +19,8 @@ pub const SLEEP_TICKS: u32 = 20;
 
 /// Applies each player's queued inputs with the shared physics, at the pace of the clock,
 /// and records the last input sequence applied; a click waiting for the input just applied
-/// stops the tick's inputs there. A riding player's inputs steer the boat instead; a new
+/// stops the tick's inputs there. A player sitting on a chair stays there
+/// (jumping or sneaking asks to get up). A riding player's inputs steer the boat instead; a new
 /// sneak press asks to get off, returned for the caller to settle.
 pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
     let mut dismounts = Vec::new();
@@ -40,18 +41,18 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
             let pressed_sneak = input.sneak && !control.sneaking;
             control.sneaking = input.sneak;
             let health = ecs.healths.get_mut(entity);
-            match boat.as_deref_mut() {
-                Some(boat) => {
-                    boat.controls = steering(&input);
-                    if let Some(health) = health {
-                        health.fall_peak = None;
-                    }
+            if let Some(seat) = control.seat.as_mut() {
+                // The body stays where `seats_tick` puts it.
+                seat.leaving |= pressed_sneak || input.jump;
+            } else if let Some(boat) = boat.as_deref_mut() {
+                boat.controls = steering(&input);
+                if let Some(health) = health {
+                    health.fall_peak = None;
                 }
-                None => {
-                    let before = *body;
-                    step(body, &input, &control.movement, terrain);
-                    track_effort(control, health, (&before, body), &input, terrain);
-                }
+            } else {
+                let before = *body;
+                step(body, &input, &control.movement, terrain);
+                track_effort(control, health, (&before, body), &input, terrain);
             }
             control.last_sequence = sequence;
             control.look = [input.yaw, input.pitch];
@@ -65,13 +66,16 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
             if click_waits {
                 break;
             }
+            if control.seat.is_some_and(|seat| seat.leaving) {
+                break;
+            }
             if boat.is_some() && pressed_sneak {
                 dismounts.push(entity);
                 break;
             }
         }
         control.idle_ticks = if applied { 0 } else { control.idle_ticks + 1 };
-        if control.idle_ticks > IDLE_TICKS {
+        if control.idle_ticks > IDLE_TICKS && control.seat.is_none() {
             match boat {
                 Some(boat) => boat.controls = BoatControls::default(),
                 None => {

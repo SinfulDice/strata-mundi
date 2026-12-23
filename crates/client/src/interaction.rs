@@ -98,7 +98,8 @@ impl BlockInfo {
         self.climbable.get(usize::from(block.0)) == Some(&true)
     }
 
-    /// Containers, work stations, furnaces and places to sleep: right click uses them.
+    /// Containers, work stations, furnaces, places to sleep, doors, chairs, signs… : right
+    /// click uses them.
     pub fn is_usable(&self, block: BlockId) -> bool {
         let bed = self.content.beds.get(block).is_some();
         self.content.blocks.get(block).is_some_and(|def| {
@@ -106,6 +107,7 @@ impl BlockInfo {
                 || def.container.is_some()
                 || def.station.is_some()
                 || def.furnace.is_some()
+                || def.form.is_some_and(|form| form.kind.is_used())
         })
     }
 
@@ -280,7 +282,7 @@ impl Interaction {
         }
         let action = if hotbar.creative && triggered(Action::Attack) {
             Some(WorldAction::Break { pos: target.block })
-        } else if triggered(Action::Use) {
+        } else if triggered(Action::Use) && (!aims_usable || input.is_held(Action::Sneak)) {
             let block = hotbar.selected().and_then(|item| info.block_of(item))?;
             if self.adventure && !info.adventure.may_place(block) {
                 return None;
@@ -353,7 +355,10 @@ impl Interaction {
             return None;
         }
         self.cooldown = REPEAT_DELAY;
-        Some(WorldAction::UseBlock { pos: target.block })
+        Some(WorldAction::UseBlock {
+            pos: target.block,
+            at: target.at,
+        })
     }
 
     /// Right click with a bag in hand opens it; sneaking, it is put down against the

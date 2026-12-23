@@ -46,6 +46,7 @@ pub fn write_texture_sheet(
         particles: Default::default(),
         cracks: Vec::new(),
         held_light: 0,
+        sign_font: None,
     };
     let scene = render_image(content, preview, &view)?;
     sheet.draw(&scene, GAP, GAP + rows * (TILE + GAP));

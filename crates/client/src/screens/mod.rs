@@ -24,6 +24,7 @@ mod menu;
 mod options;
 mod pause;
 mod pointer;
+mod sign;
 mod slot_input;
 mod slots;
 mod station_lists;

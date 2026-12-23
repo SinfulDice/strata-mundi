@@ -202,7 +202,7 @@ fn actions_in_the_world_meet_their_criteria() {
     assert!(made(&w, "strata:deep"), "the player stands at 64");
     let fire = BlockPos::new(8, 64, 5);
     put_block(&mut w, fire, "strata:campfire");
-    w.game.use_block(&mut w.loader, fire);
+    w.game.use_block(&mut w.loader, fire, [8; 3]);
     wait(&mut w, 800);
     assert!(made(&w, "strata:campfire_meal"));
 }

@@ -9,6 +9,7 @@ pub use entity::{Entities, Entity};
 pub use storage::Storage;
 
 use crate::game::{CraftWindow, OpenWindow};
+use glam::DVec3;
 use std::collections::{BTreeSet, VecDeque};
 use strata_core::content::{BlockId, EntityTypeId, Face, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
@@ -162,6 +163,20 @@ pub struct PlayerControl {
     pub last_attack: Option<u64>,
     /// In bed: the bed's foot and the ticks slept.
     pub sleeping: Option<(BlockPos, u16)>,
+    /// Sitting on a chair.
+    pub seat: Option<Seat>,
+    /// The sign the server let them write on, until they do.
+    pub writing: Option<BlockPos>,
+}
+
+/// Where a player sits.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Seat {
+    pub chair: BlockPos,
+    /// Where they stood before: where they get up, and what a save keeps.
+    pub from: DVec3,
+    /// Asked to get up (jump, or a new sneak press).
+    pub leaving: bool,
 }
 
 /// An item held down with the use button (`StartUse`), consumed once `needed` ticks pass.
@@ -228,6 +243,8 @@ impl PlayerControl {
             input_budget: 0,
             idle_ticks: 0,
             look: [0.0; 2],
+            seat: None,
+            writing: None,
             last_action: None,
             actions: VecDeque::new(),
             sneaking: false,

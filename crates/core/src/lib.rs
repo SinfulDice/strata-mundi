@@ -31,6 +31,7 @@ pub mod physics;
 pub mod raycast;
 pub mod rng;
 pub mod shape;
+pub mod sign_text;
 pub mod sky;
 pub mod stats;
 pub mod storage;

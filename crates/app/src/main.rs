@@ -200,6 +200,7 @@ fn screenshot(
             .map(|&[x, y, z, stage]| (BlockPos::new(x, y, z), stage.unsigned_abs() as usize))
             .collect(),
         held_light: held_light(&loaded.content, args.hold.as_ref()),
+        sign_font: Some(loaded.ui.font.font(1)),
     };
     Ok(capture(&loaded.content, &mut world, &view, path)?)
 }
