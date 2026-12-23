@@ -1,6 +1,6 @@
 (
     format: 1,
-    game_version: "0.2.1",
+    game_version: "0.3.0",
     name: "Test 3 diamant",
     seed: 9432137903011941879,
     seed_text: "strata-test",

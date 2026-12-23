@@ -1278,7 +1278,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - Hypothèses du joueur moyen (`player.rs`) et tolérance (facteur 1,5) écrites **avant** le premier calcul de progression, puis laissées telles quelles.
 - « Palier atteint » = pioche, hache, pelle, épée et armure de plates. Le document de règles ne le précise pas ; **à confirmer par l'utilisateur**, car le verdict en dépend.
-- **Définition retenue pour l'instant** : équipement complet (l'utilisateur pourra en changer). Résultats après la revue : voir D156.
+- **Définition retenue pour l'instant** : équipement complet (l'utilisateur pourra en changer). Résultats actuels : 0,86 h (fer) et 4,22 h (diamant), voir D156 ; les premiers chiffres (0,94 h et 3,67 h) dataient d'avant la revue.
 - Signalé à la première version, traité par D154 et D155 : objets sans source, ensemble de diamant au-dessus du plafond.
 
 ## D153 — Mondes de test (v0.3, jalon 17)
@@ -1324,3 +1324,12 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Résultat** : fer 0,86 h (cible 1 h), diamant 4,22 h (cible 5 h), équipement complet. Première pioche : 0,17 h et 1,3 h.
 - L'estimation reste sensible au joueur : de 2,86 h (grottes seules) à 8,34 h (tunnels seuls) pour le diamant.
 - Le monde d'une graine change (test `golden` mis à jour) : dans un monde existant, seules les colonnes pas encore visitées ont la nouvelle rareté.
+
+## D157 — Manques comblés avant la clôture (v0.3, jalon 18a)
+
+- **Test de bout en bout** : `server/integrated/diamond_tests.rs` joue du monde neuf à la pioche en diamant par les messages du client (`ClientMessage`), commandes interdites. Seul le terrain est préparé ; l'inventaire n'est jamais touché.
+- **Options sans effet** : `monsters`, `away_death`, `discover_spells` et `discover_bestiary` quittent l'écran de création et `/gamerule`. Les champs restent dans `WorldMeta` : aucune sauvegarde ne change. À remontrer avec leur contenu (v0.4, v0.9, v0.10).
+- **`discover_lore`** : « tout connu » ajoute au journal envoyé au client les notes non lues, à la suite. Le journal sauvegardé ne contient que les notes lues. Le créatif connaît tout, notes comprises.
+- **Recettes apprises par l'arbre** : tout objet que l'arbre demande de fabriquer est connu d'emblée, appris (page ou récompense) ou décrit dans l'indice. Un test le vérifie. Une récompense de plusieurs recettes n'affiche que leur nombre. Dans un monde commencé avant, un progrès déjà accompli ne redonne pas sa récompense : l'expérimentation reste possible.
+- **Écran des progrès** : état et récompense sur deux lignes séparées ; ensemble, ils débordaient sur l'indice.
+- **Annonces de savoir** : au-delà d'un nom, « … (et 3 de plus) ». La liste entière sortait de l'écran après `/kit iron` ; le journal les nomme toutes.

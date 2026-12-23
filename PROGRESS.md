@@ -3,7 +3,7 @@
 ## État
 
 - **Version en cours** : v0.3 — Survie. Détail : `docs/versions/v0.3.md`.
-- **Jalon en cours** : 17 — Outils d'équilibrage
+- **Jalon en cours** : 18 — Clôture
   - [x] J1 Objets et inventaire (piles, durabilité, métadonnées, 27+9+4+1, glisser-déposer, tri, verrouillage, dépôt rapide, recherche, objets lâchés, coffres, tonneaux)
   - [x] J2 Récolte (temps de casse, fissures, tables de butin, outil requis)
   - [x] J3 Craft (2×2, établi, recettes en pack, livre de recettes, fours/fumoir/haut fourneau, tailleur de pierre, fours améliorables)
@@ -46,7 +46,7 @@
   - [x] J14 Camp de départ : camp en pack (`start_camp.ron`) posé une fois par le serveur près du point d'apparition (terrain plat et sec, déterministe, bois des sièges selon le biome), option de monde « Camp de départ » (survie et aventure, pas en créatif), coffre (pain, pommes, outils en bois, torches, pages survie/bivouac/orientation, note de Sanatrix, carte griffonnée vers le gisement de fer ou cuivre le plus proche), tente = réapparition sans lit, messages signés (`signers/`, `messages/`, notes lisibles gardées, onglet Notes du journal, lignes au réveil dont une de Somnifer), repères camp et lieu marqué, cuisson sur le feu de camp (`grills/`), D123-D126, `docs/explications/camp-de-depart.md`, wiki « Camp de départ »
     - Note pour J15 : progrès possibles « lire une note », « cuire sur un feu de camp », « dormir dans un lit » (remplace la tente du camp). Note pour v0.7 : la cible de la carte (`hint` de `start_camp.ron`) peut devenir le premier village ; textes du camp et des notes `[LORE À ÉCRIRE]` (emplacements.md). Note : la nourriture posée sur un feu n'est pas dessinée ; la capture ultra du coffre précède la ligne « Clic droit en main » de l'infobulle (visible sur la DS) ; taper la graine sous Xvfb n'a pas marché (captures sur graines au hasard).
     - Revue du J14 faite (voir « Revue du J14 » sous D126) : `camp_laid`, meilleur emplacement et feuilles coupées, provisions dans le sac sans emplacement, tente optionnelle vérifiée à l'arrivée, carte avec dimension, gril robuste, modules < 400 lignes. Note pour v1.0 : camp rangé au niveau du monde (dette multijoueur, D124).
-  - [x] J15 Arbre de progrès : progrès en pack (`advancement_tabs/`, `advancements/`, 48 progrès dans l'onglet Survie, deux racines : premier bois et note du camp), conditions génériques (objet/tag obtenu, fabriqué, posé, cassé, cuit, grillé, consommé, porté, étudié, note lue, recette apprise, biome(s), dimension, hauteur, sommeil, amélioration, set, niveau, frapper/vaincre, statistique), parents validés (cycles, autre onglet), cachés, récompenses uniques ; évaluation serveur par événements + contrôle d'une seconde seulement si une condition périodique attend ; écran en arbre (zoom, défilement, clavier/souris/manette), touche L et onglet du journal, encart d'annonce (réglage), règle `advancements`, créatif tout visible sans état, sauvegarde par joueur (anciens mondes vides), wiki « Progrès », D127-D130, `docs/explications/arbre-de-progres.md`
+  - [x] J15 Arbre de progrès : progrès en pack (`advancement_tabs/`, `advancements/`, 59 progrès à la clôture dans l'onglet Survie, deux racines : premier bois et note du camp), conditions génériques (objet/tag obtenu, fabriqué, posé, cassé, cuit, grillé, consommé, porté, étudié, note lue, recette apprise, biome(s), dimension, hauteur, sommeil, amélioration, set, niveau, frapper/vaincre, statistique), parents validés (cycles, autre onglet), cachés, récompenses uniques ; évaluation serveur par événements + contrôle d'une seconde seulement si une condition périodique attend ; écran en arbre (zoom, défilement, clavier/souris/manette), touche L et onglet du journal, encart d'annonce (réglage), règle `advancements`, créatif tout visible sans état, sauvegarde par joueur (anciens mondes vides), wiki « Progrès », D127-D130, `docs/explications/arbre-de-progres.md`
     - Note pour v0.4 : appeler `progress(Event::Defeated(kind))` à la mort d'un mob (aucun appelant aujourd'hui) ; ajouter les onglets Aventure, Mécanique, Magie, Dimensions par fichiers `advancement_tabs/`. Note : pas de commande `/advancement` ; l'encart n'apparaît pas en spectateur ; « dormir dans un lit » ne dépend pas de la tente du camp (abri = `Sleep(Shelter)`).
     - Revue du J15 faite (voir « Revue du J15 » sous D130) : sacs comptés, validation des noms, recettes connues, tag `strata:foods`, rattrapage des anciens mondes par les statistiques, un seul `Progress` au chargement, cache et taille de vue, pluriels Fluent (nombres entiers), touches dans les indices, option à la création, captures DS en vrai 800 × 480 (`xdotool windowsize`, la fenêtre ignore `--size`).
   - [x] J16 Construction et décoration (familles de blocs, ≥ 200 blocs)
@@ -62,8 +62,28 @@
     - [x] J16c couleurs et art : 16 teintures (toutes accessibles, testé), laine, tapis, terre cuite, béton (poudre durcie par l'eau) et verre en 16 couleurs teintées au rendu, 11 tableaux, bannières à motifs et métier à bannières ; 497 blocs posables, 6 001 états, 634 couches ; D139-D143, `docs/explications/couleurs-et-art.md`, wiki « Couleurs »
       - Note pour J17 : l'export doit lire les blocs générés par les familles (`Content::items` après chargement, pas les fichiers) et suivre les seize couleurs comme un groupe ; les coûts sont dans `equilibrage.md`.
       - Note pour v0.4 : les moutons remplacent le métier à tisser comme source de laine (`strata:wool`). Restent : lits colorés, motifs sur la bannière au sol ou en main, dos des bannières uni. Le bloc « gorgé d'eau » (J16a) et la porte en fer (D134) sont toujours à faire.
-  - [ ] J17 Outils d'équilibrage (crate `balance`)
+  - [x] J17 Outils d'équilibrage : crate `balance`, `/kit`, `/know all`, seau, briquet, lanterne, silex en survie (D150-D156), `docs/explications/outils-equilibrage.md`
   - [ ] J18 Clôture
+    - [x] J18a Manques avant clôture : test de bout en bout jusqu'à la pioche en diamant, tests d'effet des options, options sans contenu retirées de l'écran, `docs/explications/equilibrage.md`, recettes enseignées par l'arbre, version 0.3.0 (D157)
+    - [ ] J18b Procédure « Fin de version » (critères un par un, visual-tester, perf-check, wiki strict, rapport, allègement de ce fichier, tag `v0.3.0`)
+    - Note pour v0.4 : remontrer les options `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`) ; v0.9 : `discover_spells` ; v0.10 : `away_death`.
+
+## À trancher par l'utilisateur
+
+- **Palier « atteint »** : équipement complet (retenu pour l'instant) ou première pioche ? Les estimations sont dans la cible dans le premier cas, trop courtes dans le second (D152, D156).
+- **Note à la lune** : son emplacement (deuxième note du coffre du camp) et son texte.
+- **Les deux notes** : noms « Note à la feuille » et « Note à la lune », et leurs symboles (serpent autour d'une feuille, œil fermé sous un croissant de lune).
+
+## Blocages
+
+Aucun.
+
+## Reports
+
+- **v0.4** : saignement donné par des armes ; revue de la protection à 3 % par point face aux monstres (D155).
+- **v0.10 (Infernum)** : source de la pierre lumineuse (D154).
+- **Sans version fixée** : blocs gorgés d'eau (tâche à part, voir la revue du J16a) ; lits colorés ; motifs d'une bannière au sol ou en main ; nourriture dessinée sur le feu de camp ; tente en 3D ; lumière tenue qui traverse les murs (D116).
+- **À vérifier sur une vraie machine** : DX12 (D103) ; 634 couches de textures.
 
 ## Défauts signalés
 

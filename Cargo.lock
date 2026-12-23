@@ -368,7 +368,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "balance"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3357,7 +3357,7 @@ checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "strata-app"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3379,7 +3379,7 @@ dependencies = [
 
 [[package]]
 name = "strata-client"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "arboard",
  "bytemuck",
@@ -3406,7 +3406,7 @@ dependencies = [
 
 [[package]]
 name = "strata-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "criterion",
  "fluent-bundle",
@@ -3424,7 +3424,7 @@ dependencies = [
 
 [[package]]
 name = "strata-protocol"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "postcard",
  "serde",
@@ -3433,7 +3433,7 @@ dependencies = [
 
 [[package]]
 name = "strata-server"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "crossbeam-channel",
@@ -3451,7 +3451,7 @@ dependencies = [
 
 [[package]]
 name = "strata-worldgen"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "criterion",
  "fastnoise-lite",
@@ -4429,7 +4429,7 @@ dependencies = [
 
 [[package]]
 name = "wikigen"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "clap",

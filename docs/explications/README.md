@@ -61,6 +61,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 50. [Menuiserie et meubles](menuiserie-et-meubles.md) : portes, panneaux écrits, chaises, étagères et pots.
 51. [Couleurs, tableaux et bannières](couleurs-et-art.md) : teintures, blocs en seize couleurs, tableaux et motifs.
 52. [Outils d'équilibrage](outils-equilibrage.md) : crate `balance`, tableaux CSV, rapport, estimation de progression, mondes de test.
+53. [Équilibrage de départ](equilibrage.md) : cibles de durée, temps estimés jusqu'au fer et au diamant, valeurs de départ, protection à 3 % par point, ce qui reste à valider.
 
 Les autres systèmes (chunks, génération, packs, sauvegarde, interface, réglages…) ont leur fichier dès qu'ils apparaissent.
 

@@ -5,6 +5,7 @@
         (id: "0.1.0", date: "2026-10-29"),
         (id: "0.2.0", date: "2026-11-11"),
         (id: "0.2.1", date: "2026-11-13"),
+        (id: "0.3.0", date: "2026-12-23"),
     ],
     entries: {
         "mechanics/starting-camp": [(version: "0.3.0", change: Added)],
