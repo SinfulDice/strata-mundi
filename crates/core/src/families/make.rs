@@ -15,6 +15,8 @@ use crate::texture::TextureRecipe;
 const SOURCE: char = '#';
 /// Texture of the upper half of a door.
 const UPPER: &str = "{}_upper";
+/// Stands for the dye in the recipe of a colour.
+const DYE: char = 'D';
 const COOKING_XP: f32 = 0.1;
 
 /// A form to make: drawn and named over `on`, crafted from `from`.
@@ -22,6 +24,8 @@ pub(super) struct Making<'a> {
     pub form_id: &'a Identifier,
     pub form: &'a BlockFormDef,
     pub material: &'a Identifier,
+    /// The material whose page and place in the lists it shares.
+    pub root: &'a Identifier,
     pub on: Identifier,
     pub from: Made,
 }
@@ -53,7 +57,8 @@ impl Expansion<'_> {
             block: block.clone(),
             form: making.form_id.clone(),
             source: on.clone(),
-            material: making.material.clone(),
+            material: making.root.clone(),
+            dye: self.dye.clone(),
         });
         self.add_recipes(making, &block);
         self.add_tags(making, &block);
@@ -144,6 +149,7 @@ impl Expansion<'_> {
                 self.add_texture(id.clone(), painted(paint, base));
                 BlockTextures::All(id.clone())
             }
+            FormTextures::Use(id) => BlockTextures::All(id.clone()),
             FormTextures::Column { end, side } => {
                 let top = named(id, "{}_top").unwrap_or_else(|| id.clone());
                 self.add_texture(top.clone(), painted(end, base.clone()));
@@ -207,8 +213,34 @@ impl Expansion<'_> {
         recipe: &FormRecipe,
         (from, into): (&Identifier, &Identifier),
     ) {
+        let source = (SOURCE, IngredientDef::Item(from.clone()));
+        self.add_grid_recipe(making.form_id, id, recipe, source, into);
+    }
+
+    /// Dyeing into `block` with `dye`.
+    pub(super) fn add_dyeing(
+        &mut self,
+        group: &Identifier,
+        block: &Identifier,
+        recipe: &FormRecipe,
+        dye: &Identifier,
+    ) {
+        if let Some(id) = named(block, "dyed_{}") {
+            let dye = (DYE, IngredientDef::Item(dye.clone()));
+            self.add_grid_recipe(group, id, recipe, dye, block);
+        }
+    }
+
+    fn add_grid_recipe(
+        &mut self,
+        group: &Identifier,
+        id: Identifier,
+        recipe: &FormRecipe,
+        (symbol, ingredient): (char, IngredientDef),
+        into: &Identifier,
+    ) {
         let mut key = recipe.key.clone();
-        key.insert(SOURCE, IngredientDef::Item(from.clone()));
+        key.insert(symbol, ingredient);
         let value = RecipeDef::Shaped {
             pattern: recipe.pattern.clone(),
             key,
@@ -219,9 +251,14 @@ impl Expansion<'_> {
         let source = self.source.to_owned();
         let recipe = GeneratedRecipe {
             recipe: Sourced { value, source },
-            group: making.form_id.clone(),
+            group: group.clone(),
         };
         self.generated.recipes.insert(id, recipe);
+    }
+
+    pub(super) fn add_tag(&mut self, tag: &Identifier, block: &Identifier) {
+        let items = self.generated.tags.entry(tag.clone()).or_default();
+        items.push(block.clone());
     }
 
     fn add_tags(&mut self, making: &Making<'_>, block: &Identifier) {
@@ -232,8 +269,7 @@ impl Expansion<'_> {
             .iter()
             .chain(of_family.into_iter().flatten())
         {
-            let items = self.generated.tags.entry(tag.clone()).or_default();
-            items.push(block.clone());
+            self.add_tag(tag, block);
         }
         for tag in &making.form.inherited_tags {
             let heirs = self.generated.heirs.entry(tag.clone()).or_default();

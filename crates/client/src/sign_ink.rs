@@ -134,6 +134,7 @@ fn place(
             layer,
             shade: 1.0,
             light,
+            tint: ModelVertex::NEUTRAL,
         };
         let [a, b, c, d] = [
             corner(stroke.min[0], stroke.min[1]),

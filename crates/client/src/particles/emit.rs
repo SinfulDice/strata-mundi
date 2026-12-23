@@ -197,7 +197,8 @@ fn block_corner(pos: BlockPos) -> DVec3 {
     DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z))
 }
 
-/// The texture of `face` and, for tinted blocks, the colour of the biome at `pos`.
+/// The texture of `face` and its colour: that of the biome at `pos` for tinted blocks, or
+/// the block's own.
 fn block_look(block: &ParticleBlock, face: Face, pos: BlockPos, world: &ClientWorld) -> Look {
     let tinted = block
         .tint
@@ -206,13 +207,12 @@ fn block_look(block: &ParticleBlock, face: Face, pos: BlockPos, world: &ClientWo
         .and_then(|tint| {
             let biome = world.biome_at(pos.x, pos.z)?;
             let tints = world.biome_tints().get(usize::from(biome.0))?;
-            Some(
-                Vec3::from(tints.get(tint.kind).factors())
-                    .powf(2.2)
-                    .to_array(),
-            )
+            Some(tints.get(tint.kind))
         })
-        .unwrap_or([1.0; 3]);
+        .or(block.paint.map(|paint| paint.tint))
+        .map_or([1.0; 3], |tint| {
+            Vec3::from(tint.factors()).powf(2.2).to_array()
+        });
     Look {
         layer: u32::from(block.texture(face).0),
         uv: [0.0, 0.0, PIECE],

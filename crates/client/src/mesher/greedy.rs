@@ -232,6 +232,9 @@ fn tinted(
     (face, frame): (Face, &FaceFrame),
     pos: Vec3i,
 ) -> FaceKey {
+    if let Some(paint) = block.paint {
+        return key.with_paint(paint);
+    }
     let Some(tint) = block.face_tint(face) else {
         return key;
     };

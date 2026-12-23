@@ -1,0 +1,9 @@
+// Glass in the colour of every dye.
+BlockFamily(
+    materials: ["strata:white_glass"],
+    colors: Some(Colors(
+        own: "strata:white",
+        recipe: Some(FormRecipe(pattern: ["###", "#D#", "###"], key: {'#': Tag("strata:glasses")}, count: 8)),
+        tags: ["strata:glasses"],
+    )),
+)

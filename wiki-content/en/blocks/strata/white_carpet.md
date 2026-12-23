@@ -4,7 +4,7 @@ Tightly woven wool, soft under the feet.
 
 ## Obtaining
 
-In the grid: two **wool** side by side make three carpets.
+In the grid: two **wool blocks** of one colour side by side make three carpets of that colour.
 
 ## Usage
 

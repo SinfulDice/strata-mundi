@@ -4,7 +4,7 @@
 use super::Generated;
 use super::defs::{BlockFamilyDef, BlockFormDef};
 use super::make::Making;
-use crate::content::{BlockDef, Face, Placement, RenderKind};
+use crate::content::{BlockDef, Dyes, Face, Placement, RenderKind};
 use crate::id::Identifier;
 use crate::pack::{PackError, Sourced};
 use crate::texture::TextureRecipe;
@@ -14,6 +14,11 @@ use std::path::{Path, PathBuf};
 pub(super) type Forms = BTreeMap<Identifier, Sourced<BlockFormDef>>;
 
 pub(super) struct Expansion<'a> {
+    /// Names the family.
+    pub id: &'a Identifier,
+    pub dyes: &'a Dyes,
+    /// The colour being made.
+    pub dye: Option<Identifier>,
     pub forms: &'a Forms,
     pub family: &'a BlockFamilyDef,
     pub source: &'a Path,
@@ -39,10 +44,13 @@ impl<'a> Expansion<'a> {
             if !self.is_material(material) {
                 continue;
             }
-            self.expand(material);
+            self.dye = (family.colors.as_ref()).map(|colors| colors.own.clone());
+            self.expand(material, material);
+            self.colors(material);
+            self.dye = None;
             for name in family.recolors.iter().flat_map(|r| &r.into) {
                 if let Some(copy) = self.recolored(material, name) {
-                    self.expand(&copy);
+                    self.expand(&copy, &copy);
                 }
             }
         }
@@ -130,23 +138,28 @@ impl<'a> Expansion<'a> {
         form
     }
 
-    fn expand(&mut self, material: &Identifier) {
+    /// The forms of `material`, told about with those of `root`.
+    pub(super) fn expand(&mut self, material: &Identifier, root: &Identifier) {
         let family = self.family;
         let whole = Made {
             block: material.clone(),
             cuttable: true,
         };
-        let made = self.variants(material, &whole);
-        self.shapes(material, &whole, &family.shapes);
+        let made = self.variants((material, root), &whole);
+        self.shapes((material, root), &whole, &family.shapes);
         for (variant, made) in made {
             if let Some(def) = family.variants.get(variant) {
-                self.shapes(material, &made, &def.shapes);
+                self.shapes((material, root), &made, &def.shapes);
             }
         }
     }
 
     /// The worked versions of a material; those made over another wait for it.
-    fn variants(&mut self, material: &Identifier, whole: &Made) -> Vec<(&'a Identifier, Made)> {
+    fn variants(
+        &mut self,
+        (material, root): (&Identifier, &Identifier),
+        whole: &Made,
+    ) -> Vec<(&'a Identifier, Made)> {
         let mut waiting: Vec<(&'a Identifier, &'a BlockFormDef)> = Vec::new();
         for id in self.family.variants.keys() {
             waiting.extend(self.form(id).map(|form| (id, form)));
@@ -173,6 +186,7 @@ impl<'a> Expansion<'a> {
                     form_id,
                     form,
                     material,
+                    root,
                     on: on.map_or_else(|| material.clone(), |on| on.block),
                     from: from.unwrap_or_else(|| whole.clone()),
                 };
@@ -185,13 +199,19 @@ impl<'a> Expansion<'a> {
         made
     }
 
-    fn shapes(&mut self, material: &Identifier, source: &Made, shapes: &'a [Identifier]) {
+    fn shapes(
+        &mut self,
+        (material, root): (&Identifier, &Identifier),
+        source: &Made,
+        shapes: &'a [Identifier],
+    ) {
         for form_id in shapes {
             if let Some(form) = self.form(form_id) {
                 self.make(&Making {
                     form_id,
                     form,
                     material,
+                    root,
                     on: source.block.clone(),
                     from: source.clone(),
                 });

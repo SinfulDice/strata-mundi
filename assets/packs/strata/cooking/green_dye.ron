@@ -1,0 +1,1 @@
+Cooking(ingredient: Item("strata:cactus"), result: Result(item: "strata:green_dye"), experience: 0.1, kind: "strata:misc")

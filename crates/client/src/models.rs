@@ -4,7 +4,7 @@
 use bytemuck::{Pod, Zeroable};
 use glam::{DVec3, Vec2, Vec3};
 use std::collections::BTreeMap;
-use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox, RenderKind};
+use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox, Paint, RenderKind};
 use strata_core::light::{MAX_LIGHT, PackedLight};
 use strata_core::shape::{Shape, UNIT};
 
@@ -25,13 +25,17 @@ pub struct ModelVertex {
     pub shade: f32,
     /// Sky and block light of the entity's cell, 0 to 1.
     pub light: [f32; 2],
+    /// Colour factors (`Tint`), then 1 when pixels with alpha 254 keep their colour.
+    pub tint: [u8; 4],
 }
 
 impl ModelVertex {
+    pub const NEUTRAL: [u8; 4] = [128, 128, 128, 0];
+
     pub const LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLayout {
         array_stride: std::mem::size_of::<Self>() as wgpu::BufferAddress,
         step_mode: wgpu::VertexStepMode::Vertex,
-        attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Uint32, 3 => Float32, 4 => Float32x2],
+        attributes: &wgpu::vertex_attr_array![0 => Float32x3, 1 => Float32x2, 2 => Uint32, 3 => Float32, 4 => Float32x2, 5 => Uint8x4],
     };
 }
 
@@ -57,6 +61,8 @@ struct ModelMesh {
     corners: Vec<Corner>,
     /// Farthest corner from the origin, for culling whatever the yaw.
     radius: f32,
+    /// The colour of a painted item.
+    paint: Option<Paint>,
 }
 
 /// What is drawn: an entity's own model, or an item lying on the ground, laid on a shelf
@@ -99,7 +105,10 @@ impl ModelLibrary {
         let items = content
             .items
             .iter()
-            .map(|(_, _, item)| item_mesh(content, item.kind))
+            .map(|(_, _, item)| ModelMesh {
+                paint: item.paint,
+                ..item_mesh(content, item.kind)
+            })
             .collect();
         let potted = (content.potted_plants().iter())
             .filter_map(|&item| Some((item, potted_mesh(content, content.items.get(item)?.kind))))
@@ -138,6 +147,7 @@ impl ModelLibrary {
         };
         let origin = (pose.position - camera).as_vec3();
         let scale = scale_of(kind);
+        let tint = mesh.paint.map_or(ModelVertex::NEUTRAL, tint_of);
         let (sin, cos) = pose.yaw.sin_cos();
         out.extend(mesh.corners.iter().map(|corner| {
             let p = corner.position * scale;
@@ -149,9 +159,16 @@ impl ModelLibrary {
                 layer: corner.layer,
                 shade: corner.shade,
                 light,
+                tint,
             }
         }));
     }
+}
+
+/// `paint` as vertices carry it.
+pub fn tint_of(paint: Paint) -> [u8; 4] {
+    let [r, g, b] = paint.tint.0;
+    [r, g, b, u8::from(paint.masked)]
 }
 
 fn scale_of(kind: ModelKind) -> f32 {
@@ -192,6 +209,7 @@ fn potted_mesh(content: &Content, kind: ItemKind) -> ModelMesh {
     ModelMesh {
         corners: [plane(1.0), plane(-1.0)].concat(),
         radius: POTTED_PLANT * 1.2,
+        paint: None,
     }
 }
 
@@ -282,7 +300,11 @@ fn mesh_between(boxes: &[(Vec3, Vec3)], layers: [u32; 6], uv_scale: f32) -> Mode
         .iter()
         .map(|c| c.position.length())
         .fold(0.0, f32::max);
-    ModelMesh { corners, radius }
+    ModelMesh {
+        corners,
+        radius,
+        paint: None,
+    }
 }
 
 /// The six faces of a box (in `Face` order), each as four corners with texture

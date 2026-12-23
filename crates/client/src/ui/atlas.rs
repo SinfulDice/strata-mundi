@@ -1,5 +1,5 @@
 use super::rect::Rect;
-use strata_core::content::{Content, Face, ItemKind};
+use strata_core::content::{Content, Face, Item, ItemKind};
 use strata_core::font::Font;
 use strata_core::texture::{Rgba, RgbaImage, shape_icon, upscale};
 
@@ -44,7 +44,7 @@ impl UiAtlas {
             .items
             .iter()
             .map(|(_, _, item)| {
-                let icon = item_icon(content, item.kind, icon_size)?;
+                let icon = item_icon(content, item, icon_size)?;
                 let Some((x, y)) = places.next() else {
                     tracing::warn!("interface atlas full: some item icons are missing");
                     return None;
@@ -111,20 +111,25 @@ fn fitting_icon(count: usize, wanted: u32, font: (u32, u32)) -> u32 {
 }
 
 /// Icon of an item: blocks drawn in three-quarter view, plants, doors and other items flat.
-pub fn item_icon(content: &Content, kind: ItemKind, size: u32) -> Option<RgbaImage> {
+pub fn item_icon(content: &Content, item: &Item, size: u32) -> Option<RgbaImage> {
     let image = |layer| content.textures.images.get(layer);
-    match kind {
+    let icon = match item.kind {
         ItemKind::Block(block) => {
             let block = content.blocks.get(block)?;
             let face = |f: Face| image(block.texture(f));
             if let Some(icon) = block.flat_icon() {
-                return Some(upscale(image(icon)?, size));
+                upscale(image(icon)?, size)
+            } else {
+                let faces = [face(Face::Up)?, face(Face::South)?, face(Face::East)?];
+                shape_icon(block.item_shape(), faces, size)
             }
-            let faces = [face(Face::Up)?, face(Face::South)?, face(Face::East)?];
-            Some(shape_icon(block.item_shape(), faces, size))
         }
-        ItemKind::Flat(texture) => Some(upscale(image(texture)?, size)),
-    }
+        ItemKind::Flat(texture) => upscale(image(texture)?, size),
+    };
+    Some(match item.paint {
+        Some(paint) => paint.image(&icon),
+        None => icon,
+    })
 }
 
 #[cfg(test)]

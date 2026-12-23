@@ -141,6 +141,7 @@ fn armor_items() -> (Registry<ItemId, Item>, ItemId, ItemId) {
             max_stack: 1,
             category: None,
             kind: ItemKind::Flat(TextureId::MISSING),
+            paint: None,
             action: None,
             durability: resolved.durability,
             equip: None,

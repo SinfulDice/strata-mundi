@@ -8,6 +8,7 @@ fn items() -> Registry<ItemId, Item> {
             max_stack,
             category: None,
             kind: ItemKind::Flat(TextureId::MISSING),
+            paint: None,
             action: None,
             durability: None,
             equip: None,

@@ -185,6 +185,12 @@ pub struct BlockDef {
     /// Takes the colour of the biome (grass, leaves, water).
     #[serde(default)]
     pub tint: Option<BlockTint>,
+    /// Takes the colour of a dye: its textures are drawn in grey.
+    #[serde(default)]
+    pub paint: Option<super::PaintDef>,
+    /// What it sets into once water touches it (concrete powder).
+    #[serde(default)]
+    pub hardens: Option<Identifier>,
     /// Particles it gives off (breaking, drips, bubbles).
     #[serde(default)]
     pub particles: ParticleTriggersDef,
@@ -277,6 +283,8 @@ pub struct Block {
     pub flammability: Option<Flammability>,
     pub fire: Option<FireDef>,
     pub tint: Option<BlockTint>,
+    pub paint: Option<super::Paint>,
+    pub hardens: Option<BlockId>,
     pub particles: BlockParticles,
     pub container: Option<super::ContainerDef>,
     pub station: Option<super::StationDef>,
@@ -324,6 +332,8 @@ impl Block {
             flammability: None,
             fire: None,
             tint: None,
+            paint: None,
+            hardens: None,
             particles: BlockParticles::default(),
             container: None,
             station: None,

@@ -24,6 +24,7 @@ pub(super) fn add_pickaxe(content: &mut Content) {
         max_stack: 1,
         category: None,
         kind: ItemKind::Flat(TextureId::MISSING),
+        paint: None,
         action: None,
         durability: Some(10),
         equip: None,

@@ -1,0 +1,6 @@
+// Four skeins, four blocks.
+Shaped(
+    pattern: ["WW", "WW"],
+    key: {'W': Item("strata:wool")},
+    result: Result(item: "strata:white_wool", count: 4),
+)

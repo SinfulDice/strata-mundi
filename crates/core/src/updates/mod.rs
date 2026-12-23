@@ -14,6 +14,8 @@ mod forms;
 #[cfg(test)]
 mod forms_tests;
 #[cfg(test)]
+mod hardening_tests;
+#[cfg(test)]
 mod joinery_tests;
 mod rules;
 #[cfg(test)]

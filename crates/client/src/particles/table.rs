@@ -1,7 +1,7 @@
 //! What particles need to know about each block and each particle, from the content.
 
 use strata_core::content::{
-    BlockId, BlockParticles, BlockTint, Content, Face, Particle, ParticleId, TextureId,
+    BlockId, BlockParticles, BlockTint, Content, Face, Paint, Particle, ParticleId, TextureId,
 };
 use strata_core::shape::Shape;
 
@@ -16,6 +16,7 @@ pub struct ParticleBlock {
     pub particles: BlockParticles,
     pub faces: [TextureId; 6],
     pub tint: Option<BlockTint>,
+    pub paint: Option<Paint>,
 }
 
 impl Default for ParticleBlock {
@@ -28,6 +29,7 @@ impl Default for ParticleBlock {
             particles: BlockParticles::default(),
             faces: [TextureId::MISSING; 6],
             tint: None,
+            paint: None,
         }
     }
 }
@@ -51,6 +53,7 @@ impl ParticleTable {
                 particles: block.particles,
                 faces: block.faces,
                 tint: block.tint,
+                paint: block.paint,
             })
             .collect();
         let particles = content

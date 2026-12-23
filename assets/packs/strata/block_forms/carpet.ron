@@ -2,7 +2,8 @@
 BlockForm(
     id: "{}_carpet",
     placement: Carpet,
-    category: Some("strata:furniture"),
+    textures: Some(Use("strata:carpet_weave")),
+    category: Some("strata:colours"),
     changes: Changes(hardness: Some(0.1), rigid: true),
     recipe: Some(FormRecipe(pattern: ["##"], count: 3)),
     tags: ["strata:carpets"],

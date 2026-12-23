@@ -1,0 +1,1 @@
+Item(texture: "strata:dye", paint: Some(Paint(dye: "strata:purple")), category: Some("strata:colours"))

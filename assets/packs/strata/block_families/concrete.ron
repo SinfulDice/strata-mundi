@@ -1,0 +1,6 @@
+// Concrete in the colour of every dye.
+BlockFamily(
+    materials: ["strata:white_concrete"],
+    colors: Some(Colors(own: "strata:white", tags: ["strata:concretes"])),
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+)

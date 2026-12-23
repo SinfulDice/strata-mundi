@@ -189,6 +189,7 @@ mod tests {
                 max_stack: 64,
                 category: None,
                 kind: ItemKind::Flat(TextureId::MISSING),
+                paint: None,
                 action: None,
                 durability: None,
                 equip: None,

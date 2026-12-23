@@ -46,7 +46,7 @@ Une étagère ne se remplit et ne se vide qu'à la main.
 | Chaise | 4 planches et 2 bâtons → 2 |
 | Table | 3 planches et 4 bâtons → 2 |
 | Étagère | 3 planches et 2 bâtons → 2 |
-| Tapis | 2 laines → 3 |
+| Tapis | 2 blocs de laine → 3 |
 | Pot de fleurs | 3 terres cuites → 3 |
 | Chaîne | pépite, lingot, pépite de fer → 1 |
 

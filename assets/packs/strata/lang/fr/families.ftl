@@ -83,8 +83,11 @@ block-form-strata-chair = Chaise { $of }
 block-form-strata-table = Table { $of }
 block-form-strata-shelf = Étagère { $of }
 block-form-strata-bookshelf = Bibliothèque { $of }
-block-form-strata-carpet = Tapis { $of }
-block-strata-white_carpet = Tapis blanc
+block-form-strata-carpet = { $dyed ->
+        [yes] Tapis { $color }
+       *[no] Tapis { $of }
+    }
+    .gender = masculine
 block-strata-flower_pot = Pot de fleurs
 block-strata-chain = Chaîne
 category-strata-joinery = Menuiserie

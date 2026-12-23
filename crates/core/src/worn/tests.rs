@@ -37,6 +37,7 @@ fn piece(equip: EquipSlot, worn: Vec<Effect>, protection: u16) -> Item {
         max_stack: 1,
         category: None,
         kind: ItemKind::Flat(TextureId::MISSING),
+        paint: None,
         action: None,
         durability: armor.as_ref().map(|_| 10),
         equip: Some(equip),

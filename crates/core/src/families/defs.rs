@@ -1,6 +1,6 @@
 //! What the packs write about families of blocks.
 
-use crate::content::{Placement, RenderKind};
+use crate::content::{PaintDef, Placement, RenderKind};
 use crate::crafting::IngredientDef;
 use crate::id::Identifier;
 use crate::texture::{ColorRef, Pattern};
@@ -20,6 +20,9 @@ pub struct BlockFamilyDef {
     /// More materials, copies of each one above in other colours.
     #[serde(default)]
     pub recolors: Option<RecolorsDef>,
+    /// The same material in the colour of each dye.
+    #[serde(default)]
+    pub colors: Option<ColorsDef>,
     /// Forms of the material itself (`block_forms/`).
     #[serde(default)]
     pub shapes: Vec<Identifier>,
@@ -50,6 +53,28 @@ pub struct VariantDef {
 pub struct RecolorsDef {
     pub ramp: String,
     pub into: Vec<String>,
+}
+
+/// One block per dye (`dyes/`), painted when it is drawn: sixteen colours take the
+/// textures of one. They are named after their dye (`white_wool` gives `red_wool`) by
+/// `block-form-<ns>-<family>`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Colors", deny_unknown_fields)]
+pub struct ColorsDef {
+    /// The colour of the material, whose name starts with it.
+    pub own: Identifier,
+    /// How the others are painted, if not like the material.
+    #[serde(default)]
+    pub paint: Option<PaintDef>,
+    /// The grey texture of the others, if not the material's.
+    #[serde(default)]
+    pub texture: Option<Identifier>,
+    /// Dyes the material, `D` being the dye; learnt for every colour at once.
+    #[serde(default)]
+    pub recipe: Option<FormRecipe>,
+    /// Tags every colour gets.
+    #[serde(default)]
+    pub tags: Vec<Identifier>,
 }
 
 /// `block_forms/<name>.ron`: how a form is made out of a block.
@@ -100,6 +125,8 @@ pub struct BlockFormDef {
 #[derive(Debug, Clone, Deserialize)]
 pub enum FormTextures {
     All(FormPaint),
+    /// Another texture as it is, one for every material.
+    Use(Identifier),
     Column {
         end: FormPaint,
         side: FormPaint,

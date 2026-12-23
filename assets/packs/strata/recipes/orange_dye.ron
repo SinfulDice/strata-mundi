@@ -1,0 +1,6 @@
+// Ochre, from the rock of the iron deposits.
+Shapeless(
+    ingredients: [Item("strata:ferrous_rock")],
+    result: Result(item: "strata:orange_dye", count: 1),
+    group: Some("strata:dyes"),
+)

@@ -10,11 +10,13 @@ mod block_textures;
 mod container;
 mod cracks;
 mod describe;
+mod dye;
 mod entity;
 mod facing;
 mod fire;
 mod fluid;
 mod form;
+mod hardening;
 mod hit_box;
 mod item;
 mod keys;
@@ -42,6 +44,7 @@ pub use block::{
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
+pub use dye::{Dye, Dyes, Paint, PaintDef};
 pub use entity::{DroppedItemDef, DummyDef, EntityDef, EntityType, ModelBox, XpOrbDef};
 pub use facing::{FRONTS, Facing};
 pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
@@ -150,6 +153,9 @@ pub struct Content {
     pub camp: Option<crate::camp::StartCamp>,
     /// The progress tree (`advancements/`, `advancement_tabs/`).
     pub advancements: crate::advancement::Advancements,
+    /// Every dye, and the one each item is.
+    pub dyes: Dyes,
+    pub dye_items: BTreeMap<ItemId, Identifier>,
     /// What building blocks are made of (`block_families/`).
     pub families: crate::families::Families,
 }
@@ -176,7 +182,8 @@ impl Content {
     pub fn load(packs: &PackSet, resource_packs: &PackSet) -> (Self, Vec<PackError>) {
         let mut errors = Vec::new();
         let presentation = PackSet::joined(packs, resource_packs);
-        let (block_defs, mut generated) = crate::families::load_families(packs, &mut errors);
+        let dyes = Dyes::load(packs, &mut errors);
+        let (block_defs, mut generated) = crate::families::load_families(packs, &dyes, &mut errors);
         let painted = std::mem::take(&mut generated.textures);
         let textures = TextureLibrary::load(&presentation, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
@@ -185,6 +192,7 @@ impl Content {
             textures: &textures,
             particles: &particles,
             sounds: &sounds,
+            dyes: &dyes,
         };
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
@@ -194,8 +202,10 @@ impl Content {
             blocks: &blocks,
             entities: &entities,
             gear: &gear,
+            dyes: &dyes,
         };
         let mut items = item::load_items(packs, &known, &textures, &mut errors);
+        let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
         let names = crafting::Names {
@@ -252,6 +262,7 @@ impl Content {
         let advancements =
             crate::advancement::load_advancements(packs, &advancement_sources, &mut errors);
         loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
+        hardening::resolve(&mut blocks, refs.hardens, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
         let mut translations = Translations::load(&presentation, &mut errors);
@@ -292,6 +303,8 @@ impl Content {
             messages,
             camp,
             advancements,
+            dyes,
+            dye_items,
             families: generated.families,
         };
         content.cache_tooltips();

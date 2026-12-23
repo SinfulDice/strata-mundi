@@ -1,0 +1,11 @@
+// Wool; the other colours are painted copies (block_families/wool.ron).
+Block(
+    textures: All("strata:wool_block"),
+    paint: Some(Paint(dye: "strata:white")),
+    hardness: 0.8,
+    tool: Some(BlockTool(kind: "strata:shears")),
+    sound: Some("strata:wool"),
+    category: Some("strata:colours"),
+    flammability: Some((catch: 60, burn: 20)),
+    overhang: Some(2),
+)

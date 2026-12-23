@@ -28,6 +28,7 @@ pub(super) fn items() -> Registry<ItemId, Item> {
             max_stack: if name == "water" { 1 } else { 64 },
             category: None,
             kind: ItemKind::Flat(TextureId::MISSING),
+            paint: None,
             action: None,
             durability: None,
             equip: None,

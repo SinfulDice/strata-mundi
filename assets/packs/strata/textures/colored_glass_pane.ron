@@ -1,0 +1,1 @@
+Material(ramp: "painted_pane", pattern: Noise(cells: (2, 2), octaves: 1))

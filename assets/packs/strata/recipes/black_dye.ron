@@ -1,0 +1,5 @@
+Shapeless(
+    ingredients: [Tag("strata:coals")],
+    result: Result(item: "strata:black_dye", count: 1),
+    group: Some("strata:dyes"),
+)

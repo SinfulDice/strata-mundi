@@ -1,0 +1,5 @@
+Shapeless(
+    ingredients: [Item("strata:dandelion")],
+    result: Result(item: "strata:yellow_dye", count: 1),
+    group: Some("strata:dyes"),
+)

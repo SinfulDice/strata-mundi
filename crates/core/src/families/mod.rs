@@ -3,6 +3,10 @@
 //! names. Generated entries are the lowest layer: a file of the same name in any pack
 //! replaces them, so an existing block is used as it is.
 
+mod colors;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod colors_tests;
 mod defs;
 mod expand;
 #[cfg(test)]
@@ -19,7 +23,7 @@ mod tests;
 
 pub use defs::{BlockFamilyDef, BlockFormDef};
 
-use crate::content::BlockDef;
+use crate::content::{BlockDef, Dyes};
 use crate::cooking::{CookingDef, CuttingDef};
 use crate::crafting::RecipeDef;
 use crate::id::Identifier;
@@ -35,6 +39,8 @@ pub struct FamilyMember {
     /// The block the form is made over (the material, or another member).
     pub source: Identifier,
     pub material: Identifier,
+    /// The colour it comes in.
+    pub dye: Option<Identifier>,
 }
 
 /// Members of every family, each after its source.
@@ -98,14 +104,18 @@ pub(crate) struct GeneratedRecipe {
 /// block a pack removes is not made either.
 pub(crate) fn load_families(
     packs: &PackSet,
+    dyes: &Dyes,
     errors: &mut Vec<PackError>,
 ) -> (BTreeMap<Identifier, Sourced<BlockDef>>, Generated) {
     let mut layers = packs.layers::<BlockDef>("blocks", BTreeMap::new(), errors);
     let forms = packs.layered::<BlockFormDef>("block_forms", errors);
     let families = packs.layered::<BlockFamilyDef>("block_families", errors);
     let mut generated = Generated::default();
-    for (_, Sourced { value, source }) in families {
+    for (id, Sourced { value, source }) in families {
         expand::Expansion {
+            id: &id,
+            dyes,
+            dye: None,
             forms: &forms,
             family: &value,
             source: &source,

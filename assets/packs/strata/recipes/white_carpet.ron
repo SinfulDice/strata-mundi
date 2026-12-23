@@ -1,5 +1,0 @@
-Shaped(
-    pattern: ["WW"],
-    key: {'W': Item("strata:wool")},
-    result: Result(item: "strata:white_carpet", count: 3),
-)

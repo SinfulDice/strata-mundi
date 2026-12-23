@@ -64,7 +64,7 @@ impl<'a> InventoryModel<'a> {
     }
 
     /// Items of the current tab matching the search, in registry order, each material
-    /// followed by what is built with it.
+    /// followed by what is built with it, colours in the order of the dyes.
     fn filter(&self) -> Vec<ItemId> {
         let category = self
             .state
@@ -78,7 +78,7 @@ impl<'a> InventoryModel<'a> {
             .map(|(id, name, _)| (id, name))
             .filter(|&(id, _)| query.is_empty() || self.name(id).to_lowercase().contains(&query))
             .collect();
-        found.sort_by_key(|(_, name)| self.content.families.place(name));
+        found.sort_by_key(|&(item, name)| self.content.place_in_lists(item, name));
         found.into_iter().map(|(id, _)| id).collect()
     }
 

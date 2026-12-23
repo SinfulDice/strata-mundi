@@ -239,7 +239,9 @@ impl UpdateRules {
 
     /// The block `block` becomes among its neighbours, when that changes it.
     pub fn joined(&self, block: BlockId, neighbour: impl Fn(Face) -> Cell) -> Option<BlockId> {
-        let form = self.form(block)?;
+        let Some(form) = self.form(block) else {
+            return self.hardened(block, neighbour);
+        };
         let joined = self.joined_form(form, neighbour);
         (joined != block).then_some(joined)
     }

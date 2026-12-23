@@ -38,8 +38,10 @@ block-form-strata-chair = { $of } Chair
 block-form-strata-table = { $of } Table
 block-form-strata-shelf = { $of } Shelf
 block-form-strata-bookshelf = { $of } Bookshelf
-block-form-strata-carpet = { $of } Carpet
-block-strata-white_carpet = White Carpet
+block-form-strata-carpet = { $dyed ->
+        [yes] { $color } Carpet
+       *[no] { $of } Carpet
+    }
 block-strata-flower_pot = Flower Pot
 block-strata-chain = Chain
 category-strata-joinery = Joinery

@@ -34,6 +34,8 @@ struct Traits {
     fire: Option<FireDef>,
     /// A liquid that puts fires out.
     douses: bool,
+    /// What such a liquid sets it into.
+    hardens: Option<BlockId>,
 }
 
 /// A block as seen by the simulation.
@@ -77,6 +79,7 @@ impl UpdateRules {
                 fluid: block.fluid,
                 flammability: block.flammability,
                 fire: block.fire,
+                hardens: block.hardens,
                 douses: block.fluid.is_some_and(|state| {
                     content
                         .fluids
@@ -240,6 +243,19 @@ impl UpdateRules {
 
     pub(super) fn douses(&self, cell: Cell) -> bool {
         matches!(cell, Cell::Block(block) if self.traits(block).douses)
+    }
+
+    /// What the water beside `block` sets it into.
+    pub(super) fn hardened(
+        &self,
+        block: BlockId,
+        neighbour: impl Fn(Face) -> Cell,
+    ) -> Option<BlockId> {
+        let into = self.traits(block).hardens?;
+        let wet = Face::ALL
+            .into_iter()
+            .any(|side| self.douses(neighbour(side)));
+        wet.then_some(into)
     }
 
     pub(super) fn has_support_rule(&self, block: BlockId) -> bool {

@@ -1,0 +1,13 @@
+// Concrete powder in the colour of every dye.
+BlockFamily(
+    materials: ["strata:white_concrete_powder"],
+    colors: Some(Colors(
+        own: "strata:white",
+        recipe: Some(FormRecipe(
+            pattern: ["SGS", "GDG", "SGS"],
+            key: {'S': Tag("strata:sands"), 'G': Item("strata:gravel")},
+            count: 8,
+        )),
+        tags: ["strata:concrete_powders"],
+    )),
+)

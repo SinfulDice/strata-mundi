@@ -11,6 +11,9 @@ use serde::Deserialize;
 #[serde(rename = "Item", deny_unknown_fields)]
 pub struct ItemDef {
     pub texture: Identifier,
+    /// Takes the colour of a dye: its texture is drawn in grey.
+    #[serde(default)]
+    pub paint: Option<super::PaintDef>,
     #[serde(default = "default_stack")]
     pub max_stack: u16,
     #[serde(default)]
@@ -166,6 +169,7 @@ pub struct Item {
     pub max_stack: u16,
     pub category: Option<Identifier>,
     pub kind: ItemKind,
+    pub paint: Option<super::Paint>,
     pub action: Option<ItemAction>,
     pub durability: Option<u16>,
     pub equip: Option<EquipSlot>,
@@ -206,6 +210,7 @@ pub(super) struct Known<'a> {
     pub(super) blocks: &'a Registry<BlockId, Block>,
     pub(super) entities: &'a Registry<EntityTypeId, EntityType>,
     pub(super) gear: &'a Gear,
+    pub(super) dyes: &'a super::Dyes,
 }
 
 pub(super) fn load_items(
@@ -222,6 +227,7 @@ pub(super) fn load_items(
                 max_stack: block.max_stack,
                 category: block.category.clone(),
                 kind: ItemKind::Block(block_id),
+                paint: block.paint,
                 action: None,
                 durability: None,
                 equip: None,
@@ -272,6 +278,7 @@ pub(super) fn load_items(
             max_stack: if single { 1 } else { value.max_stack.max(1) },
             category: value.category,
             kind: ItemKind::Flat(texture),
+            paint: (value.paint).and_then(|p| p.resolve(known.dyes, &source, errors)),
             action,
             durability: durable,
             equip: value.equip,

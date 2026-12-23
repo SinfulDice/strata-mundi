@@ -1,0 +1,2 @@
+// Baked clay, in grey: each colour paints it.
+Material(ramp: "painted_clay", pattern: Noise(cells: (4, 4), octaves: 2))

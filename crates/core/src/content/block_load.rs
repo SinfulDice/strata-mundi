@@ -14,6 +14,7 @@ pub(super) struct Presented<'a> {
     pub(super) textures: &'a TextureLibrary,
     pub(super) particles: &'a Particles,
     pub(super) sounds: &'a Sounds,
+    pub(super) dyes: &'a super::Dyes,
 }
 
 /// What blocks name and only later content resolves: loot tables, worked blocks.
@@ -21,6 +22,8 @@ pub(super) struct Presented<'a> {
 pub(super) struct BlockRefs {
     pub(super) loot: Vec<(Identifier, PathBuf)>,
     pub(super) worked: WorkedRefs,
+    /// A block, and what water sets it into.
+    pub(super) hardens: Vec<(Identifier, Identifier, PathBuf)>,
     pub(super) unrolls: super::utility_block::UnrollRefs,
 }
 
@@ -34,6 +37,7 @@ pub(super) fn load_blocks(
         textures,
         particles,
         sounds,
+        dyes,
     } = *presented;
     let mut blocks = Registry::default();
     let mut fluids = Vec::new();
@@ -139,6 +143,8 @@ pub(super) fn load_blocks(
             flammability: value.flammability,
             fire: value.fire.map(FireDef::clamped),
             tint: value.tint,
+            paint: (value.paint).and_then(|paint| paint.resolve(dyes, &source, errors)),
+            hardens: None,
             particles: block_particles,
             container: value.container.filter(|c| {
                 let valid =
@@ -164,6 +170,8 @@ pub(super) fn load_blocks(
             form: None,
             icon: value.icon.and_then(|icon| texture(&icon, &source, errors)),
         };
+        refs.hardens
+            .extend(value.hardens.map(|into| (id.clone(), into, source.clone())));
         refs.worked.push((id.clone(), value.worked, source.clone()));
         refs.unrolls
             .extend(unrolls.map(|unroll| (id.clone(), unroll, source.clone())));

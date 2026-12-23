@@ -1,0 +1,2 @@
+// Loose grains, in grey: each colour paints them.
+Material(ramp: "painted", pattern: Noise(cells: (16, 16), octaves: 1))

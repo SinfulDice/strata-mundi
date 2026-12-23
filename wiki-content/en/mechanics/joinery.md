@@ -46,7 +46,7 @@ A shelf is only filled and emptied by hand.
 | Chair | 4 planks and 2 sticks → 2 |
 | Table | 3 planks and 4 sticks → 2 |
 | Shelf | 3 planks and 2 sticks → 2 |
-| Carpet | 2 wool → 3 |
+| Carpet | 2 wool blocks → 3 |
 | Flower pot | 3 terracotta → 3 |
 | Chain | iron nugget, ingot, nugget → 1 |
 

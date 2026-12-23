@@ -4,7 +4,7 @@ Une laine tissée serré, douce sous les pieds.
 
 ## Obtention
 
-À la grille : deux **laines** côte à côte donnent trois tapis.
+À la grille : deux **blocs de laine** de la même couleur, côte à côte, donnent trois tapis de cette couleur.
 
 ## Utilisations
 

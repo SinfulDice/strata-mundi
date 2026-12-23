@@ -37,8 +37,10 @@ block-form-strata-chair = { $of } SIT SPOT
 block-form-strata-table = { $of } KNOK STUFF OFF PLACE
 block-form-strata-shelf = { $of } KNOK STUFF OFF BORD
 block-form-strata-bookshelf = { $of } NAPPIN BOOKZ
-block-form-strata-carpet = { $of } SCRATCHY FLOOR
-block-strata-white_carpet = WITE SCRATCHY FLOOR
+block-form-strata-carpet = { $dyed ->
+        [yes] { $color } SCRATCHY FLOOR
+       *[no] { $of } SCRATCHY FLOOR
+    }
 block-strata-flower_pot = FLOWR POT (PLZ PUSH)
 block-strata-chain = CLINKY ROPE
 category-strata-joinery = DOORZ N FENCEZ

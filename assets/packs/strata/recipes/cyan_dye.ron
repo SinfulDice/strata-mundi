@@ -1,0 +1,6 @@
+// Verdigris, the copper deposits' green rust.
+Shapeless(
+    ingredients: [Item("strata:verdigris_rock")],
+    result: Result(item: "strata:cyan_dye", count: 1),
+    group: Some("strata:dyes"),
+)

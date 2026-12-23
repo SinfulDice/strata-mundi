@@ -1,0 +1,11 @@
+// Sand, gravel and dye: water sets it into concrete.
+Block(
+    textures: All("strata:concrete_powder"),
+    paint: Some(Paint(dye: "strata:white")),
+    hardens: Some("strata:white_concrete"),
+    hardness: 0.5,
+    tool: Some(BlockTool(kind: "strata:shovel")),
+    sound: Some("strata:sand"),
+    category: Some("strata:colours"),
+    overhang: Some(0),
+)

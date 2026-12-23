@@ -1,0 +1,2 @@
+// A tinted pane one sees through, in grey: each colour paints it.
+Connected(base: "strata:colored_glass_base", connect: Edges)

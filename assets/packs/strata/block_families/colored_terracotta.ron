@@ -1,0 +1,12 @@
+// Terracotta in the colour of every dye. Those of the badlands keep their own files.
+BlockFamily(
+    materials: ["strata:white_terracotta"],
+    colors: Some(Colors(
+        own: "strata:white",
+        paint: Some(Paint(dye: "strata:white", over: Some("#9a6248"), strength: 0.6)),
+        texture: Some("strata:colored_terracotta"),
+        recipe: Some(FormRecipe(pattern: ["###", "#D#", "###"], key: {'#': Tag("strata:terracottas")}, count: 8)),
+        tags: ["strata:terracottas"],
+    )),
+    shapes: ["strata:slab", "strata:stairs", "strata:wall"],
+)

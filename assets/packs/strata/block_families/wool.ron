@@ -1,0 +1,12 @@
+// Wool in the colour of every dye, and its carpets.
+BlockFamily(
+    materials: ["strata:white_wool"],
+    colors: Some(Colors(
+        own: "strata:white",
+        recipe: Some(FormRecipe(pattern: ["###", "#D#", "###"], key: {'#': Tag("strata:wools")}, count: 8)),
+        tags: ["strata:wools"],
+    )),
+    strip: Some("_wool"),
+    cutting: false,
+    shapes: ["strata:carpet"],
+)

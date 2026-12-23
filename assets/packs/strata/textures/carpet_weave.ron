@@ -1,6 +1,6 @@
-// Woven wool, in small crossed loops.
+// Woven wool, in small crossed loops, in grey: each colour paints it.
 Relief(
-    base: "strata:white_carpet_wool",
+    base: "strata:wool_curls",
     smooth: 0.4,
     rows: [
         ".15..15..15..15.",

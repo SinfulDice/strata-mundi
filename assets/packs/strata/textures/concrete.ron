@@ -1,0 +1,2 @@
+// Smooth and even, in grey: each colour paints it.
+Material(ramp: "painted_smooth", pattern: Noise(cells: (4, 4), octaves: 2))

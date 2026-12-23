@@ -33,7 +33,7 @@ const BIOME_MARGIN: i32 = 40;
 /// `<dir>/<namespace>/<name>.png` for every item.
 pub fn render_icons(content: &Content, dir: &Path) -> anyhow::Result<()> {
     for (_, id, item) in content.items.iter() {
-        let Some(icon) = item_icon(content, item.kind, ICON_SIZE) else {
+        let Some(icon) = item_icon(content, item, ICON_SIZE) else {
             continue;
         };
         write_png(&image_path(dir, id), &icon)?;

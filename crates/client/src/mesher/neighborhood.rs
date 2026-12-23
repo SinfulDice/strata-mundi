@@ -3,7 +3,7 @@ use super::tints::ColumnTints;
 use super::variants::TextureVariants;
 use std::sync::Arc;
 use strata_core::content::{
-    Block, BlockId, BlockTint, Content, Face, RenderKind, Tint, TintFaces, TintKind,
+    Block, BlockId, BlockTint, Content, Face, Paint, RenderKind, Tint, TintFaces, TintKind,
     surface_sixteenths,
 };
 use strata_core::light::{PackedLight, SectionLight, section_index};
@@ -206,6 +206,7 @@ const UNKNOWN: MeshBlock = MeshBlock {
     lamp: false,
     varied: false,
     tint: None,
+    paint: None,
     lean: None,
 };
 
@@ -235,6 +236,8 @@ pub struct MeshBlock {
     /// Some face has random variants or connects to its neighbours.
     pub varied: bool,
     pub tint: Option<BlockTint>,
+    /// Its own colour, the same everywhere.
+    pub paint: Option<Paint>,
     /// Wall a plane-shaped block leans against (wall torches).
     pub lean: Option<Face>,
 }
@@ -305,6 +308,7 @@ impl BlockTable {
                 lamp: block.light_emission > 0,
                 varied: false,
                 tint: block.tint,
+                paint: block.paint,
                 lean: block.attachment.and_then(|a| a.wall()),
                 fluid: block.fluid.map(|state| MeshFluid {
                     family: state.source,

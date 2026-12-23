@@ -1,0 +1,19 @@
+// Every dye.
+Tag(items: [
+    "strata:white_dye",
+    "strata:light_gray_dye",
+    "strata:gray_dye",
+    "strata:black_dye",
+    "strata:brown_dye",
+    "strata:red_dye",
+    "strata:orange_dye",
+    "strata:yellow_dye",
+    "strata:lime_dye",
+    "strata:green_dye",
+    "strata:cyan_dye",
+    "strata:light_blue_dye",
+    "strata:blue_dye",
+    "strata:purple_dye",
+    "strata:magenta_dye",
+    "strata:pink_dye",
+])
