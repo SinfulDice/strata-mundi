@@ -6,7 +6,7 @@ Screen(
         Label(id: "title", anchor: Center, at: (0, -70), text: "@title", size: 2),
         Label(id: "message", anchor: Center, at: (0, -40), text: "@message", wrap: Some(300)),
         Label(id: "score", anchor: Center, at: (0, -20), text: "@score"),
-        Label(id: "belongings", anchor: Center, at: (0, -6), text: "@belongings", dim: true, wrap: Some(300)),
+        Label(id: "belongings", anchor: Center, at: (0, -6), text: "@belongings", wrap: Some(300)),
         Group(id: "alive", children: [
             Button(id: "respawn", anchor: Center, at: (0, 18), size: (160, 18), text: "death-respawn"),
         ]),
