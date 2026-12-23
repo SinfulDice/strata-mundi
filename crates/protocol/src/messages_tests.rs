@@ -1,4 +1,5 @@
 use super::*;
+use strata_core::banner::{BannerLayer, BannerLayers};
 
 fn round_trip<T: Serialize + serde::de::DeserializeOwned>(value: &T) -> T {
     let bytes = postcard::to_stdvec(value).unwrap();
@@ -300,6 +301,12 @@ fn signs_seats_and_displays_survive_serialization() {
     for message in [
         shows(Some(BlockDisplay::Sign(text.clone()))),
         shows(Some(BlockDisplay::Items(vec![None, Some(ItemId(4)), None]))),
+        shows(Some(BlockDisplay::Banner(BannerLayers(vec![
+            BannerLayer {
+                pattern: "strata:cross".parse().unwrap(),
+                dye: "strata:red".parse().unwrap(),
+            },
+        ])))),
         shows(None),
         ServerMessage::Seated(Some(pos)),
         ServerMessage::SignOpened {

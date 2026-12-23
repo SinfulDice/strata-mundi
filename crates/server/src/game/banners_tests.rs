@@ -190,3 +190,26 @@ fn the_loom_refuses_unknown_patterns_and_distant_or_missing_looms() {
     request(&mut w, InventoryRequest::ChooseCut(0));
     assert_eq!(w.game.crafting_view().unwrap().chosen, None, "no loom open");
 }
+
+#[test]
+fn a_loom_out_of_reach_or_a_spectator_gets_nothing() {
+    let far = |w: &mut World| {
+        let body = w.game.ecs.bodies.get_mut(w.game.player).unwrap();
+        body.position.x += 40.0;
+    };
+    let spectator = |w: &mut World| {
+        w.game.set_mode(GameMode::Spectator);
+    };
+    for leave in [&far as &dyn Fn(&mut World), &spectator] {
+        let mut w = at_loom();
+        leave(&mut w);
+        request(&mut w, InventoryRequest::ChooseCut(0));
+        click(&mut w, RESULT);
+        let cursor = w
+            .game
+            .with_inventory(|inventory, _| inventory.cursor.clone());
+        assert_eq!(cursor.flatten(), None);
+        let view = w.game.crafting_view();
+        assert!(view.is_none_or(|view| view.result.is_none()));
+    }
+}
