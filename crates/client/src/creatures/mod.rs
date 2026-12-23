@@ -7,8 +7,8 @@ mod frame;
 mod puppet;
 
 pub use cadence::{AnimationQuality, Refresh};
-pub use frame::{Batch, BoneRows, CreatureFrame, CreatureInstance, MAX_BONES_DRAWN};
-pub use puppet::Puppet;
+pub use frame::{Batch, BoneRows, CreatureFrame, CreatureInstance, Layer, MAX_BONES_DRAWN};
+pub use puppet::{Posing, Puppet};
 
 use crate::camera::Camera;
 use crate::render::Frustum;

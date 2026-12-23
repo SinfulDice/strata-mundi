@@ -2,6 +2,7 @@
 
 mod app;
 pub mod audio;
+pub mod avatar;
 pub mod banner_cloth;
 pub mod bench;
 pub mod camera;
@@ -36,6 +37,7 @@ pub mod reach;
 pub mod render;
 mod screens;
 pub mod screenshot;
+mod seats;
 mod session;
 pub mod settings;
 pub mod sign_ink;
@@ -45,6 +47,7 @@ mod stage;
 mod streaming;
 pub mod texture_sheet;
 pub mod ui;
+pub mod view_camera;
 pub mod world;
 
 pub use app::{ClientConfig, ClientError, DEFAULT_FOV, run};

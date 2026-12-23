@@ -116,6 +116,7 @@ impl Session {
             world.game.controls = controls.clone();
             world.game.camera_effects = !self.applied.interface.reduce_camera_effects;
             world.game.hurt_shake = self.applied.interface.hurt_shake;
+            world.game.seen.configure(&self.applied.interface);
             if (controls.auto_jump, controls.step_up)
                 != (old.controls.auto_jump, old.controls.step_up)
             {

@@ -7,7 +7,7 @@ use super::creature_mesh::{CreatureVertex, RigMeshes, load_meshes};
 use super::depth::DEPTH_FORMAT;
 use super::mesh::StreamBuffer;
 use super::skin_atlas::SkinAtlas;
-use crate::creatures::{BoneRows, CreatureFrame, CreatureInstance, MAX_BONES_DRAWN};
+use crate::creatures::{BoneRows, CreatureFrame, CreatureInstance, Layer, MAX_BONES_DRAWN};
 use strata_core::content::Content;
 use strata_core::texture::RgbaImage;
 
@@ -165,20 +165,28 @@ impl CreaturePipeline {
             .write(gpu, bytemuck::cast_slice(&self.frame.instances));
     }
 
-    pub(super) fn draw(&self, pass: &mut wgpu::RenderPass<'_>, blocks: &BlockPipeline) {
+    pub(super) fn draw(
+        &self,
+        pass: &mut wgpu::RenderPass<'_>,
+        blocks: &BlockPipeline,
+        layer: Layer,
+    ) {
         let instances = self.instances.buffer();
         let (Some(models), Some(instances)) = (&self.models, instances) else {
             return;
         };
-        if self.frame.batches.is_empty() {
+        let mut batches = (self.frame.batches.iter())
+            .filter(|batch| batch.layer == layer)
+            .peekable();
+        if batches.peek().is_none() {
             return;
         }
         pass.set_pipeline(&self.pipeline);
-        blocks.set_groups(pass);
+        blocks.set_layer(pass, layer);
         pass.set_bind_group(2, &models.group, &[]);
         models.meshes.bind(pass);
         pass.set_vertex_buffer(1, instances.slice(..));
-        for batch in &self.frame.batches {
+        for batch in batches {
             if let Some(indices) = models.meshes.indices_of(batch.rig) {
                 pass.draw_indexed(indices, 0, batch.instances.clone());
             }

@@ -6,7 +6,7 @@
 
 use glam::DVec3;
 use std::collections::VecDeque;
-use strata_core::physics::{Body, MoveInput, MovementSettings, TICK, Terrain, step};
+use strata_core::physics::{Body, EYE_HEIGHT, MoveInput, MovementSettings, TICK, Terrain, step};
 
 /// Two jump presses closer than this toggle flight (creative), like Minecraft.
 const DOUBLE_TAP_SECONDS: f64 = 0.3;
@@ -143,6 +143,11 @@ impl LocalPlayer {
     pub fn eyes(&self) -> DVec3 {
         let alpha = (self.since_tick / TICK).clamp(0.0, 1.0);
         self.previous.eyes().lerp(self.body.eyes(), alpha) + self.smoothing
+    }
+
+    /// `eyes`, on the ground.
+    pub fn feet(&self) -> DVec3 {
+        self.eyes() - DVec3::Y * EYE_HEIGHT
     }
 }
 

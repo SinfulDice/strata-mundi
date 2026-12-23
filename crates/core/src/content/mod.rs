@@ -55,8 +55,8 @@ pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
 pub use form::{
-    Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart, SignState,
-    StairsState, TrapdoorState, WallState,
+    CHAIR_SEAT, Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart,
+    SignState, StairsState, TrapdoorState, WallState,
 };
 pub(crate) use form::{painting_size, painting_textures};
 pub use grip::{Grip, GripDef, GripFamily, Grips, HoldDef};

@@ -5,7 +5,7 @@ use crate::entities::shortest_turn;
 use crate::models::ModelPose;
 use glam::{Affine3A, DVec3};
 use strata_core::physics::TICK;
-use strata_core::rig::{AnimationInput, AnimationState, Rig};
+use strata_core::rig::{AnimationInput, AnimationState, Rig, Stance};
 use strata_protocol::{EntityAction, NetEntity};
 
 /// Seconds a hurt creature stays red.
@@ -23,15 +23,27 @@ pub struct Puppet {
     state: AnimationState,
     pose: Vec<Affine3A>,
     gaze: Option<Gaze>,
-    /// Seconds since the animation last moved on, and blocks covered forwards meanwhile.
+    posing: Posing,
+    /// Seconds since the animation last moved on, and blocks covered forwards and
+    /// upwards meanwhile.
     pending: f64,
     covered: f64,
+    climbed: f64,
     /// Spreads the creatures over the images: part of a period, 0 to 1.
     phase: f64,
     slot: i64,
     flash: f64,
     /// Seconds before a dying creature disappears.
     remaining: Option<f64>,
+}
+
+/// What it does for as long as told.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Posing {
+    pub stance: Stance,
+    pub sneaking: bool,
+    pub working: bool,
+    pub consuming: bool,
 }
 
 /// A look gliding to the last one told, like positions.
@@ -61,8 +73,10 @@ impl Puppet {
             state: AnimationState::new(seed),
             pose: Vec::new(),
             gaze: None,
+            posing: Posing::default(),
             pending: 0.0,
             covered: 0.0,
+            climbed: 0.0,
             phase: f64::from(seed.wrapping_mul(0x9E37_79B9)) / f64::from(u32::MAX),
             slot: i64::MIN,
             flash: 0.0,
@@ -77,6 +91,29 @@ impl Puppet {
             to,
             elapsed: 0.0,
         });
+    }
+
+    /// Looks there at once: a player known at every image.
+    pub fn face(&mut self, yaw: f32, pitch: f32) {
+        let to = [yaw, pitch];
+        self.gaze = Some(Gaze {
+            from: to,
+            to,
+            elapsed: 0.0,
+        });
+    }
+
+    pub fn hold(&mut self, posing: Posing) {
+        self.posing = posing;
+    }
+
+    /// Something else goes in its hand (`swapped`: how far that is, 0 to 1).
+    pub fn swap(&mut self) {
+        self.state.swap();
+    }
+
+    pub fn swapped(&self) -> f32 {
+        self.state.swapped()
     }
 
     /// `yaw`: where its body faces.
@@ -110,7 +147,9 @@ impl Puppet {
     pub fn follow(&mut self, before: ModelPose, after: ModelPose, seconds: f64) {
         let (sin, cos) = f64::from(after.yaw).sin_cos();
         let forward = DVec3::new(sin, 0.0, -cos);
-        self.covered += (after.position - before.position).dot(forward);
+        let moved = after.position - before.position;
+        self.covered += moved.dot(forward);
+        self.climbed += moved.y;
         self.pending += seconds;
         self.flash = (self.flash - seconds).max(0.0);
         if let Some(gaze) = &mut self.gaze {
@@ -151,8 +190,12 @@ impl Puppet {
             speed: (self.covered / self.pending) as f32,
             look_yaw: shortest_turn(yaw, look_yaw),
             look_pitch,
+            stance: self.posing.stance,
+            rise: (self.climbed / self.pending) as f32,
+            sneaking: self.posing.sneaking,
+            working: self.posing.working,
+            consuming: self.posing.consuming,
             dead: self.is_dying(),
-            ..Default::default()
         };
         let mut left = self.pending.min(CATCH_UP);
         while left > 0.0 {
@@ -160,7 +203,7 @@ impl Puppet {
                 .advance(&rig.motion, &input, left.min(STEP) as f32);
             left -= STEP;
         }
-        (self.pending, self.covered) = (0.0, 0.0);
+        (self.pending, self.covered, self.climbed) = (0.0, 0.0, 0.0);
     }
 
     #[cfg(test)]

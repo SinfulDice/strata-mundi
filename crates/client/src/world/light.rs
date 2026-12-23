@@ -4,7 +4,7 @@
 
 use super::{ClientWorld, column_of, local};
 use crate::creatures::{CreatureFrame, CreatureView};
-use crate::models::{ModelKind, ModelPose};
+use crate::models::{ModelKind, ModelPlace, ModelPose};
 use glam::DVec3;
 use strata_core::content::Face;
 use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
@@ -142,7 +142,7 @@ impl ClientWorld {
         }
     }
 
-    fn entity_light(&self, position: DVec3) -> PackedLight {
+    pub fn entity_light(&self, position: DVec3) -> PackedLight {
         let at = (position + DVec3::Y * ENTITY_LIGHT_HEIGHT).floor();
         self.light_at(BlockPos::new(at.x as i32, at.y as i32, at.z as i32))
     }
@@ -160,7 +160,7 @@ impl ClientWorld {
         &self,
         camera: DVec3,
         item_distance: u32,
-    ) -> impl Iterator<Item = (ModelKind, ModelPose, PackedLight)> + '_ {
+    ) -> impl Iterator<Item = (ModelKind, ModelPlace, PackedLight)> + '_ {
         let reach = f64::from(item_distance).powi(2);
         let near = move |(kind, pose, glow): &(ModelKind, ModelPose, Option<u8>)| {
             let small = matches!(kind, ModelKind::Item(_)) || glow.is_some();
@@ -172,7 +172,7 @@ impl ClientWorld {
             .map(|(kind, pose, glow)| {
                 let light = self.entity_light(pose.position);
                 let block = glow.map_or(light.block(), |glow| glow.max(light.block()));
-                (kind, pose, PackedLight::new(light.sky(), block))
+                (kind, pose.into(), PackedLight::new(light.sky(), block))
             })
     }
 }

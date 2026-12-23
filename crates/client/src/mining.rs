@@ -120,6 +120,10 @@ impl Mining {
         Some(WorldAction::Break { pos: hit.block })
     }
 
+    pub fn is_busy(&self) -> bool {
+        self.current.is_some()
+    }
+
     /// Creative, menus, cinematics: any break in progress is dropped.
     pub fn cancel(&mut self) -> Option<WorldAction> {
         self.current.take().map(|_| WorldAction::StopBreak)

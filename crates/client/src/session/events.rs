@@ -4,6 +4,7 @@ use super::Session;
 use crate::app::ClientError;
 use crate::input::{Action, Binding};
 use crate::settings::RENDER_DISTANCE;
+use crate::stage::Stage;
 use glam::Vec2;
 use winit::event::{DeviceEvent, MouseScrollDelta, WindowEvent};
 use winit::keyboard::PhysicalKey;
@@ -67,6 +68,9 @@ impl Session {
         }
         if self.input.just_pressed(Action::RenderDistanceUp) {
             self.set_render_distance(self.applied.graphics.render_distance + 1);
+        }
+        if self.input.just_pressed(Action::ChangeView) && matches!(self.stage, Stage::Playing(_)) {
+            (self.screens).change_settings(|s| s.interface.view = s.interface.view.next());
         }
         if self.input.just_pressed(Action::ReloadResources) {
             self.reload_resources()?;

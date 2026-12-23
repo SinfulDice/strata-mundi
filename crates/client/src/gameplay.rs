@@ -34,6 +34,7 @@ use strata_protocol::{
 mod messages;
 mod modes;
 mod seat;
+mod seen;
 mod setup;
 mod terrain;
 mod toasts;
@@ -48,7 +49,12 @@ const ZOOM_SPEED: f32 = 8.0;
 
 pub struct Gameplay {
     pub view: WorldView,
+    /// The player's eyes, which aim.
     pub camera: Camera,
+    /// What is seen of them, and from where.
+    pub seen: seen::Seen,
+    /// Sneaking, as last played.
+    sneaking: bool,
     pub inventory: ClientInventory,
     pub interaction: Interaction,
     pub info: BlockInfo,
@@ -138,6 +144,7 @@ impl Gameplay {
             self.cancel_breaking(connection);
             return;
         }
+        self.sneaking = input.is_held(Action::Sneak);
         apply_look(&mut self.camera, input, dt, &self.controls);
         let acts = self.mode.interacts();
         if acts {
@@ -194,6 +201,8 @@ impl Gameplay {
         let intent = intent
             .or_else(|| acts.then(|| self.fill_or_drink(input)).flatten())
             .or_else(|| acts.then(|| self.use_consumable(input)).flatten());
+        self.seen
+            .follow_hand(acts && input.just_pressed(Action::Attack), intent);
         if let Some(action) = intent {
             self.send_action(action, connection);
         }
@@ -257,7 +266,7 @@ impl Gameplay {
             }
         });
         let mining = &mut self.interaction.mining;
-        overlays.cracks = mining.draws(world, &self.info, self.camera.position);
+        overlays.cracks = mining.draws(world, &self.info, self.seen.camera.position);
         for (pos, face) in mining.hits.drain(..) {
             self.view.particles.block_hit(pos, face, world);
             audio.block_hit(pos, world.block_at(pos));
@@ -295,17 +304,8 @@ impl Gameplay {
 
     /// Sitting in a boat, the eyes follow the boat as drawn, so both move as one.
     fn riding_eyes(&self) -> Option<DVec3> {
-        let mount = self.interaction.mount?;
-        let entities = &self.view.world.entities;
-        let pose = entities.pose(mount)?;
-        let seat = self
-            .info
-            .content
-            .entities
-            .get(entities.kind(mount)?)?
-            .boat?
-            .seat;
-        Some(pose.position + DVec3::Y * (seat + EYE_HEIGHT))
+        let (feet, _) = self.riding_place()?;
+        Some(feet + DVec3::Y * EYE_HEIGHT)
     }
 
     /// 0 at night, 1 by day (by day until the server gave the time).

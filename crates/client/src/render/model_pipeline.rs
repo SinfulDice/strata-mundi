@@ -8,15 +8,18 @@ use super::frustum::Frustum;
 use super::mesh::StreamBuffer;
 use crate::banner_cloth::HungBanner;
 use crate::camera::Camera;
-use crate::models::{ModelKind, ModelLibrary, ModelPose, ModelVertex};
+use crate::creatures::Layer;
+use crate::models::{ModelKind, ModelLibrary, ModelPlace, ModelVertex};
 use crate::sign_ink::{SignInk, WrittenFace};
-use glam::Vec3;
+use glam::{Affine3A, DVec3, Vec3};
 use strata_core::light::PackedLight;
 
 pub struct ModelPipeline {
     pub library: ModelLibrary,
     /// Entities to draw this frame, with the light of their cell.
-    pub entities: Vec<(ModelKind, ModelPose, PackedLight)>,
+    pub entities: Vec<(ModelKind, ModelPlace, PackedLight)>,
+    /// What the player holds, from their eyes (-Z ahead).
+    pub in_hand: Vec<(ModelKind, Affine3A, PackedLight)>,
     /// The writing on signs, and those in view.
     pub ink: SignInk,
     pub signs: Vec<WrittenFace>,
@@ -24,7 +27,8 @@ pub struct ModelPipeline {
     pipeline: wgpu::RenderPipeline,
     vertices: StreamBuffer,
     scratch: Vec<ModelVertex>,
-    count: u32,
+    /// Vertices of the world, then those in hand.
+    counts: [u32; 2],
     ink_vertices: StreamBuffer,
     /// Where the ink is from the camera.
     ink_origin: Vec3,
@@ -81,13 +85,14 @@ impl ModelPipeline {
         Self {
             library: ModelLibrary::default(),
             entities: Vec::new(),
+            in_hand: Vec::new(),
             ink: SignInk::default(),
             signs: Vec::new(),
             banners: Vec::new(),
             pipeline,
             vertices: StreamBuffer::new("model vertices", wgpu::BufferUsages::VERTEX),
             scratch: Vec::new(),
-            count: 0,
+            counts: [0; 2],
             ink_vertices: StreamBuffer::new("sign vertices", wgpu::BufferUsages::VERTEX),
             ink_origin: Vec3::ZERO,
         }
@@ -97,18 +102,27 @@ impl ModelPipeline {
     /// render pass begins.
     pub(super) fn prepare(&mut self, gpu: &Gpu, camera: &Camera, frustum: &Frustum) {
         self.scratch.clear();
-        for &(kind, pose, light) in &self.entities {
+        for &(kind, place, light) in &self.entities {
             let Some(radius) = self.library.radius(kind) else {
                 continue;
             };
-            let centre = camera.relative(pose.position);
+            // `radius` is around the model's origin, wherever its matrix puts it.
+            let radius = radius * place.matrix.matrix3.x_axis.length();
+            let centre = camera.relative(place.origin) + Vec3::from(place.matrix.translation);
             if frustum.intersects_box(centre - radius, centre + radius) {
                 self.library
-                    .place((kind, pose, light), camera.position, &mut self.scratch);
+                    .place((kind, place, light), camera.position, &mut self.scratch);
             }
         }
-        self.count = self.scratch.len() as u32;
-        if self.count > 0 {
+        let world = self.scratch.len();
+        for &(kind, matrix, light) in &self.in_hand {
+            let origin = DVec3::ZERO;
+            let place = ModelPlace { origin, matrix };
+            self.library
+                .place((kind, place, light), origin, &mut self.scratch);
+        }
+        self.counts = [world, self.scratch.len() - world].map(|count| count as u32);
+        if !self.scratch.is_empty() {
             self.vertices
                 .write(gpu, bytemuck::cast_slice(&self.scratch));
         }
@@ -119,10 +133,21 @@ impl ModelPipeline {
         self.ink_origin = camera.relative(self.ink.anchor());
     }
 
+    pub(super) fn draw_in_hand(&self, pass: &mut wgpu::RenderPass<'_>, blocks: &BlockPipeline) {
+        let [world, in_hand] = self.counts;
+        if let Some(buffer) = self.vertices.buffer().filter(|_| in_hand > 0) {
+            pass.set_pipeline(&self.pipeline);
+            blocks.set_layer(pass, Layer::View);
+            pass.set_immediates(0, bytemuck::bytes_of(&[0.0_f32; 4]));
+            pass.set_vertex_buffer(0, buffer.slice(..));
+            pass.draw(world..world + in_hand, 0..1);
+        }
+    }
+
     pub(super) fn draw(&self, pass: &mut wgpu::RenderPass<'_>, blocks: &BlockPipeline) {
         let ink = self.ink.vertices().len() as u32;
         let drawn = [
-            (&self.vertices, self.count, Vec3::ZERO),
+            (&self.vertices, self.counts[0], Vec3::ZERO),
             (&self.ink_vertices, ink, self.ink_origin),
         ];
         for (vertices, count, origin) in drawn {

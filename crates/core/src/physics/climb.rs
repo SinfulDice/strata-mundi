@@ -37,26 +37,12 @@ pub(super) fn climb(
     terrain: &impl Terrain,
     solid: &impl Solids,
 ) {
-    let mut held = false;
-    let mut pushed = false;
-    for (x, y, z) in cells(body) {
-        let side = match terrain.climb(x, y, z) {
-            None => continue,
-            Some(Climb::Rope) => None,
-            Some(Climb::Side(side)) => Some(side),
-            Some(Climb::AboveLadder(side)) => {
-                if terrain.climb(x, y - 1, z) != Some(Climb::Side(side)) {
-                    continue;
-                }
-                Some(side)
-            }
-        };
-        held = true;
-        pushed |= side.is_some_and(|side| pushes_toward(wish, side));
-    }
-    if !held {
+    if !on_climbable(body, terrain) {
         return;
     }
+    let pushed = holds(body, terrain)
+        .flatten()
+        .any(|side| pushes_toward(wish, side));
     body.velocity.y = if input.jump || pushed || stopped(body, wish, solid) {
         body.velocity.y.max(CLIMB_SPEED)
     } else if input.sneak {
@@ -64,6 +50,23 @@ pub(super) fn climb(
     } else {
         body.velocity.y.max(-SLIDE_SPEED)
     };
+}
+
+/// Whether the body is in something climbed: a ladder, a rope.
+pub fn on_climbable(body: &Body, terrain: &impl Terrain) -> bool {
+    holds(body, terrain).next().is_some()
+}
+
+/// The side each climbed block around the body is fixed to, if any.
+fn holds(body: &Body, terrain: &impl Terrain) -> impl Iterator<Item = Option<Face>> {
+    cells(body).filter_map(|(x, y, z)| match terrain.climb(x, y, z)? {
+        Climb::Rope => Some(None),
+        Climb::Side(side) => Some(Some(side)),
+        Climb::AboveLadder(side) => {
+            let below = terrain.climb(x, y - 1, z);
+            (below == Some(Climb::Side(side))).then_some(Some(side))
+        }
+    })
 }
 
 /// The cells the body is in.

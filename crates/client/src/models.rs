@@ -1,9 +1,11 @@
 //! Entity models: boxes from the pack turned into textured quads once, then placed,
 //! turned and moved around the camera every frame.
 
+mod held;
+
 use bytemuck::{Pod, Zeroable};
-use glam::{DVec3, Vec2, Vec3};
-use std::collections::BTreeMap;
+use glam::{Affine3A, DVec3, Quat, Vec2, Vec3};
+use std::collections::{BTreeMap, HashMap};
 use strata_core::content::{Content, EntityTypeId, ItemId, ItemKind, ModelBox, Paint, RenderKind};
 use strata_core::light::{MAX_LIGHT, PackedLight};
 use strata_core::shape::{Shape, UNIT};
@@ -47,6 +49,28 @@ pub struct ModelPose {
     pub yaw: f32,
 }
 
+/// Where a model is drawn, turned and sized in any way.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ModelPlace {
+    pub origin: DVec3,
+    /// From the model to `origin`.
+    pub matrix: Affine3A,
+}
+
+impl From<ModelPose> for ModelPlace {
+    fn from(pose: ModelPose) -> Self {
+        Self {
+            origin: pose.position,
+            matrix: Affine3A::from_quat(yaw_rotation(pose.yaw)),
+        }
+    }
+}
+
+/// Turns the front (-Z) towards a yaw.
+pub fn yaw_rotation(yaw: f32) -> Quat {
+    Quat::from_rotation_y(-yaw)
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Corner {
     position: Vec3,
@@ -66,13 +90,14 @@ struct ModelMesh {
 }
 
 /// What is drawn: an entity's own model, or an item lying on the ground, laid on a shelf
-/// or planted in a pot.
+/// planted in a pot or held in a hand (placed by its grip).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelKind {
     Entity(EntityTypeId),
     Item(ItemId),
     Shown(ItemId),
     Potted(ItemId),
+    Held(ItemId),
 }
 
 /// Items on shelves are a little larger than those on the ground.
@@ -87,6 +112,8 @@ pub struct ModelLibrary {
     meshes: Vec<ModelMesh>,
     items: Vec<ModelMesh>,
     potted: BTreeMap<ItemId, ModelMesh>,
+    /// Those held so far: pictures take a while to cut out.
+    held: HashMap<ItemId, ModelMesh>,
 }
 
 impl ModelLibrary {
@@ -117,13 +144,23 @@ impl ModelLibrary {
             meshes,
             items,
             potted,
+            held: HashMap::new(),
         }
+    }
+
+    /// Makes the model of `item` in a hand, once.
+    pub fn hold(&mut self, content: &Content, item: ItemId) {
+        self.held.entry(item).or_insert_with(|| {
+            (content.items.get(item))
+                .map_or_else(ModelMesh::default, |found| held::held_mesh(content, found))
+        });
     }
 
     fn mesh(&self, kind: ModelKind) -> Option<&ModelMesh> {
         match kind {
             ModelKind::Entity(kind) => self.meshes.get(usize::from(kind.0)),
             ModelKind::Potted(item) => self.potted.get(&item),
+            ModelKind::Held(item) => self.held.get(&item),
             ModelKind::Item(item) | ModelKind::Shown(item) => self.items.get(usize::from(item.0)),
         }
     }
@@ -133,10 +170,10 @@ impl ModelLibrary {
         (self.mesh(kind)).map(|mesh| mesh.radius * scale_of(kind))
     }
 
-    /// Appends the triangles of `kind` at `pose`, lit by `light`, relative to `camera`.
+    /// Appends the triangles of `kind` at `place`, lit by `light`, relative to `camera`.
     pub fn place(
         &self,
-        (kind, pose, light): (ModelKind, ModelPose, PackedLight),
+        (kind, place, light): (ModelKind, ModelPlace, PackedLight),
         camera: DVec3,
         out: &mut Vec<ModelVertex>,
     ) {
@@ -145,16 +182,13 @@ impl ModelLibrary {
         let Some(mesh) = self.mesh(kind) else {
             return;
         };
-        let origin = (pose.position - camera).as_vec3();
-        let scale = scale_of(kind);
+        let origin = (place.origin - camera).as_vec3();
+        let matrix = place.matrix * Affine3A::from_scale(Vec3::splat(scale_of(kind)));
         let tint = mesh.paint.map_or(ModelVertex::NEUTRAL, tint_of);
-        let (sin, cos) = pose.yaw.sin_cos();
         out.extend(mesh.corners.iter().map(|corner| {
-            let p = corner.position * scale;
-            // Turns the model's front (-Z) towards the yaw: (0, -1) → (sin, -cos).
-            let turned = Vec3::new(p.x * cos - p.z * sin, p.y, p.x * sin + p.z * cos);
+            let placed = matrix.transform_point3(corner.position);
             ModelVertex {
-                position: (origin + turned).to_array(),
+                position: (origin + placed).to_array(),
                 uv: corner.uv.to_array(),
                 layer: corner.layer,
                 shade: corner.shade,

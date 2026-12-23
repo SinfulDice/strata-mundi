@@ -40,6 +40,7 @@ Rig(
         (point: Head, bone: "head", at: (0, 31, 0)),
         (point: Neck, bone: "body", at: (0, 23, 0)),
         (point: Chest, bone: "body", at: (0, 18, -2)),
+        (point: Seat, bone: "root", at: (0, 9, 0)),
         (point: Back, bone: "body", at: (0, 21, 2)),
     ],
 )

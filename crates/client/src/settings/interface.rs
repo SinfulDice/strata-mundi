@@ -1,5 +1,6 @@
 //! Interface and accessibility settings.
 
+use crate::view_camera::ViewMode;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use strata_core::lang::LANGUAGES;
@@ -45,6 +46,12 @@ pub struct InterfaceSettings {
     pub scale: u32,
     pub font: FontChoice,
     pub color_filter: ColorFilter,
+    /// Through the eyes, from behind or from the front.
+    pub view: ViewMode,
+    /// Blocks to the camera behind or before the player.
+    pub camera_distance: u32,
+    /// The arms sway with each step.
+    pub view_bobbing: bool,
     /// No camera sway or zoom effects (sprint zoom).
     pub reduce_camera_effects: bool,
     /// How hard the camera shakes when hurt, in percent (0: never).
@@ -74,6 +81,9 @@ impl Default for InterfaceSettings {
             scale: 0,
             font: FontChoice::default(),
             color_filter: ColorFilter::default(),
+            view: ViewMode::default(),
+            camera_distance: 4,
+            view_bobbing: true,
             reduce_camera_effects: false,
             hurt_shake: 100,
             hurt_flash: true,
@@ -90,6 +100,7 @@ impl Default for InterfaceSettings {
 
 /// Largest manual interface scale offered.
 pub const MAX_SCALE: u32 = 6;
+pub const CAMERA_DISTANCE: (u32, u32) = (2, 8);
 
 impl InterfaceSettings {
     /// Values a hand-edited file may get wrong.
@@ -99,6 +110,8 @@ impl InterfaceSettings {
         }
         self.scale = self.scale.min(MAX_SCALE);
         self.hurt_shake = self.hurt_shake.min(100);
+        let (nearest, farthest) = CAMERA_DISTANCE;
+        self.camera_distance = self.camera_distance.clamp(nearest, farthest);
     }
 
     /// The next language in `LANGUAGES`, for the options screen.

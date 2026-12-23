@@ -1,0 +1,6 @@
+// Hangs from the hand; carried a little higher in the player's own view.
+Grip(
+    items: ["strata:lantern"],
+    held: Hold(size: 9, grab: (8, 14, 8), turn: (0, 30, 0)),
+    view: Hold(size: 8, grab: (8, 2, 8), turn: (0, -20, 0), at: (0, 1.8, -1.5)),
+)

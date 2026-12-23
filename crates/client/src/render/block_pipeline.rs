@@ -1,5 +1,6 @@
 use super::depth::DEPTH_FORMAT;
 use super::texture_array::TextureArray;
+use crate::creatures::Layer;
 use crate::mesher::PackedVertex;
 use bytemuck::{Pod, Zeroable};
 
@@ -30,9 +31,9 @@ pub const SECTION_IMMEDIATE_SIZE: u32 = 32;
 pub struct BlockPipeline {
     cutout: wgpu::RenderPipeline,
     translucent: wgpu::RenderPipeline,
-    camera_buffer: wgpu::Buffer,
     pub camera_layout: wgpu::BindGroupLayout,
-    camera_bind_group: wgpu::BindGroup,
+    /// Of the world, then of what is before the eyes.
+    cameras: [(wgpu::Buffer, wgpu::BindGroup); 2],
     pub texture_layout: wgpu::BindGroupLayout,
     texture_bind_group: wgpu::BindGroup,
 }
@@ -51,20 +52,7 @@ impl BlockPipeline {
     ) -> Self {
         let camera_layout = uniform_layout(device);
         let texture_layout = texture_layout(device);
-        let camera_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("camera uniform"),
-            size: std::mem::size_of::<CameraUniform>() as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        let camera_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("camera"),
-            layout: &camera_layout,
-            entries: &[wgpu::BindGroupEntry {
-                binding: 0,
-                resource: camera_buffer.as_entire_binding(),
-            }],
-        });
+        let cameras = [0, 1].map(|_| camera_binding(device, &camera_layout));
         let texture_bind_group = texture_group(device, &texture_layout, textures);
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("block pipeline layout"),
@@ -81,9 +69,8 @@ impl BlockPipeline {
                 color_format,
                 BlockPass::Translucent,
             ),
-            camera_buffer,
             camera_layout,
-            camera_bind_group,
+            cameras,
             texture_layout,
             texture_bind_group,
         }
@@ -93,8 +80,9 @@ impl BlockPipeline {
         self.texture_bind_group = texture_group(device, &self.texture_layout, textures);
     }
 
-    pub fn write_camera(&self, queue: &wgpu::Queue, camera: &CameraUniform) {
-        queue.write_buffer(&self.camera_buffer, 0, bytemuck::bytes_of(camera));
+    pub fn write_camera(&self, queue: &wgpu::Queue, layer: Layer, camera: &CameraUniform) {
+        let (buffer, _) = &self.cameras[layer as usize];
+        queue.write_buffer(buffer, 0, bytemuck::bytes_of(camera));
     }
 
     pub fn bind(&self, pass: &mut wgpu::RenderPass<'_>, which: BlockPass) {
@@ -107,7 +95,11 @@ impl BlockPipeline {
 
     /// The camera and block textures, shared with the model pipeline.
     pub fn set_groups(&self, pass: &mut wgpu::RenderPass<'_>) {
-        pass.set_bind_group(0, &self.camera_bind_group, &[]);
+        self.set_layer(pass, Layer::World);
+    }
+
+    pub fn set_layer(&self, pass: &mut wgpu::RenderPass<'_>, layer: Layer) {
+        pass.set_bind_group(0, &self.cameras[layer as usize].1, &[]);
         pass.set_bind_group(1, &self.texture_bind_group, &[]);
     }
 
@@ -172,6 +164,27 @@ fn create_pipeline(
         multiview_mask: None,
         cache: None,
     })
+}
+
+fn camera_binding(
+    device: &wgpu::Device,
+    layout: &wgpu::BindGroupLayout,
+) -> (wgpu::Buffer, wgpu::BindGroup) {
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("camera uniform"),
+        size: std::mem::size_of::<CameraUniform>() as u64,
+        usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+        label: Some("camera"),
+        layout,
+        entries: &[wgpu::BindGroupEntry {
+            binding: 0,
+            resource: buffer.as_entire_binding(),
+        }],
+    });
+    (buffer, group)
 }
 
 fn uniform_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {

@@ -116,6 +116,7 @@ impl Session {
         let mut game = Gameplay::new(view, camera, info, self.applied.controls.clone());
         game.camera_effects = !self.applied.interface.reduce_camera_effects;
         game.hurt_shake = self.applied.interface.hurt_shake;
+        game.seen.configure(&self.applied.interface);
         self.stage = Stage::Playing(Box::new(InWorld::new(running, game)));
         self.send_player_name();
         self.screens.enter_world();
@@ -255,7 +256,9 @@ impl Session {
         let Stage::Playing(world) = &self.stage else {
             return None;
         };
-        let camera = world.game.camera.clone();
+        let camera = world.game.seen.camera.clone();
+        self.renderer.creatures.frame.drop_view();
+        self.renderer.models.in_hand.clear();
         let target = OffscreenTarget::with_format(&self.gpu, ICON_SIZE, self.surface.format());
         let mut encoder = self.gpu.device.create_command_encoder(&Default::default());
         let frame = Target {

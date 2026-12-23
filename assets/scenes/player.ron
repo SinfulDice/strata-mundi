@@ -1,0 +1,25 @@
+// The player (v0.4, milestone 2): open grass, a wall to stand against (south), a chair and
+// a table, a ladder on a tower, a pool, and a cave lit by a torch.
+(
+    fills: [
+        (from: (-24, 0, -24), to: (24, 2, 24), block: "strata:stone"),
+        (from: (-24, 3, -24), to: (24, 3, 24), block: "strata:dirt"),
+        (from: (-24, 4, -24), to: (24, 4, 24), block: "strata:grass_block"),
+        (from: (-6, 5, -12), to: (-4, 8, -10), block: "strata:oak_log"),
+        (from: (6, 5, -14), to: (12, 7, -14), block: "strata:stone_bricks"),
+        // Against a wall, two blocks behind.
+        (from: (-4, 5, 14), to: (4, 9, 14), block: "strata:stone_bricks"),
+        (from: (10, 5, 4), to: (10, 5, 4), block: "strata:oak_chair"),
+        (from: (10, 5, 1), to: (12, 5, 1), block: "strata:oak_planks"),
+        // A ladder.
+        (from: (-14, 5, 0), to: (-12, 10, 0), block: "strata:stone_bricks"),
+        (from: (-13, 5, 1), to: (-13, 9, 1), block: "strata:oak_ladder"),
+        // Water, two deep.
+        (from: (-20, 2, 8), to: (-10, 2, 18), block: "strata:sand"),
+        (from: (-20, 3, 8), to: (-10, 4, 18), block: "strata:water"),
+        // A cave two blocks high.
+        (from: (14, 5, -10), to: (22, 9, -2), block: "strata:stone"),
+        (from: (15, 5, -9), to: (21, 6, -3), block: "strata:air"),
+        (from: (15, 5, -9), to: (15, 5, -9), block: "strata:torch"),
+    ],
+)

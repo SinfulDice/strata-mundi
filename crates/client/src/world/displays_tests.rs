@@ -79,7 +79,7 @@ fn things_stand_on_the_shelf_in_order_against_the_wall() {
     let items = vec![apple, None, apple, apple];
     world.show(POS, Some(BlockDisplay::Items(items)));
     let shown = world.shown_items(&content, DVec3::new(3.0, 64.0, 5.0), 16);
-    let at: Vec<DVec3> = shown.iter().map(|(_, pose, _)| pose.position).collect();
+    let at: Vec<DVec3> = shown.iter().map(|(_, place, _)| place.origin).collect();
     assert_eq!(at.len(), 2, "three places, one of them empty");
     assert!((at[0].x - (3.0 + 1.0 / 6.0)).abs() < 1e-9);
     assert!((at[1].x - (3.0 + 5.0 / 6.0)).abs() < 1e-9);

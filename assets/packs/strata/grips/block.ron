@@ -1,5 +1,5 @@
 Grip(
     fits: [Block],
     held: Hold(size: 6, grab: (8, 8, 8), turn: (0, 40, 0), at: (0, -3.6, -2.4)),
-    view: Hold(size: 6, grab: (8, 0, 8), turn: (0, 40, 0), at: (0, 0.6, -2)),
+    view: Hold(size: 5.5, grab: (8, 0, 8), turn: (0, 38, 0), at: (0.5, 0.2, -1.5)),
 )

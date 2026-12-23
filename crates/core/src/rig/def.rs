@@ -92,7 +92,7 @@ pub enum AttachPoint {
     Back,
     /// What an animal carries.
     Mouth,
-    /// Where a rider sits.
+    /// Where a rider sits; on a rider, what rests on the seat.
     Seat,
 }
 

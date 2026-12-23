@@ -7,19 +7,19 @@ Rig(
     density: 17.2,
     bones: [
         (name: "root", pivot: (0, 0, 0), roles: ["root"]),
-        (name: "right_side", parent: "root", pivot: (8, -7, -2), rotation: (0, -9, 0), roles: ["main_side"]),
-        (name: "right_arm", parent: "right_side", pivot: (8, -7, -2), rotation: (97, 0, 0), roles: ["main_arm"], cubes: [
-            (from: (6.5, -17, -4), size: (3, 11, 4), uv: (0, 32)),
-            (from: (6.5, -17, -4), size: (3, 11, 4), uv: (0, 48), inflate: 0.3),
+        (name: "right_side", parent: "root", pivot: (9, -8.5, -5), rotation: (0, -12, 0), roles: ["main_side"]),
+        (name: "right_arm", parent: "right_side", pivot: (9, -8.5, -5), rotation: (97, 0, 0), roles: ["main_arm"], cubes: [
+            (from: (7.5, -18.5, -7), size: (3, 11, 4), uv: (0, 32)),
+            (from: (7.5, -18.5, -7), size: (3, 11, 4), uv: (0, 48), inflate: 0.3),
         ]),
-        (name: "left_side", parent: "root", pivot: (-8, -7, -2), rotation: (0, 9, 0), roles: ["off_side"], mirror: true),
-        (name: "left_arm", parent: "left_side", pivot: (-8, -7, -2), rotation: (97, 0, 0), roles: ["off_arm"], mirror: true, cubes: [
-            (from: (-9.5, -17, -4), size: (3, 11, 4), uv: (16, 32)),
-            (from: (-9.5, -17, -4), size: (3, 11, 4), uv: (16, 48), inflate: 0.3),
+        (name: "left_side", parent: "root", pivot: (-9, -8.5, -5), rotation: (0, 12, 0), roles: ["off_side"], mirror: true),
+        (name: "left_arm", parent: "left_side", pivot: (-9, -8.5, -5), rotation: (97, 0, 0), roles: ["off_arm"], mirror: true, cubes: [
+            (from: (-10.5, -18.5, -7), size: (3, 11, 4), uv: (16, 32)),
+            (from: (-10.5, -18.5, -7), size: (3, 11, 4), uv: (16, 48), inflate: 0.3),
         ]),
     ],
     attachments: [
-        (point: MainHand, bone: "right_arm", at: (8, -15.7, -2), rotation: (-97, 0, 0)),
-        (point: OffHand, bone: "left_arm", at: (-8, -15.7, -2), rotation: (-97, 0, 0)),
+        (point: MainHand, bone: "right_arm", at: (9, -17.2, -5), rotation: (-97, 0, 0)),
+        (point: OffHand, bone: "left_arm", at: (-9, -17.2, -5), rotation: (-97, 0, 0)),
     ],
 )

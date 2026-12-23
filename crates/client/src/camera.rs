@@ -80,6 +80,18 @@ impl Camera {
     }
 }
 
+/// Field of view of the player's own arms, whatever that of the world.
+const HAND_FOV: f32 = 65.0;
+/// Screens narrower than this (width over height) see the arms from farther.
+const HAND_ASPECT: f32 = 1.6;
+
+/// Projection of what is before the eyes, looking at -Z.
+pub fn hand_projection(aspect_ratio: f32) -> Mat4 {
+    let aspect = aspect_ratio.max(0.01);
+    let half = (HAND_FOV.to_radians() / 2.0).tan() * (HAND_ASPECT / aspect).max(1.0);
+    directx::perspective_infinite_reverse(2.0 * half.atan(), aspect, NEAR_PLANE)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

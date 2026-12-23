@@ -32,6 +32,9 @@ const SIDES: u8 = FRONTS.len() as u8;
 /// What a fence or a table may join: every set of four sides.
 const LINKS: u8 = 16;
 
+/// Top of a chair's seat above its floor, in blocks.
+pub const CHAIR_SEAT: f64 = 9.0 / 16.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FormKind {
     Slab,

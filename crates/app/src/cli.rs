@@ -1,6 +1,8 @@
 use clap::Parser;
 use std::path::PathBuf;
+use strata_client::avatar::PlayerPose;
 use strata_client::settings::{GraphicsApi, Preset};
+use strata_client::view_camera::ViewMode;
 use strata_core::generation::WorldgenSettings;
 use strata_core::id::Identifier;
 
@@ -54,6 +56,19 @@ pub struct Args {
     /// Screenshot: the item held by the camera's player (a lantern lights around it).
     #[arg(long, value_name = "ITEM")]
     pub hold: Option<Identifier>,
+
+    /// Screenshot: shows the player whose eyes are at `--pos`, holding `--hold`, and seen
+    /// from there: `first` (their arms), `behind` or `front`. Nobody is shown without it.
+    #[arg(long, value_name = "VIEW")]
+    pub view: Option<ViewMode>,
+
+    /// Screenshot, with `--view`: what the player does (standing, walking, sitting…).
+    #[arg(long, value_name = "POSE", default_value = "standing")]
+    pub pose: PlayerPose,
+
+    /// Screenshot, with `--view`: the item in their other hand.
+    #[arg(long, value_name = "ITEM")]
+    pub hold_off: Option<Identifier>,
 
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]

@@ -1,23 +1,23 @@
-// Walking at 4.3 blocks per second is a brisk walk, half way to the run.
+// A negative roll moves arms and legs away from the body. Walking at 4.3 blocks per second is a brisk walk, half way to the run.
 Animation(
     walk_speed: 2.0,
     run_speed: 5.6,
     look: [(role: "head", max_pitch: 85, max_yaw: 75)],
     idle: (length: 4, tracks: [
-        (role: "arm", channel: Roll, center: 3, amplitude: 1.5, fine: true),
+        (role: "arm", channel: Roll, center: -3, amplitude: -1.5, fine: true),
         (role: "arm", channel: Pitch, center: 3, amplitude: 1.5, frequency: 2, fine: true),
     ]),
     walk: (length: 1.8, tracks: [
         (role: "leg", channel: Pitch, amplitude: 27),
         (role: "arm", channel: Pitch, center: 4, amplitude: 20),
-        (role: "arm", channel: Roll, center: 3),
+        (role: "arm", channel: Roll, center: -3),
         (role: "root", channel: Y, amplitude: -1.1, wave: Bounce),
         (role: "body", channel: Yaw, amplitude: 3, fine: true),
     ]),
     run: (length: 3.1, tracks: [
         (role: "leg", channel: Pitch, amplitude: 46),
         (role: "arm", channel: Pitch, center: 10, amplitude: 42),
-        (role: "arm", channel: Roll, center: 6),
+        (role: "arm", channel: Roll, center: -6),
         (role: "root", channel: Y, amplitude: -2.8, wave: Bounce),
         (role: "body", channel: Pitch, center: -8),
         (role: "head", channel: Pitch, center: 6),
@@ -26,8 +26,8 @@ Animation(
     // Jumping, falling, flying, treading water.
     air: (length: 1.8, tracks: [
         (role: "leg", channel: Pitch, amplitude: 14),
-        (role: "leg", channel: Roll, center: 3),
-        (role: "arm", channel: Roll, center: 24, amplitude: 5, frequency: 0.5),
+        (role: "leg", channel: Roll, center: -3),
+        (role: "arm", channel: Roll, center: -24, amplitude: -5, frequency: 0.5),
         (role: "arm", channel: Pitch, center: 8, amplitude: 6),
     ]),
     swim: (length: 1.4, tracks: [
@@ -36,7 +36,7 @@ Animation(
         (role: "head", channel: Pitch, center: 46),
         (role: "leg", channel: Pitch, amplitude: 20, frequency: 2),
         (role: "arm", channel: Pitch, center: 110, amplitude: 55),
-        (role: "arm", channel: Roll, center: 16, amplitude: 14, phase: 0.25),
+        (role: "arm", channel: Roll, center: -16, amplitude: -14, phase: 0.25),
     ]),
     climb: (length: 1.4, tracks: [
         (role: "arm", channel: Pitch, center: 128, amplitude: 22),
@@ -74,12 +74,12 @@ Animation(
         (role: "body", channel: Pitch, center: 9),
         (role: "root", channel: Roll, amplitude: 5),
         (role: "head", channel: Pitch, center: 8),
-        (role: "arm", channel: Roll, center: 14),
+        (role: "arm", channel: Roll, center: -14),
     ]),
     death: (length: 0.9, tracks: [
         (role: "root", channel: Pitch, center: 90),
         (role: "root", channel: Y, center: 2),
-        (role: "arm", channel: Roll, center: 28),
-        (role: "leg", channel: Roll, center: 6),
+        (role: "arm", channel: Roll, center: -28),
+        (role: "leg", channel: Roll, center: -6),
     ]),
 )

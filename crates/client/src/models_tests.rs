@@ -36,7 +36,7 @@ fn a_box_gives_six_quads_and_turns_with_the_yaw() {
     models.place(
         (
             ModelKind::Entity(EntityTypeId(0)),
-            pose,
+            pose.into(),
             PackedLight::new(15, 3),
         ),
         DVec3::new(10.0, 60.0, 10.0),

@@ -31,6 +31,8 @@ pub struct HudModel<'a> {
     pub level_text: &'a dyn Fn(u32) -> String,
     /// Spectator: only the subtitles and messages stay.
     pub spectator: bool,
+    /// Off when the player is seen from the front: the crosshair would point elsewhere.
+    pub aims_ahead: bool,
     /// The heading strip's marks (none when turned off).
     pub heading: Option<Vec<crate::ui::HeadingMark>>,
     /// Where the player stands (option).
@@ -99,7 +101,7 @@ const SPECTATOR_HUD: [&str; 2] = ["subtitles", "notice"];
 
 impl ScreenModel for HudModel<'_> {
     fn hidden(&self, id: &str) -> bool {
-        self.spectator && !SPECTATOR_HUD.contains(&id)
+        (self.spectator && !SPECTATOR_HUD.contains(&id)) || (id == "crosshair" && !self.aims_ahead)
     }
 
     fn shown(&self, id: &str) -> bool {

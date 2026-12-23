@@ -19,6 +19,8 @@ impl Gameplay {
     ) -> Self {
         Self {
             view,
+            seen: super::seen::Seen::new(camera.clone()),
+            sneaking: false,
             camera,
             inventory: ClientInventory::default(),
             interaction: Interaction::default(),

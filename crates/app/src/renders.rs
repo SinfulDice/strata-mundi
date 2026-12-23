@@ -97,6 +97,7 @@ pub fn render_biomes(
         let pitch = ((target - eye_y) / distance).atan().to_degrees() as f32;
         let mut world = offline::generate_around(&generator, eye.x, eye.z, VIEW_RADIUS);
         let view = View {
+            player: None,
             camera: Camera::new(eye, 135.0, pitch, 70.0),
             size: (960, 540),
             // The fog ends where the generated area does.

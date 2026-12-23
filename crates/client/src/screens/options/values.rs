@@ -4,15 +4,16 @@ use super::super::menu::Shared;
 use super::ranges::{cycle, cycle_threads, range_slot};
 use crate::held_light::HeldLightMode;
 use crate::settings::{
-    ANISOTROPY, BIOME_BLEND, BRIGHTNESS, CREATURE_DISTANCE, DEAD_ZONE, FOV, ITEM_DISTANCE,
-    RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, VERTICAL_DISTANCE,
-    VOLUME,
+    ANISOTROPY, BIOME_BLEND, BRIGHTNESS, CAMERA_DISTANCE, CREATURE_DISTANCE, DEAD_ZONE, FOV,
+    ITEM_DISTANCE, RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE,
+    VERTICAL_DISTANCE, VOLUME,
 };
 use crate::settings::{
     AUTO_THREADS, AnimationQuality, CloudMode, ColorFilter, FontChoice, GraphicsApi, Lighting,
     MapPreview, MusicFrequency, ParticleMode, Preset, Settings, SpatialAudio, Vegetation,
     default_worker_threads,
 };
+use crate::view_camera::ViewMode;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Setting {
@@ -59,6 +60,9 @@ pub enum Setting {
     Scale,
     Font,
     ColorFilter,
+    View,
+    CameraDistance,
+    ViewBobbing,
     ReduceCamera,
     HurtShake,
     HurtFlash,
@@ -246,6 +250,12 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
             }),
             None,
         ),
+        Setting::View => (shared.tr(&format!("view-{}", i.view.id())), None),
+        Setting::CameraDistance => (
+            i.camera_distance.to_string(),
+            gauge(i.camera_distance, CAMERA_DISTANCE),
+        ),
+        Setting::ViewBobbing => (on_off(shared, i.view_bobbing), None),
         Setting::ReduceCamera => (on_off(shared, i.reduce_camera_effects), None),
         Setting::HurtShake if i.hurt_shake == 0 => (shared.tr("ui-off"), None),
         Setting::HurtShake => (
@@ -377,6 +387,8 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
             }
         }
         Setting::ColorFilter => i.color_filter = cycle(&ColorFilter::ALL, i.color_filter, step),
+        Setting::View => i.view = cycle(&ViewMode::ALL, i.view, step),
+        Setting::ViewBobbing => i.view_bobbing = !i.view_bobbing,
         Setting::ReduceCamera => i.reduce_camera_effects = !i.reduce_camera_effects,
         Setting::HurtShake => i.hurt_shake = cycle(&HURT_SHAKES, i.hurt_shake, step),
         Setting::HurtFlash => i.hurt_flash = !i.hurt_flash,

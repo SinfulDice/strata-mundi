@@ -18,7 +18,7 @@ pub use graphics::{
     ParticleMode, Preset, RENDER_DISTANCE, RENDER_SCALE, SIGN_COUNT, SIGN_DISTANCE,
     VERTICAL_DISTANCE, Vegetation, default_worker_threads,
 };
-pub use interface::{ColorFilter, FontChoice, InterfaceSettings, MAX_SCALE};
+pub use interface::{CAMERA_DISTANCE, ColorFilter, FontChoice, InterfaceSettings, MAX_SCALE};
 pub use sound::{MusicFrequency, SoundSettings, SpatialAudio, VOLUME};
 
 use serde::{Deserialize, Serialize};
@@ -124,6 +124,9 @@ mod tests {
         settings.apply_preset(Preset::Ds);
         settings.interface.hud.insert("hotbar".into(), (4, -10));
         settings.controls.invert_y = true;
+        settings.interface.view = crate::view_camera::ViewMode::Front;
+        settings.interface.camera_distance = 6;
+        settings.interface.view_bobbing = false;
         settings.controls.bindings.rebind(
             crate::input::Action::Jump,
             crate::input::Binding::Key(winit::keyboard::KeyCode::KeyJ),

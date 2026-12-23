@@ -107,6 +107,7 @@ impl Screens {
                     ),
                     level_text: &level_text,
                     spectator: !game.mode().interacts(),
+                    aims_ahead: game.aims_ahead(),
                     heading: (self.settings.interface.heading_strip)
                         .then(|| heading_marks(game, content, &language)),
                     coordinates: (self.settings.interface.show_coordinates)
@@ -137,6 +138,7 @@ impl Screens {
                     temperature_hint: None,
                     level_text: &level_text,
                     spectator: false,
+                    aims_ahead: true,
                     heading: None,
                     coordinates: Some(content.translations.text_with(
                         &language,

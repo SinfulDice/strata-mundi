@@ -3,8 +3,8 @@
 use super::values::{BACKUPS, Setting};
 use crate::settings::AUTO_THREADS;
 use crate::settings::{
-    BIOME_BLEND, BRIGHTNESS, CREATURE_DISTANCE, DEAD_ZONE, FOV, ITEM_DISTANCE, MAX_SCALE,
-    RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings,
+    BIOME_BLEND, BRIGHTNESS, CAMERA_DISTANCE, CREATURE_DISTANCE, DEAD_ZONE, FOV, ITEM_DISTANCE,
+    MAX_SCALE, RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings,
     VERTICAL_DISTANCE, VOLUME,
 };
 
@@ -48,6 +48,7 @@ pub fn range_slot(setting: Setting, s: &mut Settings) -> Option<RangeSlot<'_>> {
         Setting::AmbientVolume => (&mut sound.ambient, VOLUME, 10),
         Setting::MusicVolume => (&mut sound.music, VOLUME, 10),
         Setting::Scale => (&mut s.interface.scale, (0, MAX_SCALE), 1),
+        Setting::CameraDistance => (&mut s.interface.camera_distance, CAMERA_DISTANCE, 1),
         Setting::MouseSensitivity => (&mut c.mouse_sensitivity, SENSITIVITY, 10),
         Setting::StickSensitivity => (&mut c.stick_sensitivity, SENSITIVITY, 10),
         Setting::DeadZone => (&mut c.dead_zone, DEAD_ZONE, 5),

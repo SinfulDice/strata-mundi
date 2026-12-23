@@ -15,7 +15,7 @@ impl Session {
     pub(super) fn camera(&self) -> Camera {
         match &self.stage {
             Stage::Title(title) => title.camera.clone(),
-            Stage::Playing(world) => world.game.camera.clone(),
+            Stage::Playing(world) => world.game.seen.camera.clone(),
             Stage::Empty => Camera::new(DVec3::ZERO, 0.0, 0.0, self.applied.graphics.fov as f32),
         }
     }

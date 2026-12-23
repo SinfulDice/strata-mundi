@@ -1,3 +1,4 @@
+use crate::avatar::{PlayerShot, Surroundings};
 use crate::camera::Camera;
 use crate::creatures::CreatureView;
 use crate::mesher::{BlockTable, MeshOptions, mesh_section};
@@ -51,6 +52,9 @@ pub struct View {
     /// Blocks drawn cracked, with their stage (from 0, see the packs' `cracks.ron`), as
     /// while breaking them.
     pub cracks: Vec<(BlockPos, usize)>,
+    /// The player whose eyes are at the camera, seen only when asked for: a capture shows
+    /// neither arm nor body by default.
+    pub player: Option<PlayerShot>,
     /// The level of a light held by the camera's player (a lantern), 0 for none.
     pub held_light: u8,
     /// The pixel font, for what is written on signs.
@@ -124,6 +128,12 @@ pub fn render_image(
     world: &mut ClientWorld,
     view: &View,
 ) -> Result<RgbaImage, ScreenshotError> {
+    let eyes = &view.camera;
+    let avatar = (view.player).map(|shot| (shot.avatar(content, world, eyes), shot));
+    let camera = &avatar.as_ref().map_or_else(
+        || eyes.clone(),
+        |(_, shot)| shot.camera(content, world, eyes),
+    );
     let mut particles = view
         .particles
         .start(content, world, view.graphics.particles);
@@ -138,7 +148,7 @@ pub fn render_image(
     renderer.ambient_occlusion = f32::from(u8::from(ao));
     renderer.vertical_distance = view.graphics.vertical_distance;
     renderer.options = RenderOptions::for_capture(&view.graphics);
-    let position = view.camera.position;
+    let position = camera.position;
     let fog_tint = world.fog_tint_at(position.x, position.z);
     let openness = sky_openness(world.sky_light_at_eyes(position));
     renderer.sky = view
@@ -155,7 +165,7 @@ pub fn render_image(
         view.graphics.item_distance,
     ));
     (renderer.creatures).load(&gpu, content, view.graphics.max_texture_size);
-    let seen = CreatureView::new(content, &view.camera, view.size, &view.graphics);
+    let seen = CreatureView::new(content, camera, view.size, &view.graphics);
     world.show_creatures(&seen, &mut renderer.creatures.frame);
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());
     renderer.models.signs = world.written_signs(
@@ -170,10 +180,22 @@ pub fn render_image(
         view.graphics.sign_distance,
         view.graphics.sign_count,
     );
+    if let Some((avatar, _)) = &avatar {
+        let cell = eyes.position.floor().as_ivec3();
+        let around = Surroundings {
+            content,
+            camera,
+            eyes: eyes.position,
+            light: world.light_at(BlockPos::new(cell.x, cell.y, cell.z)),
+            hand_light: f32::from(view.graphics.held_light.level(view.held_light)),
+            hands: true,
+        };
+        avatar.show(&around, &mut renderer);
+    }
     let table = BlockTable::from_content(content);
-    if world.is_inside_opaque(view.camera.position, &table) {
+    if world.is_inside_opaque(camera.position, &table) {
         tracing::warn!(
-            position = ?view.camera.position,
+            position = ?camera.position,
             "camera inside a solid block: the surrounding rock is invisible from inside"
         );
     }
@@ -187,11 +209,10 @@ pub fn render_image(
         renderer.upload_section(&gpu, key, &mesh);
     }
     let size = view.size;
-    let camera = &view.camera;
     view.particles.run(&mut particles, world, camera);
     particles.write_instances(camera.position, world, &mut renderer.particles.instances);
     renderer.immersion = world.immersion(camera.position, content);
-    let hand = camera.position - glam::DVec3::Y * 0.5;
+    let hand = eyes.position - glam::DVec3::Y * 0.5;
     renderer.held_light = (
         hand,
         f32::from(view.graphics.held_light.level(view.held_light)),

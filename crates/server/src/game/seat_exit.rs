@@ -4,13 +4,11 @@
 use super::{Game, MAX_REACH};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
-use strata_core::content::FormKind;
+use strata_core::content::{CHAIR_SEAT, FormKind};
 use strata_core::coords::BlockPos;
 use strata_core::physics::{Aabb, HEIGHT, Solids, Terrain, WIDTH};
 use strata_core::shape::Shape;
 
-/// Top of the seat above the floor.
-const SEAT_TOP: f64 = 9.0 / 16.0;
 /// Floors looked for beside a chair, from one block over its own to one under.
 const LIFTS: [f64; 3] = [1.0, 0.5, 0.0];
 /// Middle of a sitting body above the floor, and what is slid from there to see whether
@@ -69,7 +67,7 @@ impl Game {
                 .filter(|feet| dry(feet) && self.reaches_from_seat(loader, chair, *feet))
         });
         beside.unwrap_or_else(|| {
-            let on_seat = seat(chair, SEAT_TOP);
+            let on_seat = seat(chair, CHAIR_SEAT);
             let on_top = seat(chair, 1.0);
             let free = |feet: &DVec3| !standing(*feet).collides(&solid);
             ([on_seat, on_top].into_iter().find(free)).unwrap_or(on_seat)

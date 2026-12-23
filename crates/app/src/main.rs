@@ -17,15 +17,17 @@ use glam::DVec3;
 use launcher::GameLauncher;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use strata_client::avatar::PlayerShot;
 use strata_client::bench::{BenchConfig, BenchScene};
 use strata_client::camera::Camera;
 use strata_client::launcher::Launcher;
 use strata_client::screenshot::{ParticleShot, View, capture, capture_sky};
-use strata_client::settings::{GraphicsSettings, Preset, Settings};
+use strata_client::settings::{GraphicsSettings, InterfaceSettings, Preset, Settings};
 use strata_client::texture_sheet::write_texture_sheet;
 use strata_client::{ClientConfig, DEFAULT_FOV, run};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
+use strata_core::id::Identifier;
 use strata_core::physics::EYE_HEIGHT;
 use strata_worldgen::{Generator, Seed};
 
@@ -199,10 +201,29 @@ fn screenshot(
             .iter()
             .map(|&[x, y, z, stage]| (BlockPos::new(x, y, z), stage.unsigned_abs() as usize))
             .collect(),
+        player: player_shot(&loaded.content, args),
         held_light: held_light(&loaded.content, args.hold.as_ref()),
         sign_font: Some(loaded.ui.font.font(1)),
     };
     Ok(capture(&loaded.content, &mut world, &view, path)?)
+}
+
+/// The player `--view` shows.
+fn player_shot(content: &strata_core::content::Content, args: &cli::Args) -> Option<PlayerShot> {
+    let item = |id: &Option<Identifier>| {
+        let id = id.as_ref()?;
+        let item = content.items.key(id);
+        if item.is_none() {
+            tracing::warn!(%id, "unknown item");
+        }
+        item
+    };
+    Some(PlayerShot {
+        mode: args.view?,
+        pose: args.pose,
+        held: [item(&args.hold), item(&args.hold_off)],
+        distance: f64::from(InterfaceSettings::default().camera_distance),
+    })
 }
 
 /// The light of the item `--hold` names (0 without one, or for an item giving none).

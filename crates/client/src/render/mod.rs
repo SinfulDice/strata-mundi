@@ -21,6 +21,7 @@ mod sky_pipeline;
 mod surface;
 mod texture_array;
 mod ui_pipeline;
+mod uniforms;
 
 pub use gpu::{Gpu, GpuError};
 pub use offscreen::{OFFSCREEN_FORMAT, OffscreenTarget, ReadbackError};
@@ -31,9 +32,10 @@ pub use surface::{Acquired, WindowSurface};
 pub use ui_pipeline::UiPipeline;
 
 use crate::camera::Camera;
+use crate::creatures::Layer;
 use crate::mesher::{SectionKey, SectionMesh};
 use crate::sky::SkyFrame;
-use block_pipeline::{BlockPass, BlockPipeline, CameraUniform};
+use block_pipeline::{BlockPass, BlockPipeline};
 use cloud_pipeline::{CloudDraw, CloudPipeline};
 pub use creature_pipeline::CreaturePipeline;
 use depth::DepthBuffer;
@@ -42,7 +44,7 @@ pub use frustum::in_vertical_range;
 use glam::DVec3;
 use mesh::GpuMesh;
 pub use model_pipeline::ModelPipeline;
-use options::{FOG_START, IMMERSED_FOG_LEAD, MIN_AMBIENT, TIME_WRAP};
+use options::TIME_WRAP;
 pub use overlays::{CrackDraw, MAX_CRACKS, Outline, Overlays};
 pub use particle_pipeline::{ParticleInstance, ParticlePipeline};
 use sky_pipeline::SkyPipeline;
@@ -89,6 +91,8 @@ pub struct Renderer {
     pub models: ModelPipeline,
     /// Animals and monsters to draw this frame.
     pub creatures: CreaturePipeline,
+    /// Level of the light in the player's own hand, seen from their eyes (0: none).
+    pub hand_light: f32,
     /// Particles to draw this frame.
     pub particles: ParticlePipeline,
 }
@@ -155,6 +159,7 @@ impl Renderer {
             clouds,
             models,
             creatures,
+            hand_light: 0.0,
             particles,
         }
     }
@@ -201,52 +206,6 @@ impl Renderer {
         self.star_time = (self.star_time + seconds).rem_euclid(std::f32::consts::TAU);
     }
 
-    /// Fog over the horizontal distance into the sky, or a thick full-distance fog of the
-    /// liquid's color with the eyes inside one.
-    fn camera_uniform(&self, view_proj: [[f32; 4]; 4], eyes: DVec3) -> CameraUniform {
-        let (fog, color, full) = match self.immersion {
-            Some(liquid) => {
-                let end = liquid.distance.max(0.5);
-                let color = linear_rgb(liquid.color);
-                ([-end * IMMERSED_FOG_LEAD, end, 1.0], color, 1.0)
-            }
-            None => (
-                [
-                    self.options.fog_end * FOG_START,
-                    self.options.fog_end,
-                    f32::from(u8::from(self.options.fog)),
-                ],
-                self.sky.fog,
-                0.0,
-            ),
-        };
-        CameraUniform {
-            view_proj,
-            options: [self.ambient_occlusion, fog[0], fog[1], fog[2]],
-            sky: color.extend(1.0).to_array(),
-            effects: [
-                self.time,
-                f32::from(u8::from(self.options.animated_textures)),
-                full,
-                f32::from(u8::from(self.options.texture_variants)),
-            ],
-            light: [
-                self.sky.light.clamp(0.0, 1.0),
-                self.options.brightness,
-                MIN_AMBIENT,
-                0.0,
-            ],
-            held: self.held_uniform(eyes),
-        }
-    }
-
-    /// The held light relative to the camera of this frame.
-    fn held_uniform(&self, eyes: DVec3) -> [f32; 4] {
-        let (place, level) = self.held_light;
-        let relative = (place - eyes).as_vec3();
-        [relative.x, relative.y, relative.z, level]
-    }
-
     pub fn render(
         &mut self,
         gpu: &Gpu,
@@ -260,7 +219,9 @@ impl Renderer {
         let view_projection = camera.view_projection(aspect);
         let frustum = Frustum::from_view_projection(view_projection);
         let uniform = self.camera_uniform(view_projection.to_cols_array_2d(), camera.position);
-        self.blocks.write_camera(&gpu.queue, &uniform);
+        self.blocks.write_camera(&gpu.queue, Layer::World, &uniform);
+        self.blocks
+            .write_camera(&gpu.queue, Layer::View, &self.hand_uniform(uniform, aspect));
         self.models.prepare(gpu, camera, &frustum);
         self.creatures.prepare(gpu);
         self.particles.prepare(gpu);
@@ -310,7 +271,7 @@ impl Renderer {
             }
         }
         self.models.draw(&mut pass, &self.blocks);
-        self.creatures.draw(&mut pass, &self.blocks);
+        self.creatures.draw(&mut pass, &self.blocks, Layer::World);
         self.particles.draw(&mut pass, &self.blocks, camera);
         if draw_sky {
             // Only where nothing opaque was drawn; with the eyes in a liquid, its fog
@@ -324,6 +285,7 @@ impl Renderer {
             self.clouds.draw(&mut pass, clouds);
         }
         self.draw_translucent(&mut pass, camera, &frustum);
+        self.draw_hands(&mut pass, target.size);
     }
 
     /// The cloud layer of the sky, unless the setting or the sky has none.
@@ -363,6 +325,7 @@ impl Renderer {
         self.columns.clear();
         self.overlays.clear();
         self.models.entities.clear();
+        self.models.in_hand.clear();
         self.models.signs.clear();
         self.models.banners.clear();
         self.creatures.frame.clear();

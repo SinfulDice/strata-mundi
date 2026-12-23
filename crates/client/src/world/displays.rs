@@ -3,7 +3,7 @@
 
 use super::ClientWorld;
 use crate::banner_cloth::{HungBanner, painted_layers};
-use crate::models::{ModelKind, ModelPose};
+use crate::models::{ModelKind, ModelPlace, ModelPose};
 use crate::sign_ink::WrittenFace;
 use glam::DVec3;
 use std::cmp::Ordering;
@@ -96,7 +96,7 @@ impl ClientWorld {
         content: &Content,
         camera: DVec3,
         distance: u32,
-    ) -> Vec<(ModelKind, ModelPose, PackedLight)> {
+    ) -> Vec<(ModelKind, ModelPlace, PackedLight)> {
         let mut models = Vec::new();
         for (pos, shown) in self.displays.near(camera, distance) {
             let form = (content.blocks.get(self.block_at(pos))).and_then(|b| b.form);
@@ -106,7 +106,7 @@ impl ClientWorld {
             let light = self.light_at(pos);
             for (place, item) in items.iter().take(form.kind.places()).enumerate() {
                 if let Some((kind, pose)) = item.and_then(|item| laid(form, pos, place, item)) {
-                    models.push((kind, pose, light));
+                    models.push((kind, pose.into(), light));
                 }
             }
         }

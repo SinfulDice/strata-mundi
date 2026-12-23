@@ -54,11 +54,16 @@ impl PartialEq for Bindings {
 /// their default inputs; an action written with `[]` stays unbound.
 impl From<ByAction> for Bindings {
     fn from(map: ByAction) -> Self {
-        let before_backpack = !map.is_empty() && !map.contains_key(&Action::Backpack);
+        let before = |action| !map.is_empty() && !map.contains_key(&action);
+        let (before_backpack, before_views) =
+            (before(Action::Backpack), before(Action::ChangeView));
         let mut all = ByAction::from(Bindings::default());
         all.extend(map);
         if before_backpack {
-            give_dpad_up_to_the_backpack(&mut all);
+            hand_over(&mut all, up_from_walking());
+        }
+        if before_views {
+            give_room_to_the_views(&mut all);
         }
         let entries = all
             .into_iter()
@@ -68,20 +73,62 @@ impl From<ByAction> for Bindings {
     }
 }
 
-/// Files from before the backpack key had the d-pad up moving forward: it now opens the
-/// backpack, unless the player gave it to another action.
-fn give_dpad_up_to_the_backpack(all: &mut ByAction) {
-    let up = Binding::Pad(PadButton::DPadUp);
-    if let Some(forward) = all.get_mut(&Action::MoveForward) {
-        forward.retain(|binding| *binding != up);
+/// An input that a new action takes from an older one, in files from before it.
+struct HandOver {
+    binding: Binding,
+    from: Action,
+    to: Action,
+}
+
+/// The d-pad up moved forward: it now opens the backpack.
+fn up_from_walking() -> HandOver {
+    HandOver {
+        binding: Binding::Pad(PadButton::DPadUp),
+        from: Action::MoveForward,
+        to: Action::Backpack,
     }
+}
+
+/// F5 and the d-pad right now change the view; resources are read again with F6, and the
+/// d-pad left no longer walks sideways alone.
+fn give_room_to_the_views(all: &mut ByAction) {
+    let f5 = Binding::Key(KeyCode::F5);
+    let reloaded_with_f5 = (all.get(&Action::ReloadResources)).is_some_and(|b| b.contains(&f5));
+    for (binding, from) in [
+        (f5, Action::ReloadResources),
+        (Binding::Pad(PadButton::DPadRight), Action::MoveRight),
+    ] {
+        let to = Action::ChangeView;
+        hand_over(all, HandOver { binding, from, to });
+    }
+    let f6 = Binding::Key(KeyCode::F6);
+    if reloaded_with_f5
+        && !is_taken(all, f6, Action::ReloadResources)
+        && let Some(reload) = all.get_mut(&Action::ReloadResources)
+    {
+        reload.push(f6);
+    }
+    if let Some(left) = all.get_mut(&Action::MoveLeft) {
+        left.retain(|binding| *binding != Binding::Pad(PadButton::DPadLeft));
+    }
+}
+
+/// Unless the player gave the input to yet another action.
+fn hand_over(all: &mut ByAction, change: HandOver) {
+    if let Some(from) = all.get_mut(&change.from) {
+        from.retain(|binding| *binding != change.binding);
+    }
+    if is_taken(all, change.binding, change.to)
+        && let Some(to) = all.get_mut(&change.to)
+    {
+        to.retain(|binding| *binding != change.binding);
+    }
+}
+
+fn is_taken(all: &ByAction, input: Binding, but: Action) -> bool {
     let in_game = |action: &Action| !format!("{action:?}").starts_with("Menu");
-    let taken = (all.iter()).any(|(action, inputs)| {
-        *action != Action::Backpack && in_game(action) && inputs.contains(&up)
-    });
-    if taken && let Some(backpack) = all.get_mut(&Action::Backpack) {
-        backpack.retain(|binding| *binding != up);
-    }
+    (all.iter())
+        .any(|(action, inputs)| *action != but && in_game(action) && inputs.contains(&input))
 }
 
 impl From<Bindings> for ByAction {
@@ -161,14 +208,14 @@ impl Default for Bindings {
                 (Key(KeyCode::F7), RenderDistanceDown),
                 (Key(KeyCode::F8), RenderDistanceUp),
                 (Key(KeyCode::F3), ToggleDebug),
-                (Key(KeyCode::F5), ReloadResources),
+                (Key(KeyCode::F5), ChangeView),
+                (Key(KeyCode::F6), ReloadResources),
                 (Key(KeyCode::KeyT), OpenConsole),
                 (Key(KeyCode::Slash), OpenConsole),
                 (Pad(PadButton::Select), Journal),
                 (Pad(PadButton::DPadUp), Backpack),
                 (Pad(PadButton::DPadDown), Dash),
-                (Pad(PadButton::DPadLeft), MoveLeft),
-                (Pad(PadButton::DPadRight), MoveRight),
+                (Pad(PadButton::DPadRight), ChangeView),
                 (Pad(PadButton::South), Jump),
                 (Pad(PadButton::RightStick), HammerArea),
                 (Pad(PadButton::East), Sneak),
@@ -229,6 +276,29 @@ mod tests {
             !bindings.bindings_for(Action::Backpack).any(|b| b == up),
             "taken by jump"
         );
+    }
+
+    #[test]
+    fn an_older_file_gives_f5_to_the_views_and_reloads_with_f6() {
+        let [f5, f6] = [KeyCode::F5, KeyCode::F6].map(Binding::Key);
+        let right = Binding::Pad(PadButton::DPadRight);
+        let mut old = ByAction::new();
+        old.insert(Action::ReloadResources, vec![f5]);
+        old.insert(Action::MoveRight, vec![Binding::Key(KeyCode::KeyD), right]);
+        let of = |file: &ByAction, action| -> Vec<Binding> {
+            Bindings::from(file.clone()).bindings_for(action).collect()
+        };
+        assert_eq!(of(&old, Action::ChangeView), [f5, right]);
+        assert_eq!(of(&old, Action::ReloadResources), [f6]);
+        assert_eq!(of(&old, Action::MoveRight), [Binding::Key(KeyCode::KeyD)]);
+        // Already used for something else: left alone.
+        old.insert(Action::Drop, vec![f5]);
+        old.insert(Action::ReloadResources, vec![]);
+        assert_eq!(of(&old, Action::ChangeView), [right]);
+        assert!(of(&old, Action::ReloadResources).is_empty());
+        // Saved since: nothing moves any more.
+        let saved = ByAction::from(Bindings::default());
+        assert_eq!(Bindings::from(saved), Bindings::default());
     }
 
     #[test]

@@ -31,9 +31,18 @@ pub struct CreatureInstance {
     pub flash: f32,
 }
 
+/// Where something is drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Layer {
+    World,
+    /// Before the eyes, over the world: the player's own arms.
+    View,
+}
+
 /// Creatures of one rig: one draw call.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Batch {
+    pub layer: Layer,
     pub rig: RigId,
     pub instances: Range<u32>,
 }
@@ -50,7 +59,7 @@ pub struct CreatureFrame {
     /// Places of the skins in the atlas, by `SkinId` (the whole picture by default).
     pub skins: Vec<[f32; 4]>,
     candidates: Vec<Candidate>,
-    drawn: Vec<(RigId, CreatureInstance)>,
+    drawn: Vec<(Layer, RigId, CreatureInstance)>,
     pub bones: Vec<BoneRows>,
     pub instances: Vec<CreatureInstance>,
     pub batches: Vec<Batch>,
@@ -95,6 +104,18 @@ impl CreatureFrame {
     /// refused once the frame is full.
     pub fn add(
         &mut self,
+        model: (RigId, SkinId),
+        pose: &[Affine3A],
+        place: (Vec3, f32),
+        light: (PackedLight, f32),
+    ) {
+        self.add_to(Layer::World, model, pose, place, light);
+    }
+
+    /// `add` in either layer; in the view, places are relative to the eyes, -Z ahead.
+    pub fn add_to(
+        &mut self,
+        layer: Layer,
         (rig, skin): (RigId, SkinId),
         pose: &[Affine3A],
         (position, yaw): (Vec3, f32),
@@ -113,7 +134,7 @@ impl CreatureFrame {
             skin: skin.unwrap_or([0.0, 0.0, 1.0, 1.0]),
             flash,
         };
-        self.drawn.push((rig, instance));
+        self.drawn.push((layer, rig, instance));
         self.bones.extend(pose.iter().map(rows));
     }
 
@@ -123,17 +144,27 @@ impl CreatureFrame {
         self.instances.clear();
         self.batches.clear();
         self.drawn
-            .sort_unstable_by_key(|(rig, instance)| (rig.0, instance.first_bone));
-        for (index, (rig, instance)) in (0..).zip(&self.drawn) {
+            .sort_unstable_by_key(|(layer, rig, instance)| (*layer, rig.0, instance.first_bone));
+        for (index, (layer, rig, instance)) in (0..).zip(&self.drawn) {
             self.instances.push(*instance);
             match self.batches.last_mut() {
-                Some(batch) if batch.rig == *rig => batch.instances.end = index + 1,
+                Some(batch) if (batch.layer, batch.rig) == (*layer, *rig) => {
+                    batch.instances.end = index + 1;
+                }
                 _ => self.batches.push(Batch {
+                    layer: *layer,
                     rig: *rig,
                     instances: index..index + 1,
                 }),
             }
         }
+    }
+}
+
+impl CreatureFrame {
+    /// Leaves out what is before the eyes.
+    pub fn drop_view(&mut self) {
+        self.batches.retain(|batch| batch.layer != Layer::View);
     }
 }
 

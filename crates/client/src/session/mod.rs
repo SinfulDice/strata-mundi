@@ -237,6 +237,11 @@ impl Session {
                     None => world.game.update(dt, &self.input, &world.connection),
                 }
                 world.game.sync_inventory(&world.connection);
+                // A bench only measures the world, along its own path.
+                match &self.bench {
+                    Some(_) => world.game.seen.camera = world.game.camera.clone(),
+                    None => world.game.look_from(dt),
+                }
                 world
                     .game
                     .show_breaking(&mut self.renderer, &mut self.audio);
@@ -245,7 +250,7 @@ impl Session {
                     .game
                     .view
                     .world
-                    .immersion(world.game.camera.position, &self.content);
+                    .immersion(world.game.seen.camera.position, &self.content);
                 self.renderer.held_light = crate::held_light::held_light_at(
                     &world.game,
                     &self.content,
@@ -257,7 +262,7 @@ impl Session {
                 let game = &mut world.game;
                 (
                     &mut game.view,
-                    game.camera.clone(),
+                    game.seen.camera.clone(),
                     body,
                     &game.biomes[..],
                     daylight,
@@ -318,6 +323,10 @@ impl Session {
             .sky_frame()
             .with_fog_tint(fog_tint)
             .under_ground(openness);
+        if let (Stage::Playing(world), None) = (&mut self.stage, &self.bench) {
+            let dt = particle_seconds;
+            (world.game).show_player(dt, &self.content, graphics, &mut self.renderer);
+        }
     }
 
     fn set_cursor_captured(&mut self, captured: bool) {

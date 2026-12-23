@@ -39,6 +39,7 @@ pub fn write_texture_sheet(
         sheet.draw(tile, GAP + column * (TILE + GAP), GAP + row * (TILE + GAP));
     }
     let view = View {
+        player: None,
         camera: diorama_camera(),
         size: SCENE_SIZE,
         graphics: GraphicsSettings::for_preset(Preset::Ultra),
