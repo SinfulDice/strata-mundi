@@ -78,7 +78,7 @@ pub fn duel(game: &Game, sword: Option<ItemId>, armor: &[ItemId]) -> Option<Duel
             // A blow during the invulnerability of the last one wears nothing.
             if dealt > 0.0 {
                 landed += 1;
-                wear += ((amount / rules.armor.wear_per_damage).floor() as u32).max(1);
+                wear += u32::from(rules.armor.wear(amount));
             }
             last = Some(tick);
         }

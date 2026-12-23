@@ -1,6 +1,7 @@
 //! Commands that jump to a stage of the game, to try things out: `/kit`, `/know`.
 
 use super::{Console, identifier};
+use strata_core::id::Identifier;
 use strata_protocol::commands::Feedback;
 
 impl Console<'_> {
@@ -11,13 +12,18 @@ impl Console<'_> {
         let loadouts = &self.content.loadouts;
         let id = identifier(name)?;
         let Some(loadout) = loadouts.get(&id) else {
-            let kits: Vec<&str> = loadouts.keys().map(|id| id.name()).collect();
+            // As they may be typed: another pack's needs its namespace.
+            let typed = |id: &Identifier| match id.namespace() {
+                "strata" => id.name().to_owned(),
+                _ => id.to_string(),
+            };
+            let kits: Vec<String> = loadouts.keys().map(typed).collect();
             let args = [("kit", id.to_string()), ("kits", kits.join(", "))];
             return Some(Feedback::error("command-kit-unknown", &args));
         };
         self.game.equip_loadout(loadout);
-        let kit = ("kit", id.name().to_owned());
-        Some(Feedback::ok("command-kit-done", &[kit]))
+        let name = ("names", id.translation_key("loadout"));
+        Some(Feedback::ok("command-kit-done", &[name]))
     }
 
     pub(super) fn know(&mut self, args: &[&str]) -> Option<Feedback> {

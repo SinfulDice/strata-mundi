@@ -3,7 +3,9 @@
 
 use crate::game::Game;
 use crate::player::Player;
-use strata_core::content::{BlockId, Item, ItemAction, ItemId, StationDef, TICKS_PER_SECOND};
+use strata_core::content::{
+    Block, BlockId, Item, ItemAction, ItemId, StationDef, TICKS_PER_SECOND,
+};
 use strata_core::crafting::Ingredient;
 use strata_core::id::Identifier;
 
@@ -43,6 +45,9 @@ pub struct Process {
     pub kind: Kind,
     /// The bench it needs, for `Kind::Bench`.
     pub bench: Option<Identifier>,
+    /// Blocks to put down first, any of them; empty: none. (A kit is used on a block that
+    /// is already one of its ingredients.)
+    pub stations: Vec<ItemId>,
     /// For each ingredient, the items it accepts and how many.
     pub inputs: Vec<(Vec<ItemId>, f64)>,
     pub result: ItemId,
@@ -102,6 +107,7 @@ fn process(
         id: id.to_string(),
         kind,
         bench: None,
+        stations: Vec::new(),
         inputs,
         result,
         count: f64::from(count),
@@ -123,6 +129,7 @@ fn benches(game: &Game, player: &Player) -> Vec<Process> {
         let result = (recipe.result, recipe.count);
         Process {
             bench: Some(recipe.bench.clone()),
+            stations: bench_block(game, &recipe.bench).into_iter().collect(),
             ..process(&recipe.id, Kind::Bench, inputs, result, player)
         }
     })
@@ -134,6 +141,10 @@ fn cookings(game: &Game, player: &Player) -> Vec<Process> {
     list.map(|recipe| {
         let result = (recipe.result, recipe.count);
         Process {
+            stations: stations(game, |block| {
+                let furnace = block.furnace.as_ref();
+                furnace.is_some_and(|f| f.kinds.is_empty() || f.kinds.contains(&recipe.kind))
+            }),
             furnace: f64::from(recipe.time) / f64::from(TICKS_PER_SECOND),
             // Furnaces are loaded and emptied by stacks.
             hand: player.craft / 8.0,
@@ -150,16 +161,15 @@ fn cookings(game: &Game, player: &Player) -> Vec<Process> {
 }
 
 fn cuttings(game: &Game, player: &Player) -> Vec<Process> {
+    let cutters = stations(game, |block| block.station == Some(StationDef::Stonecutter));
     let list = game.content.cooking.cuttings().iter();
     list.map(|recipe| {
         let result = (recipe.result, recipe.count);
-        process(
-            &recipe.id,
-            Kind::Cut,
-            single(&recipe.ingredient),
-            result,
-            player,
-        )
+        let inputs = single(&recipe.ingredient);
+        Process {
+            stations: cutters.clone(),
+            ..process(&recipe.id, Kind::Cut, inputs, result, player)
+        }
     })
     .collect()
 }
@@ -244,6 +254,17 @@ fn kits(game: &Game, player: &Player) -> Vec<Process> {
     }
     list.dedup_by(|a, b| (a.result, &a.inputs) == (b.result, &b.inputs));
     list
+}
+
+/// The items of the blocks that `serve`.
+fn stations(game: &Game, serve: impl Fn(&Block) -> bool) -> Vec<ItemId> {
+    let blocks = (game.content.blocks.iter()).filter(|(_, _, block)| serve(block));
+    let mut items: Vec<ItemId> = blocks
+        .filter_map(|(id, _, _)| game.block_item(id))
+        .collect();
+    items.sort();
+    items.dedup();
+    items
 }
 
 /// The block that opens `bench`.

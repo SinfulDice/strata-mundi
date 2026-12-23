@@ -47,7 +47,7 @@
     on_death: Drop,
     hardcore: false,
     locked: false,
-    commands_used: false,
+    commands_used: true,
     away_death: Drop,
     monsters: true,
     item_lifetime: None,

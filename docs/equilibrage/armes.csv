@@ -1,6 +1,6 @@
-objet,nom,palier,degats,coups_par_s,degats_par_s,utilisations,coups_pour_tuer_sans_armure,secondes_pour_tuer_sans_armure,cout_s,matieres_premieres
-strata:wooden_sword,Épée en bois,wood,4,1.6,6.4,59,5,2.6,5.28,0.62 strata:jungle_log
-strata:stone_sword,Épée en pierre,stone,5,1.6,8,131,4,1.95,4.76,2 strata:cobblestone + 0.12 strata:jungle_log
-strata:golden_sword,Épée en or,gold,5,1.6,8,48,4,1.95,102.42,1.6 strata:deep_gold_ore + 0.59 strata:jungle_log
-strata:iron_sword,Épée en fer,iron,6,1.6,9.6,250,4,1.95,74.19,1.6 strata:deep_iron_ore + 0.59 strata:jungle_log
-strata:diamond_sword,Épée en diamant,diamond,7,1.6,11.2,1561,3,1.3,210.93,2 strata:diamond + 0.12 strata:jungle_log
+﻿objet;nom;palier;degats;coups_par_s;degats_par_s;utilisations;coups_pour_tuer_sans_armure;secondes_pour_tuer_sans_armure;cout_s;matieres_premieres
+strata:wooden_sword;Épée en bois;wood;4;1,6;6,4;59;5;2,6;5,31;0,62 strata:jungle_log
+strata:stone_sword;Épée en pierre;stone;5;1,6;8;131;4;1,95;4,87;2 strata:cobblestone + 0,12 strata:jungle_log
+strata:golden_sword;Épée en or;gold;5;1,6;8;48;4;1,95;125,38;1,6 strata:gold_ore + 0,59 strata:jungle_log
+strata:iron_sword;Épée en fer;iron;6;1,6;9,6;250;4;1,95;73,01;1,6 strata:iron_ore + 0,59 strata:jungle_log
+strata:diamond_sword;Épée en diamant;diamond;7;1,6;11,2;1561;3;1,3;197,35;2 strata:diamond + 0,12 strata:jungle_log

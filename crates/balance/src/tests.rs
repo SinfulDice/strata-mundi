@@ -43,8 +43,12 @@ fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+fn assets() -> PathBuf {
+    root().join("assets")
+}
+
 fn game() -> Game {
-    Game::load(&root().join("assets")).unwrap()
+    Game::load(&assets()).unwrap()
 }
 
 /// Few columns: enough to run everything, not to trust the numbers.
@@ -83,8 +87,8 @@ fn files(dir: &Path) -> BTreeMap<String, Vec<u8>> {
 fn the_export_is_complete_and_always_the_same() {
     let game = game();
     let (first, second) = (temp("export-a"), temp("export-b"));
-    export(&game, &small(), &first).unwrap();
-    export(&game, &small(), &second).unwrap();
+    export(&game, &small(), &assets(), &first).unwrap();
+    export(&game, &small(), &assets(), &second).unwrap();
     let tables = files(&first);
     assert_eq!(tables, files(&second));
     assert_eq!(tables.len(), 9);
@@ -94,8 +98,8 @@ fn the_export_is_complete_and_always_the_same() {
     }
     let costs = String::from_utf8_lossy(&tables["couts.csv"]).into_owned();
     let without: Vec<&str> = (costs.lines())
-        .filter(|line| line.contains(",aucune,"))
-        .map(|line| line.split(',').next().unwrap())
+        .filter(|line| line.contains(";aucune;"))
+        .map(|line| line.split(';').next().unwrap())
         .map(|id| id.strip_prefix("strata:").unwrap())
         .collect();
     let mut without = without;
@@ -104,6 +108,72 @@ fn the_export_is_complete_and_always_the_same() {
     for dir in [first, second] {
         std::fs::remove_dir_all(dir).unwrap();
     }
+}
+
+#[test]
+fn the_committed_tables_are_those_of_the_packs() {
+    let report = std::fs::read_to_string(root().join("docs/equilibrage/rapport.md")).unwrap();
+    assert!(
+        report.contains(&fingerprint::of(&assets()).unwrap()),
+        "the packs changed since docs/equilibrage/ was written; run: {}",
+        fingerprint::REFRESH
+    );
+}
+
+/// The gold pickaxe wears out faster than it pays for itself; an iron one does not.
+#[test]
+fn a_tool_that_costs_more_than_it_brings_is_left_aside() {
+    let game = game();
+    with_world(&game, |world, stages| {
+        let ledger = world.reference(stages).unwrap();
+        let pick = |name: &str| {
+            stages
+                .iter()
+                .find(|s| s.tier.name() == name)
+                .unwrap()
+                .pickaxe
+        };
+        let gold = world.item("strata:gold_ore").unwrap();
+        let sources = |tool| world.sources(&[tool], &ledger.prices);
+        assert!(!sources(pick("gold").unwrap()).contains_key(&gold));
+        assert!(sources(pick("iron").unwrap())[&gold].wear > 0.0);
+    });
+}
+
+fn with_world(game: &Game, check: impl FnOnce(&World<'_>, &[gear::Stage])) {
+    let ores = mining::ores(game);
+    let blocks: Vec<BlockId> = ores.iter().flat_map(|ore| ore.blocks.clone()).collect();
+    let kinds = Kinds::new(&game.worldgen, &game.content.blocks);
+    let survey = Survey::run(&game.worldgen, &small(), &blocks, &kinds).unwrap();
+    let player = Player::default();
+    let world = World {
+        game,
+        survey: &survey,
+        player: &player,
+        ores: &ores,
+        processes: &process::all(game, &player),
+    };
+    check(&world, &gear::stages(game));
+}
+
+#[test]
+fn stairs_are_dug_once_and_every_worn_pickaxe_is_paid() {
+    let game = game();
+    with_world(&game, |world, stages| {
+        let path = world.progression(stages).unwrap();
+        let mining: Vec<_> = path.steps.iter().filter(|s| !s.ores.is_empty()).collect();
+        assert_eq!(mining.len(), 4);
+        assert!(
+            mining[1].stairs < mining[0].stairs,
+            "the iron stairs are there"
+        );
+        assert!(mining[3].stairs < mining[2].stairs, "the diamond ones too");
+        let last = mining[3];
+        assert!(
+            last.worn_out > 0.0 && last.gathering > 0.0,
+            "their sticks at least"
+        );
+    });
 }
 
 #[test]

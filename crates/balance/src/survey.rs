@@ -1,7 +1,8 @@
 //! What the generator really puts in the ground: worlds of several seeds are generated in
 //! patches spread far apart, their blocks counted and tunnels dug through them.
 
-use crate::patch::{Patch, SIDE};
+use crate::patch::{Kinds, Patch, SIDE};
+use anyhow::anyhow;
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::sync::Arc;
@@ -78,30 +79,41 @@ pub struct Survey {
 
 impl Survey {
     /// The same whatever the number of threads: only sums are kept.
-    pub fn run(worldgen: &Arc<WorldgenContent>, plan: &Plan, ores: &[BlockId]) -> Self {
+    pub fn run(
+        worldgen: &Arc<WorldgenContent>,
+        plan: &Plan,
+        ores: &[BlockId],
+        kinds: &Kinds,
+    ) -> anyhow::Result<Self> {
         let patches = plan.patches();
         let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
         let share = patches.len().div_ceil(threads).max(1);
         let mut total = Self::default();
         std::thread::scope(|scope| {
             let workers: Vec<_> = (patches.chunks(share))
-                .map(|part| scope.spawn(move || Self::of(worldgen, part, ores)))
+                .map(|part| scope.spawn(move || Self::of(worldgen, part, ores, kinds)))
                 .collect();
-            for part in workers.into_iter().filter_map(|worker| worker.join().ok()) {
-                total.add(part);
+            for worker in workers {
+                let part = worker.join();
+                total.add(part.map_err(|_| anyhow!("a survey thread stopped: counts would lie"))?);
             }
-        });
-        total
+            Ok(total)
+        })
     }
 
-    fn of(worldgen: &Arc<WorldgenContent>, patches: &[(u64, ColumnPos)], ores: &[BlockId]) -> Self {
+    fn of(
+        worldgen: &Arc<WorldgenContent>,
+        patches: &[(u64, ColumnPos)],
+        ores: &[BlockId],
+        kinds: &Kinds,
+    ) -> Self {
         let mut survey = Self::default();
         let mut generator: Option<Generator> = None;
         for &(seed, corner) in patches {
             let known = generator.take().filter(|g| g.seed() == Seed(seed));
             let current = known.unwrap_or_else(|| Generator::new(Seed(seed), Arc::clone(worldgen)));
-            let patch = Patch::generate(&current, corner, worldgen.terrain.water);
-            patch.measure(&mut survey, ores);
+            let patch = Patch::generate(&current, corner, kinds);
+            patch.measure(&mut survey, ores, kinds);
             generator = Some(current);
         }
         survey

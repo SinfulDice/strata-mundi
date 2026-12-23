@@ -1,8 +1,9 @@
 //! What the world gives as it is: every natural block, the item it drops, and the time to
 //! find and break one with the tools at hand.
 
+use crate::economy::Prices;
 use crate::loot;
-use crate::mining::World;
+use crate::mining::{World, ore_rate};
 use std::collections::{BTreeMap, BTreeSet};
 use strata_core::content::{BlockId, ItemId, ToolDef};
 use strata_worldgen::Feature;
@@ -19,17 +20,20 @@ pub struct Source {
     pub breaking: f64,
     /// Seconds to find one.
     pub finding: f64,
+    /// Seconds to replace what it wears of the tool.
+    pub wear: f64,
 }
 
 impl Source {
     pub fn seconds(&self) -> f64 {
-        (self.breaking + self.finding) / self.drops
+        (self.breaking + self.finding + self.wear) / self.drops
     }
 }
 
 impl World<'_> {
-    /// Every item natural blocks give with bare hands or one of `tools`.
-    pub fn sources(&self, tools: &[ItemId]) -> BTreeMap<ItemId, Source> {
+    /// Every item natural blocks give with bare hands or one of `tools`, whose wear costs
+    /// what `prices` says.
+    pub fn sources(&self, tools: &[ItemId], prices: &Prices) -> BTreeMap<ItemId, Source> {
         let mut best: BTreeMap<ItemId, Source> = BTreeMap::new();
         let hands = std::iter::once(None).chain(tools.iter().copied().map(Some));
         for (block, tool) in self
@@ -37,7 +41,7 @@ impl World<'_> {
             .into_iter()
             .flat_map(|b| hands.clone().map(move |tool| (b, tool)))
         {
-            for (item, source) in self.harvest(block, tool) {
+            for (item, source) in self.harvest(block, tool, prices) {
                 let quicker = |known: &Source| source.seconds() < known.seconds() - 1e-9;
                 if best.get(&item).is_none_or(quicker) {
                     best.insert(item, source);
@@ -47,17 +51,34 @@ impl World<'_> {
         best
     }
 
-    /// The items of one block with one tool.
-    pub fn harvest(&self, block: BlockId, tool: Option<ItemId>) -> Vec<(ItemId, Source)> {
+    /// The items of one block with one tool; none when the tool spends more of an ore than
+    /// it brings.
+    pub fn harvest(
+        &self,
+        block: BlockId,
+        tool: Option<ItemId>,
+        prices: &Prices,
+    ) -> Vec<(ItemId, Source)> {
         let items = &self.game.content.items;
         let held: Option<&ToolDef> = tool.and_then(|t| items.get(t)?.tool.as_ref());
         let Some(breaking) = self.harvest_seconds(block, held) else {
             return Vec::new();
         };
         let ore = self.ores.iter().find(|ore| ore.blocks.contains(&block));
+        let uses = self.uses(block, held);
+        if let (Some(ore), Some(tool)) = (ore, tool)
+            && prices.spent(self, tool, ore) * uses >= 1.0
+        {
+            return Vec::new();
+        }
+        let wear = tool.map_or(0.0, |tool| prices.per_use(self, tool) * uses);
         let finding = match (ore, held) {
             (Some(ore), Some(held)) => match self.ore_seconds(ore, held) {
-                Some(seconds) => (seconds - breaking).max(0.0),
+                Some(seconds) => {
+                    // As quick in stone as in deep stone: the plain one is named first.
+                    let deep = if ore.blocks[0] == block { 0.0 } else { 1e-6 };
+                    (seconds - breaking).max(0.0) + deep
+                }
                 None => return Vec::new(),
             },
             // No ore gives anything to bare hands.
@@ -74,10 +95,27 @@ impl World<'_> {
                     drops,
                     breaking,
                     finding,
+                    wear,
                 };
                 (item, source)
             })
             .collect()
+    }
+
+    /// Uses of the tool for one `block`: an ore also pays for the rock dug to reach it.
+    fn uses(&self, block: BlockId, tool: Option<&ToolDef>) -> f64 {
+        let Some(tool) = tool else {
+            return 0.0;
+        };
+        if let Some(ore) = self.ores.iter().find(|ore| ore.blocks.contains(&block)) {
+            let mined = self.mine(ore.heights.clone(), tool);
+            let rate = ore_rate(&mined, ore);
+            return if rate > 0.0 { mined.wear / rate } else { 0.0 };
+        }
+        // Plants broken at once wear nothing.
+        let entry = self.game.content.blocks.get(block);
+        let instant = entry.is_some_and(|entry| entry.break_ticks(None) == Some(0));
+        if instant { 0.0 } else { 1.0 }
     }
 
     /// Seconds on foot until such a block is in sight, from how many each column holds. A

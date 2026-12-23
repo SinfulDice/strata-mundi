@@ -20,6 +20,7 @@ impl Book<'_> {
             "objets_par_bloc",
             "casse_s",
             "recherche_s",
+            "usure_s",
             "secondes_par_objet",
             "objets_par_heure",
         ]);
@@ -31,7 +32,7 @@ impl Book<'_> {
             .map(|s| (s.tier.name().to_owned(), s.tools.clone()));
         let mut rows = Vec::new();
         for (rank, (set, tools)) in std::iter::once(hands).chain(sets).enumerate() {
-            for (item, source) in self.world.sources(&tools) {
+            for (item, source) in self.world.sources(&tools, &self.ledger.prices) {
                 // Bare hands already do it: the tier changes nothing.
                 if rank > 0 && source.tool.is_none() {
                     continue;
@@ -48,6 +49,7 @@ impl Book<'_> {
                     number(source.drops),
                     number(source.breaking),
                     number(source.finding),
+                    number(source.wear),
                     number(source.seconds()),
                     number((3600.0 / source.seconds()).round()),
                 ];

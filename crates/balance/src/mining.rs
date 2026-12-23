@@ -3,6 +3,7 @@
 
 use crate::game::Game;
 use crate::player::Player;
+use crate::process::Process;
 use crate::survey::Survey;
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -52,6 +53,7 @@ pub struct World<'a> {
     pub survey: &'a Survey,
     pub player: &'a Player,
     pub ores: &'a [Ore],
+    pub processes: &'a [Process],
 }
 
 /// What a second underground brings.

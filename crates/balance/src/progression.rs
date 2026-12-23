@@ -4,7 +4,7 @@
 use crate::cost::Bill;
 use crate::economy::Ledger;
 use crate::gear::Stage;
-use crate::mining::{World, ore_rate};
+use crate::mining::{World, Yield, ore_rate};
 use crate::process::{Process, bench_block};
 use anyhow::{Context, bail};
 use std::collections::BTreeMap;
@@ -54,6 +54,8 @@ pub struct Milestone {
 struct Camp {
     tools: Vec<ItemId>,
     blocks: Vec<ItemId>,
+    /// Bottom of the stairs dug so far, kept from one step to the next.
+    bottom: i32,
 }
 
 impl World<'_> {
@@ -66,6 +68,7 @@ impl World<'_> {
         let mut camp = Camp {
             tools: Vec::new(),
             blocks: Vec::new(),
+            bottom: self.survey.ground_height(),
         };
         let table = self.item("strata:crafting_table")?;
         let furnace = self.item("strata:furnace")?;
@@ -120,8 +123,7 @@ impl World<'_> {
     fn step(&self, name: &str, items: &[ItemId], camp: &mut Camp) -> anyhow::Result<Step> {
         let owned: Vec<ItemId> = camp.blocks.iter().chain(items).copied().collect();
         let allowed = |process: &Process| {
-            let bench = process.bench.as_ref();
-            bench.is_none_or(|b| bench_block(self.game, b).is_some_and(|b| owned.contains(&b)))
+            process.stations.is_empty() || process.stations.iter().any(|s| owned.contains(s))
         };
         let ledger = self.ledger(&camp.tools, allowed)?;
         let mut bill = Bill::default();
@@ -149,7 +151,7 @@ impl World<'_> {
             }
         }
         if !step.ores.is_empty() {
-            self.mine_all(&mut step, &ledger, &camp.tools)?;
+            self.mine_all(&mut step, &ledger, camp)?;
         }
         let tool = |&&item: &&ItemId| self.tool(item).is_some();
         camp.tools.extend(items.iter().filter(tool));
@@ -163,35 +165,49 @@ impl World<'_> {
 
     /// Fills in the time underground, with whichever pickaxe is quickest once those it
     /// wears out are paid for.
-    fn mine_all(&self, step: &mut Step, ledger: &Ledger, tools: &[ItemId]) -> anyhow::Result<()> {
-        let plans = tools
-            .iter()
-            .filter_map(|&pick| self.dig(step, ledger, pick));
-        let best = plans.min_by(|a, b| a.work().total_cmp(&b.work()));
-        match best {
-            Some(best) => *step = best,
-            None => bail!("{}: no pickaxe can bring these ores", step.name),
-        }
+    fn mine_all(&self, step: &mut Step, ledger: &Ledger, camp: &mut Camp) -> anyhow::Result<()> {
+        let picks = camp.tools.iter();
+        let plans = picks.filter_map(|&pick| self.dig(step, ledger, pick, camp.bottom));
+        let best = plans.min_by(|a, b| a.0.work().total_cmp(&b.0.work()));
+        let Some((done, bottom)) = best else {
+            bail!("{}: no pickaxe can bring these ores", step.name);
+        };
+        *step = done;
+        camp.bottom = bottom;
         Ok(())
     }
 
-    /// `step` once dug with `pick`: the slowest ore to find sets where to dig, the others
-    /// are taken on the way, or fetched where they lie if that is not enough.
-    fn dig(&self, step: &Step, ledger: &Ledger, pick: ItemId) -> Option<Step> {
+    /// `step` once dug with `pick`, and the bottom of the stairs: the slowest ore to find
+    /// sets where to dig, the others are taken on the way, or fetched where they lie if
+    /// that is not enough. The ores of the pickaxes worn out are needed too.
+    fn dig(&self, step: &Step, ledger: &Ledger, pick: ItemId, bottom: i32) -> Option<(Step, i32)> {
+        let bill = ledger.costs.bill(pick)?;
         let mut needs = step.ores.clone();
+        for ore in bill.raws.keys().filter_map(|&raw| self.ore_of(raw)) {
+            needs.entry(ore).or_default();
+        }
         let mut done = step.clone();
+        let mut bottom = bottom;
         while let Some((ore, seconds)) = self.slowest(&needs, ledger, pick)? {
             let mined = self.mine(self.ores[ore].heights.clone(), self.tool(pick)?);
             for (&other, need) in &mut needs {
-                let net = self.net_rate(&mined, other, ledger, pick);
-                *need -= net * seconds;
+                *need -= self.net_rate(&mined, other, ledger, pick) * seconds;
             }
-            needs.retain(|&other, need| other != ore && *need > 1e-6);
+            needs.insert(ore, 0.0);
+            let worn = mined.wear * seconds / self.durability(pick);
             done.mining += seconds;
-            done.worn_out += mined.wear * seconds / self.durability(pick);
-            done.stairs += self.stairs(ore, pick)?;
+            done.worn_out += worn;
+            done.making += worn * (bill.hand + bill.furnace * self.player.furnace_wait);
+            for (raw, count) in &bill.raws {
+                if self.ore_of(*raw).is_none() {
+                    done.gathering += worn * count * ledger.sources.get(raw)?.seconds();
+                }
+            }
+            let middle = self.middle(ore);
+            done.stairs += self.stairs(middle, bottom, pick)?;
+            bottom = bottom.min(middle);
         }
-        Some(done)
+        Some((done, bottom))
     }
 
     /// The ore taking longest among `needs`; the outer `None` when one is out of reach.
@@ -203,7 +219,7 @@ impl World<'_> {
         pick: ItemId,
     ) -> Option<Option<(usize, f64)>> {
         let mut slowest: Option<(usize, f64)> = None;
-        for (&ore, need) in needs {
+        for (&ore, &need) in needs.iter().filter(|(_, need)| **need > 1e-6) {
             let mined = self.mine(self.ores[ore].heights.clone(), self.tool(pick)?);
             let rate = self.net_rate(&mined, ore, ledger, pick);
             if rate <= 0.0 {
@@ -217,41 +233,31 @@ impl World<'_> {
     }
 
     /// Blocks of `ore` per second, less those spent on new pickaxes.
-    fn net_rate(
-        &self,
-        mined: &crate::mining::Yield,
-        ore: usize,
-        ledger: &Ledger,
-        pick: ItemId,
-    ) -> f64 {
-        let spent: f64 = (ledger.costs.bill(pick).into_iter())
-            .flat_map(|bill| &bill.raws)
-            .filter(|&(&raw, _)| self.ore_of(raw) == Some(ore))
-            .map(|(_, count)| count)
-            .sum();
-        ore_rate(mined, &self.ores[ore]) - mined.wear / self.durability(pick) * spent
+    fn net_rate(&self, mined: &Yield, ore: usize, ledger: &Ledger, pick: ItemId) -> f64 {
+        let spent = ledger.prices.spent(self, pick, &self.ores[ore]);
+        ore_rate(mined, &self.ores[ore]) - mined.wear * spent
     }
 
-    fn durability(&self, item: ItemId) -> f64 {
-        let uses = self.game.content.items.get(item).and_then(|i| i.durability);
-        f64::from(uses.unwrap_or(u16::MAX))
-    }
-
-    /// Down to the middle of the ore's heights: stairs dug once (three blocks a step),
-    /// then walked.
-    fn stairs(&self, ore: usize, pick: ItemId) -> Option<f64> {
+    /// The height one goes down to for an ore.
+    fn middle(&self, ore: usize) -> i32 {
         let heights = &self.ores[ore].heights;
         let ground = self.survey.ground_height();
+        heights.start.midpoint(heights.end.min(ground))
+    }
+
+    /// Down to `goal`, three blocks dug a step below the stairs already there (`from`),
+    /// then the way walked. Each tier has two steps: they share its trips.
+    fn stairs(&self, goal: i32, from: i32, pick: ItemId) -> Option<f64> {
         let terrain = &self.game.worldgen.terrain;
-        let bottom = heights.start.midpoint(heights.end.min(ground));
         let tool = self.tool(pick);
         let breaking = |block| self.break_seconds(block, tool);
-        let soft = f64::from((ground - bottom.max(terrain.deep_level)).max(0));
-        let hard = f64::from((terrain.deep_level - bottom).max(0));
+        let soft = f64::from((from - goal.max(terrain.deep_level)).max(0));
+        let hard = f64::from((from.min(terrain.deep_level) - goal).max(0));
         let digging =
             3.0 * (soft * breaking(terrain.stone)? + hard * breaking(terrain.deep_stone)?);
-        let walks = 2.0 * self.player.trips;
-        let walking = (soft + hard) * std::f64::consts::SQRT_2 / self.player.walk;
+        let depth = f64::from((self.survey.ground_height() - goal).max(0));
+        let walks = 2.0 * self.player.trips / 2.0;
+        let walking = depth * std::f64::consts::SQRT_2 / self.player.walk;
         Some(digging + walking * walks)
     }
 }

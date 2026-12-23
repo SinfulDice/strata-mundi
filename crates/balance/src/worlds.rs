@@ -2,7 +2,7 @@
 //! packs. Nothing is built in them: a save is two small files, the terrain comes back from
 //! the seed.
 
-use crate::game::Game;
+use crate::game::{DIMENSION, Game};
 use anyhow::{Context, bail};
 use serde::Deserialize;
 use std::path::Path;
@@ -16,7 +16,6 @@ use strata_worldgen::{Generator, Seed};
 
 /// Half-width of the test worlds, in blocks.
 const BORDER: i32 = 10_000;
-const DIMENSION: &str = "strata:terra";
 
 #[derive(Debug, Deserialize)]
 #[serde(rename = "TestWorld", deny_unknown_fields)]
@@ -63,6 +62,8 @@ fn write_one(game: &Game, def: &TestWorld, out: &Path) -> anyhow::Result<()> {
         f64::from(spawn.y),
         f64::from(spawn.z) + 0.5,
     ];
+    // Its kit comes from a command: the world list says so, as after `/kit`.
+    meta.commands_used = true;
     meta.spawn = Some(feet);
     meta.spawn_dimension = Some(dimension.0.clone());
     folder.write_meta(&meta)?;

@@ -1,6 +1,8 @@
 //! The average player of the estimates. Written before looking at the results, and printed
 //! in the report: change the packs to reach a target, never these.
 
+use crate::csv::number;
+
 /// Every guess the simulations rest on.
 #[derive(Debug, Clone, Copy)]
 pub struct Player {
@@ -45,8 +47,8 @@ impl Player {
     /// The assumptions as lines of the report.
     pub fn describe(&self) -> Vec<String> {
         vec![
-            format!("marche à {} blocs/s", self.walk),
-            format!("{} s pour viser le bloc suivant", self.aim),
+            format!("marche à {} blocs/s", number(self.walk)),
+            format!("{} s pour viser le bloc suivant", number(self.aim)),
             format!("{} s par fabrication", self.craft),
             format!(
                 "attend devant le four {:.0} % du temps de cuisson",
@@ -64,7 +66,11 @@ impl Player {
                 "sous terre, passe {:.0} % du temps en tunnel (2 × 1), le reste en grotte",
                 self.tunnel_share * 100.0
             ),
-            format!("descend et remonte {} fois par palier", self.trips),
+            format!(
+                "creuse un escalier jusqu'aux minerais, le prolonge pour descendre plus bas, et y \
+                 fait {} allers-retours par palier",
+                self.trips
+            ),
             format!(
                 "joue {} s pour 1 s de travail utile (nuits, repas, construction, rangement, hésitations)",
                 self.detours

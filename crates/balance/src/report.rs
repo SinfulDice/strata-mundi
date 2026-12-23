@@ -3,6 +3,7 @@
 
 use crate::combat;
 use crate::csv::{Table, number};
+use crate::fingerprint::REFRESH;
 use crate::gear::Stage;
 use crate::mining::World;
 use crate::player::Player;
@@ -31,14 +32,18 @@ pub fn target(tier: &str) -> Option<f64> {
     found.map(|(_, hours)| *hours)
 }
 
-pub fn write(book: &Book<'_>) -> anyhow::Result<String> {
+pub fn write(book: &Book<'_>, fingerprint: &str) -> anyhow::Result<String> {
     let path = book.world.progression(book.stages)?;
     let mut text = String::from(
         "# Rapport d'équilibrage\n\n\
-         Fichier généré par `cargo run -p balance -- export` : ne pas le modifier à la main. \
+         Fichier généré : ne pas le modifier à la main. \
          Les tableaux complets sont dans les fichiers `.csv` de ce dossier ; le mode d'emploi \
          est dans `docs/explications/outils-equilibrage.md`.\n\n",
     );
+    writeln!(
+        text,
+        "Empreinte des packs : `{fingerprint}`. Si elle change, relancer `{REFRESH}`.\n"
+    )?;
     summary(&mut text, book, &path)?;
     progression(&mut text, book, &path)?;
     fights(&mut text, book)?;

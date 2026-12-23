@@ -19,7 +19,7 @@ pub struct Sourced<T> {
 pub struct Removals(HashMap<String, Vec<Identifier>>);
 
 /// Categories `remove.ron` may name.
-pub const REMOVABLE: [&str; 29] = [
+pub const REMOVABLE: [&str; 30] = [
     "blocks",
     "items",
     "textures",
@@ -49,6 +49,7 @@ pub const REMOVABLE: [&str; 29] = [
     "dyes",
     "banner_patterns",
     "loadouts",
+    "test_worlds",
 ];
 
 impl Removals {

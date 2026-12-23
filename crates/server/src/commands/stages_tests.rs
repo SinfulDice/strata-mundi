@@ -23,7 +23,13 @@ fn a_kit_equips_the_player_and_marks_the_world() {
     };
     let given = console.run("kit iron").feedback;
     assert_eq!(given.key, "command-kit-done");
-    assert_eq!(given.args[0].1, "iron");
+    assert_eq!(given.args[0].1, "loadout-strata-iron");
+    for id in content.loadouts.keys() {
+        let key = id.translation_key("loadout");
+        for language in ["fr", "en", "lol"] {
+            assert_ne!(content.translations.text(language, &key), key, "{language}");
+        }
+    }
     let unknown = console.run("kit cheese").feedback;
     assert!(unknown.error);
     assert_eq!(unknown.args[1].1, "diamond, iron, start");

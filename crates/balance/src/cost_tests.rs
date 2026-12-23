@@ -16,6 +16,7 @@ fn made(inputs: &[(ItemId, f64)], result: ItemId, count: f64, furnace: f64) -> P
         id: format!("test:{}", result.0),
         kind: Kind::Craft,
         bench: None,
+        stations: Vec::new(),
         inputs: inputs.iter().map(|&(i, n)| (vec![i], n)).collect(),
         result,
         count,

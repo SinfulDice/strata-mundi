@@ -154,6 +154,13 @@ pub struct ArmorRules {
     pub wear_per_damage: f32,
 }
 
+impl ArmorRules {
+    /// Uses each worn piece loses to a blow of `amount`.
+    pub fn wear(&self, amount: f32) -> u16 {
+        ((amount / self.wear_per_damage.max(0.1)).floor() as u16).max(1)
+    }
+}
+
 fn four() -> f32 {
     4.0
 }
