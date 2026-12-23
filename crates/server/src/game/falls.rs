@@ -52,13 +52,13 @@ impl Game {
     }
 
     /// The top of the solid blocks piled from `pos` up.
-    fn free_above(&self, loader: &ColumnLoader, pos: BlockPos) -> f64 {
+    pub(super) fn free_above(&self, loader: &ColumnLoader, pos: BlockPos) -> f64 {
         let (mut at, mut top) = (pos, f64::from(pos.y));
         while let Some(shape) =
             (loader.block(at).map(|b| self.rules.shape(b))).filter(|shape| !shape.is_empty())
         {
-            let height = shape.boxes().iter().map(|b| b.bounds().1[1]);
-            top = f64::from(at.y) + height.fold(0.0, f64::max);
+            let height = shape.barrier().map(|b| b.bounds().1[1]);
+            top = top.max(f64::from(at.y) + height.fold(0.0, f64::max));
             at = at.neighbour(Face::Up);
         }
         top

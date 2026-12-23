@@ -29,7 +29,8 @@ impl RayHit {
     }
 }
 
-/// First block within `reach` whose hit box (given by `hit_box`) the ray crosses.
+/// First block within `reach` whose hit box (given by `hit_box`) the ray crosses. In the
+/// cell it starts from, only what lies ahead of a block that leaves room there counts.
 pub fn raycast<S: Into<HitShape>>(
     origin: DVec3,
     direction: DVec3,
@@ -69,11 +70,9 @@ pub fn raycast<S: Into<HitShape>>(
     let mut entered = 0.0;
     loop {
         let pos = BlockPos::new(cell.x, cell.y, cell.z);
-        if let Some(face) = face
-            && let Some(shape) = hit_box(pos).map(Into::into)
-        {
+        if let Some(shape) = hit_box(pos).map(Into::into) {
             let entry = if shape.is_full() {
-                Some((entered, face))
+                face.map(|face| (entered, face))
             } else {
                 (shape.boxes())
                     .filter_map(|part| box_entry(origin, direction, pos, part, reach))
@@ -269,6 +268,23 @@ mod tests {
             Some([8, 12, 8]),
             "the second one"
         );
+    }
+
+    #[test]
+    fn a_partial_block_in_the_cell_of_the_eyes_is_hit_ahead_only() {
+        let here = BlockPos::new(0, 0, 0);
+        let door = crate::shape::Shape::Model(crate::shape::Model::Panel(Face::East));
+        let aim = |origin: DVec3, direction: DVec3| {
+            raycast(origin, direction, 6.0, |pos| {
+                (pos == here).then_some(HitShape::Shape(door))
+            })
+        };
+        let middle = DVec3::splat(0.5);
+        let ahead = aim(middle, DVec3::X).map(|r| (r.block, r.face));
+        assert_eq!(ahead, Some((here, Face::West)), "its inner side");
+        assert_eq!(aim(middle, DVec3::NEG_X), None, "it is behind");
+        let inside = DVec3::new(0.9, 0.5, 0.5);
+        assert_eq!(aim(inside, DVec3::X), None, "eyes in the board");
     }
 
     #[test]

@@ -351,6 +351,9 @@ mod rope_tests;
 #[cfg(test)]
 mod seat_tests;
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod shape_tests;
+#[cfg(test)]
 mod shelf_tests;
 #[cfg(test)]
 mod sign_tests;

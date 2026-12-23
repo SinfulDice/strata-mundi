@@ -28,6 +28,8 @@ pub struct SlotsState {
     pub upgrade_scroll: usize,
     /// Rows of a bench's list scrolled past.
     pub bench_scroll: usize,
+    /// Rows of the stonecutter's list scrolled past.
+    pub cut_scroll: usize,
     /// Rows of a large chest scrolled past.
     pub chest_scroll: usize,
     /// Which of the open storage's filtering upgrades the filter panel shows.
@@ -279,6 +281,7 @@ impl ScreenModel for SlotsModel<'_> {
             "anvil_side" => !open && station == Some(StationDef::Anvil),
             "study_side" => !open && station == Some(StationDef::Study),
             "anvil_scroll" => self.upgrades_scroll(),
+            "cut_scroll" => self.cut_most_rows() > 0,
             "player_side" => !open && station.is_none(),
             "crafting" => self.crafting.is_some(),
             _ => true,
@@ -300,6 +303,8 @@ impl ScreenModel for SlotsModel<'_> {
             "study_button" => self.study(),
             "anvil_earlier" => self.scroll_upgrades(-1),
             "anvil_later" => self.scroll_upgrades(1),
+            "cut_earlier" => self.scroll_cuts(-1),
+            "cut_later" => self.scroll_cuts(1),
             "bench_earlier" => self.scroll_bench(-1),
             "bench_later" => self.scroll_bench(1),
             "chest_earlier" => self.scroll_chest(-1),
@@ -328,6 +333,7 @@ impl ScreenModel for SlotsModel<'_> {
         match id {
             "anvil_choices" => self.scroll_upgrades(rows),
             "bench_choices" => self.scroll_bench(rows),
+            "cut_choices" => self.scroll_cuts(rows),
             "chest" => self.scroll_chest(rows),
             _ => {}
         }

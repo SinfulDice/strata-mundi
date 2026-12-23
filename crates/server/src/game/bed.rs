@@ -213,7 +213,11 @@ impl Game {
     }
 
     /// A cell for the feet beside the bed or on it, with room for the body.
-    fn room_around_bed(&self, loader: &ColumnLoader, foot: BlockPos) -> Option<BlockPos> {
+    pub(super) fn room_around_bed(
+        &self,
+        loader: &ColumnLoader,
+        foot: BlockPos,
+    ) -> Option<BlockPos> {
         let head = loader
             .block(foot)
             .and_then(|b| self.rules.beds.get(b))?
@@ -226,7 +230,8 @@ impl Game {
         let floor = |pos: BlockPos| {
             loader
                 .block(pos.neighbour(Face::Down))
-                .is_some_and(|block| self.rules.is_solid(block))
+                .map(|block| self.rules.shape(block))
+                .is_some_and(|shape| shape.holds(Face::Up) && !shape.overflows())
         };
         let beside = [foot, head]
             .into_iter()

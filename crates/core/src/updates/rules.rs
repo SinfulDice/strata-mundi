@@ -22,6 +22,8 @@ struct Traits {
     /// Sides something may stand on or lean against.
     holding: u8,
     form: Option<Form>,
+    /// A block laid against it takes its place (grass).
+    replaceable: bool,
     support: Option<Support>,
     orientation: Option<Orientation>,
     attachment: Option<Attachment>,
@@ -63,6 +65,7 @@ impl UpdateRules {
                     .filter(|&face| block.solid && block.shape.holds(face))
                     .fold(0, |bits, face| bits | (1 << face.index())),
                 form: block.form,
+                replaceable: block.replaceable,
                 support: block.support(),
                 orientation: block.orientation,
                 attachment: block.attachment,
@@ -189,6 +192,10 @@ impl UpdateRules {
         (self.is_supported(variant, neighbour)?).then_some(variant)
     }
 
+    pub(super) fn is_replaceable(&self, block: BlockId) -> bool {
+        self.traits(block).replaceable
+    }
+
     pub(super) fn cell_is_solid(&self, cell: Cell) -> Option<bool> {
         match cell {
             Cell::Unloaded => None,
@@ -198,7 +205,7 @@ impl UpdateRules {
     }
 
     /// `cell_is_solid`, for what leans on its side `face`.
-    fn cell_holds(&self, cell: Cell, face: Face) -> Option<bool> {
+    pub(super) fn cell_holds(&self, cell: Cell, face: Face) -> Option<bool> {
         match cell {
             Cell::Block(block) => Some(self.holds(block, face)),
             _ => self.cell_is_solid(cell),

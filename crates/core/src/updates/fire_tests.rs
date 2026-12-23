@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use super::tests::{GROUND, Plane, at, id, updates};
+use super::tests::{GROUND, Plane, at, content, id, updates};
 use super::*;
 use std::collections::HashSet;
 
@@ -140,6 +140,18 @@ fn fire_needs_ground_or_fuel() {
     sim.set_block(&mut world, at(0, GROUND, 0), fire(), &mut changes);
     burn_out(&mut sim, &mut world, 2_000);
     assert_eq!(world.block(at(0, GROUND, 0)), Some(BlockId::AIR), "no fuel");
+}
+
+#[test]
+fn fire_does_not_float_over_a_lower_slab() {
+    let mut world = Plane::new();
+    let form = content().blocks.get(id("strata:stone_slab")).unwrap();
+    let form = form.form.unwrap();
+    let above = at(0, GROUND + 1, 0);
+    for (state, stays) in [(0, false), (1, true), (2, true)] {
+        world.set_block(at(0, GROUND, 0), form.with(state));
+        assert_eq!(updates().fire_can_stay(&world, above), Some(stays));
+    }
 }
 
 #[test]

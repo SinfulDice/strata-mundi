@@ -154,7 +154,8 @@ impl Laying {
 
 impl UpdateRules {
     /// The block a slab `laid` against `hit` completes: the clicked one, or the other half
-    /// already in the cell in front. Gives the cell and the double slab.
+    /// already in the cell in front, unless the slab takes the place of the clicked block
+    /// (grass). Gives the cell and the double slab.
     pub fn completed_slab(
         &self,
         laid: BlockId,
@@ -169,6 +170,9 @@ impl UpdateRules {
         let double = form.with(Half::Double.code());
         if half_in(hit.block).is_some_and(|half| half.completed_from(hit.face)) {
             return Some((hit.block, double));
+        }
+        if self.is_replaceable(block_at(hit.block)?) {
+            return None;
         }
         let front = hit.block.neighbour(hit.face);
         half_in(front)

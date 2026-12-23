@@ -27,10 +27,11 @@ impl Aabb {
         (0..3).all(|i| self.min[i] < other.max[i] && other.min[i] < self.max[i])
     }
 
-    /// Whether the box goes into the block at `pos`, of this shape.
+    /// Whether the block at `pos`, of this shape, would stop a body in the box (a wall
+    /// does above its cell too).
     pub fn overlaps_shape(&self, pos: BlockPos, shape: Shape) -> bool {
         let corner = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
-        shape.boxes().iter().any(|cuboid| {
+        shape.barrier().any(|cuboid| {
             let (min, max) = cuboid.bounds();
             let block = Self {
                 min: corner + DVec3::from_array(min),

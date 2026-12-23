@@ -8,10 +8,14 @@ use strata_core::content::ItemId;
 use strata_core::inventory::{Click, ItemStack};
 use strata_protocol::InventoryRequest;
 
+/// The stonecutter shows this many results a row, and this many rows.
+const CUT_COLUMNS: usize = 4;
+const CUT_ROWS: usize = 3;
+
 impl SlotsModel<'_> {
     pub(super) fn list_items(&self, id: &str) -> Option<Vec<Option<ItemId>>> {
         match id {
-            "cut_choices" => Some(self.cuts().map(|(_, stack)| Some(stack.item)).collect()),
+            "cut_choices" => Some(self.shown_cuts().map(|(_, s)| Some(s.item)).collect()),
             "anvil_choices" => Some(self.anvil_icons()),
             "bench_choices" => Some(self.bench_icons()),
             "chest_filter" => Some(self.filter_cells()),
@@ -23,7 +27,7 @@ impl SlotsModel<'_> {
         match id {
             "cut_choices" => {
                 let chosen = self.crafting?.view.chosen?;
-                self.cuts().position(|(index, _)| *index == chosen)
+                self.shown_cuts().position(|(index, _)| *index == chosen)
             }
             "anvil_choices" => self.anvil_selected(),
             "bench_choices" => self.bench_selected(),
@@ -35,7 +39,7 @@ impl SlotsModel<'_> {
     pub(super) fn list_tooltip(&self, id: &str, index: usize) -> Option<Option<String>> {
         match id {
             "cut_choices" => {
-                let tooltip = self.cuts().nth(index);
+                let tooltip = self.shown_cuts().nth(index);
                 Some(tooltip.map(|(_, s)| self.item_tip(s.item)))
             }
             "anvil_choices" => Some(self.anvil_tooltip(index)),
@@ -64,8 +68,25 @@ impl SlotsModel<'_> {
         self.crafting.into_iter().flat_map(|c| c.view.cuts.iter())
     }
 
+    /// The rows of `cuts` on show.
+    fn shown_cuts(&self) -> impl Iterator<Item = &(u16, ItemStack)> {
+        let first = self.state.cut_scroll.min(self.cut_most_rows()) * CUT_COLUMNS;
+        self.cuts().skip(first).take(CUT_COLUMNS * CUT_ROWS)
+    }
+
+    pub(super) fn cut_most_rows(&self) -> usize {
+        let rows = self.cuts().count().div_ceil(CUT_COLUMNS);
+        rows.saturating_sub(CUT_ROWS)
+    }
+
+    pub(super) fn scroll_cuts(&mut self, rows: i32) {
+        let most = self.cut_most_rows();
+        let now = self.state.cut_scroll.min(most);
+        self.state.cut_scroll = now.saturating_add_signed(rows as isize).min(most);
+    }
+
     fn choose_cut(&mut self, index: usize, press: SlotPress) -> bool {
-        let Some(&(choice, _)) = self.cuts().nth(index) else {
+        let Some(&(choice, _)) = self.shown_cuts().nth(index) else {
             return false;
         };
         if matches!(press, SlotPress::Click(Click::Primary | Click::Transfer)) {
@@ -101,3 +122,7 @@ impl SlotsModel<'_> {
         )
     }
 }
+
+#[cfg(test)]
+#[path = "station_lists_tests.rs"]
+mod tests;

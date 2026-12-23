@@ -93,27 +93,39 @@ impl Game {
     }
 
     /// Whether the player can be hitting `face` of `pos`: the eyes are on its side and
-    /// the cell in front of it is not solid (a hammer's area follows the face).
+    /// nothing in the cell in front covers it (a hammer's area follows the face). A slab
+    /// or stairs may be hit inside their cell, whatever is in front.
     fn face_seen(&self, loader: &ColumnLoader, pos: BlockPos, face: Face) -> bool {
-        let front = pos.neighbour(face);
-        let open =
-            (loader.block(front)).is_some_and(|b| !self.rules.shape(b).covers(face.opposite()));
-        // The faces of a slab or stairs may lie anywhere in the cell.
-        let full = (loader.block(pos)).is_none_or(|b| self.rules.shape(b).is_full());
-        let inset = if full { 0.0 } else { 1.0 };
+        let shape_of = |pos| loader.block(pos).map(|block| self.rules.shape(block));
+        let Some(front) = shape_of(pos.neighbour(face)) else {
+            return false;
+        };
         let Some(eyes) = self.player_body().map(|body| body.eyes()) else {
             return false;
         };
-        let (x, y, z) = (f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
-        let facing = match face {
-            Face::Up => eyes.y >= y + 1.0 - inset,
-            Face::Down => eyes.y <= y + inset,
-            Face::South => eyes.z >= z + 1.0 - inset,
-            Face::North => eyes.z <= z + inset,
-            Face::East => eyes.x >= x + 1.0 - inset,
-            Face::West => eyes.x <= x + inset,
+        let (axis, outward) = match face {
+            Face::East => (0, true),
+            Face::West => (0, false),
+            Face::Up => (1, true),
+            Face::Down => (1, false),
+            Face::South => (2, true),
+            Face::North => (2, false),
         };
-        open && facing
+        let corner = [pos.x, pos.y, pos.z].map(f64::from)[axis];
+        let facing = |depth: f64| match outward {
+            true => eyes[axis] >= corner + depth,
+            false => eyes[axis] <= corner + depth,
+        };
+        let shape = shape_of(pos).unwrap_or_default();
+        if shape.is_empty() {
+            // Plants and torches are aimed at somewhere in their cell.
+            let far = if outward { 0.0 } else { 1.0 };
+            return !front.covers(face.opposite()) && facing(far);
+        }
+        (shape.faces().iter())
+            .filter(|rect| rect.face == face)
+            .filter(|rect| !rect.on_border() || !front.hides(face.opposite(), rect.rect))
+            .any(|rect| facing(f64::from(rect.depth) / f64::from(strata_core::shape::UNIT)))
     }
 
     /// The player stopped hitting (or the block broke): the cracks go away.

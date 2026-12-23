@@ -78,7 +78,11 @@ pub(super) fn hold(w: &mut World, item: Option<ItemId>) {
 
 /// Survival: hits the block at `pos` until the server breaks it; the changes it made.
 pub(super) fn mine(w: &mut World, pos: BlockPos) -> Vec<BlockChange> {
-    w.game.start_break(&w.loader, pos, Face::Up);
+    mine_side(w, pos, Face::Up)
+}
+
+pub(super) fn mine_side(w: &mut World, pos: BlockPos, face: Face) -> Vec<BlockChange> {
+    w.game.start_break(&w.loader, pos, face);
     let block = w.loader.block(pos).unwrap();
     let held = w.game.held_tool();
     let started = w

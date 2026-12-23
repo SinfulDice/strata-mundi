@@ -70,6 +70,10 @@ Screen(
                     Label(id: "cutter_title", anchor: TopLeft, at: (8, 4), text: "@station_title"),
                     SlotGrid(id: "cutter", anchor: TopLeft, at: (16, 40), columns: 1, rows: 1),
                     ItemGrid(id: "cut_choices", anchor: TopLeft, at: (48, 20), columns: 4, rows: 3),
+                    Group(id: "cut_scroll", children: [
+                        Button(id: "cut_earlier", anchor: TopLeft, at: (48, 83), size: (38, 12), text: "ui-bench-earlier"),
+                        Button(id: "cut_later", anchor: TopLeft, at: (90, 83), size: (38, 12), text: "ui-bench-later"),
+                    ]),
                     Label(id: "cutter_arrow", anchor: TopLeft, at: (134, 46), text: "ui-craft-arrow", dim: true),
                     SlotGrid(id: "cutter_result", anchor: TopLeft, at: (150, 40), columns: 1, rows: 1),
                     Label(id: "cutter_note", anchor: TopLeft, at: (8, 100), text: "@cutter_note", dim: true, wrap: Some(180)),

@@ -97,7 +97,7 @@ impl BlockUpdates {
         }
     }
 
-    /// Whether a fire may burn at `pos`: on solid ground or next to something flammable,
+    /// Whether a fire may burn at `pos`: on ground that reaches it or next to something flammable,
     /// away from water and rain. `None` when a neighbour is not loaded.
     pub fn fire_can_stay(&self, world: &impl BlockAccess, pos: BlockPos) -> Option<bool> {
         let mut ground = false;
@@ -112,7 +112,7 @@ impl BlockUpdates {
             }
             fuel |= self.rules.flammability(neighbour).is_some();
             if face == Face::Down {
-                ground = self.rules.cell_is_solid(neighbour)?;
+                ground = self.rules.cell_holds(neighbour, Face::Up)?;
             }
         }
         Some((ground || fuel) && !world.rains_on(pos))

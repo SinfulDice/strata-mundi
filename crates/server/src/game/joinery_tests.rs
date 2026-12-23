@@ -2,7 +2,7 @@
 //! is always one item, whichever half goes and however.
 
 use super::family_tests::{lay, name_at};
-use super::tests::{World, block, hold, mine, wait, world};
+use super::tests::{World, block, hold, mine_side, wait, world};
 use super::*;
 use strata_core::content::{DoorState, Face};
 use strata_core::raycast::RayHit;
@@ -106,7 +106,7 @@ fn either_half_mined_gives_one_door() {
         w.game.set_mode(GameMode::Survival);
         hold(&mut w, None);
         wait(&mut w, 3);
-        assert!(!mine(&mut w, half).is_empty());
+        assert!(!mine_side(&mut w, half, Face::West).is_empty());
         assert!(gone(&w), "both halves");
         assert_eq!(doors_dropped(&w), 1);
     }
