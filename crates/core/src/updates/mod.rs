@@ -173,9 +173,11 @@ impl BlockUpdates {
         changes: &mut Vec<BlockChange>,
     ) -> bool {
         let old = world.block(pos).unwrap_or(BlockId::AIR);
-        let block = self
-            .rules
-            .joined(block, |side| cell(world, pos.neighbour(side)))
+        let block = (self.rules.set_by(block, old))
+            .or_else(|| {
+                let near = |side| cell(world, pos.neighbour(side));
+                self.rules.joined(block, near)
+            })
             .unwrap_or(block);
         if !world.set_block(pos, block) {
             return false;

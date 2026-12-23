@@ -36,3 +36,33 @@ fn powder_laid_in_water_sets_and_lava_does_nothing() {
         assert_eq!(set, sets, "{liquid}");
     }
 }
+
+/// A one-block puddle disappears under the powder that sets in it.
+#[test]
+fn powder_sets_in_the_puddle_it_replaces() {
+    let powder = id("strata:red_concrete_powder");
+    for (liquid, sets) in [("strata:water", true), ("strata:lava", false)] {
+        for falls in [false, true] {
+            let mut world = Plane::new();
+            let puddle = at(0, GROUND, 0);
+            for side in Face::ALL.into_iter().filter(|side| *side != Face::Up) {
+                world.put(puddle.neighbour(side), id("strata:stone"));
+            }
+            world.put(puddle, id(liquid));
+            let mut sim = updates();
+            let from = if falls { at(0, GROUND + 4, 0) } else { puddle };
+            sim.set_block(&mut world, from, powder, &mut Vec::new());
+            sim.tick(&mut world, &mut Vec::new());
+            let expected = if sets {
+                "strata:red_concrete"
+            } else {
+                "strata:red_concrete_powder"
+            };
+            assert_eq!(
+                world.block(puddle),
+                Some(id(expected)),
+                "{liquid}, falls: {falls}"
+            );
+        }
+    }
+}

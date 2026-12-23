@@ -32,7 +32,7 @@ const GLASS: u16 = 1;
 const BOOKSHELF: u16 = 2;
 const PLANKS: u16 = 3;
 
-/// Ids: 0 air, 1 glass, 2 bookshelf, 3 stone.
+/// Ids: 0 air, 1 glass, 2 bookshelf, 3 stone, 4 and 5 stained glass.
 fn table() -> BlockTable {
     let block = |render, faces: [u16; 6]| Block {
         render,
@@ -44,6 +44,8 @@ fn table() -> BlockTable {
         block(RenderKind::Cutout, [1; 6]),
         block(RenderKind::Opaque, [3, 3, 2, 2, 2, 2]),
         block(RenderKind::Opaque, [4; 6]),
+        block(RenderKind::Translucent, [3; 6]),
+        block(RenderKind::Translucent, [3; 6]),
     ];
     BlockTable::new(blocks.iter()).with_variants(TextureVariants::from_layouts(layouts()))
 }
@@ -65,11 +67,7 @@ fn mesh_at(origin: [i32; 3], placed: &[([i32; 3], u16)], variants: bool) -> Sect
             .find(|(p, _)| *p == [x, y, z])
             .map_or(BlockId::AIR, |(_, id)| BlockId(*id))
     })
-    .of_section(
-        origin,
-        &[BlockId(0), BlockId(1), BlockId(2), BlockId(3)],
-        &table(),
-    );
+    .of_section(origin, &[0, 1, 2, 3, 4, 5].map(BlockId), &table());
     mesh_section(&blocks, &table(), options(variants))
 }
 
@@ -214,4 +212,20 @@ fn random_variants_add_no_vertex_to_a_surface_section() {
 fn connected_textures_can_be_turned_off() {
     let glass = mesh_at([0; 3], &[([5, 5, 5], 1), ([6, 5, 5], 1)], false);
     assert_eq!(quads(&glass.opaque).len(), 6, "plain glass merges again");
+}
+
+/// Two colours of glass side by side share one face, in one section or across two.
+#[test]
+fn stained_glasses_draw_one_face_between_them() {
+    let count =
+        |placed: &[([i32; 3], u16)]| quads(&mesh_at([0; 3], placed, false).translucent).len();
+    assert_eq!(count(&[([5, 5, 5], 4)]), 6);
+    assert_eq!(count(&[([5, 5, 5], 4), ([6, 5, 5], 4)]), 6, "merged");
+    for (a, b) in [(4, 5), (5, 4)] {
+        // Same texture in this table: the four long sides merge.
+        assert_eq!(count(&[([5, 5, 5], a), ([6, 5, 5], b)]), 7);
+        let west = count(&[([15, 5, 5], a), ([16, 5, 5], b)]);
+        let east = count(&[([-1, 5, 5], a), ([0, 5, 5], b)]);
+        assert_eq!(west + east, 11, "as seen from both sections");
+    }
 }

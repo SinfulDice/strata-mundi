@@ -4,9 +4,42 @@ use super::block::{Block, RenderKind};
 use super::form::Form;
 use super::hit_box::Support;
 use super::registry::{BlockId, TextureId};
-use super::{Axis, Face, UnrollPart};
-use crate::physics::Climb;
+use super::{Axis, Content, Face, UnrollPart, surface_sixteenths};
+use crate::physics::{Climb, LiquidCell};
 use crate::shape::Shape;
+
+impl Content {
+    /// What each block (by `BlockId`) stops bodies with.
+    pub fn barriers(&self) -> Vec<Shape> {
+        self.blocks
+            .iter()
+            .map(|(_, _, block)| block.barrier())
+            .collect()
+    }
+
+    /// How each block (by `BlockId`) is climbed (ropes, ladders).
+    pub fn climbs(&self) -> Vec<Option<Climb>> {
+        self.blocks
+            .iter()
+            .map(|(_, _, block)| block.climb())
+            .collect()
+    }
+
+    /// The liquid of each block (by `BlockId`), for swimming.
+    pub fn liquids(&self) -> Vec<Option<LiquidCell>> {
+        self.blocks
+            .iter()
+            .map(|(_, _, block)| {
+                let state = block.fluid?;
+                let fluid = self.fluids.get(&state.source)?;
+                Some(LiquidCell {
+                    motion: fluid.motion,
+                    surface: f64::from(surface_sixteenths(state.level)) / 16.0,
+                })
+            })
+            .collect()
+    }
+}
 
 impl Block {
     /// The block standing for its whole family (item, name): the upright variant, the

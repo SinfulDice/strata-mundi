@@ -259,3 +259,19 @@ fn mistakes_name_the_family_file() {
     }
     assert_eq!(errors.len(), expect.len(), "{errors:#?}");
 }
+
+#[test]
+fn a_wrong_dye_or_one_pattern_too_many_names_its_file() {
+    let dye = r##"Dye(color: "#ffffff", order: 90, item: "strata:nowhere")"##;
+    let pattern = r#"BannerPattern(texture: "strata:banner_cross", order: 9999)"#;
+    let names: Vec<String> = (0..256)
+        .map(|index| format!("banner_patterns/more/extra_{index}.ron"))
+        .collect();
+    let mut files: Vec<(&str, &str)> = names.iter().map(|name| (&**name, pattern)).collect();
+    files.push(("dyes/more/wrong.ron", dye));
+    let (content, errors) = TestPack::new("dyes", &files).load();
+    let named = |file: &str| errors.iter().filter(|error| error.contains(file)).count();
+    assert_eq!(content.banners.patterns().len(), 256);
+    assert_eq!(named("extra_"), 16, "those beyond the last");
+    assert!(named("wrong.ron") > 0, "{errors:#?}");
+}

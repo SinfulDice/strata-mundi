@@ -61,7 +61,10 @@ impl UiAtlas {
         let patterns = (patterns.iter())
             .map(|pattern| {
                 let picture = content.textures.images.get(pattern.texture)?;
-                let (x, y) = places.next()?;
+                let Some((x, y)) = places.next() else {
+                    tracing::warn!("interface atlas full: some banner patterns are missing");
+                    return None;
+                };
                 image.draw(&white_dye.image(&upscale(picture, icon_size)), x, y);
                 Some(Rect::new(x as i32, y as i32, icon_size, icon_size))
             })

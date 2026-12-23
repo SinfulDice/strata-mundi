@@ -2,7 +2,7 @@
 //! list is kept in the stack's data, and in the block's once hung.
 
 use crate::content::{
-    BlockId, Content, Dyes, FormKind, ItemId, ItemKind, TextureId, TextureLibrary,
+    BlockId, Content, Dyes, FormKind, ItemId, ItemKind, MAX_LISTED, TextureId, TextureLibrary,
 };
 use crate::id::Identifier;
 use crate::inventory::{DataValue, ItemData, ItemStack};
@@ -106,16 +106,23 @@ impl Banners {
             packs.layered::<BannerPatternDef>("banner_patterns", errors)
         {
             match textures.layer(&value.texture) {
-                Some(texture) => found.push((value.order, BannerPattern { id, texture })),
+                Some(texture) => found.push((value.order, BannerPattern { id, texture }, source)),
                 None => errors.push(PackError::invalid(
                     &source,
                     format!("unknown texture `{}`", value.texture),
                 )),
             }
         }
-        found.sort_by_key(|(order, _)| *order);
+        found.sort_by_key(|(order, ..)| *order);
+        for (_, pattern, source) in found.drain(found.len().min(MAX_LISTED)..) {
+            let message = format!(
+                "more than {MAX_LISTED} patterns: `{}` is left out",
+                pattern.id
+            );
+            errors.push(PackError::invalid(&source, message));
+        }
         Self {
-            patterns: found.into_iter().map(|(_, pattern)| pattern).collect(),
+            patterns: found.into_iter().map(|(_, pattern, _)| pattern).collect(),
             ..Self::default()
         }
     }

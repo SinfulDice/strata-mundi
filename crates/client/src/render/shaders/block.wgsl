@@ -171,7 +171,7 @@ fn vs_main(
 fn tinted(texel: vec4<f32>, input: VertexOutput) -> vec3<f32> {
     var amount = 1.0;
     if input.masked == 1u {
-        amount = clamp(texel.a * 255.0 - 254.0, 0.0, 1.0);
+        amount = clamp(abs(texel.a * 255.0 - 254.0), 0.0, 1.0);
     }
     return texel.rgb * mix(vec3<f32>(1.0), input.tint, amount);
 }

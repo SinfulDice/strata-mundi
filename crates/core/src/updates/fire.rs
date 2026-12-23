@@ -7,7 +7,7 @@ use super::rules::Cell;
 use super::{BlockAccess, BlockChange, BlockUpdates, WAIT_TICKS, cell};
 use crate::chunk::Column;
 use crate::content::{BlockId, Face, FireDef, MAX_FIRE_AGE};
-use crate::coords::{BlockPos, SECTION_SIZE};
+use crate::coords::BlockPos;
 use serde::{Deserialize, Serialize};
 
 /// Salts that keep the delay of a step apart from the chances of the step itself.
@@ -61,11 +61,6 @@ impl Roll {
     }
 }
 
-fn section_cells() -> impl Iterator<Item = (u32, u32, u32)> {
-    let size = SECTION_SIZE as u32;
-    (0..size).flat_map(move |y| (0..size).flat_map(move |z| (0..size).map(move |x| (x, y, z))))
-}
-
 impl BlockUpdates {
     pub(super) fn plan_fire(&mut self, pos: BlockPos, fire: FireDef) {
         let jitter = Roll::new(self.seed, pos, self.now, DELAY_SALT).next()
@@ -77,22 +72,9 @@ impl BlockUpdates {
     /// ages were dropped when it unloaded). Only sections whose palette holds a fire are
     /// read.
     pub fn wake_fires(&mut self, column: &Column) {
-        let origin = (column.pos.x * SECTION_SIZE, column.pos.z * SECTION_SIZE);
-        for (index, section) in column.sections().iter().enumerate() {
-            let palette = section.palette();
-            if !palette
-                .iter()
-                .any(|&block| self.rules.fire(block).is_some())
-            {
-                continue;
-            }
-            let base_y = index as i32 * SECTION_SIZE;
-            for (x, y, z) in section_cells() {
-                if let Some(fire) = self.rules.fire(section.get(x, y, z)) {
-                    let pos =
-                        BlockPos::new(origin.0 + x as i32, base_y + y as i32, origin.1 + z as i32);
-                    self.plan_fire(pos, fire);
-                }
+        for (pos, block) in column.find(|block| self.rules.fire(block).is_some()) {
+            if let Some(fire) = self.rules.fire(block) {
+                self.plan_fire(pos, fire);
             }
         }
     }

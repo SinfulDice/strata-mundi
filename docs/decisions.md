@@ -1248,6 +1248,18 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Pas fait** : lits colorés (un lit a deux moitiés et ses propres textures, à redessiner en gris) ; motifs sur la bannière au sol ou en main (la bannière unie y est montrée ; l'inventaire et l'infobulle les montrent).
 - **Tests (J16c)** : `core/families/colors_tests.rs`, `core/crafting/banner_loom_tests.rs`, `core/updates/hardening_tests.rs`, `worldgen/tests/dyes.rs`, `server/game/{paintings,banners}_tests.rs`, `client/{banner_cloth,world/displays}`. Scènes `colours.ron` et `paintings.ron` ; captures `screenshots/v0.3-{colours,banner-loom,paintings}-{ultra,ds}.png`.
 
+**Revue du J16c** (corrections, v0.3) :
+
+  - **Tableaux dupliqués** : plusieurs blocs tombés dans le même tick sur un tableau rendaient un tableau par case. `settle_falls` ne rend qu'un objet par tableau (premier bloc et coin). Portes, lits, échelle pliante et tente n'avaient pas le défaut (testés).
+  - **Tableau à cheval sur une colonne absente** : il est revérifié à l'arrivée de sa colonne ou d'une voisine ; les cases orphelines partent sans objet.
+  - **Verre coloré en objet** : le cadre n'était pas teint (alpha entre les deux). Seul l'alpha 254 échappe à la teinture, dans les modèles comme dans les blocs. La vitre elle-même reste invisible au sol et sur étagère, comme celle du verre ordinaire : les modèles n'ont pas de transparence.
+  - **Verres de couleurs différentes** : une seule face entre deux, celle du plus petit identifiant, donc la même des deux côtés d'une section. Les faces translucides se voient des deux côtés.
+  - **Poudre de béton** : elle durcit aussi dans l'eau qu'elle remplace, posée ou tombée (flaque d'une case).
+  - **Scène des couleurs** : plus de croix rouge sur fond blanc, emblème protégé. Le joueur reste libre de ses motifs.
+  - Motifs résolus pour les seules bannières gardées par le plafond ; règle des tableaux sans allocation par changement ; motifs vidés avec le monde.
+  - Erreurs de pack : fichier cité pour une teinture ; plus de 256 teintures ou motifs, atlas d'interface plein et motif inconnu dans une scène sont signalés.
+  - `server/game/settling.rs` regroupe la pose de blocs et ses suites ; `Column::find` cherche des blocs dans une colonne par la palette (feux, tableaux).
+
 ## D150 — Paliers de `/kit` en pack, `/know all` sans annonce (v0.3, jalon 17)
 
 - `loadouts/<nom>.ron` : ce qui est porté, la main gauche et les objets. Paliers `start`, `iron`, `diamond`. Ce qui ne tient pas dans l'inventaire tombe au sol.

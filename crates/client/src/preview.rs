@@ -73,7 +73,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
     };
     simulate(&mut scene, path, content, &file.edits, file.ticks)?;
     show(&mut world, path, content, file.signs, file.shown)?;
-    hang(&mut world, content, file.banners);
+    hang(&mut world, path, content, file.banners)?;
     for (index, entity) in file.entities.into_iter().enumerate() {
         let kind = content
             .entities
@@ -129,15 +129,22 @@ fn show(
 
 fn hang(
     world: &mut ClientWorld,
+    path: &Path,
     content: &Content,
     banners: Vec<(Corner, Vec<(Identifier, Identifier)>)>,
-) {
+) -> Result<(), PackError> {
     for ((x, y, z), layers) in banners {
         let layer = |(pattern, dye)| BannerLayer { pattern, dye };
         let layers = BannerLayers(layers.into_iter().map(layer).collect());
-        let display = BlockDisplay::Banner(content.banners.known(layers));
-        world.show(BlockPos::new(x, y, z), Some(display));
+        let known = content.banners.known(layers.clone());
+        if known != layers {
+            let message =
+                format!("banner at ({x}, {y}, {z}): unknown pattern or dye, or too many layers");
+            return Err(PackError::invalid(path, message));
+        }
+        world.show(BlockPos::new(x, y, z), Some(BlockDisplay::Banner(known)));
     }
+    Ok(())
 }
 
 fn fill_block(path: &Path, content: &Content, fill: &Fill) -> Result<BlockId, PackError> {

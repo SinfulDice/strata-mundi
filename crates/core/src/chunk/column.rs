@@ -1,6 +1,6 @@
 use super::section::Section;
 use crate::content::BlockId;
-use crate::coords::{ColumnPos, SECTION_SIZE, SECTIONS_PER_COLUMN};
+use crate::coords::{BlockPos, ColumnPos, SECTION_SIZE, SECTIONS_PER_COLUMN};
 
 /// A vertical stack of 32 sections (y 0 to 511) at one horizontal position.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -40,6 +40,27 @@ impl Column {
         }
     }
 
+    /// The blocks `wanted`, with where they are in the world. Only sections whose palette
+    /// holds one are read.
+    pub fn find(&self, wanted: impl Fn(BlockId) -> bool) -> Vec<(BlockPos, BlockId)> {
+        let (left, back) = (self.pos.x * SECTION_SIZE, self.pos.z * SECTION_SIZE);
+        let mut found = Vec::new();
+        for (index, section) in self.sections.iter().enumerate() {
+            if !section.palette().iter().any(|&block| wanted(block)) {
+                continue;
+            }
+            let base = index as i32 * SECTION_SIZE;
+            for (x, y, z) in section_cells() {
+                let block = section.get(x, y, z);
+                if wanted(block) {
+                    let pos = BlockPos::new(left + x as i32, base + y as i32, back + z as i32);
+                    found.push((pos, block));
+                }
+            }
+        }
+        found
+    }
+
     /// See `Section::remapped`; `None` for corrupt data.
     pub fn remapped(&self, map: impl Fn(BlockId) -> BlockId) -> Option<Self> {
         if self.sections.len() != SECTIONS_PER_COLUMN as usize {
@@ -64,6 +85,11 @@ impl Column {
 fn split_y(y: i32) -> Option<(usize, u32)> {
     let in_range = (0..SECTION_SIZE * SECTIONS_PER_COLUMN).contains(&y);
     in_range.then_some(((y / SECTION_SIZE) as usize, (y % SECTION_SIZE) as u32))
+}
+
+fn section_cells() -> impl Iterator<Item = (u32, u32, u32)> {
+    let size = SECTION_SIZE as u32;
+    (0..size).flat_map(move |y| (0..size).flat_map(move |z| (0..size).map(move |x| (x, y, z))))
 }
 
 #[cfg(test)]

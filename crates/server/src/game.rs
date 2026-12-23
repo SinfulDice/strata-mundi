@@ -45,6 +45,7 @@ mod policy;
 mod rope;
 mod seat_exit;
 mod seats;
+mod settling;
 mod setup;
 mod shelves;
 mod signs;
@@ -72,7 +73,9 @@ use crate::rules::BlockRules;
 use crate::systems::{boat_movement, player_movement, wake_boats};
 use glam::DVec3;
 use std::collections::{BTreeMap, HashMap};
-use strata_core::content::{BlockId, ItemId};
+#[cfg(test)]
+use strata_core::content::BlockId;
+use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::DurabilityMode;
 use strata_core::physics::{Body, MovementSettings};
@@ -261,10 +264,8 @@ impl Game {
         let mut world = Bounded { loader, border };
         let ticked = changes.len();
         self.updates.tick(&mut world, &mut changes);
-        self.settle_falls(loader);
-        self.settle_beds(loader, ticked, &mut changes);
-        self.settle_doors(loader, ticked, &mut changes);
-        self.settle_paintings(loader, ticked, &mut changes);
+        self.settle_blocks(loader, ticked, &mut changes);
+        self.settle_arrived_paintings(loader, &arrived, &mut changes);
         self.forget_heat(&changes, !arrived.is_empty());
         wake_boats(&mut self.ecs, &self.rules, &changes);
         self.settle_block_entities(loader, &changes[ticked..]);
@@ -276,37 +277,6 @@ impl Game {
             .controls
             .get(self.player)
             .map_or(0, |c| c.last_sequence)
-    }
-
-    pub(super) fn set_block(
-        &mut self,
-        loader: &mut ColumnLoader,
-        pos: BlockPos,
-        block: BlockId,
-        changes: &mut Vec<BlockChange>,
-    ) {
-        self.set_blocks(loader, &[(pos, block)], changes);
-    }
-
-    /// Sets several blocks at once, before looking at what holds them.
-    pub(super) fn set_blocks(
-        &mut self,
-        loader: &mut ColumnLoader,
-        blocks: &[(BlockPos, BlockId)],
-        changes: &mut Vec<BlockChange>,
-    ) {
-        let border = self.border;
-        let before = changes.len();
-        for &(pos, block) in blocks {
-            let mut world = Bounded { loader, border };
-            self.updates.set_block(&mut world, pos, block, changes);
-        }
-        self.settle_falls(loader);
-        self.settle_beds(loader, before, changes);
-        self.settle_doors(loader, before, changes);
-        self.settle_paintings(loader, before, changes);
-        wake_boats(&mut self.ecs, &self.rules, changes);
-        self.settle_block_entities(loader, &changes[before..]);
     }
 }
 

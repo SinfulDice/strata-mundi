@@ -43,7 +43,7 @@ fn fs_main(input: VertexOutput) -> @location(0) vec4<f32> {
     if texel.a < 0.5 {
         discard;
     }
-    let painted = select(1.0, clamp(texel.a * 255.0 - 254.0, 0.0, 1.0), input.masked == 1u);
+    let painted = select(1.0, clamp(abs(texel.a * 255.0 - 254.0), 0.0, 1.0), input.masked == 1u);
     let color = texel.rgb * mix(vec3<f32>(1.0), input.tint, painted) * input.shade * light_color(input.light.x, with_held(input.light.y, input.relative));
     return vec4<f32>(fogged(color, input.relative), 1.0);
 }

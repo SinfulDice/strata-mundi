@@ -213,3 +213,55 @@ fn a_loom_out_of_reach_or_a_spectator_gets_nothing() {
         assert!(view.is_none_or(|view| view.result.is_none()));
     }
 }
+
+fn click_as(w: &mut World, slot: SlotRef, click: Click) {
+    request(w, InventoryRequest::Click { slot, click });
+}
+
+#[test]
+fn a_chest_keeps_the_patterns_even_broken() {
+    let mut w = world();
+    w.game.set_mode(GameMode::Survival);
+    assert!(w.loader.set_block(LOOM, block(&w.content, "strata:chest")));
+    let stack = stack_with(&w, &pretty());
+    w.game
+        .with_inventory(|inventory, _| *inventory.selected_slot_mut() = Some(stack.clone()));
+    wait(&mut w, 3);
+    assert!(w.game.open_block(&w.loader, LOOM));
+    let hand = w.game.inventory().selected_index();
+    click_as(&mut w, SlotRef::player(hand), Click::Transfer);
+    assert_eq!(w.game.held_item(), None);
+    w.game.close_container();
+    let kept = &w.game.block_entities.get(&LOOM).unwrap().container;
+    assert!(kept.slots.contains(&Some(stack)));
+    assert!(!mine_side(&mut w, LOOM, Face::Up).is_empty());
+    let red = item(&w, "strata:red_banner");
+    assert!(dropped(&w).contains(&(red, 1, pretty())));
+}
+
+/// Two banners on the 3×3 floor a hammer takes away, each with its own patterns.
+#[test]
+fn an_area_hammer_under_banners_gives_each_back() {
+    let mut w = with_banner();
+    let other = layers(&[("star", "pink")]);
+    let beside = GROUND.neighbour(Face::South);
+    let stack = stack_with(&w, &other);
+    w.game
+        .with_inventory(|inventory, _| *inventory.selected_slot_mut() = Some(stack));
+    wait(&mut w, 3);
+    let banner = block(&w.content, "strata:red_banner");
+    let hit = RayHit::middle(beside, Face::Up);
+    assert_eq!(w.game.place_block(&mut w.loader, hit, banner).len(), 1);
+    let hammer = ItemStack::new(item(&w, "strata:iron_hammer"), 1, &w.game.rules);
+    let area = "strata:hammer_area".parse().unwrap();
+    let hammer = strata_core::upgrade::with_upgrade(&hammer, &area, 3);
+    w.game
+        .with_inventory(|inventory, _| *inventory.selected_slot_mut() = Some(hammer));
+    wait(&mut w, 3);
+    mine_side(&mut w, GROUND.neighbour(Face::West), Face::Up);
+    let red = item(&w, "strata:red_banner");
+    let mut found = dropped(&w);
+    found.retain(|(item, ..)| *item == red);
+    found.sort_by_key(|(.., layers)| layers.0.len());
+    assert_eq!(found, [(red, 1, other), (red, 1, pretty())]);
+}

@@ -9,10 +9,13 @@ use crate::pack::{PackError, PackSet, Sourced};
 use crate::texture::{HexColor, Rgba, RgbaImage};
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Brightness of the textures meant to be painted that shows a dye's colour as it is.
 const PAINTED_GREY: f32 = 200.0;
+
+/// Dyes, and patterns of banners, that a layer can name (`LayerPlaces`).
+pub(crate) const MAX_LISTED: usize = 256;
 
 /// `dyes/<name>.ron`.
 #[derive(Debug, Clone, Deserialize)]
@@ -30,6 +33,8 @@ pub struct Dye {
     pub id: Identifier,
     pub color: Rgba,
     pub item: Identifier,
+    /// The file that declares it.
+    source: PathBuf,
 }
 
 /// Every dye, in order.
@@ -39,16 +44,21 @@ pub struct Dyes(Vec<Dye>);
 impl Dyes {
     pub fn load(packs: &PackSet, errors: &mut Vec<PackError>) -> Self {
         let mut found: Vec<(u16, Dye)> = (packs.layered::<DyeDef>("dyes", errors).into_iter())
-            .map(|(id, Sourced { value, .. })| {
+            .map(|(id, Sourced { value, source })| {
                 let dye = Dye {
                     id,
                     color: value.color.0,
                     item: value.item,
+                    source,
                 };
                 (value.order, dye)
             })
             .collect();
         found.sort_by_key(|(order, _)| *order);
+        for (_, dye) in found.drain(found.len().min(MAX_LISTED)..) {
+            let message = format!("more than {MAX_LISTED} dyes: `{}` is left out", dye.id);
+            errors.push(PackError::invalid(&dye.source, message));
+        }
         Self(found.into_iter().map(|(_, dye)| dye).collect())
     }
 
@@ -73,8 +83,8 @@ impl Dyes {
                     found.insert(item, dye.id.clone());
                 }
                 None => errors.push(PackError::invalid(
-                    Path::new("dyes"),
-                    format!("dye `{}`: unknown item `{}`", dye.id, dye.item),
+                    &dye.source,
+                    format!("unknown item `{}`", dye.item),
                 )),
             }
         }

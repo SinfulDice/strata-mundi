@@ -160,16 +160,19 @@ impl ClientWorld {
             };
             let centre = corner(pos) + DVec3::from_array(state.cloth_centre());
             if is_before(camera, centre, state.front) {
-                banners.push(HungBanner {
-                    layers: painted_layers(content, layers),
-                    centre,
-                    front: state.front,
-                    light: self.light_at(pos),
-                });
+                banners.push((centre, pos, state.front, layers));
             }
         }
-        keep_nearest(&mut banners, camera, count, |banner| banner.centre);
-        banners
+        // Only the banners kept are worth looking their patterns up.
+        keep_nearest(&mut banners, camera, count, |(centre, ..)| *centre);
+        (banners.into_iter())
+            .map(|(centre, pos, front, layers)| HungBanner {
+                layers: painted_layers(content, layers),
+                centre,
+                front,
+                light: self.light_at(pos),
+            })
+            .collect()
     }
 }
 

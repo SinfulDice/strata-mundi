@@ -44,6 +44,7 @@ pub use block::{
 };
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
+pub(crate) use dye::MAX_LISTED;
 pub use dye::{Dye, Dyes, Paint, PaintDef};
 pub use entity::{DroppedItemDef, DummyDef, EntityDef, EntityType, ModelBox, XpOrbDef};
 pub use facing::{FRONTS, Facing};
@@ -90,8 +91,6 @@ use crate::gear::Gear;
 use crate::id::Identifier;
 use crate::lang::Translations;
 use crate::pack::{PackError, PackSet};
-use crate::physics::{Climb, LiquidCell};
-use crate::shape::Shape;
 use crate::sky::{self, DayCycle, Sky};
 use crate::storage::{Storage, load_storage};
 use crate::upgrade::{Upgrades, load_upgrades};
@@ -364,41 +363,10 @@ impl Content {
             .unwrap_or_else(Sky::fallback)
     }
 
-    /// What each block (by `BlockId`) stops bodies with.
-    pub fn barriers(&self) -> Vec<Shape> {
-        self.blocks
-            .iter()
-            .map(|(_, _, block)| block.barrier())
-            .collect()
-    }
-
     /// What a flower pot takes (tag `strata:potted_plants`).
     pub fn potted_plants(&self) -> &[ItemId] {
         let tag = Identifier::builtin("strata", "potted_plants");
         self.tags.get(&tag).unwrap_or_default()
-    }
-
-    /// How each block (by `BlockId`) is climbed (ropes, ladders).
-    pub fn climbs(&self) -> Vec<Option<Climb>> {
-        self.blocks
-            .iter()
-            .map(|(_, _, block)| block.climb())
-            .collect()
-    }
-
-    /// The liquid of each block (by `BlockId`), for swimming.
-    pub fn liquids(&self) -> Vec<Option<LiquidCell>> {
-        self.blocks
-            .iter()
-            .map(|(_, _, block)| {
-                let state = block.fluid?;
-                let fluid = self.fluids.get(&state.source)?;
-                Some(LiquidCell {
-                    motion: fluid.motion,
-                    surface: f64::from(surface_sixteenths(state.level)) / 16.0,
-                })
-            })
-            .collect()
     }
 
     /// Identifier naming `block` in the interface: lying logs are called like upright ones.

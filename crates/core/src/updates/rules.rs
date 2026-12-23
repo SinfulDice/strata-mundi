@@ -258,6 +258,12 @@ impl UpdateRules {
         wet.then_some(into)
     }
 
+    /// What the liquid `block` takes the place of sets it into.
+    pub(super) fn set_by(&self, block: BlockId, replaced: BlockId) -> Option<BlockId> {
+        let into = self.traits(block).hardens?;
+        self.douses(Cell::Block(replaced)).then_some(into)
+    }
+
     pub(super) fn has_support_rule(&self, block: BlockId) -> bool {
         self.traits(block).support.is_some()
     }

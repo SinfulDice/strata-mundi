@@ -11,7 +11,15 @@ use strata_core::physics::ItemBody;
 
 impl Game {
     pub(super) fn settle_falls(&mut self, loader: &ColumnLoader) {
+        // Several cells of one painting may go in a tick: it is one item.
+        let mut paintings = Vec::new();
         for (pos, block) in self.updates.take_popped() {
+            if let Some(whole) = self.whole_painting(pos, block) {
+                if paintings.contains(&whole) {
+                    continue;
+                }
+                paintings.push(whole);
+            }
             let loot = self.roll_loot_with(block, pos, None);
             self.keep_layers(block, pos, &loot);
             self.spawn_loot(loot, pos);

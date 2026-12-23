@@ -9,7 +9,7 @@ use super::shading::{Shading, shade_face};
 use super::shapes::mesh_shapes;
 use super::vertex::{MeshData, PackedVertex};
 use crate::settings::{GraphicsSettings, Vegetation};
-use strata_core::content::{Axis, Face, RenderKind, Tint};
+use strata_core::content::{Axis, BlockId, Face, RenderKind, Tint};
 
 pub(super) type Vec3i = [i32; 3];
 
@@ -208,7 +208,10 @@ fn face_key<const LIQUIDS: bool>(
     }
     let front = add(pos, frame.normal);
     let neighbour = blocks.get(front[0], front[1], front[2]);
-    if hides(blocks, table, (front, neighbour), face) || (neighbour == id && block.cull_same) {
+    if hides(blocks, table, (front, neighbour), face)
+        || (neighbour == id && block.cull_same)
+        || shares_face((id, block), (neighbour, table.get(neighbour)), face)
+    {
         return None;
     }
     let mut layer = block.faces[face.index()];
@@ -223,6 +226,22 @@ fn face_key<const LIQUIDS: bool>(
         Surface::FLAT,
     );
     Some(tinted(key, blocks, block, (face, frame), pos))
+}
+
+/// Two see-through blocks meet: one face is drawn between them (both sides of it show),
+/// that of the lower id, which any section on either side agrees on.
+fn shares_face(
+    (id, block): (BlockId, &MeshBlock),
+    (other_id, other): (BlockId, &MeshBlock),
+    face: Face,
+) -> bool {
+    let clear = |block: &MeshBlock| {
+        block.render == RenderKind::Translucent && block.fluid.is_none() && block.cull_same
+    };
+    other_id < id
+        && clear(block)
+        && clear(other)
+        && other.flush & (1 << face.opposite().index()) != 0
 }
 
 fn tinted(

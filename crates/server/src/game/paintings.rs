@@ -4,7 +4,7 @@
 use super::Game;
 use crate::loader::{Bounded, ColumnLoader};
 use strata_core::content::{BlockId, Face, Form, PaintingPart};
-use strata_core::coords::BlockPos;
+use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::updates::BlockChange;
 
 impl Game {
@@ -75,39 +75,93 @@ impl Game {
         from: usize,
         changes: &mut Vec<BlockChange>,
     ) {
-        let near: Vec<BlockPos> = (changes[from..].iter())
-            .flat_map(|&(pos, _)| {
-                Face::ALL
-                    .map(|side| pos.neighbour(side))
-                    .into_iter()
-                    .chain([pos])
+        if self.rules.paintings.is_empty() {
+            return;
+        }
+        for index in from..changes.len() {
+            let pos = changes[index].0;
+            self.settle_painting(loader, pos, changes);
+            for side in Face::ALL {
+                self.settle_painting(loader, pos.neighbour(side), changes);
+            }
+        }
+    }
+
+    /// The same for paintings standing across the edge of a column that was not loaded
+    /// when they lost their wall or a cell.
+    pub(super) fn settle_arrived_paintings(
+        &mut self,
+        loader: &mut ColumnLoader,
+        arrived: &[ColumnPos],
+        changes: &mut Vec<BlockChange>,
+    ) {
+        if self.rules.paintings.is_empty() || arrived.is_empty() {
+            return;
+        }
+        let near = |&ColumnPos { x, z }: &ColumnPos| {
+            [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)].map(|(dx, dz)| ColumnPos {
+                x: x + dx,
+                z: z + dz,
             })
+        };
+        let mut columns: Vec<ColumnPos> = arrived.iter().flat_map(near).collect();
+        columns.sort_unstable_by_key(|pos| (pos.x, pos.z));
+        columns.dedup();
+        let hung: Vec<BlockPos> = (columns.into_iter())
+            .filter_map(|pos| loader.column(pos))
+            .flat_map(|column| {
+                column.find(|block| self.rules.form(block).and_then(Form::painting).is_some())
+            })
+            .map(|(pos, _)| pos)
             .collect();
-        for pos in near {
-            let Some(form) = loader.block(pos).and_then(|block| self.rules.form(block)) else {
-                continue;
-            };
-            let Some(part) = form.painting() else {
-                continue;
-            };
-            let is_there = |&(at, cell): &(BlockPos, PaintingPart)| {
-                (loader.block(at)).is_none_or(|block| block == form.with(cell.code()))
-            };
-            let (left, lost): (Vec<_>, Vec<_>) = part.cells(pos).partition(is_there);
-            let held = (left.iter()).all(|&(at, cell)| self.held(loader, at, cell.wall));
-            if lost.is_empty() && held {
-                continue;
+        for pos in hung {
+            self.settle_painting(loader, pos, changes);
+        }
+    }
+
+    fn settle_painting(
+        &mut self,
+        loader: &mut ColumnLoader,
+        pos: BlockPos,
+        changes: &mut Vec<BlockChange>,
+    ) {
+        let form = loader.block(pos).and_then(|block| self.rules.form(block));
+        let Some((form, part)) = form.and_then(|form| Some((form, form.painting()?))) else {
+            return;
+        };
+        let is_there = |loader: &ColumnLoader, at, cell: PaintingPart| {
+            (loader.block(at)).is_none_or(|block| block == form.with(cell.code()))
+        };
+        let whole = part.cells(pos).all(|(at, cell)| is_there(loader, at, cell));
+        if whole {
+            if part
+                .cells(pos)
+                .all(|(at, cell)| self.held(loader, at, cell.wall))
+            {
+                return;
             }
-            if lost.is_empty() {
-                let loot = self.roll_loot_with(form.with(part.code()), pos, None);
-                self.spawn_loot(loot, pos);
-            }
-            let border = self.border;
-            for (at, _) in left {
+            let loot = self.roll_loot_with(form.with(part.code()), pos, None);
+            self.spawn_loot(loot, pos);
+        }
+        let border = self.border;
+        for (at, cell) in part.cells(pos) {
+            if loader.block(at) == Some(form.with(cell.code())) {
                 let mut world = Bounded { loader, border };
                 (self.updates).set_block(&mut world, at, BlockId::AIR, changes);
             }
         }
+    }
+
+    /// Which painting the cell `block` at `pos` belongs to: its first block and its
+    /// bottom left corner.
+    pub(super) fn whole_painting(
+        &self,
+        pos: BlockPos,
+        block: BlockId,
+    ) -> Option<(BlockId, BlockPos)> {
+        let form = self.rules.form(block)?;
+        let (corner, _) = form.painting()?.cells(pos).next()?;
+        Some((form.first, corner))
     }
 }
 
