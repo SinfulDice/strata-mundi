@@ -121,7 +121,7 @@ impl MeshOptions {
         }
     }
 
-    fn shading(self) -> Shading {
+    pub(super) fn shading(self) -> Shading {
         Shading {
             ambient_occlusion: self.ambient_occlusion,
             smooth_lighting: self.smooth_lighting,
@@ -141,7 +141,7 @@ pub fn mesh_section(
     } else {
         mesh_faces::<false>(blocks, table, options, &mut mesh);
     }
-    mesh_shapes(blocks, table, options.shading(), &mut mesh);
+    mesh_shapes(blocks, table, options, &mut mesh);
     mesh_crosses(blocks, table, options.vegetation, &mut mesh.opaque);
     mesh
 }

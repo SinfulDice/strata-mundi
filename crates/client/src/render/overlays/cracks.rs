@@ -12,11 +12,11 @@ use strata_core::coords::BlockPos;
 
 /// Slightly larger than the block so the cracks are not hidden by its faces.
 const GROW: f32 = 0.003;
-/// Breaks drawn at once, at most (other players' included).
+/// Blocks drawn cracked at once, at most (other players' breaks included).
 pub const MAX_CRACKS: usize = 32;
 
-/// A block to draw cracked: its hit box relative to the camera, and the texture layer
-/// of its crack stage.
+/// A part of a block to draw cracked: one of its boxes relative to the camera, and the
+/// texture layer of the block's crack stage.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CrackDraw {
     pub min: Vec3,
@@ -25,14 +25,16 @@ pub struct CrackDraw {
 }
 
 impl CrackDraw {
-    /// Cracks drawn with texture `layer` on the block at `pos` whose aim stops on
-    /// `shape`, seen from `eyes`: one for each of its boxes.
-    pub fn on(
-        pos: BlockPos,
-        shape: HitShape,
-        layer: u32,
-        eyes: DVec3,
-    ) -> impl Iterator<Item = Self> {
+    /// Cracks on the `blocks` (where, what the aim stops on, texture layer), seen from
+    /// `eyes`: every box of the first `MAX_CRACKS` ones.
+    pub fn all(blocks: impl Iterator<Item = (BlockPos, HitShape, u32)>, eyes: DVec3) -> Vec<Self> {
+        blocks
+            .take(MAX_CRACKS)
+            .flat_map(|(pos, shape, layer)| Self::on(pos, shape, layer, eyes))
+            .collect()
+    }
+
+    fn on(pos: BlockPos, shape: HitShape, layer: u32, eyes: DVec3) -> impl Iterator<Item = Self> {
         let corner = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
         shape.boxes().map(move |hit_box| Self {
             min: (corner + DVec3::from(hit_box.min) - eyes).as_vec3(),
@@ -134,7 +136,7 @@ impl CrackPipeline {
 /// face.
 fn crack_vertices(cracks: &[CrackDraw]) -> Vec<CrackVertex> {
     let mut vertices = Vec::new();
-    for crack in cracks.iter().take(MAX_CRACKS) {
+    for crack in cracks {
         let layer = crack.layer;
         let (a, b) = (crack.min - GROW, crack.max + GROW);
         for face in FACES {
@@ -172,6 +174,8 @@ const UVS: [[f32; 2]; 4] = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]];
 #[cfg(test)]
 mod tests {
     use super::*;
+    use strata_core::content::Face;
+    use strata_core::shape::{Model, Shape};
 
     fn crack(layer: u32) -> CrackDraw {
         CrackDraw {
@@ -192,8 +196,17 @@ mod tests {
     }
 
     #[test]
-    fn the_number_of_cracks_is_bounded() {
-        let many = vec![crack(1); MAX_CRACKS + 5];
-        assert_eq!(crack_vertices(&many).len(), MAX_CRACKS * 36);
+    fn the_number_of_cracked_blocks_is_bounded() {
+        let chair = HitShape::Shape(Shape::Model(Model::Chair(Face::North)));
+        let boxes = chair.boxes().count();
+        assert!(boxes > 1);
+        let many = (0..MAX_CRACKS as i32 + 5).map(|x| (BlockPos::new(x, 0, 0), chair, 1));
+        let drawn = CrackDraw::all(many, DVec3::ZERO);
+        assert_eq!(
+            drawn.len(),
+            MAX_CRACKS * boxes,
+            "whole blocks, never a part"
+        );
+        assert_eq!(crack_vertices(&drawn).len(), drawn.len() * 36);
     }
 }

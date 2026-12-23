@@ -1,9 +1,9 @@
 //! Blocks that do not fill their cell (slabs, stairs, walls): the faces the greedy pass
 //! leaves, one quad each. The whole sides of these blocks go through the greedy pass.
 
-use super::greedy::{FaceFrame, SectionMesh, Vec3i, add, faces_outward, frame};
+use super::greedy::{FaceFrame, MeshOptions, SectionMesh, Vec3i, add, faces_outward, frame};
 use super::neighborhood::{BlockTable, MeshBlock, Neighborhood, SIZE};
-use super::shading::{FaceShading, Shading, shade_face};
+use super::shading::{FaceShading, shade_face};
 use super::vertex::PackedVertex;
 use strata_core::content::{BlockId, Face, RenderKind, Tint};
 use strata_core::light::PackedLight;
@@ -12,12 +12,13 @@ use strata_core::shape::{FaceRect, UNIT};
 pub fn mesh_shapes(
     blocks: &Neighborhood,
     table: &BlockTable,
-    shading: Shading,
+    options: MeshOptions,
     mesh: &mut SectionMesh,
 ) {
     if !blocks.contents().shaped {
         return;
     }
+    let shading = options.shading();
     let frames = Face::ALL.map(frame);
     let size = SIZE as i32;
     let cells =
@@ -48,7 +49,11 @@ pub fn mesh_shapes(
                 let cell = (pos[0], pos[2]);
                 (blocks.tint(tint.kind(), cell, cell), tint.masked())
             });
-            target.push_quad(quad(block, pos, (rect, frame), shade, tint));
+            let mut layer = block.faces[rect.face.index()];
+            if block.varied && options.texture_variants {
+                layer = table.variants().face_layer(blocks, (frame, pos), id, layer);
+            }
+            target.push_quad(quad((block, layer), pos, (rect, frame), shade, tint));
         }
     }
 }
@@ -69,7 +74,7 @@ fn hidden(
 }
 
 fn quad(
-    block: &MeshBlock,
+    (block, layer): (&MeshBlock, u16),
     pos: Vec3i,
     (rect, frame): (&FaceRect, &FaceFrame),
     shade: &FaceShading,
@@ -106,7 +111,7 @@ fn quad(
         let (ao, light) = shade_at(shade, a, b);
         let position = std::array::from_fn(|i| (pos[i] * unit + local[i]) as u32);
         let (tint, masked) = tint.unwrap_or((Tint::NEUTRAL, false));
-        PackedVertex::shaped(position, face, ao, uv.map(|c| c as u32), block.faces[face])
+        PackedVertex::shaped(position, face, ao, uv.map(|c| c as u32), layer)
             .with_light(light)
             .with_tint(tint, masked)
     })

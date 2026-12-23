@@ -1,9 +1,10 @@
 use super::*;
 use crate::settings::Vegetation;
-use std::collections::HashMap;
-use strata_core::content::{Block, BlockId, Face, RenderKind, TextureId};
+use std::collections::{HashMap, HashSet};
+use strata_core::content::{Block, BlockId, Face, RenderKind, TextureId, TextureLayout};
 use strata_core::light::PackedLight;
 use strata_core::shape::{Shape, WallShape};
+use strata_core::texture::{Connection, Layout};
 
 const STONE: u16 = 1;
 const BOTTOM: u16 = 2;
@@ -176,4 +177,40 @@ fn inner_faces_take_the_light_of_their_own_cell() {
     let shade = |x| top.iter().find(|v| v.0 == x).map(|v| v.2);
     assert_eq!(shade(80), Some(3));
     assert_eq!(shade(96), Some(2), "darker against the stone");
+}
+
+/// A slab of glass joins its neighbours on its sides like whole glass does.
+#[test]
+fn connected_textures_join_on_partial_blocks() {
+    let connected = TextureLayout {
+        layout: Layout::Connected(Connection::Edges),
+        extra: 0,
+        images: 16,
+    };
+    let mut layouts = vec![TextureLayout::still(); 6];
+    layouts[usize::from(BOTTOM)] = connected;
+    let table = table().with_variants(TextureVariants::from_layouts(layouts));
+    let blocks = Neighborhood::build(|x, y, z| {
+        let slab = y == 5 && z == 5 && (5..=6).contains(&x);
+        BlockId(if slab { BOTTOM } else { 0 })
+    });
+    let textures = |texture_variants| {
+        let options = MeshOptions {
+            texture_variants,
+            ..OPTIONS
+        };
+        let mesh = mesh_section(&blocks, &table, options);
+        (quads(&mesh).iter())
+            .filter(|quad| face_of(quad) == Face::Up)
+            .map(|quad| quad[0].texture & 0xffff)
+            .collect::<HashSet<_>>()
+    };
+    assert_eq!(textures(false), HashSet::from([u32::from(BOTTOM)]));
+    let joined = textures(true);
+    assert_eq!(
+        joined.len(),
+        2,
+        "one joins east, the other west: {joined:?}"
+    );
+    assert!(!joined.contains(&u32::from(BOTTOM)));
 }

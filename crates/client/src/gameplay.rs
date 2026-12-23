@@ -33,6 +33,7 @@ use strata_protocol::{
 
 mod messages;
 mod modes;
+mod seat;
 mod setup;
 mod terrain;
 mod toasts;
@@ -334,14 +335,6 @@ impl Gameplay {
     /// Whether the player sits in a boat (the HUD tells how to get off).
     pub fn is_riding(&self) -> bool {
         self.interaction.mount.is_some()
-    }
-
-    /// In a boat or on a chair, the server alone moves the player.
-    fn follow_seat(&mut self) {
-        let held = self.is_riding() || self.seat.is_some();
-        if let Some(player) = &mut self.player {
-            player.riding = held;
-        }
     }
 
     fn ease_sprint_zoom(&mut self, dt: f32, sprinting: bool) {

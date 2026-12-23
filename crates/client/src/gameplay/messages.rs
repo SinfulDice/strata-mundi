@@ -59,6 +59,7 @@ impl Gameplay {
             ServerMessage::Seated(chair) => {
                 self.seat = chair;
                 self.follow_seat();
+                self.face_chair_front();
             }
             ServerMessage::ActionDone(id) => self.view.acknowledge(id),
             ServerMessage::Cracking {

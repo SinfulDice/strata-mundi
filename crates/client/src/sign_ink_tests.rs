@@ -32,6 +32,16 @@ fn the_longest_text_stays_on_the_board() {
 }
 
 #[test]
+fn four_lines_are_centred_inside_the_frame_of_the_board() {
+    let drawn = strokes(&font(), &text(["Hgj"; SIGN_LINES]));
+    let low = drawn.iter().map(|s| s.min[1]).fold(f32::MAX, f32::min);
+    let high = drawn.iter().map(|s| s.max[1]).fold(f32::MIN, f32::max);
+    let pixel = HEIGHT / 44.0;
+    assert!((low + high).abs() <= pixel * 1.01, "{low} {high}");
+    assert!(high < 3.5 / 16.0, "the board is 9 high, its frame 1 wide");
+}
+
+#[test]
 fn rectangles_cover_each_glyph_exactly() {
     let font = font();
     for ch in "AgéW8#".chars() {

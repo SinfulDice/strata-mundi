@@ -203,15 +203,12 @@ fn crack_draws(
     cracks: &[(BlockPos, usize)],
     eyes: glam::DVec3,
 ) -> Vec<CrackDraw> {
-    cracks
-        .iter()
-        .filter_map(|&(pos, stage)| {
-            let layer = content.crack_stages.get(stage)?;
-            let shape = content.blocks.get(world.block_at(pos))?.hit_box()?;
-            Some(CrackDraw::on(pos, shape, u32::from(layer.0), eyes))
-        })
-        .flatten()
-        .collect()
+    let blocks = cracks.iter().filter_map(|&(pos, stage)| {
+        let layer = content.crack_stages.get(stage)?;
+        let shape = content.blocks.get(world.block_at(pos))?.hit_box()?;
+        Some((pos, shape, u32::from(layer.0)))
+    });
+    CrackDraw::all(blocks, eyes)
 }
 
 /// PNG file contents (world captures sent to the server).

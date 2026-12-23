@@ -151,7 +151,7 @@ Le réglage graphique « Variantes de textures » désactive variantes et raccor
 
 ### Limites
 
-- Le tableau de textures de la carte graphique a **au moins 256 couches** sur toute machine Vulkan (2 048 sur la plupart) ; chaque image compte pour une couche. Le jeu de base en utilise environ 170.
+- Le tableau de textures de la carte graphique a **au moins 256 couches** sur toute machine Vulkan (2 048 sur la plupart) ; chaque image compte pour une couche. Le jeu de base compte près de 500 textures depuis les familles de blocs : une carte limitée à 256 couches montrerait de mauvaises images (le jeu tourne quand même et le dit dans le journal).
 - Une texture animée, connectée ou à variantes ne peut pas en contenir une autre (pas d'animation de variantes).
 
 ## Particules

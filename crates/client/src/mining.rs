@@ -166,15 +166,12 @@ impl Mining {
     /// packs' `cracks.ron`) on each block's hit box, relative to the camera at `eyes`.
     pub fn draws(&self, world: &ClientWorld, info: &BlockInfo, eyes: DVec3) -> Vec<CrackDraw> {
         let stages = &info.content.crack_stages;
-        self.cracks(world)
-            .into_iter()
-            .filter_map(|(pos, progress)| {
-                let layer = stages.get(crack_stage(progress, stages.len()))?;
-                let shape = info.hit_box(world.block_at(pos))?;
-                Some(CrackDraw::on(pos, shape, u32::from(layer.0), eyes))
-            })
-            .flatten()
-            .collect()
+        let blocks = (self.cracks(world).into_iter()).filter_map(|(pos, progress)| {
+            let layer = stages.get(crack_stage(progress, stages.len()))?;
+            let shape = info.hit_box(world.block_at(pos))?;
+            Some((pos, shape, u32::from(layer.0)))
+        });
+        CrackDraw::all(blocks, eyes)
     }
 }
 

@@ -12,9 +12,12 @@ use strata_core::id::Identifier;
 use strata_core::light::{MAX_LIGHT, PackedLight};
 use strata_core::sign_text::{SIGN_LINES, SignText};
 
-/// The part of the board that is written on, in blocks.
+/// The part of the board that is written on, inside its frame, in blocks.
 const WIDTH: f32 = 14.0 / 16.0;
-const HEIGHT: f32 = 8.0 / 16.0;
+const HEIGHT: f32 = 7.0 / 16.0;
+/// Font pixels the letters are raised by: a line keeps two empty ones above its capitals
+/// and none under its tails.
+const RAISED: f32 = 1.0;
 /// In front of the board, so that both never fight for the same depth.
 const LIFT: f32 = 1.0 / 128.0;
 
@@ -124,7 +127,8 @@ fn strokes(font: &Font, text: &SignText) -> Vec<Stroke> {
     let mut strokes = Vec::new();
     for (row, line) in text.0.iter().enumerate() {
         let mut pen = -(font.width(line) as f32) * pixel / 2.0;
-        let top = HEIGHT / 2.0 - row as f32 * HEIGHT / SIGN_LINES as f32;
+        let middle = HEIGHT / 2.0 - (row as f32 + 0.5) * HEIGHT / SIGN_LINES as f32;
+        let top = middle + (font.line_height as f32 / 2.0 + RAISED) * pixel;
         for ch in line.chars() {
             let glyph = font.glyph(ch);
             for [x, y, w, h] in ink(font, (glyph.x, glyph.y), glyph.width) {

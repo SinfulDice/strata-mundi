@@ -1135,7 +1135,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - `Shape` (vide, pleine, huitièmes de bloc, muret) sert à tout : maillage, collision, visée, contour, fissures, particules, icône, objet au sol. `Form` donne les états : dalle 3, escalier 40, muret 36.
 - Le serveur choisit l'état : le point visé dans le bloc est dans `WorldAction::Place` (`PROTOCOL_VERSION` 18). Coins et liaisons sont recalculés par les mises à jour de voisinage, avec les règles de Minecraft.
-- Sommet toujours à 12 octets : un drapeau réutilise les champs des liquides pour des positions au seizième. Banc de maillage avant → après : terrain 231 → 243 µs, damier 2,38 → 2,24 ms, voisinage 62 → 44 µs, dans le bruit de mesure de la machine cloud. Pas de banc dédié aux sections pleines de formes.
+- Sommet toujours à 12 octets : un drapeau réutilise les champs des liquides pour des positions au seizième. Banc de maillage avant → après : terrain 231 → 243 µs, damier 2,38 → 2,24 ms, voisinage 62 → 44 µs, dans le bruit de mesure de la machine cloud. Pire cas (section pleine d'escaliers et de murets, banc `mesh_section_stairs_and_walls`) : 8,3 ms.
 - La lumière traverse un bloc partiel sauf par les faces qu'il couvre entièrement.
 - Correction au passage : `Facing::front_toward_viewer` inversait est et ouest ; fours et lits posés vers l'est ou l'ouest tournaient le dos au joueur. Ceux déjà posés gardent leur orientation.
 
@@ -1147,6 +1147,18 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Atlas de l'interface 2048 × 1024, taille des icônes réduite si elles ne tiennent plus.
 - Wiki : les blocs générés sont des lignes de la page de leur matériau, sauf s'ils ont leur propre texte.
 - **Tests (J16a)** : `core/{shape,families}/tests.rs`, `core/updates/forms_tests.rs`, `client/mesher/shapes_tests.rs`, `client/ui/widgets/tabs.rs`, `server/game/family_tests.rs`. Scène `assets/scenes/block_families.ron`, captures `screenshots/v0.3-block-families-{ultra,ds}.png` et `v0.3-block-families-inventory-{ultra,ds}.png`.
+- **Revue du J16a** :
+  - Tailleur de pierre : la liste défile par rangées (12 cases, la pierre a 13 découpes) ; un test essaie chaque objet du pack.
+  - Minage : une face est frappable si elle est à l'intérieur de la case ou si le voisin ne la cache pas, plan par plan. Une dalle sous un bloc plein se mine donc.
+  - Visée : le bloc partiel de la case des yeux compte (porte ouverte, échelle), seulement devant les yeux.
+  - Murets et barrières : pose, chute de blocs et sortie de lit utilisent leur vraie hauteur (1,5 bloc). On ne monte donc pas en colonne avec des murets, comme dans Minecraft.
+  - `remove.ron` retire aussi blocs, recettes, découpes, cuissons et textures générés ; un bloc retiré n'est plus régénéré, un matériau retiré emporte ses formes. Les textures d'une forme sont dessinées même si un pack écrit le bloc.
+  - Une dalle prend la place de l'herbe visée ; le feu demande un sol qui le touche (il peut toujours brûler à côté d'un bloc inflammable, sans sol, comme avant).
+  - `LearnRecipe(Some(id))` se valide avec n'importe quelle recette du même groupe.
+  - 32 **blocs** fissurés au plus (et non 32 boîtes) ; textures connectées aussi sur les formes partielles.
+  - En s'asseyant, le joueur regarde une fois vers l'avant de la chaise (client seul). Texte des panneaux ramené dans le cadre de la planche.
+  - **Couches de textures** : 495 textures (J16b compris), plus que les 256 garanties par Vulkan ; la règle « le jeu de base tient dans 256 » de la v0.2 est abandonnée. Il faut une carte à 2 048 couches, le cas général ; au-dessous, le jeu tourne avec de mauvaises images et un avertissement. À vérifier sur le N100 (ligne « more textures than the card supports » absente du journal).
+  - **Eau autour des formes : pas fait.** Prolonger l'eau au rendu seulement mentirait : la case resterait sèche pour la nage, le souffle, la lumière et le feu, et une barrière qui retient l'eau montrerait une paroi d'eau du côté sec. La déduction demande aussi des voisins à deux cases, que le maillage n'a pas aux bords de section. La vraie solution est un bloc « gorgé d'eau » : écoulement, seaux, physique, lumière, sauvegarde et rendu, avec un drapeau rangé à côté des blocs plutôt que 3 000 états de plus. À faire comme une tâche à part.
 
 ## D134 — Menuiserie et meubles : des formes de plus (v0.3, jalon 16b)
 
@@ -1187,4 +1199,4 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Cinq progrès dans l'onglet Survie : porte posée, chaise, panneau écrit, étagère pleine, pot planté (critère `Furnish(Sit | WriteSign | FillShelf | PotPlant)`). Leurs récompenses **apprennent les recettes** suivantes, pour que la menuiserie se découvre sans wiki.
 - Sons `open` et `close` dans les `sound_sets/` ; la moitié haute d'une porte est muette.
 - **Tests (J16b)** : `core/updates/joinery_tests.rs`, `core/families/tests.rs`, `core/sign_text.rs`, `core/physics/body_tests.rs`, `server/game/{joinery,seat,sign,shelf}_tests.rs`, `server/persistence_furniture_tests.rs`, `client/{sign_ink,world/displays,screens/sign,prediction,audio}` . Scène `assets/scenes/furniture.ron`, captures `screenshots/v0.3-furniture-{ultra,ds}.png` et `v0.3-sign-edit-{ultra,ds}.png`.
-- **Vu à l'écran, non corrigé** : l'eau laisse un trou sec autour de chaque forme non pleine (pas de bloc inondé) ; le feu posé sur une dalle basse flotte un demi-bloc plus haut.
+- **Vu à l'écran, non corrigé** : l'eau laisse un trou sec autour de chaque forme non pleine (voir « Revue du J16a » sous D133).

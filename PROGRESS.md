@@ -57,7 +57,7 @@
     - [x] J16b menuiserie et éléments fonctionnels : portes (moitiés liées, paires), trappes, barrières, portillons, échelles, panneaux écrits, tapis, chaînes, bibliothèques, chaises (s'asseoir), tables, étagères, pots de fleurs, dans les 5 bois ; 5 progrès qui apprennent les recettes ; 304 blocs posables, D134-D138, `docs/explications/menuiserie-et-meubles.md`, wiki « Menuiserie et meubles »
       - Note pour J16c : la forme `block_forms/carpet.ron` existe ; `white_carpet` est un bloc à part, à remplacer par la famille des laines colorées en gardant son identifiant. Peintures et bannières peuvent passer par `BlockDisplay` (nouvelle variante) et le tuyau des modèles.
       - Note pour v0.4 : les mobs doivent respecter portes et barrières (`barrier()` = 1,5 bloc) ; une chaise pourrait les accueillir. Note pour la mécanique : porte et trappe en fer (rien ne les ouvrirait aujourd'hui).
-      - Note : l'eau laisse un trou sec autour des formes non pleines (pas de bloc inondé) ; le feu flotte au-dessus d'une dalle basse ; un joueur assis garde son regard (il ne se tourne pas vers l'avant de la chaise).
+      - Revue du J16a faite (« Revue du J16a » sous D133). Reste : l'eau laisse un trou sec autour des formes non pleines ; il faut un vrai bloc « gorgé d'eau » (drapeau à côté des blocs : écoulement, seaux, nage, lumière, sauvegarde, rendu), tâche à part à planifier.
     - [ ] J16c couleurs et art : teintures (fleurs, minéraux), laine, béton, terre cuite et verre colorés, peintures générées, bannières et métier à bannières
   - [ ] J17 Outils d'équilibrage (crate `balance`)
   - [ ] J18 Clôture

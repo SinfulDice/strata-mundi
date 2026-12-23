@@ -10,7 +10,15 @@ use strata_core::content::{
     TextureLayout, Tint, TintFaces, TintKind,
 };
 use strata_core::light::PackedLight;
+use strata_core::shape::{Shape, WallShape};
 use strata_core::texture::Layout;
+
+const STAIRS: Shape = Shape::Octants(0b0011_1111);
+const WALL: Shape = Shape::Wall(WallShape {
+    links: 0b1111,
+    post: true,
+    raised: false,
+});
 
 fn table() -> BlockTable {
     let solid = |layer| Block {
@@ -35,10 +43,12 @@ fn table() -> BlockTable {
         }),
         ..solid(1)
     };
+    let shaped = |shape| Block { shape, ..solid(3) };
     let blocks: Vec<Block> = [Block::air(), grass, solid(2), solid(3)]
         .into_iter()
         .chain([water(FluidLevel::Source)])
         .chain(flowing)
+        .chain([shaped(STAIRS), shaped(WALL)])
         .collect();
     BlockTable::new(blocks.iter()).with_variants(variants())
 }
@@ -81,6 +91,11 @@ fn flowing_water(x: i32, y: i32, z: i32) -> BlockId {
 /// Worst case: every other block filled, nothing can be merged.
 fn checkerboard(x: i32, y: i32, z: i32) -> BlockId {
     BlockId(u16::from((x + y + z).rem_euclid(2) == 0))
+}
+
+/// Every cell a stair or a wall linked on every side, by turns: no face merges, few hide.
+fn stairs_and_walls(x: i32, y: i32, z: i32) -> BlockId {
+    BlockId(WATER + 8 + (x + y + z).rem_euclid(2) as u16)
 }
 
 /// Light read from the neighbourhood like in game (open sky, dimmer low down).
@@ -148,6 +163,13 @@ fn meshing(c: &mut Criterion) {
     });
     c.bench_function("mesh_section_flowing_water", |b| {
         b.iter(|| mesh_section(black_box(&water), &table, AO))
+    });
+    let shapes: Vec<BlockId> = [WATER + 8, WATER + 9].map(BlockId).to_vec();
+    let shapes = Neighborhood::build(stairs_and_walls)
+        .with_light(daylight)
+        .of_section([0; 3], &shapes, &table);
+    c.bench_function("mesh_section_stairs_and_walls", |b| {
+        b.iter(|| mesh_section(black_box(&shapes), &table, AO))
     });
     c.bench_function("neighborhood_build", |b| {
         b.iter(|| Neighborhood::build(terrain))
