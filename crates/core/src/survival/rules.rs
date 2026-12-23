@@ -231,7 +231,7 @@ impl Default for SurvivalRules {
                 per_block: 1.0,
             },
             armor: ArmorRules {
-                per_point: 0.04,
+                per_point: 0.03,
                 max: 0.8,
                 wear_per_damage: four(),
             },

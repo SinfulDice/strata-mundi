@@ -393,3 +393,5 @@ fn biome_infos(generator: &Generator) -> Vec<BiomeInfo> {
 
 #[cfg(test)]
 mod diamond_tests;
+#[cfg(test)]
+mod test_player;

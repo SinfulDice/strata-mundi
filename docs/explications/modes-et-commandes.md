@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu** (survie, créatif, aventure), si les **commandes de triche** sont permises, le **hardcore**, puis, sur la page « Plus d'options », chaque règle de survie (faim, soif, endurance, température, chutes, vitesse des besoins), chaque règle du monde (fluides, jour/nuit, feu, objets usés, mobilité, aimants, durée des objets au sol) et ce qui reste **à découvrir** (recettes, statistiques, sorts, bestiaire, histoire). En jeu, `/gamemode` et `/gamerule` changent tout cela ; un monde où l'on a triché est marqué dans la liste, sans que rien soit bloqué.
+Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu** (survie, créatif, aventure), si les **commandes de triche** sont permises, le **hardcore**, puis, sur la page « Plus d'options », chaque règle de survie (faim, soif, endurance, température, chutes, vitesse des besoins), chaque règle du monde (fluides, jour/nuit, feu, objets usés, mobilité, aimants, durée des objets au sol) et ce qui reste **à découvrir** (recettes, statistiques, notes). En jeu, `/gamemode` et `/gamerule` changent tout cela ; un monde où l'on a triché est marqué dans la liste, sans que rien soit bloqué.
 
 ## Comment ça marche
 

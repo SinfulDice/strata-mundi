@@ -4,7 +4,7 @@ L'eau des mers, des lacs et des océans, bleue et translucide. Elle donne envie 
 
 ## Obtention
 
-L'eau **n'a pas d'objet** à son nom : en créatif, le **seau d'eau** (onglet Outils) en pose une source d'un clic droit, et le **seau** vide la reprend. Dans le monde, elle remplit tous les creux du terrain jusqu'au niveau de la mer, de l'immense océan aux petits lacs des plaines. Dans la toundra enneigée, sa surface est gelée.
+L'eau **n'a pas d'objet** à son nom : on la transporte au **seau** (trois lingots de fer). Un clic droit avec le seau vide sur une source le remplit ; un clic droit avec le **seau d'eau** la verse. En créatif, les seaux sont dans l'onglet Outils. Dans le monde, elle remplit tous les creux du terrain jusqu'au niveau de la mer, de l'immense océan aux petits lacs des plaines. Dans la toundra enneigée, sa surface est gelée.
 
 ## Utilisations
 

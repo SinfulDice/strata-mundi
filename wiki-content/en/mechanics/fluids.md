@@ -19,11 +19,10 @@ The surface of a liquid **slopes** with the flow: full near the source, almost f
 
 Three iron ingots in a V in the grid: the recipe is learnt with the first iron ingot. In survival, the filled bucket takes the place of the empty one, and is empty again once poured.
 
-In the **Tools** tab of the creative inventory:
-- the **water bucket** and the **lava bucket** pour a source with a **right click**, against the targeted block;
+- the **water bucket** and the **lava bucket** pour a source with a **right click**, against the targeted block (the cell must be free: a torch or a lantern is never erased);
 - the empty **bucket**, pointed at a source, **takes it back**.
 
-In creative, the bucket stays as it is after use. The server checks every use (reach, targeted block), just like placing a block.
+In creative, the buckets are in the **Tools** tab and the bucket stays as it is after use. The server checks every use (reach, targeted block), just like placing a block.
 
 ## Settings
 

@@ -4,7 +4,7 @@ Bright flames dancing above the ground. Fire gives as much light as glowstone, w
 
 ## How to get it
 
-It has no item: light it with **flint and steel** (Tools tab of the creative inventory), right clicking a face.
+It has no item: light it with **flint and steel** (a flint, found in gravel, and an iron ingot), right clicking a face. Each flame wears it a little. In creative, it is in the Tools tab.
 
 ## Behaviour
 

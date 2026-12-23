@@ -4,7 +4,7 @@ Des flammes vives qui dansent au-dessus du sol. Le feu éclaire autant que la pi
 
 ## Obtention
 
-Il n'a pas d'objet : on l'allume au **briquet** (onglet Outils de l'inventaire créatif), d'un clic droit sur une face.
+Il n'a pas d'objet : on l'allume au **briquet** (un silex, trouvé dans le gravier, et un lingot de fer), d'un clic droit sur une face. Chaque flamme use un peu le briquet. En créatif, il est dans l'onglet Outils.
 
 ## Comportement
 

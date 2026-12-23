@@ -18,6 +18,7 @@ Planks, sticks, crafting table, wooden and stone tools, torches, chest, furnace,
 
 - **Experimenting**: lay ingredients in the grid. A right combination works even unknown, and is learnt at the first craft, with no penalty at all. When the items laid belong to an unknown recipe, a discreet hint shows under the grid.
 - **Recipe pages**: right click while holding a page; its recipes go into the journal and the page is used up (kept if it teaches nothing new).
+- **Advancements**: many advancements teach recipes when they are made (the first iron ingot, for example, teaches the bucket, the anvil and the forge). A notice names them. Every recipe is taught this way or described in a hint of the tree: none depends on the starting camp.
 - **Study table**: lay an item found on it and study it: its unknown recipes and its statistics are revealed. Common items stay whole; rare ones (diamond) are destroyed, the screen warns you.
 
 ## Discovering statistics

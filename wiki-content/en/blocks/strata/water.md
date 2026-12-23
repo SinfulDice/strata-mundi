@@ -4,7 +4,7 @@ The water of seas, lakes and oceans, blue and translucent. It makes you want to 
 
 ## Obtaining
 
-Water **has no item** of its own: in creative, the **water bucket** (Tools tab) pours a source with a right click, and the empty **bucket** takes it back. In the world, it fills every dip in the terrain up to sea level, from the vast ocean to the small lakes of the plains. In the snowy tundra, its surface is frozen.
+Water **has no item** of its own: carry it in a **bucket** (three iron ingots). Right click a source with the empty bucket to fill it; right click with the **water bucket** to pour it. In creative, the buckets are in the Tools tab. In the world, it fills every dip in the terrain up to sea level, from the vast ocean to the small lakes of the plains. In the snowy tundra, its surface is frozen.
 
 ## Usage
 

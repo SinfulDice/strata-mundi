@@ -18,6 +18,7 @@ Planches, bâtons, établi, outils en bois et en pierre, torches, coffre, four, 
 
 - **Expérimenter** : posez des ingrédients dans la grille. Une combinaison juste fonctionne même inconnue, et s'apprend au premier craft, sans aucune pénalité. Quand les objets posés appartiennent à une recette inconnue, un indice discret apparaît sous la grille.
 - **Pages de recettes** : clic droit en tenant une page ; ses recettes s'ajoutent au journal et la page est consommée (gardée si elle n'apprend rien).
+- **Progrès** : beaucoup de progrès enseignent des recettes quand ils s'accomplissent (le premier lingot de fer, par exemple, apprend le seau, l'enclume et la forge). Une annonce les nomme. Toutes les recettes s'apprennent ainsi ou sont décrites dans un indice de l'arbre : aucune ne dépend du camp de départ.
 - **Table d'étude** : posez-y un objet trouvé et étudiez-le : ses recettes inconnues et ses statistiques sont révélées. Les objets communs restent intacts ; les objets rares (en diamant) sont détruits, l'écran le prévient.
 
 ## Découvrir les statistiques

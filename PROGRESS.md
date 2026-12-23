@@ -64,7 +64,7 @@
       - Note pour v0.4 : les moutons remplacent le métier à tisser comme source de laine (`strata:wool`). Restent : lits colorés, motifs sur la bannière au sol ou en main, dos des bannières uni. Le bloc « gorgé d'eau » (J16a) et la porte en fer (D134) sont toujours à faire.
   - [x] J17 Outils d'équilibrage : crate `balance`, `/kit`, `/know all`, seau, briquet, lanterne, silex en survie (D150-D156), `docs/explications/outils-equilibrage.md`
   - [ ] J18 Clôture
-    - [x] J18a Manques avant clôture : test de bout en bout jusqu'à la pioche en diamant, tests d'effet des options, options sans contenu retirées de l'écran, `docs/explications/equilibrage.md`, recettes enseignées par l'arbre, version 0.3.0 (D157)
+    - [x] J18a Manques avant clôture : test de bout en bout jusqu'à la pioche en diamant, tests d'effet des options, options sans contenu retirées de l'écran, `docs/explications/equilibrage.md`, recettes enseignées par l'arbre, version 0.3.0, corrections de revue (D157)
     - [ ] J18b Procédure « Fin de version » (critères un par un, visual-tester, perf-check, wiki strict, rapport, allègement de ce fichier, tag `v0.3.0`)
     - Note pour v0.4 : remontrer les options `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`) ; v0.9 : `discover_spells` ; v0.10 : `away_death`.
 
@@ -73,6 +73,8 @@
 - **Palier « atteint »** : équipement complet (retenu pour l'instant) ou première pioche ? Les estimations sont dans la cible dans le premier cas, trop courtes dans le second (D152, D156).
 - **Note à la lune** : son emplacement (deuxième note du coffre du camp) et son texte.
 - **Les deux notes** : noms « Note à la feuille » et « Note à la lune », et leurs symboles (serpent autour d'une feuille, œil fermé sous un croissant de lune).
+- **Eau de mer au seau** : versée loin de la mer, elle devient douce (choix de design, D157). À garder ou non.
+- **Progrès derrière la note du camp** : sans camp de départ, « Note à la feuille » et ses suites (cuisine au feu, nuit sous tente, lit) ne peuvent pas s'accomplir. Leurs recettes s'apprennent autrement (D157). Les rattacher à un autre progrès ?
 
 ## Blocages
 

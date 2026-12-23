@@ -115,6 +115,12 @@ fn starving_stops_at_the_floor() {
 }
 
 #[test]
+fn protection_is_worth_the_same_with_or_without_a_pack() {
+    let packed = content().survival.rules.armor.per_point;
+    assert_eq!(SurvivalRules::default().armor.per_point, packed);
+}
+
+#[test]
 fn thirst_goes_down_by_itself_and_hurts_at_zero() {
     let rules = SurvivalRules::default();
     let mut needs = Needs::full(&rules);
@@ -253,7 +259,7 @@ fn invulnerability_lets_only_a_stronger_hit_through() {
 fn armour_and_resistance_lessen_damage() {
     let rules = SurvivalRules::default().armor;
     assert_eq!(reduced(10.0, None, 0.0, &rules), 10.0);
-    assert!((reduced(10.0, Some(10), 0.0, &rules) - 6.0).abs() < 1e-4);
+    assert!((reduced(10.0, Some(10), 0.0, &rules) - 7.0).abs() < 1e-4);
     assert!(
         (reduced(10.0, Some(100), 0.0, &rules) - 2.0).abs() < 1e-4,
         "capped"

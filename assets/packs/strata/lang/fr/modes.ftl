@@ -22,7 +22,7 @@ ui-new-world-stats = Stats : { $discover ->
     }
 ui-new-world-lore = Notes : { $discover ->
         [on] à découvrir
-       *[off] connue
+       *[off] connues
     }
 death-spectate = Regarder (spectateur)
 command-gamemode-now = Mode de jeu : { $mode }.
