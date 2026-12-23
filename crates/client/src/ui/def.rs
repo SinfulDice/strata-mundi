@@ -127,6 +127,13 @@ pub enum Node {
         columns: u32,
         rows: u32,
     },
+    /// The first item of a grid, seen larger; not clickable.
+    ItemView {
+        id: String,
+        anchor: Anchor,
+        at: (i32, i32),
+        size: u32,
+    },
     /// Inventory slots, every one clickable, with counts, wear and locks.
     SlotGrid {
         id: String,
@@ -216,6 +223,7 @@ impl Node {
             | Self::TextField { at, .. }
             | Self::Tabs { at, .. }
             | Self::ItemGrid { at, .. }
+            | Self::ItemView { at, .. }
             | Self::Slots { at, .. }
             | Self::SlotGrid { at, .. }
             | Self::Crosshair { at, .. }
@@ -243,6 +251,7 @@ impl Node {
             | Self::TextField { id, .. }
             | Self::Tabs { id, .. }
             | Self::ItemGrid { id, .. }
+            | Self::ItemView { id, .. }
             | Self::Slots { id, .. }
             | Self::SlotGrid { id, .. }
             | Self::Crosshair { id, .. }

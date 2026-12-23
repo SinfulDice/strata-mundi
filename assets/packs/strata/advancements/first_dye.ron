@@ -6,6 +6,6 @@ Advancement(
     criteria: [Obtain(Tag("strata:dyes"))],
     reward: Reward(
         experience: 5,
-        recipes: ["strata:pink_dye_from_mixing", "strata:dyed_red_wool", "strata:dyed_red_glass", "strata:dyed_red_terracotta", "strata:dyed_red_concrete_powder", "strata:painting"],
+        recipes: ["strata:pink_dye_from_mixing", "strata:dyed_red_wool", "strata:dyed_red_glass", "strata:dyed_red_terracotta", "strata:dyed_red_concrete_powder", "strata:painting", "strata:white_banner", "strata:banner_loom"],
     ),
 )

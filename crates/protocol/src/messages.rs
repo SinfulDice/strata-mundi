@@ -2,6 +2,7 @@ use crate::GameMode;
 use crate::commands::Feedback;
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
 use serde::{Deserialize, Serialize};
+use strata_core::banner::BannerLayers;
 use strata_core::chunk::{BiomeMap, Column};
 use strata_core::content::{BiomeTints, BlockId, EntityTypeId, Face, ItemId, RecipeId};
 use strata_core::coords::{BlockPos, ColumnPos};
@@ -60,6 +61,8 @@ pub enum BlockDisplay {
     Sign(SignText),
     /// One per place, in order along the block (a shelf, a flower pot).
     Items(Vec<Option<ItemId>>),
+    /// The patterns of a banner, the lowest first.
+    Banner(BannerLayers),
 }
 
 /// Clicks the server keeps waiting for their turn; the client predicts no more clicks

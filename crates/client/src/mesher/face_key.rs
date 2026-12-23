@@ -78,8 +78,7 @@ impl FaceKey {
     /// The block's own colour, the same all over the face.
     pub fn with_paint(mut self, paint: Paint) -> Self {
         let [r, g, b] = paint.tint.0.map(u32::from);
-        let masked = if paint.masked { TINT_MASKED } else { 0 };
-        self.tint = TINTED | r | (g << 8) | (b << 16) | masked;
+        self.tint = TINTED | r | (g << 8) | (b << 16) | TINT_MASKED;
         self
     }
 

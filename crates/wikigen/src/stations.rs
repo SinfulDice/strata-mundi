@@ -44,6 +44,7 @@ fn kind_key(block: &Block) -> Option<&'static str> {
         StationDef::Stonecutter => "wiki-station-stonecutter",
         StationDef::Anvil => "wiki-station-anvil",
         StationDef::Bench(_) => "wiki-station-bench",
+        StationDef::BannerLoom => "wiki-station-banner-loom",
         StationDef::Study => "wiki-station-study",
     })
 }

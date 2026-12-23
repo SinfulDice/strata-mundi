@@ -37,6 +37,11 @@ pub enum Placement {
     Chain,
     /// On the floor or against a wall; written on.
     Sign,
+    /// A cloth on a pole or against a wall, with patterns of its own.
+    Banner {
+        /// Texture of the side its patterns go on.
+        front: Identifier,
+    },
     /// Thin, on the floor.
     Carpet,
     /// Sat on.
@@ -89,6 +94,7 @@ impl Placement {
             Self::Ladder => FormKind::Ladder,
             Self::Chain => FormKind::Chain,
             Self::Sign => FormKind::Sign,
+            Self::Banner { .. } => FormKind::Banner,
             Self::Carpet => FormKind::Carpet,
             Self::Chair => FormKind::Chair,
             Self::Table => FormKind::Table,

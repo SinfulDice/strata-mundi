@@ -6,6 +6,7 @@ use super::Game;
 use super::containers::BlockEntity;
 use crate::ecs::Writing;
 use crate::loader::ColumnLoader;
+use strata_core::banner::BannerLayers;
 use strata_core::content::{BlockId, Form};
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::sign_text::SignText;
@@ -83,6 +84,10 @@ impl Game {
         if form.sign().is_some() {
             return SignText::read_from(&entity.data).map(BlockDisplay::Sign);
         }
+        if form.banner().is_some() {
+            let layers = (self.rules.banners).known(BannerLayers::read_from(&entity.data));
+            return (!layers.is_empty()).then_some(BlockDisplay::Banner(layers));
+        }
         (form.kind.places() > 0).then(|| {
             let slots = entity.container.slots.iter().take(form.kind.places());
             BlockDisplay::Items(slots.map(|s| s.as_ref().map(|s| s.item)).collect())
@@ -105,6 +110,9 @@ impl Game {
         let Some(form) = self.rules.form(block) else {
             return false;
         };
+        if form.banner().is_some() {
+            return !BannerLayers::read_from(&entity.data).is_empty();
+        }
         let places = form.kind.places();
         match form.sign() {
             Some(_) => SignText::read_from(&entity.data).is_some(),

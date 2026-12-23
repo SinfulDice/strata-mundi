@@ -1,4 +1,4 @@
-// Wool in the colour of every dye, and its carpets.
+// Wool in the colour of every dye, its carpets and its banners.
 BlockFamily(
     materials: ["strata:white_wool"],
     colors: Some(Colors(
@@ -8,5 +8,5 @@ BlockFamily(
     )),
     strip: Some("_wool"),
     cutting: false,
-    shapes: ["strata:carpet"],
+    shapes: ["strata:carpet", "strata:banner"],
 )

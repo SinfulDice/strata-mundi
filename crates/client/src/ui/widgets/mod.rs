@@ -111,8 +111,8 @@ pub fn draw_screen(
     let held_at = ctx
         .pointer
         .or_else(|| focus.map(|f| (f.rect.x + f.rect.w as i32, f.rect.y)));
-    if let (Some((item, count)), Some(at)) = (carried, held_at) {
-        items::carried(&mut draw, at, item, count);
+    if let (Some((item, mark)), Some(at)) = (carried, held_at) {
+        items::carried(&mut draw, at, item, mark);
     }
     draw.hits
 }
@@ -159,6 +159,7 @@ fn draw_node(node: &Node, parent: Rect, d: &mut Draw<'_, '_>) {
         Node::List { .. } => list::list(d, node, parent),
         Node::OptionList { .. } => list::options(d, node, parent),
         Node::ItemGrid { .. } => items::grid(d, node, parent),
+        Node::ItemView { .. } => items::view(d, node, parent),
         Node::Slots { .. } => items::slots(d, node, parent),
         Node::SlotGrid { .. } => items::slot_grid(d, node, parent),
         Node::Crosshair { .. } => items::crosshair(d, node, parent),

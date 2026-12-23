@@ -24,6 +24,10 @@ pub enum Model {
     SignPost(bool),
     /// A board hung on a side.
     SignBoard(Face),
+    /// A cloth facing this side, on a pole.
+    BannerPost(Face),
+    /// A cloth hung on a side.
+    BannerBoard(Face),
     /// A chair whose back is on this side.
     Chair(Face),
     /// A top, and a leg at each corner no linked side touches (bits as for fences).
@@ -46,6 +50,8 @@ const CHAIRS: usize = BOARDS + 4;
 const TABLES: usize = CHAIRS + 4;
 const SHELVES: usize = TABLES + LINKS as usize;
 const POT: usize = SHELVES + 4;
+const BANNER_POSTS: usize = POT + 1;
+const BANNER_BOARDS: usize = BANNER_POSTS + 4;
 
 impl Model {
     /// Every model, each at its `index`.
@@ -65,6 +71,8 @@ impl Model {
             .chain((0..LINKS).map(Self::Table))
             .chain(FRONTS.map(Self::Shelf))
             .chain([Self::Pot])
+            .chain(FRONTS.map(Self::BannerPost))
+            .chain(FRONTS.map(Self::BannerBoard))
     }
 
     pub(super) fn index(self) -> usize {
@@ -81,6 +89,8 @@ impl Model {
             Self::Table(links) => TABLES + usize::from(links % LINKS),
             Self::Shelf(side) => SHELVES + front(side),
             Self::Pot => POT,
+            Self::BannerPost(side) => BANNER_POSTS + front(side),
+            Self::BannerBoard(side) => BANNER_BOARDS + front(side),
         }
     }
 
@@ -104,6 +114,10 @@ impl Model {
                 turned(side, &[([7, 0, 7], [9, 7, 9]), ([0, 7, 7], [16, 16, 9])])
             }
             Self::SignBoard(side) => turned(side, &[([0, 4, 0], [16, 13, 2])]),
+            Self::BannerPost(side) => {
+                turned(side, &[([7, 0, 7], [9, 16, 9]), ([1, 2, 6], [15, 16, 7])])
+            }
+            Self::BannerBoard(side) => turned(side, &[([1, 2, 0], [15, 16, 1])]),
             Self::Chair(side) => turned(side, &CHAIR),
             Self::Table(links) => table(links),
             Self::Shelf(side) => turned(

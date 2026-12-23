@@ -229,3 +229,5 @@ wiki-family = Blocs de la même matière
 wiki-family-note = Tous ces blocs gardent la dureté, l'outil, la portée et l'inflammabilité de la matière.
 wiki-mechanic-building-blocks = Blocs de construction : dalles, escaliers, murets et briques
 wiki-mechanic-joinery = Menuiserie et meubles : portes, barrières, panneaux, chaises, étagères
+wiki-station-banner-loom = Motifs de bannière, avec une teinture
+wiki-mechanic-colours = Couleurs : teintures, blocs teints, bannières, tableaux

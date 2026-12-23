@@ -65,7 +65,9 @@ impl Game {
             let alike =
                 mining.tool_kind(other) == Some(kind) && mining.break_ticks(other, held) == Some(0);
             if alike && at.is_valid(self.border) {
-                for (item, count) in self.roll_loot(other, at) {
+                let loot = self.roll_loot(other, at);
+                self.keep_layers(other, at, &loot);
+                for (item, count) in loot {
                     add_to_heap(&mut heap, item, count);
                 }
                 self.set_block(loader, at, BlockId::AIR, changes);

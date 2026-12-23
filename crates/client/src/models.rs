@@ -168,7 +168,7 @@ impl ModelLibrary {
 /// `paint` as vertices carry it.
 pub fn tint_of(paint: Paint) -> [u8; 4] {
     let [r, g, b] = paint.tint.0;
-    [r, g, b, u8::from(paint.masked)]
+    [r, g, b, 1]
 }
 
 fn scale_of(kind: ModelKind) -> f32 {

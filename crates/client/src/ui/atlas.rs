@@ -1,5 +1,5 @@
 use super::rect::Rect;
-use strata_core::content::{Content, Face, Item, ItemKind};
+use strata_core::content::{Content, Face, Item, ItemKind, Paint};
 use strata_core::font::Font;
 use strata_core::texture::{Rgba, RgbaImage, shape_icon, upscale};
 
@@ -27,6 +27,9 @@ pub struct UiAtlas {
     pub white: Rect,
     /// Icon of each item, by `ItemId` index.
     icons: Vec<Option<Rect>>,
+    /// Banner patterns, brightened so that a dye's colour multiplies them as it is.
+    patterns: Vec<Option<Rect>>,
+    dyes: Vec<Rgba>,
 }
 
 impl UiAtlas {
@@ -37,8 +40,9 @@ impl UiAtlas {
         image.set(0, white_y, Rgba([255; 4]));
         let white = Rect::new(0, white_y as i32, 1, 1);
         let font_corner = (font.atlas.width(), white_y + 2);
+        let patterns = content.banners.patterns();
         let wanted = (content.textures.resolution * 2).min(MAX_ICON);
-        let icon_size = fitting_icon(content.items.len(), wanted, font_corner);
+        let icon_size = fitting_icon(content.items.len() + patterns.len(), wanted, font_corner);
         let mut places = icon_places(icon_size, font_corner);
         let icons = content
             .items
@@ -53,16 +57,33 @@ impl UiAtlas {
                 Some(Rect::new(x as i32, y as i32, icon_size, icon_size))
             })
             .collect();
+        let white_dye = Paint::of(Rgba([255; 4]));
+        let patterns = (patterns.iter())
+            .map(|pattern| {
+                let picture = content.textures.images.get(pattern.texture)?;
+                let (x, y) = places.next()?;
+                image.draw(&white_dye.image(&upscale(picture, icon_size)), x, y);
+                Some(Rect::new(x as i32, y as i32, icon_size, icon_size))
+            })
+            .collect();
         Self {
             image,
             font,
             white,
             icons,
+            patterns,
+            dyes: content.dyes.iter().map(|dye| dye.color).collect(),
         }
     }
 
     pub fn icon(&self, item: strata_core::content::ItemId) -> Option<Rect> {
         self.icons.get(usize::from(item.0)).copied().flatten()
+    }
+
+    /// The picture and the colour of a layer of a banner (`LayerPlaces`).
+    pub fn banner_layer(&self, pattern: u8, dye: u8) -> Option<(Rect, Rgba)> {
+        let picture = self.patterns.get(usize::from(pattern)).copied().flatten()?;
+        Some((picture, *self.dyes.get(usize::from(dye))?))
     }
 
     /// Where world capture number `slot` goes (`None` beyond the reserved slots).

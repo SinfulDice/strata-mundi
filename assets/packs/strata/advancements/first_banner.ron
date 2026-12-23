@@ -1,0 +1,10 @@
+// Puts a pattern on a banner.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_dye",
+    icon: "strata:red_banner",
+    criteria: [Furnish(DecorateBanner)],
+    reward: Reward(
+        experience: 10,
+    ),
+)

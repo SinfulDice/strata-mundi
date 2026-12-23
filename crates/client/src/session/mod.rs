@@ -277,6 +277,8 @@ impl Session {
         );
         self.renderer.models.signs =
             (view.world).written_signs(&self.content, camera, sign_distance, sign_count);
+        self.renderer.models.banners =
+            (view.world).hung_banners(&self.content, camera, sign_distance, sign_count);
         let particle_seconds = if pause {
             0.0
         } else {

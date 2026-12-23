@@ -160,6 +160,12 @@ pub fn render_image(
         view.graphics.sign_distance,
         view.graphics.sign_count,
     );
+    renderer.models.banners = world.hung_banners(
+        content,
+        position,
+        view.graphics.sign_distance,
+        view.graphics.sign_count,
+    );
     let table = BlockTable::from_content(content);
     if world.is_inside_opaque(view.camera.position, &table) {
         tracing::warn!(

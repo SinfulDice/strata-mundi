@@ -78,6 +78,19 @@ Screen(
                     SlotGrid(id: "cutter_result", anchor: TopLeft, at: (150, 40), columns: 1, rows: 1),
                     Label(id: "cutter_note", anchor: TopLeft, at: (8, 100), text: "@cutter_note", dim: true, wrap: Some(180)),
                 ]),
+                Group(id: "loom_side", children: [
+                    Label(id: "loom_title", anchor: TopLeft, at: (8, 4), text: "@station_title"),
+                    // The banner, its dye, and under them the plain banner a copy goes on.
+                    SlotGrid(id: "loom", anchor: TopLeft, at: (8, 20), columns: 1, rows: 3),
+                    ItemGrid(id: "cut_choices", anchor: TopLeft, at: (36, 20), columns: 4, rows: 3),
+                    Group(id: "cut_scroll", children: [
+                        Button(id: "cut_earlier", anchor: TopLeft, at: (36, 83), size: (38, 12), text: "ui-bench-earlier"),
+                        Button(id: "cut_later", anchor: TopLeft, at: (78, 83), size: (38, 12), text: "ui-bench-later"),
+                    ]),
+                    ItemView(id: "loom_view", anchor: TopLeft, at: (124, 16), size: 48),
+                    SlotGrid(id: "loom_result", anchor: TopLeft, at: (138, 68), columns: 1, rows: 1),
+                    Label(id: "loom_note", anchor: TopLeft, at: (8, 98), text: "@loom_note", dim: true, wrap: Some(180)),
+                ]),
                 Group(id: "study_side", children: [
                     Label(id: "study_title", anchor: TopLeft, at: (8, 4), text: "@station_title"),
                     SlotGrid(id: "study", anchor: TopLeft, at: (16, 30), columns: 1, rows: 1),

@@ -97,7 +97,8 @@ impl Expansion<'_> {
         };
         let changes = &form.changes;
         // A file of the pack may use the form's textures without drawing them again.
-        let icon = self.icon(form, &source, id);
+        let shared = form.shared_icon.clone();
+        let icon = shared.or_else(|| self.icon(form, &source, id));
         self.add_block(
             id.clone(),
             BlockDef {

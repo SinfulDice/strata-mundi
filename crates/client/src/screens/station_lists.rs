@@ -3,8 +3,10 @@
 //! choice and tooltips. Also the stonecutter's and the furnace's notes.
 
 use super::slots::SlotsModel;
-use crate::ui::SlotPress;
+use crate::ui::{SlotMark, SlotPress};
+use strata_core::banner::MAX_BANNER_LAYERS;
 use strata_core::content::ItemId;
+use strata_core::crafting::{LOOM_BANNER, LOOM_COPY};
 use strata_core::inventory::{Click, ItemStack};
 use strata_protocol::InventoryRequest;
 
@@ -39,8 +41,8 @@ impl SlotsModel<'_> {
     pub(super) fn list_tooltip(&self, id: &str, index: usize) -> Option<Option<String>> {
         match id {
             "cut_choices" => {
-                let tooltip = self.shown_cuts().nth(index);
-                Some(tooltip.map(|(_, s)| self.item_tip(s.item)))
+                let shown = self.shown_cuts().nth(index);
+                Some(shown.map(|(_, stack)| self.cut_tip(stack)))
             }
             "anvil_choices" => Some(self.anvil_tooltip(index)),
             "bench_choices" => Some(self.bench_tooltip(index)),
@@ -66,6 +68,34 @@ impl SlotsModel<'_> {
     /// What the stonecutter can make of the item laid: (recipe index, result).
     fn cuts(&self) -> impl Iterator<Item = &(u16, ItemStack)> {
         self.crafting.into_iter().flat_map(|c| c.view.cuts.iter())
+    }
+
+    /// A variant of the stonecutter, or the pattern a banner would get.
+    fn cut_tip(&self, stack: &ItemStack) -> String {
+        let mut layers = self.content.banner_stack_lines(stack, self.language);
+        layers.pop().unwrap_or_else(|| self.item_tip(stack.item))
+    }
+
+    /// The patterns drawn on the banners offered by the loom.
+    pub(super) fn cut_marks(&self) -> Vec<SlotMark> {
+        (self.shown_cuts())
+            .map(|(_, stack)| SlotMark {
+                layers: self.content.stack_layers(stack),
+                ..SlotMark::default()
+            })
+            .collect()
+    }
+
+    pub(super) fn loom_note(&self) -> String {
+        let cell = |index: usize| self.crafting.and_then(|c| c.view.grid.get(index));
+        let full = cell(LOOM_BANNER)
+            .is_some_and(|stack| self.content.banners.of_stack(stack).0.len() >= MAX_BANNER_LAYERS);
+        let copies = self.crafting.is_some_and(|c| c.view.result.is_some());
+        self.tr(match (cell(LOOM_COPY), full) {
+            (Some(_), _) if copies => "ui-loom-copy",
+            (None, true) => "ui-loom-full",
+            _ => "ui-loom-help",
+        })
     }
 
     /// The rows of `cuts` on show.

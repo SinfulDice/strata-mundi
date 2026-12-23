@@ -1,6 +1,7 @@
 //! Crafting: recipes from the packs, finding the one laid in a grid, crafting it and
 //! filling the grid from the recipe book; the benches and their lists of recipes. Pure logic, applied by the server.
 
+mod banner_loom;
 mod bench;
 mod bench_load;
 mod bench_style;
@@ -9,6 +10,7 @@ mod matching;
 mod plan;
 mod recipe;
 
+pub use banner_loom::{LOOM_BANNER, LOOM_COPY, LOOM_DYE, loom_choices, loom_result, take_loom};
 pub use bench::{
     BENCH_CELLS, BENCH_SIDE, BenchRecipe, Benches, bench_result, can_lay, fill_bench, take_bench,
 };

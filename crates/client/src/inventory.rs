@@ -56,6 +56,7 @@ impl ClientInventory {
                     wear: stack.and_then(|stack| wear_share(stack, content)),
                     locked: self.inventory.is_locked(index),
                     dim: stack.is_some_and(ItemStack::is_broken),
+                    layers: stack.map_or_else(Default::default, |s| content.stack_layers(s)),
                 }
             })
             .collect()

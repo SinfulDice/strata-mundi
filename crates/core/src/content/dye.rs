@@ -109,16 +109,13 @@ pub struct PaintDef {
     /// How much of the dye is seen over it, 0 to 1.
     #[serde(default = "whole")]
     pub strength: f32,
-    /// The pixels of the texture with alpha 254 keep their colour (the pole of a banner).
-    #[serde(default)]
-    pub masked: bool,
 }
 
-/// The colour multiplying the textures of a painted block or item.
+/// The colour multiplying the textures of a painted block or item, but for their pixels
+/// with alpha 254 (the pole of a banner).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Paint {
     pub tint: Tint,
-    pub masked: bool,
 }
 
 fn whole() -> f32 {
@@ -146,7 +143,6 @@ impl PaintDef {
         });
         Some(Paint {
             tint: Tint::from_factors(color.map(|c| c / PAINTED_GREY)),
-            masked: self.masked,
         })
     }
 }
@@ -157,13 +153,12 @@ impl Paint {
         let [r, g, b, _] = color.0;
         Self {
             tint: Tint::from_factors([r, g, b].map(|c| f32::from(c) / PAINTED_GREY)),
-            masked: false,
         }
     }
 
     pub fn pixel(self, color: Rgba) -> Rgba {
         let Rgba([r, g, b, a]) = color;
-        if self.masked && a == UNTINTED_ALPHA {
+        if a == UNTINTED_ALPHA {
             return color;
         }
         let [x, y, z] = self.tint.factors();
@@ -194,11 +189,6 @@ mod tests {
         assert!(r.abs_diff(100) <= 1 && g.abs_diff(200) <= 1 && b.abs_diff(40) <= 1);
         assert_eq!(a, 255);
         let kept = Rgba([10, 20, 30, UNTINTED_ALPHA]);
-        assert_ne!(paint.pixel(kept), kept);
-        let masked = Paint {
-            masked: true,
-            ..paint
-        };
-        assert_eq!(masked.pixel(kept), kept);
+        assert_eq!(paint.pixel(kept), kept);
     }
 }

@@ -1,0 +1,31 @@
+// The banner loom's side: a banner on its frame.
+Sprite(
+    colors: {
+        'D': ("oak_bark", 0),
+        'd': ("oak_bark", 1),
+        'W': ("oak_wood", 1),
+        'L': ("oak_wood", 2),
+        'r': "#b1382c",
+        'R': "#8a2a22",
+        'y': "#f0c73a",
+        'b': "#3a51aa",
+    },
+    rows: [
+        "DDDDDDDDDDDDDDDD",
+        "DLLLLLLLLLLLLLLD",
+        "DddddddddddddddD",
+        "DWWrrrrrrrrrrWWD",
+        "DWWrrryyyyrrrWWD",
+        "DWWrryrrrryrrWWD",
+        "DWWryrrbbrryrWWD",
+        "DWWryrbbbbryrWWD",
+        "DWWryrbbbbryrWWD",
+        "DWWryrrbbrryrWWD",
+        "DWWrryrrrryrrWWD",
+        "DWWrrryyyyrrrWWD",
+        "DWWrrrrrrrrrrWWD",
+        "DWWRRWRRRRWRRWWD",
+        "DddddddddddddddD",
+        "DDDDDDDDDDDDDDDD",
+    ],
+)

@@ -6,6 +6,7 @@ use super::block_pipeline::BlockPipeline;
 use super::depth::DEPTH_FORMAT;
 use super::frustum::Frustum;
 use super::mesh::StreamBuffer;
+use crate::banner_cloth::HungBanner;
 use crate::camera::Camera;
 use crate::models::{ModelKind, ModelLibrary, ModelPose, ModelVertex};
 use crate::sign_ink::{SignInk, WrittenFace};
@@ -19,6 +20,7 @@ pub struct ModelPipeline {
     /// The writing on signs, and those in view.
     pub ink: SignInk,
     pub signs: Vec<WrittenFace>,
+    pub banners: Vec<HungBanner>,
     pipeline: wgpu::RenderPipeline,
     vertices: StreamBuffer,
     scratch: Vec<ModelVertex>,
@@ -81,6 +83,7 @@ impl ModelPipeline {
             entities: Vec::new(),
             ink: SignInk::default(),
             signs: Vec::new(),
+            banners: Vec::new(),
             pipeline,
             vertices: StreamBuffer::new("model vertices", wgpu::BufferUsages::VERTEX),
             scratch: Vec::new(),
@@ -109,7 +112,7 @@ impl ModelPipeline {
             self.vertices
                 .write(gpu, bytemuck::cast_slice(&self.scratch));
         }
-        if self.ink.refresh(&self.signs) && !self.ink.vertices().is_empty() {
+        if self.ink.refresh(&self.signs, &self.banners) && !self.ink.vertices().is_empty() {
             self.ink_vertices
                 .write(gpu, bytemuck::cast_slice(self.ink.vertices()));
         }

@@ -69,6 +69,7 @@ impl Game {
             if let Some((pos, half)) = head.flatten() {
                 self.set_block(loader, pos, half, &mut changes);
             }
+            let layers = self.held_layers();
             if bag {
                 self.put_down_bag(target);
             } else {
@@ -76,6 +77,7 @@ impl Game {
             }
             self.unroll(loader, target, variant, &mut changes);
             self.write_new_sign(target, variant);
+            self.hang_layers(loader, target, variant, &layers);
         }
         changes
     }

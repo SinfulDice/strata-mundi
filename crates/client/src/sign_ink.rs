@@ -3,6 +3,7 @@
 //! vertices are made again only when the signs shown change, wherever the camera goes.
 //! The text is only ever drawn character by character: nothing in it is interpreted.
 
+use crate::banner_cloth::{self, HungBanner};
 use crate::models::ModelVertex;
 use glam::{DVec3, Vec3};
 use std::collections::HashMap;
@@ -49,6 +50,7 @@ pub struct SignInk {
     layer: u32,
     written: HashMap<Arc<SignText>, Written>,
     shown: Vec<WrittenFace>,
+    banners: Vec<HungBanner>,
     vertices: Vec<ModelVertex>,
 }
 
@@ -65,22 +67,27 @@ impl SignInk {
         }
     }
 
-    /// Writes `faces`, unless they are those already written; returns whether anything
-    /// changed. Texts gone from view are forgotten.
-    pub fn refresh(&mut self, faces: &[WrittenFace]) -> bool {
-        if self.shown == faces {
+    /// Writes `faces` and paints `banners`, unless they are those already there; returns
+    /// whether anything changed. Texts gone from view are forgotten.
+    pub fn refresh(&mut self, faces: &[WrittenFace], banners: &[HungBanner]) -> bool {
+        if self.shown == faces && self.banners == banners {
             return false;
         }
         self.shown.clear();
         self.shown.extend_from_slice(faces);
+        self.banners.clear();
+        self.banners.extend_from_slice(banners);
         self.vertices.clear();
+        let anchor = self.anchor();
+        for banner in &self.banners {
+            banner_cloth::place(banner, anchor, &mut self.vertices);
+        }
         let Some(font) = &self.font else {
             return true;
         };
         for written in self.written.values_mut() {
             written.used = false;
         }
-        let anchor = anchor_of(&self.shown);
         for face in &self.shown {
             let written = (self.written.entry(Arc::clone(&face.text))).or_insert_with(|| Written {
                 strokes: strokes(font, &face.text),
@@ -99,19 +106,16 @@ impl SignInk {
         true
     }
 
-    /// The ink, around `anchor`.
+    /// The ink, around `anchor`: vertices keep small numbers whatever the coordinates.
     pub fn vertices(&self) -> &[ModelVertex] {
         &self.vertices
     }
 
     pub fn anchor(&self) -> DVec3 {
-        anchor_of(&self.shown)
+        let banner = || self.banners.first().map(|banner| banner.centre);
+        let sign = self.shown.first().map(|face| face.centre);
+        sign.or_else(banner).unwrap_or(DVec3::ZERO)
     }
-}
-
-/// Vertices keep small numbers whatever the coordinates of the signs.
-fn anchor_of(faces: &[WrittenFace]) -> DVec3 {
-    faces.first().map_or(DVec3::ZERO, |face| face.centre)
 }
 
 fn place(

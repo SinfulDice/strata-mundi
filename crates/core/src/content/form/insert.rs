@@ -15,6 +15,8 @@ pub(in crate::content) struct FormLook {
     kind: FormKind,
     /// Drawn on the upper half of a door.
     upper: Option<TextureId>,
+    /// Drawn on the front of a banner.
+    front: Option<TextureId>,
     /// The picture of a painting, cell by cell from the top left.
     cells: Vec<TextureId>,
 }
@@ -41,13 +43,22 @@ pub(in crate::content) fn form_look(
         Placement::Door { upper: Some(name) } => layer(name),
         _ => None,
     };
+    let front = match placement {
+        Placement::Banner { front } => layer(front),
+        _ => None,
+    };
     let cells = match placement {
         Placement::Painting { size, .. } => (painting_textures(id, painting_size(*size)).iter())
             .map(|(_, name)| layer(name).unwrap_or(TextureId::MISSING))
             .collect(),
         _ => Vec::new(),
     };
-    Some(FormLook { kind, upper, cells })
+    Some(FormLook {
+        kind,
+        upper,
+        front,
+        cells,
+    })
 }
 
 /// Each cell of a painting from the top left, and the name of its texture.
@@ -119,6 +130,9 @@ fn variant(block: &Block, form: Form, look: &FormLook) -> Block {
         for face in [Face::North, Face::South, Face::East, Face::West] {
             variant.faces[face.index()] = upper;
         }
+    }
+    if let (Some(cloth), Some(banner)) = (look.front, form.banner()) {
+        variant.faces[banner.front.index()] = cloth;
     }
     if let Some(part) = form.painting() {
         let front = part.wall.opposite();

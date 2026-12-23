@@ -84,13 +84,13 @@ fn texts_out_of_view_are_forgotten() {
         front: Face::South,
         light: PackedLight::OPEN_SKY,
     };
-    assert!(writer.refresh(&[face.clone(), face.clone()]));
+    assert!(writer.refresh(&[face.clone(), face.clone()], &[]));
     assert_eq!(writer.written.len(), 1, "one text, worked out once");
     assert!(
         writer.vertices().iter().all(|v| v.position[2] > 0.0),
         "in front of the board"
     );
-    assert!(writer.refresh(&[]));
+    assert!(writer.refresh(&[], &[]));
     assert!(writer.written.is_empty() && writer.vertices().is_empty());
 }
 
@@ -107,15 +107,15 @@ fn the_same_signs_are_written_once_until_one_changes() {
         light: PackedLight::OPEN_SKY,
     };
     let signs = [face(0.5, "Auberge"), face(3.5, "Taverne")];
-    assert!(writer.refresh(&signs));
+    assert!(writer.refresh(&signs, &[]));
     let near = |v: &ModelVertex| v.position.iter().all(|c| c.abs() < 5.0);
     assert!(writer.vertices().iter().all(near), "around the first sign");
     let again = [face(0.5, "Auberge"), face(3.5, "Taverne")];
-    assert!(!writer.refresh(&again), "nothing new to send");
-    assert!(writer.refresh(&[face(0.5, "Auberge"), face(3.5, "Fermé")]));
+    assert!(!writer.refresh(&again, &[]), "nothing new to send");
+    assert!(writer.refresh(&[face(0.5, "Auberge"), face(3.5, "Fermé")], &[]));
     let darker = WrittenFace {
         light: PackedLight::new(3, 0),
         ..face(0.5, "Auberge")
     };
-    assert!(writer.refresh(&[darker]));
+    assert!(writer.refresh(&[darker], &[]));
 }

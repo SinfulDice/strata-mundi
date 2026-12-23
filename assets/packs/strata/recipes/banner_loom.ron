@@ -1,0 +1,6 @@
+// A frame, a cloth and a table.
+Shaped(
+    pattern: ["SWS", "PPP"],
+    key: {'S': Item("strata:stick"), 'W': Tag("strata:wools"), 'P': Tag("strata:planks")},
+    result: Result(item: "strata:banner_loom"),
+)

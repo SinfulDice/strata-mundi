@@ -36,6 +36,14 @@ impl CraftGrid {
         }
     }
 
+    /// The banner loom's cells: a banner, a dye, a plain banner to copy the first on.
+    pub fn loom() -> Self {
+        Self {
+            side: 1,
+            slots: Container::new(3),
+        }
+    }
+
     /// The item of each cell, row by row.
     pub fn items(&self) -> Vec<Option<ItemId>> {
         self.slots

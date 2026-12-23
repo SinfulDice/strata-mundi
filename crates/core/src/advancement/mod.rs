@@ -63,6 +63,8 @@ pub enum SleepPlace {
 pub enum Furnishing {
     Sit,
     WriteSign,
+    /// A pattern put on a banner, or a banner copied.
+    DecorateBanner,
     /// Every place of a shelf taken.
     FillShelf,
     PotPlant,

@@ -100,6 +100,9 @@ pub struct BlockFormDef {
     /// Flat picture of the item, instead of the block seen at an angle.
     #[serde(default)]
     pub icon: Option<FormPaint>,
+    /// A flat picture shared by every material, painted like the block.
+    #[serde(default)]
+    pub shared_icon: Option<Identifier>,
     /// What it does not take from its source.
     #[serde(default)]
     pub changes: FormChanges,

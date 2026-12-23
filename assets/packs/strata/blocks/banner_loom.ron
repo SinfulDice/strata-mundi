@@ -1,0 +1,9 @@
+// Puts dyed patterns on banners, one layer after the other, and copies them.
+Block(
+    textures: TopBottomSides(top: "strata:loom_top", bottom: "strata:oak_planks", sides: "strata:banner_loom_side"),
+    hardness: 2.5,
+    tool: Some(BlockTool(kind: "strata:axe", required: false)),
+    sound: Some("strata:wood"),
+    category: Some("strata:stations"),
+    station: Some(BannerLoom),
+)

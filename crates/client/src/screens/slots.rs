@@ -67,6 +67,7 @@ impl SlotsModel<'_> {
             wear: wear_share(stack, self.content),
             locked: area == Area::Player && self.inventory.inventory().is_locked(index),
             dim: searched_out || stack.is_broken(),
+            layers: self.content.stack_layers(stack),
         }
     }
 
@@ -98,7 +99,13 @@ impl SlotsModel<'_> {
             text.push('\n');
             text.push_str(&line);
         }
-        for line in self.content.book_stack_lines(stack, self.language) {
+        let banner = self.content.banner_stack_lines(stack, self.language);
+        for line in (self
+            .content
+            .book_stack_lines(stack, self.language)
+            .into_iter())
+        .chain(banner)
+        {
             text.push('\n');
             text.push_str(&line);
         }
@@ -180,6 +187,7 @@ impl ScreenModel for SlotsModel<'_> {
             "protection" => Some(self.protection_text()),
             "craft_note" => Some(self.craft_note()),
             "furnace_info" => Some(self.furnace_info()),
+            "loom_note" => Some(self.loom_note()),
             "cutter_note" => Some(self.cutter_note()),
             "anvil_note" => Some(self.anvil_note()),
             "bench_note" => Some(self.bench_note()),
@@ -214,6 +222,9 @@ impl ScreenModel for SlotsModel<'_> {
     }
 
     fn marks(&self, id: &str) -> Vec<SlotMark> {
+        if id == "cut_choices" {
+            return self.cut_marks();
+        }
         let Some((area, range)) = self.grid(id) else {
             return Vec::new();
         };
@@ -224,9 +235,14 @@ impl ScreenModel for SlotsModel<'_> {
             .collect()
     }
 
-    fn carried(&self) -> Option<(ItemId, u16)> {
+    fn carried(&self) -> Option<(ItemId, SlotMark)> {
         let carried = self.inventory.inventory().cursor.as_ref()?;
-        Some((carried.item, carried.count))
+        let mark = SlotMark {
+            count: carried.count,
+            layers: self.content.stack_layers(carried),
+            ..SlotMark::default()
+        };
+        Some((carried.item, mark))
     }
 
     fn selected(&self, id: &str) -> Option<usize> {
@@ -278,6 +294,7 @@ impl ScreenModel for SlotsModel<'_> {
                 .is_some_and(|c| c.contents.len() <= usize::from(c.upgrades_at)),
             "table_side" => !open && matches!(station, Some(StationDef::Crafting(_))),
             "cutter_side" => !open && station == Some(StationDef::Stonecutter),
+            "loom_side" => !open && station == Some(StationDef::BannerLoom),
             "anvil_side" => !open && station == Some(StationDef::Anvil),
             "study_side" => !open && station == Some(StationDef::Study),
             "anvil_scroll" => self.upgrades_scroll(),

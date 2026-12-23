@@ -26,6 +26,8 @@ pub struct CraftWindow {
     pub anvil: bool,
     /// At a bench, `cut` is the recipe chosen (an index in `Benches::list`).
     pub bench: Option<Identifier>,
+    /// At a banner loom, `cut` is the pattern chosen.
+    pub loom: bool,
     /// A study table: its one cell is studied, never crafted.
     pub study: bool,
 }
@@ -50,6 +52,7 @@ impl Game {
             StationDef::Anvil => CraftGrid::anvil(),
             StationDef::Bench(_) => CraftGrid::new(BENCH_SIDE),
             StationDef::Study => CraftGrid::new(1),
+            StationDef::BannerLoom => CraftGrid::loom(),
         };
         let window = CraftWindow {
             grid,
@@ -58,6 +61,7 @@ impl Game {
             stonecutter: station == StationDef::Stonecutter,
             anvil: station == StationDef::Anvil,
             study: station == StationDef::Study,
+            loom: station == StationDef::BannerLoom,
             bench: match station {
                 StationDef::Bench(bench) => Some(bench),
                 _ => None,
@@ -162,6 +166,10 @@ impl Game {
         if self.ecs.crafts.get(self.player).is_some_and(|w| w.study) {
             return;
         }
+        if self.ecs.crafts.get(self.player).is_some_and(|w| w.loom) {
+            self.loom_click(loader, click);
+            return;
+        }
         if self.ecs.crafts.get(self.player).is_some_and(|w| w.anvil) {
             self.anvil_click(loader, click);
             return;
@@ -199,11 +207,10 @@ impl Game {
 
     /// The recipe book: lays a known recipe with the inventory's items.
     pub(super) fn fill_recipe(&mut self, loader: &ColumnLoader, recipe: RecipeId, all: bool) {
-        let special = self
-            .ecs
-            .crafts
-            .get(self.player)
-            .is_some_and(|w| w.stonecutter || w.anvil || w.study || w.bench.is_some());
+        let special =
+            self.ecs.crafts.get(self.player).is_some_and(|w| {
+                w.stonecutter || w.anvil || w.study || w.loom || w.bench.is_some()
+            });
         if !self.knows(recipe) || special {
             return;
         }
@@ -261,6 +268,10 @@ impl Game {
             self.choose_bench_recipe(loader, choice);
             return;
         }
+        if self.ecs.crafts.get(self.player).is_some_and(|w| w.loom) {
+            self.choose_pattern(choice);
+            return;
+        }
         let cooking = std::sync::Arc::clone(&self.rules.cooking);
         let Some(window) = self.ecs.crafts.get_mut(self.player) else {
             return;
@@ -279,6 +290,9 @@ impl Game {
         let window = self.ecs.crafts.get(self.player)?;
         if window.stonecutter {
             return Some(self.cutting_view(window));
+        }
+        if window.loom {
+            return Some(self.loom_view(window));
         }
         if window.anvil {
             return Some(self.anvil_view(window));

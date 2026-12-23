@@ -45,7 +45,7 @@ pub fn mesh_shapes(
             let front = if border { add(pos, frame.normal) } else { pos };
             let shade = shades[rect.face.index()][usize::from(border)]
                 .get_or_insert_with(|| shade_face(blocks, table, frame, front, shading));
-            let paint = block.paint.map(|paint| (paint.tint, paint.masked));
+            let paint = block.paint.map(|paint| (paint.tint, true));
             let tint = paint.or_else(|| {
                 let tint = block.face_tint(rect.face)?;
                 let cell = (pos[0], pos[2]);

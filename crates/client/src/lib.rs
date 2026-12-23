@@ -2,6 +2,7 @@
 
 mod app;
 pub mod audio;
+pub mod banner_cloth;
 pub mod bench;
 pub mod camera;
 pub mod catalog;

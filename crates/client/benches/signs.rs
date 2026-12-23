@@ -39,7 +39,7 @@ fn signs(c: &mut Criterion) {
     let eyes = DVec3::new(10.0, 62.0, 12.0);
     let faces = || world.written_signs(&content, eyes, 32, 128);
     let mut ink = SignInk::new(&content, font);
-    ink.refresh(&faces());
+    ink.refresh(&faces(), &[]);
     let megabytes = std::mem::size_of_val(ink.vertices()) as f64 / 1e6;
     println!("{} signs: {megabytes:.2} MB of vertices", faces().len());
 
@@ -49,11 +49,11 @@ fn signs(c: &mut Criterion) {
         orders[1].reverse();
         b.iter(|| {
             orders.swap(0, 1);
-            ink.refresh(black_box(&orders[0]))
+            ink.refresh(black_box(&orders[0]), &[])
         });
     });
     c.bench_function("100 signs, nothing changed", |b| {
-        b.iter(|| ink.refresh(black_box(&faces())));
+        b.iter(|| ink.refresh(black_box(&faces()), &[]));
     });
 }
 

@@ -1,0 +1,11 @@
+// On a pole or against a wall; its patterns come from the banner loom.
+BlockForm(
+    id: "{}_banner",
+    placement: Banner(front: "strata:banner_cloth"),
+    textures: Some(Use("strata:banner_back")),
+    shared_icon: Some("strata:banner_cloth"),
+    category: Some("strata:colours"),
+    changes: Changes(hardness: Some(1.0), max_stack: Some(16), rigid: true),
+    recipe: Some(FormRecipe(pattern: ["###", "###", " S "], key: {'S': Item("strata:stick")}, count: 1)),
+    tags: ["strata:banners"],
+)

@@ -273,6 +273,7 @@ impl Game {
             return Vec::new();
         }
         let loot = self.roll_loot(block, pos);
+        self.keep_layers(block, pos, &loot);
         self.drop_block_xp(block, pos, self.held_tool().as_ref());
         let worn =
             self.held_tool().is_some() && self.rules.mining.break_ticks(block, None) != Some(0);
@@ -312,7 +313,13 @@ impl Game {
     /// Items laid on the ground at `pos`, in stacks no bigger than the item's.
     pub(super) fn spawn_loot(&mut self, loot: Vec<(ItemId, u16)>, pos: BlockPos) {
         let at = super::containers::block_centre(pos) - DVec3::Y * 0.25;
-        for (item, count) in loot {
+        for (item, mut count) in loot {
+            while let Some(data) = (count > 0).then(|| self.torn_layers(item)).flatten() {
+                let mut stack = ItemStack::new(item, 1, &self.rules);
+                stack.data = data;
+                self.spawn_drop(stack, at, DVec3::new(0.0, 0.1, 0.0));
+                count -= 1;
+            }
             let max = self.rules.max_stack(item).max(1);
             for size in split(count, max) {
                 let stack = ItemStack::new(item, size, &self.rules);

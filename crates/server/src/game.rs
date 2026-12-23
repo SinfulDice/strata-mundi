@@ -5,6 +5,7 @@ mod advancements;
 mod anvil;
 mod bag_world;
 mod bags;
+mod banners;
 mod bed;
 mod bench;
 mod block_entities;
@@ -71,7 +72,7 @@ use crate::rules::BlockRules;
 use crate::systems::{boat_movement, player_movement, wake_boats};
 use glam::DVec3;
 use std::collections::{BTreeMap, HashMap};
-use strata_core::content::BlockId;
+use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::DurabilityMode;
 use strata_core::physics::{Body, MovementSettings};
@@ -107,6 +108,8 @@ pub struct Game {
     inventory_dirty: bool,
     /// Mixed with the block and the tick for each loot roll.
     loot_seed: u64,
+    /// Patterns of the banners taken down, until their items are dropped.
+    torn: Vec<(ItemId, strata_core::inventory::ItemData)>,
     /// The crafting grid changed since the last messages were taken.
     craft_dirty: bool,
     /// World option: recipes are learnt by playing.
@@ -315,6 +318,8 @@ mod anvil_tests;
 mod bag_tests;
 #[cfg(test)]
 mod bag_upkeep_tests;
+#[cfg(test)]
+mod banners_tests;
 #[cfg(test)]
 mod bed_tests;
 #[cfg(test)]

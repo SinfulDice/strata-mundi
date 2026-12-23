@@ -75,6 +75,8 @@ pub struct BlockRules {
     pub potted: Arc<[ItemId]>,
     /// Every picture a painting may take, the smallest first.
     pub paintings: Arc<[Form]>,
+    /// Banner patterns and dyes.
+    pub banners: Arc<strata_core::banner::Banners>,
     /// What adventure mode lets a player break and place.
     pub adventure: Arc<strata_core::content::AdventureRights>,
     /// The name of each block's family (statistics).
@@ -104,6 +106,7 @@ impl BlockRules {
                 .collect(),
             items: Arc::new(content.items.clone()),
             paintings: tables::paintings(content),
+            banners: Arc::new(content.banners.clone()),
             block_items: block_items(content),
             liquids: content.liquids(),
             climbs: content.climbs(),

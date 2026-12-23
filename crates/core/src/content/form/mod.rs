@@ -44,6 +44,7 @@ pub enum FormKind {
     Ladder,
     Chain,
     Sign,
+    Banner,
     Carpet,
     Chair,
     Table,
@@ -87,7 +88,7 @@ impl FormKind {
             Self::Door => DoorState::COUNT,
             Self::Trapdoor => TrapdoorState::COUNT,
             Self::Gate => GateState::COUNT,
-            Self::Sign => SignState::COUNT,
+            Self::Sign | Self::Banner => SignState::COUNT,
             Self::Fence | Self::Table => LINKS,
             Self::Ladder | Self::Chair | Self::Shelf => SIDES,
             Self::Chain => 3,
@@ -105,6 +106,7 @@ impl FormKind {
             Self::Trapdoor => TrapdoorState::from_code(state).shape(),
             Self::Gate => GateState::from_code(state).shape(),
             Self::Sign => SignState::from_code(state).shape(),
+            Self::Banner => SignState::from_code(state).banner_shape(),
             Self::Fence => Shape::Model(Model::Fence(state)),
             Self::Table => Shape::Model(Model::Table(state)),
             Self::Ladder => Shape::Model(Model::Ladder(side_of(state))),
@@ -128,7 +130,7 @@ impl FormKind {
             (Self::Door, _) => DoorState::from_code(state).suffix(),
             (Self::Trapdoor, _) => TrapdoorState::from_code(state).suffix(),
             (Self::Gate, _) => GateState::from_code(state).suffix(),
-            (Self::Sign, _) => SignState::from_code(state).suffix(),
+            (Self::Sign | Self::Banner, _) => SignState::from_code(state).suffix(),
             (Self::Fence | Self::Table, _) => {
                 let letters = ['n', 's', 'e', 'w'].into_iter().enumerate();
                 let linked = letters.filter(|(side, _)| state & (1 << side) != 0);
@@ -207,6 +209,11 @@ impl Form {
         self.decoded(FormKind::Sign, SignState::from_code)
     }
 
+    /// A banner stands or hangs like a sign.
+    pub fn banner(self) -> Option<SignState> {
+        self.decoded(FormKind::Banner, SignState::from_code)
+    }
+
     pub fn painting(self) -> Option<PaintingPart> {
         match self.kind {
             FormKind::Painting(across, up) => {
@@ -236,7 +243,7 @@ impl Form {
         let side = match self.kind {
             FormKind::Door => (!self.door()?.upper).then_some(Face::Down)?,
             FormKind::Carpet => Face::Down,
-            FormKind::Sign => self.sign()?.support(),
+            FormKind::Sign | FormKind::Banner => SignState::from_code(self.state).support(),
             FormKind::Ladder | FormKind::Shelf => self.back()?,
             _ => return None,
         };

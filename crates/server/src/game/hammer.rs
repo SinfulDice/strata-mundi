@@ -115,7 +115,9 @@ impl Game {
             let Some(block) = loader.block(at).filter(|&b| b != BlockId::AIR) else {
                 continue;
             };
-            for (item, count) in self.roll_loot_with(block, at, Some(tool)) {
+            let loot = self.roll_loot_with(block, at, Some(tool));
+            self.keep_layers(block, at, &loot);
+            for (item, count) in loot {
                 add_to_heap(heap, item, count);
             }
             self.drop_block_xp(block, at, Some(tool));

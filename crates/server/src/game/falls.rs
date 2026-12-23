@@ -13,6 +13,7 @@ impl Game {
     pub(super) fn settle_falls(&mut self, loader: &ColumnLoader) {
         for (pos, block) in self.updates.take_popped() {
             let loot = self.roll_loot_with(block, pos, None);
+            self.keep_layers(block, pos, &loot);
             self.spawn_loot(loot, pos);
         }
         for pos in self.updates.take_landed() {

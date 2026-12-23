@@ -36,6 +36,13 @@ impl SignState {
         })
     }
 
+    pub(super) fn banner_shape(self) -> Shape {
+        Shape::Model(match self.wall {
+            true => Model::BannerBoard(self.front.opposite()),
+            false => Model::BannerPost(self.front),
+        })
+    }
+
     pub const fn support(self) -> Face {
         if self.wall {
             self.front.opposite()
@@ -46,11 +53,18 @@ impl SignState {
 
     /// The middle of its written face, in fractions of the cell.
     pub fn text_centre(self) -> [f64; 3] {
-        let (height, depth) = if self.wall {
-            (8.5 / 16.0, -6.0 / 16.0)
-        } else {
-            (11.5 / 16.0, 1.0 / 16.0)
-        };
+        let (height, depth) = if self.wall { (8.5, -6.0) } else { (11.5, 1.0) };
+        self.in_front(height, depth)
+    }
+
+    /// The middle of a banner's cloth, in fractions of the cell.
+    pub fn cloth_centre(self) -> [f64; 3] {
+        self.in_front(9.0, if self.wall { -7.0 } else { 2.0 })
+    }
+
+    /// So many sixteenths up, and out from the middle of the cell toward the front.
+    fn in_front(self, height: f64, depth: f64) -> [f64; 3] {
+        let (height, depth) = (height / 16.0, depth / 16.0);
         let (x, z) = match self.front {
             Face::East => (depth, 0.0),
             Face::West => (-depth, 0.0),

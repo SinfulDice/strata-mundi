@@ -2,12 +2,14 @@
 //! flower pots. Sent by the server with each column; nothing here is ever decided.
 
 use super::ClientWorld;
+use crate::banner_cloth::{HungBanner, painted_layers};
 use crate::models::{ModelKind, ModelPose};
 use crate::sign_ink::WrittenFace;
 use glam::DVec3;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::sync::Arc;
+use strata_core::banner::BannerLayers;
 use strata_core::content::{Axis, Content, Face, Form, FormKind, ItemId};
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::light::PackedLight;
@@ -24,6 +26,7 @@ const POT_TOP: f64 = 5.0 / 16.0;
 enum Shown {
     Sign(Arc<SignText>),
     Items(Vec<Option<ItemId>>),
+    Banner(BannerLayers),
 }
 
 #[derive(Debug, Default)]
@@ -42,6 +45,7 @@ impl Displays {
             Some(BlockDisplay::Items(items)) if items.iter().any(Option::is_some) => {
                 Shown::Items(items)
             }
+            Some(BlockDisplay::Banner(layers)) if !layers.is_empty() => Shown::Banner(layers),
             _ => {
                 if let Some(column) = self.columns.get_mut(&pos.column()) {
                     column.remove(&pos);
@@ -125,8 +129,7 @@ impl ClientWorld {
                 continue;
             };
             let centre = corner(pos) + DVec3::from_array(sign.text_centre());
-            let (x, _, z) = sign.front.offset();
-            if (camera - centre).dot(DVec3::new(f64::from(x), 0.0, f64::from(z))) > 0.0 {
+            if is_before(camera, centre, sign.front) {
                 faces.push(WrittenFace {
                     text: Arc::clone(text),
                     centre,
@@ -135,18 +138,58 @@ impl ClientWorld {
                 });
             }
         }
-        let count = count as usize;
-        if faces.len() > count {
-            let far = |face: &WrittenFace| face.centre.distance_squared(camera);
-            faces.sort_by(|a, b| far(a).total_cmp(&far(b)));
-            faces.truncate(count);
-        }
-        faces.sort_by(|a, b| {
-            let key = |face: &WrittenFace| face.centre.to_array();
-            key(a).partial_cmp(&key(b)).unwrap_or(Ordering::Equal)
-        });
+        keep_nearest(&mut faces, camera, count, |face| face.centre);
         faces
     }
+
+    /// The patterns of the `count` nearest banners seen from their front within `distance`
+    /// blocks, like the writing of signs.
+    pub fn hung_banners(
+        &self,
+        content: &Content,
+        camera: DVec3,
+        distance: u32,
+        count: u32,
+    ) -> Vec<HungBanner> {
+        let mut banners = Vec::new();
+        for (pos, shown) in self.displays.near(camera, distance) {
+            let form = (content.blocks.get(self.block_at(pos))).and_then(|b| b.form);
+            let (Shown::Banner(layers), Some(state)) = (shown, form.and_then(Form::banner)) else {
+                continue;
+            };
+            let centre = corner(pos) + DVec3::from_array(state.cloth_centre());
+            if is_before(camera, centre, state.front) {
+                banners.push(HungBanner {
+                    layers: painted_layers(content, layers),
+                    centre,
+                    front: state.front,
+                    light: self.light_at(pos),
+                });
+            }
+        }
+        keep_nearest(&mut banners, camera, count, |banner| banner.centre);
+        banners
+    }
+}
+
+/// Whether the camera is on the side `front` of `centre`.
+fn is_before(camera: DVec3, centre: DVec3, front: Face) -> bool {
+    let (x, _, z) = front.offset();
+    (camera - centre).dot(DVec3::new(f64::from(x), 0.0, f64::from(z))) > 0.0
+}
+
+/// The `count` nearest, always in the same order for the same ones.
+fn keep_nearest<T>(list: &mut Vec<T>, camera: DVec3, count: u32, centre: impl Fn(&T) -> DVec3) {
+    let count = count as usize;
+    if list.len() > count {
+        let far = |face: &T| centre(face).distance_squared(camera);
+        list.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        list.truncate(count);
+    }
+    list.sort_by(|a, b| {
+        let key = |face: &T| centre(face).to_array();
+        key(a).partial_cmp(&key(b)).unwrap_or(Ordering::Equal)
+    });
 }
 
 /// Where the thing in `place` stands, facing away from the back of its shelf.

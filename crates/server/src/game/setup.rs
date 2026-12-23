@@ -42,6 +42,7 @@ impl Game {
             block_entities: BlockEntities::default(),
             inventory_dirty: false,
             loot_seed: 0,
+            torn: Vec::new(),
             craft_dirty: false,
             discover_recipes: true,
             durability: DurabilityMode::default(),

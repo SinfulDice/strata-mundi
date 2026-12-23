@@ -1,6 +1,7 @@
 use super::{Draw, HitKind, Node, Rect};
 use crate::ui::SlotMark;
 use crate::ui::def::SLOT;
+use strata_core::banner::LayerPlaces;
 use strata_core::content::ItemId;
 
 pub(super) fn grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
@@ -20,6 +21,7 @@ pub(super) fn grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         (columns * SLOT, rows * SLOT),
     );
     let items = d.model.items(id);
+    let marks = d.model.marks(id);
     for index in 0..(columns * rows) as usize {
         let (cx, cy) = (
             (index as u32 % columns) * SLOT,
@@ -30,8 +32,52 @@ pub(super) fn grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         let focused = d.is_focused(id, index);
         let selected = item.is_some() && d.model.selected(id) == Some(index);
         draw_slot(d, slot, item, focused, selected);
+        if let Some(mark) = marks.get(index) {
+            draw_mark(d, slot, *mark);
+        }
         if item.is_some() {
             d.hit(id, index, slot, HitKind::Slot);
+        }
+    }
+}
+
+/// An item seen `size` pixels wide, with what its mark lays over it.
+pub(super) fn view(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
+    let Node::ItemView {
+        id,
+        anchor,
+        at,
+        size,
+    } = node
+    else {
+        return;
+    };
+    let rect = parent.place(*anchor, d.ctx.offset(id, *at), (*size, *size));
+    draw_slot(d, rect, None, false, false);
+    let item = d.model.items(id).first().copied().flatten();
+    let Some(icon) = item.and_then(|item| d.painter.atlas.icon(item)) else {
+        return;
+    };
+    let place = icon_place(rect);
+    d.painter.image(place, icon);
+    let mark = d.model.marks(id).first().copied().unwrap_or_default();
+    draw_layers(d, place, mark.layers);
+}
+
+/// Where the icon of an item is in its slot.
+fn icon_place(slot: Rect) -> Rect {
+    Rect::new(
+        slot.x + 2,
+        slot.y + 2,
+        slot.w.saturating_sub(4),
+        slot.h.saturating_sub(4),
+    )
+}
+
+fn draw_layers(d: &mut Draw<'_, '_>, place: Rect, layers: LayerPlaces) {
+    for (pattern, dye) in layers.into_iter().flatten() {
+        if let Some((source, color)) = d.painter.atlas.banner_layer(pattern, dye) {
+            d.painter.quad(place, source, color);
         }
     }
 }
@@ -78,6 +124,7 @@ pub(super) fn draw_mark(d: &mut Draw<'_, '_>, slot: Rect, mark: SlotMark) {
         theme.accent.0,
         theme.shade.0,
     );
+    draw_layers(d, icon_place(slot), mark.layers);
     if mark.locked {
         let inner = Rect::new(slot.x + 1, slot.y + 1, slot.w - 2, slot.h - 2);
         d.painter.bevel(inner, accent, accent);
@@ -184,15 +231,11 @@ pub(super) fn draw_slot(
 }
 
 /// The stack carried in an inventory screen, drawn under the pointer.
-pub(super) fn carried(d: &mut Draw<'_, '_>, (x, y): (i32, i32), item: ItemId, count: u16) {
+pub(super) fn carried(d: &mut Draw<'_, '_>, (x, y): (i32, i32), item: ItemId, mark: SlotMark) {
     let slot = Rect::new(x - SLOT as i32 / 2, y - SLOT as i32 / 2, SLOT, SLOT);
     if let Some(icon) = d.painter.atlas.icon(item) {
         d.painter
             .image(Rect::new(slot.x + 2, slot.y + 2, 16, 16), icon);
     }
-    let mark = SlotMark {
-        count,
-        ..SlotMark::default()
-    };
     draw_mark(d, slot, mark);
 }

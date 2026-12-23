@@ -6,6 +6,7 @@ use crate::world::ClientWorld;
 use serde::Deserialize;
 use std::path::Path;
 use std::sync::Arc;
+use strata_core::banner::{BannerLayer, BannerLayers};
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
@@ -25,6 +26,9 @@ struct SceneFile {
     signs: Vec<(Corner, Vec<String>)>,
     #[serde(default)]
     shown: Vec<(Corner, Vec<Option<Identifier>>)>,
+    /// Patterns and dyes of the banners, the lowest first.
+    #[serde(default)]
+    banners: Vec<(Corner, Vec<(Identifier, Identifier)>)>,
     /// Changes made after the fills, which wake the liquids around them (a breach).
     #[serde(default)]
     edits: Vec<Fill>,
@@ -69,6 +73,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
     };
     simulate(&mut scene, path, content, &file.edits, file.ticks)?;
     show(&mut world, path, content, file.signs, file.shown)?;
+    hang(&mut world, content, file.banners);
     for (index, entity) in file.entities.into_iter().enumerate() {
         let kind = content
             .entities
@@ -120,6 +125,19 @@ fn show(
         world.show(BlockPos::new(x, y, z), Some(BlockDisplay::Items(items?)));
     }
     Ok(())
+}
+
+fn hang(
+    world: &mut ClientWorld,
+    content: &Content,
+    banners: Vec<(Corner, Vec<(Identifier, Identifier)>)>,
+) {
+    for ((x, y, z), layers) in banners {
+        let layer = |(pattern, dye)| BannerLayer { pattern, dye };
+        let layers = BannerLayers(layers.into_iter().map(layer).collect());
+        let display = BlockDisplay::Banner(content.banners.known(layers));
+        world.show(BlockPos::new(x, y, z), Some(display));
+    }
 }
 
 fn fill_block(path: &Path, content: &Content, fill: &Fill) -> Result<BlockId, PackError> {

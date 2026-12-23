@@ -91,7 +91,8 @@ impl<'a> Painter<'a> {
         (pen - x as f32).ceil().max(0.0) as u32
     }
 
-    fn quad(&mut self, dest: Rect, source: Rect, color: Rgba) {
+    /// `source` of the atlas, multiplied by `color`.
+    pub fn quad(&mut self, dest: Rect, source: Rect, color: Rgba) {
         let (origin, size) = (
             [dest.x as f32, dest.y as f32],
             [dest.w as f32, dest.h as f32],

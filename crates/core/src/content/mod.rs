@@ -157,6 +157,7 @@ pub struct Content {
     /// Every dye, and the one each item is.
     pub dyes: Dyes,
     pub dye_items: BTreeMap<ItemId, Identifier>,
+    pub banners: crate::banner::Banners,
     /// What building blocks are made of (`block_families/`).
     pub families: crate::families::Families,
 }
@@ -272,6 +273,7 @@ impl Content {
         let cinematics = cinematic::load(packs, &mut errors);
         let days = sky::load_days(packs, &mut errors);
         let skies = sky::load_skies(&presentation, &textures, &mut errors);
+        let banners = crate::banner::Banners::load(packs, &textures, &mut errors);
         let mut content = Self {
             blocks,
             items,
@@ -306,8 +308,10 @@ impl Content {
             advancements,
             dyes,
             dye_items,
+            banners: Default::default(),
             families: generated.families,
         };
+        content.banners = banners.with_items(&content);
         content.cache_tooltips();
         (content, errors)
     }

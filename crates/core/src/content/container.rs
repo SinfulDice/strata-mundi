@@ -36,6 +36,8 @@ pub enum StationDef {
     Anvil,
     /// Four cells and a list of recipes (`bench_recipes/` naming this bench).
     Bench(crate::id::Identifier),
+    /// A banner, a dye and a list of patterns (`banner_patterns/`).
+    BannerLoom,
     /// One cell: studying what lies in it reveals its recipes and numbers (milestone 13).
     Study,
 }

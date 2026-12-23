@@ -130,7 +130,7 @@ impl Laying {
                 Axis::X => 1,
                 Axis::Z => 2,
             }],
-            FormKind::Sign => {
+            FormKind::Sign | FormKind::Banner => {
                 let standing = SignState {
                     front: ahead.opposite(),
                     wall: false,

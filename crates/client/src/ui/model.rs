@@ -1,4 +1,5 @@
 use super::Rect;
+use strata_core::banner::LayerPlaces;
 use strata_core::content::ItemId;
 use strata_core::texture::Rgba;
 
@@ -18,8 +19,8 @@ pub trait ScreenModel {
     fn marks(&self, _id: &str) -> Vec<SlotMark> {
         Vec::new()
     }
-    /// The stack carried under the pointer (inventory screens): item and count.
-    fn carried(&self) -> Option<(ItemId, u16)> {
+    /// The stack carried under the pointer (inventory screens).
+    fn carried(&self) -> Option<(ItemId, SlotMark)> {
         None
     }
     /// Selected tab, slot or list row.
@@ -174,6 +175,8 @@ pub struct SlotMark {
     pub locked: bool,
     /// Left out by a search.
     pub dim: bool,
+    /// Patterns of a banner, drawn over its icon.
+    pub layers: LayerPlaces,
 }
 
 /// One line of a `Log` widget.
