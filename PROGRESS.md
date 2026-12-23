@@ -2,14 +2,32 @@
 
 ## État
 
-- **Dernière version** : v0.3 — Survie, **terminée** le 23/12/2026, en attente de l'essai de l'utilisateur et du tag `v0.3.0`. Détail, mesures et façon de tester : `docs/versions/v0.3.md`.
-- **Prochaine version** : v0.4 — Créatures. **Ne pas la commencer avant l'accord de l'utilisateur.**
+- **Version en cours** : v0.4 — Créatures, commencée le 23/12/2026 avec l'accord de l'utilisateur. Fichier : `docs/versions/v0.4.md`.
+- **Dernière version terminée** : v0.3 — Survie. Détail, mesures et façon de tester : `docs/versions/v0.3.md`. Le tag `v0.3.0` reste à envoyer par l'utilisateur, sur le commit `24c2db9` (la session cloud reçoit une erreur 403).
 - v0.2.1, v0.2 et v0.1 terminées : détail dans `docs/versions/`.
 - **Dernière session** : 23/12/2026.
 
+### Jalons de la v0.4
+
+- [ ] J1 — Modèles et animation
+  - [ ] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
+  - [ ] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
+- [ ] J2 — Modèle du joueur
+- [ ] J3 — Physique et pathfinding
+- [ ] J4 — IA comportementale
+- [ ] J5 — Apparition
+- [ ] J6 — Animaux
+- [ ] J7 — Familiers combattants
+- [ ] J8 — Monstres
+- [ ] J9 — Têtes de mobs
+- [ ] J10 — Bestiaire du journal
+- [ ] J11 — Types de dégâts et effets
+- [ ] J12 — Combat
+- [ ] J13 — Clôture
+
 ## À trancher par l'utilisateur
 
-La liste numérotée complète est dans le rapport de la v0.3 (« Choix à trancher par l'utilisateur »). Les choix qui bloquent ou orientent la suite :
+La liste numérotée complète est dans le rapport de la v0.3 (« Choix à trancher par l'utilisateur »). Sans réponse, la v0.4 garde les valeurs actuelles. Les choix qui orientent la suite :
 
 - **Palier « atteint »** : équipement complet (retenu pour l'instant) ou première pioche ? Les estimations sont dans la cible dans le premier cas, trop courtes dans le second (D152, D156).
 - **Notes du camp** : emplacement et texte de la « Note à la lune » ; noms et symboles des deux notes (serpent autour d'une feuille, œil fermé sous un croissant de lune).
