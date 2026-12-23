@@ -38,9 +38,12 @@ Une piste suit la formule `centre + amplitude × vague`. La vague monte et desce
 |---|---|---|
 | `idle` | immobile | secondes par cycle |
 | `walk`, `run` | selon la vitesse | blocs parcourus par cycle |
-| `air` | vole, tombe, nage | secondes par cycle |
+| `air` | vole, tombe | secondes par cycle |
+| `swim` | nage (`air` s'il manque) | secondes par cycle |
+| `climb` | échelle (`walk` s'il manque) | blocs montés par cycle |
 | `rest` | assis, couché | secondes par cycle |
-| `attack`, `hurt` | une fois | durée |
+| `sneak`, `work`, `consume` | **s'ajoute** aux autres : accroupi, mine, mange | secondes par cycle |
+| `attack`, `hurt`, `swap` | une fois (`swap` : change d'objet, à mi-course) | durée |
 | `death` | atteint puis tenu | durée |
 
 ### Mélanger sans à-coups
@@ -109,6 +112,8 @@ Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue s
 
 - `puppet.pose()` donne les matrices de la dernière pose ; `rig.attached(point, pose)` la place d'un objet accroché.
 - `CreatureFrame::add` accepte n'importe quel modèle avec n'importe quelle pose : une armure est un second modèle aux mêmes os, ajouté avec la pose du premier.
+
+Le joueur se sert des deux : voir [Le joueur à l'écran](joueur-a-l-ecran.md).
 
 ## Où c'est dans le code
 

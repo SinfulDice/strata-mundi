@@ -1373,3 +1373,24 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Pause** : les entités s'arrêtent maintenant avec le monde (les objets au sol tournaient encore).
 - **Mémoire** : les tampons d'une image sont gardés d'une image à l'autre ; un test vérifie qu'ils ne sont pas réalloués. Compter toutes les allocations demanderait un allocateur `unsafe`, donc ce n'est pas fait.
 - **Mesure** (banc `creatures`, machine cloud, sans l'envoi à la carte) : 100 créatures par image, 0,12 ms de près, 0,04 ms au loin, 0,02 ms au loin en animation réduite, 0,005 ms hors champ.
+
+## D160 — Modèle du joueur et objets tenus (v0.4, jalon 2a)
+
+- **`strata:player`** : 31 pixels de haut pour 1,8 bloc (densité 17,2), yeux à 1,62. Peau 64×64 dont les places sont **définitives** (tableau dans `docs/guide-textures.md`), deux couches par partie. Jambes gauche et droite ont chacune leur place. Voyageur en veste verte et écharpe rouille : apparence provisoire, sans lore.
+- **Rampes `player_*`** : peau, cheveux, chemise, veste, écharpe, pantalon, bottes. Un `Recolor` suffit à changer une couleur (base de l'éditeur J2c).
+- **Format d'animation étendu**, sans cas particulier : mouvements `swim` et `climb`, couches `sneak`, `work`, `consume` ajoutées par-dessus, `swap` joué une fois. Tous optionnels : la vache et le zombie n'ont pas changé.
+- **Bras à la première personne : un second modèle** (`player_hands`), même peau, origine à l'œil. Plutôt que le bras du corps, qu'il faudrait tordre pour le garder à l'écran.
+- **`grips/`**, 34e catégorie de pack (apparence, donc aussi dans les packs de ressources) : prise par famille ou par objet, au corps et à la première personne. La main secondaire est le reflet de l'autre.
+- **`ModelPlace`** (origine et matrice complète) remplace position et cap dans `ModelPipeline`. L'ombrage reste celui du modèle au repos : il ne clignote pas quand la main bouge.
+- **Images épaissies** : bord par pixel, 32 au plus par côté, fabriquées à la première prise en main.
+- **`PlayerView`** (protocole, sérialisable) : posture, accroupi, objets tenus, tâche. Avec la place, le regard et les actions déjà définis, c'est tout ce qu'il faut pour dessiner un joueur. Aucun message ne l'envoie encore (v1.0).
+
+## D161 — Vues et caméra (v0.4, jalon 2a)
+
+- **F5 change la vue**, comme attendu dans ce genre de jeu ; le rechargement des ressources passe à **F6**. Manette : **croix droite**. La croix gauche et droite ne déplacent donc plus le joueur en jeu (le stick gauche le fait). Les anciens fichiers de réglages sont convertis, sauf si le joueur avait déjà donné ces touches à autre chose.
+- **Vue, distance et balancement** sont des réglages d'interface, gardés d'une partie à l'autre.
+- **Yeux et caméra séparés** : visée, minage et lumière tenue partent des yeux ; rendu, son, brouillard, chargement et icône du monde suivent la caméra.
+- **Collision** : boîte de 20 cm contre les formes exactes ; limite dure à chaque image, approche en douceur annoncée par une boîte plus large (à l'horizontale seulement, sinon tout tunnel de deux blocs rapprocherait la caméra).
+- **Corps caché à moins de 0,7 bloc des yeux** : les bras le remplacent, comme à la première personne.
+- **Bras** : champ de vision fixe de 65°, élargi sous un rapport d'image de 1,6 ; tranche de profondeur 0,96 à 1 ; ni mur ni brouillard devant.
+- **Captures** : ni bras ni corps sans `--view`. Les captures de référence antérieures restent donc comparables. Les scènes de bench n'en montrent pas non plus : les mesures restent comparables.

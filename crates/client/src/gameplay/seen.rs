@@ -195,3 +195,8 @@ impl Gameplay {
         ))
     }
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+#[path = "seen_tests.rs"]
+mod tests;

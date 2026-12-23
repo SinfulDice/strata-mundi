@@ -10,6 +10,10 @@ The game reads the **position** of keys, not the printed letter: on a French AZE
 
 Buttons are named as on a New 3DS (A on the right, B at the bottom, X at the top, Y on the left), as on the DS handheld console. Left stick to move, right stick for the camera, with an adjustable dead zone. Every menu works with the gamepad, with an on-screen keyboard for typing text; only the command console needs a real keyboard.
 
+## The view
+
+**F5** (D-pad right on a gamepad) goes from first person to a view from behind, then from the front. You always aim from the character's eyes. Walls bring the camera closer; its distance and the arm sway are in **Options → Interface**.
+
 ## Remapping
 
 Every action can be reassigned in **Options → Keys**, on keyboard as on gamepad: pick the action, confirm, then press the new key. A key already taken elsewhere is removed there, and a button restores the default keys. Sensitivities, inverted axis and auto jump are in **Options → Controls**.

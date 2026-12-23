@@ -111,7 +111,6 @@ impl Avatar {
         let held = self.shown.into_iter().zip(HANDS).enumerate();
         held.filter_map(move |(index, (item, point))| {
             let item = item?;
-            let hand = rig.attachment(point)?;
             let grip = grip_of(content, item, view)?;
             // The other hand holds things as in a mirror.
             let grip = if index == 1 {
@@ -119,8 +118,7 @@ impl Avatar {
             } else {
                 grip
             };
-            let matrix = *pose.get(hand.bone)? * hand.local * grip;
-            Some((ModelKind::Held(item), matrix))
+            Some((ModelKind::Held(item), rig.attached(point, pose)? * grip))
         })
     }
 }

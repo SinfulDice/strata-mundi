@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Des outils pour tester le monde (commandes), comprendre ce qui se passe (F3), modifier les ressources sans relancer (F5), signaler un plantage, savoir qu'une nouvelle version existe, et faire des plans de caméra scriptés (utilisés plus tard pour les boss et les découvertes).
+Des outils pour tester le monde (commandes), comprendre ce qui se passe (F3), modifier les ressources sans relancer (F6), signaler un plantage, savoir qu'une nouvelle version existe, et faire des plans de caméra scriptés (utilisés plus tard pour les boss et les découvertes).
 
 ## Comment ça marche
 
@@ -33,9 +33,9 @@ Une ligne de saisie en bas de l'écran, les réponses au-dessus :
 
 Images par seconde (moyenne sur une demi-seconde), position, section, direction du regard, colonnes chargées, maillages en attente, bloc visé et son identifiant, **mémoire utilisée** par le jeu (relevée une fois par seconde) et carte graphique. Sur la manette : Select.
 
-### F5 : recharger les ressources
+### F6 : recharger les ressources
 
-Textures, traductions, écrans d'interface, polices et shaders sont relus sans relancer le jeu : on modifie un pack, on appuie sur F5, on voit le résultat. En développement (`cargo run`), les shaders sont relus depuis `crates/client/src/render/shaders/`. Si un shader ne compile pas, les ressources précédentes restent en place et un message le signale. Les **blocs et objets** ne peuvent pas changer ainsi (le serveur et le monde ouvert s'en servent) : il faut relancer.
+Textures, traductions, écrans d'interface, polices et shaders sont relus sans relancer le jeu : on modifie un pack, on appuie sur F6, on voit le résultat. En développement (`cargo run`), les shaders sont relus depuis `crates/client/src/render/shaders/`. Si un shader ne compile pas, les ressources précédentes restent en place et un message le signale. Les **blocs et objets** ne peuvent pas changer ainsi (le serveur et le monde ouvert s'en servent) : il faut relancer.
 
 ### Rapports de plantage
 
@@ -70,7 +70,7 @@ Un plan de caméra décrit dans un pack, `cinematics/<nom>.ron` :
 - `crates/protocol/src/commands.rs` : liste des commandes, `Feedback`.
 - `crates/server/src/commands.rs` : exécution côté serveur.
 - `crates/client/src/screens/console.rs` : la console (saisie, historique, complétion).
-- `crates/client/src/debug_overlay.rs` : F3. `crates/client/src/session/reload.rs` : F5.
+- `crates/client/src/debug_overlay.rs` : F3. `crates/client/src/session/reload.rs` : F6.
 - `crates/app/src/crash.rs`, `crates/app/src/updates.rs` : plantages et mises à jour.
 - `crates/core/src/cinematic.rs` (format, trajectoire) et `crates/client/src/cinematic.rs` (lecture).
 

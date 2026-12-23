@@ -9,7 +9,7 @@ Le jeu doit se jouer aussi bien au clavier et à la souris qu'à la manette (et 
 ```mermaid
 graph LR
     K[Clavier : touche physique W] --> B[Liaisons]
-    P[Manette : croix haut, stick gauche] --> B
+    P[Manette : stick gauche] --> B
     B --> A[Action MoveForward]
     A --> F[Contrôleur de vol : déplace la caméra]
 ```
@@ -25,11 +25,13 @@ Contrôles par défaut (boutons de manette nommés comme sur la New 3DS, que le 
 
 | Action | Clavier (QWERTY / AZERTY) | Manette |
 |---|---|---|
-| Avancer, reculer, gauche, droite | W A S D / Z Q S D | stick gauche ou croix (sauf bas : esquive) |
+| Avancer, reculer, gauche, droite | W A S D / Z Q S D | stick gauche |
 | Sauter (double saut : voler) / monter en vol | Espace | B (bas) |
 | S'accroupir / descendre en vol | Maj gauche | clic stick droit ou A (droite) |
 | Sprint | Ctrl gauche | clic stick gauche |
 | Esquive (avec une ceinture de course) | F | croix bas |
+| Changer de vue (1re personne, derrière, devant) | F5 | croix droite |
+| Sac à dos | B | croix haut |
 | Regarder | souris | stick droit |
 | Casser / poser | clic gauche / clic droit | ZR / ZL |
 | Prendre le bloc visé | clic molette | Y (gauche) |
@@ -38,6 +40,7 @@ Contrôles par défaut (boutons de manette nommés comme sur la New 3DS, que le 
 | Menus : se déplacer, valider, retour | flèches, Entrée, Échap | croix, B (bas), A (droite) |
 | Menu pause | Échap | Start |
 | Distance de rendu − / + | F7 / F8 | — |
+| Recharger les ressources | F6 | — |
 
 ## Où c'est dans le code
 

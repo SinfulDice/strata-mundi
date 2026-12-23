@@ -188,6 +188,37 @@ Skin(
 
 `Recolor(base: "strata:cow", swap: {"cow_hide": "coal"})` donne la même peau avec d'autres rampes. La `base` doit être une recette `Skin`, pas un PNG ni un autre `Recolor`.
 
+### La peau du joueur
+
+`skins/strata/player.png` : 64×64 pixels, ou un multiple entier. Les places ne changeront plus. Chaque partie du corps a deux couches : la peau, puis une couche un peu plus grande (cheveux, veste, manches, bottes) qui peut rester transparente.
+
+| Partie | Taille (l × h × p) | Peau | Couche du dessus |
+|---|---|---|---|
+| Tête | 8 × 8 × 8 | (0, 0) | (32, 0) |
+| Corps | 8 × 12 × 4 | (0, 16) | (24, 16) |
+| Bras droit | 3 × 11 × 4 | (0, 32) | (0, 48) |
+| Bras gauche | 3 × 11 × 4 | (16, 32) | (16, 48) |
+| Jambe droite | 4 × 11 × 4 | (32, 32) | (32, 48) |
+| Jambe gauche | 4 × 11 × 4 | (48, 32) | (48, 48) |
+
+Le visage est à (8, 8). Les bras de la vue à la première personne utilisent les mêmes places. Le carré de 16 pixels à (48, 16) est réservé. Un pixel est peint ou transparent (alpha sous 128) : pas de demi-transparence. La peau de base ne doit pas avoir de trou.
+
+Pour ne changer que des couleurs, un `Recolor` de `strata:player` remplace ses rampes : `player_skin`, `player_hair`, `player_shirt`, `player_coat`, `player_scarf`, `player_trousers`, `player_boots`.
+
+## Tenue en main
+
+`grips/<nom>.ron` dit comment un objet est tenu, par famille (`Block`, `Flat`, `Tool`, `Weapon`) ou objet par objet (l'objet nommé gagne) :
+
+```ron
+Grip(
+    items: ["strata:torch"],                          // ou fits: [Tool, Weapon]
+    held: Hold(size: 12, grab: (8, 2, 8), turn: (-60, 0, 0)),
+    view: Hold(size: 10, grab: (8, 3, 8), turn: (0, -20, 0)),
+)
+```
+
+L'objet est un cube de 16 pixels ; une image plate est au milieu, face au sud. `size` : taille du cube une fois tenu, en seizièmes de bloc. `grab` : le point de l'objet qui est dans la main. `turn` : tangage, lacet, roulis en degrés. `at` : décalage. `held` sert au corps, `view` à la première personne (`held` si absent).
+
 ## Particules
 
 Les particules (éclats d'un bloc cassé, gouttes sous les plafonds, éclaboussures, bulles) sont décrites dans `particles/<nom>.ron` ; un pack de ressources peut les remplacer.

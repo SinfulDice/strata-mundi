@@ -41,7 +41,7 @@ L'écran d'options modifie une **copie** des réglages. À chaque image, la sess
 | Saut auto, montée des demi-blocs | message `MovementPreferences` au serveur |
 | Volumes, sous-titres, fréquence de la musique | valeurs lues par le mixeur et le planificateur de musique (voir [Audio](audio.md)) |
 | Audio spatial | rayons de lieu et occlusion côté jeu, réverbération et filtre côté mixeur : tous coupés en « simple » |
-| Packs de ressources | rechargement des ressources (comme F5) |
+| Packs de ressources | rechargement des ressources (comme F6) |
 
 Le fichier est écrit quand un changement est fini (pas à chaque image d'un glissement de curseur).
 
@@ -60,7 +60,8 @@ Le fichier est écrit quand un changement est fini (pas à chaque image d'un gli
 
 - **Police lisible** : DejaVu Sans, rastérisée au chargement à la taille réelle de l'écran (×2, ×3… selon l'échelle d'interface) pour rester lisse. Remplaçable par un pack de ressources (`fonts/readable.ttf` + `readable.ron`).
 - **Taille de l'interface** : auto (le plus grand multiple entier qui tient) ou ×1 à ×6.
-- **Réduire les effets caméra** : pas d'élargissement du champ de vision au sprint.
+- **Réduire les effets caméra** : pas d'élargissement du champ de vision au sprint, pas de balancement des bras.
+- **Vue**, **distance de la caméra** (2 à 8 blocs) et **balancement des bras** : voir [Le joueur à l'écran](joueur-a-l-ecran.md). La vue choisie avec F5 est gardée d'une partie à l'autre.
 
 ### Packs de ressources
 
