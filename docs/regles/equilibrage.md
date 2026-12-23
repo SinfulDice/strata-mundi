@@ -98,6 +98,34 @@ Mêmes coûts pour tous les matériaux ; façon Minecraft, sauf ce qui est noté
 | 1 grès rouge | 4 sables rouges en carré |
 | Terre cuite | 1 boue au four |
 
+### Menuiserie et meubles (v0.3, jalon 16b, `block_forms/`, `recipes/`)
+
+Par essence de bois sauf mention ; façon Minecraft, sauf ce qui est noté.
+
+| Objet | Établi |
+|---|---|
+| Porte | 6 planches (2 colonnes) → 3 |
+| Trappe | 6 planches (2 lignes) → 2 |
+| Portillon | bâton, planche, bâton × 2 lignes → 1 |
+| Barrière | planche, bâton, planche × 2 lignes → 3 |
+| Échelle | 6 bâtons + 1 planche → 3 (Minecraft : 7 bâtons ; la planche donne l'essence) |
+| Panneau | 6 planches + 1 bâton → 3 |
+| Bibliothèque | 6 planches + 3 livres → 1 |
+| Chaise | 4 planches + 2 bâtons → 2 |
+| Table | 3 planches + 4 bâtons → 2 |
+| Étagère | 3 planches + 2 bâtons → 2 |
+| Tapis blanc | 2 laines → 3 |
+| Pot de fleurs | 3 terres cuites → 3 (Minecraft : 3 briques → 1) |
+| Chaîne | pépite, lingot, pépite de fer → 1 |
+
+| Valeur | Base |
+|---|---|
+| Panneau | 4 lignes de 18 caractères |
+| Étagère, pot | 3 objets, 1 plante |
+| Collision des barrières et portillons fermés | 1,5 bloc |
+| Combustible (menuiserie et meubles en bois) | 200 ticks |
+| Distance du texte des panneaux | très bas 0, bas et DS 8, moyen 16, élevé 24, ultra 32 blocs |
+
 Règle vérifiée par un test sur toutes les familles : aucun aller-retour entre établi, tailleur et four ne rend plus de matière qu'il n'en prend. Combustibles : escalier et poutre en bois 300 ticks, dalle en bois 150. Portées en surplomb : celles du matériau (briques 6, briques de boue 4, grès rouge 3).
 
 ## Cuisson et combustibles (v0.3, `cooking/`, `fuels/`)

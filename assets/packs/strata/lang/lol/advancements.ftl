@@ -96,7 +96,7 @@ advancement-strata-shelter_night-hint = NAP IN TENT OR SLEEPY BAG.
 advancement-strata-bed = MAH BED
 advancement-strata-bed-hint = MAEK BED AN NAP. U COMEZ BAK THERE.
 advancement-strata-front_door = NOK NOK
-advancement-strata-front_door-hint = 6 PLANKZ = 3 DOORZ. PUT WUN UP AN POKE IT 2 OPEN.
+advancement-strata-front_door-hint = 6 PLANKZ IN 2 TALL LINEZ = 3 DOORZ. PUT WUN UP AN POKE IT 2 OPEN.
 advancement-strata-take_a_seat = IF I FITS I SITS
 advancement-strata-take_a_seat-hint = MAEK CHAIR AN POKE IT 2 SIT. JUMP OR SNEEK 2 GIT UP.
 advancement-strata-first_sign = I CAN HAS RITING

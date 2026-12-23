@@ -20,4 +20,4 @@ Best kept away from fireplaces.
 
 ## Discovery in game
 
-The recipe is learnt with the first wool.
+The advancement “Green thumb” teaches the recipe; so does crafting it once.

@@ -20,4 +20,4 @@ Three chains and a lantern light a tall hall nicely.
 
 ## Discovery in game
 
-The recipe is learnt with the first iron ingot picked up.
+The advancement “Everything in its place” teaches the recipe; so does crafting it once.

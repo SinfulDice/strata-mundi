@@ -4,7 +4,7 @@ Oak planks lined with colourful books. Stacked, bookshelves **connect**: the bor
 
 ## How to get it
 
-In the creative inventory, Building tab.
+In the grid: three **oak planks**, three **books**, three planks. Every other wood gives its own.
 
 ## Behaviour
 

@@ -228,3 +228,4 @@ wiki-advancements-hidden = (SEKRIT TIL TEH ONE BEFOR)
 wiki-family = BLOKZ OV TEH SAME STUFF
 wiki-family-note = ALL DEEZ BLOKZ R AS HARD, AS STICK OUT AN AS BURNY AS TEH STUFF DEY R MADE OV.
 wiki-mechanic-building-blocks = BILDIN BLOKZ: HAF BLOKZ, STAIRZ, SMOL WALLZ AN BRIKZ
+wiki-mechanic-joinery = WOODN STUFFZ: DOORZ, FENCEZ, SIGNZ, CHAIRZ, SHELVZ

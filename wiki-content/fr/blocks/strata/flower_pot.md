@@ -20,4 +20,4 @@ Un cactus en pot ne pique plus personne.
 
 ## Découverte en jeu
 
-La recette s'apprend avec la première terre cuite.
+Le progrès « Une petite pause » apprend la recette ; la fabriquer une première fois aussi.

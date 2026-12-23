@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:front_door",
     icon: "strata:oak_chair",
     criteria: [Furnish(Sit)],
-    reward: Reward(experience: 5),
+    reward: Reward(
+        experience: 5,
+        recipes: ["strata:oak_table", "strata:oak_shelf", "strata:flower_pot", "strata:bookshelf"],
+    ),
 )

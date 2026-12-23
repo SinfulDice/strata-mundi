@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:take_a_seat",
     icon: "strata:oak_shelf",
     criteria: [Furnish(FillShelf)],
-    reward: Reward(experience: 10),
+    reward: Reward(
+        experience: 10,
+        recipes: ["strata:chain"],
+    ),
 )

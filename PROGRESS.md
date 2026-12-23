@@ -54,7 +54,10 @@
       - Note pour J16b : une forme non pleine = une variante de `Shape` + `Form` (états) + `Placement` ; tout le reste (collision, visée, maillage, lumière) suit. Une menuiserie par essence se déclare en `block_forms/` et s'ajoute à `block_families/wood.ron`.
       - Note pour J16c : 16 couleurs = un bloc, 16 rampes de palette et `recolors` dans sa famille ; les noms générés demandent `.of`/`.gender` par matériau.
       - Note : chaque bloc ajouté décale l'empreinte de référence du test d'incendie (identifiants numériques) ; vérifier que le nombre de blocs brûlés ne change pas.
-    - [ ] J16b menuiserie et éléments fonctionnels : portes, trappes, barrières, portillons, échelles, panneaux écrits, tapis, chaînes, bibliothèques, chaises, tables, étagères, pots de fleurs
+    - [x] J16b menuiserie et éléments fonctionnels : portes (moitiés liées, paires), trappes, barrières, portillons, échelles, panneaux écrits, tapis, chaînes, bibliothèques, chaises (s'asseoir), tables, étagères, pots de fleurs, dans les 5 bois ; 5 progrès qui apprennent les recettes ; 304 blocs posables, D134-D138, `docs/explications/menuiserie-et-meubles.md`, wiki « Menuiserie et meubles »
+      - Note pour J16c : la forme `block_forms/carpet.ron` existe ; `white_carpet` est un bloc à part, à remplacer par la famille des laines colorées en gardant son identifiant. Peintures et bannières peuvent passer par `BlockDisplay` (nouvelle variante) et le tuyau des modèles.
+      - Note pour v0.4 : les mobs doivent respecter portes et barrières (`barrier()` = 1,5 bloc) ; une chaise pourrait les accueillir. Note pour la mécanique : porte et trappe en fer (rien ne les ouvrirait aujourd'hui).
+      - Note : l'eau laisse un trou sec autour des formes non pleines (pas de bloc inondé) ; le feu flotte au-dessus d'une dalle basse ; un joueur assis garde son regard (il ne se tourne pas vers l'avant de la chaise).
     - [ ] J16c couleurs et art : teintures (fleurs, minéraux), laine, béton, terre cuite et verre colorés, peintures générées, bannières et métier à bannières
   - [ ] J17 Outils d'équilibrage (crate `balance`)
   - [ ] J18 Clôture

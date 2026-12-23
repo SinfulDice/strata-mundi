@@ -20,4 +20,4 @@ Trois chaînes et une lanterne suffisent à éclairer une grande salle en hauteu
 
 ## Découverte en jeu
 
-La recette s'apprend avec le premier lingot de fer ramassé.
+Le progrès « Chaque chose à sa place » apprend la recette ; la fabriquer une première fois aussi.

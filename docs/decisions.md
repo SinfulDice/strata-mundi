@@ -1147,3 +1147,44 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Atlas de l'interface 2048 × 1024, taille des icônes réduite si elles ne tiennent plus.
 - Wiki : les blocs générés sont des lignes de la page de leur matériau, sauf s'ils ont leur propre texte.
 - **Tests (J16a)** : `core/{shape,families}/tests.rs`, `core/updates/forms_tests.rs`, `client/mesher/shapes_tests.rs`, `client/ui/widgets/tabs.rs`, `server/game/family_tests.rs`. Scène `assets/scenes/block_families.ron`, captures `screenshots/v0.3-block-families-{ultra,ds}.png` et `v0.3-block-families-inventory-{ultra,ds}.png`.
+
+## D134 — Menuiserie et meubles : des formes de plus (v0.3, jalon 16b)
+
+- Porte, trappe, portillon, barrière, échelle, panneau, chaise, table, étagère, bibliothèque et tapis sont des `block_forms/` ; `block_families/wood.ron` les donne aux cinq essences. Chaîne et pot de fleurs sont de simples blocs. Nouvelle variante `Shape::Model(Model)` : une liste fixe de boîtes par état, sans allocation.
+- **304 blocs posables, 3 437 états.** Tout reste un identifiant par état : rien à lire à côté du bloc pour dessiner ou heurter.
+- **Pas de porte en fer** : elle ne s'ouvre qu'avec un signal, qui n'existe pas encore. À ajouter avec la mécanique (même `FormKind::Door`, un drapeau « pas à la main »).
+- Forme `icon` : l'objet de porte, d'échelle, de panneau, de pot et de chaîne montre une image plate, plus lisible qu'un cube minuscule.
+- Un tapis (1/16) se monte toujours, même sans l'option « monter les demi-blocs » : sinon il arrêterait le joueur.
+- Barrières et portillons fermés arrêtent les corps sur 1,5 bloc (`barrier()`), mais se visent et se dessinent à leur taille.
+
+## D135 — Portes en deux moitiés (v0.3, jalon 16b)
+
+- Les deux moitiés sont le même objet, dans deux états. **La moitié cassée rend la porte ; l'autre disparaît sans butin** (`settle_doors`, juste après `settle_beds`, à chaque suite de changements : casse, marteau, feu, appui perdu). Un feu qui prend une moitié ne rend rien.
+- Seule la moitié basse demande un sol. Les portes sont rigides pour l'intégrité structurelle : elles ne tombent pas en blocs.
+- Charnière choisie à la pose : contre la porte voisine (paire), sinon contre le côté plein, sinon du côté visé. Une paire s'ouvre d'un seul clic si les deux battants sont dans le même état.
+- Rien ne s'ouvre ni ne se ferme si un battant se refermait sur un joueur.
+- `WorldAction::UseBlock` porte le point visé (`at`) : la place de l'étagère. **`PROTOCOL_VERSION` 19.** Un clic refusé renvoie la case visée.
+- Le client ne prédit pas l'ouverture (un aller-retour, imperceptible en solo). Tenir « utiliser » sur un bloc utilisable ne pose plus de bloc contre lui après 0,25 s.
+
+## D136 — Panneaux : du texte brut (v0.3, jalon 16b)
+
+- `SignText` : 4 lignes de 18 caractères, dans les données de la case (`strata:sign_text`). Le serveur coupe, retire les caractères de contrôle, invisibles ou qui changent le sens de lecture, et recommence à la lecture d'une sauvegarde.
+- **Jamais interprété** : le texte n'entre ni dans Fluent ni dans le texte riche. Dessin caractère par caractère ; saisie dans des champs de texte simples.
+- Écrire demande que le serveur ait ouvert ce panneau à ce joueur (`SignOpened`), la portée et le droit de casser le bloc : en aventure, on lit seulement.
+- Dessin : chaque glyphe de la police pixel devient quelques rectangles d'encre dans le tuyau des modèles, calculés une fois par texte tant qu'il est proche. Pas d'atlas ni de passe en plus. Toujours la police pixel, même avec la police lisible (vectorielle). Lu de face seulement, comme le modèle d'un ancien panneau de Minecraft.
+- Réglage « Panneaux lisibles » (`sign_distance`, 0 à 48 blocs, 0 = coupé).
+
+## D137 — S'asseoir, poser, planter (v0.3, jalon 16b)
+
+- **Chaise** : `Seat` dans le contrôle du joueur ; le corps est tenu par le serveur, le client ne prédit rien (comme en barque). Saut, accroupi, dégât, chaise cassée, téléportation, barque, spectateur : debout, à la place d'avant si elle est libre, sinon sur l'assise. La sauvegarde écrit toujours le joueur **debout**.
+- **Étagère et pot** : un `BlockEntity` sans écran ; un clic pose un objet ou reprend celui de la place visée. L'objet garde usure et données. Casse, feu et appui perdu passent par la règle commune des conteneurs : le contenu tombe une fois. Le dépôt rapide les ignore. En aventure, on n'y touche pas.
+- Le pot accepte le tag `strata:potted_plants` ; un pack y ajoute ses plantes.
+- `ServerMessage::BlockShows` décrit ce que montre une case (texte ou objets), envoyé après sa colonne puis à chaque changement ; le client l'oublie avec la colonne et ne dessine rien si le bloc n'a plus la bonne forme. Objets montrés limités par `item_distance`.
+- Correction au passage : l'image des objets plats au sol était coupée en deux moitiés inversées, et ses tranches montraient des bouts d'image.
+
+## D138 — Progrès et découverte de la décoration (v0.3, jalon 16b)
+
+- Cinq progrès dans l'onglet Survie : porte posée, chaise, panneau écrit, étagère pleine, pot planté (critère `Furnish(Sit | WriteSign | FillShelf | PotPlant)`). Leurs récompenses **apprennent les recettes** suivantes, pour que la menuiserie se découvre sans wiki.
+- Sons `open` et `close` dans les `sound_sets/` ; la moitié haute d'une porte est muette.
+- **Tests (J16b)** : `core/updates/joinery_tests.rs`, `core/families/tests.rs`, `core/sign_text.rs`, `core/physics/body_tests.rs`, `server/game/{joinery,seat,sign,shelf}_tests.rs`, `server/persistence_furniture_tests.rs`, `client/{sign_ink,world/displays,screens/sign,prediction,audio}` . Scène `assets/scenes/furniture.ron`, captures `screenshots/v0.3-furniture-{ultra,ds}.png` et `v0.3-sign-edit-{ultra,ds}.png`.
+- **Vu à l'écran, non corrigé** : l'eau laisse un trou sec autour de chaque forme non pleine (pas de bloc inondé) ; le feu posé sur une dalle basse flotte un demi-bloc plus haut.

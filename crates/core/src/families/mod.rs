@@ -5,6 +5,9 @@
 
 mod defs;
 mod expand;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod joinery_tests;
 mod make;
 mod names;
 #[cfg(test)]

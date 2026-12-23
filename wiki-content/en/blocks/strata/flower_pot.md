@@ -20,4 +20,4 @@ A potted cactus stings nobody.
 
 ## Discovery in game
 
-The recipe is learnt with the first terracotta.
+The advancement “A short break” teaches the recipe; so does crafting it once.

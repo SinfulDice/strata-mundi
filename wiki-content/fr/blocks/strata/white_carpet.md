@@ -20,4 +20,4 @@ Loin des cheminées, de préférence.
 
 ## Découverte en jeu
 
-La recette s'apprend avec la première laine.
+Le progrès « Main verte » apprend la recette ; la fabriquer une première fois aussi.

@@ -4,5 +4,8 @@ Advancement(
     parent: "strata:workbench",
     icon: "strata:oak_door",
     criteria: [Place(Tag("strata:doors"))],
-    reward: Reward(experience: 5),
+    reward: Reward(
+        experience: 5,
+        recipes: ["strata:oak_trapdoor", "strata:oak_fence", "strata:oak_fence_gate", "strata:oak_ladder", "strata:oak_sign", "strata:oak_chair"],
+    ),
 )

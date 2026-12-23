@@ -10,7 +10,7 @@ use strata_client::settings::{GraphicsSettings, Preset};
 use strata_protocol::commands::{COMMANDS, CommandSpec, Runs};
 
 /// Mechanics pages, by text key (`mechanics/<name>`).
-const MECHANICS: [&str; 28] = [
+const MECHANICS: [&str; 29] = [
     "world-generation",
     "fluids",
     "fire",
@@ -39,6 +39,7 @@ const MECHANICS: [&str; 28] = [
     "starting-camp",
     "advancements",
     "building-blocks",
+    "joinery",
 ];
 
 pub fn pages(ctx: &Ctx<'_>) -> Vec<Page> {

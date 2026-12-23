@@ -4,7 +4,7 @@ Des planches de chêne garnies de livres colorés. Empilées, les bibliothèques
 
 ## Obtention
 
-Dans l'inventaire créatif, onglet Construction.
+À la grille : trois **planches de chêne**, trois **livres**, trois planches. Les autres bois donnent chacun la leur.
 
 ## Comportement
 
