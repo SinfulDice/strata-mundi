@@ -182,6 +182,15 @@ impl Launcher for GameLauncher {
         crash::mark_seen(&path);
     }
 
+    fn open_folder(&self, folder: &std::path::Path) -> bool {
+        // Detached: some systems only answer once the window is closed.
+        let opened = open::that_detached(folder);
+        if let Err(error) = &opened {
+            tracing::warn!(%error, "could not open the folder");
+        }
+        opened.is_ok()
+    }
+
     fn resource_packs(&self) -> Vec<String> {
         content::available_resource_packs(&self.args.resource_packs_dir)
     }

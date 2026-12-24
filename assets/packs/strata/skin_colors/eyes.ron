@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_eyes",
+    order: 1,
+    colors: [
+        "#6b4526", "#3d2818", "#8a6a34", "#4f7d3a", "#2f6f7a", "#3f6fa8",
+        "#7fa3bd", "#6d7278", "#7a4f96", "#a8423a", "#c79a34",
+    ],
+)

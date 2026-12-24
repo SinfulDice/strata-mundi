@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_skin",
+    order: 0,
+    colors: [
+        "#f3d3b8", "#e8bd98", "#c78c62", "#b0764e", "#94603e", "#7c4d31",
+        "#643c27", "#4c2d1f", "#8fae7c", "#87a7c4", "#b796bd",
+    ],
+)

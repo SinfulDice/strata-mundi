@@ -41,6 +41,7 @@ mod seats;
 mod session;
 pub mod settings;
 pub mod sign_ink;
+pub mod skins;
 pub mod sky;
 mod sleep;
 mod stage;

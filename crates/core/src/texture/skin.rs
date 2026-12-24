@@ -98,6 +98,17 @@ pub fn paint_skin(
         return Err(format!("a skin has at most {MAX_LAYERS} layers"));
     }
     let mut image = RgbaImage::new(size.0, size.1, Rgba([0; 4]));
+    paint_layers(&mut image, colors, layers, (palette, swap, seed))?;
+    Ok(image)
+}
+
+/// Paints `layers` over `image`, as `paint_skin` does.
+pub fn paint_layers(
+    image: &mut RgbaImage,
+    colors: &BTreeMap<char, ColorRef>,
+    layers: &[SkinLayer],
+    (palette, swap, seed): (&Palette, &BTreeMap<String, String>, u64),
+) -> Result<(), String> {
     for (index, layer) in layers.iter().enumerate() {
         let painter = Painter {
             palette,
@@ -105,10 +116,10 @@ pub fn paint_skin(
             seed: seed ^ u64::from(noise::hash(seed, index as i32, 0)),
         };
         layer
-            .paint(&mut image, colors, &painter)
+            .paint(image, colors, &painter)
             .map_err(|message| format!("layer {}: {message}", index + 1))?;
     }
-    Ok(image)
+    Ok(())
 }
 
 pub fn check_size((width, height): (u32, u32)) -> Result<(), String> {
@@ -122,6 +133,14 @@ pub fn check_size((width, height): (u32, u32)) -> Result<(), String> {
 }
 
 impl SkinLayer {
+    /// The ramp it takes its colours from; drawings name theirs in the recipe's `colors`.
+    pub fn ramp(&self) -> Option<&str> {
+        match self {
+            Self::Fill { ramp, .. } | Self::Cube { ramp, .. } => Some(ramp),
+            Self::Drawing { .. } => None,
+        }
+    }
+
     fn paint(
         &self,
         image: &mut RgbaImage,

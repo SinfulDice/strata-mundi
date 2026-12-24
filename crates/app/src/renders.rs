@@ -56,7 +56,7 @@ pub fn render_worn(content: &Content, dir: &Path) -> anyhow::Result<()> {
         };
         let mut image = RgbaImage::new(width * 2, height, Rgba([0; 4]));
         for (place, yaw) in [(0, WORN_TURN), (width, 180.0 + WORN_TURN)] {
-            let side = portrait(content, &[(slot, item.into())], yaw, WORN_SIZE);
+            let side = portrait(content, None, &[(slot, item.into())], yaw, WORN_SIZE);
             image.draw(&side.context("no model of the player")?, place, 0);
         }
         write_png(&image_path(dir, id), &image)?;
@@ -133,6 +133,8 @@ pub fn render_biomes(
             cracks: Vec::new(),
             held_light: 0,
             sign_font: None,
+            skin: None,
+            menu: None,
         };
         let path = image_path(dir, &biome.id);
         capture(content, &mut world, &view, &path)

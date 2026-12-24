@@ -15,10 +15,11 @@ const MIDDLE: f32 = 0.99;
 /// Seen from a little above.
 const TILT: f32 = 12.0;
 
-/// `yaw`: degrees the viewer has turned around them, 0 in front of them. `None` if the
-/// packs have no model of the player.
+/// `skin`: instead of that of the packs. `yaw`: degrees the viewer has turned around them,
+/// 0 in front of them. `None` if the packs have no model of the player.
 pub fn portrait(
     content: &Content,
+    skin: Option<&RgbaImage>,
     worn: &[(EquipSlot, SeenItem)],
     yaw: f32,
     size: (u32, u32),
@@ -28,9 +29,10 @@ pub fn portrait(
     let layers = content.worn_looks.over(worn, id).map(Worn::from).collect();
     outfit.wear(layers, 0.0, content, id);
     let worn = outfit.layers().iter().map(|worn| (worn.rig, worn.skin));
-    let models: Vec<_> = (std::iter::once((id, body.skin)).chain(worn))
-        .filter_map(|(rig, skin)| Some((content.rigs.get(rig)?, content.skins.get(skin)?)))
-        .collect();
+    let worn =
+        worn.filter_map(|(rig, skin)| Some((content.rigs.get(rig)?, content.skins.get(skin)?)));
+    let skin = skin.or_else(|| content.skins.get(body.skin))?;
+    let models: Vec<_> = std::iter::once((body, skin)).chain(worn).collect();
     let mut state = AnimationState::new(0);
     state.advance(&body.motion, &AnimationInput::default(), 0.0);
     let mut pose = Vec::new();
@@ -68,7 +70,7 @@ mod tests {
                 (content.items.get(id).unwrap().equip.unwrap(), id.into())
             })
             .collect();
-        portrait(content, &worn, yaw, (96, 160)).unwrap()
+        portrait(content, None, &worn, yaw, (96, 160)).unwrap()
     }
 
     /// Whether each pixel is painted.

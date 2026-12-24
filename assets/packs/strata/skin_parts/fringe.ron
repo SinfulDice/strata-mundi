@@ -1,0 +1,30 @@
+// A side parting and a fringe over the forehead.
+SkinPart(
+    kind: Hair,
+    order: 0,
+    colors: {
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+        'k': ("player_hair", 3),
+    },
+    layers: [
+        Fill(at: (8, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (18, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 7), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (0, 13), rows: ["ihhi", "hi"]),
+        Drawing(at: (20, 13), rows: ["ihhi", "..ih"]),
+        Drawing(at: (8, 8), rows: ["hihhijhh", "jhijhhji", "hjj..jji"]),
+        Drawing(at: (25, 15), rows: [".hjhi."]),
+        Fill(at: (40, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 0), rows: ["...j....", "..jk....", "...j.k..", "..jk....", "...j....", "..j..k..", "...jk...", "....j..."]),
+        Fill(at: (32, 8), size: (7, 4), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (49, 8), size: (7, 4), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (56, 8), size: (8, 6), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (32, 12), rows: ["jhhij", ".hjh", "..h"]),
+        Drawing(at: (51, 12), rows: ["jihhj", ".hjh.", "..h.."]),
+        Drawing(at: (56, 14), rows: ["jhihhjih", ".hj.ihh."]),
+        Drawing(at: (40, 8), rows: ["hijhkhhi", "jh.ihkjh", "h....ihj", ".......h"]),
+    ],
+)

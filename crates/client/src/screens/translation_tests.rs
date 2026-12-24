@@ -167,6 +167,7 @@ mod tests {
         keys.extend(super::CODE_KEYS.iter().map(|k| (*k).to_owned()));
         keys.extend(key_translation_keys());
         keys.extend(super::super::options::translation_keys());
+        keys.extend(super::super::skin::translation_keys(&content));
         keys.extend(crate::debug_overlay::translation_keys());
         keys.extend(super::super::console::translation_keys());
         keys.extend(content.survival.death_message_keys());

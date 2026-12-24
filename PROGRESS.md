@@ -16,7 +16,7 @@
 - [ ] J2 — Modèle du joueur
   - [x] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
   - [x] J2b — Armure, sac à dos, cape et accessoires visibles
-  - [ ] J2c — Skins : PNG documenté, éditeur simple en jeu
+  - [x] J2c — Skins : PNG documenté, éditeur simple en jeu
   - [ ] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
 - [ ] J4 — IA comportementale
@@ -57,8 +57,7 @@ Aucun.
 ### v0.4 — Créatures
 
 - **Modèles articulés (J1, D158, D159, D162)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
-- **J2c, skins** : places de la peau dans `docs/guide-textures.md`. `CreaturePipeline::set_custom_skin` écrit la peau choisie dans sa place réservée ; à rappeler après chaque `load`, qui l'oublie. `show_body` et `show_hands` prennent `rig.skin` : y mettre `frame.custom_skin` quand il existe. Couleurs : rampes `player_*`. L'aperçu de l'éditeur peut venir de `avatar::portrait` (sans carte graphique) : il prend `rig.skin`, lui ajouter une peau choisie, et la compter dans `Screens::portrait` (ce qui décide de le redessiner).
-- **J2d, cosmétiques** (D163) : remplir `SeenItem` (`item` = l'apparence choisie, `tint` = la teinture) dans `ClientInventory::seen_worn` ; tout le reste suit (corps, manches, mobs), sauf `rig::draw`, qui ignore encore la teinte. Vêtements et chapeaux : fichiers `worn_looks/`, sans code. Le portrait ne montre pas les objets en main ; coiffe déjà peinte dans la couche du dessus de la tête.
+- **J2d, cosmétiques** (D163) : remplir `SeenItem` (`item` = l'apparence choisie, `tint` = la teinture) dans `ClientInventory::seen_worn` ; tout le reste suit (corps, manches, mobs), sauf `rig::draw`, qui ignore encore la teinte. Vêtements et chapeaux : fichiers `worn_looks/`, sans code. Le portrait ne montre pas les objets en main, et l'aperçu de l'écran Apparence (`screens/skin/`, D164) aucun équipement ; coiffe déjà peinte dans la couche du dessus de la tête.
 - **À essayer en jeu (J2a, J2b)** : le ressenti (vitesse de la caméra, balancement, coups, cape) n'a été vu que sur des images fixes.
 - **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).
 - **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : `ClientEntities::resize` ; il manque l'échelle dans le protocole et une boîte de visée à la même taille. Grosse tête : modèle séparé (D162).

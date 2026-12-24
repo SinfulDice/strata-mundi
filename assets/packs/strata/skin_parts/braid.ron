@@ -1,0 +1,29 @@
+// Combed back into a braid that falls between the shoulders.
+SkinPart(
+    kind: Hair,
+    order: 4,
+    colors: {
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+        'k': ("player_hair", 3),
+        'u': ("player_scarf", 1),
+        'v': ("player_scarf", 0),
+    },
+    layers: [
+        Fill(at: (8, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (18, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 7), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (8, 8), rows: ["hiijjiih", "ij....ji", "h......h"]),
+        Fill(at: (40, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 0), rows: ["k.ij.ik.", ".kij.jk.", "k.ij.ik.", ".kij.jk.", "k.ijjk..", "..kjjk..", "...jj...", "...hh..."]),
+        Fill(at: (32, 8), size: (5, 3), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (51, 8), size: (5, 3), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (56, 8), size: (8, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (32, 11), rows: ["jhhi", ".j"]),
+        Drawing(at: (52, 11), rows: ["ihhj", "..j."]),
+        Drawing(at: (56, 13), rows: [".jhiihj.", "..hjjh..", "..jhhj.."]),
+        Drawing(at: (42, 20), rows: [".ihk.", ".kjh.", ".hij.", ".ihk.", ".kjh.", ".hij.", ".uvu.", "..h.."]),
+    ],
+)

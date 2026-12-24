@@ -233,3 +233,4 @@ wiki-mechanic-building-blocks = Building blocks: slabs, stairs, walls and bricks
 wiki-mechanic-joinery = Joinery and furniture: doors, fences, signs, chairs, shelves
 wiki-station-banner-loom = Banner patterns, with a dye
 wiki-mechanic-colours = Colours: dyes, dyed blocks, banners, paintings
+wiki-mechanic-appearance = Appearance: editor, PNG pictures, template to paint

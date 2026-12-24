@@ -130,9 +130,10 @@ impl CreaturePipeline {
     }
 
     /// Shows a picture chosen while playing: `frame.custom_skin` is then its skin. One
-    /// larger than a pack's skins may be is refused.
-    pub fn set_custom_skin(&mut self, gpu: &Gpu, image: &RgbaImage) {
-        let Some(models) = &self.models else {
+    /// larger than a pack's skins may be is refused. `None`: back to that of the packs.
+    pub fn set_custom_skin(&mut self, gpu: &Gpu, image: Option<&RgbaImage>) {
+        self.frame.custom_skin = None;
+        let (Some(models), Some(image)) = (&self.models, image) else {
             return;
         };
         if let Some(place) = models.custom.place_of(image) {

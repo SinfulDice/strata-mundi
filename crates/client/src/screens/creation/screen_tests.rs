@@ -107,6 +107,7 @@ fn shared<'a>(
         knowledge: None,
         places: Default::default(),
         progress: None,
+        wardrobe: Box::leak(Box::new(crate::skins::Wardrobe::new(Default::default()))),
         effects,
     }
 }

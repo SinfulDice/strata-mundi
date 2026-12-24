@@ -21,6 +21,9 @@ impl Session {
         if self.applied.sound != old.sound {
             self.audio.apply_settings(&self.applied.sound);
         }
+        if self.applied.skin != old.skin {
+            self.show_skin();
+        }
         self.launcher.configure(&self.applied);
         self.refresh_generation();
         if self.applied.game.resource_packs != old.game.resource_packs {
@@ -39,6 +42,15 @@ impl Session {
             let name = (self.applied.game).player_name(&self.content.translations, language);
             world.connection.send(ClientMessage::PlayerName(name));
         }
+    }
+
+    /// Puts the look the player chose on their model; needed after each
+    /// `Renderer::load_creatures`.
+    pub(super) fn show_skin(&mut self) {
+        let wardrobe = &mut self.screens.wardrobe;
+        wardrobe.put_on(&self.applied.skin, &self.content);
+        let worn = wardrobe.worn().map(AsRef::as_ref);
+        self.renderer.creatures.set_custom_skin(&self.gpu, worn);
     }
 
     /// World types and the map source, with the generation threads just set.
@@ -85,6 +97,7 @@ impl Session {
                 .set_texture_filtering(&self.gpu, textures, filtering);
             self.renderer
                 .load_creatures(&self.gpu, &self.content, g.max_texture_size);
+            self.show_skin();
         }
         if g.lighting != before.lighting {
             self.set_lighting(g.lighting);

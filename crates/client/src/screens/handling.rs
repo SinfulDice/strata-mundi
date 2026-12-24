@@ -21,7 +21,9 @@ pub struct Handled {
 }
 
 /// Widgets showing a window over longer content (world list, item grid, settings rows).
-const SCROLLERS: [&str; 6] = ["list", "items", "options", "layers", "biomes", "chest"];
+const SCROLLERS: [&str; 8] = [
+    "list", "items", "options", "layers", "biomes", "chest", "skins", "parts",
+];
 
 pub(super) const MOVES: [(Action, Direction); 4] = [
     (Action::MenuUp, Direction::Up),
@@ -59,6 +61,9 @@ impl Screens {
         self.refresh_labels(content);
         self.follow_inventory(game.as_deref_mut(), content);
         self.follow_death(game.as_deref());
+        if let Some(Menu::Skin(state)) = self.stack.last_mut() {
+            state.advance(frame_seconds);
+        }
         if self.in_world && self.stack.is_empty() {
             if let Some(game) = game.as_deref_mut().filter(|g| g.cinematic.is_some()) {
                 return skip_cinematic(input, game);

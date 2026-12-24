@@ -8,14 +8,19 @@ use crate::render::{
     CrackDraw, Gpu, GpuError, OFFSCREEN_FORMAT, OffscreenTarget, ReadbackError, RenderOptions,
     Renderer, Target, TextureFiltering,
 };
-use crate::settings::{GraphicsSettings, Lighting, ParticleMode};
+pub use crate::screens::SkinTab;
+use crate::screens::{Screens, UiFrame};
+use crate::settings::{GraphicsSettings, Lighting, ParticleMode, Settings};
 use crate::sign_ink::SignInk;
+use crate::skins::Wardrobe;
 use crate::sky::{SkyFrame, sky_openness};
+use crate::ui::UiAssets;
 use crate::view_camera::body_hides;
 use crate::world::ClientWorld;
 use std::fs::File;
 use std::io::BufWriter;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
@@ -60,6 +65,47 @@ pub struct View {
     pub held_light: u8,
     /// The pixel font, for what is written on signs.
     pub sign_font: Option<Font>,
+    /// The player's own look; that of the packs if none.
+    pub skin: Option<Arc<RgbaImage>>,
+    pub menu: Option<MenuShot>,
+}
+
+/// The skin screen drawn over the capture.
+pub struct MenuShot {
+    pub tab: SkinTab,
+    pub ui: UiAssets,
+    pub settings: Settings,
+    /// The skins folder.
+    pub skins: PathBuf,
+}
+
+impl MenuShot {
+    fn draw(
+        &self,
+        gpu: &Gpu,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &OffscreenTarget,
+        content: &Content,
+    ) {
+        let mut screens = Screens::new(
+            gpu,
+            OFFSCREEN_FORMAT,
+            self.ui.clone(),
+            content,
+            self.settings.clone(),
+            PathBuf::new(),
+            Wardrobe::new(self.skins.clone()),
+        );
+        screens.show_skins(self.tab, content);
+        let frame = UiFrame {
+            encoder,
+            view: &target.view,
+            size: target.size,
+            debug: &[],
+            subtitles: &[],
+        };
+        screens.draw(gpu, frame, content, None);
+    }
 }
 
 /// Particles frozen at one moment: a block broken at the start, then `seconds` of
@@ -166,6 +212,8 @@ pub fn render_image(
         view.graphics.item_distance,
     ));
     renderer.load_creatures(&gpu, content, view.graphics.max_texture_size);
+    let skin = view.skin.as_deref();
+    renderer.creatures.set_custom_skin(&gpu, skin);
     let seen = CreatureView::new(content, camera, view.size, &view.graphics);
     world.show_creatures(&seen, &mut renderer.creatures.frame);
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());
@@ -233,6 +281,9 @@ pub fn render_image(
         camera,
         None,
     );
+    if let Some(menu) = &view.menu {
+        menu.draw(&gpu, &mut encoder, &target, content);
+    }
     Ok(target.read(&gpu, encoder)?)
 }
 

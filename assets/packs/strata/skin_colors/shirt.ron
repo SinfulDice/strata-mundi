@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_shirt",
+    order: 3,
+    colors: [
+        "#f0ece0", "#8f8a80", "#3c3a3c", "#a8483c", "#c98a3c", "#d8bd5a",
+        "#6f8f4c", "#4c8a80", "#4c6fa0", "#75548c", "#c98298",
+    ],
+)

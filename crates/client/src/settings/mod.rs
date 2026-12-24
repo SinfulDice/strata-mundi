@@ -8,6 +8,7 @@ mod graphics;
 mod graphics_modes;
 mod interface;
 mod preset;
+mod skin;
 mod sound;
 
 pub use api::GraphicsApi;
@@ -20,6 +21,7 @@ pub use graphics::{
     VERTICAL_DISTANCE, Vegetation, default_worker_threads,
 };
 pub use interface::{CAMERA_DISTANCE, ColorFilter, FontChoice, InterfaceSettings, MAX_SCALE};
+pub use skin::{SkinChoice, SkinSettings};
 pub use sound::{MusicFrequency, SoundSettings, SpatialAudio, VOLUME};
 
 use serde::{Deserialize, Serialize};
@@ -36,6 +38,7 @@ pub struct Settings {
     pub controls: ControlSettings,
     pub game: GameSettings,
     pub sound: SoundSettings,
+    pub skin: SkinSettings,
 }
 
 impl Default for Settings {
@@ -47,6 +50,7 @@ impl Default for Settings {
             controls: ControlSettings::default(),
             game: GameSettings::default(),
             sound: SoundSettings::default(),
+            skin: SkinSettings::default(),
         }
     }
 }

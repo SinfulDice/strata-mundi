@@ -1,0 +1,11 @@
+// No hair, hardly a shadow of it.
+SkinPart(
+    kind: Hair,
+    order: 5,
+    colors: {
+        'n': ("player_skin", 1),
+    },
+    layers: [
+        Drawing(at: (8, 0), rows: ["........", ".n..n...", "...n..n.", ".n...n..", "..n....n", "n...n...", "..n...n.", ".....n.."]),
+    ],
+)

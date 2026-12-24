@@ -41,6 +41,8 @@ pub struct ClientConfig {
     pub settings_path: PathBuf,
     /// Where pieces of music are rendered once and kept.
     pub music_cache: PathBuf,
+    /// The player's own pictures.
+    pub skins: PathBuf,
     pub bench: Option<BenchConfig>,
     pub launcher: Box<dyn Launcher>,
     /// Start in this world directly (benchmarks, `--seed`) instead of the title screen.

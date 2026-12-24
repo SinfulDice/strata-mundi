@@ -58,6 +58,7 @@
     "zombie_tunic": ["#4a3a4c", "#57465a", "#645268", "#716076"],
     "zombie_trousers": ["#33363f", "#3e424c", "#4a4e59", "#565b67"],
     "player_skin": ["#a4694c", "#bf8560", "#d39d76", "#e3b591"],
+    "player_eyes": ["#2b4437", "#3a5a4a", "#557b68"],
     "player_hair": ["#3b2119", "#4f2d20", "#643a28", "#7b4a32"],
     "player_shirt": ["#a89a7c", "#beb091", "#d0c4a6", "#dfd5ba"],
     "player_coat": ["#2c3f33", "#36503f", "#42614b", "#507259"],

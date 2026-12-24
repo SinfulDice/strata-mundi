@@ -70,6 +70,7 @@ impl Fixture {
             knowledge: None,
             places: Default::default(),
             progress: None,
+            wardrobe: &mut crate::skins::Wardrobe::new(Default::default()),
             effects: &mut Vec::new(),
         };
         let mut model = menu::model(&mut self.menu, shared);
@@ -109,6 +110,7 @@ impl Fixture {
             knowledge: None,
             places: Default::default(),
             progress: None,
+            wardrobe: &mut crate::skins::Wardrobe::new(Default::default()),
             effects: &mut Vec::new(),
         };
         let model = menu::model(&mut self.menu, shared);

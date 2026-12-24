@@ -37,6 +37,7 @@ use strata_core::font::FontSource;
 use strata_core::pack::{PackError, PackSet, read_ron};
 
 /// Every screen layout, one file each in `assets/ui/`.
+#[derive(Clone)]
 pub struct ScreenDefs {
     pub hud: ScreenDef,
     pub inventory: ScreenDef,
@@ -61,10 +62,11 @@ pub struct ScreenDefs {
     pub book: ScreenDef,
     pub sign: ScreenDef,
     pub advancements: ScreenDef,
+    pub skin: ScreenDef,
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 22] {
+    fn all(&self) -> [&ScreenDef; 23] {
         [
             &self.hud,
             &self.inventory,
@@ -88,11 +90,13 @@ impl ScreenDefs {
             &self.book,
             &self.sign,
             &self.advancements,
+            &self.skin,
         ]
     }
 }
 
 /// Interface files: theme, screen layouts and the fonts.
+#[derive(Clone)]
 pub struct UiAssets {
     pub theme: Theme,
     pub screens: ScreenDefs,
@@ -137,6 +141,7 @@ impl UiAssets {
             book: read("book")?,
             sign: read("sign")?,
             advancements: read("advancements")?,
+            skin: read("skin")?,
         };
         let theme = read_or_report(&ui_dir.join("theme.ron"), errors);
         let font = FontSource::load(packs, "pixel", errors);

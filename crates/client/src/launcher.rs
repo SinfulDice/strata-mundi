@@ -62,6 +62,8 @@ pub trait Launcher {
     fn unreported_crash(&self) -> bool;
     /// Opens a pre-filled report of that crash in the browser (`report`), or forgets it.
     fn settle_crash(&mut self, report: bool);
+    /// Shows a folder in the system's own window; `false` if it has none.
+    fn open_folder(&self, folder: &std::path::Path) -> bool;
     /// Resource packs that can be enabled, by folder name.
     fn resource_packs(&self) -> Vec<String>;
     /// Packs and interface files read again from disk, with the `enabled` resource packs

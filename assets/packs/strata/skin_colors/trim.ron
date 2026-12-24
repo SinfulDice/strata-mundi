@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_scarf",
+    order: 5,
+    colors: [
+        "#ece6d6", "#77747a", "#2c2b30", "#c23a34", "#d98f3a", "#e2c452",
+        "#5f9440", "#3f8f8c", "#4468a8", "#7a4f98", "#cf7f98",
+    ],
+)

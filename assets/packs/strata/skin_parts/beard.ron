@@ -1,0 +1,26 @@
+// A full beard, its volume in the second layer.
+SkinPart(
+    kind: Face,
+    order: 3,
+    colors: {
+        'o': ("player_skin", 0),
+        'n': ("player_skin", 1),
+        'm': "#8f4a3c",
+        'w': "#efe9dc",
+        'e': ("player_eyes", 1),
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+    },
+    layers: [
+        Drawing(at: (9, 12), rows: ["we..ew", "..oo..", ".nmmn."]),
+        Drawing(at: (8, 13), rows: ["h......h", "ihiijhih", "hijhhiji"]),
+        Drawing(at: (10, 14), rows: ["jmmj"]),
+        Drawing(at: (4, 13), rows: ["..ih", ".hih", ".jhi"]),
+        Drawing(at: (16, 13), rows: ["hi..", "hih.", "ihj."]),
+        Drawing(at: (40, 13), rows: ["h......h", "ih.ii.hi", "jhiihhij"]),
+        Drawing(at: (38, 14), rows: [".h", "hi"]),
+        Drawing(at: (48, 14), rows: ["h.", "ih"]),
+        Fill(at: (48, 4), size: (8, 4), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+    ],
+)

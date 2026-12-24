@@ -3,15 +3,36 @@
 
 use super::Screens;
 use super::menu::Menu;
+use super::skin::LOOK_SIZE;
 use crate::avatar::portrait;
 use crate::inventory::ClientInventory;
 use crate::render::Gpu;
 use crate::ui::{ICON_SIZE, PORTRAIT_SIZE, Rect, UiAtlas};
-use strata_core::content::{Content, EquipSlot};
+use std::sync::Arc;
+use strata_core::content::{Content, EquipSlot, SeenItem};
 use strata_core::texture::RgbaImage;
 
 /// Degrees the portrait of the inventory is turned from the front, or from the back.
 const PORTRAIT_TURN: f32 = 25.0;
+
+/// What a portrait of the player is made from.
+pub(super) struct Portrait {
+    skin: Option<Arc<RgbaImage>>,
+    worn: Vec<(EquipSlot, SeenItem)>,
+    yaw: f32,
+    size: (u32, u32),
+}
+
+impl PartialEq for Portrait {
+    /// A skin is the same as long as it was not read or painted again.
+    fn eq(&self, other: &Self) -> bool {
+        let same_skin = match (&self.skin, &other.skin) {
+            (Some(one), Some(other)) => Arc::ptr_eq(one, other),
+            (one, other) => one.is_none() && other.is_none(),
+        };
+        same_skin && (&self.worn, self.yaw, self.size) == (&other.worn, other.yaw, other.size)
+    }
+}
 
 impl Screens {
     pub(super) fn upload_icon(&self, gpu: &Gpu, slot: usize, png: Option<&[u8]>) -> Option<Rect> {
@@ -48,32 +69,49 @@ impl Screens {
         }
     }
 
-    /// Draws the player into the atlas when their inventory shows and their clothes changed.
+    /// Draws the player into the atlas when a menu shows them and they changed.
     pub(super) fn upload_portrait(
         &mut self,
         gpu: &Gpu,
         content: &Content,
-        inventory: &ClientInventory,
+        inventory: Option<&ClientInventory>,
     ) {
-        let Some(Menu::Slots(state)) = self.stack.last() else {
+        let Some(wanted) = self.wanted_portrait(content, inventory) else {
             return;
         };
-        let worn = (EquipSlot::SEEN.into_iter().zip(inventory.seen_worn()))
-            .filter(|_| self.settings.graphics.worn_equipment)
-            .filter_map(|(slot, item)| Some((slot, item?)))
-            .collect();
-        let wanted = Some((worn, state.from_behind));
-        if self.portrait == wanted {
+        if self.portrait.as_ref() == Some(&wanted) {
             return;
         }
-        self.portrait = wanted;
-        let Some((worn, behind)) = &self.portrait else {
-            return;
-        };
-        let yaw = if *behind { 180.0 } else { 0.0 } + PORTRAIT_TURN;
-        if let Some(image) = portrait(content, worn, yaw, PORTRAIT_SIZE) {
+        let skin = wanted.skin.as_deref();
+        if let Some(image) = portrait(content, skin, &wanted.worn, wanted.yaw, wanted.size) {
             let place = UiAtlas::portrait_slot();
             (self.pipeline).write_atlas(gpu, place.x as u32, place.y as u32, &image);
+        }
+        self.portrait = Some(wanted);
+    }
+
+    fn wanted_portrait(
+        &mut self,
+        content: &Content,
+        inventory: Option<&ClientInventory>,
+    ) -> Option<Portrait> {
+        match (self.stack.last()?, inventory) {
+            (Menu::Slots(state), Some(inventory)) => Some(Portrait {
+                skin: self.wardrobe.worn().cloned(),
+                worn: (EquipSlot::SEEN.into_iter().zip(inventory.seen_worn()))
+                    .filter(|_| self.settings.graphics.worn_equipment)
+                    .filter_map(|(slot, item)| Some((slot, item?)))
+                    .collect(),
+                yaw: if state.from_behind { 180.0 } else { 0.0 } + PORTRAIT_TURN,
+                size: PORTRAIT_SIZE,
+            }),
+            (Menu::Skin(state), _) => Some(Portrait {
+                skin: state.look(&mut self.wardrobe, &self.settings, content),
+                worn: Vec::new(),
+                yaw: state.yaw(),
+                size: LOOK_SIZE,
+            }),
+            _ => None,
         }
     }
 

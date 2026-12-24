@@ -76,6 +76,15 @@ Certaines choses en cachent d'autres (`unless`) : un sac à dos remplace le tiss
 
 **Le portrait** de l'inventaire est dessiné par le processeur, une seule fois à chaque changement, avec les mêmes modèles. Il ne montre pas les objets en main.
 
+### Son apparence
+
+Trois choix : celle du jeu, celle de l'**éditeur**, ou une **image** du dossier `skins/`. Le choix est dans `settings.toml` (`[skin]`).
+
+- **L'éditeur ne garde pas une image mais une description** : le nom de chaque pièce et les couleurs changées. La même description donne la même image partout. Le joueur choisit une couleur ; le jeu en tire toute la rampe, avec les écarts d'ombre et de lumière de la palette.
+- **Une image n'est jamais crue sur parole** : poids limité, signature, puis taille annoncée jugée *avant* de réserver la mémoire des pixels, puis recherche d'un trou dans la peau de base. Sinon, un petit fichier qui annonce 60 000 × 60 000 pixels suffirait à remplir la mémoire.
+- **Fichier disparu ou abîmé** : apparence du jeu et message dans l'écran ; le choix reste dans les réglages et revient avec le fichier.
+- **F6** relit les packs, donc repeint aussi l'apparence.
+
 ### Assis
 
 Le modèle est posé pour que ses yeux soient exactement aussi hauts que debout au pied de la chaise : s'asseoir ne fait pas monter la vue. S'il n'y a pas la place pour la tête, le jeu refuse avec un message.
@@ -104,6 +113,10 @@ Options → Interface : **Vue**, **Distance de la caméra** (2 à 8 blocs), **Ba
 | Poses des captures | `crates/client/src/avatar/shot.rs` |
 | Apparence de ce qui est porté | `crates/core/src/content/worn_look.rs`, `assets/packs/strata/worn_looks/` |
 | Portrait sans carte graphique | `crates/client/src/avatar/portrait.rs`, `crates/core/src/rig/draw.rs` |
+| Pièces et couleurs de l'éditeur | `crates/core/src/content/skin_maker.rs`, `assets/packs/strata/{skin_parts,skin_colors}/` |
+| Gabarit et guide | `crates/core/src/rig/sheet.rs` |
+| Dossier des images, apparence portée | `crates/client/src/skins/` |
+| Écran | `crates/client/src/screens/skin/`, `assets/ui/skin.ron` |
 | Objets en main | `crates/client/src/models/held.rs`, `crates/core/src/content/grip.rs` |
 | Dessin devant les yeux | `crates/client/src/render/uniforms.rs` |
 | État visible d'un joueur | `crates/protocol/src/player_view.rs` |

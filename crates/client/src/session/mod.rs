@@ -18,6 +18,7 @@ use crate::render::{Gpu, PostProcess, RenderOptions, Renderer, TextureFiltering,
 use crate::screens::Screens;
 use crate::settings::Settings;
 use crate::sign_ink::SignInk;
+use crate::skins::Wardrobe;
 use crate::sleep::SleepWatcher;
 use crate::stage::Stage;
 use crate::world::requested_view_distance;
@@ -84,6 +85,7 @@ impl Session {
             &config.content,
             config.settings,
             config.settings_path,
+            Wardrobe::new(config.skins),
         );
         let post = PostProcess::new(&gpu, surface.format());
         let audio = Audio::start(&config.content, &applied.sound, config.music_cache.clone());
@@ -113,6 +115,7 @@ impl Session {
         };
         session.screens.available_packs = session.launcher.resource_packs();
         session.refresh_generation();
+        session.show_skin();
         match config.start {
             Some(running) => session.enter_world(running)?,
             None => {

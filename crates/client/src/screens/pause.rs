@@ -17,6 +17,11 @@ impl ScreenModel for PauseModel<'_> {
                 self.shared.effects.extend(Effect::statistics());
                 return;
             }
+            "skin" => {
+                let opened = Effect::skins(self.shared.settings);
+                self.shared.effects.extend(opened);
+                return;
+            }
             "save_quit" => Effect::Action(UiAction::SaveAndQuit),
             _ => return,
         };

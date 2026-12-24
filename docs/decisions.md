@@ -1430,3 +1430,16 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Bâtons (v0.9)** : attache `Slung` en travers du dos ; prise par objet nommé dans `grips/`, sans nouvelle famille tant qu'aucun objet ne la demande.
 - **Corrections de J2a** : F3 donne la place du joueur et non celle de la caméra ; une cinématique ne tourne plus le corps et finit aux yeux ; l'option « Animation des créatures » ne fige pas le joueur ; deux seuils évitent que bras et corps alternent, et les bras ne se voient plus de face contre un mur ; les prises suivent la priorité des packs ; la tente arrête la caméra (`stops_camera`).
 - **Captures** : 14 vues `worn-*`, et l'inventaire. `player-sitting` refaite (modèle abaissé) ; les autres `player-*` et `creatures-*` ne changent que de 0 à 4 pixels, elles sont gardées.
+
+## D164 — Apparence du joueur : images et éditeur (v0.4, jalon 2c)
+
+- **Deux catégories de pack** : `skin_parts/` (pièces peintes l'une sur l'autre) et `skin_colors/` (rampes que le joueur recolore). Apparence seulement, donc ouvertes aux packs de ressources.
+- **Description, pas image** : `SkinDesign` garde des noms et des couleurs, moins de 1 Ko. Une pièce ou une couleur disparue des packs redevient la première de sa sorte.
+- **Une couleur choisie, une rampe déduite** : elle prend la place de la teinte du milieu, les autres gardent l'écart de la palette.
+- **Image refusée plutôt que réparée** : un trou dans la peau de base est annoncé avec son pixel. Le boucher en silence donnerait un résultat que le joueur ne comprend pas. Contrôles dans l'ordre : nom sans chemin, fichier ordinaire, 4 Mo, signature, taille annoncée (avant toute allocation), décodage, trous.
+- **Fichier absent** : apparence du jeu, choix gardé dans les réglages.
+- **Aucune image écrasée** : `template-2.png`, `skin-2.png`… Seul le guide, dans son sous-dossier, est remplacé.
+- **Multijoueur (v1.0), non codé** : la description voyage telle quelle ; le serveur bornera le nombre d'entrées et la longueur des noms. Une image voyagera une fois, désignée par son empreinte, demandée par ceux qui ne l'ont pas ; mêmes contrôles à la réception, taille limitée par le serveur, et réglage pour ne pas afficher celles des autres.
+- **Aperçu** sans équipement, dessiné par le processeur ; il ne tourne pas seul avec « Réduire les effets caméra ».
+- **`skins/player.ron`** reste une recette à part, qui répète la frange et la tenue de voyage : un pack peut remplacer l'une sans l'autre.
+- **Captures** : `--skin <image|nombre>` et `--skin-menu <choose|editor>`, images d'essai dans `docs/captures/skins/`.

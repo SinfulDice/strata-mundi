@@ -1,0 +1,20 @@
+// Bare skin, under every face and outfit.
+SkinPart(
+    kind: Body,
+    order: 0,
+    colors: {
+        'o': ("player_skin", 0),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 8, 8), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Cube(uv: (0, 16), size: (8, 12, 4), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Cube(uv: (0, 32), size: (3, 11, 4), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Cube(uv: (16, 32), size: (3, 11, 4), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Cube(uv: (32, 32), size: (4, 11, 4), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Cube(uv: (48, 32), size: (4, 11, 4), ramp: "player_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (4, 45), rows: ["...", "o.o"]),
+        Drawing(at: (11, 45), rows: ["...", "o.o"]),
+        Drawing(at: (20, 45), rows: ["...", "o.o"]),
+        Drawing(at: (27, 45), rows: ["...", "o.o"]),
+    ],
+)

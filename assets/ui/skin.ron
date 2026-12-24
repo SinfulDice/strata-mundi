@@ -1,0 +1,43 @@
+// What the player looks like: the portrait on the left (`LOOK_SIZE` in screens/skin), and
+// two tabs. « Choose »: the look of the packs, the one made here, or a picture of the skins
+// folder, 7 rows at once. « Editor »: a part of each kind (3 rows at once), then the colour
+// of one area.
+Screen(
+    root: [
+        Shade,
+        Panel(
+            id: "window",
+            anchor: Center,
+            at: (0, 0),
+            size: (316, 218),
+            children: [
+                Label(id: "title", anchor: TopLeft, at: (8, 6), text: "ui-skin-title"),
+                Tabs(id: "tabs", anchor: TopLeft, at: (94, 5), size: (214, 13)),
+                Image(id: "look", anchor: TopLeft, at: (8, 21), size: (80, 140)),
+                Slider(id: "turn", anchor: TopLeft, at: (8, 164), size: (62, 13)),
+                Button(id: "spin", anchor: TopLeft, at: (72, 164), size: (16, 13), text: "@spin"),
+                Group(id: "choose", children: [
+                    OptionList(id: "skins", anchor: TopLeft, at: (94, 21), size: (214, 91), row_height: 13),
+                    Label(id: "folder", anchor: TopLeft, at: (94, 115), text: "@folder", dim: true, wrap: Some(214)),
+                    Button(id: "open", anchor: TopLeft, at: (94, 144), size: (106, 15), text: "ui-skin-open"),
+                    Button(id: "refresh", anchor: TopLeft, at: (202, 144), size: (106, 15), text: "ui-skin-refresh"),
+                    Button(id: "template", anchor: TopLeft, at: (94, 162), size: (214, 15), text: "ui-skin-template"),
+                ]),
+                Group(id: "editor", children: [
+                    OptionList(id: "parts", anchor: TopLeft, at: (94, 21), size: (214, 39), row_height: 13),
+                    OptionList(id: "area", anchor: TopLeft, at: (94, 63), size: (214, 13), row_height: 13),
+                    Swatches(id: "swatches", anchor: TopLeft, at: (95, 77), size: (17, 17), columns: 12),
+                    Slider(id: "hue", anchor: TopLeft, at: (94, 96), size: (214, 13)),
+                    Slider(id: "saturation", anchor: TopLeft, at: (94, 111), size: (214, 13)),
+                    Slider(id: "brightness", anchor: TopLeft, at: (94, 126), size: (214, 13)),
+                    Button(id: "random", anchor: TopLeft, at: (94, 144), size: (106, 15), text: "ui-skin-random"),
+                    Button(id: "reset", anchor: TopLeft, at: (202, 144), size: (106, 15), text: "ui-skin-reset"),
+                    Button(id: "export", anchor: TopLeft, at: (94, 162), size: (214, 15), text: "ui-skin-export"),
+                ]),
+                Label(id: "message", anchor: TopLeft, at: (8, 181), text: "@message", dim: true, wrap: Some(226)),
+                Label(id: "problem", anchor: TopLeft, at: (8, 181), text: "@problem", wrap: Some(226), color: Some("problem")),
+                Button(id: "back", anchor: BottomRight, at: (-8, -5), size: (70, 16), text: "ui-back"),
+            ],
+        ),
+    ],
+)

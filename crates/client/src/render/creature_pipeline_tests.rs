@@ -61,10 +61,38 @@ fn a_custom_skin_is_drawn_from_its_own_place() {
     creatures.load(&gpu, &content, 0).unwrap();
     let skin = content.skins.get(SkinId::MISSING).unwrap();
     for _ in 0..2 {
-        gpu.guarded(|| creatures.set_custom_skin(&gpu, skin))
+        gpu.guarded(|| creatures.set_custom_skin(&gpu, Some(skin)))
             .unwrap();
         assert_eq!(creatures.frame.skins.len(), content.skins.len() + 1);
         let custom = creatures.frame.custom_skin.unwrap();
         assert_eq!(usize::from(custom.0), content.skins.len());
     }
+    creatures.set_custom_skin(&gpu, None);
+    assert_eq!(creatures.frame.custom_skin, None);
+}
+
+#[test]
+fn the_look_made_in_the_editor_comes_back_after_the_packs_are_read_again() {
+    use crate::settings::{SkinChoice, SkinSettings};
+    let gpu = card(MEGABYTE);
+    let format = wgpu::TextureFormat::Rgba8UnormSrgb;
+    let content = game();
+    let mut creatures =
+        Renderer::new(&gpu, format, &content.textures, TextureFiltering::default()).creatures;
+    let mut wardrobe = crate::skins::Wardrobe::new(Default::default());
+    let chosen = SkinSettings {
+        worn: SkinChoice::Made,
+        ..SkinSettings::default()
+    };
+    let mut looks = Vec::new();
+    for content in [content, game()] {
+        creatures.load(&gpu, &content, 0).unwrap();
+        assert_eq!(creatures.frame.custom_skin, None, "forgotten by `load`");
+        wardrobe.put_on(&chosen, &content);
+        let worn = wardrobe.worn().unwrap();
+        creatures.set_custom_skin(&gpu, Some(worn));
+        assert!(creatures.frame.custom_skin.is_some());
+        looks.push(worn.as_bytes().to_vec());
+    }
+    assert_eq!(looks[0], looks[1]);
 }

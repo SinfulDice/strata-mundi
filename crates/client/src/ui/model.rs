@@ -55,6 +55,10 @@ pub trait ScreenModel {
     fn color(&self, _id: &str) -> Option<Rgba> {
         None
     }
+    /// The colours to pick from.
+    fn swatches(&self, _id: &str) -> Vec<Rgba> {
+        Vec::new()
+    }
     /// The marks of a heading strip (`None`: not drawn).
     fn heading(&self, _id: &str) -> Option<Vec<HeadingMark>> {
         None

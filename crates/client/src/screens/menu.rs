@@ -11,6 +11,7 @@ use super::inventory::{InventoryModel, InventoryState};
 use super::journal::{JournalModel, JournalParts, JournalState, Place};
 use super::options::{OptionsModel, OptionsState};
 use super::pause::{CrashModel, NoticeModel, PauseModel};
+use super::skin::{SkinModel, SkinState};
 use super::slots::{SlotsModel, SlotsState};
 use super::title::TitleModel;
 use super::worlds::{ConfirmModel, WorldsModel};
@@ -19,6 +20,7 @@ use crate::gameplay::Gameplay;
 use crate::input::Action;
 use crate::inventory::ClientInventory;
 use crate::settings::Settings;
+use crate::skins::Wardrobe;
 use crate::ui::{Rect, ScreenDef, ScreenDefs, ScreenModel};
 use strata_core::content::Content;
 use strata_core::coords::BlockPos;
@@ -72,6 +74,8 @@ pub enum Menu {
     Book(super::book::BookState),
     /// A sign being written.
     Sign(super::sign::SignState),
+    /// What the player looks like.
+    Skin(SkinState),
 }
 
 impl Menu {
@@ -99,6 +103,7 @@ impl Menu {
             Self::Advancements(_) => &defs.advancements,
             Self::Book(_) => &defs.book,
             Self::Sign(_) => &defs.sign,
+            Self::Skin(_) => &defs.skin,
         }
     }
 
@@ -153,6 +158,10 @@ pub enum UiAction {
     Respawn,
     /// The statistics screen opened: ask the server for them.
     AskStatistics,
+    /// Lists the skins folder and puts the skin worn on again.
+    RefreshSkins,
+    OpenSkinFolder,
+    ExportSkinTemplate,
     WriteSign {
         pos: BlockPos,
         text: SignText,
@@ -191,6 +200,8 @@ pub struct Shared<'a> {
     pub places: Places<'a>,
     /// The progress tree, and whether the player is in creative (everything shows).
     pub progress: Option<(&'a strata_protocol::ProgressView, bool)>,
+    /// The player's own look.
+    pub wardrobe: &'a mut Wardrobe,
     pub effects: &'a mut Vec<Effect>,
 }
 
@@ -325,6 +336,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
             shared,
         }),
         Menu::Book(state) => Box::new(super::book::BookModel { state, shared }),
+        Menu::Skin(state) => Box::new(SkinModel { state, shared }),
         Menu::Sign(state) => Box::new(super::sign::SignModel { state, shared }),
         Menu::Advancements(state) => Box::new(super::advancements::AdvancementsModel {
             state,

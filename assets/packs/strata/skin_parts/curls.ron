@@ -1,0 +1,27 @@
+// Thick curls, round about the head.
+SkinPart(
+    kind: Hair,
+    order: 3,
+    colors: {
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+        'k': ("player_hair", 3),
+    },
+    layers: [
+        Fill(at: (8, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (18, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 7), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (8, 8), rows: ["hjihjihj", "ihj..hji", "j......h"]),
+        Fill(at: (40, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (32, 8), size: (8, 6), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (48, 8), size: (8, 6), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (56, 8), size: (8, 7), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 0), rows: ["jk.jk.jk", ".jh.jh.j", "k.jk.jk.", "jh.jh.jh", ".jk.jk.j", "h.jh.jh.", "jk.jk.jk", ".jh.jh.j"]),
+        Drawing(at: (32, 8), rows: ["jk.jk.jk", ".jh.jh.j", "k.jk.jk.", "jh.jh.jh", ".jk.jk.j", "h.jh.jh.", ".jk.j.j."]),
+        Drawing(at: (48, 8), rows: ["jk.jk.jk", ".jh.jh.j", "k.jk.jk.", "jh.jh.jh", ".jk.jk.j", "h.jh.jh.", ".j.jk.j."]),
+        Drawing(at: (56, 8), rows: ["jk.jk.jk", ".jh.jh.j", "k.jk.jk.", "jh.jh.jh", ".jk.jk.j", "h.jh.jh.", "jk.jk.jk", ".j.jh.j."]),
+        Drawing(at: (40, 8), rows: ["jkhjkhjk", "hjkhjhkj", "jh.kj.hj", "k......j"]),
+    ],
+)

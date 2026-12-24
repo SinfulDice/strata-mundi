@@ -11,6 +11,7 @@ use crate::mesher::MeshOptions;
 use crate::particles::{ParticleSystem, ParticleTable};
 use crate::render::{OffscreenTarget, Target};
 use crate::screens::UiAction;
+use crate::skins::SkinNote;
 use crate::sleep::{SleepEvent, SleepWatcher};
 use crate::stage::{InWorld, Stage, TitleScene};
 use crate::streaming::WorldView;
@@ -168,6 +169,23 @@ impl Session {
                         .connection
                         .send(ClientMessage::WriteSign { pos, text });
                 }
+                return Ok(());
+            }
+            UiAction::RefreshSkins => {
+                self.screens.wardrobe.refresh();
+                self.show_skin();
+                return Ok(());
+            }
+            UiAction::OpenSkinFolder => {
+                let wardrobe = &mut self.screens.wardrobe;
+                wardrobe.refresh();
+                if !self.launcher.open_folder(wardrobe.folder()) {
+                    wardrobe.note = Some(SkinNote::NotOpened);
+                }
+                return Ok(());
+            }
+            UiAction::ExportSkinTemplate => {
+                self.screens.export_skin_template(&self.content);
                 return Ok(());
             }
             UiAction::Respawn => {

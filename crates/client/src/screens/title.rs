@@ -29,6 +29,11 @@ impl ScreenModel for TitleModel<'_> {
         let effect = match id {
             "play" => Effect::Action(UiAction::ShowWorlds),
             "options" => Effect::Push(Menu::Options(Default::default())),
+            "skin" => {
+                let opened = Effect::skins(self.shared.settings);
+                self.shared.effects.extend(opened);
+                return;
+            }
             "quit" => Effect::Action(UiAction::Quit),
             _ => return,
         };

@@ -1,6 +1,7 @@
 use clap::Parser;
 use std::path::PathBuf;
 use strata_client::avatar::PlayerPose;
+use strata_client::screenshot::SkinTab;
 use strata_client::settings::{GraphicsApi, Preset};
 use strata_client::view_camera::ViewMode;
 use strata_core::generation::WorldgenSettings;
@@ -77,6 +78,15 @@ pub struct Args {
     /// Screenshot, with `--view`: blocks from their eyes to the camera.
     #[arg(long, value_name = "BLOCKS")]
     pub away: Option<f64>,
+
+    /// Screenshot: the look of the player, a file of the skins folder (`--data-dir`) or the
+    /// number of one made at random by the editor.
+    #[arg(long, value_name = "PNG|NUMBER")]
+    pub skin: Option<String>,
+
+    /// Screenshot: draws the skin screen over the capture, on this tab.
+    #[arg(long, value_name = "TAB", value_parser = parse_skin_tab)]
+    pub skin_menu: Option<SkinTab>,
 
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]
@@ -169,6 +179,14 @@ fn parse_numbers<T: std::str::FromStr, const N: usize>(text: &str) -> Result<[T;
     parts
         .try_into()
         .map_err(|_| format!("expected {N} comma-separated numbers"))
+}
+
+fn parse_skin_tab(text: &str) -> Result<SkinTab, String> {
+    match text {
+        "choose" => Ok(SkinTab::Choose),
+        "editor" => Ok(SkinTab::Editor),
+        _ => Err("expected `choose` or `editor`".into()),
+    }
 }
 
 fn parse_world_code(text: &str) -> Result<WorldgenSettings, String> {

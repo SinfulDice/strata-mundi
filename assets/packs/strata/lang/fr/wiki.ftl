@@ -233,3 +233,4 @@ wiki-mechanic-building-blocks = Blocs de construction : dalles, escaliers, muret
 wiki-mechanic-joinery = Menuiserie et meubles : portes, barrières, panneaux, chaises, étagères
 wiki-station-banner-loom = Motifs de bannière, avec une teinture
 wiki-mechanic-colours = Couleurs : teintures, blocs teints, bannières, tableaux
+wiki-mechanic-appearance = Apparence : éditeur, images PNG, modèle à peindre

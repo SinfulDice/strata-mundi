@@ -70,7 +70,7 @@ impl Avatar {
         let origin = feet - DVec3::Y * f64::from(sunk);
         let body = Drawn {
             rig: id,
-            skin: rig.skin,
+            skin: frame.custom_skin.unwrap_or(rig.skin),
             over: self.layers(0, around),
             pose,
             position: around.camera.relative(origin),
@@ -115,7 +115,7 @@ impl Avatar {
         }
         let hands = Drawn {
             rig: id,
-            skin: rig.skin,
+            skin: frame.custom_skin.unwrap_or(rig.skin),
             over: self.layers(1, around),
             pose: &pose,
             position: Vec3::ZERO,

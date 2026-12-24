@@ -1,0 +1,20 @@
+// Cut short, close to the head.
+SkinPart(
+    kind: Hair,
+    order: 1,
+    colors: {
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+    },
+    layers: [
+        Fill(at: (8, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (6, 3), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (18, 8), size: (6, 3), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (0, 11), rows: ["ihhij", ".ih"]),
+        Drawing(at: (19, 11), rows: ["jihhi", "..hi."]),
+        Drawing(at: (24, 13), rows: ["jhihhjih", ".j.hj.h."]),
+        Drawing(at: (8, 8), rows: ["jhihhijh", "h......h"]),
+    ],
+)

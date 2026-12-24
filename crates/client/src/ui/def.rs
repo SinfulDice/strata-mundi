@@ -171,6 +171,14 @@ pub enum Node {
         #[serde(default)]
         segments: Vec<(f32, String)>,
     },
+    /// Colours side by side, each clickable; `size` is that of one.
+    Swatches {
+        id: String,
+        anchor: Anchor,
+        at: (i32, i32),
+        size: (u32, u32),
+        columns: u32,
+    },
     /// A bevelled strip of the model's colour (a station's title band and work surface),
     /// else of `color` (by name among the theme's `bars`), else the light panel colour.
     Band {
@@ -230,6 +238,7 @@ impl Node {
             | Self::Gauge { at, .. }
             | Self::Band { at, .. }
             | Self::Heading { at, .. }
+            | Self::Swatches { at, .. }
             | Self::Tree { at, .. }
             | Self::Log { at, .. } => Some(*at),
         }
@@ -258,6 +267,7 @@ impl Node {
             | Self::Gauge { id, .. }
             | Self::Band { id, .. }
             | Self::Heading { id, .. }
+            | Self::Swatches { id, .. }
             | Self::Tree { id, .. }
             | Self::Log { id, .. } => Some(id),
         }

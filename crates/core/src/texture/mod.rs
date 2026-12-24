@@ -24,5 +24,6 @@ pub use isometric::shape_icon;
 pub use multi::{Connection, DEFAULT_FRAME_TIME, Frames, Layout, MAX_IMAGES};
 pub use recipe::{BASE_SIZE, ColorRef, Pattern, TextureRecipe};
 pub use skin::{
-    MAX_SKIN_SIDE, Rect, SkinLayer, SkinRecipe, check_size, paint_skin, unfold, unfolded_size,
+    MAX_SKIN_SIDE, Rect, SkinLayer, SkinRecipe, check_size, paint_layers, paint_skin, unfold,
+    unfolded_size,
 };

@@ -1,5 +1,5 @@
 use super::Rgba;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Colors from dark to light for one material, e.g. `"stone": ["#5c5c63", …]`.
@@ -31,6 +31,18 @@ impl<'de> Deserialize<'de> for HexColor {
     }
 }
 
+impl Serialize for HexColor {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let Rgba([r, g, b, a]) = self.0;
+        let alpha = if a == 255 {
+            String::new()
+        } else {
+            format!("{a:02x}")
+        };
+        serializer.serialize_str(&format!("#{r:02x}{g:02x}{b:02x}{alpha}"))
+    }
+}
+
 pub fn parse_hex(text: &str) -> Option<Rgba> {
     let digits = text.strip_prefix('#')?;
     if !matches!(digits.len(), 6 | 8) || !digits.is_ascii() {
@@ -48,6 +60,10 @@ impl Palette {
             self.ramps
                 .insert(name, colors.into_iter().map(|c| c.0).collect());
         }
+    }
+
+    pub fn set(&mut self, name: &str, ramp: Ramp) {
+        self.ramps.insert(name.to_owned(), ramp);
     }
 
     pub fn ramp(&self, name: &str) -> Option<&Ramp> {

@@ -1,0 +1,32 @@
+// Loose, down to the shoulder blades.
+SkinPart(
+    kind: Hair,
+    order: 2,
+    colors: {
+        'j': ("player_hair", 0),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+        'k': ("player_hair", 3),
+    },
+    layers: [
+        Fill(at: (8, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (18, 8), size: (6, 5), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 7), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (5, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (19, 8), size: (5, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (8, 8), rows: ["hihiihih", "jhi..ihj", "hj....jh", "h......h"]),
+        Fill(at: (40, 0), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 0), rows: ["...jj...", "..kj....", "...jk...", "...j....", "..kj....", "...jk...", "...j....", "..kjj..."]),
+        Fill(at: (32, 8), size: (6, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (50, 8), size: (6, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Fill(at: (56, 8), size: (8, 8), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 8), rows: ["ihj..hhi", "hj....jh", "h......i", "j......h", "h......j", "h......h", "j......i", "h......h"]),
+        Drawing(at: (28, 20), rows: ["hi....ih", "ih....hi", "jh....hj", "h......h", "j......j"]),
+        Fill(at: (40, 20), size: (8, 6), ramp: "player_hair", pattern: Noise(cells: (8, 4), octaves: 2)),
+        Drawing(at: (40, 26), rows: ["hijhhihj", ".jh.ihj.", "..j..h.."]),
+        Drawing(at: (24, 20), rows: ["..hi", "...h"]),
+        Drawing(at: (36, 20), rows: ["ih..", "h..."]),
+    ],
+)

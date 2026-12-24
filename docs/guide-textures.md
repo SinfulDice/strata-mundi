@@ -203,6 +203,41 @@ Skin(
 
 Le visage est à (8, 8). Les bras de la vue à la première personne utilisent les mêmes places. Le carré de 16 pixels à (48, 16) est réservé. Un pixel est peint ou transparent (alpha sous 128) : pas de demi-transparence. La peau de base ne doit pas avoir de trou.
 
+Ce PNG de pack change l'apparence **par défaut**. Pour sa propre apparence, pas besoin de pack : voir ci-dessous.
+
+### Sa propre apparence
+
+Menu principal ou pause → **Apparence**. Les images vont dans le dossier `skins/` des données du jeu ; son chemin est affiché à l'écran.
+
+- Format : PNG de **64 × 64** pixels, ou un multiple entier (128, 192, 256… jusqu'à 512 de côté), 4 Mo au plus, places du tableau ci-dessus.
+- La peau de base doit être entièrement peinte ; la couche du dessus peut être ajourée. Une image refusée est expliquée à l'écran (taille reçue, premier pixel transparent), et l'apparence du jeu est portée à la place.
+- **Créer un modèle à peindre** écrit `template.png` (64 × 64, une couleur par partie) et `guide/guide.png` (le même en grand, avec le nom de chaque face : [exemple](captures/skin-guide-fr.png)). **Exporter en PNG** part de ce qui est fait dans l'éditeur. Aucun des deux n'écrase une image existante, sauf l'ancien guide.
+
+### Ce que propose l'éditeur
+
+Coiffures, tenues et visages sont des fichiers de pack ; un pack de ressources peut en ajouter ou en remplacer.
+
+```ron
+// skin_parts/moustache.ron
+SkinPart(
+    kind: Face,          // Body, Face, Outfit ou Hair : peints dans cet ordre
+    order: 4,            // le plus petit est proposé en premier et porté par défaut
+    colors: { 'h': ("player_hair", 1) },
+    layers: [Drawing(at: (10, 14), rows: ["hhhh"])],   // couches des peaux, sur 64 × 64
+)
+```
+
+```ron
+// skin_colors/eyes.ron
+SkinColor(
+    ramp: "player_eyes",                 // rampe de la palette que le joueur recolore
+    order: 1,
+    colors: ["#6b4526", "#3f6fa8"],      // 11 au plus, en plus de la couleur de la palette
+)
+```
+
+Une pièce qui utilise les rampes `player_*` suit les couleurs du joueur ; le jeu recalcule les ombres et les lumières. Noms affichés : `skin-part-<namespace>-<nom>` et `skin-color-<namespace>-<nom>` dans `lang/`.
+
 Pour ne changer que des couleurs, un `Recolor` de `strata:player` remplace ses rampes : `player_skin`, `player_hair`, `player_shirt`, `player_coat`, `player_scarf`, `player_trousers`, `player_boots`.
 
 ## Équipement porté

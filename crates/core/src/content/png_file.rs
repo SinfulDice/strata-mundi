@@ -30,10 +30,21 @@ pub fn read_png(
     check: impl FnOnce((u32, u32)) -> Result<(), String>,
 ) -> Result<RgbaImage, String> {
     let bytes = crate::vfs::read(path).map_err(|e| e.to_string())?;
+    check(png_size(&bytes)?)?;
+    decode_png(&bytes)
+}
+
+/// The size a PNG claims, read from its header alone.
+pub fn png_size(bytes: &[u8]) -> Result<(u32, u32), String> {
+    let mut decoder = png::Decoder::new(Cursor::new(bytes));
+    let header = decoder.read_header_info().map_err(|e| e.to_string())?;
+    Ok((header.width, header.height))
+}
+
+/// The pixels as RGBA; judge `png_size` first, they take that much memory.
+pub fn decode_png(bytes: &[u8]) -> Result<RgbaImage, String> {
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::normalize_to_color8());
-    let header = decoder.read_header_info().map_err(|e| e.to_string())?;
-    check((header.width, header.height))?;
     let mut reader = decoder.read_info().map_err(|e| e.to_string())?;
     let size = reader
         .output_buffer_size()

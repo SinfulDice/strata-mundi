@@ -11,6 +11,7 @@ mod motion;
 mod pose;
 mod quads;
 mod reach;
+mod sheet;
 mod state;
 
 pub(crate) use build::turn_degrees;
@@ -19,6 +20,7 @@ pub use draw::draw;
 pub use motion::Motion;
 pub use quads::RigQuad;
 pub use reach::Reach;
+pub use sheet::{FACE_KEYS, LAYER_KEYS};
 pub use state::{AnimationInput, AnimationState, Stance};
 
 use crate::content::{Registry, RigId, SkinId};

@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_trousers",
+    order: 6,
+    colors: [
+        "#d6cdb8", "#8a857c", "#2f2e34", "#7a3a30", "#8f6238", "#a8904c",
+        "#56663a", "#3a5f5c", "#3c4f74", "#54416a", "#8c5a68",
+    ],
+)

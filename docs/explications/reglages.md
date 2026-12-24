@@ -8,7 +8,7 @@ Adapter le jeu à la machine (du PC puissant au DS à 8 W), au joueur (sensibili
 
 ### Un seul fichier
 
-Tout est dans `config/settings.toml` (dans le dossier de données), en cinq parties :
+Tout est dans `config/settings.toml` (dans le dossier de données), en six parties :
 
 ```toml
 preset = "ds"            # absent = « personnalisé »
@@ -17,6 +17,7 @@ preset = "ds"            # absent = « personnalisé »
 [interface]              # langue, taille, police, filtre daltonien, effets caméra, HUD
 [sound]                  # volumes, sous-titres, audio spatial, fréquence de la musique
 [controls]               # sensibilités, axe inversé, zone morte, saut auto, touches
+[skin]                   # apparence portée, image choisie, choix de l'éditeur
 [game]                   # mises à jour, sauvegarde auto, copies, arrière-plan, packs
 ```
 

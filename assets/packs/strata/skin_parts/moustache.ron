@@ -1,0 +1,18 @@
+// A moustache.
+SkinPart(
+    kind: Face,
+    order: 4,
+    colors: {
+        'o': ("player_skin", 0),
+        'n': ("player_skin", 1),
+        'm': "#8f4a3c",
+        'w': "#efe9dc",
+        'e': ("player_eyes", 1),
+        'h': ("player_hair", 1),
+        'i': ("player_hair", 2),
+    },
+    layers: [
+        Drawing(at: (9, 12), rows: ["we..ew", ".oooo.", "hiiiih"]),
+        Drawing(at: (10, 15), rows: ["nmmn"]),
+    ],
+)

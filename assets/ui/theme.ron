@@ -46,6 +46,8 @@ Theme(
         // A book's page and the text written on it.
         "paper": "#e8dcbc",
         "ink": "#2a2018",
+        // A message that something went wrong.
+        "problem": "#f08a6a",
     },
     hurt: "#c0201870",
     // The screen fading out while sleeping in a bed.

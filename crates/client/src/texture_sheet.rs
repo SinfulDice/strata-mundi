@@ -48,6 +48,8 @@ pub fn write_texture_sheet(
         cracks: Vec::new(),
         held_light: 0,
         sign_font: None,
+        skin: None,
+        menu: None,
     };
     let scene = render_image(content, preview, &view)?;
     sheet.draw(&scene, GAP, GAP + rows * (TILE + GAP));

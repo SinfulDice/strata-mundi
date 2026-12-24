@@ -63,6 +63,7 @@ fn with_model_in<R>(
         knowledge: None,
         places: Default::default(),
         progress: Some(progress),
+        wardrobe: &mut crate::skins::Wardrobe::new(Default::default()),
         effects: &mut effects,
     };
     let mut model = AdvancementsModel {

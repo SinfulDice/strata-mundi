@@ -21,15 +21,20 @@ use strata_client::avatar::PlayerShot;
 use strata_client::bench::{BenchConfig, BenchScene};
 use strata_client::camera::Camera;
 use strata_client::launcher::Launcher;
-use strata_client::screenshot::{ParticleShot, View, capture, capture_sky};
-use strata_client::settings::{GraphicsSettings, InterfaceSettings, Preset, Settings};
+use strata_client::screenshot::{MenuShot, ParticleShot, View, capture, capture_sky};
+use strata_client::settings::{
+    GraphicsSettings, InterfaceSettings, Preset, Settings, SkinChoice, SkinSettings,
+};
+use strata_client::skins::Wardrobe;
 use strata_client::texture_sheet::write_texture_sheet;
 use strata_client::{ClientConfig, DEFAULT_FOV, run};
-use strata_core::content::{EquipSlot, ItemId};
+use strata_core::content::{Content, EquipSlot, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
 use strata_core::physics::EYE_HEIGHT;
+use strata_core::rng::Rng;
+use strata_core::texture::RgbaImage;
 use strata_worldgen::{Generator, Seed};
 
 fn main() -> anyhow::Result<()> {
@@ -104,7 +109,19 @@ fn main() -> anyhow::Result<()> {
         return renders::render_map(&generator, &args, path);
     }
     if let Some(path) = &args.screenshot {
-        return screenshot(&args, &loaded, &generator, graphics, path);
+        settings.skin = skin_settings(&loaded.content, args.skin.as_deref());
+        let skins = data.join(SKINS);
+        let mut wardrobe = Wardrobe::new(skins.clone());
+        wardrobe.put_on(&settings.skin, &loaded.content);
+        let menu = args.skin_menu.map(|tab| MenuShot {
+            tab,
+            ui: loaded.ui.clone(),
+            settings,
+            skins,
+        });
+        let skin = wardrobe.worn().cloned();
+        let look = (skin, menu);
+        return screenshot(&args, &loaded, &generator, (graphics, look), path);
     }
     let bench = args
         .bench_scene
@@ -140,6 +157,7 @@ fn main() -> anyhow::Result<()> {
         settings,
         settings_path,
         music_cache: data.join("cache").join("music"),
+        skins: data.join(SKINS),
         bench,
         launcher: Box::new(launcher),
         start,
@@ -160,13 +178,38 @@ fn settings_for(args: &cli::Args, path: &Path) -> Settings {
     settings
 }
 
+/// Pictures the player adds, in the data folder.
+const SKINS: &str = "skins";
+
+/// The player's skin in a capture, and the screen that changes it.
+type PlayerLook = (Option<Arc<RgbaImage>>, Option<MenuShot>);
+
+/// The look `--skin` names.
+fn skin_settings(content: &Content, skin: Option<&str>) -> SkinSettings {
+    let Some(skin) = skin else {
+        return SkinSettings::default();
+    };
+    match skin.parse() {
+        Ok(seed) => SkinSettings {
+            worn: SkinChoice::Made,
+            design: content.skin_maker.random(&mut Rng::new(seed)),
+            ..SkinSettings::default()
+        },
+        Err(_) => SkinSettings {
+            worn: SkinChoice::File,
+            file: skin.to_owned(),
+            ..SkinSettings::default()
+        },
+    }
+}
+
 /// With `--seed`, a freshly generated world around `--pos` (or the spawn point);
 /// without it, the `--scene` diorama.
 fn screenshot(
     args: &cli::Args,
     loaded: &content::Loaded,
     generator: &Arc<Generator>,
-    graphics: GraphicsSettings,
+    (graphics, (skin, menu)): (GraphicsSettings, PlayerLook),
     path: &Path,
 ) -> anyhow::Result<()> {
     let (mut world, position) = if args.seed.is_some() {
@@ -209,12 +252,14 @@ fn screenshot(
         player: player_shot(&loaded.content, args),
         held_light: held_light(&loaded.content, args.hold.as_ref()),
         sign_font: Some(loaded.ui.font.font(1)),
+        skin,
+        menu,
     };
     Ok(capture(&loaded.content, &mut world, &view, path)?)
 }
 
 /// The player `--view` shows.
-fn player_shot(content: &strata_core::content::Content, args: &cli::Args) -> Option<PlayerShot> {
+fn player_shot(content: &Content, args: &cli::Args) -> Option<PlayerShot> {
     let item = |id: &Option<Identifier>| {
         let id = id.as_ref()?;
         let item = content.items.key(id);
@@ -241,10 +286,7 @@ fn player_shot(content: &strata_core::content::Content, args: &cli::Args) -> Opt
 }
 
 /// The light of the item `--hold` names (0 without one, or for an item giving none).
-fn held_light(
-    content: &strata_core::content::Content,
-    item: Option<&strata_core::id::Identifier>,
-) -> u8 {
+fn held_light(content: &Content, item: Option<&strata_core::id::Identifier>) -> u8 {
     item.and_then(|id| {
         content
             .items

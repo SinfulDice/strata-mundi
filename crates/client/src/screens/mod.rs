@@ -25,6 +25,7 @@ mod options;
 mod pause;
 mod pointer;
 mod sign;
+mod skin;
 mod slot_input;
 mod slots;
 mod station_lists;
@@ -37,11 +38,13 @@ mod worlds;
 
 pub use menu::UiAction;
 pub use options::{REBINDABLE, action_key, catalog as settings_catalog};
+pub use skin::SkinTab;
 
 use crate::gameplay::Gameplay;
 use crate::input::{Action, InputDevice, KeyNames};
 use crate::render::{Gpu, UiPipeline};
 use crate::settings::{FontChoice, Settings};
+use crate::skins::Wardrobe;
 use crate::ui::{Hit, HoldRepeat, Rect, ScreenModel, UiAssets, UiAtlas};
 use console::ConsoleLog;
 pub use creation::GenerationSources;
@@ -50,9 +53,10 @@ use keyboard::{Keyboard, KeyboardModel};
 use menu::{Effect, Menu, Shared};
 use pointer::ValueRepeat;
 use std::path::PathBuf;
-use strata_core::content::{Content, EquipSlot, SeenItem};
+use strata_core::content::Content;
 use strata_protocol::WorldSummary;
 use strata_protocol::commands::Feedback;
+use system::Portrait;
 use winit::keyboard::KeyCode;
 
 /// Where the interface is drawn: over the frame in `view`.
@@ -115,8 +119,10 @@ pub struct Screens {
     clipboard: Option<arboard::Clipboard>,
     /// Request number of the map in the atlas (`None` after the atlas is rebuilt).
     preview_uploaded: Option<u64>,
-    /// What the portrait in the atlas wears, and whether it shows its back.
-    portrait: Option<(Vec<(EquipSlot, SeenItem)>, bool)>,
+    /// What the portrait in the atlas shows.
+    portrait: Option<Portrait>,
+    /// The player's own look.
+    pub wardrobe: Wardrobe,
     slot_input: slot_input::SlotInput,
     /// Where the mouse points (interface pixels), unless a gamepad is in use.
     pointer: Option<(i32, i32)>,
@@ -132,6 +138,7 @@ impl Screens {
         content: &Content,
         settings: Settings,
         settings_path: PathBuf,
+        wardrobe: Wardrobe,
     ) -> Self {
         let font = settings.interface.font;
         let atlas = UiAtlas::build(content, assets.font_for(font).font(1));
@@ -170,6 +177,7 @@ impl Screens {
             clipboard: None,
             preview_uploaded: None,
             portrait: None,
+            wardrobe,
             slot_input: Default::default(),
             pointer: None,
             window: None,
@@ -336,6 +344,7 @@ impl Screens {
             knowledge: parts.knowledge,
             places: parts.places,
             progress: parts.progress,
+            wardrobe: &mut self.wardrobe,
             effects: &mut self.effects,
         };
         let mut model = menu::model(menu, shared);

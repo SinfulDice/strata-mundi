@@ -29,6 +29,7 @@ mod placement;
 mod png_file;
 mod queries;
 mod registry;
+mod skin_maker;
 mod skins;
 mod tags;
 mod textures;
@@ -78,10 +79,14 @@ pub use particle::{
     BlockParticles, BreakingDef, ImpactDef, MAX_BURST, Particle, ParticleDef, ParticleRole,
     ParticleTriggersDef, Particles,
 };
-pub use png_file::{ACCEPTED_SIZES, missing_texture};
+pub use png_file::{ACCEPTED_SIZES, decode_png, missing_texture, png_size};
 pub use registry::{
     BlockId, EntityTypeId, ItemId, ParticleId, RecipeId, Registry, RegistryId, RigId, SkinId,
     SoundId, TextureId,
+};
+pub use skin_maker::{
+    PLAYER_SKIN_SIZE, SkinArea, SkinColorDef, SkinDesign, SkinMaker, SkinPart, SkinPartDef,
+    SkinPartKind,
 };
 pub use tags::{ItemTags, TagDef};
 pub use textures::{MAX_LAYERS, TextureLayout, TextureLibrary, missing_id, position_hash};
@@ -120,6 +125,8 @@ pub struct Content {
     pub textures: TextureLibrary,
     /// Textures of the articulated models, each of its own size (`skins/`).
     pub skins: Registry<SkinId, RgbaImage>,
+    /// What the skin editor offers (`skin_parts/`, `skin_colors/`).
+    pub skin_maker: SkinMaker,
     /// Articulated models and how they move (`rigs/`, `animations/`).
     pub rigs: Registry<RigId, Rig>,
     /// How things are held (`grips/`).
@@ -220,6 +227,7 @@ impl Content {
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
         let skins = skins::load_skins(&presentation, &palette, &mut errors);
+        let skin_maker = SkinMaker::load(&presentation, &palette, &mut errors);
         let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
         let entities = entity::load_entities(packs, &textures, &rigs, &mut errors);
         let gear = Gear::load(packs, &mut errors);
@@ -312,6 +320,7 @@ impl Content {
             fluids,
             textures,
             skins,
+            skin_maker,
             rigs,
             grips,
             worn_looks,

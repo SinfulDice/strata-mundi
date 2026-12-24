@@ -1,0 +1,8 @@
+SkinColor(
+    ramp: "player_hair",
+    order: 2,
+    colors: [
+        "#1f1b1c", "#3f2a20", "#8c5a34", "#b5763c", "#d6aa5e", "#eedb9c",
+        "#9c3f22", "#c4c0b8", "#f0eee8", "#3f6a8c", "#7d4f8e",
+    ],
+)
