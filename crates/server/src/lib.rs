@@ -9,7 +9,7 @@ mod generation;
 mod integrated;
 mod loader;
 mod mining_rules;
-#[doc(hidden)]
+#[cfg(feature = "bench")]
 pub mod mob_bench;
 mod persistence;
 mod rules;

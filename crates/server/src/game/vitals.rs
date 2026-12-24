@@ -133,7 +133,8 @@ impl Game {
         for pulse in effects.tick(defs, wet) {
             match pulse {
                 EffectPulse::Heal(amount) => {
-                    if let Some(health) = self.ecs.healths.get_mut(entity) {
+                    let health = self.ecs.healths.get_mut(entity);
+                    if let Some(health) = health.filter(|health| !health.is_dead()) {
                         health.heal(amount);
                     }
                 }

@@ -17,7 +17,7 @@ pub use boat::{
     BoatBody, BoatControls, BoatHandling, BoxSize, DEFAULT_SLIPPERINESS, liquid_surface, step_boat,
 };
 pub use body::{
-    Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, step, step_with,
+    Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, bounded, step, step_with,
 };
 pub use climb::{Climb, on_climbable};
 pub use gait::{Gait, Stature, jump_speed};

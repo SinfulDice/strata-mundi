@@ -44,9 +44,14 @@ impl Game {
             push_apart(&mut crowd, index);
         }
         for member in crowd.iter().filter(|member| member.contacts > 0) {
+            // A whole herd moves the player no more than one creature.
+            let push = match member.entity == self.player {
+                true => member.push.clamp_length_max(STRONGEST),
+                false => member.push,
+            };
             if let Some(body) = self.ecs.bodies.get_mut(member.entity) {
-                body.velocity.x += member.push.x * member.yields;
-                body.velocity.z += member.push.y * member.yields;
+                body.velocity.x += push.x * member.yields;
+                body.velocity.z += push.y * member.yields;
             }
         }
     }

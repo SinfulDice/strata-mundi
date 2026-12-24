@@ -1,7 +1,9 @@
 //! What the client knows of the creatures: those in range, and only what changes.
 
 use super::Game;
+use super::keeping::column_of;
 use crate::ecs::{Entity, Mob, Shown};
+use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::SECTION_SIZE;
 use strata_core::physics::Body;
@@ -17,7 +19,7 @@ const MOVED: f64 = 1e-3;
 const TURNED: f32 = 0.01;
 
 impl Game {
-    pub(super) fn report_mobs(&mut self) {
+    pub(super) fn report_mobs(&mut self, loader: &ColumnLoader) {
         let Some(viewer) = self.player_body().map(|body| body.position) else {
             return;
         };
@@ -29,8 +31,12 @@ impl Game {
             };
             let away = (body.position - viewer).with_y(0.0).length();
             let look = (self.ecs.intents.get(entity)).and_then(|intent| intent.look);
+            let look = look.filter(|look| look.iter().all(|angle| angle.is_finite()));
             match mob.shown {
-                None if away <= range => mob.shown = Some(introduce(messages, entity, mob, body)),
+                // Never before the ground it stands on.
+                None if away <= range && loader.is_sent(column_of(body.position)) => {
+                    mob.shown = Some(introduce(messages, entity, mob, body))
+                }
                 Some(_) if away > range + MARGIN => forget(messages, entity, mob),
                 _ => {}
             }

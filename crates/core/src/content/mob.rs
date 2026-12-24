@@ -145,6 +145,9 @@ impl MobDef {
             },
             swim: self.swim,
             aquatic: self.movement == Movement::Water,
+            buoyancy: 1.0,
+            // Its `sneak` only ever goes down.
+            careful: false,
             grip: self.acceleration,
             gravity,
             jump: jump_speed(self.jump, gravity),

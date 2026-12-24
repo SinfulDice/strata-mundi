@@ -68,8 +68,10 @@ mod world_settings;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use entity_map::BlockEntities;
+#[cfg(feature = "bench")]
 pub use mobs::mob_movement;
 pub use start_camp::CampSite;
+#[cfg(feature = "bench")]
 pub use terrain::WorldTerrain;
 
 use crate::ecs::{Ecs, Entity};
@@ -350,6 +352,8 @@ mod knowledge_tests;
 mod looks_tests;
 #[cfg(test)]
 mod mining_tests;
+#[cfg(test)]
+mod mob_edge_tests;
 #[cfg(test)]
 mod mob_life_tests;
 #[cfg(test)]

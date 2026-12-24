@@ -14,6 +14,8 @@ const SWIM_UP: f64 = 0.8;
 const CLIMB_OUT_SPEED: f64 = 6.0;
 const CLIMB_OUT_PROBE: f64 = 0.6;
 const CLIMB_OUT_REACH: f64 = 0.1;
+/// Part of the wished motion that must go toward the bank (within 60°).
+const TOWARD: f64 = 0.5;
 
 /// A liquid in one cell: how it moves bodies and where its surface is.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -91,12 +93,10 @@ pub fn dive(body: &mut Body, wish: DVec2, rise: f64, terrain: &impl Terrain) {
     }
 }
 
-pub fn steer(body: &mut Body, wish: DVec2, jump: bool) {
+pub fn steer(body: &mut Body, wish: DVec2, rise: f64) {
     body.velocity.x += (wish.x - body.velocity.x) * SWIM_GRIP;
     body.velocity.z += (wish.y - body.velocity.z) * SWIM_GRIP;
-    if jump {
-        body.velocity.y += SWIM_UP;
-    }
+    body.velocity.y += SWIM_UP * rise;
 }
 
 /// After moving: reduced gravity, then the liquid's drag on every axis.
@@ -105,13 +105,20 @@ pub fn sink(body: &mut Body, motion: LiquidMotion) {
     body.velocity *= motion.drag;
 }
 
-/// Against a bank whose top is free a little higher up: a push to climb out.
+/// Swimming against a bank whose top is free a little higher up: a push to climb out.
 pub fn climb_out(body: &mut Body, wish: DVec2, solid: &impl Solids) {
     let ahead = wish.normalize_or_zero() * CLIMB_OUT_REACH;
+    let against = [DVec3::X * ahead.x, DVec3::Z * ahead.y]
+        .into_iter()
+        .filter(|way| way.length() > CLIMB_OUT_REACH * TOWARD)
+        .any(|way| {
+            let way = way.normalize() * CLIMB_OUT_REACH;
+            body.aabb().translated(way).collides(solid)
+        });
     let raised = body
         .aabb()
         .translated(DVec3::new(ahead.x, CLIMB_OUT_PROBE, ahead.y));
-    if !raised.collides(solid) {
+    if against && !raised.collides(solid) {
         body.velocity.y = body.velocity.y.max(CLIMB_OUT_SPEED);
     }
 }

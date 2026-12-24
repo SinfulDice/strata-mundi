@@ -6,7 +6,8 @@ use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use crate::save::SavedMob;
 use glam::DVec3;
-use strata_core::coords::{BlockPos, ColumnPos};
+use strata_core::coords::{BlockPos, ColumnPos, WORLD_HEIGHT};
+use strata_core::physics::bounded;
 
 impl Game {
     /// The creatures awake, by column, as they would be saved.
@@ -26,6 +27,8 @@ impl Game {
             health: self.ecs.healths.get(entity)?.current,
             age: mob.age,
             scale: mob.scale,
+            growing: mob.growing,
+            flying: body.flying,
             breathless: mob.breathless,
             effects: self.ecs.effects.get(entity).cloned().unwrap_or_default(),
             data: mob.data.clone(),
@@ -57,20 +60,28 @@ impl Game {
         };
         for saved in loader.mobs.take(pos, known) {
             if self.wake_mob(&saved).is_none() {
-                tracing::warn!(?saved, "creature out of the world left out");
+                tracing::warn!(?saved, "creature that cannot live here kept aside");
+                loader.mobs.put(pos, saved);
             }
         }
     }
 
     fn wake_mob(&mut self, saved: &SavedMob) -> Option<Entity> {
         let kind = self.rules.entities.key(&saved.kind)?;
-        let position = DVec3::from_array(saved.position);
+        // A flyer may have left by the top.
+        let [x, y, z] = saved.position;
+        let position = DVec3::new(x, y.clamp(0.0, f64::from(WORLD_HEIGHT) - 1.0), z);
         let usable = self.in_world(position) && saved.yaw.is_finite() && !saved.health.is_nan();
         let entity = usable.then(|| self.add_mob(kind, position, saved.yaw))??;
-        self.resize_mob(entity, saved.scale.clamp(SCALES.0, SCALES.1));
-        let velocity = DVec3::from_array(saved.velocity);
-        if let Some(body) = (self.ecs.bodies.get_mut(entity)).filter(|_| velocity.is_finite()) {
-            body.velocity = velocity;
+        if saved.scale.is_finite() {
+            self.set_scale(entity, saved.scale.clamp(SCALES.0, SCALES.1));
+        }
+        if let Some(scale) = saved.growing {
+            self.resize_mob(entity, scale);
+        }
+        if let Some(body) = self.ecs.bodies.get_mut(entity) {
+            body.velocity = bounded(DVec3::from_array(saved.velocity));
+            body.flying = saved.flying;
         }
         if let Some(health) = self.ecs.healths.get_mut(entity) {
             health.current = saved.health.clamp(0.0, health.max);
@@ -85,7 +96,7 @@ impl Game {
     }
 }
 
-fn column_of(position: DVec3) -> ColumnPos {
+pub(super) fn column_of(position: DVec3) -> ColumnPos {
     let cell = position.floor().as_ivec3();
     BlockPos::new(cell.x, cell.y, cell.z).column()
 }

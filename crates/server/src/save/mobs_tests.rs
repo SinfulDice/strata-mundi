@@ -79,3 +79,42 @@ fn a_file_from_the_future_stays_and_a_damaged_one_is_set_aside() {
     assert_eq!(MobStore::on_disk(dir.clone()).take(HERE, all).len(), 1);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn one_unreadable_creature_costs_no_other_and_copies_pile_up() {
+    let dir = folder("one");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("r.0.-1.ron");
+    let good = "Mob(kind: \"strata:cow\", position: (16, 64, 0), health: 10)";
+    let bad = "Mob(kind: \"strata:cow\", position: \"nowhere\", health: 10)";
+    let file = format!("Mobs(format: 1, columns: [Column(x: 1, z: -2, mobs: [{bad}, {good}])])");
+    for name in ["r.0.-1.damaged", "r.0.-1.damaged2"] {
+        std::fs::write(&path, &file).unwrap();
+        let mut store = MobStore::on_disk(dir.clone());
+        assert_eq!(store.take(HERE, all), [cow(16.0)]);
+        assert_eq!(std::fs::read_to_string(dir.join(name)).unwrap(), file);
+        store.flush(vec![(HERE, cow(16.0))]).unwrap();
+    }
+    let mut store = MobStore::on_disk(dir.clone());
+    assert_eq!(store.take(HERE, all).len(), 1);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// `cargo test --release -p strata-server saving_a_herd -- --ignored --nocapture`
+#[test]
+#[ignore = "a measure"]
+fn saving_a_herd() {
+    let dir = folder("measure");
+    let herd: Vec<_> = (0..1000)
+        .map(|i| (HERE, cow(16.0 + f64::from(i) * 0.001)))
+        .collect();
+    let mut store = MobStore::on_disk(dir.clone());
+    store.flush(herd.clone()).unwrap();
+    let start = std::time::Instant::now();
+    for _ in 0..20 {
+        store.flush(herd.clone()).unwrap();
+    }
+    let size = std::fs::metadata(dir.join("r.0.-1.ron")).unwrap().len();
+    println!("{:?} a save, {size} bytes", start.elapsed() / 20);
+    std::fs::remove_dir_all(dir).unwrap();
+}

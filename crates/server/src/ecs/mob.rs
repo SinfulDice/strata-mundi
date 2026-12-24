@@ -12,6 +12,8 @@ pub struct Mob {
     pub yaw: f32,
     /// Its size over that of its species (`Game::resize_mob` changes its box with it).
     pub scale: f32,
+    /// The size it takes as soon as there is room.
+    pub growing: Option<f32>,
     /// Ticks lived.
     pub age: u32,
     /// Ticks without what it breathes.

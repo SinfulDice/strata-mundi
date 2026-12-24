@@ -7,21 +7,26 @@ use glam::DVec2;
 use std::f32::consts::{PI, TAU};
 use strata_core::content::{MobDef, Movement};
 use strata_core::physics::{
-    Aabb, Body, Gait, MoveInput, MovementSettings, Terrain, free_body, on_climbable, step_with,
+    Aabb, Body, Gait, MoveInput, MovementSettings, Stature, Terrain, free_body, on_climbable,
+    step_with,
 };
 use strata_protocol::Posture;
 
 /// Shorter wishes are standing still.
 const STILL: f64 = 1e-3;
-/// Part of its height a floating creature keeps under water.
-const DRAUGHT: f64 = 0.45;
+/// A floating creature keeps under water what is below this part of the height of its eyes,
+/// and a little more: the push up grows with the depth, over this part of its height.
+const WATERLINE: f64 = 0.8;
+const BUOYANT: f64 = 0.2;
 /// Slower than this towards where it goes, it is stopped.
 const STOPPED: f64 = 0.1;
-/// In a liquid deeper than this part of its height, it swims: well below `DRAUGHT`, so
-/// that bobbing at the surface is still swimming.
+/// In a liquid deeper than this part of its height, it swims: well below `WATERLINE`,
+/// so that floating is swimming.
 const SWIMS: f64 = 0.15;
 /// Off the ground for this many ticks, it no longer walks: steps and stairs do not count.
 const AIRBORNE_AFTER: u8 = 3;
+/// Ticks between two tries to grow.
+const GROWS_EVERY: u32 = 8;
 /// Standing, the body follows the head past this angle.
 const NECK: f32 = 1.0;
 
@@ -44,10 +49,14 @@ pub fn mob_movement(
         }
         let intent = (ecs.intents.get(entity)).map_or_else(MoveIntent::default, sound);
         free_body(body, &|x, y, z| terrain.shape(x, y, z));
+        if mob.age.is_multiple_of(GROWS_EVERY) {
+            let species = rules.entity(mob.kind).and_then(|species| species.stature());
+            grow(mob, body, species, terrain);
+        }
         turn(mob, &intent, def);
-        let draught = if stopped(body, &intent) { 0.0 } else { DRAUGHT };
-        let afloat = wet(body, draught, terrain);
-        let (input, gait) = drive(def, body, &intent, afloat);
+        let line = body.stature.eyes * WATERLINE;
+        let line = if stopped(body, &intent) { 0.0 } else { line };
+        let (input, gait) = drive(def, body, &intent, depth(body, terrain) - line);
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
             auto_jump: def.jump >= 1.0,
@@ -65,6 +74,21 @@ pub fn mob_movement(
             mob.off_ground.saturating_add(1)
         };
         mob.posture = posture(mob, body, &intent, swims, terrain);
+    }
+}
+
+/// Takes the size it is to have, stepping away from the walls, once there is room.
+fn grow(mob: &mut Mob, body: &mut Body, species: Option<Stature>, terrain: &impl Terrain) {
+    let (Some(scale), Some(species)) = (mob.growing, species) else {
+        return;
+    };
+    let solid = |x, y, z| terrain.shape(x, y, z);
+    let mut grown = *body;
+    grown.stature = species.scaled(f64::from(scale));
+    if !grown.aabb().collides(&solid) || free_body(&mut grown, &solid) {
+        *body = grown;
+        mob.scale = scale;
+        mob.growing = None;
     }
 }
 
@@ -99,9 +123,14 @@ fn turn(mob: &mut Mob, intent: &MoveIntent, def: &MobDef) {
     mob.yaw = (mob.yaw + wanted.clamp(-most, most)).rem_euclid(TAU);
 }
 
-/// The inputs a player would give for it, and the speeds of the species.
-fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, afloat: bool) -> (MoveInput, Gait) {
+/// The inputs a player would give for it, and the speeds of the species; `sunk` is how far
+/// its waterline is under the surface.
+fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, sunk: f64) -> (MoveInput, Gait) {
     let mut gait = def.gait();
+    let afloat = sunk > 0.0;
+    if def.floats {
+        gait.buoyancy = (sunk / (body.stature.height * BUOYANT)).clamp(0.0, 1.0);
+    }
     let rise = match def.movement {
         // Out of the water at once.
         Movement::Air if afloat => 1.0,
@@ -133,6 +162,21 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, afloat: bool) -> (MoveI
 fn stopped(body: &Body, intent: &MoveIntent) -> bool {
     let velocity = DVec2::new(body.velocity.x, body.velocity.z);
     intent.heading.length() > STILL && velocity.dot(intent.heading.normalize()) < STOPPED
+}
+
+/// How far the surface of the liquid it stands in is above its feet.
+fn depth(body: &Body, terrain: &impl Terrain) -> f64 {
+    let feet = body.position;
+    let cell = feet.floor().as_ivec3();
+    let top = (feet.y + body.stature.height).floor() as i32 + 1;
+    let mut surface = feet.y;
+    for y in cell.y..=top {
+        let Some(liquid) = terrain.liquid(cell.x, y, cell.z) else {
+            break;
+        };
+        surface = f64::from(y) + liquid.surface;
+    }
+    (surface - feet.y).max(0.0)
 }
 
 /// Whether the body is in a liquid at this part of its height.

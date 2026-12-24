@@ -14,6 +14,8 @@ pub const WIDTH: f64 = Stature::PLAYER.width;
 pub const HEIGHT: f64 = Stature::PLAYER.height;
 pub const EYE_HEIGHT: f64 = Stature::PLAYER.eyes;
 const TERMINAL_SPEED: f64 = 78.4;
+/// No body ever goes faster, whatever a save or a blow says: a tick stays a bounded work.
+const MAX_SPEED: f64 = 200.0;
 /// Fraction of the gap to the wished velocity closed each tick, falling and flying.
 const AIR_GRIP: f64 = 0.1;
 const FLY_GRIP: f64 = 0.3;
@@ -145,6 +147,7 @@ pub fn step_with(
     gait: &Gait,
     terrain: &impl Terrain,
 ) {
+    body.velocity = bounded(body.velocity);
     if input.toggle_flight && settings.can_fly {
         body.flying = !body.flying;
     }
@@ -177,7 +180,11 @@ pub fn step_with(
             if gait.aquatic {
                 swim::dive(body, wish + drift, vertical(input) * gait.lift, terrain);
             } else {
-                swim::steer(body, wish + drift, input.jump);
+                swim::steer(
+                    body,
+                    wish + drift,
+                    if input.jump { gait.buoyancy } else { 0.0 },
+                );
             }
         }
         None => steer(body, wish, input, gait),
@@ -205,6 +212,15 @@ pub fn step_with(
         }
     }
     abilities::end(body, input);
+}
+
+/// A velocity a body may have.
+pub fn bounded(velocity: DVec3) -> DVec3 {
+    if velocity.is_finite() {
+        velocity.clamp(DVec3::splat(-MAX_SPEED), DVec3::splat(MAX_SPEED))
+    } else {
+        DVec3::ZERO
+    }
 }
 
 fn after_dry_move(
@@ -309,7 +325,7 @@ fn move_body(
             body.on_ground |= part.y < 0.0;
             body.velocity.y = 0.0;
         }
-        let edge_guard = input.sneak && !body.flying && body.on_ground;
+        let edge_guard = gait.careful && input.sneak && !body.flying && body.on_ground;
         for axis in [0, 2] {
             if edge_guard && !keeps_footing(body, axis, part[axis], solid) {
                 body.velocity[axis] = 0.0;

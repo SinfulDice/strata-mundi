@@ -12,7 +12,7 @@ use strata_core::content::Face;
 use strata_protocol::{EntityAction, GameMode, NetEntity, Posture};
 
 /// `field`, a survival player on the ground looking north at what stands two blocks away.
-fn arena() -> World {
+pub(super) fn arena() -> World {
     let mut w = field();
     w.game.set_mode(GameMode::Survival);
     place_body(&mut w, DVec3::new(8.5, 64.0, 8.5));
@@ -21,7 +21,7 @@ fn arena() -> World {
     w
 }
 
-fn health(w: &World, mob: Entity) -> f32 {
+pub(super) fn health(w: &World, mob: Entity) -> f32 {
     w.game.ecs.healths.get(mob).unwrap().current
 }
 
@@ -116,7 +116,7 @@ fn no_block_is_put_where_one_stands_and_a_young_one_leaves_more_room() {
     assert!((body(&w, zombie).aabb().max.y - 64.975).abs() < 1e-6);
 }
 
-fn about(w: &mut World, id: NetEntity) -> Vec<ServerMessage> {
+pub(super) fn about(w: &mut World, id: NetEntity) -> Vec<ServerMessage> {
     let all = w.game.take_messages().into_iter();
     all.filter(|message| match message {
         ServerMessage::EntitySpawned(state) => state.id == id,

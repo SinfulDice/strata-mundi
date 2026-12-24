@@ -90,7 +90,7 @@ pub(super) const EAST: MoveIntent = MoveIntent {
     rest: None,
 };
 
-fn fill(w: &mut World, from: [i32; 3], to: [i32; 3], name: &str) {
+pub(super) fn fill(w: &mut World, from: [i32; 3], to: [i32; 3], name: &str) {
     for x in from[0]..=to[0] {
         for y in from[1]..=to[1] {
             for z in from[2]..=to[2] {
@@ -195,11 +195,12 @@ fn in_water_a_cow_floats_a_zombie_walks_on_the_bottom_and_a_fish_goes_where_it_w
     let zombie = spawn(&mut w, "strata:zombie", [6.5, 62.0, 6.5]);
     let fish = spawn(&mut w, "test:fish", [9.5, 60.0, 9.5]);
     wait(&mut w, 200);
-    let eyes = body(&w, cow).eyes().y;
-    assert!((63.875..65.0).contains(&eyes), "head out: {eyes}");
+    let height = body(&w, cow).position.y;
     for _ in 0..40 {
         wait(&mut w, 1);
-        assert_eq!(state(&w, cow).posture, Posture::Swimming, "bobbing");
+        assert_eq!(state(&w, cow).posture, Posture::Swimming);
+        let moved = body(&w, cow).position.y - height;
+        assert!(moved.abs() < 0.01, "it lies still on the water: {moved}");
     }
     assert!((body(&w, zombie).position.y - 58.0).abs() < 1e-6);
     let still = body(&w, fish).position;
@@ -228,6 +229,35 @@ fn in_water_a_cow_floats_a_zombie_walks_on_the_bottom_and_a_fish_goes_where_it_w
     );
     wait(&mut w, 100);
     assert!(body(&w, cow).position.y >= 64.0 && body(&w, cow).position.x < 0.0);
+}
+
+/// Of any size, the body in the water and the eyes out: it never drowns.
+#[test]
+fn a_swimmer_is_mostly_under_water_and_breathes() {
+    let mut w = field();
+    pool(&mut w);
+    // What is above the water in the end, blocks being full up to 7/8 there.
+    const SURFACE: f64 = 63.875;
+    for scale in [1.0, 0.5, 0.25] {
+        let cow = spawn(&mut w, "strata:cow", [3.5, 59.0, 6.5]);
+        w.game.resize_mob(cow, scale);
+        wait(&mut w, 200);
+        for heading in [DVec2::ZERO, DVec2::X] {
+            want(&mut w, cow, MoveIntent { heading, ..EAST });
+            wait(&mut w, 20);
+            for _ in 0..40 {
+                wait(&mut w, 1);
+                let body = body(&w, cow);
+                let under = (SURFACE - body.position.y) / body.stature.height;
+                assert!((0.7..0.85).contains(&under), "{scale}: {under}");
+                assert!(body.eyes().y > SURFACE);
+            }
+        }
+        wait(&mut w, 400);
+        assert_eq!(w.game.ecs.healths.get(cow).unwrap().current, 10.0);
+        assert_eq!(state(&w, cow).breathless, 0);
+        w.game.ecs.despawn(cow);
+    }
 }
 
 #[test]

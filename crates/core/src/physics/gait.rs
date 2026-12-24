@@ -50,6 +50,10 @@ pub struct Gait {
     /// At home in liquids: it neither sinks nor floats there, and goes up and down with
     /// `jump` and `sneak`, without leaving the water.
     pub aquatic: bool,
+    /// Share of the push up that `jump` gives in a liquid, 0 to 1.
+    pub buoyancy: f64,
+    /// Sneaking on the ground stops at the edges.
+    pub careful: bool,
     /// Fraction of the gap to the wished velocity closed each tick on the ground.
     pub grip: f64,
     /// Blocks per second².
@@ -72,6 +76,8 @@ impl Gait {
         lift: 7.5,
         swim: 4.317,
         aquatic: false,
+        buoyancy: 1.0,
+        careful: true,
         grip: 0.6,
         gravity: GRAVITY,
         jump: 8.4,

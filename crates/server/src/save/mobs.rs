@@ -2,8 +2,9 @@
 //! column they stand in. Those of loaded columns live in the game; the others wait here.
 //! A world saved before creatures existed simply has no such file.
 
-use super::region::{locate, region_path, set_aside};
+use super::region::{copy_aside, locate, region_path, set_aside};
 use super::{SaveError, SavedData, write_atomic};
+use ron::value::RawValue;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -31,6 +32,11 @@ pub struct SavedMob {
     /// Its size over that of its species.
     #[serde(default = "full_size")]
     pub scale: f32,
+    /// The size it is to take as soon as there is room.
+    #[serde(default)]
+    pub growing: Option<f32>,
+    #[serde(default)]
+    pub flying: bool,
     /// Ticks without what it breathes.
     #[serde(default)]
     pub breathless: u32,
@@ -46,19 +52,20 @@ fn full_size() -> f32 {
     1.0
 }
 
+/// Written with `SavedMob`s, read first as text: one that cannot be read costs no other.
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(rename = "Mobs")]
-struct MobFile {
+struct MobFile<M> {
     format: u32,
-    columns: Vec<MobColumn>,
+    columns: Vec<MobColumn<M>>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename = "Column")]
-struct MobColumn {
+struct MobColumn<M> {
     x: i32,
     z: i32,
-    mobs: Vec<SavedMob>,
+    mobs: Vec<M>,
 }
 
 type Region = (i32, i32);
@@ -171,8 +178,8 @@ impl MobStore {
                 .map(|((x, z), mobs)| MobColumn { x, z, mobs })
                 .collect(),
         };
-        let text = ron::ser::to_string_pretty(&file, ron::ser::PrettyConfig::default())
-            .map_err(|e| SaveError::format(&path, e))?;
+        // Compact: these files are written at every save.
+        let text = ron::ser::to_string(&file).map_err(|e| SaveError::format(&path, e))?;
         std::fs::create_dir_all(dir).map_err(|e| SaveError::io(dir, e))?;
         write_atomic(&path, text.as_bytes()).map_err(|e| SaveError::io(&path, e))
     }
@@ -200,7 +207,7 @@ struct FormatOnly {
 }
 
 /// A missing file holds nobody; a damaged one is set aside. One that cannot be read at
-/// all, or of a newer version, is an error: it must not be replaced.
+/// all or copied, or of a newer version, is an error: it must not be replaced.
 fn read(dir: &Path, region: Region) -> Result<Columns, SaveError> {
     let path = region_path(dir, region, "ron");
     let text = match std::fs::read_to_string(&path) {
@@ -214,12 +221,27 @@ fn read(dir: &Path, region: Region) -> Result<Columns, SaveError> {
         let message = format!("format {format} is newer than {FORMAT}");
         return Err(SaveError::format(&path, message));
     }
-    let file: MobFile = ron::from_str(&text).unwrap_or_else(|_| {
+    let Ok(file) = ron::from_str::<MobFile<Box<RawValue>>>(&text) else {
         set_aside(&path);
-        MobFile::default()
+        return Ok(Columns::default());
+    };
+    let mut lost = 0;
+    let columns = (file.columns.into_iter()).map(|column| {
+        let read: Vec<SavedMob> = (column.mobs.iter())
+            .filter_map(|mob| mob.into_rust().ok())
+            .collect();
+        lost += column.mobs.len() - read.len();
+        ((column.x, column.z), read)
     });
-    let columns = file.columns.into_iter();
-    Ok(columns.map(|c| ((c.x, c.z), c.mobs)).collect())
+    let columns = columns.collect();
+    if lost > 0 {
+        tracing::error!(
+            lost,
+            "creatures unreadable: left out, with a copy of their file"
+        );
+        copy_aside(&path)?;
+    }
+    Ok(columns)
 }
 
 #[cfg(test)]

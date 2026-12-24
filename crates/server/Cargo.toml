@@ -20,10 +20,16 @@ zstd.workspace = true
 thiserror.workspace = true
 chrono.workspace = true
 
+[features]
+# What the benchmarks need of the inside; never in the game.
+bench = []
+
 [lints]
 workspace = true
 
 [dev-dependencies]
+# Itself, so that `cargo bench` and `cargo test` need no option.
+strata-server = { path = ".", features = ["bench"] }
 criterion.workspace = true
 
 [[bench]]

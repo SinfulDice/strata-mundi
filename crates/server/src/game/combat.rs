@@ -14,6 +14,8 @@ use strata_protocol::{NetEntity, ServerMessage, StrikeView};
 
 /// Room left for rounding between the client's aim and the server's check, in blocks.
 const REACH_MARGIN: f64 = 0.5;
+/// Where a target is aimed at above its middle, 1 being its very top.
+const NEAR_TOP: f64 = 0.9;
 
 /// What the hand strikes with: damage, blows per second, uses a blow takes.
 struct Weapon {
@@ -80,7 +82,22 @@ impl Game {
             return false;
         }
         let centre = (target.min + target.max) / 2.0;
-        let Some(direction) = (centre - eyes).try_normalize() else {
+        // Its head may show above a wall that hides its middle.
+        let head = centre.lerp(centre.with_y(target.max.y), NEAR_TOP);
+        [centre, head]
+            .into_iter()
+            .any(|aim| self.in_view(loader, (eyes, aim), target, reach))
+    }
+
+    /// No solid block between the eyes and `target`, looking at `aim`.
+    fn in_view(
+        &self,
+        loader: &ColumnLoader,
+        (eyes, aim): (DVec3, DVec3),
+        target: &Aabb,
+        reach: f64,
+    ) -> bool {
+        let Some(direction) = (aim - eyes).try_normalize() else {
             return true;
         };
         let Some(entry) = ray_box(eyes, direction, target.min, target.max, reach * 2.0) else {
@@ -125,8 +142,8 @@ impl Game {
             DVec3::ZERO
         };
         let total = self.dummy_struck(target, dealt, push);
-        self.mob_struck(target, push);
         if landed {
+            self.mob_struck(target, push);
             self.wear_held(weapon.wear);
         }
         self.count("blows", 1);
@@ -140,6 +157,7 @@ impl Game {
             critical,
             total,
         }));
+        self.settle_mob(target);
         true
     }
 

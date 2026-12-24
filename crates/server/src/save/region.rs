@@ -202,11 +202,29 @@ fn read_region(dir: &Path, region: (i32, i32)) -> Result<RegionFile, SaveError> 
 
 /// A damaged file, renamed so that it may still be recovered by hand.
 pub(super) fn set_aside(path: &Path) {
-    let aside = path.with_extension("damaged");
+    let aside = unused_name(path);
     tracing::error!(path = %path.display(), aside = %aside.display(), "damaged file set aside");
     if let Err(error) = std::fs::rename(path, &aside) {
         tracing::error!(%error, "it could not be renamed");
     }
+}
+
+/// Keeps a copy of a file about to lose what could not be read in it.
+pub(super) fn copy_aside(path: &Path) -> Result<(), SaveError> {
+    let aside = unused_name(path);
+    let copied = std::fs::copy(path, &aside);
+    copied.map(|_| ()).map_err(|e| SaveError::io(&aside, e))
+}
+
+/// `.damaged`, then `.damaged2`…: the copies made before stay.
+fn unused_name(path: &Path) -> PathBuf {
+    let mut aside = path.with_extension("damaged");
+    let mut number = 1;
+    while aside.exists() {
+        number += 1;
+        aside.set_extension(format!("damaged{number}"));
+    }
+    aside
 }
 
 fn encode(column: &Column, names: &BlockNames) -> Option<Vec<u8>> {

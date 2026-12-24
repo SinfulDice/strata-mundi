@@ -156,12 +156,25 @@ impl ColumnLoader {
         self.store.flush()
     }
 
-    /// Puts a ready-made column in place, as if just loaded (tests and benchmarks).
+    /// Puts a ready-made column in place, as if just loaded and sent.
+    #[cfg(any(test, feature = "bench"))]
     pub fn insert(&mut self, column: Column) {
         self.arrived.push(column.pos);
         let biomes = BiomeMap::uniform(strata_core::chunk::BiomeId(0));
         self.biomes.insert(column.pos, biomes);
+        self.sent.insert(column.pos);
         self.columns.insert(column.pos, column);
+    }
+
+    /// As if the client had not received the column yet.
+    #[cfg(test)]
+    pub fn forget_sent(&mut self, pos: ColumnPos) {
+        self.sent.remove(&pos);
+    }
+
+    /// Whether the client has the column.
+    pub fn is_sent(&self, pos: ColumnPos) -> bool {
+        self.sent.contains(&pos)
     }
 
     /// The columns loaded (generated or read) since the last call.

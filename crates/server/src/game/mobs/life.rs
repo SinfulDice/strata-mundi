@@ -20,6 +20,14 @@ const RECOVERY: u32 = 5;
 
 impl Game {
     pub(super) fn mobs_life(&mut self, loader: &ColumnLoader) {
+        // A blow kills at once; what a save says dead goes too, even asleep.
+        let dead: Vec<Entity> = (self.ecs.mobs.iter())
+            .map(|(entity, _)| entity)
+            .filter(|entity| self.ecs.healths.get(*entity).is_some_and(Health::is_dead))
+            .collect();
+        for entity in dead {
+            self.settle_mob(entity);
+        }
         let awake: Vec<(Entity, f64)> = (self.ecs.mobs.iter_mut())
             .filter(|(_, mob)| mob.awake)
             .map(|(entity, mob)| {
@@ -39,9 +47,16 @@ impl Game {
             self.effects_tick(entity, around.wet);
             let fall = fall_damage(fallen, &self.rules.survival.rules.fall) * def.fall_damage;
             self.hazards_tick(entity, &around, fall);
-            if (self.ecs.healths.get(entity)).is_some_and(Health::is_dead) {
-                self.mob_dies(entity, &def);
-            }
+            self.settle_mob(entity);
+        }
+    }
+
+    /// Its death, if it has no health left.
+    pub(in crate::game) fn settle_mob(&mut self, entity: Entity) {
+        if (self.ecs.healths.get(entity)).is_some_and(Health::is_dead)
+            && let Some(def) = self.mob_def(entity)
+        {
+            self.mob_dies(entity, &def);
         }
     }
 
@@ -65,7 +80,8 @@ impl Game {
         }
         let breath = def.breath_ticks();
         let rules = &self.rules.survival.rules.breath;
-        mob.breathless = (mob.breathless + 1).min(breath + u32::from(rules.drown_every.max(1)));
+        mob.breathless =
+            (mob.breathless.saturating_add(1)).min(breath + u32::from(rules.drown_every.max(1)));
         if mob.breathless >= breath + u32::from(rules.drown_every.max(1)) {
             mob.breathless = breath;
             let damage = rules.drown_damage;
@@ -113,7 +129,7 @@ impl Game {
         Some(self.mob_def(entity)?.knockback_resistance)
     }
 
-    /// A blow of the player landed; `push` in blocks per tick.
+    /// A blow of the player that hurt; `push` in blocks per tick.
     pub(in crate::game) fn mob_struck(&mut self, entity: Entity, push: DVec3) {
         let tick = self.tick;
         let (Some(mob), Some(body)) = (

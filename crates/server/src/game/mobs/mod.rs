@@ -44,6 +44,7 @@ impl Game {
             kind,
             yaw,
             scale: 1.0,
+            growing: None,
             age: 0,
             breathless: 0,
             awake: false,
@@ -69,8 +70,20 @@ impl Game {
             && (0.0..f64::from(WORLD_HEIGHT)).contains(&position.y)
     }
 
-    /// Its size over that of its species: its box, its eyes and its looks.
+    /// Its size over that of its species: its box, its eyes and its looks. Growing waits
+    /// for enough room (`motion`).
     pub fn resize_mob(&mut self, entity: Entity, scale: f32) {
+        let Some(mob) = self.ecs.mobs.get_mut(entity).filter(|_| scale.is_finite()) else {
+            return;
+        };
+        let scale = scale.clamp(SCALES.0, SCALES.1);
+        mob.growing = (scale > mob.scale).then_some(scale);
+        if mob.growing.is_none() {
+            self.set_scale(entity, scale);
+        }
+    }
+
+    fn set_scale(&mut self, entity: Entity, scale: f32) {
         let (Some(mob), Some(body)) = (
             self.ecs.mobs.get_mut(entity),
             self.ecs.bodies.get_mut(entity),
@@ -78,8 +91,8 @@ impl Game {
             return;
         };
         let stature = (self.rules.entity(mob.kind)).and_then(|species| species.stature());
-        if let (Some(stature), true) = (stature, scale.is_finite()) {
-            mob.scale = scale.clamp(SCALES.0, SCALES.1);
+        if let Some(stature) = stature {
+            mob.scale = scale;
             body.stature = stature.scaled(f64::from(mob.scale));
         }
     }
@@ -95,6 +108,6 @@ impl Game {
         mob_movement(&mut self.ecs, &self.rules, &terrain, loaded);
         self.part_crowds();
         self.mobs_life(loader);
-        self.report_mobs();
+        self.report_mobs(loader);
     }
 }
