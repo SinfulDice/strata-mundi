@@ -65,6 +65,12 @@ fn flat(offset: DVec3) -> DVec2 {
     DVec2::new(offset.x, offset.z)
 }
 
+fn distance_to_leg(feet: DVec3, from: DVec3, to: DVec3) -> f64 {
+    let leg = to - from;
+    let along = (feet - from).dot(leg) / leg.length_squared().max(1e-9);
+    feet.distance(from + leg * along.clamp(0.0, 1.0))
+}
+
 impl Follow {
     /// Along `route`, found from `feet`.
     pub fn new(route: Route, feet: DVec3) -> Self {
@@ -75,6 +81,28 @@ impl Follow {
             closest: f64::INFINITY,
             waited: 0,
         }
+    }
+
+    /// Along `route`, found from `start`, by a body now at `feet`: the legs it is past are
+    /// left out. `None` when it is too far off.
+    pub fn joining(route: Route, start: DVec3, feet: DVec3) -> Option<Self> {
+        let (mut from, mut joined) = (start, None);
+        for (next, point) in route.points.iter().enumerate() {
+            let off = distance_to_leg(feet, from, point.at);
+            if off > if next == 0 { ASTRAY } else { ASIDE } {
+                break;
+            }
+            joined = Some((next, from));
+            from = point.at;
+        }
+        if route.points.is_empty() {
+            return Some(Self::new(route, start));
+        }
+        let (next, from) = joined?;
+        Some(Self {
+            next,
+            ..Self::new(route, from)
+        })
     }
 
     /// The points left, the next one first.

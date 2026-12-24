@@ -2,7 +2,7 @@
 
 use super::detail::Detail;
 use super::paths::{margin, zone};
-use crate::ecs::{Entity, MoveIntent, Travel, Trip};
+use crate::ecs::{Aim, Entity, MoveIntent, Travel, Trip};
 use crate::game::terrain::WorldTerrain;
 use crate::loader::{ColumnLoader, Zone};
 use glam::{DVec2, DVec3};
@@ -25,7 +25,11 @@ const TRIES: u32 = 3;
 const PAUSE: u64 = 60;
 /// And at least, when what it goes to or the blocks around moved.
 const SHORT_PAUSE: u64 = 20;
-const LONGEST: u32 = 4;
+const LONGEST: u64 = 960;
+/// Shorter after someone, who may come within reach at any time.
+const LONGEST_AFTER: u64 = 120;
+/// Blocks from its last failure at which it is over.
+const GETS_ON: f64 = 4.0;
 
 /// What a trip needs to know of its creature.
 pub(super) struct Goer {
@@ -59,13 +63,17 @@ impl Trip {
     }
 
     pub(super) fn fail(&mut self, state: Travel, tick: u64) {
+        let longest = match self.aim {
+            Aim::Entity { .. } => LONGEST_AFTER,
+            _ => LONGEST,
+        };
         self.state = state;
         let follow = self.follow.take();
         self.watched = follow.map(|follow| {
             let route = follow.route;
             zone(route.last().unwrap_or_default(), &route, margin(&route))
         });
-        self.not_before = tick + (PAUSE << self.failures.min(LONGEST));
+        self.not_before = tick + (PAUSE << self.failures.min(4)).min(longest);
         self.failures = self.failures.saturating_add(1);
     }
 
@@ -85,6 +93,9 @@ impl Trip {
             self.state = Travel::Arrived;
             (self.follow, self.search, self.failures) = (None, None, 0);
             return Outcome::default();
+        }
+        if self.failures > 0 && feet.distance(self.failed_at) > GETS_ON {
+            self.failures = 0;
         }
         let moved = self.is_outdated(&goal, feet);
         if self.follow.is_none() {
@@ -130,11 +141,13 @@ impl Trip {
             }
             Progress::Done => {
                 // The ground around the way is watched: it may open.
+                self.failed_at = feet;
                 self.fail(Travel::Partial, now.tick);
                 return Outcome::default();
             }
             Progress::Stuck | Progress::Astray => {
                 self.failures += 1;
+                self.failed_at = feet;
                 if self.failures > TRIES {
                     self.fail(Travel::Blocked, now.tick);
                     return Outcome::default();

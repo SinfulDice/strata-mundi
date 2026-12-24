@@ -67,8 +67,9 @@ pub struct Trip {
     pub asked: u64,
     /// Having failed, the blocks whose change may open a way.
     pub watched: Option<Zone>,
-    /// Failures in a row.
+    /// Failures in a row, and where the last one was: getting on from there clears them.
     pub failures: u32,
+    pub failed_at: DVec3,
 }
 
 impl Trip {
@@ -85,6 +86,7 @@ impl Trip {
             asked: 0,
             watched: None,
             failures: 0,
+            failed_at: DVec3::ZERO,
         }
     }
 }

@@ -6,7 +6,7 @@ use super::mob_path_tests::{arrival, go};
 use super::mob_tests::{body, field, fill, spawn};
 use super::tests::{World, wait};
 use super::*;
-use crate::ecs::Travel;
+use crate::ecs::{Aim, Travel};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use strata_protocol::{ServerMessage, TravelView};
@@ -193,4 +193,55 @@ fn a_known_way_is_not_joined_across_lava() {
         let health = w.game.ecs.healths.get(zombie).unwrap();
         assert_eq!(health.current, health.max, "it burnt");
     }
+}
+
+#[test]
+fn past_troubles_are_forgotten_once_it_gets_on() {
+    let mut w = field();
+    let cow = spawn(&mut w, "strata:cow", [1.5, 64.0, 8.5]);
+    go(&mut w, cow, [25.5, 64.0, 8.5]);
+    wait(&mut w, 3);
+    w.game.ecs.trips.get_mut(cow).unwrap().failures = 3;
+    wait(&mut w, 80);
+    assert_eq!(w.game.mob_travel(cow), Travel::Going);
+    assert_eq!(w.game.ecs.trips.get(cow).unwrap().failures, 0);
+}
+
+#[test]
+fn it_never_waits_long_before_trying_again_after_someone_out_of_reach() {
+    let mut w = field();
+    fill(&mut w, [12, 64, 6], [16, 68, 10], "strata:stone");
+    fill(&mut w, [13, 64, 7], [15, 67, 9], "strata:air");
+    let prey = spawn(&mut w, "strata:cow", [14.5, 64.0, 8.5]);
+    let zombie = spawn(&mut w, "strata:zombie", [6.5, 64.0, 8.5]);
+    let aim = Aim::Entity {
+        entity: prey,
+        within: 1.0,
+    };
+    w.game.mob_go(zombie, aim, true);
+    let mut longest = 0;
+    for _ in 0..1200 {
+        wait(&mut w, 1);
+        let trip = w.game.ecs.trips.get(zombie).unwrap();
+        longest = longest.max(trip.not_before.saturating_sub(w.game.tick));
+    }
+    assert!((60..=120).contains(&longest), "{longest}");
+}
+
+#[test]
+fn a_way_found_too_late_is_taken_from_where_it_is_by_then() {
+    let mut w = field();
+    let cow = spawn(&mut w, "strata:cow", [1.5, 64.0, 8.5]);
+    go(&mut w, cow, [25.5, 64.0, 8.5]);
+    wait(&mut w, 2);
+    let shove = |w: &mut World, by: DVec3| {
+        w.game.ecs.bodies.get_mut(cow).unwrap().position += by;
+        wait(w, 4);
+        let trip = w.game.ecs.trips.get(cow).unwrap();
+        assert_eq!((trip.state, trip.failures), (Travel::Going, 0), "{by}");
+    };
+    shove(&mut w, DVec3::new(2.0, 0.0, 4.0));
+    let start = body(&w, cow).position;
+    assert_eq!(arrival(&mut w, cow, 600), Travel::Arrived);
+    assert!(start.z > 12.0);
 }

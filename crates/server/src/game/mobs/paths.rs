@@ -151,6 +151,13 @@ impl Paths {
         });
     }
 
+    /// The searches waiting start from where the creatures are by now.
+    pub fn freshen(&mut self, feet: impl Fn(Entity) -> Option<DVec3>) {
+        for ask in self.waiting.iter_mut().map(|waiting| &mut waiting.ask) {
+            ask.feet = feet(ask.entity).unwrap_or(ask.feet);
+        }
+    }
+
     /// Starts the searches waiting, or answers at once those a known way will do for.
     pub fn start(
         &mut self,

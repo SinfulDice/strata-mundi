@@ -227,3 +227,17 @@ fn a_change_across_the_way_is_noticed() {
     let beside = World::default().fill([5, 0, 2], [5, 0, 2], PathBlock::WALL);
     assert!(route.holds(&beside, &cow(), start, 0, 9));
 }
+
+#[test]
+fn a_way_is_joined_where_the_body_is_by_now() {
+    let world = World::default().fill([5, 0, -4], [5, 2, 4], PathBlock::WALL);
+    let start = DVec3::new(0.5, 0.0, 0.5);
+    let route = go(&world, &zombie(), start.to_array(), to(10.5, 0.0, 0.5));
+    let second = route.points[0].at.lerp(route.points[1].at, 0.5);
+    let left = |feet| Follow::joining(route.clone(), start, feet).map(|way| way.ahead().len());
+    let all = route.points.len();
+    assert_eq!(left(start), Some(all));
+    assert_eq!(left(start + DVec3::NEG_X), Some(all), "just behind");
+    assert_eq!(left(second), Some(all - 1), "the first point is behind it");
+    assert_eq!(left(start + DVec3::Z * 9.0), None);
+}

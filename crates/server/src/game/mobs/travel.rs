@@ -99,6 +99,9 @@ impl Game {
         }
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let around = (&terrain, self.border);
+        let bodies = &self.ecs.bodies;
+        let feet = |entity| bodies.get(entity).map(|body| body.position);
+        self.paths.freshen(feet);
         let known = (self.paths).start(loader, self.rules.paths(), around, self.tick);
         for found in known {
             self.set_out(found);
@@ -144,17 +147,28 @@ impl Game {
             return;
         }
         trip.search = None;
-        trip.looked = found.seen;
-        match found.route {
-            Some(route) => {
-                let end = route.last().unwrap_or(found.ask.feet);
-                let gains = found.ask.feet.distance(end) > SLACK;
-                trip.follow = Some(Follow::new(route, found.ask.feet));
-                if gains || trip.state != Travel::Partial {
-                    trip.state = Travel::Going;
-                }
+        let Some(feet) = self.ecs.bodies.get(found.ask.entity).map(|b| b.position) else {
+            return;
+        };
+        let Some(route) = found.route else {
+            // The way it is on, if any, is checked as it goes.
+            if trip.follow.is_none() {
+                trip.failed_at = feet;
+                trip.fail(Travel::Blocked, self.tick);
             }
-            None => trip.fail(Travel::Blocked, self.tick),
+            return;
+        };
+        let end = route.last().unwrap_or(feet);
+        let Some(follow) = Follow::joining(route, found.ask.feet, feet) else {
+            // Too far off by now: from here, then.
+            trip.sought = None;
+            trip.not_before = self.tick;
+            return;
+        };
+        trip.looked = found.seen;
+        trip.follow = Some(follow);
+        if feet.distance(end) > SLACK || trip.state != Travel::Partial {
+            trip.state = Travel::Going;
         }
     }
 }
