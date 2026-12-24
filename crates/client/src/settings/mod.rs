@@ -61,14 +61,35 @@ impl Settings {
             return Self::default();
         };
         let mut settings: Self = toml::from_str(&text).unwrap_or_else(|error| {
-            tracing::warn!(path = %path.display(), %error, "settings ignored");
-            Self::default()
+            tracing::warn!(path = %path.display(), %error, "settings partly ignored");
+            Self::readable_part(&text)
         });
         settings.fill_new_graphics(&text);
         settings.interface.sanitize();
         settings.graphics.sanitize();
         settings.controls.sanitize();
         settings.sound.sanitize();
+        settings
+    }
+
+    /// Without the sections that cannot be read: one mistake must not cost the others.
+    fn readable_part(text: &str) -> Self {
+        let mut saved = toml::from_str::<toml::Table>(text).unwrap_or_default();
+        let graphics = saved.contains_key("graphics");
+        saved.retain(|name, value| {
+            let alone = toml::Table::from_iter([(name.to_owned(), value.clone())]);
+            let read = alone.try_into::<Self>();
+            if read.is_err() {
+                tracing::warn!(section = name, "settings back to their defaults");
+            }
+            read.is_ok()
+        });
+        let lost_graphics = graphics && !saved.contains_key("graphics");
+        let mut settings = saved.try_into::<Self>().unwrap_or_default();
+        if lost_graphics {
+            settings.graphics =
+                GraphicsSettings::for_preset(settings.preset.unwrap_or(Preset::High));
+        }
         settings
     }
 
@@ -144,6 +165,39 @@ mod tests {
             Settings::default(),
             "broken file: defaults"
         );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_section_that_cannot_be_read_leaves_the_others() {
+        let dir = std::env::temp_dir().join(format!("strata-partly-{}", std::process::id()));
+        let path = dir.join("settings.toml");
+        let mut settings = Settings::default();
+        settings.apply_preset(Preset::Ds);
+        settings.controls.invert_y = true;
+        settings.controls.bindings.rebind(
+            crate::input::Action::Jump,
+            crate::input::Binding::Key(winit::keyboard::KeyCode::KeyJ),
+        );
+        settings.save(&path);
+        let good = std::fs::read_to_string(&path).unwrap();
+        for bad in [
+            "worn = \"hat\"",
+            "file = 3",
+            "[skin.design.parts]\nTail = \"strata:long\"",
+            "[skin.design.colors]\n\"strata:hair\" = \"reddish\"",
+        ] {
+            let mut saved: toml::Table = toml::from_str(&good).unwrap();
+            let skin: toml::Table = toml::from_str(&format!("[skin]\n{bad}\n")).unwrap();
+            saved.extend(skin);
+            std::fs::write(&path, saved.to_string()).unwrap();
+            assert_eq!(Settings::load(&path), settings, "{bad}");
+        }
+        let mut saved: toml::Table = toml::from_str(&good).unwrap();
+        let graphics: toml::Table = toml::from_str("[graphics]\nfov = \"wide\"").unwrap();
+        saved.extend(graphics);
+        std::fs::write(&path, saved.to_string()).unwrap();
+        assert_eq!(Settings::load(&path), settings, "those of its preset");
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
