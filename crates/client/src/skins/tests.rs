@@ -1,3 +1,5 @@
+mod kinds;
+
 use super::*;
 use crate::settings::Settings;
 use strata_core::pack::PackSet;
