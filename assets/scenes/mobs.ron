@@ -1,0 +1,22 @@
+// Creatures as the physics leaves them (v0.4, milestone 3): in the air, afloat, on the
+// bottom of a pool cut open by a glass wall, at rest, and a young one.
+(
+    fills: [
+        (from: (-20, 0, -30), to: (20, 3, 10), block: "strata:stone"),
+        (from: (-20, 4, -30), to: (20, 4, 10), block: "strata:grass_block"),
+        (from: (1, 2, -12), to: (9, 2, -4), block: "strata:sand"),
+        (from: (1, 3, -12), to: (9, 6, -4), block: "strata:glass"),
+        (from: (2, 3, -11), to: (8, 6, -5), block: "strata:water"),
+        (from: (-9, 5, -14), to: (-6, 8, -12), block: "strata:stone"),
+    ],
+    entities: [
+        (kind: "strata:cow", position: (3.4, 6.25, -7.0), yaw: 1.9, speed: 1.3, posture: Swimming),
+        (kind: "strata:cow", position: (6.8, 6.55, -8.6), yaw: 2.4, speed: 0.8, scale: 0.5, posture: Swimming),
+        (kind: "strata:zombie", position: (4.6, 3.0, -5.8), yaw: 2.0, speed: 0.9),
+        (kind: "strata:cow", position: (-7.4, 7.2, -10.4), yaw: 2.6, speed: 1.0, posture: Airborne),
+        (kind: "strata:zombie", position: (-4.4, 6.4, -9.0), yaw: 2.9, posture: Airborne),
+        (kind: "strata:cow", position: (-1.4, 5.0, -8.0), yaw: 2.2, posture: Lying),
+        (kind: "strata:zombie", position: (-3.6, 5.0, -5.6), yaw: 2.7, posture: Sitting),
+        (kind: "strata:cow", position: (-1.2, 5.0, -5.2), yaw: 2.0, scale: 0.5),
+    ],
+)
