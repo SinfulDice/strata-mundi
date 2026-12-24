@@ -1,0 +1,21 @@
+// A leather belt, a gold buckle, a glass vial.
+Skin(
+    size: (32, 16),
+    colors: {
+        'd': ("armor_leather", 0),
+        'g': ("gold", 0),
+        'G': ("gold", 2),
+        'k': "#33201a",
+        's': ("stick", 1),
+        'b': ("glass", 1),
+        'B': ("glass", 3),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 2, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (4, 4), rows: ["..gGGg..", "..GkkG.."]),
+        Drawing(at: (0, 5), rows: ["dddd"]),
+        Drawing(at: (12, 5), rows: ["dddddddddddd"]),
+        Cube(uv: (24, 0), size: (1, 2, 1), ramp: "glass", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (24, 0), rows: [".ss.", "BbBb", "bbbb"]),
+    ],
+)

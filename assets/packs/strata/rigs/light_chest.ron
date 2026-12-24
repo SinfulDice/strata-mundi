@@ -1,0 +1,12 @@
+// A close tunic, sleeves turned up.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 16), inflate: 0.65),
+    ]),
+    (name: "right_arm", cubes: [
+        (from: (4, 16, -2), size: (3, 7, 4), uv: (24, 16), inflate: 0.5),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-7, 16, -2), size: (3, 7, 4), uv: (24, 16), inflate: 0.5, mirror: true),
+    ]),
+])

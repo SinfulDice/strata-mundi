@@ -187,6 +187,7 @@ pub fn render_image(
         let around = Surroundings {
             content,
             camera,
+            equipment: view.graphics.worn_equipment,
             body: !body_hides(camera, eyes, feet, false),
             light: world.light_at(BlockPos::new(cell.x, cell.y, cell.z)),
             hand_light: f32::from(view.graphics.held_light.level(view.held_light)),

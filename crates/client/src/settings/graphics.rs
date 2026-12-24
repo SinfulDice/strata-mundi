@@ -176,6 +176,9 @@ pub struct GraphicsSettings {
     /// How smoothly they move their limbs.
     #[serde(default)]
     pub animation_quality: AnimationQuality,
+    /// What players and creatures wear is drawn on them.
+    #[serde(default = "shown")]
+    pub worn_equipment: bool,
     /// How far the writing on signs is drawn, in blocks (0: never).
     #[serde(default = "default_sign_distance")]
     pub sign_distance: u32,
@@ -277,6 +280,7 @@ impl GraphicsSettings {
                 Preset::VeryLow | Preset::Low | Preset::Ds => AnimationQuality::Reduced,
                 _ => AnimationQuality::Full,
             },
+            worn_equipment: true,
             sign_distance: match preset {
                 Preset::VeryLow => 0,
                 Preset::Low | Preset::Ds => 8,
@@ -322,6 +326,10 @@ impl GraphicsSettings {
 
 fn default_item_distance() -> u32 {
     32
+}
+
+fn shown() -> bool {
+    true
 }
 
 fn default_creature_distance() -> u32 {

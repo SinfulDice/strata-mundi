@@ -1,0 +1,6 @@
+// The collar of a cloak and its clasp, over any armour.
+Rig(skin: "strata:wool_cloak", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 20.6, -2), size: (8, 3, 4), uv: (0, 0), inflate: 1.3),
+    ]),
+])

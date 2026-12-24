@@ -1,0 +1,15 @@
+// A breastplate, large pauldrons and vambraces.
+Rig(skin: "strata:plate_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 16), inflate: 1.05),
+        (from: (-3, 16.4, -3.1), size: (6, 5, 1), uv: (24, 25), inflate: 0.1),
+    ]),
+    (name: "right_arm", cubes: [
+        (from: (4, 14.7, -2), size: (3, 5, 4), uv: (42, 16), inflate: 0.75),
+        (from: (4.1, 19.9, -2.5), size: (4, 4, 5), uv: (24, 16), inflate: 0.6),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-7, 14.7, -2), size: (3, 5, 4), uv: (42, 16), inflate: 0.75, mirror: true),
+        (from: (-8.1, 19.9, -2.5), size: (4, 4, 5), uv: (24, 16), inflate: 0.6, mirror: true),
+    ]),
+])

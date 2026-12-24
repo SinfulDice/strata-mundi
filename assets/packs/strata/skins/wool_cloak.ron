@@ -1,0 +1,24 @@
+// A wool cloak: collar and clasp, folds, a darker hem.
+Skin(
+    size: (64, 32),
+    colors: {
+        'd': ("wool", 0),
+        'm': ("wool", 1),
+        'h': ("wool", 3),
+        'g': ("gold", 1),
+        'G': ("gold", 3),
+        'k': "#8f8a84",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 3, 4), ramp: "wool", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (4, 4), rows: ["hhhgGhhh", "mmmgGmmm", "ddd..ddd"]),
+        Drawing(at: (0, 6), rows: ["dddd"]),
+        Drawing(at: (12, 6), rows: ["dddddddddddd"]),
+        Cube(uv: (0, 8), size: (10, 11, 1), ramp: "wool", pattern: Noise(cells: (8, 2), octaves: 2), edge: 0.1),
+        Drawing(at: (12, 9), rows: ["hhhhhhhhhh", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m"]),
+        Drawing(at: (1, 9), rows: ["dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m"]),
+        Cube(uv: (22, 8), size: (10, 6, 1), ramp: "wool", pattern: Noise(cells: (8, 2), octaves: 2), edge: 0.1),
+        Drawing(at: (34, 9), rows: ["dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dddddddddd", "kkkkkkkkkk"]),
+        Drawing(at: (23, 9), rows: ["dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dm.d.m.d.m", "dddddddddd", "kkkkkkkkkk"]),
+    ],
+)

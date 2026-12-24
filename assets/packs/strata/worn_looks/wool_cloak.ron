@@ -1,0 +1,7 @@
+// A cloak; under a backpack, only its collar shows.
+WornLook(
+    items: {
+        "strata:wool_cloak": ["strata:cloak_collar", "strata:cloak"],
+    },
+    unless: {"strata:cloak": [Back]},
+)

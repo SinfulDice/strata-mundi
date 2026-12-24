@@ -1,7 +1,7 @@
 //! What a creature wears over its own model: rigs made for it (`Rig::over`), drawn with
 //! the matrices of its pose.
 
-use strata_core::content::{Content, RigId, SkinId};
+use strata_core::content::{Content, RigId, SkinId, WornLayer};
 use strata_core::id::Identifier;
 use strata_core::rig::{Reach, Rig};
 
@@ -10,6 +10,15 @@ pub struct Worn {
     pub rig: Identifier,
     /// Instead of the rig's own.
     pub skin: Option<Identifier>,
+}
+
+impl From<&WornLayer> for Worn {
+    fn from(layer: &WornLayer) -> Self {
+        Self {
+            rig: layer.rig.clone(),
+            skin: layer.skin.clone(),
+        }
+    }
 }
 
 /// Kept by name, since numbers change when the packs are read again.

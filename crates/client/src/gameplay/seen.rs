@@ -14,7 +14,7 @@ use crate::world::ClientWorld;
 use glam::DVec3;
 use strata_core::content::Content;
 use strata_core::coords::BlockPos;
-use strata_core::inventory::OFFHAND;
+use strata_core::inventory::{OFFHAND, seen_slots};
 use strata_core::physics::EYE_HEIGHT;
 use strata_core::shape::Shape;
 use strata_protocol::{EntityAction, GameMode, PlayerView, Posture, Task, WorldAction};
@@ -53,6 +53,11 @@ impl Seen {
             swing: false,
             hurt: 0.0,
         }
+    }
+
+    /// The packs changed.
+    pub fn use_content(&mut self) {
+        self.avatar.forget_outfit();
     }
 
     pub fn configure(&mut self, interface: &InterfaceSettings) {
@@ -131,6 +136,7 @@ impl Gameplay {
             camera: &self.seen.camera,
             light,
             hand_light: f32::from(level),
+            equipment: graphics.worn_equipment,
             body: !self.seen.inside,
             hands,
         };
@@ -182,6 +188,7 @@ impl Gameplay {
                 sneaking: self.sneaking && !player.body.flying,
                 held: [item(self.inventory.selected_index()), item(OFFHAND)],
                 task,
+                worn: seen_slots().map(|slot| item(slot?)),
             },
             feet: seat.map_or_else(|| player.feet(), |(feet, _)| feet),
             look: [eyes.yaw, eyes.pitch],

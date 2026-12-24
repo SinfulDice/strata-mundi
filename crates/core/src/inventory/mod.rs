@@ -10,7 +10,7 @@ mod stack;
 pub use click::{Area, Click, SlotPolicy, SlotRef, Window};
 pub use container::{
     ACCESSORIES, ARMOR, BACK, Container, HOTBAR, MAIN, OFFHAND, PLAYER_SLOTS, PlayerInventory,
-    slot_equip, worn_slots,
+    seen_slots, slot_equip, worn_slots,
 };
 pub use craft_grid::CraftGrid;
 pub use sort::{SortOrder, deposit_matching, sort};

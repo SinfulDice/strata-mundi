@@ -1,0 +1,9 @@
+// Medium armour: a coif down on the shoulders.
+Rig(skin: "strata:mail_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 23, -4), size: (8, 8, 8), uv: (0, 0), inflate: 0.9),
+    ]),
+    (name: "body", cubes: [
+        (from: (-4, 20.4, -2), size: (8, 3, 4), uv: (32, 0), inflate: 1),
+    ]),
+])

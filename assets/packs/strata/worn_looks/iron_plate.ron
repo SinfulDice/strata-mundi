@@ -1,0 +1,9 @@
+// Iron plates.
+WornLook(
+    items: {
+        "strata:iron_plate_helmet": ["strata:plate_helmet"],
+        "strata:iron_plate_chestplate": ["strata:plate_chest", "strata:plate_sleeves"],
+        "strata:iron_plate_leggings": ["strata:plate_legs"],
+        "strata:iron_plate_boots": ["strata:plate_boots"],
+    },
+)

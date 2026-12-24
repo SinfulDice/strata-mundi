@@ -1,0 +1,9 @@
+// Low shoes. Like every sole, it is just under that of the skin.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "right_leg", cubes: [
+        (from: (0, 0.28, -2), size: (4, 4, 4), uv: (16, 32), inflate: 0.6),
+    ]),
+    (name: "left_leg", cubes: [
+        (from: (-4, 0.28, -2), size: (4, 4, 4), uv: (16, 32), inflate: 0.63, mirror: true),
+    ]),
+])

@@ -1,0 +1,10 @@
+// Diamond scales.
+WornLook(
+    skin: "strata:diamond_scale_armor",
+    items: {
+        "strata:diamond_scale_helmet": ["strata:mail_helmet"],
+        "strata:diamond_scale_chestplate": ["strata:mail_chest", "strata:mail_sleeves"],
+        "strata:diamond_scale_leggings": ["strata:mail_legs"],
+        "strata:diamond_scale_boots": ["strata:mail_boots"],
+    },
+)

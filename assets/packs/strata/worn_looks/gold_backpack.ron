@@ -1,0 +1,8 @@
+// A gold backpack.
+WornLook(
+    skin: "strata:gold_backpack",
+    items: {
+        "strata:gold_backpack": ["strata:backpack_straps", "strata:backpack"],
+    },
+    unless: {"strata:backpack_straps": [Chest]},
+)

@@ -20,7 +20,7 @@ use crate::camera::Camera;
 use crate::render::Frustum;
 use crate::settings::GraphicsSettings;
 use glam::{DVec3, Vec3};
-use strata_core::content::Content;
+use strata_core::content::{Content, RigId, SkinId};
 use strata_core::rig::Reach;
 
 /// From where and how the creatures are seen.
@@ -32,6 +32,8 @@ pub struct CreatureView<'a> {
     /// Blocks past which none is drawn.
     pub distance: f32,
     pub quality: AnimationQuality,
+    /// What they wear shows.
+    pub equipment: bool,
 }
 
 impl<'a> CreatureView<'a> {
@@ -47,7 +49,13 @@ impl<'a> CreatureView<'a> {
             aspect: size.0 as f32 / size.1.max(1) as f32,
             distance: graphics.creature_distance as f32,
             quality: graphics.animation_quality,
+            equipment: graphics.worn_equipment,
         }
+    }
+
+    /// What `outfit` shows.
+    pub(crate) fn layers<'b>(&self, outfit: &'b Outfit) -> &'b [(RigId, SkinId)] {
+        if self.equipment { outfit.layers() } else { &[] }
     }
 
     pub(crate) fn culling(&self) -> Culling<'a> {

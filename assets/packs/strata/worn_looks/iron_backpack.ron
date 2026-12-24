@@ -1,0 +1,8 @@
+// A iron backpack.
+WornLook(
+    skin: "strata:iron_backpack",
+    items: {
+        "strata:iron_backpack": ["strata:backpack_straps", "strata:backpack"],
+    },
+    unless: {"strata:backpack_straps": [Chest]},
+)

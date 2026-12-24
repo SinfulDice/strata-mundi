@@ -1,0 +1,10 @@
+// Diamond plates.
+WornLook(
+    skin: "strata:diamond_plate_armor",
+    items: {
+        "strata:diamond_plate_helmet": ["strata:plate_helmet"],
+        "strata:diamond_plate_chestplate": ["strata:plate_chest", "strata:plate_sleeves"],
+        "strata:diamond_plate_leggings": ["strata:plate_legs"],
+        "strata:diamond_plate_boots": ["strata:plate_boots"],
+    },
+)

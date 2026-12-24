@@ -1,0 +1,12 @@
+// Leggings of rings.
+Rig(skin: "strata:mail_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 2, 4), uv: (32, 32), inflate: 0.55),
+    ]),
+    (name: "right_leg", cubes: [
+        (from: (0, 2, -2), size: (4, 9, 4), uv: (0, 32), inflate: 0.5),
+    ]),
+    (name: "left_leg", cubes: [
+        (from: (-4, 2, -2), size: (4, 9, 4), uv: (0, 32), inflate: 0.53, mirror: true),
+    ]),
+])

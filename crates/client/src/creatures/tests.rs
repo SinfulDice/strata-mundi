@@ -70,6 +70,7 @@ impl Stage {
             aspect: 16.0 / 9.0,
             distance: self.distance,
             quality: self.quality,
+            equipment: true,
         };
         entities.show_creatures(&view, |_| PackedLight::OPEN_SKY, &mut self.frame);
         &self.frame

@@ -1,0 +1,11 @@
+// Iron shoes with a long toe.
+Rig(skin: "strata:plate_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "right_leg", cubes: [
+        (from: (0, 0.68, -2), size: (4, 5, 4), uv: (16, 33), inflate: 1),
+        (from: (0, 0.6, -4.4), size: (4, 2, 2), uv: (28, 43), inflate: 0.8),
+    ]),
+    (name: "left_leg", cubes: [
+        (from: (-4, 0.68, -2), size: (4, 5, 4), uv: (16, 33), inflate: 1.03, mirror: true),
+        (from: (-4, 0.6, -4.4), size: (4, 2, 2), uv: (28, 43), inflate: 0.83, mirror: true),
+    ]),
+])

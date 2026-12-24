@@ -5,7 +5,7 @@ use super::block::Block;
 use super::item::{Item, ItemKind};
 use super::registry::{BlockId, ItemId, Registry};
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced};
+use crate::pack::{Claims, PackError, PackSet, Sourced};
 use crate::rig::turn_degrees;
 use glam::{Affine3A, Quat, Vec3};
 use serde::Deserialize;
@@ -79,16 +79,12 @@ impl Grips {
         errors: &mut Vec<PackError>,
     ) -> Self {
         let mut grips = Self::default();
-        let mut fitted = Vec::new();
+        let mut claims = Claims::default();
         for (rank, Sourced { value, source }) in packs.ranked::<GripDef>("grips", errors) {
             let targets = (value.fits.iter().map(|family| format!("{family:?}")))
                 .chain(value.items.iter().map(|id| format!("`{id}`")));
             for target in targets {
-                if fitted.contains(&(rank, target.clone())) {
-                    let message = format!("{target} already has a grip in this pack");
-                    errors.push(PackError::invalid(&source, message));
-                }
-                fitted.push((rank, target));
+                claims.claim(rank, target, &source, errors);
             }
             let grip = match value.build() {
                 Ok(grip) => grip,

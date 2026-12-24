@@ -20,6 +20,11 @@ pub fn worn_slots() -> impl Iterator<Item = usize> + Clone {
     ARMOR.chain(ACCESSORIES)
 }
 
+/// The slots whose stack is seen on the player, in the order of `EquipSlot::SEEN`.
+pub fn seen_slots() -> [Option<usize>; EquipSlot::SEEN.len()] {
+    EquipSlot::SEEN.map(|piece| (0..PLAYER_SLOTS).find(|&slot| slot_equip(slot) == Some(piece)))
+}
+
 /// The kind of piece slot `index` takes, for armour and accessory slots.
 pub fn slot_equip(index: usize) -> Option<EquipSlot> {
     if ARMOR.contains(&index) {

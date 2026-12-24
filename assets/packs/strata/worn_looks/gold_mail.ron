@@ -1,0 +1,10 @@
+// Gold mail.
+WornLook(
+    skin: "strata:gold_mail_armor",
+    items: {
+        "strata:gold_mail_coif": ["strata:mail_helmet"],
+        "strata:gold_mail_shirt": ["strata:mail_chest", "strata:mail_sleeves"],
+        "strata:gold_mail_leggings": ["strata:mail_legs"],
+        "strata:gold_mail_boots": ["strata:mail_boots"],
+    },
+)

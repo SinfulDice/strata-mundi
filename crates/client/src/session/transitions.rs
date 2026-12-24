@@ -60,6 +60,7 @@ impl Session {
             Stage::Title(title) => &mut title.view,
             Stage::Playing(world) => {
                 world.game.info = BlockInfo::new(Arc::clone(&self.content));
+                world.game.seen.use_content();
                 &mut world.game.view
             }
             Stage::Empty => return,

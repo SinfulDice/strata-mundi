@@ -13,6 +13,10 @@ Rig(
             (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 16)),
             (from: (-4, 11, -2), size: (8, 12, 4), uv: (24, 16), inflate: 0.35),
         ]),
+        // Moved for the cloaks worn over the body (`rigs/cloak.ron`): the cloth, then its
+        // lower part.
+        (name: "cape", parent: "body", pivot: (0, 23, 3.4), roles: ["cape"]),
+        (name: "cape_end", parent: "cape", pivot: (0, 12, 3.4), roles: ["cape_end"]),
         (name: "head", parent: "body", pivot: (0, 23, 0), roles: ["head"], cubes: [
             (from: (-4, 23, -4), size: (8, 8, 8), uv: (0, 0)),
             (from: (-4, 23, -4), size: (8, 8, 8), uv: (32, 0), inflate: 0.5),
@@ -42,5 +46,6 @@ Rig(
         (point: Chest, bone: "body", at: (0, 18, -2)),
         (point: Seat, bone: "root", at: (0, 9, 0)),
         (point: Back, bone: "body", at: (0, 21, 2)),
+        (point: Slung, bone: "body", at: (0, 17, 3.6), rotation: (0, 0, 35)),
     ],
 )

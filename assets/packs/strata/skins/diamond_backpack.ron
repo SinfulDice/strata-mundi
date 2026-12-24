@@ -1,0 +1,2 @@
+// The leather backpack with its buckles and edges in diamond: its tier.
+Recolor(base: "strata:leather_backpack", swap: {"stick": "armor_diamond"})

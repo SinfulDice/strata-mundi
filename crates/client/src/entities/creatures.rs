@@ -83,7 +83,7 @@ impl ClientEntities {
                 let distance = seen.distance(entity.pose().position, reach, puppet.scale());
                 let cost = Cost {
                     bones: rig.bones.len(),
-                    models: 1 + outfit.layers().len(),
+                    models: 1 + view.layers(outfit).len(),
                 };
                 frame.consider(id, distance, cost);
             }
@@ -106,7 +106,7 @@ impl ClientEntities {
                 let drawn = Drawn {
                     rig: creature.rig,
                     skin: rig.skin,
-                    over: creature.outfit.layers(),
+                    over: view.layers(&creature.outfit),
                     pose: puppet.pose(),
                     position: view.camera.relative(pose.position),
                     yaw: pose.yaw,

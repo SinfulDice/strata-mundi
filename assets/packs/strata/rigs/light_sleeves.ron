@@ -1,0 +1,9 @@
+// The sleeves of `light_chest`, in the player's own view.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:player_hands", density: 17.2, bones: [
+    (name: "right_arm", cubes: [
+        (from: (7.5, -14.5, -7), size: (3, 7, 4), uv: (24, 16), inflate: 0.5),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-10.5, -14.5, -7), size: (3, 7, 4), uv: (24, 16), inflate: 0.5, mirror: true),
+    ]),
+])

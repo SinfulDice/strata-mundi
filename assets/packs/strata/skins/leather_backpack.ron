@@ -1,0 +1,28 @@
+// A leather backpack: flap, pocket, rolled blanket, straps. The buckles and edges show its tier.
+Skin(
+    size: (64, 32),
+    colors: {
+        'd': ("armor_leather", 0),
+        'h': ("armor_leather", 3),
+        'k': "#33201a",
+        't': ("stick", 1),
+        'T': ("stick", 2),
+        'r': "#c0a466",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 9, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (16, 4), rows: ["hhhhhhhh", "........", "........", "ddtddtdd", ".dTddTd.", "..t..t..", "........", "........", "tddddddt"]),
+        Drawing(at: (0, 4), rows: ["...d", "...d", "...d", "dddd", "..d.", "..d.", "..d.", "dddd", "tddd"]),
+        Drawing(at: (12, 4), rows: ["d...", "d...", "d...", "dddd", ".d..", ".d..", ".d..", "dddd", "dddt"]),
+        Cube(uv: (24, 0), size: (6, 4, 1), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (32, 1), rows: ["hhhhhh", "ddTTdd", "......", "tddddt"]),
+        Cube(uv: (24, 5), size: (8, 2, 3), ramp: "cloth", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.15),
+        Drawing(at: (24, 8), rows: ["..t.......tt.......t..", "..t.......tt.......t.."]),
+        Drawing(at: (27, 5), rows: ["..T..T..", "..T..T..", "..T..T.."]),
+        // Straps, over the shoulders and under the arms.
+        Drawing(at: (4, 17), rows: ["dh....hd", "dh....hd", "dh....hd", "dh....hd", "dh....hd", "dhttttTd", "dh....hd", "dd....dd"]),
+        Drawing(at: (4, 13), rows: ["dh....hd", "dh....hd", "dh....hd", "dh....hd"]),
+        Drawing(at: (0, 24), rows: ["dddd"]),
+        Drawing(at: (12, 24), rows: ["dddd"]),
+    ],
+)

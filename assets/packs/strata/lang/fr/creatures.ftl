@@ -8,3 +8,5 @@ option-animation-quality-help = Fluidité des mouvements. Réduite : les créatu
 animation-quality-off = Désactivée
 animation-quality-reduced = Réduite
 animation-quality-full = Complète
+option-worn-equipment = Équipement visible
+option-worn-equipment-help = Dessine sur les personnages et les créatures ce qu'ils portent : armure, sac, cape. Désactivé = un peu moins de calcul.

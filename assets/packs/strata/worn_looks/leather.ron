@@ -1,0 +1,9 @@
+// Leather clothes.
+WornLook(
+    items: {
+        "strata:leather_cap": ["strata:light_helmet"],
+        "strata:leather_tunic": ["strata:light_chest", "strata:light_sleeves"],
+        "strata:leather_pants": ["strata:light_legs"],
+        "strata:leather_boots": ["strata:light_boots"],
+    },
+)

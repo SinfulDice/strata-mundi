@@ -1,0 +1,7 @@
+// Amulets, under a chest piece.
+WornLook(
+    items: {
+        "strata:amulet_of_short_breath": ["strata:amulet"],
+    },
+    unless: {"strata:amulet": [Chest]},
+)

@@ -1,0 +1,9 @@
+// The sleeves of `mail_chest`, in the player's own view.
+Rig(skin: "strata:mail_armor", texture_size: (64, 64), over: "strata:player_hands", density: 17.2, bones: [
+    (name: "right_arm", cubes: [
+        (from: (7.5, -15.5, -7), size: (3, 8, 4), uv: (24, 16), inflate: 0.65),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-10.5, -15.5, -7), size: (3, 8, 4), uv: (24, 16), inflate: 0.65, mirror: true),
+    ]),
+])

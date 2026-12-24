@@ -1,0 +1,6 @@
+// A belt with a broad buckle, over any armour.
+Rig(skin: "strata:belt", texture_size: (32, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11.4, -2), size: (8, 2, 4), uv: (0, 0), inflate: 1.25),
+    ]),
+])

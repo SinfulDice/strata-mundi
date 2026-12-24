@@ -1,0 +1,2 @@
+// The leather of the leaping boots, dyed green like their icon.
+Recolor(base: "strata:light_armor", swap: {"armor_leather": "moss"})

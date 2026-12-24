@@ -1,0 +1,6 @@
+// A pendant on its cord; a chest piece hides it.
+Rig(skin: "strata:amulet", texture_size: (16, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-3, 16.2, -2.5), size: (6, 7, 0), uv: (0, 0)),
+    ]),
+])

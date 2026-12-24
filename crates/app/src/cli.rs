@@ -70,6 +70,14 @@ pub struct Args {
     #[arg(long, value_name = "ITEM")]
     pub hold_off: Option<Identifier>,
 
+    /// Screenshot, with `--view`: what they wear, separated by commas.
+    #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
+    pub wear: Vec<Identifier>,
+
+    /// Screenshot, with `--view`: blocks from their eyes to the camera.
+    #[arg(long, value_name = "BLOCKS")]
+    pub away: Option<f64>,
+
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]
     pub scene: String,

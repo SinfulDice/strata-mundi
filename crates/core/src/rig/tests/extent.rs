@@ -30,8 +30,8 @@ fn the_reach_holds_every_pose_and_fits_the_living() {
         let still = corners(rig, &rest);
         let wide = still.iter().map(|c| c.x.hypot(c.z)).fold(0.0, f32::max);
         let alive = rig.reach(false);
-        // The player's is the widest: a swimmer lies down, arms ahead.
-        assert!(alive.radius < wide + 1.8, "{alive:?} for {wide} at rest");
+        // Their cloak is the widest: a swimmer lies down, and it swings on top.
+        assert!(alive.radius < wide + 1.9, "{alive:?} for {wide} at rest");
     }
 }
 

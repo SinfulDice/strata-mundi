@@ -25,6 +25,7 @@ use strata_client::screenshot::{ParticleShot, View, capture, capture_sky};
 use strata_client::settings::{GraphicsSettings, InterfaceSettings, Preset, Settings};
 use strata_client::texture_sheet::write_texture_sheet;
 use strata_client::{ClientConfig, DEFAULT_FOV, run};
+use strata_core::content::{EquipSlot, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
@@ -218,11 +219,20 @@ fn player_shot(content: &strata_core::content::Content, args: &cli::Args) -> Opt
         }
         item
     };
+    let worn: Vec<_> = (args.wear.iter())
+        .filter_map(|id| item(&Some(id.clone())))
+        .collect();
+    let piece = |slot| {
+        let fits = |&item: &ItemId| content.items.get(item).and_then(|i| i.equip) == Some(slot);
+        worn.iter().copied().find(fits)
+    };
     Some(PlayerShot {
         mode: args.view?,
         pose: args.pose,
         held: [item(&args.hold), item(&args.hold_off)],
-        distance: f64::from(InterfaceSettings::default().camera_distance),
+        worn: EquipSlot::SEEN.map(piece),
+        distance: (args.away)
+            .unwrap_or_else(|| f64::from(InterfaceSettings::default().camera_distance)),
     })
 }
 

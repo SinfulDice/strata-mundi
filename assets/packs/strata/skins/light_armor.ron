@@ -1,0 +1,50 @@
+// Light armour in leather: seams and laces. Other materials recolour it.
+Skin(
+    size: (64, 64),
+    colors: {
+        'd': ("armor_leather", 0),
+        'h': ("armor_leather", 3),
+        'k': "#33201a",
+        'x': "#d8c9a4",
+        'g': "#8a6a2c",
+    },
+    layers: [
+        // Cap: brow, ears, nape.
+        Fill(at: (8, 0), size: (8, 8), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (8, 8), size: (8, 2), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (0, 8), size: (8, 3), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (0, 11), size: (6, 3), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (16, 8), size: (8, 3), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (18, 11), size: (6, 3), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (24, 8), size: (8, 6), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Drawing(at: (8, 0), rows: ["...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "...dh..."]),
+        Drawing(at: (8, 9), rows: ["dddddddd"]),
+        Drawing(at: (0, 10), rows: ["......dd", "......d.", "......d.", "dddddd.."]),
+        Drawing(at: (16, 10), rows: ["dd......", ".d......", ".d......", "..dddddd"]),
+        Drawing(at: (24, 8), rows: ["...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "dddddddd"]),
+        // Tunic: laced down the front, belted hem.
+        Cube(uv: (0, 16), size: (8, 12, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.18),
+        Drawing(at: (4, 20), rows: ["hhk..khh", ".hkxxkh.", "..kxxk..", "..k.xk..", "..kx.k..", "..k.xk..", "..kx.k..", "...dd...", "...dd...", "dddggddd", "...dd...", "dddddddd"]),
+        Drawing(at: (0, 29), rows: ["dddd"]),
+        Drawing(at: (12, 29), rows: ["dddddddddddd"]),
+        Drawing(at: (0, 31), rows: ["dddd"]),
+        Drawing(at: (12, 31), rows: ["dddddddddddd"]),
+        Drawing(at: (19, 20), rows: ["d", "d", "d", "d", "d", "d", "d", "d", "d"]),
+        Drawing(at: (20, 20), rows: ["h", "h", "h", "h", "h", "h", "h", "h", "h"]),
+        // Sleeves, turned up.
+        Cube(uv: (24, 16), size: (3, 7, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.18),
+        Drawing(at: (24, 24), rows: ["dddddddddddddd", "hhhhhhhhhhhhhh", "dddddddddddddd"]),
+        // Trousers, their waist and a patch at the knee.
+        Cube(uv: (0, 32), size: (4, 8, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.14),
+        Cube(uv: (32, 32), size: (8, 2, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (4, 39), rows: ["hddh", "d..d", "hddh"]),
+        // Shoes: laces, a dark sole.
+        Cube(uv: (16, 32), size: (4, 4, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (20, 36), rows: ["....", ".xx.", ".kk.", "...."]),
+        Drawing(at: (16, 39), rows: ["kkkkkkkkkkkkkkkk"]),
+        Fill(at: (24, 32), size: (4, 4), ramp: "player_boots", pattern: Noise(cells: (6, 4), octaves: 2)),
+        // Crampons.
+        Cube(uv: (16, 40), size: (4, 1, 4), ramp: "armor_iron", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (16, 44), rows: ["d.d.d.d.d.d.d.d."]),
+    ],
+)

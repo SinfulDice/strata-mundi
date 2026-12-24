@@ -1,0 +1,2 @@
+// Light armour in cloth.
+Recolor(base: "strata:light_armor", swap: {"armor_leather": "armor_cloth"})

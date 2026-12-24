@@ -6,7 +6,7 @@ use crate::creatures::{CreatureFrame, Drawn, Layer};
 use crate::models::{ModelKind, ModelPlace, yaw_rotation};
 use crate::render::Renderer;
 use glam::{Affine3A, Mat3A, Vec3, Vec3A};
-use strata_core::content::{Content, GripFamily, ItemId};
+use strata_core::content::{Content, GripFamily, ItemId, RigId, SkinId};
 use strata_core::light::PackedLight;
 use strata_core::rig::{AttachPoint, Rig};
 
@@ -24,6 +24,8 @@ pub struct Surroundings<'a> {
     pub light: PackedLight,
     /// Level of the light in their hand.
     pub hand_light: f32,
+    /// What they wear shows.
+    pub equipment: bool,
     /// The body is far enough to be seen, else the arms are.
     pub body: bool,
     /// Alive, awake and looking through their eyes: the arms show there.
@@ -63,7 +65,7 @@ impl Avatar {
         let body = Drawn {
             rig: id,
             skin: rig.skin,
-            over: &[],
+            over: self.layers(0, around),
             pose,
             position: around.camera.relative(feet),
             yaw: self.facing,
@@ -108,7 +110,7 @@ impl Avatar {
         let hands = Drawn {
             rig: id,
             skin: rig.skin,
-            over: &[],
+            over: self.layers(1, around),
             pose: &pose,
             position: Vec3::ZERO,
             yaw: 0.0,
@@ -120,6 +122,15 @@ impl Avatar {
             items
         } else {
             Vec::new()
+        }
+    }
+
+    /// What the body (0) or the arms (1) wear.
+    fn layers(&self, model: usize, around: &Surroundings<'_>) -> &[(RigId, SkinId)] {
+        if around.equipment {
+            self.outfits[model].layers()
+        } else {
+            &[]
         }
     }
 

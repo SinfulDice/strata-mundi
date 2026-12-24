@@ -27,6 +27,7 @@ pub enum Setting {
     BiomeBlend,
     CreatureDistance,
     AnimationQuality,
+    WornEquipment,
     ItemDistance,
     SignDistance,
     SignCount,
@@ -162,6 +163,7 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
             shared.tr(&format!("animation-quality-{}", g.animation_quality.id())),
             None,
         ),
+        Setting::WornEquipment => (on_off(shared, g.worn_equipment), None),
         Setting::ItemDistance => (
             g.item_distance.to_string(),
             gauge(g.item_distance, ITEM_DISTANCE),

@@ -1,0 +1,6 @@
+// Crampon boots: leather shoes and their spikes.
+WornLook(
+    items: {
+        "strata:crampon_boots": ["strata:light_boots", "strata:crampons"],
+    },
+)

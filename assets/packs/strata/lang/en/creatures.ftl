@@ -8,3 +8,5 @@ option-animation-quality-help = How smoothly they move. Reduced: far creatures m
 animation-quality-off = Off
 animation-quality-reduced = Reduced
 animation-quality-full = Full
+option-worn-equipment = Visible equipment
+option-worn-equipment-help = Draws what characters and creatures wear on them: armour, backpack, cloak. Off = slightly less work.

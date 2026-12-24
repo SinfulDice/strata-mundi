@@ -1,0 +1,2 @@
+// Medium armour in gold.
+Recolor(base: "strata:mail_armor", swap: {"armor_iron": "armor_gold"})

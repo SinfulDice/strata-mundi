@@ -1,0 +1,10 @@
+// Gold plates.
+WornLook(
+    skin: "strata:gold_plate_armor",
+    items: {
+        "strata:gold_plate_helmet": ["strata:plate_helmet"],
+        "strata:gold_plate_chestplate": ["strata:plate_chest", "strata:plate_sleeves"],
+        "strata:gold_plate_leggings": ["strata:plate_legs"],
+        "strata:gold_plate_boots": ["strata:plate_boots"],
+    },
+)

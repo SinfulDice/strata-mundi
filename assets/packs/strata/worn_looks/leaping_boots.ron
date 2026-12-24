@@ -1,0 +1,7 @@
+// Leaping boots.
+WornLook(
+    skin: "strata:leaping_armor",
+    items: {
+        "strata:leaping_boots": ["strata:light_boots"],
+    },
+)

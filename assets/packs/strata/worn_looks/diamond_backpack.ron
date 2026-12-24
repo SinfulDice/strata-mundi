@@ -1,0 +1,8 @@
+// A diamond backpack.
+WornLook(
+    skin: "strata:diamond_backpack",
+    items: {
+        "strata:diamond_backpack": ["strata:backpack_straps", "strata:backpack"],
+    },
+    unless: {"strata:backpack_straps": [Chest]},
+)

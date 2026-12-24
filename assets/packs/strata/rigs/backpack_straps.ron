@@ -1,0 +1,6 @@
+// The straps of `backpack`; a breastplate hides them.
+Rig(skin: "strata:leather_backpack", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 13), inflate: 0.4),
+    ]),
+])

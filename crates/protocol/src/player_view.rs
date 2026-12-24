@@ -3,7 +3,7 @@
 //! client fills it for its own player; other players will come in a message (v1.0).
 
 use serde::{Deserialize, Serialize};
-use strata_core::content::ItemId;
+use strata_core::content::{EquipSlot, ItemId};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct PlayerView {
@@ -12,6 +12,17 @@ pub struct PlayerView {
     /// Main hand, then the other one.
     pub held: [Option<ItemId>; 2],
     pub task: Option<Task>,
+    /// What shows on the body, in the order of `EquipSlot::SEEN`.
+    pub worn: [Option<ItemId>; EquipSlot::SEEN.len()],
+}
+
+impl PlayerView {
+    pub fn worn_pieces(&self) -> Vec<(EquipSlot, ItemId)> {
+        let pieces = EquipSlot::SEEN.into_iter().zip(self.worn);
+        pieces
+            .filter_map(|(slot, item)| Some((slot, item?)))
+            .collect()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]

@@ -1,0 +1,10 @@
+// Cloth clothes.
+WornLook(
+    skin: "strata:cloth_armor",
+    items: {
+        "strata:cloth_hood": ["strata:light_helmet"],
+        "strata:cloth_tunic": ["strata:light_chest", "strata:light_sleeves"],
+        "strata:cloth_trousers": ["strata:light_legs"],
+        "strata:cloth_shoes": ["strata:light_boots"],
+    },
+)

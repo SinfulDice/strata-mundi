@@ -1,0 +1,9 @@
+// The cloth of a cloak, in two parts that the animation of the player swings (`cape`, `cape_end`).
+Rig(skin: "strata:wool_cloak", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "cape", cubes: [
+        (from: (-5, 12, 3.4), size: (10, 11, 1), uv: (0, 8)),
+    ]),
+    (name: "cape_end", cubes: [
+        (from: (-5, 6, 3.4), size: (10, 6, 1), uv: (22, 8)),
+    ]),
+])

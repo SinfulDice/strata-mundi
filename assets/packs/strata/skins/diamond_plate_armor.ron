@@ -1,0 +1,2 @@
+// Heavy armour in diamond.
+Recolor(base: "strata:plate_armor", swap: {"armor_iron": "armor_diamond"})

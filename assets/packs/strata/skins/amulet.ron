@@ -1,0 +1,15 @@
+// A copper pendant holding a bubble of glass, on a cord.
+Skin(
+    size: (16, 16),
+    colors: {
+        'c': ("stick", 0),
+        'o': ("copper_ore", 1),
+        'O': ("copper_ore", 2),
+        'b': ("glass", 1),
+        'B': ("glass", 3),
+    },
+    layers: [
+        Drawing(at: (0, 0), rows: ["c....c", "c....c", ".c..c.", ".c..c.", "..OO..", ".ObBo.", "..oo.."]),
+        Drawing(at: (6, 0), rows: ["c....c", "c....c", ".c..c.", ".c..c.", "..OO..", ".oBbO.", "..oo.."]),
+    ],
+)

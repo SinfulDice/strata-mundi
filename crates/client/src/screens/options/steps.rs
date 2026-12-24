@@ -66,6 +66,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::Fog => g.fog = !g.fog,
         Setting::AnimatedTextures => g.animated_textures = !g.animated_textures,
         Setting::TextureVariants => g.texture_variants = !g.texture_variants,
+        Setting::WornEquipment => g.worn_equipment = !g.worn_equipment,
         Setting::Stars => g.stars = !g.stars,
         Setting::Clouds => g.clouds = cycle(&CloudMode::ALL, g.clouds, step),
         Setting::Mipmaps => g.mipmaps = !g.mipmaps,

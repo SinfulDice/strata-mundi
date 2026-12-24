@@ -1,0 +1,9 @@
+// Iron spikes under `light_boots`.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "right_leg", cubes: [
+        (from: (0, 0.3, -2), size: (4, 1, 4), uv: (16, 40), inflate: 0.82),
+    ]),
+    (name: "left_leg", cubes: [
+        (from: (-4, 0.3, -2), size: (4, 1, 4), uv: (16, 40), inflate: 0.85, mirror: true),
+    ]),
+])

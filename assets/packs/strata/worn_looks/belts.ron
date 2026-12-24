@@ -1,0 +1,7 @@
+// Belts, over everything.
+WornLook(
+    items: {
+        "strata:dash_belt": ["strata:belt"],
+        "strata:vial_belt": ["strata:vial_belt"],
+    },
+)

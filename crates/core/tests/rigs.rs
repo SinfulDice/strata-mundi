@@ -3,7 +3,7 @@
 use std::path::Path;
 use strata_core::content::{Content, SkinId};
 use strata_core::pack::PackSet;
-use strata_core::rig::{AnimationInput, AnimationState, AttachPoint, Rig};
+use strata_core::rig::{AnimationInput, AnimationState, AttachPoint, Cube, Rig};
 use strata_core::texture::{Rgba, RgbaImage, unfold};
 
 /// The packs `names` of the `rigs` fixtures, last wins.
@@ -139,8 +139,10 @@ fn visible_faces_of_the_game_models_are_painted() {
         assert_ne!(rig.skin, SkinId::MISSING, "{id}");
         let image = skin(&content, rig);
         let scale = image.width() / rig.texture_size().0;
-        // An outer layer (hair, sleeves) may be clear.
-        for cube in rig.cubes.iter().filter(|cube| cube.inflate == 0.0) {
+        // An outer layer (hair, sleeves) and a worn picture (amulet) may be clear.
+        let picture = |cube: &Cube| rig.over.is_some() && cube.size.2 == 0;
+        let full = |cube: &&Cube| cube.inflate == 0.0 && !picture(cube);
+        for cube in rig.cubes.iter().filter(full) {
             for face in unfold(cube.uv, cube.size) {
                 if face.width == 0 || face.height == 0 {
                     continue;

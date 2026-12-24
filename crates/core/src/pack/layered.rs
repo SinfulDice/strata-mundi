@@ -2,7 +2,7 @@ use super::{PackError, PackSet, category_files, read_ron};
 use crate::id::Identifier;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// An entry and the file it came from (for error messages and the wiki).
@@ -19,7 +19,7 @@ pub struct Sourced<T> {
 pub struct Removals(HashMap<String, Vec<Identifier>>);
 
 /// Categories `remove.ron` may name.
-pub const REMOVABLE: [&str; 34] = [
+pub const REMOVABLE: [&str; 35] = [
     "blocks",
     "items",
     "textures",
@@ -32,6 +32,7 @@ pub const REMOVABLE: [&str; 34] = [
     "skins",
     "animations",
     "grips",
+    "worn_looks",
     "particles",
     "loot_tables",
     "tags",
@@ -77,6 +78,20 @@ pub struct Layers<T> {
     pub removed: BTreeMap<Identifier, PathBuf>,
     /// Those of `removed`, or removed too early, that did not exist.
     pub missing: Vec<(Identifier, PathBuf)>,
+}
+
+/// What the entries of `PackSet::ranked` name: twice the same thing in one pack leaves the
+/// choice to the names of the files, and is told.
+#[derive(Debug, Default)]
+pub struct Claims(HashSet<(usize, String)>);
+
+impl Claims {
+    pub fn claim(&mut self, rank: usize, what: String, source: &Path, errors: &mut Vec<PackError>) {
+        let message = format!("{what} is already named by another file of this pack");
+        if !self.0.insert((rank, what)) {
+            errors.push(PackError::invalid(source, message));
+        }
+    }
 }
 
 impl PackSet {

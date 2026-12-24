@@ -112,6 +112,7 @@ fn body_and_hands_hold_things_with_finite_matrices() {
         camera: &camera,
         light: PackedLight::OPEN_SKY,
         hand_light: 0.0,
+        equipment: true,
         body: true,
         hands: true,
     };
@@ -173,4 +174,88 @@ fn a_pack_without_arms_keeps_the_body() {
     assert_eq!(avatar.body.pose().len(), rig.bones.len());
     assert!(content.rigs.get(id).is_some());
     assert!(avatar.hands.pose().is_empty());
+}
+
+fn dressed(content: &Content, names: &[&str]) -> PlayerFrame {
+    let mut now = frame([None; 2]);
+    for name in names {
+        let id = item(content, name).unwrap();
+        let slot = content.items.get(id).unwrap().equip.unwrap();
+        let place = EquipSlot::SEEN.iter().position(|seen| *seen == slot);
+        now.view.worn[place.unwrap()] = Some(id);
+    }
+    now
+}
+
+fn worn_rigs(avatar: &Avatar, content: &Content, model: usize) -> Vec<String> {
+    let layers = avatar.outfits[model].layers().iter();
+    let name = |id| content.rigs.identifier(id).unwrap().name().to_owned();
+    layers.map(|(id, _)| name(*id)).collect()
+}
+
+#[test]
+fn what_is_put_on_and_taken_off_shows_in_the_same_image() {
+    let mut content = content();
+    let mut avatar = Avatar::default();
+    let full = dressed(
+        &content,
+        &["strata:iron_plate_chestplate", "strata:iron_plate_boots"],
+    );
+    avatar.advance(&content, &full, DT);
+    assert_eq!(
+        worn_rigs(&avatar, &content, 0),
+        ["plate_boots", "plate_chest"]
+    );
+    assert_eq!(worn_rigs(&avatar, &content, 1), ["plate_sleeves"]);
+    // The chest piece breaks.
+    let boots = dressed(&content, &["strata:iron_plate_boots"]);
+    avatar.advance(&content, &boots, DT);
+    assert_eq!(worn_rigs(&avatar, &content, 0), ["plate_boots"]);
+    assert!(worn_rigs(&avatar, &content, 1).is_empty());
+    // The packs are read again, without the looks.
+    content.worn_looks = strata_core::content::WornLooks::default();
+    avatar.forget_outfit();
+    avatar.advance(&content, &boots, DT);
+    assert!(worn_rigs(&avatar, &content, 0).is_empty(), "nothing shown");
+}
+
+#[test]
+fn clothes_add_models_but_no_bones_and_can_be_hidden() {
+    let content = content();
+    let now = dressed(
+        &content,
+        &[
+            "strata:diamond_plate_helmet",
+            "strata:diamond_plate_chestplate",
+            "strata:diamond_plate_leggings",
+            "strata:diamond_plate_boots",
+            "strata:amulet_of_short_breath",
+            "strata:vial_belt",
+            "strata:wool_cloak",
+            "strata:diamond_backpack",
+        ],
+    );
+    let mut avatar = Avatar::default();
+    avatar.advance(&content, &now, DT);
+    let eyes = Camera::new(DVec3::Y * 1.62, 0.0, 0.0, 70.0);
+    let drawn = |equipment| {
+        let around = Surroundings {
+            content: &content,
+            camera: &eyes,
+            light: PackedLight::OPEN_SKY,
+            hand_light: 0.0,
+            equipment,
+            body: true,
+            hands: true,
+        };
+        let mut image = CreatureFrame::default();
+        avatar.show_body(&around, &mut image);
+        image.batch();
+        (image.bones.len(), image.instances.len())
+    };
+    let bones = rig_of(&content, BODY_RIG).unwrap().1.bones.len();
+    assert!(bones <= 12, "{bones} bones for a player");
+    // Four pieces, a belt, a collar, a backpack.
+    assert_eq!(drawn(true), (bones, 8));
+    assert_eq!(drawn(false), (bones, 1));
 }

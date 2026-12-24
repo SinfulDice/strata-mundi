@@ -1,0 +1,2 @@
+// Medium armour in diamond scales.
+Recolor(base: "strata:mail_armor", swap: {"armor_iron": "armor_diamond"})

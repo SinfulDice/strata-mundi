@@ -345,6 +345,12 @@ fn what_is_seen_of_a_player_survives_serialization() {
         sneaking: true,
         held: [Some(ItemId(7)), None],
         task: Some(Task::Mining),
+        worn: std::array::from_fn(|index| (index % 2 == 0).then_some(ItemId(index as u16))),
     };
     assert_eq!(round_trip(&view), view);
+    let (slot, item) = view.worn_pieces()[1];
+    assert_eq!(
+        (slot, item),
+        (strata_core::content::EquipSlot::Chest, ItemId(2))
+    );
 }

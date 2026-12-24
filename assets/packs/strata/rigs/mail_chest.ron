@@ -1,0 +1,18 @@
+// A shirt of rings that hangs over the thighs and moves with them.
+Rig(skin: "strata:mail_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 16), inflate: 0.8),
+    ]),
+    (name: "right_arm", cubes: [
+        (from: (4, 15, -2), size: (3, 8, 4), uv: (24, 16), inflate: 0.65),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-7, 15, -2), size: (3, 8, 4), uv: (24, 16), inflate: 0.65, mirror: true),
+    ]),
+    (name: "right_leg", cubes: [
+        (from: (0, 7, -2), size: (4, 4, 4), uv: (38, 16), inflate: 0.85),
+    ]),
+    (name: "left_leg", cubes: [
+        (from: (-4, 7, -2), size: (4, 4, 4), uv: (38, 16), inflate: 0.88, mirror: true),
+    ]),
+])

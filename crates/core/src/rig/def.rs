@@ -97,6 +97,8 @@ pub enum AttachPoint {
     Chest,
     /// Backpacks, capes, saddles, saddlebags.
     Back,
+    /// Something long slung across the back: a staff, a bow.
+    Slung,
     /// What an animal carries.
     Mouth,
     /// Where a rider sits; on a rider, what rests on the seat.

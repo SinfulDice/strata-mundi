@@ -1,0 +1,6 @@
+// Light armour: a soft cap that leaves the face open.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 23, -4), size: (8, 8, 8), uv: (0, 0), inflate: 0.75),
+    ]),
+])

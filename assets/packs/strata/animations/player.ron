@@ -1,3 +1,4 @@
+// `cape` and `cape_end`: a cloak trails with a negative pitch, always behind the legs.
 // A negative roll moves arms and legs away from the body. Walking at 4.3 blocks per second is a brisk walk, half way to the run.
 Animation(
     walk_speed: 2.0,
@@ -6,6 +7,7 @@ Animation(
     idle: (length: 4, tracks: [
         (role: "arm", channel: Roll, center: -3, amplitude: -1.5, fine: true),
         (role: "arm", channel: Pitch, center: 3, amplitude: 1.5, frequency: 2, fine: true),
+        (role: "cape", channel: Pitch, center: -3, amplitude: 1, fine: true),
     ]),
     walk: (length: 1.8, tracks: [
         (role: "leg", channel: Pitch, amplitude: 27),
@@ -13,6 +15,8 @@ Animation(
         (role: "arm", channel: Roll, center: -3),
         (role: "root", channel: Y, amplitude: -1.1, wave: Bounce),
         (role: "body", channel: Yaw, amplitude: 3, fine: true),
+        (role: "cape", channel: Pitch, center: -15, amplitude: 3, frequency: 2),
+        (role: "cape_end", channel: Pitch, center: -5, amplitude: 3, frequency: 2),
     ]),
     run: (length: 3.1, tracks: [
         (role: "leg", channel: Pitch, amplitude: 46),
@@ -22,6 +26,8 @@ Animation(
         (role: "body", channel: Pitch, center: -8),
         (role: "head", channel: Pitch, center: 6),
         (role: "body", channel: Yaw, amplitude: 5, fine: true),
+        (role: "cape", channel: Pitch, center: -42, amplitude: 5, frequency: 2),
+        (role: "cape_end", channel: Pitch, center: -6, amplitude: 6, frequency: 2),
     ]),
     // Jumping, falling, flying, treading water.
     air: (length: 1.8, tracks: [
@@ -29,6 +35,8 @@ Animation(
         (role: "leg", channel: Roll, center: -3),
         (role: "arm", channel: Roll, center: -24, amplitude: -5, frequency: 0.5),
         (role: "arm", channel: Pitch, center: 8, amplitude: 6),
+        (role: "cape", channel: Pitch, center: -24, amplitude: 4),
+        (role: "cape_end", channel: Pitch, center: -8, amplitude: 5),
     ]),
     swim: (length: 1.4, tracks: [
         (role: "lean", channel: Pitch, center: -58),
@@ -37,16 +45,20 @@ Animation(
         (role: "leg", channel: Pitch, amplitude: 20, frequency: 2),
         (role: "arm", channel: Pitch, center: 110, amplitude: 55),
         (role: "arm", channel: Roll, center: -16, amplitude: -14, phase: 0.25),
+        (role: "cape", channel: Pitch, center: -12, amplitude: 2, frequency: 2),
     ]),
     climb: (length: 1.4, tracks: [
         (role: "arm", channel: Pitch, center: 128, amplitude: 22),
         (role: "leg", channel: Pitch, center: 24, amplitude: 20),
         (role: "body", channel: Pitch, center: -5),
+        (role: "cape", channel: Pitch, center: -6, amplitude: 2),
     ]),
     rest: (length: 4, tracks: [
         (role: "leg", channel: Pitch, center: 84),
         (role: "leg", channel: Yaw, center: 7),
         (role: "arm", channel: Pitch, center: 30, amplitude: 1, fine: true),
+        // Sitting, the lower part folds between the seat and the legs.
+        (role: "cape_end", channel: Pitch, center: 90),
     ]),
     // On the back, arms along the body.
     lie: (length: 5, tracks: [

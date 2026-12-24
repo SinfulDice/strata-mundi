@@ -9,11 +9,11 @@ pub use posture::posture_of;
 pub use shot::{PlayerPose, PlayerShot};
 pub use show::Surroundings;
 
-use crate::creatures::{AnimationQuality, Posing, Puppet};
+use crate::creatures::{AnimationQuality, Outfit, Posing, Puppet, Worn};
 use crate::entities::shortest_turn;
 use crate::models::ModelPose;
 use glam::DVec3;
-use strata_core::content::{Content, ItemId, RigId};
+use strata_core::content::{Content, EquipSlot, ItemId, RigId};
 use strata_core::rig::Rig;
 use strata_protocol::{EntityAction, NetEntity, PlayerView, Posture, Task};
 
@@ -44,6 +44,10 @@ pub struct PlayerFrame {
 pub struct Avatar {
     body: Puppet,
     hands: Puppet,
+    /// What the body, then the arms wear, and what it was made from (nothing yet, or
+    /// other packs since: `forget_outfit`).
+    outfits: [Outfit; 2],
+    worn: Option<[Option<ItemId>; EquipSlot::SEEN.len()]>,
     /// The body's yaw.
     facing: f32,
     feet: Option<DVec3>,
@@ -58,6 +62,8 @@ impl Default for Avatar {
         Self {
             body: Puppet::new(NetEntity(0)),
             hands: Puppet::new(NetEntity(0)),
+            outfits: Default::default(),
+            worn: None,
             facing: 0.0,
             feet: None,
             shown: [None; 2],
@@ -114,6 +120,7 @@ impl Avatar {
             consuming: now.view.task == Some(Task::Consuming),
         };
         self.change_items(now.view.held);
+        self.dress(content, &now.view);
         self.clock += f64::from(dt);
         let after = ModelPose {
             position: now.feet,
@@ -136,6 +143,25 @@ impl Avatar {
             puppet.hold(posing);
             puppet.follow(from, after, f64::from(dt));
             puppet.refresh(rig, refresh, self.facing, self.clock);
+        }
+    }
+
+    /// The packs changed: what is worn may look otherwise.
+    pub fn forget_outfit(&mut self) {
+        self.worn = None;
+    }
+
+    fn dress(&mut self, content: &Content, view: &PlayerView) {
+        if self.worn == Some(view.worn) {
+            return;
+        }
+        self.worn = Some(view.worn);
+        let pieces = view.worn_pieces();
+        for (outfit, name) in self.outfits.iter_mut().zip([BODY_RIG, HANDS_RIG]) {
+            if let Some((rig, _)) = rig_of(content, name) {
+                let layers = content.worn_looks.over(&pieces, rig);
+                outfit.wear(layers.map(Worn::from).collect(), 0.0, content, rig);
+            }
         }
     }
 

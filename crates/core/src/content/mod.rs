@@ -35,6 +35,7 @@ mod tool;
 mod turned;
 mod utility_block;
 mod worked;
+mod worn_look;
 
 pub use crate::cooking::FurnaceDef;
 pub use adventure::{ADVENTURE_BREAKABLE, ADVENTURE_PLACEABLE, AdventureRights};
@@ -85,6 +86,7 @@ pub use tint::{BiomeTints, BlockTint, Tint, TintFaces, TintKind, UNTINTED_ALPHA}
 pub use tool::{BlockTool, TICKS_PER_SECOND, ToolDef, crack_progress, crack_stage};
 pub use utility_block::{SleepingSpot, Unroll, UnrollPart, Unrolled};
 pub use worked::{Worked, WorkedDef};
+pub use worn_look::{WornLayer, WornLookDef, WornLooks};
 
 use crate::audio::{self, Sounds};
 use crate::cinematic::{self, Cinematic};
@@ -119,6 +121,8 @@ pub struct Content {
     pub rigs: Registry<RigId, Rig>,
     /// How things are held (`grips/`).
     pub grips: Grips,
+    /// What worn items look like (`worn_looks/`).
+    pub worn_looks: WornLooks,
     pub translations: Translations,
     pub cinematics: BTreeMap<Identifier, Cinematic>,
     /// Day cycles and skies by dimension.
@@ -224,6 +228,12 @@ impl Content {
         };
         let mut items = item::load_items(packs, &known, &textures, &mut errors);
         let grips = Grips::load(&presentation, &items, &mut errors);
+        let models = worn_look::Models {
+            items: &items,
+            rigs: &rigs,
+            skins: &skins,
+        };
+        let worn_looks = WornLooks::load(&presentation, &models, &mut errors);
         let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
@@ -301,6 +311,7 @@ impl Content {
             skins,
             rigs,
             grips,
+            worn_looks,
             translations,
             cinematics,
             days,

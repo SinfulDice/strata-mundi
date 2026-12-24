@@ -142,6 +142,17 @@ impl EquipSlot {
         Self::Belt,
         Self::Cloak,
     ];
+    /// Those seen on who wears them, from the skin outwards.
+    pub const SEEN: [Self; 8] = [
+        Self::Legs,
+        Self::Feet,
+        Self::Chest,
+        Self::Head,
+        Self::Amulet,
+        Self::Belt,
+        Self::Cloak,
+        Self::Back,
+    ];
 }
 
 /// `action` of an item, naming blocks by identifier.

@@ -1,0 +1,52 @@
+// Heavy armour in iron: broad plates, bright edges, rivets. Other metals recolour it.
+Skin(
+    size: (64, 64),
+    colors: {
+        'd': ("armor_iron", 0),
+        'm': ("armor_iron", 1),
+        'h': ("armor_iron", 3),
+        'k': "#17171c",
+        'l': ("armor_leather", 1),
+        'r': "#8a3026",
+        'q': "#a8412f",
+    },
+    layers: [
+        // Helmet: a slit for the eyes, breaths at the jaw, a red crest.
+        Cube(uv: (0, 0), size: (8, 8, 8), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.22),
+        Drawing(at: (8, 8), rows: ["", "...hh...", "dddhhddd", "kkkkkkkk", "hhhhhhhh"]),
+        Drawing(at: (0, 10), rows: [".....ddd", ".....kkk", ".....hhh", "", "", "dddddddd"]),
+        Drawing(at: (16, 10), rows: ["ddd.....", "kkk.....", "hhh.....", "", "", "dddddddd"]),
+        Drawing(at: (24, 8), rows: ["...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "...dh...", "dddddddd"]),
+        Cube(uv: (32, 12), size: (8, 3, 1), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.25),
+        Drawing(at: (33, 13), rows: ["hhhhhhhh", ".k.kk.k.", "dddddddd"]),
+        Cube(uv: (32, 0), size: (1, 3, 9), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Fill(at: (41, 0), size: (1, 9), ramp: "player_scarf", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Drawing(at: (32, 9), rows: ["rqrqrqrqrqrqrqrqrqrq", "qrqrqrqrqrqrqrqrqrqr"]),
+        // Breastplate: a ridge, a bulge, overlapping plates at the belly.
+        Cube(uv: (0, 16), size: (8, 12, 4), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.22),
+        Drawing(at: (4, 20), rows: ["dhhhhhhd", "", "", "", "", "", "dddddddd", "...hh...", "dddddddd", "...hh...", "dddddddd", "llllllll"]),
+        Drawing(at: (0, 20), rows: ["hhhh"]),
+        Drawing(at: (12, 20), rows: ["hhhhdhhhhhhd", ".......dh...", ".......dh...", ".......dh...", ".......dh...", ".......dh..."]),
+        Drawing(at: (0, 26), rows: ["dddd", "", "dddd", "", "dddd", "llll"]),
+        Drawing(at: (12, 26), rows: ["dddddddddddd", ".......dh...", "dddddddddddd", ".......dh...", "dddddddddddd", "llllllllllll"]),
+        Cube(uv: (24, 25), size: (6, 5, 1), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Drawing(at: (25, 26), rows: ["hhhhhh", "..dh..", "..dh..", "..dh..", "dddddd"]),
+        // Pauldrons and vambraces.
+        Cube(uv: (24, 16), size: (4, 4, 5), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.24),
+        Drawing(at: (24, 21), rows: ["", "dddddddddddddddddd", "hhhhhhhhhhhhhhhhhh", "dddddddddddddddddd"]),
+        Cube(uv: (42, 16), size: (3, 5, 4), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.22),
+        Drawing(at: (42, 20), rows: ["hhhhhhhhhhhhhh", "dddddddddddddd", "..............", "dddddddddddddd", "llllllllllllll"]),
+        // Thighs, greaves, waist, knees, toes.
+        Cube(uv: (38, 25), size: (4, 4, 4), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.24),
+        Drawing(at: (38, 29), rows: ["", "dddddddddddddddd", "", "hhhhhhhhhhhhhhhh"]),
+        Cube(uv: (0, 33), size: (4, 9, 4), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.22),
+        Drawing(at: (4, 37), rows: ["", "", "", "", ".dh.", ".dh.", ".dh.", ".dh.", ".dh."]),
+        Cube(uv: (32, 33), size: (8, 2, 4), ramp: "armor_leather", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Cube(uv: (16, 43), size: (4, 3, 1), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Drawing(at: (17, 44), rows: ["hhhh", "dhhd", ".dd."]),
+        Cube(uv: (16, 33), size: (4, 5, 4), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.22),
+        Drawing(at: (16, 37), rows: ["hhhhhhhhhhhhhhhh", "dddddddddddddddd", "", "", "kkkkkkkkkkkkkkkk"]),
+        Cube(uv: (28, 43), size: (4, 2, 2), ramp: "armor_iron", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Drawing(at: (28, 45), rows: ["hhhhhhhhhhhh", "kkkkkkkkkkkk"]),
+    ],
+)
