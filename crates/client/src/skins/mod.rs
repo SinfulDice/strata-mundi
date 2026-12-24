@@ -23,6 +23,8 @@ pub enum SkinNote {
     /// The template and the guide.
     Template(String, String),
     NotWritten,
+    /// The packs no longer have what the editor needs.
+    Incomplete,
     /// The system has nothing to show a folder with.
     NotOpened,
 }
@@ -33,7 +35,7 @@ pub struct Wardrobe {
     pub files: Vec<String>,
     pub note: Option<SkinNote>,
     worn: Option<Arc<RgbaImage>>,
-    made: Option<(SkinDesign, Arc<RgbaImage>)>,
+    made: Option<(SkinDesign, Option<Arc<RgbaImage>>)>,
 }
 
 impl Wardrobe {
@@ -60,7 +62,7 @@ impl Wardrobe {
         (self.made, self.note, self.worn) = (None, None, None);
         match chosen.worn {
             SkinChoice::Default => {}
-            SkinChoice::Made => self.worn = Some(self.made(&chosen.design, content)),
+            SkinChoice::Made => self.worn = self.made(&chosen.design, content),
             SkinChoice::File => self.worn = self.try_on(&chosen.file, content).map(Arc::new),
         }
         let fits = |skin: &Arc<RgbaImage>| {
@@ -86,19 +88,29 @@ impl Wardrobe {
         }
     }
 
-    /// What the editor makes of `design`, kept until another is asked for.
-    pub fn made(&mut self, design: &SkinDesign, content: &Content) -> Arc<RgbaImage> {
+    /// What the editor makes of `design`, kept until another is asked for; a note and none
+    /// if a pack took away a part the model cannot do without.
+    pub fn made(&mut self, design: &SkinDesign, content: &Content) -> Option<Arc<RgbaImage>> {
         if let Some((_, image)) = self.made.as_ref().filter(|(known, _)| known == design) {
-            return Arc::clone(image);
+            return image.clone();
         }
-        let image = Arc::new(content.skin_maker.paint(design));
-        self.made = Some((design.clone(), Arc::clone(&image)));
+        let image = content.skin_maker.paint(design);
+        let whole = body_rig(content)?.hole_in(&image).is_none();
+        if !whole {
+            tracing::warn!("the skin made in the editor has holes: a pack lacks a part");
+            self.note = Some(SkinNote::Incomplete);
+        }
+        let image = whole.then(|| Arc::new(image));
+        self.made = Some((design.clone(), image.clone()));
         image
     }
 
     /// Saves `design` as a picture to paint over.
     pub fn export(&mut self, design: &SkinDesign, content: &Content) {
-        let image = self.made(design, content);
+        let Some(image) = self.made(design, content) else {
+            self.note = Some(SkinNote::Incomplete);
+            return;
+        };
         let name = self.folder.add("skin", &image);
         self.note = Some(name.map_or(SkinNote::NotWritten, SkinNote::Exported));
         self.refresh();
@@ -153,6 +165,7 @@ impl SkinNote {
                 vec![("name", name.clone()), ("guide", guide.clone())],
             ),
             Self::NotWritten => ("ui-skin-not-written", Vec::new()),
+            Self::Incomplete => ("ui-skin-incomplete", Vec::new()),
             Self::NotOpened => ("ui-skin-not-opened", Vec::new()),
         }
     }

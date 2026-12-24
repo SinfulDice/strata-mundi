@@ -81,7 +81,7 @@ impl SkinState {
     ) -> Option<Arc<RgbaImage>> {
         match self.tab {
             SkinTab::Choose => wardrobe.worn().cloned(),
-            SkinTab::Editor => Some(wardrobe.made(&settings.skin.design, content)),
+            SkinTab::Editor => wardrobe.made(&settings.skin.design, content),
         }
     }
 }
@@ -385,6 +385,7 @@ pub fn translation_keys(content: &Content) -> Vec<String> {
             "ui-skin-template-written",
             "ui-skin-not-written",
             "ui-skin-not-opened",
+            "ui-skin-incomplete",
             "ui-skin-editor-help",
             "ui-skin-editor-not-worn",
             "ui-skin-choose-help",

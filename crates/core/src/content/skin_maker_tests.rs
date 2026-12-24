@@ -144,3 +144,15 @@ fn a_resource_pack_adds_replaces_and_its_mistakes_are_told() {
     let mut faces = maker.parts(SkinPartKind::Face);
     assert!(faces.all(|part| part.id.name() != "beard"));
 }
+
+/// A body with a mistake would leave the player without skin.
+#[test]
+fn a_broken_part_leaves_the_one_of_the_base_pack() {
+    let (content, errors) = load(Some(&[(
+        "skin_parts/strata/body.ron",
+        r##"SkinPart(kind: Body, layers: [Fill(at: (0, 0), size: (8, 8), ramp: "nothing", pattern: Frame)])"##,
+    )]));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    let body = content.skin_maker.parts(SkinPartKind::Body).next();
+    assert_eq!(body.unwrap().id, id("strata:body"));
+}

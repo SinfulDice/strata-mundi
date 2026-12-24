@@ -5,9 +5,13 @@ use strata_core::rng::Rng;
 use strata_core::texture::Rgba;
 
 fn game() -> Content {
+    game_with(&PackSet::default())
+}
+
+fn game_with(resources: &PackSet) -> Content {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
-    Content::load(&packs, &PackSet::default()).0
+    Content::load(&packs, resources).0
 }
 
 /// An empty folder, removed at the end.
@@ -206,9 +210,35 @@ fn what_is_exported_can_be_worn_and_replaces_nothing() {
     }
     let names = ["skin-2.png", "skin.png", "template-2.png", "template.png"];
     assert_eq!(wardrobe.files, names);
-    let made = wardrobe.made(&design, &content);
+    let made = wardrobe.made(&design, &content).unwrap();
     let read = wardrobe.try_on("skin.png", &content).unwrap();
     assert_eq!(read.as_bytes(), made.as_bytes());
     assert!(wardrobe.try_on("template.png", &content).is_some());
     assert!(wardrobe.folder().join("guide/guide.png").is_file());
+}
+
+#[test]
+fn a_pack_without_a_body_leaves_nobody_invisible() {
+    let folder = Folder::new("bodiless");
+    let pack = folder.0.join("packs/bad");
+    std::fs::create_dir_all(&pack).unwrap();
+    let manifest = "(namespace: \"bad\", version: \"1.0.0\")";
+    std::fs::write(pack.join("pack.ron"), manifest).unwrap();
+    let remove = "{\"skin_parts\": [\"strata:body\"]}";
+    std::fs::write(pack.join("remove.ron"), remove).unwrap();
+    let packs = PackSet::named(&folder.0.join("packs"), &["bad".into()], &mut Vec::new());
+    let content = game_with(&packs);
+    let mut wardrobe = Wardrobe::new(folder.0.join("skins"));
+    let chosen = SkinSettings {
+        worn: SkinChoice::Made,
+        ..SkinSettings::default()
+    };
+    wardrobe.put_on(&chosen, &content);
+    assert!(wardrobe.worn().is_none(), "the skin of the packs");
+    assert_eq!(wardrobe.note, Some(SkinNote::Incomplete));
+    assert!(wardrobe.made(&chosen.design, &content).is_none());
+    wardrobe.export(&chosen.design, &content);
+    assert!(wardrobe.files.is_empty());
+    wardrobe.put_on(&chosen, &game());
+    assert!(wardrobe.worn().is_some() && wardrobe.note.is_none());
 }

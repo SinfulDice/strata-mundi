@@ -146,11 +146,27 @@ impl PackSet {
         base: BTreeMap<Identifier, Sourced<T>>,
         errors: &mut Vec<PackError>,
     ) -> Layers<T> {
+        self.checked(category, base, |_, _| Ok(()), errors)
+    }
+
+    /// `layers`, where an entry `check` refuses is reported and leaves the one of the packs
+    /// before.
+    pub fn checked<T: DeserializeOwned>(
+        &self,
+        category: &str,
+        base: BTreeMap<Identifier, Sourced<T>>,
+        check: impl Fn(&Identifier, &T) -> Result<(), String>,
+        errors: &mut Vec<PackError>,
+    ) -> Layers<T> {
         let mut entries = base;
         let (mut removed, mut missing) = (BTreeMap::new(), Vec::new());
         for pack in self.packs() {
             for (id, source) in category_files(pack, category, "ron", errors) {
-                match read_ron::<T>(&source) {
+                let read = read_ron::<T>(&source).and_then(|value| {
+                    let checked = check(&id, &value).map(|()| value);
+                    checked.map_err(|message| PackError::invalid(&source, message))
+                });
+                match read {
                     Ok(value) => {
                         removed.remove(&id);
                         entries.insert(id, Sourced { value, source });

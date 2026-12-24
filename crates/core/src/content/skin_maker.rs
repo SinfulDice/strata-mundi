@@ -4,7 +4,7 @@
 //! them.
 
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced};
+use crate::pack::{PackError, PackSet, Sourced, nothing_to_remove};
 use crate::rng::Rng;
 use crate::texture::{
     ColorRef, HexColor, Palette, Ramp, Rgba, RgbaImage, SkinLayer, paint_layers, paint_skin,
@@ -97,17 +97,25 @@ pub struct SkinMaker {
 
 impl SkinMaker {
     pub(super) fn load(packs: &PackSet, palette: &Palette, errors: &mut Vec<PackError>) -> Self {
+        let paintable = |id: &Identifier, def: &SkinPartDef| {
+            // Painted once alone: what works here works in every design.
+            let look = (palette, &BTreeMap::new(), seed_of(id));
+            paint_skin(PLAYER_SKIN_SIZE, &def.colors, &def.layers, look).map(drop)
+        };
+        let parts = packs.checked("skin_parts", BTreeMap::new(), paintable, errors);
+        let missing = parts.missing.iter();
+        errors.extend(missing.map(|(id, file)| nothing_to_remove("skin_parts", id, file)));
+        let parts = parts.entries.into_iter();
         let mut maker = Self {
+            parts: parts
+                .map(|(id, part)| SkinPart {
+                    id,
+                    def: part.value,
+                })
+                .collect(),
             palette: palette.clone(),
             ..Self::default()
         };
-        for (id, Sourced { value, source }) in packs.layered::<SkinPartDef>("skin_parts", errors) {
-            let part = SkinPart { id, def: value };
-            match maker.try_part(&part) {
-                Ok(()) => maker.parts.push(part),
-                Err(message) => errors.push(PackError::invalid(&source, message)),
-            }
-        }
         maker.parts.sort_by_key(|part| part.def.order);
         let mut areas = Vec::new();
         for (id, Sourced { value, source }) in packs.layered::<SkinColorDef>("skin_colors", errors)
@@ -120,12 +128,6 @@ impl SkinMaker {
         areas.sort_by_key(|(order, _)| *order);
         maker.areas = areas.into_iter().map(|(_, area)| area).collect();
         maker
-    }
-
-    /// Painted once alone: what works here works in every design.
-    fn try_part(&self, part: &SkinPart) -> Result<(), String> {
-        let look = (&self.palette, &BTreeMap::new(), seed_of(&part.id));
-        paint_skin(PLAYER_SKIN_SIZE, &part.def.colors, &part.def.layers, look).map(drop)
     }
 
     fn area(&self, id: Identifier, def: &SkinColorDef) -> Result<SkinArea, String> {
@@ -182,7 +184,7 @@ impl SkinMaker {
         let mut image = RgbaImage::new(width, height, Rgba([0; 4]));
         for part in (SkinPartKind::ALL.into_iter()).filter_map(|kind| self.part(design, kind)) {
             let look = (&palette, &BTreeMap::new(), seed_of(&part.id));
-            // Cannot fail: `try_part` did the same.
+            // Cannot fail: `load` did the same.
             if let Err(error) = paint_layers(&mut image, &part.def.colors, &part.def.layers, look) {
                 tracing::warn!(part = %part.id, %error, "part of a skin left out");
             }
