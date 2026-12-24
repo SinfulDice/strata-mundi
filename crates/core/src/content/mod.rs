@@ -30,6 +30,7 @@ mod mob_path;
 mod particle;
 mod placement;
 mod png_file;
+mod projectile;
 mod queries;
 mod registry;
 mod skin_maker;
@@ -86,6 +87,7 @@ pub use particle::{
     ParticleTriggersDef, Particles,
 };
 pub use png_file::{ACCEPTED_SIZES, decode_png, missing_texture, png_size};
+pub use projectile::ProjectileDef;
 pub use registry::{
     BlockId, EntityTypeId, ItemId, ParticleId, RecipeId, Registry, RegistryId, RigId, SkinId,
     SoundId, TextureId,
@@ -171,6 +173,8 @@ pub struct Content {
     pub benches: Benches,
     /// Health, needs, damage, status effects, food and drinks.
     pub survival: crate::survival::Survival,
+    /// What every creature sees and hears (`perception.ron`).
+    pub perception: crate::mind::Perception,
     /// The level curve and the orbs of experience (`experience.ron`).
     pub experience: crate::experience::ExperienceRules,
     /// Item tooltips by language, see `item_tooltip`.
@@ -292,6 +296,7 @@ impl Content {
         };
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
         let experience = crate::experience::load_experience(packs, &mut errors);
+        let perception = crate::mind::load_perception(packs, &mut errors);
         let beds = bed::load_beds(packs, &blocks, &mut errors);
         let statistics = crate::stats::StatisticDefs::load(packs, &mut errors);
         let knowledge_sources = crate::knowledge::KnowledgeSources {
@@ -362,6 +367,7 @@ impl Content {
             bags,
             benches,
             survival,
+            perception,
             experience,
             tooltips: Default::default(),
             beds,

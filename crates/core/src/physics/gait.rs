@@ -67,7 +67,7 @@ pub struct Gait {
     pub step: f64,
 }
 
-pub(super) const GRAVITY: f64 = 32.0;
+pub const GRAVITY: f64 = 32.0;
 
 impl Gait {
     pub const PLAYER: Self = Self {

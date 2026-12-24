@@ -349,3 +349,39 @@ fn a_roof_of_slabs_keeps_the_dark_in() {
         assert_eq!(lighting.light_at(room), Some(PackedLight::DARK), "{roof:?}");
     }
 }
+
+#[test]
+fn a_glimpse_tells_about_the_light_of_the_place() {
+    let mut world = ground();
+    // A room without a door, a torch in it, and a roof on pillars.
+    for (x, y, z) in (0..9).flat_map(|x| (0..5).flat_map(move |y| (0..9).map(move |z| (x, y, z)))) {
+        let wall = [x, z].iter().any(|&a| a == 0 || a == 8) || y == 0 || y == 4;
+        let block = if wall { STONE } else { AIR };
+        set(&mut world, BlockPos::new(x, GROUND + y, z), block);
+    }
+    set(&mut world, BlockPos::new(1, GROUND + 1, 1), TORCH);
+    let columns: Vec<_> = world.keys().copied().collect();
+    let lighting = lit(&world, &columns);
+    let block = |pos: BlockPos| {
+        let local = |c: i32| c.rem_euclid(SECTION_SIZE) as u32;
+        Some(
+            world
+                .get(&pos.column())?
+                .get(local(pos.x), pos.y, local(pos.z)),
+        )
+    };
+    for (x, z) in [(1, 1), (2, 1), (4, 4), (7, 5), (-1, 4), (12, 12)] {
+        let at = BlockPos::new(x, GROUND + 1, z);
+        let light = lighting.light_at(at).unwrap();
+        for daylight in [0.0, 1.0] {
+            let sky = f64::from(light.sky()) * (0.25 + 0.75 * daylight);
+            let real = sky.max(f64::from(light.block()));
+            let glimpsed = glimpse(at, &table(), daylight, block);
+            let known = real < 6.0 || (glimpsed - real).abs() <= 1.0;
+            assert!(
+                known && glimpsed <= real + 1.0,
+                "{at:?}: {glimpsed} for {real}"
+            );
+        }
+    }
+}

@@ -120,6 +120,7 @@ pub(super) fn load_blocks(
         let block = Block {
             solid: value.solid,
             stops_camera: value.stops_camera,
+            see_through: value.see_through,
             render: value.render,
             light_opacity: value.light_opacity.min(15),
             light_emission: value.light_emission.min(15),

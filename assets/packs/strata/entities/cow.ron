@@ -1,6 +1,7 @@
 // Speeds in blocks per second (the player walks at 4.3 and sprints at 5.6).
 Entity(
     rig: "strata:cow",
+    mind: "strata:cow",
     size: (0.9, 1.4),
     mob: Some(Mob(
         health: 10,

@@ -1,14 +1,16 @@
 //! Voxel light, like Minecraft's: sky light (0-15) that falls straight down through clear
 //! blocks then spreads, and block light flooding out of lamps. Light is derived from the
 //! blocks, never saved: whoever holds blocks can compute it (the client for drawing, the
-//! server later for monster spawning).
+//! server by `glimpse`).
 
 mod column;
+mod glimpse;
 mod propagate;
 mod storage;
 #[cfg(test)]
 mod tests;
 
+pub use glimpse::glimpse;
 pub use storage::{Channel, ColumnLight, MAX_LIGHT, PackedLight, SectionLight, section_index};
 
 use crate::chunk::Column;

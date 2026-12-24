@@ -2,15 +2,18 @@
 //! (`models/<name>.ron`).
 
 use super::mob::MobDef;
+use super::projectile::ProjectileDef;
 use super::registry::{EntityTypeId, Registry, RigId, TextureId};
 use super::textures::TextureLibrary;
 use crate::id::Identifier;
+use crate::mind::{Kinds, Mind, load_minds, mind_of};
 use crate::pack::{PackError, PackSet, Sourced};
 use crate::physics::{BoatHandling, BoxSize, Stature};
 use crate::rig::Rig;
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// Largest model coordinate, in sixteenths of a block from the entity's origin.
 const MAX_MODEL_EXTENT: i32 = 64;
@@ -46,6 +49,12 @@ pub struct EntityDef {
     /// Makes it a living creature.
     #[serde(default)]
     pub mob: Option<MobDef>,
+    /// How the creature decides (`minds/`); without one it stays where it is.
+    #[serde(default)]
+    pub mind: Option<Identifier>,
+    /// Makes it something thrown.
+    #[serde(default)]
+    pub projectile: Option<ProjectileDef>,
 }
 
 /// A training dummy: put down like a boat, it takes hits, tells the damage dealt and
@@ -168,6 +177,8 @@ pub struct EntityType {
     pub xp_orb: Option<XpOrbDef>,
     pub dummy: Option<DummyDef>,
     pub mob: Option<MobDef>,
+    pub mind: Option<Arc<Mind>>,
+    pub projectile: Option<ProjectileDef>,
 }
 
 impl EntityType {
@@ -185,16 +196,54 @@ pub(super) fn load_entities(
     errors: &mut Vec<PackError>,
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
-    let mut entities = Registry::default();
+    let (mut entities, mut minded) = (Registry::default(), Vec::new());
     for (id, Sourced { value, source }) in packs.layered::<EntityDef>("entities", errors) {
+        let mind = value.mind.clone();
+        if mind.is_some() && value.mob.is_none() {
+            errors.push(PackError::invalid(&source, "only a `mob` has a `mind`"));
+        }
         let Some(entity) = entity_type(value, &models, (textures, rigs), &source, errors) else {
             continue;
         };
-        if entities.insert(id, entity).is_none() {
-            errors.push(PackError::invalid(&source, "too many entity types"));
+        match entities.insert(id, entity) {
+            Some(kind) => minded.extend(mind.map(|mind| (kind, mind, source))),
+            None => errors.push(PackError::invalid(&source, "too many entity types")),
         }
     }
+    give_minds(&mut entities, &minded, packs, errors);
     entities
+}
+
+/// Once every species is known: minds are about others.
+fn give_minds(
+    entities: &mut Registry<EntityTypeId, EntityType>,
+    minded: &[(EntityTypeId, Identifier, PathBuf)],
+    packs: &PackSet,
+    errors: &mut Vec<PackError>,
+) {
+    let minds = load_minds(packs, errors);
+    for (_, mind, source) in minded {
+        if !minds.contains_key(mind) {
+            errors.push(PackError::invalid(source, format!("unknown mind `{mind}`")));
+        }
+    }
+    let kinds = Kinds {
+        species: (entities.iter())
+            .filter(|(_, _, entity)| entity.mob.is_some())
+            .map(|(kind, id, _)| (id, kind))
+            .collect(),
+        minds: minded.iter().map(|(kind, mind, _)| (*kind, mind)).collect(),
+        projectiles: (entities.iter())
+            .filter(|(_, _, entity)| entity.projectile.is_some())
+            .map(|(_, id, _)| id)
+            .collect(),
+    };
+    let ready: BTreeMap<_, _> = (minded.iter())
+        .map(|(kind, mind, _)| (*kind, mind_of(*kind, mind, &minds, &kinds, errors)))
+        .collect();
+    for (kind, _, entity) in entities.iter_mut() {
+        entity.mind = ready.get(&kind).cloned().flatten();
+    }
 }
 
 fn entity_type(
@@ -259,6 +308,8 @@ fn entity_type(
             valid
         }),
         mob: (def.mob).and_then(|mob| mob.checked(height, source, errors)),
+        mind: None,
+        projectile: (def.projectile).filter(|projectile| projectile.is_right(source, errors)),
         xp_orb: def.xp_orb.filter(|orb| valid_orb(orb, source, errors)),
         dummy: def.dummy.filter(|dummy| {
             let valid = dummy.health.is_finite()

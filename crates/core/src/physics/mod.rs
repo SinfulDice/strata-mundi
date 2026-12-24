@@ -20,7 +20,7 @@ pub use body::{
     Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, bounded, step, step_with,
 };
 pub use climb::{Climb, on_climbable};
-pub use gait::{Gait, Stature, WATERLINE, jump_speed};
+pub use gait::{GRAVITY, Gait, Stature, WATERLINE, jump_speed};
 pub use item::{ItemBody, step_item};
 pub use swim::{LiquidCell, is_under};
 pub use unstick::free_body;

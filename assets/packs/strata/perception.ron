@@ -1,0 +1,18 @@
+// What every creature perceives, before the `senses` of its species (`minds/`).
+Perception(
+    // Crouching, one is seen from this share of the distance.
+    crouched: 0.6,
+    // Light from which one is seen as well as by day (0 to 15).
+    lit: 9,
+    // How far each noise is heard, in blocks, through walls too.
+    loudness: (
+        step: 7,
+        run: 14,
+        crouch: 1.5,
+        land: 10,
+        break_block: 16,
+        place_block: 10,
+        door: 12,
+        blow: 14,
+    ),
+)

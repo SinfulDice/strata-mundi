@@ -17,6 +17,17 @@ impl Content {
             .collect()
     }
 
+    /// What each block hides from the eyes behind it: doors shut, tinted glass and leaves
+    /// too, neither clear glass nor what bodies go through.
+    pub fn screens(&self) -> Vec<Shape> {
+        (self.blocks.iter())
+            .map(|(_, _, block)| match block.see_through {
+                true => Shape::Empty,
+                false => block.barrier(),
+            })
+            .collect()
+    }
+
     /// How each block (by `BlockId`) is climbed (ropes, ladders).
     pub fn climbs(&self) -> Vec<Option<Climb>> {
         self.blocks

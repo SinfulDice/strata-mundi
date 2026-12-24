@@ -1,0 +1,24 @@
+// Slow but stubborn: goes to who it sees or hears, looks around where it lost them, and
+// raises its arm for a moment before it strikes.
+Mind(
+    groups: ["strata:undead"],
+    senses: (sight: 22, cone: 130, dark: 0.7, hearing: 1.0, memory: 9),
+    enemies: [Player],
+    grudge: 20,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "strike": (
+            does: Strike((
+                whom: [Enemies, Offender],
+                damage: 4,
+                reach: 0.7,
+                every: 1.2,
+                windup: 0.25,
+            )),
+            weight: 60,
+        ),
+        "hunt": (does: Hunt(whom: [Enemies, Offender], search: 6), weight: 60),
+        "shamble": (does: Wander(range: 7, home: 24), weight: 20, pause: (5, 15)),
+        "rest": (does: Rest(lasts: (3, 8)), weight: 10),
+    },
+)

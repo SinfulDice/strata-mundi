@@ -1,6 +1,7 @@
 Block(
     textures: All("strata:glass"),
     render: Cutout,
+    see_through: true,
     light_opacity: 0,
     hardness: 0.3,
     loot: Some("strata:nothing"),

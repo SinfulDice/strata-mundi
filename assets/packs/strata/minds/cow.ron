@@ -1,0 +1,12 @@
+// Peaceful: strolls, looks at who comes near, and runs from who strikes it.
+Mind(
+    groups: ["strata:cattle"],
+    senses: (sight: 14, cone: 220, dark: 0.4, hearing: 1.0, memory: 5),
+    grudge: 6,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "flee": (does: Flee(whom: [Offender], distance: 14), weight: 80),
+        "stroll": (does: Wander(range: 8, home: 20), weight: 20, pause: (6, 18)),
+        "rest": (does: Rest(lasts: (4, 9), watches: [Player], within: 6), weight: 10),
+    },
+)

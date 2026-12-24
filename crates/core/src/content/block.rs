@@ -129,6 +129,9 @@ pub struct BlockDef {
     /// tent).
     #[serde(default)]
     pub stops_camera: bool,
+    /// Eyes see through it although it is solid (clear glass).
+    #[serde(default)]
+    pub see_through: bool,
     #[serde(default)]
     pub render: RenderKind,
     /// How much light the block stops, 0 (none) to 15 (all).
@@ -265,6 +268,7 @@ fn one() -> f32 {
 pub struct Block {
     pub solid: bool,
     pub stops_camera: bool,
+    pub see_through: bool,
     pub render: RenderKind,
     pub light_opacity: u8,
     pub light_emission: u8,
@@ -316,6 +320,7 @@ impl Block {
         Self {
             solid: false,
             stops_camera: false,
+            see_through: false,
             render: RenderKind::Invisible,
             light_opacity: 0,
             light_emission: 0,
