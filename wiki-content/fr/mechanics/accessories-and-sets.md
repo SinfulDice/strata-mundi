@@ -5,7 +5,11 @@
 - **Anneau de vitalité** : 4 points de vie en plus.
 - **Amulette de respiration courte** : 5 secondes de souffle en plus sous l'eau.
 - **Ceinture à fioles** : des emplacements de potion, pour quand les potions viendront.
-- **Cape de laine** : protège du froid (dès que la température existera).
+- **Cape de laine** : protège du froid.
+
+## Ce qui se voit
+
+L'armure, le sac à dos, la cape, la ceinture et l'amulette se voient sur le personnage ; les anneaux sont trop petits. L'inventaire montre votre personnage : **Tourner** le fait voir de dos. Un sac à dos cache le tissu de la cape, un plastron cache l'amulette : leurs effets restent. Une pièce cassée disparaît jusqu'à sa réparation. L'option graphique « Équipement visible » cache tout.
 
 ## Pas de cumul
 

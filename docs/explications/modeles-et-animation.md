@@ -121,7 +121,8 @@ Rig(skin: "strata:iron_armor", texture_size: (64, 32), over: "strata:player", bo
 ```
 
 - Au chargement, ces cubes sont attachés aux os du modèle de dessous. Il n'y a donc qu'une pose à calculer et à envoyer, et l'armure suit le corps exactement. Un os qui n'existe pas est signalé.
-- `ClientEntities::dress` habille une créature : une liste de modèles (`Worn`), chacun avec une peau au choix, et une marge pour ce qu'elle tient. `Outfit` garde cette liste et vérifie ce qui convient.
+- `ClientEntities::dress` habille une créature : une liste de modèles (`Worn`), chacun avec une peau et une teinte au choix, et une marge pour ce qu'elle tient. `Outfit` garde cette liste et vérifie ce qui convient.
+- Un rôle que l'animation ne connaît pas (vieux pack) est signalé ; son os reste immobile, les autres bougent.
 - `CreatureFrame::add` dessine une créature (`Drawn`) et ses couches (`over`), ou rien si l'image est pleine.
 
 ### Petits et géants

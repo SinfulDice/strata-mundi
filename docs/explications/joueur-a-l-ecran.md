@@ -53,6 +53,33 @@ Le bras gauche n'apparaît que s'il tient quelque chose. Changer d'objet baisse 
 
 Une image plate reçoit une épaisseur d'un pixel : on ajoute un bord à chaque pixel peint à côté d'un pixel transparent. Ce modèle est fait la première fois qu'on tient l'objet, puis gardé. La prise en main vient des packs (`grips/`), voir le [guide des textures](../guide-textures.md).
 
+### Ce qu'il porte
+
+```mermaid
+graph LR
+    I[Inventaire] --> S[SeenWorn : objet et teinte, par emplacement]
+    S --> W[worn_looks/ : quels modèles sur quel corps]
+    W --> O[Outfit du corps]
+    W --> M[Outfit des bras : manches]
+    S --> P[portrait : image de l'inventaire et du wiki]
+```
+
+Chaque pièce est un modèle **enfilé** sur le corps, avec les mêmes os (voir [Modèles articulés](modeles-et-animation.md)). Les trois poids ont chacun leur forme : tunique ajustée, chemise de mailles qui pend sur les cuisses, plates aux larges épaules. Le métal n'est qu'une couleur.
+
+À chaque image, on compare ce qui est porté à l'image d'avant ; rien n'est refait si rien ne change. Équiper, retirer ou casser une pièce se voit donc tout de suite. Une pièce cassée ne se voit plus. Un mort garde son armure pendant sa chute, même si l'inventaire est déjà vide.
+
+Certaines choses en cachent d'autres (`unless`) : un sac à dos remplace le tissu de la cape, dont on ne voit plus que le col ; un plastron cache l'amulette et les bretelles. Cela ne vaut que si ce qui cache a lui-même une apparence.
+
+**La cape** a deux os. Elle se soulève avec la vitesse, toujours derrière les jambes ; assis, son bas se plie sur le siège. Un test joue chaque mouvement et vérifie qu'elle ne traverse ni les jambes ni les bottes.
+
+**Au sol** (mort, endormi), le corps monte juste assez pour que son dos, sa cape ou son sac reposent sur le sol au lieu de s'y enfoncer.
+
+**Le portrait** de l'inventaire est dessiné par le processeur, une seule fois à chaque changement, avec les mêmes modèles. Il ne montre pas les objets en main.
+
+### Assis
+
+Le modèle est posé pour que ses yeux soient exactement aussi hauts que debout au pied de la chaise : s'asseoir ne fait pas monter la vue. S'il n'y a pas la place pour la tête, le jeu refuse avec un message.
+
 ### Cas particuliers
 
 | Situation | Vue |
@@ -64,7 +91,7 @@ Une image plate reçoit une épaisseur d'un pixel : on ajoute un bord à chaque 
 
 ### Réglages
 
-Options → Interface : **Vue**, **Distance de la caméra** (2 à 8 blocs), **Balancement des bras** (aussi coupé par « Réduire les effets caméra »).
+Options → Interface : **Vue**, **Distance de la caméra** (2 à 8 blocs), **Balancement des bras** (aussi coupé par « Réduire les effets caméra »). Options → Graphismes : **Équipement visible**.
 
 ## Où c'est dans le code
 
@@ -75,6 +102,8 @@ Options → Interface : **Vue**, **Distance de la caméra** (2 à 8 blocs), **Ba
 | Corps, bras, changement d'objet | `crates/client/src/avatar/mod.rs`, `show.rs` |
 | Choix de la posture | `crates/client/src/avatar/posture.rs` |
 | Poses des captures | `crates/client/src/avatar/shot.rs` |
+| Apparence de ce qui est porté | `crates/core/src/content/worn_look.rs`, `assets/packs/strata/worn_looks/` |
+| Portrait sans carte graphique | `crates/client/src/avatar/portrait.rs`, `crates/core/src/rig/draw.rs` |
 | Objets en main | `crates/client/src/models/held.rs`, `crates/core/src/content/grip.rs` |
 | Dessin devant les yeux | `crates/client/src/render/uniforms.rs` |
 | État visible d'un joueur | `crates/protocol/src/player_view.rs` |

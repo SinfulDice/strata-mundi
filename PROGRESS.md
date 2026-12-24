@@ -5,7 +5,7 @@
 - **Version en cours** : v0.4 — Créatures, commencée le 23/12/2026 avec l'accord de l'utilisateur. Fichier : `docs/versions/v0.4.md`.
 - **Dernière version terminée** : v0.3 — Survie. Détail, mesures et façon de tester : `docs/versions/v0.3.md`. Le tag `v0.3.0` reste à envoyer par l'utilisateur, sur le commit `24c2db9` (la session cloud reçoit une erreur 403).
 - v0.2.1, v0.2 et v0.1 terminées : détail dans `docs/versions/`.
-- **Dernière session** : 23/12/2026.
+- **Dernière session** : 24/12/2026.
 
 ### Jalons de la v0.4
 
@@ -15,7 +15,7 @@
   - [x] J1c — Corrections de la revue (D162)
 - [ ] J2 — Modèle du joueur
   - [x] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
-  - [ ] J2b — Armure, sac à dos, cape et accessoires visibles
+  - [x] J2b — Armure, sac à dos, cape et accessoires visibles
   - [ ] J2c — Skins : PNG documenté, éditeur simple en jeu
   - [ ] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
@@ -57,10 +57,10 @@ Aucun.
 ### v0.4 — Créatures
 
 - **Modèles articulés (J1, D158, D159, D162)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
-- **J2b, équipement visible** : `Avatar` (`client/avatar/`) garde le corps (`body`) et les bras (`hands`), des `Puppet`. Armure = modèle avec `over: "strata:player"` (et un autre `over: "strata:player_hands"` pour les manches). Donner un `Outfit` à chacun des deux, l'habiller par `wear`, le refaire par `fit` au rechargement des packs, puis passer `outfit.layers()` dans le champ `over` des `Drawn` de `show_body` et `show_hands` (aujourd'hui vide). Mobs : `ClientEntities::dress`. Sac, cape : `rig.attached(Back | Neck, pose)`. Ce qui est porté doit entrer dans `PlayerView` (`protocol`). `inflate` déjà pris par la seconde couche de peau : 0,5 (tête), 0,35 (corps), 0,3 (bras), 0,25 (jambes) ; l'armure doit être plus large.
-- **J2c, skins** : places de la peau dans `docs/guide-textures.md`. `CreaturePipeline::set_custom_skin` écrit la peau choisie dans sa place réservée ; à rappeler après chaque `load`, qui l'oublie. `show_body` et `show_hands` prennent `rig.skin` : y mettre `frame.custom_skin` quand il existe. Couleurs : rampes `player_*`.
-- **J2d, cosmétiques** : chapeaux par `rig.attached(Head, pose)` ; coiffe déjà peinte dans la couche du dessus de la tête.
-- **À essayer en jeu (J2a)** : le ressenti (vitesse de la caméra, balancement, coups) n'a été vu que sur des images fixes.
+- **J2c, skins** : places de la peau dans `docs/guide-textures.md`. `CreaturePipeline::set_custom_skin` écrit la peau choisie dans sa place réservée ; à rappeler après chaque `load`, qui l'oublie. `show_body` et `show_hands` prennent `rig.skin` : y mettre `frame.custom_skin` quand il existe. Couleurs : rampes `player_*`. L'aperçu de l'éditeur peut venir de `avatar::portrait` (sans carte graphique) : il prend `rig.skin`, lui ajouter une peau choisie, et la compter dans `Screens::portrait` (ce qui décide de le redessiner).
+- **J2d, cosmétiques** (D163) : remplir `SeenItem` (`item` = l'apparence choisie, `tint` = la teinture) dans `ClientInventory::seen_worn` ; tout le reste suit (corps, manches, mobs), sauf `rig::draw`, qui ignore encore la teinte. Vêtements et chapeaux : fichiers `worn_looks/`, sans code. Le portrait ne montre pas les objets en main ; coiffe déjà peinte dans la couche du dessus de la tête.
+- **À essayer en jeu (J2a, J2b)** : le ressenti (vitesse de la caméra, balancement, coups, cape) n'a été vu que sur des images fixes.
+- **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).
 - **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : `ClientEntities::resize` ; il manque l'échelle dans le protocole et une boîte de visée à la même taille. Grosse tête : modèle séparé (D162).
 - **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
@@ -68,7 +68,6 @@ Aucun.
 - **Journal et progrès** : remplir `JournalSection::Bestiary` ; nouveaux onglets par fichiers `advancement_tabs/`.
 - **Blocs** : les mobs respectent portes et barrières (`barrier()` = 1,5 bloc).
 - **Butin** : peaux et tonte remplacent les recettes provisoires du cuir (tannerie) et de la laine (métier à tisser, `strata:wool`).
-- **Armure portée** : à dessiner avec le modèle de joueur (D076).
 
 ### Plus tard
 
@@ -121,4 +120,5 @@ Bancs CPU du 23/12/2026 (cloud, `cargo bench --workspace --bench '*'`, passe la 
 | Intégrité structurelle : bloc dans la pierre / mine qui s'effondre / aperçu | 61 µs / 1,1 ms / 7,8 µs |
 | Recherche de chaleur : grotte froide / pièce chauffée | 98 ns / 3,9 µs |
 | 100 créatures : de près / au loin / au loin réduit / hors champ | 0,12 / 0,04 / 0,02 / 0,005 ms |
+| 100 joueurs de près : nus / en plates, ceinture et cape | 0,079 / 0,120 ms (24/12/2026) |
 | 100 panneaux : rien ne change / tout change | 7,8 µs / 0,41 ms |

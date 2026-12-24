@@ -205,6 +205,39 @@ Le visage est à (8, 8). Les bras de la vue à la première personne utilisent l
 
 Pour ne changer que des couleurs, un `Recolor` de `strata:player` remplace ses rampes : `player_skin`, `player_hair`, `player_shirt`, `player_coat`, `player_scarf`, `player_trousers`, `player_boots`.
 
+## Équipement porté
+
+`worn_looks/<nom>.ron` dit ce que montre un objet porté : des modèles enfilés sur celui du porteur.
+
+```ron
+WornLook(
+    skin: "strata:gold_plate_armor",       // facultatif : à la place de la peau de chaque modèle
+    skins: {"mod:golem_chest": "mod:rust"},  // facultatif : une autre peau pour l'un d'eux
+    items: {
+        "strata:gold_plate_chestplate": ["strata:plate_chest", "strata:plate_sleeves"],
+    },
+    unless: {"strata:cloak": [Back]},      // modèle caché si quelque chose se voit à cet emplacement
+)
+```
+
+- Chaque modèle (`rigs/`) nomme avec `over` celui qu'il recouvre : `strata:player` (le corps), `strata:player_hands` (les bras à la première personne) ou un monstre. Un plastron sans manches pour `player_hands` laisse les bras nus à la première personne.
+- Un pack remplace l'apparence d'un objet **sur les modèles qu'il habille seulement**. Une liste vide cache l'objet partout. Un fichier fautif est signalé et l'apparence d'avant reste.
+- Ordre de dessin, de la peau vers l'extérieur : jambes, pieds, torse, tête, amulette, ceinture, cape, dos.
+- **Épaisseur** (`inflate`), pour que rien ne clignote : deux surfaces ne doivent jamais être au même endroit. La seconde couche de la peau prend 0,5 (tête), 0,35 (corps), 0,3 (bras), 0,25 (jambes). Armure légère : 0,4 à 0,75 ; moyenne : 0,5 à 1 ; lourde : 0,6 à 1,18 ; ceinture 1,25 ; col de cape 1,3.
+- Les os `cape` et `cape_end` du joueur bougent avec la vitesse : une cape met ses cubes dessus.
+
+Peaux à recolorer par `Recolor` :
+
+| Peau | Taille | Rampe à remplacer | Pour |
+|---|---|---|---|
+| `light_armor` | 64 × 64 | `armor_leather` | cuir, tissu |
+| `mail_armor` | 64 × 64 | `armor_iron` (cuir des bords : `armor_leather`) | mailles, écailles |
+| `plate_armor` | 64 × 64 | `armor_iron` | plates |
+| `leather_backpack` | 64 × 32 | `stick` (boucles et bords) | palier du sac |
+| `wool_cloak` | 64 × 32 | `wool` | cape |
+
+Pour voir le résultat sans carte graphique : `strata --render-worn <dossier>`.
+
 ## Tenue en main
 
 `grips/<nom>.ron` dit comment un objet est tenu, par famille (`Block`, `Flat`, `Tool`, `Weapon`) ou objet par objet (l'objet nommé gagne) :

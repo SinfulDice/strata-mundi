@@ -1410,3 +1410,23 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Mort** : 5 s au plus. **PNG** : taille contrôlée sur l'en-tête, avant toute allocation.
 - **Tests sans carte** : le moteur factice `noop` de `wgpu`, pour les tests seulement, vérifie les ressources sans GPU.
 - **Captures** : 0 à 3 pixels changent par image. L'atlas a changé de taille, et l'arrondi choisit l'autre texel quand un pixel tombe juste entre deux.
+
+## D163 — Équipement visible (v0.4, jalon 2b)
+
+- **`worn_looks/`**, 35e catégorie de pack (apparence, donc aussi dans les packs de ressources) : objet → modèles enfilés. Le code ne connaît aucun nom d'armure. Un test échoue si une pièce du pack n'a pas d'apparence ; seuls les anneaux, trop petits, en sont dispensés.
+- **Un modèle par poids, une peau par matériau** : la silhouette dit le poids, la couleur dit le palier. Bottes spéciales : chaussures légères, recolorées ou avec crampons. Sacs : même forme, boucles et bords de la couleur du palier.
+- **Remplacement par (objet, modèle habillé)** : un pack qui habille un monstre avec un plastron ne déshabille pas le joueur. `skins` donne une peau par modèle. Une erreur dans l'apparence d'un objet garde celle des packs d'avant. Liste vide : objet caché.
+- **`unless`** regarde ce qui **se voit** à un emplacement, pas ce qui l'occupe. Une clé qui ne nomme aucun modèle du fichier est une erreur.
+- **Sac et cape ensemble** : le sac l'emporte, il ne reste que le col. Plastron : cache l'amulette et les bretelles.
+- **Cape en deux os** (`cape`, `cape_end`) dans le squelette du joueur, animés par la vitesse et bornés. Pas de tissu simulé : plus cher, et impossible à borner pour l'élimination.
+- **Rien ne clignote** : un test vérifie que deux faces portées ensemble ne sont jamais dans le même plan.
+- **Budget** : 10 os pour le joueur, ses vêtements n'en ajoutent aucun ; 8 modèles au plus avec tout l'équipement. Banc `creatures`, 100 joueurs de près : 0,079 ms nus, 0,120 ms en plates avec ceinture et cape (machine cloud, sans l'envoi à la carte).
+- **Pièce cassée** : elle ne se voit plus, comme elle ne protège plus. **Mort** : l'armure reste pendant la chute, bien que l'inventaire se vide au premier instant.
+- **Au sol** : le corps monte de ce qui dépasserait sous ses pieds (calcul sur la pose), plutôt qu'une animation par sac.
+- **Animation plus ancienne que le modèle** : un rôle inconnu est signalé et son os reste immobile ; auparavant tout le joueur était figé.
+- **Assis** : les yeux sont exactement à la hauteur debout (1,62 au-dessus du pied de la chaise), contre 1,66 avant. Le modèle descend de 0,04 bloc, les cuisses entrent un peu dans l'assise. S'asseoir est refusé avec un message s'il n'y a pas 1,8 bloc libre.
+- **Teinte** : `SeenItem` (objet montré, teinte facultative) va de `PlayerView` jusqu'à l'instance de dessin (72 octets), où elle multiplie la peau. Rien ne la remplit avant J2d.
+- **Portrait sans carte graphique** (`rig::draw`) : sert à l'inventaire et au wiki (`--render-worn`, en 0,3 s, sans lavapipe). Le panneau tient à côté de l'inventaire à 800 × 480. Redessiné seulement si l'équipement change.
+- **Bâtons (v0.9)** : attache `Slung` en travers du dos ; prise par objet nommé dans `grips/`, sans nouvelle famille tant qu'aucun objet ne la demande.
+- **Corrections de J2a** : F3 donne la place du joueur et non celle de la caméra ; une cinématique ne tourne plus le corps et finit aux yeux ; l'option « Animation des créatures » ne fige pas le joueur ; deux seuils évitent que bras et corps alternent, et les bras ne se voient plus de face contre un mur ; les prises suivent la priorité des packs ; la tente arrête la caméra (`stops_camera`).
+- **Captures** : 14 vues `worn-*`, et l'inventaire. `player-sitting` refaite (modèle abaissé) ; les autres `player-*` et `creatures-*` ne changent que de 0 à 4 pixels, elles sont gardées.

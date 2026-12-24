@@ -24,7 +24,7 @@ The setting **Graphics → Readable signs** chooses how far the writing is drawn
 
 ## Furniture
 
-- **Chair**: use it to sit down. Jumping or sneaking gets you up; so does a blow, or the chair breaking.
+- **Chair**: use it to sit down. Jumping or sneaking gets you up; so does a blow, or the chair breaking. It takes two free blocks of height, chair included.
 - **Table**: tables side by side make a single one.
 - **Shelf**: three places. Use it with an item in hand to lay it down, on an item to take it back. Broken, it gives everything back.
 - **Flower pot**: it takes a flower, a grass, a mushroom or a cactus, and gives it back.

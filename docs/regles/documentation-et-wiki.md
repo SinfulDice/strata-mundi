@@ -28,7 +28,7 @@ Un site statique **HTML, CSS et JavaScript vanilla** (aucun framework, aucune d�
 - La branche principale ne contient que les sources du wiki (`wiki-content/`, gabarits, `wikigen`).
 - Les **données** viennent des packs (jamais recopiées à la main) : propriétés, recettes, butin, règles d'apparition, statistiques. Le wiki est donc toujours exact.
 - Les **textes** (descriptions, conseils, stratégies, anecdotes) sont rédigés dans `wiki-content/{fr,en,lol}/<catégorie>/<id>.md`. Toute entrée sans texte rédigé fait échouer `wikigen --strict`.
-- Les **images** sont produites par le jeu : `app --render-icons <dossier>` (icônes isométriques des blocs, rendus à plat des objets), `app --render-entity <id> <png>` (mobs, boss, dieux sous plusieurs angles), captures de biomes, structures et dimensions.
+- Les **images** sont produites par le jeu : `app --render-icons <dossier>` (icônes isométriques des blocs, rendus à plat des objets), `app --render-worn <dossier>` (équipement porté, de face et de dos), `app --render-entity <id> <png>` (mobs, boss, dieux sous plusieurs angles), captures de biomes, structures et dimensions.
 - L'historique vient de `wiki-content/history.ron` : pour chaque entrée, version d'ajout et changements.
 
 **Contenu attendu** (à compléter au fil des versions)

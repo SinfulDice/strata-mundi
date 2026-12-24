@@ -24,7 +24,7 @@ Le réglage **Graphismes → Panneaux lisibles** choisit la distance à laquelle
 
 ## Meubles
 
-- **Chaise** : utilisez-la pour vous asseoir. Sauter ou s'accroupir relève ; un coup reçu ou la chaise cassée aussi.
+- **Chaise** : utilisez-la pour vous asseoir. Sauter ou s'accroupir relève ; un coup reçu ou la chaise cassée aussi. Il faut deux blocs de haut libres, chaise comprise.
 - **Table** : les tables voisines n'en font qu'une.
 - **Étagère** : trois places. Utilisez-la avec un objet en main pour le poser, sur un objet pour le reprendre. Cassée, elle rend tout.
 - **Pot de fleurs** : il reçoit une fleur, une herbe, un champignon ou un cactus, et le rend.

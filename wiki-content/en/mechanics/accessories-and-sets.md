@@ -5,7 +5,11 @@ Next to the armour, the inventory has five fixed slots: **two rings**, **an amul
 - **Ring of Vitality**: 4 more health points.
 - **Amulet of Short Breath**: 5 more seconds of breath under water.
 - **Vial Belt**: potion slots, for when potions come.
-- **Wool Cloak**: keeps the cold out (once temperature exists).
+- **Wool Cloak**: keeps the cold out.
+
+## What shows
+
+Armour, backpack, cloak, belt and amulet show on your character; rings are too small. The inventory shows your character: **Turn** shows their back. A backpack hides the cloth of the cloak, a chest piece hides the amulet: their effects stay. A broken piece disappears until it is repaired. The graphics option "Visible equipment" hides it all.
 
 ## No stacking
 
