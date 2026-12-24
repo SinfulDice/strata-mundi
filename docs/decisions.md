@@ -1506,3 +1506,37 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **`Mob::data`** (clé → valeur, comme les objets) : place de l'apprivoisement, du nom, de la couleur… Une clé que personne ne lit est gardée.
 - **`/summon` avancé du J13** : les jalons suivants en ont besoin.
 - **Mesure** (banc `mobs`, machine cloud instable) : 100 créatures en marche 0,33 à 0,46 ms par tick, 300 de 0,9 à 1,5 ms ; la part de la physique varie trop d'un passage à l'autre pour être chiffrée finement (de 40 à 90 %).
+
+## D170 — Chemins des créatures : A* (v0.4, jalon 3b)
+
+- **Dans `core` (`path/`)** : la recherche ne connaît qu'une grille (`Grid`). Elle se teste sans serveur, sur des dessins de blocs.
+- **Hauteurs en seizièmes de bloc**, entières : dalles, escaliers, murets et barrières (1,5 bloc) suivent leurs vraies boîtes de collision, sans liste de cas. Un nœud est un coin de cellules et une hauteur de pieds ; un corps large occupe plusieurs cellules et se tient en leur milieu.
+- **Coûts par espèce dans le pack** (`path` du `mob`) : eau, eau profonde permise ou non, danger, saut, chute maximale, portes, grimpe. Une valeur fausse retire la créature, comme les autres (D169). Ces nombres sont des ordres de grandeur, à régler en jouant.
+- **Blocs évités** : tout bloc qui a une entrée `contacts/` (lave, feu, feu de camp), et ce qui le touche coûte plus cher. Le **cactus ne blesse personne aujourd'hui** (aucun contact dans le pack) : c'est un simple obstacle ; il sera évité dès qu'il aura son entrée.
+- **Porte fermée** : un mur, sauf pour une espèce qui sait ouvrir (`doors`). Aucune espèce livrée ne l'a ; la créature laisse la porte ouverte derrière elle. Casser une porte est au J8.
+- **Limites** : 2 000 places et 48 blocs de près, 600 et 32 au loin. Au-delà, ou sans issue, le chemin mène au point atteint le plus proche et le dit (`End::Nearest`, `End::Cut`).
+- **Estimation × 1,01** : sur un terrain nu, des milliers de chemins se valent ; ce rien suffit à en suivre un jusqu'au bout. Le chemin peut être 1 % plus long que le meilleur.
+- **Lissage après coup** : on retire les points inutiles si la ligne droite passe pour tout le corps, plutôt qu'une grille plus fine.
+- **Colonne non chargée = mur**, et la rangée de blocs qui la borde aussi : une créature qui y poserait le pied se figerait (`Mob::awake`).
+- **Correction de la nage** : un poisson restait coincé à mi-hauteur sous une eau profonde, car la physique le croyait dehors dans le haut de chaque bloc d'eau. Un liquide sous un autre remplit maintenant toute sa cellule (`physics::is_under`), pour les nageuses et le souffle des créatures.
+
+## D171 — Recherches hors du tick, cache et ce qui dépend de l'ordonnancement (v0.4, jalon 3b)
+
+- **Threads de génération réutilisés** : une seconde file, de 16 tâches, lue avant celle des colonnes. Une recherche dure quelques millisecondes : le chargement du monde n'en souffre guère, et la DS n'a pas de thread de plus.
+- **Instantané** : les colonnes sont des `Arc<Column>`. En prendre une copie coûte 2 µs ; une colonne n'est recopiée que si on y écrit pendant qu'une recherche la lit.
+- **Budget** : 8 demandes traitées par tick, 8 recherches en cours, donc 8 résultats au plus. Les créatures proches du joueur d'abord ; un tick d'attente vaut un bloc de distance, pour que personne n'attende toujours. Le tick n'attend jamais un résultat.
+- **Annulation** : lâcher le `Ticket` suffit (créature disparue, arrêtée, autre but).
+- **Cache** : 32 chemins, 10 secondes. Une autre créature de même gabarit et de même but rejoint un chemin connu si elle va droit à l'un de ses derniers points. `ColumnLoader::changes` garde les 2 048 derniers blocs changés ; un chemin dont la zone est touchée est relu, puis recalculé s'il ne passe plus.
+- **Pas de cache de navigation par section** : utile à des centaines de recherches par seconde, dont on est loin, et coûteux en mémoire sur la DS.
+- **Déterminisme** : pour un même instantané, une recherche donne toujours le même chemin, et les résultats reçus au même tick sont pris dans l'ordre des demandes. **Seul le tick où un résultat arrive dépend des threads** ; donc aussi l'instant où la créature part, et ce qui en découle. `Paths::inline` fait la recherche dans le tick : les tests l'utilisent, sauf un qui passe par les threads.
+- **Terrain** : dernière colonne lue gardée (`WorldTerrain`) et table au hachage simple. Le tick de 100 créatures passe de 277 à 154 µs, celui de 300 de 866 à 470 µs (même machine, même jour).
+- **Protocole 24** : `CreatureDistance`, `ShowPaths` et `CreaturePath`, envoyé seulement à qui l'a demandé et quand il change. Le client l'ignore jusqu'au J4.
+- **`/goto`** : soumis aux commandes de triche, utile tant que rien ne pense, puis pour chercher un défaut.
+
+## D172 — Niveaux de détail des créatures (v0.4, jalon 3b)
+
+- **Trois niveaux selon la distance au joueur** : `Full` jusqu'à la distance réglée, `Simple` jusqu'au double, `Asleep` au-delà. Quatre blocs de marge évitent les allers-retours.
+- **Seules la pensée et les recherches ralentissent** : une créature qui bouge bouge à chaque tick, à tout niveau. Un niveau « physique réduite » se verrait à la transition et changerait les chutes.
+- **Endormie, elle s'arrête** et garde son but, repris au retour du joueur. Une créature en l'air finit de tomber.
+- **Au repos** (`Mob::dormant`), à toute distance : ni physique ni lecture des blocs autour, jusqu'à un déplacement, une poussée, une intention ou un bloc changé tout près. 100 créatures au repos coûtent 15 µs par tick au lieu de 154 en marche.
+- **Réglage « Activité des créatures »**, de 16 à 160 blocs : très bas 24, bas et DS 32, moyen 48, élevé 64, ultra 80. Un test vérifie qu'aucun préréglage n'endort une créature encore dessinée. C'est un réglage du client, transmis au serveur intégré ; en multijoueur (v1.0), le serveur devra le borner.

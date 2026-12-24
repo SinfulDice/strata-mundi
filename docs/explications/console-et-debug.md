@@ -15,6 +15,7 @@ Une ligne de saisie en bas de l'écran, les réponses au-dessus :
 | `/help [commande]` | liste les commandes ou en détaille une | client |
 | `/tp <x> <y> <z>` | téléporte ; `~` = sa propre coordonnée, `~5` = 5 blocs plus loin | serveur |
 | `/give <objet>` | met l'objet dans la case choisie (`stone` = `strata:stone`) | serveur |
+| `/goto me`, `away`, `stop` ou `<x y z>` | envoie les créatures proches quelque part, pour voir leur chemin | serveur |
 | `/summon <créature> [x y z]` | fait apparaître une créature, aux pieds du joueur ou à l'endroit donné | serveur |
 | `/kit <palier>` | équipe le joueur comme au palier `start`, `iron` ou `diamond` (dossier `loadouts/` des packs) ; ce qui ne tient pas tombe au sol | serveur |
 | `/know all` | révèle toutes les recettes et statistiques, en une seule ligne de réponse | serveur |

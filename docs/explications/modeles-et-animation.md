@@ -107,6 +107,7 @@ Le serveur envoie `EntityActed` : `Attack`, `Hurt` ou `Die`. Une blessure joue s
 | Réglage | Effet |
 |---|---|
 | Distance des créatures | au-delà, elles ne sont pas dessinées |
+| Activité des créatures | au-delà, elles pensent moins souvent, puis se reposent ([Trouver son chemin](pathfinding.md)) |
 | Animation des créatures | complète, réduite (poses plus rares), désactivée (pattes immobiles) |
 
 ## Accrocher ou superposer quelque chose

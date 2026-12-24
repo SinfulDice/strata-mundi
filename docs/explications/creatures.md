@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Une vache, un zombie, un poisson ou une chauve-souris sont des **entités** (voir [ECS](ecs.md)) qui bougent, nagent, tombent, prennent des coups, meurent et reviennent au rechargement du monde. Cette page explique le corps. Ce que la créature **décide** (chemins, comportement) viendra se brancher dessus.
+Une vache, un zombie, un poisson ou une chauve-souris sont des **entités** (voir [ECS](ecs.md)) qui bougent, nagent, tombent, prennent des coups, meurent et reviennent au rechargement du monde. Cette page explique le corps. Le chemin qu'elle prend est expliqué dans [Trouver son chemin](pathfinding.md) ; ce qu'elle **décide** viendra se brancher dessus.
 
 ## Comment ça marche
 
@@ -30,6 +30,10 @@ graph LR
 - Une **volante** décolle si on lui demande de monter, se pose en descendant jusqu'au sol, et sort aussitôt de l'eau.
 
 Un bloc qui arrive sur elle (sable, porte) la pousse vers la place libre la plus proche, jamais à travers un mur. Une jeune qui grandit fait pareil, et attend s'il n'y a pas de place. Si une colonne voisine n'est pas chargée, elle attend sans bouger : elle ne peut pas tomber dans un monde qui n'est pas encore là.
+
+### Au repos
+
+Une créature posée et immobile, à qui l'on ne demande rien, ne passe plus par la physique. Un coup, une poussée, une envie de bouger ou un bloc changé tout près la réveille au même tick.
 
 ### La foule
 
