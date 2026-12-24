@@ -25,6 +25,16 @@ impl Game {
         !body.collides(&solid) && body.supported(1.0, &solid)
     }
 
+    /// Whether the body of who sits on `chair` fits over it.
+    pub(super) fn has_head_room(&self, loader: &ColumnLoader, chair: BlockPos) -> bool {
+        let terrain = self.terrain(loader);
+        let solid = |x, y, z| match BlockPos::new(x, y, z) == chair {
+            true => Shape::Empty,
+            false => terrain.shape(x, y, z),
+        };
+        !standing(seat(chair, 0.0)).collides(&solid)
+    }
+
     /// Whether who sits on `chair` may go straight to `from`: near enough, no wall
     /// between.
     pub(super) fn reaches_from_seat(

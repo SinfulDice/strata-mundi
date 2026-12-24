@@ -1,7 +1,7 @@
 //! Where one gets up from a chair: never far away, over a hole or behind a wall.
 
 use super::seat_tests::{feet, is_seated, seated};
-use super::tests::{World, block, wait};
+use super::tests::{World, block, wait, world};
 use super::*;
 
 /// The chair of `seated`, and where the player sat down from.
@@ -119,4 +119,29 @@ fn who_sits_touches_nothing_under_the_floor() {
     wait(&mut w, 60);
     assert!(is_seated(&w));
     assert_eq!(life(&w), full, "burnt through the floor");
+}
+
+#[test]
+fn a_chair_under_a_block_is_refused_with_a_word() {
+    let mut w = world();
+    put(&mut w, 10, 64, 8, "strata:oak_chair");
+    put(&mut w, 10, 65, 8, "strata:stone");
+    wait(&mut w, 3);
+    let place = feet(&w);
+    w.game.use_block(&mut w.loader, CHAIR, [8; 3]);
+    assert!(!is_seated(&w));
+    assert_eq!(feet(&w), place);
+    let told = w.game.take_messages().into_iter().any(
+        |message| matches!(message, ServerMessage::Notice(notice) if notice.key == "chair-no-room"),
+    );
+    assert!(told);
+}
+
+#[test]
+fn sitting_never_raises_the_eyes() {
+    let mut w = seated();
+    wait(&mut w, 2);
+    let eyes = w.game.player_body().unwrap().eyes().y;
+    let standing = 64.0 + strata_core::physics::EYE_HEIGHT;
+    assert!((eyes - standing).abs() < 1e-6, "{eyes}");
 }

@@ -44,7 +44,8 @@ Rig(
         (point: Head, bone: "head", at: (0, 31, 0)),
         (point: Neck, bone: "body", at: (0, 23, 0)),
         (point: Chest, bone: "body", at: (0, 18, -2)),
-        (point: Seat, bone: "root", at: (0, 9, 0)),
+        // On a chair, the eyes then stay as high as when standing on its floor.
+        (point: Seat, bone: "root", at: (0, 9.675, 0)),
         (point: Back, bone: "body", at: (0, 21, 2)),
         (point: Slung, bone: "body", at: (0, 17, 3.6), rotation: (0, 0, 35)),
     ],

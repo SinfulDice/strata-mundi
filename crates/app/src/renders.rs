@@ -1,16 +1,17 @@
-//! Images for the wiki: item icons (no GPU needed) and one view of each biome.
+//! Images for the wiki: item icons and worn pieces (no GPU needed) and one view of each biome.
 
 use crate::offline;
 use anyhow::Context;
 use glam::DVec3;
 use std::path::Path;
 use std::sync::Arc;
+use strata_client::avatar::portrait;
 use strata_client::camera::Camera;
 use strata_client::catalog::item_icon;
 use strata_client::screenshot::{View, capture, capture_sky, write_png};
 use strata_client::settings::GraphicsSettings;
 use strata_core::audio;
-use strata_core::content::Content;
+use strata_core::content::{Content, EquipSlot};
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
 use strata_core::texture::{Rgba, RgbaImage};
@@ -18,6 +19,9 @@ use strata_worldgen::map::{self, MapArea};
 use strata_worldgen::{Generator, Seed, WorldgenContent};
 
 const ICON_SIZE: u32 = 64;
+/// One of the two views of a worn piece, and how far they are turned, in degrees.
+const WORN_SIZE: (u32, u32) = (160, 288);
+const WORN_TURN: f32 = 30.0;
 /// Same world for every release, so biome pictures only change with the generation.
 const BIOME_SEED: &str = "Strata Mundi wiki";
 /// Spacing of the search for a biome, and how far it goes.
@@ -39,6 +43,25 @@ pub fn render_icons(content: &Content, dir: &Path) -> anyhow::Result<()> {
         write_png(&image_path(dir, id), &icon)?;
     }
     tracing::info!(dir = %dir.display(), "item icons written");
+    Ok(())
+}
+
+/// `<dir>/<namespace>/<name>.png` for everything seen on who wears it: the player with this
+/// piece alone, from the front then from behind (no GPU needed).
+pub fn render_worn(content: &Content, dir: &Path) -> anyhow::Result<()> {
+    let (width, height) = WORN_SIZE;
+    for (item, id, entry) in content.items.iter() {
+        let Some(slot) = entry.equip.filter(|slot| EquipSlot::SEEN.contains(slot)) else {
+            continue;
+        };
+        let mut image = RgbaImage::new(width * 2, height, Rgba([0; 4]));
+        for (place, yaw) in [(0, WORN_TURN), (width, 180.0 + WORN_TURN)] {
+            let side = portrait(content, &[(slot, item.into())], yaw, WORN_SIZE);
+            image.draw(&side.context("no model of the player")?, place, 0);
+        }
+        write_png(&image_path(dir, id), &image)?;
+    }
+    tracing::info!(dir = %dir.display(), "worn pieces written");
     Ok(())
 }
 

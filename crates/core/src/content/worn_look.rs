@@ -3,27 +3,29 @@
 //! player, their arms in their own view, a monster. Only looks: resource packs may change
 //! them.
 
-use super::item::{EquipSlot, Item};
+use super::equip_slot::EquipSlot;
+use super::item::Item;
 use super::registry::{ItemId, Registry, RigId, SkinId};
 use crate::id::Identifier;
-use crate::pack::{Claims, PackError, PackSet};
+use crate::pack::{Claims, PackError, PackSet, Sourced};
 use crate::rig::Rig;
 use crate::texture::RgbaImage;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
 /// Items sharing a skin: a set of armour, a family of backpacks.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(rename = "WornLook", deny_unknown_fields)]
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename = "WornLook", default, deny_unknown_fields)]
 pub struct WornLookDef {
     /// Instead of the skin of each rig: the same armour in another metal.
-    #[serde(default)]
     pub skin: Option<Identifier>,
-    /// The rigs of each item, the first against the body.
+    /// Instead of `skin` for some of the rigs, by rig.
+    pub skins: BTreeMap<Identifier, Identifier>,
+    /// The rigs of each item, the first against the body. They replace what earlier packs
+    /// gave it, but only on the models they are made for; an empty list hides it on all.
     pub items: BTreeMap<Identifier, Vec<Identifier>>,
-    /// Rigs left out while something is worn in one of these slots: a cloak under a
+    /// Rigs left out while something shows in one of these slots: a cloak under a
     /// backpack.
-    #[serde(default)]
     pub unless: BTreeMap<Identifier, Vec<EquipSlot>>,
 }
 
@@ -32,14 +34,27 @@ pub struct WornLookDef {
 pub struct WornLayer {
     pub rig: Identifier,
     pub skin: Option<Identifier>,
-    /// The model it is made for.
-    pub over: RigId,
     unless: Vec<EquipSlot>,
 }
 
+/// An item as others see it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SeenItem {
+    pub item: ItemId,
+    /// Multiplies the colours of its skin (sRGB).
+    pub tint: Option<[u8; 3]>,
+}
+
+impl From<ItemId> for SeenItem {
+    fn from(item: ItemId) -> Self {
+        Self { item, tint: None }
+    }
+}
+
+/// What each item shows over each model.
 #[derive(Debug, Clone, Default)]
 pub struct WornLooks {
-    items: HashMap<ItemId, Vec<WornLayer>>,
+    items: HashMap<(ItemId, RigId), Vec<WornLayer>>,
 }
 
 pub(super) struct Models<'a> {
@@ -48,65 +63,105 @@ pub(super) struct Models<'a> {
     pub skins: &'a Registry<SkinId, RgbaImage>,
 }
 
+type ByModel = BTreeMap<RigId, Vec<WornLayer>>;
+
 impl WornLooks {
+    /// An item with a mistake keeps what earlier packs gave it.
     pub(super) fn load(packs: &PackSet, models: &Models<'_>, errors: &mut Vec<PackError>) -> Self {
         let mut looks = Self::default();
         let mut claims = Claims::default();
-        for (rank, look) in packs.ranked::<WornLookDef>("worn_looks", errors) {
-            for (name, rigs) in &look.value.items {
-                claims.claim(rank, format!("`{name}`"), &look.source, errors);
-                let Some(item) = models.items.key(name) else {
-                    let message = format!("unknown item `{name}`");
-                    errors.push(PackError::invalid(&look.source, message));
-                    continue;
+        for (rank, Sourced { value, source }) in packs.ranked::<WornLookDef>("worn_looks", errors) {
+            let strays = (value.strays()).map(|rig| {
+                let message = format!("`{rig}` is worn by none of the `items` of this file");
+                PackError::invalid(&source, message)
+            });
+            errors.extend(strays);
+            for (name, rigs) in &value.items {
+                let (item, layers) = match value.layers(name, rigs, models) {
+                    Ok(found) => found,
+                    Err(message) => {
+                        errors.push(PackError::invalid(&source, message));
+                        continue;
+                    }
                 };
-                let layers = rigs.iter().filter_map(|rig| {
-                    let layer = look.value.layer(rig, models);
-                    layer
-                        .map_err(|message| errors.push(PackError::invalid(&look.source, message)))
-                        .ok()
-                });
-                let layers = layers.collect();
-                looks.items.insert(item, layers);
+                if rigs.is_empty() {
+                    looks.items.retain(|(known, _), _| *known != item);
+                }
+                for (over, layers) in layers {
+                    let model = models.rigs.identifier(over);
+                    let what = model.map_or_else(String::new, |id| format!("`{name}` over `{id}`"));
+                    claims.claim(rank, what, &source, errors);
+                    looks.items.insert((item, over), layers);
+                }
             }
         }
         looks
     }
 
-    /// What `worn` shows on the model `over`, in order; an item without a look for it shows
-    /// nothing.
+    /// What `worn` shows on the model `over`, in order, with its tint; an item without a
+    /// look for it shows nothing.
     pub fn over<'a>(
         &'a self,
-        worn: &'a [(EquipSlot, ItemId)],
+        worn: &'a [(EquipSlot, SeenItem)],
         over: RigId,
-    ) -> impl Iterator<Item = &'a WornLayer> {
-        let layers = worn.iter().filter_map(|(_, item)| self.items.get(item));
-        layers.flatten().filter(move |layer| {
-            let covered = |slot| worn.iter().any(|(taken, _)| *taken == slot);
-            layer.over == over && !layer.unless.iter().any(|&slot| covered(slot))
+    ) -> impl Iterator<Item = (&'a WornLayer, Option<[u8; 3]>)> {
+        let look = move |seen: &SeenItem| self.items.get(&(seen.item, over));
+        let layers = worn.iter().flat_map(move |(_, seen)| {
+            let layers = look(seen).into_iter().flatten();
+            layers.map(|layer| (layer, seen.tint))
+        });
+        layers.filter(move |(layer, _)| {
+            let covers = |(slot, seen): &(EquipSlot, SeenItem)| {
+                layer.unless.contains(slot) && look(seen).is_some()
+            };
+            !worn.iter().any(covers)
         })
     }
 }
 
 impl WornLookDef {
-    fn layer(&self, name: &Identifier, models: &Models<'_>) -> Result<WornLayer, String> {
+    /// Rigs named by `skins` and `unless` that no item has.
+    fn strays(&self) -> impl Iterator<Item = &Identifier> {
+        let named = self.skins.keys().chain(self.unless.keys());
+        named.filter(|rig| !self.items.values().any(|rigs| rigs.contains(rig)))
+    }
+
+    fn layers(
+        &self,
+        name: &Identifier,
+        rigs: &[Identifier],
+        models: &Models<'_>,
+    ) -> Result<(ItemId, ByModel), String> {
+        let item = models.items.key(name);
+        let item = item.ok_or_else(|| format!("unknown item `{name}`"))?;
+        let mut layers = ByModel::new();
+        for rig in rigs {
+            let (over, layer) = self.layer(rig, models)?;
+            layers.entry(over).or_default().push(layer);
+        }
+        Ok((item, layers))
+    }
+
+    /// A rig, and the model it is made for.
+    fn layer(&self, name: &Identifier, models: &Models<'_>) -> Result<(RigId, WornLayer), String> {
         let rig = models.rigs.by_identifier(name);
         let rig = rig.ok_or_else(|| format!("unknown rig `{name}`"))?;
         let over = rig.over;
         let over = over.ok_or_else(|| format!("rig `{name}` is not worn `over` another"))?;
-        if let Some(skin) = &self.skin {
+        let skin = self.skins.get(name).or(self.skin.as_ref());
+        if let Some(skin) = skin {
             let image = models.skins.by_identifier(skin);
             let image = image.ok_or_else(|| format!("unknown skin `{skin}`"))?;
             if rig.skin_factor(image).is_none() {
                 return Err(format!("skin `{skin}` does not fit rig `{name}`"));
             }
         }
-        Ok(WornLayer {
+        let layer = WornLayer {
             rig: name.clone(),
-            skin: self.skin.clone(),
-            over,
+            skin: skin.cloned(),
             unless: self.unless.get(name).cloned().unwrap_or_default(),
-        })
+        };
+        Ok((over, layer))
     }
 }
 

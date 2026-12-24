@@ -21,6 +21,8 @@ struct VertexInput {
     @location(9) flash: f32,
     // Its size over that of its model. Not in the bones: they only turn the normals.
     @location(10) scale: f32,
+    // Of what is worn: multiplies its colours.
+    @location(11) tint: vec3<f32>,
 };
 
 struct VertexOutput {
@@ -30,6 +32,7 @@ struct VertexOutput {
     @location(2) @interpolate(flat) shade: f32,
     @location(3) @interpolate(flat) light: vec2<f32>,
     @location(4) @interpolate(flat) flash: f32,
+    @location(5) @interpolate(flat) tint: vec3<f32>,
 };
 
 // The front (-Z) towards the yaw: (0, -1) becomes (sin, -cos).
@@ -56,6 +59,7 @@ fn vs_main(in: VertexInput) -> VertexOutput {
     out.shade = face_shade(turned(normal, in.facing));
     out.light = in.light;
     out.flash = in.flash;
+    out.tint = in.tint;
     return out;
 }
 
@@ -67,7 +71,7 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     if texel.a < 0.5 {
         discard;
     }
-    let painted = mix(texel.rgb, HURT, in.flash * 0.55);
+    let painted = mix(texel.rgb * in.tint, HURT, in.flash * 0.55);
     let color = painted * in.shade * light_color(in.light.x, with_held(in.light.y, in.relative));
     return vec4<f32>(fogged(color, in.relative), 1.0);
 }

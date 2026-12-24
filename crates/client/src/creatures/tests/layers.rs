@@ -42,6 +42,7 @@ fn dressed(worn: &str, margin: f32) -> (Stage, ClientEntities) {
     let worn = Worn {
         rig: worn.parse().unwrap(),
         skin: Some("base:blue".parse().unwrap()),
+        tint: None,
     };
     entities.dress(NetEntity(1), vec![worn], margin, &content);
     let stage = Stage {

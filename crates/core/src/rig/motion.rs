@@ -168,20 +168,19 @@ impl TrackDef {
 
 impl Motion {
     /// An animation may move roles the rig does not have (a cow without a mane), but a
-    /// role of the rig nothing moves is a typing mistake.
-    pub(super) fn bind(
-        animation: &AnimationDef,
-        rig: &RigDef,
-        bones: &[Bone],
-    ) -> Result<Self, String> {
-        for bone in &rig.bones {
-            if let Some(role) = bone.roles.iter().find(|role| !animation.moves(role)) {
-                return Err(format!(
-                    "bone `{}`: its animation moves no role `{role}`",
-                    bone.name
-                ));
-            }
-        }
+    /// role of the rig nothing moves is a typing mistake, or a pack older than the rig:
+    /// what is wrong, for each. That bone stays still.
+    pub(super) fn unmoved(animation: &AnimationDef, rig: &RigDef) -> Vec<String> {
+        let roles = rig.bones.iter().flat_map(|bone| {
+            let still = bone.roles.iter().filter(|role| !animation.moves(role));
+            still.map(move |role| (&bone.name, role))
+        });
+        roles
+            .map(|(bone, role)| format!("bone `{bone}`: its animation moves no role `{role}`"))
+            .collect()
+    }
+
+    pub(super) fn bind(animation: &AnimationDef, rig: &RigDef, bones: &[Bone]) -> Self {
         let players = |role: &str| {
             let bones = bones.iter().enumerate();
             let defs = bones.filter_map(|(index, bone)| {
@@ -220,13 +219,13 @@ impl Motion {
                 max_yaw: look.max_yaw.to_radians(),
             })
         });
-        Ok(Self {
+        Self {
             walk_speed: animation.walk_speed * rig.pace,
             run_speed: animation.run_speed * rig.pace,
             blend: animation.blend,
             looks: looks.collect(),
             clips,
-        })
+        }
     }
 
     pub(super) fn clip(&self, clip: Clip) -> &BoundClip {

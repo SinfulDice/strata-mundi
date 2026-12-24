@@ -7,3 +7,4 @@ bed-danger = You cannot sleep: danger is close by.
 bed-too-far = The bed is too far away.
 bed-missing = Your bed is missing or obstructed: back to the world's spawn point.
 bed-leave = <key:Sneak>: get up
+chair-no-room = Not enough room above the chair.

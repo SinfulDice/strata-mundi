@@ -3,12 +3,11 @@
 
 use super::Game;
 use super::seat_exit::seat as above_chair;
-use crate::ecs::{Entity, Seat};
+use crate::ecs::Seat;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
-use strata_core::content::SITTING_EYES;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{Aabb, Body, EYE_HEIGHT};
+use strata_core::physics::Body;
 use strata_protocol::ServerMessage;
 
 impl Game {
@@ -22,6 +21,10 @@ impl Game {
         let Some(position) = self.player_body().map(|body| body.position) else {
             return;
         };
+        if !self.has_head_room(loader, chair) {
+            self.notice("chair-no-room");
+            return;
+        }
         // From one chair to another, they get up where they last stood only if they could
         // go straight there.
         let from = match self.seat() {
@@ -62,7 +65,8 @@ impl Game {
 
     fn hold_on_seat(&mut self, chair: BlockPos) {
         if let Some(body) = self.ecs.bodies.get_mut(self.player) {
-            body.position = above_chair(chair, SITTING_EYES - EYE_HEIGHT);
+            // The model sits so that its eyes are as high as when it stands on the floor.
+            body.position = above_chair(chair, 0.0);
             body.velocity = DVec3::ZERO;
             body.flying = false;
             body.on_ground = true;
@@ -92,17 +96,6 @@ impl Game {
         } else {
             self.hold_on_seat(seat.chair);
         }
-    }
-
-    /// The space a body takes: sitting, nothing under the floor of the chair (the feet
-    /// are drawn up, only the eyes come down).
-    pub(super) fn space_of(&self, entity: Entity, body: &Body) -> Aabb {
-        let mut space = body.aabb();
-        let seat = self.ecs.controls.get(entity).and_then(|c| c.seat);
-        if let Some(seat) = seat {
-            space.min.y = space.min.y.max(f64::from(seat.chair.y));
-        }
-        space
     }
 
     /// Hurt while sitting: they get up at the next tick.

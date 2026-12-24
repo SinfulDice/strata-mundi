@@ -4,6 +4,7 @@ use crate::creatures::{CreatureFrame, Layer};
 use crate::models::ModelKind;
 use glam::Vec3;
 use std::path::Path;
+use strata_core::content::EquipSlot;
 use strata_core::light::PackedLight;
 use strata_core::pack::PackSet;
 
@@ -182,7 +183,7 @@ fn dressed(content: &Content, names: &[&str]) -> PlayerFrame {
         let id = item(content, name).unwrap();
         let slot = content.items.get(id).unwrap().equip.unwrap();
         let place = EquipSlot::SEEN.iter().position(|seen| *seen == slot);
-        now.view.worn[place.unwrap()] = Some(id);
+        now.view.worn[place.unwrap()] = Some(id.into());
     }
     now
 }
@@ -190,7 +191,7 @@ fn dressed(content: &Content, names: &[&str]) -> PlayerFrame {
 fn worn_rigs(avatar: &Avatar, content: &Content, model: usize) -> Vec<String> {
     let layers = avatar.outfits[model].layers().iter();
     let name = |id| content.rigs.identifier(id).unwrap().name().to_owned();
-    layers.map(|(id, _)| name(*id)).collect()
+    layers.map(|worn| name(worn.rig)).collect()
 }
 
 #[test]
@@ -258,4 +259,54 @@ fn clothes_add_models_but_no_bones_and_can_be_hidden() {
     // Four pieces, a belt, a collar, a backpack.
     assert_eq!(drawn(true), (bones, 8));
     assert_eq!(drawn(false), (bones, 1));
+}
+
+/// Their things are gone before they have fallen, and packs may be read again meanwhile.
+#[test]
+fn the_dead_fall_in_their_armour_and_lie_on_their_backpack() {
+    let content = content();
+    let mut avatar = Avatar::default();
+    let worn = ["strata:iron_plate_chestplate", "strata:iron_backpack"];
+    avatar.advance(&content, &dressed(&content, &worn), DT);
+    avatar.act(&content, EntityAction::Die);
+    for image in 0..90 {
+        if image == 30 {
+            avatar.forget_outfit();
+        }
+        avatar.advance(&content, &frame([None; 2]), DT);
+    }
+    assert_eq!(worn_rigs(&avatar, &content, 0), ["plate_chest", "backpack"]);
+    let eyes = Camera::new(DVec3::Y * 1.62, 0.0, 0.0, 70.0);
+    let height = |equipment| {
+        let around = Surroundings {
+            content: &content,
+            camera: &eyes,
+            light: PackedLight::OPEN_SKY,
+            hand_light: 0.0,
+            equipment,
+            body: true,
+            hands: false,
+        };
+        let mut image = CreatureFrame::default();
+        avatar.show_body(&around, &mut image);
+        image.batch();
+        image.instances[0].position[1] + 1.62
+    };
+    // A backpack is a quarter of a block thick.
+    assert!((0.2..0.4).contains(&height(true)), "{}", height(true));
+    assert!((0.0..0.15).contains(&height(false)), "{}", height(false));
+}
+
+#[test]
+fn a_tint_reaches_the_card() {
+    let content = content();
+    let mut now = dressed(&content, &["strata:cloth_hood"]);
+    let mut avatar = Avatar::default();
+    avatar.advance(&content, &now, DT);
+    assert_eq!(avatar.outfits[0].layers()[0].tint, [1.0; 3]);
+    for seen in now.view.worn.iter_mut().flatten() {
+        seen.tint = Some([255, 0, 0]);
+    }
+    avatar.advance(&content, &now, DT);
+    assert_eq!(avatar.outfits[0].layers()[0].tint, [1.0, 0.0, 0.0]);
 }

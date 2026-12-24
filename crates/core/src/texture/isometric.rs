@@ -76,7 +76,7 @@ fn sample(texture: &RgbaImage, u: f32, v: f32) -> Rgba {
     texture.get(x, y)
 }
 
-fn shaded(color: Rgba, shade: f32) -> Rgba {
+pub(crate) fn shaded(color: Rgba, shade: f32) -> Rgba {
     let [r, g, b, a] = color.0;
     let s = |c: u8| (f32::from(c) * shade) as u8;
     Rgba([s(r), s(g), s(b), a])

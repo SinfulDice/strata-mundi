@@ -164,7 +164,7 @@ fn write_shared(data: &Data, out: &Path) -> anyhow::Result<()> {
         &out.join("index.html"),
         include_str!("../assets/index.html"),
     )?;
-    for kind in ["icons", "biomes"] {
+    for kind in ["icons", "worn", "biomes"] {
         let from = data.images.join(kind);
         if from.is_dir() {
             copy_dir(&from, &out.join("images").join(kind))?;

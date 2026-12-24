@@ -48,13 +48,11 @@ mod tests {
             let mut world = ClientWorld::default();
             world.insert(column, BiomeMap::uniform(BiomeId(0)));
             let (feet, yaw) = chair_seat(&content, &world, BlockPos::new(3, 64, 3)).unwrap();
-            assert!((64.0..64.2).contains(&feet.y), "{feet}");
+            // The server holds the eyes as high as when standing there.
+            assert!((feet.y - 64.0).abs() < 0.001, "{feet}");
             // A front turned to the viewer is on the side behind their look.
             assert_eq!(Facing::front_toward_viewer(yaw), back);
             assert_eq!(chair_seat(&content, &world, BlockPos::new(3, 65, 3)), None);
-            let eyes = feet.y + strata_core::physics::EYE_HEIGHT;
-            let told = 64.0 + strata_core::content::SITTING_EYES;
-            assert!((eyes - told).abs() < 0.01, "{eyes} drawn, {told} seen from");
         }
     }
 }

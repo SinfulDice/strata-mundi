@@ -153,6 +153,7 @@ wiki-bench-made = MAEKD AT WERKBENCH
 wiki-bench-makes = WUT IT MAEKZ
 wiki-fact-worn = WEARIN
 wiki-fact-sets = MATCHYZ
+wiki-worn-look = ON MAH BODY
 wiki-sets-table = ALL TEH MATCHYZ
 wiki-sets-set = MATCHY
 wiki-sets-pieces = BITZ

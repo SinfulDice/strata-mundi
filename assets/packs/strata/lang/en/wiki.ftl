@@ -153,6 +153,7 @@ wiki-bench-made = Made at a work bench
 wiki-bench-makes = What it makes
 wiki-fact-worn = Worn
 wiki-fact-sets = Sets
+wiki-worn-look = Once worn
 wiki-sets-table = Sets of the base game
 wiki-sets-set = Set
 wiki-sets-pieces = Pieces

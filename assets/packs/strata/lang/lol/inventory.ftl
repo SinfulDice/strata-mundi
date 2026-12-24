@@ -11,6 +11,7 @@ ui-inventory-sort = SORT
 option-item-distance = FLOOR STUFFZ U SEE
 option-item-distance-help = HOW FAR (BLOKZ) U SEE STUFFZ ON TEH FLOOR. SHORTR = LESS WERK 4 COMPUTR.
 ui-inventory-journal = MAH DIARY
+ui-inventory-look-turn = SPIN
 ui-craft-arrow = =>
 ui-craft-learned = NEW HOW 2 MAEK: { $item }
 ui-craft-hint = DEZ STUFFZ LIEK EACH OTHR…

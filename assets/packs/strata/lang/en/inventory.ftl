@@ -11,6 +11,7 @@ ui-inventory-sort = Sort
 option-item-distance = Items on the ground
 option-item-distance-help = Distance, in blocks, up to which items lying on the ground are drawn. Shorter = less work.
 ui-inventory-journal = Journal
+ui-inventory-look-turn = Turn
 ui-craft-arrow = =>
 ui-craft-learned = New recipe learnt: { $item }
 ui-craft-hint = These items seem to go together…

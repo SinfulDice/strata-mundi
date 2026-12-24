@@ -22,7 +22,7 @@ pub use messages::{
     EntityAction, EntityState, Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage,
     WorldAction,
 };
-pub use player_view::{PlayerView, Posture, Task};
+pub use player_view::{PlayerView, Posture, SeenWorn, Task};
 pub use progress::ProgressView;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};

@@ -39,6 +39,7 @@ h2 { border-bottom: 1px solid var(--line); padding-bottom: .15rem; }
 .infobox th { text-align: left; color: var(--dim); font-weight: 600; padding: .2rem .4rem .2rem 0; vertical-align: top; }
 .infobox td { padding: .2rem 0; overflow-wrap: anywhere; }
 .infobox img.icon { display: inline; margin: 0 .3rem 0 0; }
+.worn { display: block; max-width: 100%; image-rendering: pixelated; }
 .icon { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: .3rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; padding: 0; list-style: none; }
 .grid li { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .6rem; }

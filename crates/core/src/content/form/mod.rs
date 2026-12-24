@@ -34,8 +34,6 @@ const LINKS: u8 = 16;
 
 /// Top of a chair's seat above its floor, in blocks.
 pub const CHAIR_SEAT: f64 = 9.0 / 16.0;
-/// Eyes of who sits on a chair, above its floor: their legs fold, their back stays as long.
-pub const SITTING_EYES: f64 = CHAIR_SEAT + 1.1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FormKind {

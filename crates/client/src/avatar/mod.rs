@@ -1,10 +1,12 @@
 //! The player as they are seen: their body from outside, their arms from their eyes, and
 //! what they hold. Driven by a `PlayerView`, a place and a look, whatever they come from.
 
+mod portrait;
 mod posture;
 mod shot;
 mod show;
 
+pub use portrait::portrait;
 pub use posture::posture_of;
 pub use shot::{PlayerPose, PlayerShot};
 pub use show::Surroundings;
@@ -13,9 +15,9 @@ use crate::creatures::{AnimationQuality, Outfit, Posing, Puppet, Worn};
 use crate::entities::shortest_turn;
 use crate::models::ModelPose;
 use glam::DVec3;
-use strata_core::content::{Content, EquipSlot, ItemId, RigId};
+use strata_core::content::{Content, ItemId, RigId};
 use strata_core::rig::Rig;
-use strata_protocol::{EntityAction, NetEntity, PlayerView, Posture, Task};
+use strata_protocol::{EntityAction, NetEntity, PlayerView, Posture, SeenWorn, Task};
 
 /// The body turns toward where it goes, at most this far from the look (radians).
 const MAX_TWIST: f32 = 0.9;
@@ -44,10 +46,11 @@ pub struct PlayerFrame {
 pub struct Avatar {
     body: Puppet,
     hands: Puppet,
-    /// What the body, then the arms wear, and what it was made from (nothing yet, or
-    /// other packs since: `forget_outfit`).
+    /// What the body, then the arms wear, and what it was made from.
     outfits: [Outfit; 2],
-    worn: Option<[Option<ItemId>; EquipSlot::SEEN.len()]>,
+    worn: SeenWorn,
+    /// Other packs came since.
+    outdated: bool,
     /// The body's yaw.
     facing: f32,
     feet: Option<DVec3>,
@@ -63,7 +66,8 @@ impl Default for Avatar {
             body: Puppet::new(NetEntity(0)),
             hands: Puppet::new(NetEntity(0)),
             outfits: Default::default(),
-            worn: None,
+            worn: Default::default(),
+            outdated: false,
             facing: 0.0,
             feet: None,
             shown: [None; 2],
@@ -148,15 +152,17 @@ impl Avatar {
 
     /// The packs changed: what is worn may look otherwise.
     pub fn forget_outfit(&mut self) {
-        self.worn = None;
+        self.outdated = true;
     }
 
     fn dress(&mut self, content: &Content, view: &PlayerView) {
-        if self.worn == Some(view.worn) {
+        // The dead lose their things before they have fallen.
+        let worn = if self.is_dead() { self.worn } else { view.worn };
+        if self.worn == worn && !self.outdated {
             return;
         }
-        self.worn = Some(view.worn);
-        let pieces = view.worn_pieces();
+        (self.worn, self.outdated) = (worn, false);
+        let pieces = PlayerView { worn, ..*view }.worn_pieces();
         for (outfit, name) in self.outfits.iter_mut().zip([BODY_RIG, HANDS_RIG]) {
             if let Some((rig, _)) = rig_of(content, name) {
                 let layers = content.worn_looks.over(&pieces, rig);

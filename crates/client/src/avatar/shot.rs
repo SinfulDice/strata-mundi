@@ -7,11 +7,11 @@ use crate::view_camera::{ViewCamera, ViewMode};
 use crate::world::ClientWorld;
 use glam::DVec3;
 use std::str::FromStr;
-use strata_core::content::{Content, EquipSlot, ItemId};
+use strata_core::content::{Content, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::physics::EYE_HEIGHT;
 use strata_core::shape::Shape;
-use strata_protocol::{EntityAction, PlayerView, Posture, Task};
+use strata_protocol::{EntityAction, PlayerView, Posture, SeenWorn, Task};
 
 /// What a capture shows of the player whose eyes are at its camera.
 #[derive(Debug, Clone, Copy)]
@@ -19,8 +19,7 @@ pub struct PlayerShot {
     pub mode: ViewMode,
     pub pose: PlayerPose,
     pub held: [Option<ItemId>; 2],
-    /// As in `PlayerView`.
-    pub worn: [Option<ItemId>; EquipSlot::SEEN.len()],
+    pub worn: SeenWorn,
     /// Blocks to the camera outside the first person.
     pub distance: f64,
 }

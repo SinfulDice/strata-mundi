@@ -1,6 +1,7 @@
 //! What a creature wears over its own model: rigs made for it (`Rig::over`), drawn with
 //! the matrices of its pose.
 
+use crate::render::linear_rgb;
 use strata_core::content::{Content, RigId, SkinId, WornLayer};
 use strata_core::id::Identifier;
 use strata_core::rig::{Reach, Rig};
@@ -10,13 +11,25 @@ pub struct Worn {
     pub rig: Identifier,
     /// Instead of the rig's own.
     pub skin: Option<Identifier>,
+    /// Multiplies its colours (sRGB).
+    pub tint: Option<[u8; 3]>,
 }
 
-impl From<&WornLayer> for Worn {
-    fn from(layer: &WornLayer) -> Self {
+/// A rig worn over another, ready to draw.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Garment {
+    pub rig: RigId,
+    pub skin: SkinId,
+    /// Linear factors.
+    pub tint: [f32; 3],
+}
+
+impl From<(&WornLayer, Option<[u8; 3]>)> for Worn {
+    fn from((layer, tint): (&WornLayer, Option<[u8; 3]>)) -> Self {
         Self {
             rig: layer.rig.clone(),
             skin: layer.skin.clone(),
+            tint,
         }
     }
 }
@@ -27,7 +40,7 @@ pub struct Outfit {
     worn: Vec<Worn>,
     /// Blocks by which what else hangs from the creature (a held item) goes past its model.
     margin: f32,
-    layers: Vec<(RigId, SkinId)>,
+    layers: Vec<Garment>,
 }
 
 impl Outfit {
@@ -49,7 +62,11 @@ impl Outfit {
             let id = content.rigs.key(&worn.rig)?;
             let over = content.rigs.get(id)?;
             let fits = over.over == Some(rig);
-            fits.then(|| (id, skin_of(worn, over, content)))
+            fits.then(|| Garment {
+                rig: id,
+                skin: skin_of(worn, over, content),
+                tint: linear_rgb(worn.tint.unwrap_or([255; 3])).to_array(),
+            })
         });
         self.layers.clear();
         self.layers.extend(found);
@@ -58,14 +75,14 @@ impl Outfit {
         }
     }
 
-    pub fn layers(&self) -> &[(RigId, SkinId)] {
+    pub fn layers(&self) -> &[Garment] {
         &self.layers
     }
 
     /// What holds `rig` with everything on it.
     pub fn reach(&self, content: &Content, rig: &Rig, down: bool) -> Reach {
         let worn = self.layers.iter();
-        worn.filter_map(|(id, _)| content.rigs.get(*id))
+        worn.filter_map(|worn| content.rigs.get(worn.rig))
             .fold(rig.reach(down), |all, worn| all.union(worn.reach(down)))
             .grown(self.margin)
     }

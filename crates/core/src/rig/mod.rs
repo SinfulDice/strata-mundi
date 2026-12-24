@@ -6,6 +6,7 @@
 
 mod build;
 mod def;
+mod draw;
 mod motion;
 mod pose;
 mod quads;
@@ -14,6 +15,7 @@ mod state;
 
 pub(crate) use build::turn_degrees;
 pub use def::{AnimationDef, AttachPoint, Channel, ClipDef, LookDef, RigDef, TrackDef, Wave};
+pub use draw::draw;
 pub use motion::Motion;
 pub use quads::RigQuad;
 pub use reach::Reach;
@@ -151,8 +153,12 @@ pub(crate) fn load_rigs(
         let skin = find_skin(&value, &rig, skins);
         rig.skin = report(skin, &source, errors).unwrap_or(SkinId::MISSING);
         if rig.over.is_none() {
-            let motion = bind(&value, &animations, &rig.bones);
-            rig.motion = report(motion, &source, errors).unwrap_or_default();
+            let animation = find_animation(&value, &animations);
+            if let Some(animation) = report(animation, &source, errors) {
+                let unmoved = Motion::unmoved(animation, &value).into_iter();
+                errors.extend(unmoved.map(|message| PackError::invalid(&source, message)));
+                rig.motion = Motion::bind(animation, &value, &rig.bones);
+            }
         }
         rig.measure();
         if rigs.insert(id, rig).is_none() {
@@ -176,15 +182,14 @@ fn build_over(def: &RigDef, base: &Identifier, rigs: &Registry<RigId, Rig>) -> R
     Ok(rig)
 }
 
-fn bind(
+fn find_animation<'a>(
     def: &RigDef,
-    animations: &BTreeMap<Identifier, Sourced<AnimationDef>>,
-    bones: &[Bone],
-) -> Result<Motion, String> {
+    animations: &'a BTreeMap<Identifier, Sourced<AnimationDef>>,
+) -> Result<&'a AnimationDef, String> {
     let name = def.animation.as_ref().ok_or("no `animation`")?;
     let animation = animations.get(name);
     let animation = animation.ok_or_else(|| format!("unknown animation `{name}`"))?;
-    Motion::bind(&animation.value, def, bones)
+    Ok(&animation.value)
 }
 
 fn report<T>(result: Result<T, String>, source: &Path, errors: &mut Vec<PackError>) -> Option<T> {

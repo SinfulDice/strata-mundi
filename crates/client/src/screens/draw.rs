@@ -41,6 +41,9 @@ impl Screens {
         };
         self.refresh_font(gpu, content);
         self.upload_preview(gpu);
+        if let Some(game) = game.as_deref() {
+            self.upload_portrait(gpu, content, &game.inventory);
+        }
         let screen = Rect::new(0, 0, size.0 / self.scale, size.1 / self.scale);
         let editor = matches!(self.stack.last(), Some(Menu::HudEditor { .. }));
         let language = self.settings.interface.language.clone();

@@ -37,7 +37,7 @@ fn outfit(content: &Content, over: RigId) -> Vec<Worn> {
     ];
     let pieces = names.iter().filter_map(|name| {
         let id = content.items.key(&name.parse().ok()?)?;
-        Some((content.items.get(id)?.equip?, id))
+        Some((content.items.get(id)?.equip?, id.into()))
     });
     let pieces: Vec<_> = pieces.collect();
     let worn: Vec<Worn> = (content.worn_looks.over(&pieces, over))

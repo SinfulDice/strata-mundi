@@ -7,3 +7,4 @@ bed-danger = NO NAPS: SCARY STUFF NEARBY.
 bed-too-far = BED IZ 2 FAR.
 bed-missing = UR BED IZ GONE OR BLOKD: BAK 2 TEH WURLD START.
 bed-leave = <key:Sneak>: GET UP
+chair-no-room = NO ROOM 4 HED ABOVE CHAIR.

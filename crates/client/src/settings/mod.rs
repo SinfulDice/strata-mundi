@@ -5,6 +5,7 @@ mod api;
 mod controls;
 mod game;
 mod graphics;
+mod graphics_modes;
 mod interface;
 mod preset;
 mod sound;

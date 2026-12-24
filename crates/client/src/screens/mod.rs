@@ -50,7 +50,7 @@ use keyboard::{Keyboard, KeyboardModel};
 use menu::{Effect, Menu, Shared};
 use pointer::ValueRepeat;
 use std::path::PathBuf;
-use strata_core::content::Content;
+use strata_core::content::{Content, EquipSlot, SeenItem};
 use strata_protocol::WorldSummary;
 use strata_protocol::commands::Feedback;
 use winit::keyboard::KeyCode;
@@ -115,6 +115,8 @@ pub struct Screens {
     clipboard: Option<arboard::Clipboard>,
     /// Request number of the map in the atlas (`None` after the atlas is rebuilt).
     preview_uploaded: Option<u64>,
+    /// What the portrait in the atlas wears, and whether it shows its back.
+    portrait: Option<(Vec<(EquipSlot, SeenItem)>, bool)>,
     slot_input: slot_input::SlotInput,
     /// Where the mouse points (interface pixels), unless a gamepad is in use.
     pointer: Option<(i32, i32)>,
@@ -167,6 +169,7 @@ impl Screens {
             generation: GenerationSources::default(),
             clipboard: None,
             preview_uploaded: None,
+            portrait: None,
             slot_input: Default::default(),
             pointer: None,
             window: None,
@@ -211,6 +214,7 @@ impl Screens {
         self.atlas_font = (FontChoice::Pixel, 1);
         self.pipeline = pipeline;
         self.preview_uploaded = None;
+        self.portrait = None;
         self.labels_stale = true;
     }
 
@@ -226,6 +230,7 @@ impl Screens {
         self.atlas = UiAtlas::build(content, source.font(density));
         self.pipeline.write_atlas(gpu, 0, 0, &self.atlas.image);
         self.preview_uploaded = None;
+        self.portrait = None;
     }
 
     /// Server answers to console commands.

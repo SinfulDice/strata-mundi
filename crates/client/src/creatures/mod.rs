@@ -13,14 +13,14 @@ pub use frame::{
     Batch, BoneRows, CreatureFrame, CreatureInstance, Drawn, Layer, MAX_BONES_DRAWN,
     MAX_MODELS_DRAWN,
 };
-pub use outfit::{Outfit, Worn};
+pub use outfit::{Garment, Outfit, Worn};
 pub use puppet::{Posing, Puppet};
 
 use crate::camera::Camera;
 use crate::render::Frustum;
 use crate::settings::GraphicsSettings;
 use glam::{DVec3, Vec3};
-use strata_core::content::{Content, RigId, SkinId};
+use strata_core::content::Content;
 use strata_core::rig::Reach;
 
 /// From where and how the creatures are seen.
@@ -54,7 +54,7 @@ impl<'a> CreatureView<'a> {
     }
 
     /// What `outfit` shows.
-    pub(crate) fn layers<'b>(&self, outfit: &'b Outfit) -> &'b [(RigId, SkinId)] {
+    pub(crate) fn layers<'b>(&self, outfit: &'b Outfit) -> &'b [Garment] {
         if self.equipment { outfit.layers() } else { &[] }
     }
 

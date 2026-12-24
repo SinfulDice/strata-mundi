@@ -1,6 +1,7 @@
 //! The creatures of one image as the card wants them. Its memory is kept from one image
 //! to the next: nothing is allocated once it has grown.
 
+use super::outfit::Garment;
 use bytemuck::{Pod, Zeroable};
 use glam::{Affine3A, Vec3};
 use std::ops::Range;
@@ -40,6 +41,8 @@ pub struct CreatureInstance {
     pub flash: f32,
     /// Its size over that of its model.
     pub scale: f32,
+    /// Multiplies its colours, linear.
+    pub tint: [f32; 3],
 }
 
 /// One creature to draw.
@@ -48,7 +51,7 @@ pub struct Drawn<'a> {
     pub rig: RigId,
     pub skin: SkinId,
     /// Rigs worn over `rig` (`Rig::over`), drawn with the same matrices.
-    pub over: &'a [(RigId, SkinId)],
+    pub over: &'a [Garment],
     /// One matrix per bone of `rig`.
     pub pose: &'a [Affine3A],
     /// Relative to the camera; in the view, to the eyes, -Z ahead.
@@ -177,11 +180,16 @@ impl CreatureFrame {
             skin: self.place_of(creature.skin),
             flash: creature.flash,
             scale: creature.scale,
+            tint: [1.0; 3],
         };
         self.push(layer, creature.rig, bare);
-        for &(rig, skin) in creature.over {
-            let skin = self.place_of(skin);
-            self.push(layer, rig, CreatureInstance { skin, ..bare });
+        for worn in creature.over {
+            let instance = CreatureInstance {
+                skin: self.place_of(worn.skin),
+                tint: worn.tint,
+                ..bare
+            };
+            self.push(layer, worn.rig, instance);
         }
         self.bones.extend(creature.pose.iter().map(rows));
         true

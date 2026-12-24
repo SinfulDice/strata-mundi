@@ -1,4 +1,4 @@
-// A iron backpack.
+// An iron backpack.
 WornLook(
     skin: "strata:iron_backpack",
     items: {

@@ -15,7 +15,9 @@ const WORLD_ICONS_TOP: u32 =
     ATLAS_HEIGHT - WORLD_ICON_SLOTS.div_ceil(WORLD_ICONS_PER_ROW) * ICON_SIZE.1;
 /// The map of the generation editor, above the world captures.
 const PREVIEW_SIZE: u32 = 96;
-const PREVIEW_TOP: u32 = WORLD_ICONS_TOP - PREVIEW_SIZE;
+const PREVIEW_TOP: u32 = WORLD_ICONS_TOP - PORTRAIT_SIZE.1;
+/// The player as they are dressed, beside that map.
+pub const PORTRAIT_SIZE: (u32, u32) = (96, 160);
 /// Icons are drawn twice the texture resolution (crisp at the 16-pixel slot size scaled up).
 const MAX_ICON: u32 = 64;
 const MIN_ICON: u32 = 16;
@@ -101,6 +103,11 @@ impl UiAtlas {
     pub fn preview_slot(size: (u32, u32)) -> Option<Rect> {
         let fits = size.0 <= PREVIEW_SIZE && size.1 <= PREVIEW_SIZE && size.0 * size.1 > 0;
         fits.then(|| Rect::new(0, PREVIEW_TOP as i32, size.0, size.1))
+    }
+
+    pub fn portrait_slot() -> Rect {
+        let (width, height) = PORTRAIT_SIZE;
+        Rect::new(PREVIEW_SIZE as i32, PREVIEW_TOP as i32, width, height)
     }
 
     /// Glyph rectangle in the atlas and pen advance, in atlas pixels.

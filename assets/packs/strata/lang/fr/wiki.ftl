@@ -153,6 +153,7 @@ wiki-bench-made = Fabriqué à un atelier
 wiki-bench-makes = Ce qu'on y fabrique
 wiki-fact-worn = Porté
 wiki-fact-sets = Ensembles
+wiki-worn-look = Une fois porté
 wiki-sets-table = Ensembles du jeu de base
 wiki-sets-set = Ensemble
 wiki-sets-pieces = Pièces

@@ -1,0 +1,107 @@
+//! The player and what they wear as a still picture, drawn without the card: for the
+//! inventory and the wiki.
+
+use super::{BODY_RIG, rig_of};
+use crate::creatures::{Outfit, Worn};
+use glam::{Affine3A, Mat3A, Vec3, Vec3A};
+use strata_core::content::{Content, EquipSlot, SeenItem};
+use strata_core::rig::{self, AnimationInput, AnimationState};
+use strata_core::texture::RgbaImage;
+
+/// Blocks shown from top to bottom: the model and its tallest helmet, seen from above.
+const HEIGHT: f32 = 2.3;
+/// Height of the middle of the picture.
+const MIDDLE: f32 = 0.99;
+/// Seen from a little above.
+const TILT: f32 = 12.0;
+
+/// `yaw`: degrees the viewer has turned around them, 0 in front of them. `None` if the
+/// packs have no model of the player.
+pub fn portrait(
+    content: &Content,
+    worn: &[(EquipSlot, SeenItem)],
+    yaw: f32,
+    size: (u32, u32),
+) -> Option<RgbaImage> {
+    let (id, body) = rig_of(content, BODY_RIG)?;
+    let mut outfit = Outfit::default();
+    let layers = content.worn_looks.over(worn, id).map(Worn::from).collect();
+    outfit.wear(layers, 0.0, content, id);
+    let worn = outfit.layers().iter().map(|worn| (worn.rig, worn.skin));
+    let models: Vec<_> = (std::iter::once((id, body.skin)).chain(worn))
+        .filter_map(|(rig, skin)| Some((content.rigs.get(rig)?, content.skins.get(skin)?)))
+        .collect();
+    let mut state = AnimationState::new(0);
+    state.advance(&body.motion, &AnimationInput::default(), 0.0);
+    let mut pose = Vec::new();
+    body.pose(&state, 1.0, &mut pose);
+    Some(rig::draw(&models, &pose, view(yaw, size), size))
+}
+
+/// The model faces -Z, the picture is seen from +Z.
+fn view(yaw: f32, (width, height): (u32, u32)) -> Affine3A {
+    let turn = Mat3A::from_rotation_x(TILT.to_radians())
+        * Mat3A::from_rotation_y((180.0 - yaw).to_radians());
+    let turn = Affine3A {
+        matrix3: turn,
+        translation: Vec3A::ZERO,
+    };
+    let scale = height as f32 / HEIGHT;
+    let to_pixels = Affine3A {
+        matrix3: Mat3A::from_diagonal(Vec3::new(scale, -scale, 1.0)),
+        translation: Vec3A::new(width as f32 / 2.0, height as f32 / 2.0, 0.0),
+    };
+    to_pixels * turn * Affine3A::from_translation(-Vec3::Y * MIDDLE)
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use strata_core::pack::PackSet;
+
+    fn dressed(content: &Content, names: &[&str], yaw: f32) -> RgbaImage {
+        let worn: Vec<_> = (names.iter())
+            .map(|name| {
+                let id = content.items.key(&name.parse().unwrap()).unwrap();
+                (content.items.get(id).unwrap().equip.unwrap(), id.into())
+            })
+            .collect();
+        portrait(content, &worn, yaw, (96, 160)).unwrap()
+    }
+
+    /// Whether each pixel is painted.
+    fn outline(image: &RgbaImage) -> Vec<bool> {
+        image.as_bytes().chunks(4).map(|c| c[3] > 0).collect()
+    }
+
+    #[test]
+    fn each_weight_has_its_outline_and_all_fit_in_the_picture() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = PackSet::discover(&dir, &mut Vec::new());
+        let content = Content::load(&packs, &PackSet::default()).0;
+        let sets: [&[&str]; 4] = [
+            &[],
+            &["strata:leather_cap", "strata:leather_tunic"],
+            &["strata:iron_mail_coif", "strata:iron_mail_shirt"],
+            &["strata:iron_plate_helmet", "strata:iron_plate_chestplate"],
+        ];
+        for yaw in [0.0, 25.0, 205.0] {
+            let outlines = sets.map(|set| outline(&dressed(&content, set, yaw)));
+            for (index, one) in outlines.iter().enumerate() {
+                for other in &outlines[..index] {
+                    let apart = one.iter().zip(other).filter(|(a, b)| a != b).count();
+                    assert!(apart > 60, "{apart} pixels at {yaw}");
+                }
+                let edge = one.iter().enumerate().any(|(at, painted)| {
+                    let (x, y) = (at % 96, at / 96);
+                    *painted && (x == 0 || x == 95 || y == 0 || y == 159)
+                });
+                assert!(!edge, "cut at {yaw}");
+            }
+        }
+        let sides = [25.0, 205.0].map(|yaw| dressed(&content, &["strata:iron_backpack"], yaw));
+        assert_ne!(sides[0].as_bytes(), sides[1].as_bytes());
+    }
+}

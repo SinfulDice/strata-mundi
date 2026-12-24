@@ -2,6 +2,7 @@ use super::stack::{ItemRules, ItemStack, clear_empty};
 use crate::content::{EquipSlot, ItemId};
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
+use std::sync::LazyLock;
 
 pub const HOTBAR: Range<usize> = 0..9;
 pub const MAIN: Range<usize> = 9..36;
@@ -21,9 +22,9 @@ pub fn worn_slots() -> impl Iterator<Item = usize> + Clone {
 }
 
 /// The slots whose stack is seen on the player, in the order of `EquipSlot::SEEN`.
-pub fn seen_slots() -> [Option<usize>; EquipSlot::SEEN.len()] {
+pub static SEEN_SLOTS: LazyLock<[Option<usize>; EquipSlot::SEEN.len()]> = LazyLock::new(|| {
     EquipSlot::SEEN.map(|piece| (0..PLAYER_SLOTS).find(|&slot| slot_equip(slot) == Some(piece)))
-}
+});
 
 /// The kind of piece slot `index` takes, for armour and accessory slots.
 pub fn slot_equip(index: usize) -> Option<EquipSlot> {

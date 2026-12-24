@@ -191,6 +191,19 @@ Screen(
                 SlotGrid(id: "hotbar", anchor: TopLeft, at: (8, 214), columns: 9, rows: 1),
             ],
         ),
+        // The player as they are dressed, and a button to see their back.
+        Group(id: "look_side", children: [
+            Panel(
+                id: "window_look",
+                anchor: Center,
+                at: (131, -65),
+                size: (62, 108),
+                children: [
+                    Image(id: "look", anchor: Top, at: (0, 5), size: (48, 80)),
+                    Button(id: "look_turn", anchor: Bottom, at: (0, -5), size: (54, 14), text: "ui-inventory-look-turn"),
+                ],
+            ),
+        ]),
         // A chest's or a barrel's upgrades beside the window, and the filter of the filter
         // or destruction upgrade chosen: the carried item goes in a cell (A), an empty hand
         // empties it.

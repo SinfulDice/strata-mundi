@@ -41,7 +41,10 @@ fn make(rig: &str, animation: &str) -> Result<Rig, String> {
     let animation: AnimationDef = parse(animation)?;
     animation.validate()?;
     let mut rig = build::build(&def)?;
-    rig.motion = Motion::bind(&animation, &def, &rig.bones)?;
+    if let Some(message) = Motion::unmoved(&animation, &def).pop() {
+        return Err(message);
+    }
+    rig.motion = Motion::bind(&animation, &def, &rig.bones);
     rig.measure();
     Ok(rig)
 }

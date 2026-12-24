@@ -2,11 +2,11 @@
 
 use super::{Avatar, BODY_RIG, HANDS_RIG, rig_of};
 use crate::camera::Camera;
-use crate::creatures::{CreatureFrame, Drawn, Layer};
+use crate::creatures::{CreatureFrame, Drawn, Garment, Layer};
 use crate::models::{ModelKind, ModelPlace, yaw_rotation};
 use crate::render::Renderer;
-use glam::{Affine3A, Mat3A, Vec3, Vec3A};
-use strata_core::content::{Content, GripFamily, ItemId, RigId, SkinId};
+use glam::{Affine3A, DVec3, Mat3A, Vec3, Vec3A};
+use strata_core::content::{Content, GripFamily, ItemId};
 use strata_core::light::PackedLight;
 use strata_core::rig::{AttachPoint, Rig};
 
@@ -62,12 +62,18 @@ impl Avatar {
         if pose.len() != rig.bones.len() {
             return Vec::new();
         }
+        // On the ground, they lie on what they have on their back.
+        let sunk = match self.body.is_down() {
+            true => self.lowest(around, rig, pose).min(0.0),
+            false => 0.0,
+        };
+        let origin = feet - DVec3::Y * f64::from(sunk);
         let body = Drawn {
             rig: id,
             skin: rig.skin,
             over: self.layers(0, around),
             pose,
-            position: around.camera.relative(feet),
+            position: around.camera.relative(origin),
             yaw: self.facing,
             scale: 1.0,
             light: around.light,
@@ -80,7 +86,7 @@ impl Avatar {
         self.items(around.content, rig, pose, false)
             .map(|(kind, matrix)| {
                 let place = ModelPlace {
-                    origin: feet,
+                    origin,
                     matrix: turned * matrix,
                 };
                 (kind, place, around.light)
@@ -126,12 +132,24 @@ impl Avatar {
     }
 
     /// What the body (0) or the arms (1) wear.
-    fn layers(&self, model: usize, around: &Surroundings<'_>) -> &[(RigId, SkinId)] {
+    fn layers(&self, model: usize, around: &Surroundings<'_>) -> &[Garment] {
         if around.equipment {
             self.outfits[model].layers()
         } else {
             &[]
         }
+    }
+
+    /// Height of the lowest point of the body and its clothes, over the feet of the model.
+    fn lowest(&self, around: &Surroundings<'_>, rig: &Rig, pose: &[Affine3A]) -> f32 {
+        let worn = self.layers(0, around).iter();
+        let worn = worn.filter_map(|worn| around.content.rigs.get(worn.rig));
+        let corners = (std::iter::once(rig).chain(worn))
+            .flat_map(Rig::quads)
+            .flat_map(|quad| quad.corners.map(|(point, _)| (quad.bone, point)));
+        corners
+            .filter_map(|(bone, point)| Some(pose.get(bone)?.transform_point3(point).y))
+            .fold(f32::INFINITY, f32::min)
     }
 
     /// What the hands hold, from the model of `rig` posed.

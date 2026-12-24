@@ -2,12 +2,13 @@
 //! made item's), what a piece gives when worn, and the sets table of the « Accessories
 //! and sets » page, all read from the packs.
 
-use crate::html::escape;
+use crate::html::{escape, image};
 use crate::items::item_link;
 use crate::recipes::{icon, ingredient};
-use crate::site::Ctx;
+use crate::site::{Ctx, id_path};
 use strata_core::content::{Block, Item, ItemId, StationDef};
 use strata_core::crafting::BenchRecipe;
+use strata_core::id::Identifier;
 
 /// The « Made at a bench » section of the page of `item`.
 pub fn made_at_bench(ctx: &Ctx<'_>, from: &str, item: ItemId) -> String {
@@ -79,6 +80,15 @@ pub fn facts(ctx: &Ctx<'_>, key: ItemId, item: &Item) -> Vec<(String, String)> {
         rows.push((ctx.tr("wiki-fact-sets"), escape(&sets.join(", "))));
     }
     rows
+}
+
+/// The « Once worn » section: the player wearing `id`, if the game drew it.
+pub fn look(ctx: &Ctx<'_>, from: &str, id: &Identifier, name: &str) -> String {
+    let picture = image(ctx, from, "worn", &id_path(id), name, "worn");
+    if picture.is_empty() {
+        return picture;
+    }
+    format!("<h2>{}</h2>{picture}", escape(&ctx.tr("wiki-worn-look")))
 }
 
 /// Every set: its pieces and each bonus.

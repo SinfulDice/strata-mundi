@@ -1,5 +1,5 @@
 // A backpack, its pocket and a rolled blanket. It reaches into the thickest breastplate, so that
-// // no gap shows whatever is under it.
+// no gap shows whatever is under it.
 Rig(skin: "strata:leather_backpack", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
     (name: "body", cubes: [
         (from: (-4, 12.2, 2.2), size: (8, 9, 4), uv: (0, 0)),

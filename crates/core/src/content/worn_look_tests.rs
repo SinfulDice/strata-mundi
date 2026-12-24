@@ -18,11 +18,13 @@ fn names(content: &Content, worn: &[&str], over: &str) -> Vec<String> {
     let worn: Vec<_> = (worn.iter())
         .map(|name| {
             let id = content.items.key(&name.parse().unwrap()).unwrap();
-            (content.items.get(id).unwrap().equip.unwrap(), id)
+            (content.items.get(id).unwrap().equip.unwrap(), id.into())
         })
         .collect();
     let layers = content.worn_looks.over(&worn, rig(content, over));
-    layers.map(|layer| layer.rig.name().to_owned()).collect()
+    layers
+        .map(|(layer, _)| layer.rig.name().to_owned())
+        .collect()
 }
 
 /// Rings are too small to be seen.
@@ -38,7 +40,7 @@ fn everything_worn_in_the_pack_shows_on_the_player_but_rings() {
         let Some(slot) = item.equip.filter(|slot| *slot != EquipSlot::Ring) else {
             continue;
         };
-        let worn = [(slot, id)];
+        let worn = [(slot, id.into())];
         let shows = |over| content.worn_looks.over(&worn, over).count();
         assert!(shows(body) > 0, "{name} has no look: add it to worn_looks/");
         let sleeves = item.gear.armor.is_some() && slot == EquipSlot::Chest;
@@ -75,8 +77,7 @@ fn wrong_looks_say_what_is_wrong() {
     };
     let look = |skin: &str| WornLookDef {
         skin: Some(skin.parse().unwrap()),
-        items: BTreeMap::new(),
-        unless: BTreeMap::new(),
+        ..WornLookDef::default()
     };
     let error = |skin: &str, rig: &str| {
         let layer = look(skin).layer(&rig.parse().unwrap(), &models);

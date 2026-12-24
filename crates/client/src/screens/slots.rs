@@ -7,7 +7,7 @@ use super::menu::{Effect, Menu};
 use super::worlds::edit;
 use crate::crafting::ClientCrafting;
 use crate::inventory::{ClientInventory, wear_share};
-use crate::ui::{ScreenModel, SlotMark, SlotPress};
+use crate::ui::{Rect, ScreenModel, SlotMark, SlotPress, UiAtlas};
 use strata_core::content::{Content, ItemId, StationDef};
 use strata_core::inventory::{Area, Click, ItemStack, SortOrder};
 use strata_core::knowledge::ItemKnowledge;
@@ -34,6 +34,8 @@ pub struct SlotsState {
     pub chest_scroll: usize,
     /// Which of the open storage's filtering upgrades the filter panel shows.
     pub filter_choice: usize,
+    /// The portrait of the player shows their back.
+    pub from_behind: bool,
 }
 
 pub struct SlotsModel<'a> {
@@ -268,6 +270,10 @@ impl ScreenModel for SlotsModel<'_> {
         self.bench_color(id)
     }
 
+    fn image(&self, id: &str) -> Option<Rect> {
+        (id == "look").then(UiAtlas::portrait_slot)
+    }
+
     fn tooltip(&self, id: &str, index: usize) -> Option<String> {
         if let Some(tooltip) = self.list_tooltip(id, index) {
             return tooltip;
@@ -299,7 +305,7 @@ impl ScreenModel for SlotsModel<'_> {
             "study_side" => !open && station == Some(StationDef::Study),
             "anvil_scroll" => self.upgrades_scroll(),
             "cut_scroll" => self.cut_most_rows() > 0,
-            "player_side" => !open && station.is_none(),
+            "player_side" | "look_side" => !open && station.is_none(),
             "crafting" => self.crafting.is_some(),
             _ => true,
         }
@@ -328,6 +334,7 @@ impl ScreenModel for SlotsModel<'_> {
             "chest_later" => self.scroll_chest(1),
             "filter_next" => self.next_filter(),
             "filter_mode" => self.toggle_filter_mode(),
+            "look_turn" => self.state.from_behind = !self.state.from_behind,
             "tank" => self.inventory.request(InventoryRequest::Tank),
             "book" => self
                 .effects

@@ -63,6 +63,7 @@ fn page(ctx: &Ctx<'_>, key: ItemId, id: &Identifier, item: &Item) -> Page {
         .texts
         .html(ctx.lang, &format!("items/{}", id_path(id)))
         .unwrap_or_default();
+    let look = crate::worn::look(ctx, &path, id, &title);
     let crafting = crate::recipes::section(ctx, &path, key)
         + &crate::worn::made_at_bench(ctx, &path, key)
         + &crate::cooking::sections(ctx, &path, key);
@@ -70,7 +71,7 @@ fn page(ctx: &Ctx<'_>, key: ItemId, id: &Identifier, item: &Item) -> Page {
     Page {
         path,
         title,
-        body: format!("{box_html}{text}{crafting}{uses}"),
+        body: format!("{box_html}{text}{look}{crafting}{uses}"),
     }
 }
 

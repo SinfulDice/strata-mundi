@@ -90,6 +90,11 @@ pub struct Args {
     #[arg(long, value_name = "DIR")]
     pub render_icons: Option<PathBuf>,
 
+    /// Write the player wearing each piece of equipment (`<DIR>/<namespace>/<name>.png`) for
+    /// the wiki, then quit.
+    #[arg(long, value_name = "DIR")]
+    pub render_worn: Option<PathBuf>,
+
     /// Write every variant of every synthesised sound (`<DIR>/<namespace>/<name>-<n>.wav`),
     /// then quit.
     #[arg(long, value_name = "DIR")]

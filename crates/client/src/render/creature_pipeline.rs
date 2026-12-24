@@ -34,7 +34,7 @@ const INSTANCE_LAYOUT: wgpu::VertexBufferLayout<'static> = wgpu::VertexBufferLay
     step_mode: wgpu::VertexStepMode::Instance,
     attributes: &wgpu::vertex_attr_array![
         4 => Float32x3, 5 => Uint32, 6 => Float32x2, 7 => Float32x2, 8 => Float32x4,
-        9 => Float32, 10 => Float32
+        9 => Float32, 10 => Float32, 11 => Float32x3
     ],
 };
 

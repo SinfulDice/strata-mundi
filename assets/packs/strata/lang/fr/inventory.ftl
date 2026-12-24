@@ -11,6 +11,7 @@ ui-inventory-sort = Trier
 option-item-distance = Objets au sol visibles
 option-item-distance-help = Distance, en blocs, jusqu'à laquelle les objets posés au sol sont dessinés. Plus court = moins de calcul.
 ui-inventory-journal = Journal
+ui-inventory-look-turn = Tourner
 ui-craft-arrow = =>
 ui-craft-learned = Nouvelle recette apprise : { $item }
 ui-craft-hint = Ces objets semblent aller ensemble…

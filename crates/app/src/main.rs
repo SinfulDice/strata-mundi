@@ -45,6 +45,7 @@ fn main() -> anyhow::Result<()> {
     let tool = args.texture_sheet.is_some()
         || args.screenshot.is_some()
         || args.render_icons.is_some()
+        || args.render_worn.is_some()
         || args.render_sounds.is_some()
         || args.render_music.is_some()
         || args.render_biomes.is_some()
@@ -63,6 +64,9 @@ fn main() -> anyhow::Result<()> {
     };
     if let Some(dir) = &args.render_icons {
         return renders::render_icons(&loaded.content, dir);
+    }
+    if let Some(dir) = &args.render_worn {
+        return renders::render_worn(&loaded.content, dir);
     }
     if let Some(dir) = &args.render_sounds {
         return renders::render_sounds(&loaded.content, dir);
@@ -230,7 +234,7 @@ fn player_shot(content: &strata_core::content::Content, args: &cli::Args) -> Opt
         mode: args.view?,
         pose: args.pose,
         held: [item(&args.hold), item(&args.hold_off)],
-        worn: EquipSlot::SEEN.map(piece),
+        worn: EquipSlot::SEEN.map(|slot| piece(slot).map(Into::into)),
         distance: (args.away)
             .unwrap_or_else(|| f64::from(InterfaceSettings::default().camera_distance)),
     })

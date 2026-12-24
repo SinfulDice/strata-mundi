@@ -12,6 +12,7 @@ mod cracks;
 mod describe;
 mod dye;
 mod entity;
+mod equip_slot;
 mod facing;
 mod fire;
 mod fluid;
@@ -26,6 +27,7 @@ mod loot;
 mod particle;
 mod placement;
 mod png_file;
+mod queries;
 mod registry;
 mod skins;
 mod tags;
@@ -50,6 +52,7 @@ pub use cracks::{CracksDef, MAX_CRACK_STAGES};
 pub(crate) use dye::MAX_LISTED;
 pub use dye::{Dye, Dyes, Paint, PaintDef};
 pub use entity::{DroppedItemDef, DummyDef, EntityDef, EntityType, ModelBox, XpOrbDef};
+pub use equip_slot::EquipSlot;
 pub use facing::{FRONTS, Facing};
 pub use fire::{FireDef, Flammability, MAX_FIRE_AGE};
 pub use fluid::{
@@ -57,14 +60,14 @@ pub use fluid::{
 };
 pub use form::{
     CHAIR_SEAT, Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart,
-    SITTING_EYES, SignState, StairsState, TrapdoorState, WallState,
+    SignState, StairsState, TrapdoorState, WallState,
 };
 pub(crate) use form::{painting_size, painting_textures};
 pub use grip::{Grip, GripDef, GripFamily, Grips, HoldDef};
 pub use hit_box::{HitBox, HitShape, Support};
 pub use item::{
-    BookDef, BookKind, EquipSlot, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind,
-    ItemUtility, UtilityDef,
+    BookDef, BookKind, Instrument, Item, ItemAction, ItemActionDef, ItemDef, ItemKind, ItemUtility,
+    UtilityDef,
 };
 pub use liquid::{LiquidMotion, LiquidView, SurfaceAnimation, surface_sixteenths};
 pub use loot::{
@@ -86,7 +89,7 @@ pub use tint::{BiomeTints, BlockTint, Tint, TintFaces, TintKind, UNTINTED_ALPHA}
 pub use tool::{BlockTool, TICKS_PER_SECOND, ToolDef, crack_progress, crack_stage};
 pub use utility_block::{SleepingSpot, Unroll, UnrollPart, Unrolled};
 pub use worked::{Worked, WorkedDef};
-pub use worn_look::{WornLayer, WornLookDef, WornLooks};
+pub use worn_look::{SeenItem, WornLayer, WornLookDef, WornLooks};
 
 use crate::audio::{self, Sounds};
 use crate::cinematic::{self, Cinematic};
@@ -347,61 +350,5 @@ impl Content {
         content.banners = banners.with_items(&content);
         content.cache_tooltips();
         (content, errors)
-    }
-
-    /// Translated name of an item (a block's item has the block's name).
-    pub fn item_name(&self, item: ItemId, language: &str) -> String {
-        let Some(id) = self.items.identifier(item) else {
-            return String::new();
-        };
-        let kind = match self.items.get(item).map(|i| i.kind) {
-            Some(ItemKind::Block(_)) => "block",
-            _ => "item",
-        };
-        self.translations.text(language, &id.translation_key(kind))
-    }
-
-    /// What breaking `block` rolls: its table, or the block itself.
-    pub fn block_loot(&self, block: BlockId) -> Option<&LootTable> {
-        let name = self.blocks.get(block)?.loot.as_ref()?;
-        self.loot_tables.get(name)
-    }
-
-    /// Tool kinds named by blocks, items and loot tables (each has a translated name).
-    pub fn tool_kinds(&self) -> Vec<&Identifier> {
-        let blocks = self.blocks.iter().filter_map(|(_, _, b)| b.tool.as_ref());
-        let items = self.items.iter().filter_map(|(_, _, i)| i.tool.as_ref());
-        let mut kinds: Vec<&Identifier> = blocks
-            .map(|tool| &tool.kind)
-            .chain(items.flat_map(|tool| &tool.kinds))
-            .chain(self.loot_tables.values().flat_map(LootTable::tool_kinds))
-            .collect();
-        kinds.sort();
-        kinds.dedup();
-        kinds
-    }
-
-    /// The day cycle of `dimension` (the default one if its pack defines none).
-    pub fn day_cycle(&self, dimension: &DimensionId) -> DayCycle {
-        self.days.get(&dimension.0).copied().unwrap_or_default()
-    }
-
-    pub fn sky(&self, dimension: &DimensionId) -> Sky {
-        self.skies
-            .get(&dimension.0)
-            .cloned()
-            .unwrap_or_else(Sky::fallback)
-    }
-
-    /// What a flower pot takes (tag `strata:potted_plants`).
-    pub fn potted_plants(&self) -> &[ItemId] {
-        let tag = Identifier::builtin("strata", "potted_plants");
-        self.tags.get(&tag).unwrap_or_default()
-    }
-
-    /// Identifier naming `block` in the interface: lying logs are called like upright ones.
-    pub fn block_name(&self, block: BlockId) -> Option<&Identifier> {
-        let family = self.blocks.get(block)?.family(block);
-        self.blocks.identifier(family)
     }
 }

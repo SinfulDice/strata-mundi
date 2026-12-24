@@ -7,3 +7,4 @@ bed-danger = Impossible de dormir : il y a du danger tout près.
 bed-too-far = Le lit est trop loin.
 bed-missing = Votre lit est introuvable ou obstrué : retour au point d'apparition du monde.
 bed-leave = <key:Sneak> : se lever
+chair-no-room = Pas assez de place au-dessus de la chaise.

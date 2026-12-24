@@ -120,7 +120,6 @@ impl Game {
 
     pub(super) fn blocks_a_player(&self, pos: BlockPos, block: BlockId) -> bool {
         let shape = self.rules.shape(block);
-        (self.ecs.bodies.iter())
-            .any(|(entity, body)| self.space_of(entity, body).overlaps_shape(pos, shape))
+        (self.ecs.bodies.iter()).any(|(_, body)| body.aabb().overlaps_shape(pos, shape))
     }
 }

@@ -200,7 +200,7 @@ impl Game {
                 && loader.block(eye_cell).is_some(),
             ..Surroundings::default()
         };
-        for pos in touched_cells(self.space_of(entity, &body)) {
+        for pos in touched_cells(body.aabb()) {
             around.wet |= calm(pos).is_some();
             let contact = loader.block(pos).and_then(|block| survival.contact(block));
             if let Some(contact) = contact {
