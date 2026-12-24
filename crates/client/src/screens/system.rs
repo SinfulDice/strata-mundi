@@ -95,21 +95,23 @@ impl Screens {
         content: &Content,
         inventory: Option<&ClientInventory>,
     ) -> Option<Portrait> {
+        let shown = self.settings.graphics.worn_equipment;
+        let equipped = |inventory: &ClientInventory| {
+            let worn = inventory.seen_worn(content).into_iter();
+            let worn = EquipSlot::SEEN.into_iter().zip(worn);
+            let worn = worn.filter_map(|(slot, item)| Some((slot, item?)));
+            worn.filter(|_| shown).collect()
+        };
         match (self.stack.last()?, inventory) {
             (Menu::Slots(state), Some(inventory)) => Some(Portrait {
                 skin: self.wardrobe.worn().cloned(),
-                worn: (EquipSlot::SEEN
-                    .into_iter()
-                    .zip(inventory.seen_worn(content)))
-                .filter(|_| self.settings.graphics.worn_equipment)
-                .filter_map(|(slot, item)| Some((slot, item?)))
-                .collect(),
+                worn: equipped(inventory),
                 yaw: if state.from_behind { 180.0 } else { 0.0 } + PORTRAIT_TURN,
                 size: PORTRAIT_SIZE,
             }),
             (Menu::Skin(state), _) => Some(Portrait {
                 skin: state.look(&mut self.wardrobe, &self.settings, content),
-                worn: Vec::new(),
+                worn: (inventory.filter(|_| state.dressed)).map_or_else(Vec::new, equipped),
                 yaw: state.yaw(),
                 size: LOOK_SIZE,
             }),

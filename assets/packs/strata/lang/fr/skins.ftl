@@ -75,3 +75,5 @@ skin-face-front = avant
 skin-face-back = arrière
 skin-face-right = droite
 skin-face-left = gauche
+ui-skin-dressed = Équipé : oui
+ui-skin-undressed = Équipé : non

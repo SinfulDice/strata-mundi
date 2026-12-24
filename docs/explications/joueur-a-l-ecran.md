@@ -95,7 +95,7 @@ Trois choix : celle du jeu, celle de l'**éditeur**, ou une **image** du dossier
 
 ### Assis
 
-Le modèle est posé pour que ses yeux soient exactement aussi hauts que debout au pied de la chaise : s'asseoir ne fait pas monter la vue. S'il n'y a pas la place pour la tête, le jeu refuse avec un message.
+Le modèle est posé pour que ses yeux soient exactement aussi hauts que debout au pied de la chaise : s'asseoir ne fait pas monter la vue. Ses cuisses sont à plat et un peu relevées par l'animation, sinon elles entreraient dans l'assise ; une armure de plates, plus épaisse, y entre encore de moins d'un pixel. S'il n'y a pas la place pour la tête, le jeu refuse avec un message.
 
 ### Cas particuliers
 

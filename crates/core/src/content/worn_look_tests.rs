@@ -181,6 +181,31 @@ fn a_cloak_trails_behind_the_legs_even_in_boots() {
     }
 }
 
+#[test]
+fn someone_sitting_rests_on_the_seat_and_not_in_it() {
+    let content = load().0;
+    let body = content.rigs.get(rig(&content, "strata:player")).unwrap();
+    let seat = body.attachment(AttachPoint::Seat).unwrap();
+    let seat = seat.local.translation.y;
+    let sitting = AnimationInput {
+        stance: Stance::Rest,
+        ..AnimationInput::default()
+    };
+    let mut pose = Vec::new();
+    play(body, &[sitting], |last| pose = last.to_vec());
+    let legs = body.cubes.iter();
+    let legs = legs.filter(|cube| body.bones[cube.bone].name.ends_with("_leg"));
+    for cube in legs {
+        let (min, max) = cube.bounds();
+        for corner in 0..8 {
+            let pick = |axis: usize| if corner >> axis & 1 == 0 { min } else { max }[axis];
+            let point = Vec3::new(pick(0), pick(1), pick(2));
+            let point = pose[cube.bone].transform_point3(point);
+            assert!(point.y > seat - 0.005, "{point} under {seat}");
+        }
+    }
+}
+
 /// Models of `worn_looks/clothes.ron`, with those they are never worn with.
 const CLOTHES: [(&str, &[&str]); 4] = [
     (

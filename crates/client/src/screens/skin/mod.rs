@@ -47,6 +47,8 @@ pub struct SkinState {
     tuned: Option<(Rgba, [f32; 3])>,
     turn: f32,
     spins: bool,
+    /// The portrait wears what the player does, in a world.
+    pub dressed: bool,
 }
 
 impl SkinState {
@@ -54,6 +56,7 @@ impl SkinState {
         Self {
             tab,
             turn: 25.0,
+            dressed: true,
             spins: !settings.interface.reduce_camera_effects,
             ..Self::default()
         }
@@ -216,7 +219,10 @@ impl ScreenModel for SkinModel<'_> {
     }
 
     fn shown(&self, id: &str) -> bool {
-        (id == "editor") == (self.state.tab == SkinTab::Editor)
+        match id {
+            "dressing" => self.shared.inventory.is_some(),
+            _ => (id == "editor") == (self.state.tab == SkinTab::Editor),
+        }
     }
 
     fn image(&self, id: &str) -> Option<Rect> {
@@ -233,6 +239,10 @@ impl ScreenModel for SkinModel<'_> {
             "folder" => Some(self.shared.wardrobe.folder().display().to_string()),
             "message" => self.message(false),
             "problem" => self.message(true),
+            "dressed" => Some(self.shared.tr(match self.state.dressed {
+                true => "ui-skin-dressed",
+                false => "ui-skin-undressed",
+            })),
             "spin" => Some(if self.state.spins { "||" } else { ">" }.to_owned()),
             _ => None,
         }
@@ -322,6 +332,7 @@ impl ScreenModel for SkinModel<'_> {
             "refresh" => self.ask(UiAction::RefreshSkins),
             "template" => self.ask(UiAction::ExportSkinTemplate),
             "spin" => self.state.spins = !self.state.spins,
+            "dressed" => self.state.dressed = !self.state.dressed,
             "back" => self.shared.effects.push(Effect::Pop),
             _ => self.activate_editor(id, index),
         }
@@ -377,6 +388,8 @@ pub fn translation_keys(content: &Content) -> Vec<String> {
             "ui-skin-editor-help",
             "ui-skin-editor-not-worn",
             "ui-skin-choose-help",
+            "ui-skin-dressed",
+            "ui-skin-undressed",
             "ui-skin-worn",
             "ui-skin-wear",
             "ui-skin-refused",

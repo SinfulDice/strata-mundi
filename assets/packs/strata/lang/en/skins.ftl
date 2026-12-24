@@ -75,3 +75,5 @@ skin-face-front = front
 skin-face-back = back
 skin-face-right = right
 skin-face-left = left
+ui-skin-dressed = Geared: yes
+ui-skin-undressed = Geared: no

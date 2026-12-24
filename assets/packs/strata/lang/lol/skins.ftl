@@ -75,3 +75,5 @@ skin-face-front = frunt
 skin-face-back = bak
 skin-face-right = rite
 skin-face-left = left
+ui-skin-dressed = CLOVEZ: YA
+ui-skin-undressed = CLOVEZ: NOPE

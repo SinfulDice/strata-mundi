@@ -54,7 +54,9 @@ Animation(
         (role: "cape", channel: Pitch, center: -6, amplitude: 2),
     ]),
     rest: (length: 4, tracks: [
-        (role: "leg", channel: Pitch, center: 84),
+        // Thighs level, on the seat and not in it.
+        (role: "leg", channel: Pitch, center: 90),
+        (role: "leg", channel: Y, center: 1),
         (role: "leg", channel: Yaw, center: 7),
         (role: "arm", channel: Pitch, center: 30, amplitude: 1, fine: true),
         // Sitting, the lower part folds between the seat and the legs.

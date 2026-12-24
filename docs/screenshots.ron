@@ -148,4 +148,6 @@
     (name: "clothes-walking", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, pose: "walking", wear: ["strata:pompom_beanie=strata:cyan", "strata:wool_sweater=strata:cyan", "strata:pleated_skirt=strata:gray", "strata:bunny_slippers=strata:pink"]),
     (name: "clothes-over-armour", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"], appear: ["strata:top_hat", "strata:waistcoat"]),
     (name: "clothes-hand", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", hold: "strata:bread", wear: ["strata:wool_sweater=strata:purple"]),
+    // The skin screen with what the player wears.
+    (name: "skin-choose-dressed", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), skin: "7", skin_menu: "choose", wear: ["strata:iron_plate_chestplate=strata:blue", "strata:pompom_beanie", "strata:iron_plate_leggings"]),
 ]

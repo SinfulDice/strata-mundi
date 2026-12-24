@@ -1,7 +1,7 @@
 // What the player looks like: the portrait on the left (`LOOK_SIZE` in screens/skin), and
 // two tabs. « Choose »: the look of the packs, the one made here, or a picture of the skins
 // folder, 7 rows at once. « Editor »: a part of each kind (3 rows at once), then the colour
-// of one area.
+// of one area. In a world, the button above « Back » dresses the portrait or not.
 Screen(
     root: [
         Shade,
@@ -36,6 +36,9 @@ Screen(
                 ]),
                 Label(id: "message", anchor: TopLeft, at: (8, 181), text: "@message", dim: true, wrap: Some(226)),
                 Label(id: "problem", anchor: TopLeft, at: (8, 181), text: "@problem", wrap: Some(226), color: Some("problem")),
+                Group(id: "dressing", children: [
+                    Button(id: "dressed", anchor: BottomRight, at: (-8, -23), size: (70, 14), text: "@dressed"),
+                ]),
                 Button(id: "back", anchor: BottomRight, at: (-8, -5), size: (70, 16), text: "ui-back"),
             ],
         ),
