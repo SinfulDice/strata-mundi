@@ -116,3 +116,21 @@ fn at_rest_it_costs_nothing_until_something_stirs_it() {
     wait(&mut w, 10);
     assert!(!state(&w, cow).dormant);
 }
+
+#[test]
+fn what_comes_over_one_at_rest_hurts_it_even_without_moving_it() {
+    // Fire where it stands; sand, that leaves it no way out.
+    for (name, from, to) in [
+        ("strata:fire", [8, 64, 8], [8, 64, 8]),
+        ("strata:stone", [6, 64, 6], [10, 67, 10]),
+    ] {
+        let mut w = field();
+        let cow = spawn(&mut w, "strata:cow", [8.5, 64.0, 8.5]);
+        wait(&mut w, 40);
+        assert!(state(&w, cow).dormant);
+        fill(&mut w, from, to, name);
+        wait(&mut w, 40);
+        let hurt = (w.game.ecs.healths.get(cow)).is_none_or(|health| health.current < 10.0);
+        assert!(hurt, "{name}");
+    }
+}

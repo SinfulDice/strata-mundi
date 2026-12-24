@@ -59,6 +59,7 @@ pub fn mob_movement(
             doze(mob, body, &intent, def);
             continue;
         }
+        mob.harmless = false;
         let before = (body.position, body.velocity);
         free_body(body, &|x, y, z| terrain.shape(x, y, z));
         if mob.age.is_multiple_of(GROWS_EVERY) {
