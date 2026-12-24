@@ -15,6 +15,11 @@ use strata_protocol::Posture;
 const STILL: f64 = 1e-3;
 /// Part of its height a floating creature keeps under water.
 const DRAUGHT: f64 = 0.45;
+/// Slower than this towards where it goes, it is stopped.
+const STOPPED: f64 = 0.1;
+/// In a liquid deeper than this part of its height, it swims: well below `DRAUGHT`, so
+/// that bobbing at the surface is still swimming.
+const SWIMS: f64 = 0.15;
 /// Off the ground for this many ticks, it no longer walks: steps and stairs do not count.
 const AIRBORNE_AFTER: u8 = 3;
 /// Standing, the body follows the head past this angle.
@@ -40,7 +45,8 @@ pub fn mob_movement(
         let intent = (ecs.intents.get(entity)).map_or_else(MoveIntent::default, sound);
         free_body(body, &|x, y, z| terrain.shape(x, y, z));
         turn(mob, &intent, def);
-        let afloat = wet(body, DRAUGHT, terrain);
+        let draught = if stopped(body, &intent) { 0.0 } else { DRAUGHT };
+        let afloat = wet(body, draught, terrain);
         let (input, gait) = drive(def, body, &intent, afloat);
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
@@ -48,8 +54,8 @@ pub fn mob_movement(
             ..MovementSettings::default()
         };
         step_with(body, &input, &settings, &gait, terrain);
-        let afloat = wet(body, DRAUGHT, terrain);
-        let cushioned = afloat || body.flying || wet(body, 0.0, terrain);
+        let swims = wet(body, SWIMS, terrain);
+        let cushioned = swims || body.flying || wet(body, 0.0, terrain);
         mob.fallen = (ecs.healths.get_mut(entity)).map_or(0.0, |health| {
             health.follow_fall(body.position.y, body.velocity.y, body.on_ground, cushioned)
         });
@@ -58,7 +64,7 @@ pub fn mob_movement(
         } else {
             mob.off_ground.saturating_add(1)
         };
-        mob.posture = posture(mob, body, &intent, afloat, terrain);
+        mob.posture = posture(mob, body, &intent, swims, terrain);
     }
 }
 
@@ -123,6 +129,12 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, afloat: bool) -> (MoveI
     (input, gait)
 }
 
+/// Held back by something, a bank perhaps: a swimmer rises to climb on it.
+fn stopped(body: &Body, intent: &MoveIntent) -> bool {
+    let velocity = DVec2::new(body.velocity.x, body.velocity.z);
+    intent.heading.length() > STILL && velocity.dot(intent.heading.normalize()) < STOPPED
+}
+
 /// Whether the body is in a liquid at this part of its height.
 fn wet(body: &Body, part: f64, terrain: &impl Terrain) -> bool {
     let point = (body.position).with_y(body.position.y + body.stature.height * part + 0.01);
@@ -135,16 +147,16 @@ fn posture(
     mob: &Mob,
     body: &Body,
     intent: &MoveIntent,
-    afloat: bool,
+    swims: bool,
     terrain: &impl Terrain,
 ) -> Posture {
     if body.on_ground {
-        let resting = intent.heading.length() <= STILL && !afloat;
+        let resting = intent.heading.length() <= STILL && !swims;
         return (intent.rest.filter(|_| resting)).unwrap_or(Posture::Standing);
     }
     if body.flying {
         Posture::Airborne
-    } else if afloat {
+    } else if swims {
         Posture::Swimming
     } else if on_climbable(body, terrain) {
         Posture::Climbing

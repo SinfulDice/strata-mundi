@@ -348,6 +348,8 @@ mod looks_tests;
 #[cfg(test)]
 mod mining_tests;
 #[cfg(test)]
+mod mob_life_tests;
+#[cfg(test)]
 mod mob_tests;
 #[cfg(test)]
 mod mobility_tests;
