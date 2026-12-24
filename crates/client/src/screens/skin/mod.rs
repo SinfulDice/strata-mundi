@@ -1,13 +1,15 @@
 //! The skin screen: which look to wear, and the simple editor. The portrait beside both
 //! turns by itself until it is turned by hand.
 
+mod choose;
 mod editor;
 
 use super::Screens;
 use super::menu::{Effect, Menu, Shared, UiAction};
-use crate::settings::{Settings, SkinChoice};
-use crate::skins::{SkinNote, Wardrobe};
+use crate::settings::Settings;
+use crate::skins::Wardrobe;
 use crate::ui::{OptionRow, Rect, ScreenModel, UiAtlas};
+use choose::Look;
 use std::sync::Arc;
 use strata_core::content::Content;
 use strata_core::texture::{Rgba, RgbaImage};
@@ -17,8 +19,6 @@ const VISIBLE_ROWS: usize = 7;
 const VISIBLE_PARTS: usize = 3;
 /// Pixels of the portrait (matches `skin.ron`).
 pub const LOOK_SIZE: (u32, u32) = (80, 140);
-/// Longest file name shown, in characters.
-const LONGEST_NAME: usize = 30;
 /// Degrees per second, and from one picture to the next.
 const TURN_SPEED: f32 = 40.0;
 const TURN_STEP: f32 = 6.0;
@@ -120,59 +120,15 @@ pub struct SkinModel<'a> {
     pub shared: Shared<'a>,
 }
 
-/// A row of the first tab.
-#[derive(Debug, Clone, PartialEq)]
-enum Look {
-    Default,
-    Made,
-    File(String),
-}
-
 impl SkinModel<'_> {
-    fn looks(&self) -> Vec<Look> {
-        let files = self.shared.wardrobe.files.iter().cloned().map(Look::File);
-        [Look::Default, Look::Made]
-            .into_iter()
-            .chain(files)
-            .collect()
+    /// The first row in sight: the list may have shrunk since it was scrolled.
+    fn first_row(&self) -> usize {
+        self.state.scroll.min(self.most_scroll())
     }
 
-    fn is_chosen(&self, look: &Look) -> bool {
-        let skin = &self.shared.settings.skin;
-        match look {
-            Look::Default => skin.worn == SkinChoice::Default,
-            Look::Made => skin.worn == SkinChoice::Made,
-            Look::File(name) => skin.worn == SkinChoice::File && skin.file == *name,
-        }
-    }
-
-    fn is_refused(&self, look: &Look) -> bool {
-        match (look, &self.shared.wardrobe.note) {
-            (Look::File(name), Some(SkinNote::Refused(refused, _))) => name == refused,
-            _ => false,
-        }
-    }
-
-    fn choose(&mut self, look: Look) {
-        let skin = &mut self.shared.settings.skin;
-        match look {
-            Look::Default => skin.worn = SkinChoice::Default,
-            Look::Made => skin.worn = SkinChoice::Made,
-            Look::File(name) => {
-                if self
-                    .shared
-                    .wardrobe
-                    .try_on(&name, self.shared.content)
-                    .is_none()
-                {
-                    return;
-                }
-                (skin.worn, skin.file) = (SkinChoice::File, name);
-            }
-        }
-        // The same file may have been painted over since.
-        self.ask(UiAction::RefreshSkins);
-        self.shared.effects.push(Effect::SettingsChanged);
+    fn most_scroll(&self) -> usize {
+        let (count, visible) = self.row_count();
+        count.saturating_sub(visible)
     }
 
     fn ask(&mut self, action: UiAction) {
@@ -181,7 +137,7 @@ impl SkinModel<'_> {
 
     fn row_count(&self) -> (usize, usize) {
         match self.state.tab {
-            SkinTab::Choose => (self.looks().len(), VISIBLE_ROWS),
+            SkinTab::Choose => (self.look_count(), VISIBLE_ROWS),
             SkinTab::Editor => (self.kinds().len(), VISIBLE_PARTS),
         }
     }
@@ -250,30 +206,7 @@ impl ScreenModel for SkinModel<'_> {
 
     fn option_rows(&self, id: &str) -> Vec<OptionRow> {
         match id {
-            "skins" => (self
-                .looks()
-                .iter()
-                .skip(self.state.scroll)
-                .take(VISIBLE_ROWS))
-            .map(|look| {
-                let chosen = self.is_chosen(look);
-                let value = match chosen {
-                    _ if self.is_refused(look) => "ui-skin-refused",
-                    true => "ui-skin-worn",
-                    false => "ui-skin-wear",
-                };
-                OptionRow {
-                    label: match look {
-                        Look::Default => self.shared.tr("ui-skin-default"),
-                        Look::Made => self.shared.tr("ui-skin-made"),
-                        Look::File(name) => shortened(name),
-                    },
-                    value: self.shared.tr(value),
-                    highlight: chosen,
-                    ..OptionRow::default()
-                }
-            })
-            .collect(),
+            "skins" => self.look_rows(),
             "parts" => self.part_rows(),
             "area" => self.area_row().into_iter().collect(),
             _ => Vec::new(),
@@ -293,13 +226,12 @@ impl ScreenModel for SkinModel<'_> {
     }
 
     fn scroll(&mut self, _: &str, rows: i32) {
-        let (count, visible) = self.row_count();
-        let max = count.saturating_sub(visible) as i32;
-        self.state.scroll = (self.state.scroll as i32 + rows).clamp(0, max) as usize;
+        let now = self.first_row().saturating_add_signed(rows as isize);
+        self.state.scroll = now.min(self.most_scroll());
     }
 
     fn scroll_position(&self, _: &str) -> Option<usize> {
-        Some(self.state.scroll)
+        Some(self.first_row())
     }
 
     fn adjust(&mut self, id: &str, index: usize, step: i32, fraction: Option<f32>) {
@@ -324,7 +256,7 @@ impl ScreenModel for SkinModel<'_> {
                 self.state.scroll = 0;
             }
             "skins" => {
-                if let Some(look) = self.looks().into_iter().nth(self.state.scroll + index) {
+                if let Some(look) = self.look(self.first_row() + index) {
                     self.choose(look);
                 }
             }
@@ -337,14 +269,6 @@ impl ScreenModel for SkinModel<'_> {
             _ => self.activate_editor(id, index),
         }
     }
-}
-
-fn shortened(name: &str) -> String {
-    if name.chars().count() <= LONGEST_NAME {
-        return name.to_owned();
-    }
-    let start: String = name.chars().take(LONGEST_NAME - 3).collect();
-    format!("{start}...")
 }
 
 /// Texts chosen here rather than in `skin.ron`.

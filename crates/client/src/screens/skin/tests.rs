@@ -2,9 +2,11 @@
 
 use super::*;
 use crate::input::Action;
+use crate::inventory::ClientInventory;
 use crate::screens::console::ConsoleLog;
 use crate::screens::creation::GenerationSources;
 use crate::settings::Settings;
+use crate::settings::SkinChoice;
 use crate::ui::{Direction, Hit, HitKind, Painter, UiAssets, UiContext, draw_screen, navigate};
 use std::collections::HashSet;
 use std::path::Path;
@@ -19,6 +21,7 @@ struct Fixture {
     settings: Settings,
     wardrobe: Wardrobe,
     menu: Menu,
+    inventory: ClientInventory,
     effects: Vec<Effect>,
     console: ConsoleLog,
     generation: GenerationSources,
@@ -40,6 +43,7 @@ fn fixture(tab: SkinTab) -> Fixture {
         menu: Menu::Skin(SkinState::new(tab, &settings)),
         wardrobe: Wardrobe::new("/nowhere/at/all".into()),
         effects: Vec::new(),
+        inventory: Default::default(),
         console: Default::default(),
         generation: Default::default(),
         content,
@@ -59,7 +63,7 @@ impl Fixture {
             settings: &mut self.settings,
             worlds: &[],
             icons: &[],
-            inventory: None,
+            inventory: Some(&mut self.inventory),
             container: None,
             crafting: None,
             levels: None,
@@ -288,4 +292,35 @@ fn the_names_of_parts_and_colours_fit_between_their_arrows() {
             assert!(width <= 56, "{language}: {width} for {text}");
         }
     }
+}
+
+#[test]
+fn a_list_that_shrinks_while_scrolled_stays_in_reach() {
+    let mut game = fixture(SkinTab::Choose);
+    game.wardrobe.files = (0..40).map(|n| format!("{n}.png")).collect();
+    game.with_model(|m| m.scroll("skins", 100));
+    let last = game.with_model(|m| m.option_rows("skins").pop());
+    assert_eq!(last.unwrap().label, "39.png");
+    assert_eq!(game.with_model(|m| m.scroll_position("skins")), Some(35));
+    game.wardrobe.files = vec!["only.png".into()];
+    let rows = game.with_model(|m| m.option_rows("skins"));
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[2].label, "only.png");
+    assert_eq!(game.with_model(|m| m.scroll_position("skins")), Some(0));
+    game.with_model(|m| m.activate("skins", 1));
+    assert_eq!(game.settings.skin.worn, SkinChoice::Made);
+    game.wardrobe.files = (0..40).map(|n| format!("{n}.png")).collect();
+    game.with_model(|m| m.scroll("skins", -1));
+    assert_eq!(game.with_model(|m| m.scroll_position("skins")), Some(34));
+}
+
+#[test]
+fn the_portrait_is_dressed_or_not() {
+    let mut game = fixture(SkinTab::Choose);
+    assert!(game.with_model(|m| m.shown("dressing")));
+    let text = |game: &mut Fixture| game.with_model(|m| m.text("dressed")).unwrap();
+    let before = text(&mut game);
+    game.with_model(|m| m.activate("dressed", 0));
+    assert_ne!(text(&mut game), before);
+    assert!(matches!(&game.menu, Menu::Skin(state) if !state.dressed));
 }

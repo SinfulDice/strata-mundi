@@ -43,7 +43,7 @@ impl SkinModel<'_> {
         let maker = &self.shared.content.skin_maker;
         let kinds = self.kinds().into_iter();
         kinds
-            .skip(self.state.scroll)
+            .skip(self.first_row())
             .take(super::VISIBLE_PARTS)
             .map(|kind| OptionRow {
                 label: self.shared.tr(kind.translation_key()),
@@ -57,7 +57,7 @@ impl SkinModel<'_> {
     }
 
     pub(super) fn change_part(&mut self, index: usize, step: i32) {
-        let Some(&kind) = self.kinds().get(self.state.scroll + index) else {
+        let Some(&kind) = self.kinds().get(self.first_row() + index) else {
             return;
         };
         let maker = &self.shared.content.skin_maker;
