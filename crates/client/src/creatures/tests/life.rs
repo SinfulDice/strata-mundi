@@ -235,3 +235,37 @@ fn with_still_limbs_a_walker_falls_from_where_it_stands() {
         assert!(turned < 0.2, "{a:?} {b:?}");
     }
 }
+
+#[test]
+fn a_creature_holds_itself_and_has_the_size_the_server_says() {
+    let mut stage = Stage::new();
+    let id = NetEntity(0);
+    let settled = |stage: &mut Stage, entities: &mut ClientEntities| {
+        for _ in 0..40 {
+            entities.advance(FRAME);
+            stage.show(entities);
+        }
+        stage.frame.instances[0].scale
+    };
+    let mut entities = herd(&stage.content, 1, 10.0);
+    settled(&mut stage, &mut entities);
+    let standing = stage.frame.bones.clone();
+    entities.posed(id, Posture::Sitting, 0.5);
+    assert_eq!(settled(&mut stage, &mut entities), 0.5);
+    assert_eq!(entities.scale(id), 0.5, "its box too");
+    assert_ne!(stage.frame.bones, standing);
+
+    // Out of range and back in, at once as it is.
+    entities.remove(id);
+    assert_eq!(entities.iter().count(), 0);
+    let cow = stage.content.entities.key(&"strata:cow".parse().unwrap());
+    let state = EntityState {
+        posture: Posture::Sitting,
+        scale: 0.5,
+        ..EntityState::new(id, cow.unwrap(), [0.0, 0.0, -10.0], 0.0)
+    };
+    entities.spawn_from(state, &stage.content);
+    entities.spawn_from(state, &stage.content);
+    assert_eq!(entities.iter().count(), 1, "never twice");
+    assert_eq!(settled(&mut stage, &mut entities), 0.5);
+}
