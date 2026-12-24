@@ -8,7 +8,7 @@ use std::sync::Arc;
 use strata_core::id::Identifier;
 use strata_core::survival::{Defences, take_hit};
 use strata_core::worn::Equipment;
-use strata_protocol::{HurtView, ServerMessage};
+use strata_protocol::{EntityAction, HurtView, ServerMessage};
 
 impl Game {
     /// Hurts `entity` with `amount` of `kind`; returns the health taken. Creative and
@@ -44,6 +44,9 @@ impl Game {
                 amount: dealt,
                 shakes: def.is_none_or(|d| d.shakes),
             }));
+        }
+        if dealt > 0.0 {
+            self.mob_acted(entity, EntityAction::Hurt);
         }
         dealt
     }

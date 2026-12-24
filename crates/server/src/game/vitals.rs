@@ -17,11 +17,11 @@ use strata_core::worn::WornStat;
 
 /// What the body is in this tick.
 #[derive(Debug, Default)]
-struct Surroundings {
+pub(super) struct Surroundings {
     /// The eyes are in water (or another liquid that does not burn).
-    underwater: bool,
+    pub(super) underwater: bool,
     /// Some of the body is in such a liquid (puts out burning).
-    wet: bool,
+    pub(super) wet: bool,
     /// The eyes are inside a solid block.
     buried: bool,
     /// What the blocks touched do, the strongest of each kind of damage.
@@ -60,7 +60,7 @@ impl Game {
     }
 
     pub(super) fn vitals_tick(&mut self, loader: &ColumnLoader) {
-        // Players only: dummies are whole again on their own (`dummy`), mobs come later.
+        // Players only: dummies and creatures have their own (`dummy`, `mobs`).
         let living: Vec<Entity> = self.ecs.needs.iter().map(|(e, _)| e).collect();
         for entity in living {
             let (effort, fallen) = self.take_effort(entity);
@@ -71,7 +71,8 @@ impl Game {
             self.temperature_tick(entity, (around.wet, around.underwater), loader);
             self.needs_tick(entity, &around, &effort);
             self.effects_tick(entity, around.wet);
-            self.hazards_tick(entity, &around, fallen);
+            let fall = fall_damage(fallen, &self.rules.survival.rules.fall);
+            self.hazards_tick(entity, &around, fall);
         }
         if !self.mode().invulnerable() {
             self.feed_from_bags();
@@ -124,7 +125,7 @@ impl Game {
         }
     }
 
-    fn effects_tick(&mut self, entity: Entity, wet: bool) {
+    pub(super) fn effects_tick(&mut self, entity: Entity, wet: bool) {
         let defs = &self.rules.survival.effects;
         let Some(effects) = self.ecs.effects.get_mut(entity) else {
             return;
@@ -143,10 +144,10 @@ impl Game {
         }
     }
 
-    /// Falls, a head in a block, and the blocks touched, each at its own pace.
-    fn hazards_tick(&mut self, entity: Entity, around: &Surroundings, fallen: f64) {
+    /// The damage of a fall, a head in a block, and the blocks touched, each at its own
+    /// pace.
+    pub(super) fn hazards_tick(&mut self, entity: Entity, around: &Surroundings, fall: f32) {
         let rules = &self.rules.survival.rules;
-        let fall = fall_damage(fallen, &rules.fall);
         let suffocation = rules.suffocation_damage;
         let every = u64::from(rules.suffocation_every);
         let (void_below, void_damage) = (rules.void_below, rules.void_damage);
@@ -174,7 +175,7 @@ impl Game {
     }
 
     /// Water at the eyes and around the body, a block at the eyes, the blocks touched.
-    fn surroundings(&self, entity: Entity, loader: &ColumnLoader) -> Surroundings {
+    pub(super) fn surroundings(&self, entity: Entity, loader: &ColumnLoader) -> Surroundings {
         let Some(body) = self.ecs.bodies.get(entity).copied() else {
             return Surroundings::default();
         };

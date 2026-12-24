@@ -142,26 +142,18 @@ fn a_hit_or_a_step_gets_the_sleeper_up() {
 fn danger_close_by_keeps_the_player_awake() {
     let mut w = bedroom();
     w.game.set_daylight(0.0);
-    let creature = w.game.ecs.entities.spawn();
     let at = DVec3::new(10.5, 64.0, 6.5);
-    w.game
-        .ecs
-        .bodies
-        .insert(creature, strata_core::physics::Body::at(at));
-    w.game
-        .ecs
-        .healths
-        .insert(creature, strata_core::survival::Health::full(20.0));
+    let species = |w: &World, name: &str| w.content.entities.key(&name.parse().unwrap()).unwrap();
+    let zombie = species(&w, "strata:zombie");
+    let creature = w.game.spawn_mob(zombie, at, 0.0).unwrap();
     w.game.use_block(&mut w.loader, FOOT, [8; 3]);
     assert!(notices(&mut w).contains(&"bed-danger".to_owned()));
     assert!(!sleeping(&w));
-    // A training dummy is no danger.
+    // Neither a cow nor a training dummy is a danger.
     w.game.ecs.despawn(creature);
-    let kind = w
-        .content
-        .entities
-        .key(&"strata:training_dummy".parse().unwrap())
-        .unwrap();
+    let cow = species(&w, "strata:cow");
+    w.game.spawn_mob(cow, at, 0.0).unwrap();
+    let kind = species(&w, "strata:training_dummy");
     w.game.spawn_dummy(kind, at, 0.0).unwrap();
     wait(&mut w, 2);
     w.game.use_block(&mut w.loader, FOOT, [8; 3]);

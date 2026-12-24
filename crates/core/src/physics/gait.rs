@@ -43,7 +43,7 @@ pub struct Gait {
     pub sneak: f64,
     pub fly: f64,
     pub fly_fast: f64,
-    /// Going up or down, flying.
+    /// Going up or down, flying (or swimming, for an aquatic body).
     pub lift: f64,
     /// Speed wished in a liquid, which slows it further; an aquatic body's real speed.
     pub swim: f64,

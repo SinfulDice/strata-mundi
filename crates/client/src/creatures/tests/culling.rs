@@ -148,13 +148,13 @@ fn a_large_creature_is_seen_whole_and_from_farther() {
     let at = DVec3::new(0.0, -14.0, -10.0);
     spawn(&mut entities, &stage.content, 1, "strata:cow", at);
     assert!(stage.show(&mut entities).instances.is_empty());
-    entities.resize(NetEntity(1), 10.0);
+    entities.posed(NetEntity(1), Posture::Standing, 10.0);
     assert_eq!(stage.show(&mut entities).instances[0].scale, 10.0);
     let far = DVec3::new(0.0, 0.0, -100.0);
     spawn(&mut entities, &stage.content, 1, "strata:cow", far);
     assert!(stage.show(&mut entities).instances.is_empty());
-    entities.resize(NetEntity(1), 2.0);
+    entities.posed(NetEntity(1), Posture::Standing, 2.0);
     assert_eq!(stage.show(&mut entities).instances.len(), 1);
-    entities.resize(NetEntity(1), f32::NAN);
+    entities.posed(NetEntity(1), Posture::Standing, f32::NAN);
     assert_eq!(stage.show(&mut entities).instances[0].scale, 2.0);
 }

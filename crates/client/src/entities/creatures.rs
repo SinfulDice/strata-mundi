@@ -1,11 +1,12 @@
 //! The entities with an articulated model: what moves them, what they wear, how they show.
 
 use super::{ClientEntities, Creature};
-use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Worn};
+use crate::avatar::stance_of;
+use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, Worn};
 use glam::DVec3;
 use strata_core::content::Content;
 use strata_core::light::PackedLight;
-use strata_protocol::{EntityAction, NetEntity};
+use strata_protocol::{EntityAction, NetEntity, Posture};
 
 impl ClientEntities {
     /// Other packs are in use: the creatures take their models of the same species and go
@@ -48,10 +49,20 @@ impl ClientEntities {
     }
 
     /// `scale`: its size over that of its model.
-    pub fn resize(&mut self, id: NetEntity, scale: f32) {
+    pub fn posed(&mut self, id: NetEntity, posture: Posture, scale: f32) {
         if let Some(creature) = self.creature(id) {
             creature.puppet.resize(scale);
+            creature.puppet.hold(Posing {
+                stance: stance_of(posture),
+                ..Posing::default()
+            });
         }
+    }
+
+    /// The size of a creature over that of its type, as its box is.
+    pub fn scale(&self, id: NetEntity) -> f32 {
+        let creature = self.entities.get(&id).and_then(|e| e.creature.as_ref());
+        creature.map_or(1.0, |creature| creature.puppet.scale())
     }
 
     /// `margin`: see `Outfit`.

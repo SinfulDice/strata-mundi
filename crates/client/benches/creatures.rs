@@ -79,13 +79,8 @@ fn frame(criterion: &mut Criterion) {
         let content = &content;
         let mut entities = ClientEntities::default();
         for id in 0..CREATURES {
-            let state = EntityState {
-                id: NetEntity(id),
-                kind: kinds[(id % 2) as usize],
-                position: place(id, near, 0.0),
-                yaw: 0.0,
-                item: None,
-            };
+            let kind = kinds[(id % 2) as usize];
+            let state = EntityState::new(NetEntity(id), kind, place(id, near, 0.0), 0.0);
             entities.spawn_from(state, content);
             if let Some(clothes) = clothes {
                 entities.dress(NetEntity(id), clothes.to_vec(), 0.0, content);

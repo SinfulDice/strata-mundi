@@ -1,4 +1,5 @@
 use crate::GameMode;
+use crate::Posture;
 use crate::commands::Feedback;
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
 use serde::{Deserialize, Serialize};
@@ -136,6 +137,24 @@ pub struct EntityState {
     pub yaw: f32,
     /// What a dropped item shows.
     pub item: Option<ItemId>,
+    pub posture: Posture,
+    /// Its size over that of its type (young ones are smaller).
+    pub scale: f32,
+}
+
+impl EntityState {
+    /// An entity of its usual size, on the ground.
+    pub fn new(id: NetEntity, kind: EntityTypeId, position: [f64; 3], yaw: f32) -> Self {
+        Self {
+            id,
+            kind,
+            position,
+            yaw,
+            item: None,
+            posture: Posture::Standing,
+            scale: 1.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -262,6 +281,12 @@ pub enum ServerMessage {
         id: NetEntity,
         yaw: f32,
         pitch: f32,
+    },
+    /// How an entity holds itself and its size, when one of them changes.
+    EntityPosed {
+        id: NetEntity,
+        posture: Posture,
+        scale: f32,
     },
     /// Something an entity did, to show; its effects come in their own messages.
     EntityActed {

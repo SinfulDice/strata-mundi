@@ -175,7 +175,7 @@ pub fn step_with(
         Some(motion) => {
             let drift = swim::drift(body, motion, terrain);
             if gait.aquatic {
-                swim::dive(body, wish + drift, vertical(input) * gait.swim, terrain);
+                swim::dive(body, wish + drift, vertical(input) * gait.lift, terrain);
             } else {
                 swim::steer(body, wish + drift, input.jump);
             }

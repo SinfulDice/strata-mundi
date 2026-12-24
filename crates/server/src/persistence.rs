@@ -4,8 +4,8 @@
 use crate::game::{BlockEntities, BlockEntity, Game};
 use crate::loader::ColumnLoader;
 use crate::save::{
-    BlockEntitiesData, PlayerData, SavedBlockEntity, SavedInventory, SavedVitals, WorldFolder,
-    WorldMeta, back_up,
+    BlockEntitiesData, MobStore, PlayerData, SavedBlockEntity, SavedInventory, SavedVitals,
+    WorldFolder, WorldMeta, back_up,
 };
 use glam::DVec3;
 use std::collections::BTreeSet;
@@ -204,6 +204,14 @@ impl Persistence {
         self.folder.as_ref().map(|folder| folder.regions(dimension))
     }
 
+    /// The creatures of `dimension`, by column.
+    pub fn mobs(&self, dimension: &DimensionId) -> MobStore {
+        let folder = self.folder.as_ref();
+        folder.map_or_else(MobStore::default, |folder| {
+            MobStore::on_disk(folder.mobs(dimension))
+        })
+    }
+
     /// Counts a played tick; `true` when an autosave is due.
     pub fn count_tick(&mut self) -> bool {
         self.meta.play_ticks += 1;
@@ -233,7 +241,11 @@ impl Persistence {
             tent: camp.tent.map(|t| [t.x, t.y, t.z]),
             wake: [camp.wake.x, camp.wake.y, camp.wake.z],
         });
-        let mut results = vec![loader.save(), folder.write_meta(&self.meta)];
+        let mut results = vec![
+            loader.save(),
+            loader.mobs.flush(game.saved_mobs()),
+            folder.write_meta(&self.meta),
+        ];
         let (entities, seat) = self.entities_to_save(game);
         results.push(folder.write_entities(dimension, &entities));
         results.push(folder.write_block_entities(dimension, &self.block_entities_data(game)));

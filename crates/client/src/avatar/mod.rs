@@ -7,7 +7,7 @@ mod shot;
 mod show;
 
 pub use portrait::portrait;
-pub use posture::posture_of;
+pub use posture::{posture_of, stance_of};
 pub use shot::{PlayerPose, PlayerShot};
 pub use show::Surroundings;
 

@@ -67,11 +67,8 @@ impl Game {
         );
         self.messages
             .push(ServerMessage::EntitySpawned(EntityState {
-                id: NetEntity(entity.to_bits()),
-                kind,
-                position: body.position.to_array(),
-                yaw: 0.0,
                 item: Some(item),
+                ..EntityState::new(entity.net(), kind, body.position.to_array(), 0.0)
             }));
         Some(entity)
     }

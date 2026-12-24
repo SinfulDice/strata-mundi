@@ -68,13 +68,12 @@ impl Game {
         };
         self.ecs.orbs.insert(entity, orb);
         self.messages
-            .push(ServerMessage::EntitySpawned(EntityState {
-                id: NetEntity(entity.to_bits()),
+            .push(ServerMessage::EntitySpawned(EntityState::new(
+                entity.net(),
                 kind,
-                position: sent.to_array(),
-                yaw: 0.0,
-                item: None,
-            }));
+                sent.to_array(),
+                0.0,
+            )));
         Some(entity)
     }
 

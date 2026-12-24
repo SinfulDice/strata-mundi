@@ -3,9 +3,11 @@
 //! Adding a component = adding a storage field to `Ecs`.
 
 mod entity;
+mod mob;
 mod storage;
 
 pub use entity::{Entities, Entity};
+pub use mob::{Mob, MoveIntent, Shown};
 pub use storage::Storage;
 
 use crate::game::{CraftWindow, OpenWindow};
@@ -40,7 +42,7 @@ pub struct Ecs {
     pub recipes: Storage<BTreeSet<RecipeId>>,
     /// The items each player understands, and the uses counted toward the others.
     pub studies: Storage<strata_core::knowledge::Studies>,
-    /// Health of every living body (players, mobs later).
+    /// Health of every living body (players, creatures).
     pub healths: Storage<Health>,
     /// Food, thirst, stamina and breath of each player.
     pub needs: Storage<Needs>,
@@ -56,6 +58,10 @@ pub struct Ecs {
     pub orbs: Storage<XpOrb>,
     /// Training dummies put down.
     pub dummies: Storage<Dummy>,
+    /// Living creatures; their body, health and effects are in the storages above.
+    pub mobs: Storage<Mob>,
+    /// What each creature wants to do, written by its mind and read by the physics.
+    pub intents: Storage<MoveIntent>,
 }
 
 /// A training dummy: its type, where it stands, the damage of its last hits.
@@ -286,6 +292,8 @@ impl Ecs {
         self.experiences.remove(entity);
         self.orbs.remove(entity);
         self.dummies.remove(entity);
+        self.mobs.remove(entity);
+        self.intents.remove(entity);
         self.entities.despawn(entity);
     }
 }

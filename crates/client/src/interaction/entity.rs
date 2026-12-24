@@ -64,8 +64,9 @@ pub(super) fn aim_entity(
             if entity.dropped_item.is_some() || entity.xp_orb.is_some() {
                 return None;
             }
-            let size = entity.size;
-            let aabb = Aabb::standing(pose.position, size.width, size.height);
+            let (size, scale) = (entity.size, f64::from(world.entities.scale(id)));
+            let (width, height) = (size.width * scale, size.height * scale);
+            let aabb = Aabb::standing(pose.position, width, height);
             let distance = ray_box(origin, direction, aabb.min, aabb.max, REACH)?;
             (distance < block_distance).then_some((distance, id))
         })

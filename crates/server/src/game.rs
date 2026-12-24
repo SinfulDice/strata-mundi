@@ -35,6 +35,7 @@ mod knowledge;
 mod landmarks;
 mod magnets;
 mod mining;
+mod mobs;
 mod modes;
 mod notes;
 mod orbs;
@@ -245,6 +246,7 @@ impl Game {
         self.drops_tick(loader);
         self.orbs_tick(loader);
         self.dummies_tick(loader);
+        self.mobs_tick(loader);
         self.magnets_tick(loader);
         let mut changes = self.run_queued_actions(loader);
         self.vitals_tick(loader);
@@ -260,6 +262,7 @@ impl Game {
         let arrived = loader.take_arrived();
         for &pos in &arrived {
             self.wake_column_furnaces(pos);
+            self.wake_column_mobs(loader, pos);
             if let Some(column) = loader.column(pos) {
                 self.updates.wake_fires(column);
             }
@@ -344,6 +347,8 @@ mod knowledge_tests;
 mod looks_tests;
 #[cfg(test)]
 mod mining_tests;
+#[cfg(test)]
+mod mob_tests;
 #[cfg(test)]
 mod mobility_tests;
 #[cfg(test)]

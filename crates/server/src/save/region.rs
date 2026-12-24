@@ -139,7 +139,7 @@ impl RegionStore {
     }
 
     fn write_region(&self, dir: &Path, region: (i32, i32)) -> Result<(), SaveError> {
-        let path = region_path(dir, region);
+        let path = region_path(dir, region, "region");
         if self.unreadable.contains(&region) {
             return Err(SaveError::format(
                 &path,
@@ -169,21 +169,21 @@ impl RegionStore {
     }
 }
 
-fn locate(pos: ColumnPos) -> ((i32, i32), u16) {
+pub(super) fn locate(pos: ColumnPos) -> ((i32, i32), u16) {
     let region = (pos.x.div_euclid(REGION_SIZE), pos.z.div_euclid(REGION_SIZE));
     let local = pos.z.rem_euclid(REGION_SIZE) * REGION_SIZE + pos.x.rem_euclid(REGION_SIZE);
     (region, local as u16)
 }
 
-fn region_path(dir: &Path, (x, z): (i32, i32)) -> PathBuf {
-    dir.join(format!("r.{x}.{z}.region"))
+pub(super) fn region_path(dir: &Path, (x, z): (i32, i32), extension: &str) -> PathBuf {
+    dir.join(format!("r.{x}.{z}.{extension}"))
 }
 
 /// A missing file is an empty region; a damaged one is set aside (`.damaged`) so that
 /// saving does not overwrite what might still be recovered by hand. A file that cannot
 /// be read at all (permissions, disk error) is an error: it must not be replaced.
 fn read_region(dir: &Path, region: (i32, i32)) -> Result<RegionFile, SaveError> {
-    let path = region_path(dir, region);
+    let path = region_path(dir, region, "region");
     let bytes = match std::fs::read(&path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -195,10 +195,18 @@ fn read_region(dir: &Path, region: (i32, i32)) -> Result<RegionFile, SaveError> 
         .strip_prefix(MAGIC)
         .and_then(|body| postcard::from_bytes(body).ok());
     Ok(parsed.unwrap_or_else(|| {
-        tracing::error!(path = %path.display(), "damaged region file set aside");
-        let _ = std::fs::rename(&path, path.with_extension("damaged"));
+        set_aside(&path);
         RegionFile::default()
     }))
+}
+
+/// A damaged file, renamed so that it may still be recovered by hand.
+pub(super) fn set_aside(path: &Path) {
+    let aside = path.with_extension("damaged");
+    tracing::error!(path = %path.display(), aside = %aside.display(), "damaged file set aside");
+    if let Err(error) = std::fs::rename(path, &aside) {
+        tracing::error!(%error, "it could not be renamed");
+    }
 }
 
 fn encode(column: &Column, names: &BlockNames) -> Option<Vec<u8>> {
@@ -319,7 +327,7 @@ mod tests {
     fn a_damaged_region_is_set_aside() {
         let dir = temp("damaged");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(region_path(&dir, (0, 0)), b"SMRG garbage").unwrap();
+        std::fs::write(region_path(&dir, (0, 0), "region"), b"SMRG garbage").unwrap();
         let mut store = RegionStore::on_disk(dir.clone(), names(&["a:air"]));
         assert_eq!(store.load(ColumnPos { x: 0, z: 0 }), None);
         assert!(dir.join("r.0.0.damaged").is_file());

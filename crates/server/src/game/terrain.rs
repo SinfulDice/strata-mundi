@@ -2,14 +2,25 @@
 
 use crate::loader::ColumnLoader;
 use crate::rules::BlockRules;
-use strata_core::coords::BlockPos;
-use strata_core::physics::{Climb, DEFAULT_SLIPPERINESS, LiquidCell, Terrain, shape_at};
+use strata_core::coords::{BlockPos, ColumnPos};
+use strata_core::physics::{Aabb, Climb, DEFAULT_SLIPPERINESS, LiquidCell, Terrain, shape_at};
 use strata_core::shape::Shape;
 
 pub struct WorldTerrain<'a> {
     pub loader: &'a ColumnLoader,
     pub rules: &'a BlockRules,
     pub border: i32,
+}
+
+impl WorldTerrain<'_> {
+    /// Whether every column within a block of the box is loaded.
+    pub fn loaded_around(&self, space: &Aabb) -> bool {
+        let (min, max) = ((space.min - 1.0).floor(), (space.max + 1.0).floor());
+        let column = |x: f64, z: f64| BlockPos::new(x as i32, 0, z as i32).column();
+        let (first, last) = (column(min.x, min.z), column(max.x, max.z));
+        (first.x..=last.x)
+            .all(|x| (first.z..=last.z).all(|z| self.loader.column(ColumnPos { x, z }).is_some()))
+    }
 }
 
 impl Terrain for WorldTerrain<'_> {

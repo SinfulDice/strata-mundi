@@ -1,0 +1,106 @@
+//! What the client knows of the creatures: those in range, and only what changes.
+
+use super::Game;
+use crate::ecs::{Entity, Mob, Shown};
+use glam::DVec3;
+use strata_core::coords::SECTION_SIZE;
+use strata_core::physics::Body;
+use strata_protocol::{EntityState, ServerMessage};
+
+/// Farthest a creature is told about, in blocks (the most `creature_distance` shows).
+const RANGE: f64 = 160.0;
+/// It goes this much farther before it is forgotten: walking along the limit does not
+/// make it come and go.
+const MARGIN: f64 = 8.0;
+/// Smaller moves (blocks) and turns (radians) wait to add up.
+const MOVED: f64 = 1e-3;
+const TURNED: f32 = 0.01;
+
+impl Game {
+    pub(super) fn report_mobs(&mut self) {
+        let Some(viewer) = self.player_body().map(|body| body.position) else {
+            return;
+        };
+        let range = RANGE.min(f64::from(self.view_distance) * f64::from(SECTION_SIZE));
+        let messages = &mut self.messages;
+        for (entity, mob) in self.ecs.mobs.iter_mut() {
+            let Some(body) = self.ecs.bodies.get(entity) else {
+                continue;
+            };
+            let away = (body.position - viewer).with_y(0.0).length();
+            let look = (self.ecs.intents.get(entity)).and_then(|intent| intent.look);
+            match mob.shown {
+                None if away <= range => mob.shown = Some(introduce(messages, entity, mob, body)),
+                Some(_) if away > range + MARGIN => forget(messages, entity, mob),
+                _ => {}
+            }
+            if mob.shown.is_some() {
+                update(messages, entity, mob, (body, look));
+            }
+        }
+    }
+
+    pub(super) fn remove_mob(&mut self, entity: Entity) {
+        if let Some(mob) = self.ecs.mobs.get_mut(entity)
+            && mob.shown.is_some()
+        {
+            forget(&mut self.messages, entity, mob);
+        }
+        self.ecs.despawn(entity);
+    }
+}
+
+fn introduce(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &Mob, body: &Body) -> Shown {
+    messages.push(ServerMessage::EntitySpawned(EntityState {
+        posture: mob.posture,
+        scale: mob.scale,
+        ..EntityState::new(entity.net(), mob.kind, body.position.to_array(), mob.yaw)
+    }));
+    Shown {
+        position: body.position,
+        yaw: mob.yaw,
+        look: None,
+        posture: mob.posture,
+        scale: mob.scale,
+    }
+}
+
+fn forget(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &mut Mob) {
+    mob.shown = None;
+    messages.push(ServerMessage::EntityRemoved(entity.net()));
+}
+
+fn update(
+    messages: &mut Vec<ServerMessage>,
+    entity: Entity,
+    mob: &mut Mob,
+    (body, look): (&Body, Option<[f32; 2]>),
+) {
+    let (id, yaw) = (entity.net(), mob.yaw);
+    let (posture, scale) = (mob.posture, mob.scale);
+    let Some(shown) = &mut mob.shown else {
+        return;
+    };
+    let moved = |from: DVec3| from.distance_squared(body.position) > MOVED * MOVED;
+    let turned = |from: f32, to: f32| (to - from).abs() > TURNED;
+    if moved(shown.position) || turned(shown.yaw, yaw) {
+        (shown.position, shown.yaw) = (body.position, yaw);
+        messages.push(ServerMessage::EntityMoved {
+            id,
+            position: body.position.to_array(),
+            yaw,
+        });
+    }
+    // Once it looked aside, looking ahead again has to be told.
+    let looks = look.or(shown.look.map(|_| [yaw, 0.0]));
+    if let Some([yaw, pitch]) = looks
+        && (shown.look).is_none_or(|[y, p]| turned(y, yaw) || turned(p, pitch))
+    {
+        shown.look = Some([yaw, pitch]);
+        messages.push(ServerMessage::EntityLooked { id, yaw, pitch });
+    }
+    if (shown.posture, shown.scale) != (posture, scale) {
+        (shown.posture, shown.scale) = (posture, scale);
+        messages.push(ServerMessage::EntityPosed { id, posture, scale });
+    }
+}

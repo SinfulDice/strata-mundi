@@ -1,0 +1,91 @@
+//! Creatures and the columns: one whose column unloads goes to the save (`MobStore`) and
+//! comes back with it.
+
+use super::{Game, SCALES};
+use crate::ecs::Entity;
+use crate::loader::ColumnLoader;
+use crate::save::SavedMob;
+use glam::DVec3;
+use strata_core::coords::{BlockPos, ColumnPos};
+
+impl Game {
+    /// The creatures awake, by column, as they would be saved.
+    pub fn saved_mobs(&self) -> Vec<(ColumnPos, SavedMob)> {
+        (self.ecs.mobs.iter())
+            .filter_map(|(entity, _)| self.saved_mob(entity))
+            .collect()
+    }
+
+    fn saved_mob(&self, entity: Entity) -> Option<(ColumnPos, SavedMob)> {
+        let (mob, body) = (self.ecs.mobs.get(entity)?, self.ecs.bodies.get(entity)?);
+        let saved = SavedMob {
+            kind: self.rules.entities.identifier(mob.kind)?.clone(),
+            position: body.position.to_array(),
+            velocity: body.velocity.to_array(),
+            yaw: mob.yaw,
+            health: self.ecs.healths.get(entity)?.current,
+            age: mob.age,
+            scale: mob.scale,
+            breathless: mob.breathless,
+            effects: self.ecs.effects.get(entity).cloned().unwrap_or_default(),
+            data: mob.data.clone(),
+        };
+        Some((column_of(body.position), saved))
+    }
+
+    /// Those whose column is gone wait in the store.
+    pub(super) fn put_mobs_away(&mut self, loader: &mut ColumnLoader) {
+        let gone: Vec<Entity> = (self.ecs.mobs.iter())
+            .filter_map(|(entity, _)| {
+                let body = self.ecs.bodies.get(entity)?;
+                (loader.column(column_of(body.position)).is_none()).then_some(entity)
+            })
+            .collect();
+        for entity in gone {
+            if let Some((column, saved)) = self.saved_mob(entity) {
+                loader.mobs.put(column, saved);
+            }
+            self.remove_mob(entity);
+        }
+    }
+
+    pub(in crate::game) fn wake_column_mobs(&mut self, loader: &mut ColumnLoader, pos: ColumnPos) {
+        let entities = &self.rules.entities;
+        let known = |name: &_| {
+            let species = entities.by_identifier(name);
+            species.is_some_and(|species| species.mob.is_some())
+        };
+        for saved in loader.mobs.take(pos, known) {
+            if self.wake_mob(&saved).is_none() {
+                tracing::warn!(?saved, "creature out of the world left out");
+            }
+        }
+    }
+
+    fn wake_mob(&mut self, saved: &SavedMob) -> Option<Entity> {
+        let kind = self.rules.entities.key(&saved.kind)?;
+        let position = DVec3::from_array(saved.position);
+        let usable = self.in_world(position) && saved.yaw.is_finite() && !saved.health.is_nan();
+        let entity = usable.then(|| self.add_mob(kind, position, saved.yaw))??;
+        self.resize_mob(entity, saved.scale.clamp(SCALES.0, SCALES.1));
+        let velocity = DVec3::from_array(saved.velocity);
+        if let Some(body) = (self.ecs.bodies.get_mut(entity)).filter(|_| velocity.is_finite()) {
+            body.velocity = velocity;
+        }
+        if let Some(health) = self.ecs.healths.get_mut(entity) {
+            health.current = saved.health.clamp(0.0, health.max);
+        }
+        if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+            mob.age = saved.age;
+            mob.breathless = saved.breathless;
+            mob.data = saved.data.clone();
+        }
+        self.ecs.effects.insert(entity, saved.effects.clone());
+        Some(entity)
+    }
+}
+
+fn column_of(position: DVec3) -> ColumnPos {
+    let cell = position.floor().as_ivec3();
+    BlockPos::new(cell.x, cell.y, cell.z).column()
+}

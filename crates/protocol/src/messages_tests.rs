@@ -53,11 +53,10 @@ fn columns_keep_their_biomes() {
 fn entity_messages_survive_serialization() {
     let id = NetEntity(7 | (3 << 32));
     let state = EntityState {
-        id,
-        kind: EntityTypeId(2),
-        position: [12.5, 63.8125, -40.25],
-        yaw: 1.5,
         item: Some(ItemId(3)),
+        posture: Posture::Airborne,
+        scale: 0.5,
+        ..EntityState::new(id, EntityTypeId(2), [12.5, 63.8125, -40.25], 1.5)
     };
     let server = [
         ServerMessage::EntitySpawned(state),
@@ -71,6 +70,11 @@ fn entity_messages_survive_serialization() {
             id,
             yaw: 3.0,
             pitch: -0.25,
+        },
+        ServerMessage::EntityPosed {
+            id,
+            posture: Posture::Swimming,
+            scale: 1.0,
         },
         ServerMessage::EntityActed {
             id,

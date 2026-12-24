@@ -28,7 +28,7 @@ pub fn posture_of(body: &Body, off_ground: f32, terrain: &impl Terrain) -> Postu
     }
 }
 
-pub(super) fn stance_of(posture: Posture) -> Stance {
+pub fn stance_of(posture: Posture) -> Stance {
     match posture {
         Posture::Standing => Stance::Ground,
         Posture::Airborne => Stance::Air,

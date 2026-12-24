@@ -164,9 +164,11 @@ impl IntegratedServer {
         }
         let workers = GenerationWorkers::spawn(config.generation_threads, config.generator)?;
         game.set_view_distance(config.view_distance);
+        let mut loader = ColumnLoader::new(workers, store);
+        loader.mobs = persistence.mobs(&config.dimension);
         let server = Self {
             connection,
-            loader: ColumnLoader::new(workers, store),
+            loader,
             game,
             persistence,
             dimension: config.dimension,

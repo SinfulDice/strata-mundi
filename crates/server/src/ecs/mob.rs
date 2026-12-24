@@ -1,0 +1,62 @@
+use crate::save::SavedData;
+use glam::{DVec2, DVec3};
+use strata_core::content::EntityTypeId;
+use strata_protocol::Posture;
+
+/// A living creature: its species and what is its own. Where it is and what it withstands
+/// are in the `Body`, `Health` and `StatusEffects` of the same entity.
+#[derive(Debug, Clone)]
+pub struct Mob {
+    pub kind: EntityTypeId,
+    /// Where its body faces, in radians.
+    pub yaw: f32,
+    /// Its size over that of its species (`Game::resize_mob` changes its box with it).
+    pub scale: f32,
+    /// Ticks lived.
+    pub age: u32,
+    /// Ticks without what it breathes.
+    pub breathless: u32,
+    /// Everything around it is loaded: it lives this tick.
+    pub awake: bool,
+    /// Blocks fallen when it landed during this tick.
+    pub fallen: f64,
+    /// Ticks since it last stood on something.
+    pub off_ground: u8,
+    pub posture: Posture,
+    /// Tick of the player's last blow.
+    pub struck: Option<u64>,
+    /// Kept with it in the save, whoever reads it: its owner, its name…
+    pub data: SavedData,
+    /// What the client last knew of it; nothing while it is out of range.
+    pub shown: Option<Shown>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Shown {
+    pub position: DVec3,
+    pub yaw: f32,
+    /// Yaw and pitch, once it looked elsewhere than ahead.
+    pub look: Option<[f32; 2]>,
+    pub posture: Posture,
+    pub scale: f32,
+}
+
+/// What a creature wants for the ticks to come, until its mind changes it. The physics
+/// does what it can of it.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct MoveIntent {
+    /// Where to go in the world (x, z); its length is the share of the full speed, 1 at
+    /// most. Zero stands still.
+    pub heading: DVec2,
+    /// At the running speed of its species.
+    pub run: bool,
+    /// Swimmers and flyers: up (1) or down (-1). Flying down to the ground lands, up takes
+    /// off. Others in a liquid: up swims, whether they float by themselves or not.
+    pub rise: f32,
+    /// Jumps as soon as it stands on something. A step of one block needs no asking.
+    pub jump: bool,
+    /// Where it looks: yaw in the world and pitch, in radians. Ahead without it.
+    pub look: Option<[f32; 2]>,
+    /// Sitting or lying down, while it stands still on the ground.
+    pub rest: Option<Posture>,
+}

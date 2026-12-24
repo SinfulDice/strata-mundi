@@ -33,13 +33,12 @@ impl Game {
             sent: position,
         };
         self.messages
-            .push(ServerMessage::EntitySpawned(EntityState {
-                id: NetEntity(entity.to_bits()),
+            .push(ServerMessage::EntitySpawned(EntityState::new(
+                entity.net(),
                 kind,
-                position: position.to_array(),
+                position.to_array(),
                 yaw,
-                item: None,
-            }));
+            )));
         self.ecs.dummies.insert(entity, dummy);
         self.ecs.healths.insert(entity, Health::full(def.health));
         Some(entity)
@@ -123,12 +122,12 @@ impl Game {
 
     /// A blow landed on a dummy: counted, pushed, never deadly.
     pub(super) fn dummy_struck(&mut self, entity: Entity, dealt: f32, push: DVec3) -> f32 {
-        if let Some(health) = self.ecs.healths.get_mut(entity) {
-            health.current = health.current.max(1.0);
-        }
         let Some(dummy) = self.ecs.dummies.get_mut(entity) else {
             return 0.0;
         };
+        if let Some(health) = self.ecs.healths.get_mut(entity) {
+            health.current = health.current.max(1.0);
+        }
         dummy.quiet = 0;
         dummy.dealt += dealt;
         dummy.body.velocity += push;

@@ -65,7 +65,7 @@ impl Game {
         if entity == self.player {
             return None;
         }
-        self.dummy_box(entity)
+        self.dummy_box(entity).or_else(|| self.mob_box(entity))
     }
 
     /// Within reach of the eyes, and no solid block in between.
@@ -114,7 +114,9 @@ impl Game {
         let critical = is_critical(charge, falling, &rules);
         let amount = blow_damage(weapon.damage, charge, critical, &rules);
         let dealt = self.hurt(target, &engine("attack"), amount);
-        let resistance = self.dummy_resistance(target).unwrap_or(0.0);
+        let resistance = (self.dummy_resistance(target))
+            .or_else(|| self.mob_resistance(target))
+            .unwrap_or(0.0);
         let to = self.target_box(target).map_or(body.position, |b| base(&b));
         let landed = dealt > 0.0;
         let push = if landed {
@@ -123,6 +125,7 @@ impl Game {
             DVec3::ZERO
         };
         let total = self.dummy_struck(target, dealt, push);
+        self.mob_struck(target, push);
         if landed {
             self.wear_held(weapon.wear);
         }

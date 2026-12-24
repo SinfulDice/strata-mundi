@@ -2,7 +2,7 @@
 //! the background, sent to the client, and forgotten once far behind.
 
 use crate::generation::{Generated, GenerationWorkers};
-use crate::save::{RegionStore, SaveError};
+use crate::save::{MobStore, RegionStore, SaveError};
 use std::collections::{HashMap, HashSet};
 use strata_core::chunk::{BiomeMap, Column};
 use strata_core::content::BlockId;
@@ -35,6 +35,8 @@ pub struct ColumnLoader {
     workers: GenerationWorkers,
     /// Columns changed by players: read before generating, written when unloaded.
     store: RegionStore,
+    /// The creatures of the columns not loaded.
+    pub mobs: MobStore,
     /// Load order for the last centre, heading sector and distance (recomputed on change).
     order: Option<((ColumnPos, i32, u32), Vec<ColumnPos>)>,
     columns: HashMap<ColumnPos, Column>,
@@ -55,6 +57,7 @@ impl ColumnLoader {
         Self {
             workers,
             store,
+            mobs: MobStore::default(),
             order: None,
             columns: HashMap::new(),
             biomes: HashMap::new(),

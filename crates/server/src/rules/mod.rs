@@ -6,7 +6,7 @@ use std::sync::Arc;
 use strata_core::bag::Bags;
 use strata_core::content::{
     BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, Form, FurnaceDef,
-    Item, ItemAction, ItemId, Registry, StationDef, XpOrbDef,
+    Item, ItemAction, ItemId, MobDef, Registry, StationDef, XpOrbDef,
 };
 use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
@@ -44,7 +44,7 @@ pub struct BlockRules {
     unrolls: Vec<Option<strata_core::content::Unrolled>>,
     sleeping_spots: Vec<Option<strata_core::content::SleepingSpot>>,
     slipperiness: Vec<f32>,
-    entities: Vec<EntityType>,
+    pub entities: Arc<Registry<EntityTypeId, EntityType>>,
     updates: Arc<UpdateRules>,
     /// Break times and loot.
     pub mining: Arc<MiningRules>,
@@ -119,11 +119,7 @@ impl BlockRules {
                 .iter()
                 .map(|(_, _, block)| block.slipperiness)
                 .collect(),
-            entities: content
-                .entities
-                .iter()
-                .map(|(_, _, entity)| entity.clone())
-                .collect(),
+            entities: Arc::new(content.entities.clone()),
             replaceable: content
                 .blocks
                 .iter()
@@ -239,13 +235,7 @@ impl BlockRules {
     ) -> Option<(EntityTypeId, strata_core::content::DroppedItemDef)> {
         self.entities
             .iter()
-            .enumerate()
-            .find_map(|(index, entity)| {
-                Some((
-                    EntityTypeId(u16::try_from(index).ok()?),
-                    entity.dropped_item?,
-                ))
-            })
+            .find_map(|(kind, _, entity)| Some((kind, entity.dropped_item?)))
     }
 
     /// The first entity type for experience orbs, if a pack has one.
@@ -340,8 +330,12 @@ impl BlockRules {
         self.gravestone
     }
 
+    pub fn mob(&self, kind: EntityTypeId) -> Option<&MobDef> {
+        self.entity(kind)?.mob.as_ref()
+    }
+
     pub fn entity(&self, kind: EntityTypeId) -> Option<&EntityType> {
-        self.entities.get(usize::from(kind.0))
+        self.entities.get(kind)
     }
 
     /// Whether it is a liquid source (what an empty bucket takes).

@@ -80,15 +80,14 @@ impl Game {
         }
     }
 
-    /// A hostile creature (any living body but players and dummies) close to `at`.
+    /// A hostile creature close to `at`.
     pub(super) fn danger_near(&self, at: BlockPos, radius: f64) -> bool {
         let centre = DVec3::new(f64::from(at.x), f64::from(at.y), f64::from(at.z)) + 0.5;
-        self.ecs.healths.iter().any(|(entity, _)| {
-            let creature =
-                self.ecs.controls.get(entity).is_none() && self.ecs.dummies.get(entity).is_none();
+        self.ecs.mobs.iter().any(|(entity, mob)| {
+            let hostile = (self.rules.mob(mob.kind)).is_some_and(|def| def.hostile);
             let close = (self.ecs.bodies.get(entity))
                 .is_some_and(|body| body.position.distance(centre) <= radius);
-            creature && close
+            hostile && close
         })
     }
 

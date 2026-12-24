@@ -2,6 +2,7 @@
 //! translation keys so the client shows them in the player's language.
 
 mod stages;
+mod summon;
 
 use crate::game::Game;
 use crate::gamerules;
@@ -74,6 +75,7 @@ impl Console<'_> {
             "xp" => self.experience(args),
             "kit" => self.kit(args),
             "know" => self.know(args),
+            "summon" => self.summon(args),
             _ => None,
         }
     }

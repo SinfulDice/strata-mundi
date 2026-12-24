@@ -229,13 +229,8 @@ impl Game {
 }
 
 fn state(entity: Entity, boat: &Boat) -> EntityState {
-    EntityState {
-        id: NetEntity(entity.to_bits()),
-        kind: boat.kind,
-        position: boat.body.position.to_array(),
-        yaw: boat.body.yaw,
-        item: None,
-    }
+    let position = boat.body.position.to_array();
+    EntityState::new(entity.net(), boat.kind, position, boat.body.yaw)
 }
 
 #[cfg(test)]

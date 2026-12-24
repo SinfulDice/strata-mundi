@@ -139,7 +139,10 @@ impl MobDef {
             sneak: self.walk,
             fly: self.fly,
             fly_fast: self.fly,
-            lift: self.fly,
+            lift: match self.movement {
+                Movement::Water => self.swim,
+                _ => self.fly,
+            },
             swim: self.swim,
             aquatic: self.movement == Movement::Water,
             grip: self.acceleration,

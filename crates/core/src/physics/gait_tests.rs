@@ -11,7 +11,7 @@ struct Canal {
 
 impl Terrain for Canal {
     fn solid(&self, x: i32, y: i32, z: i32) -> bool {
-        y < self.floor || x > 7 || x < -8 || z != 0
+        y < self.floor || !(-8..=7).contains(&x) || z != 0
     }
 
     fn liquid(&self, x: i32, y: i32, z: i32) -> Option<LiquidCell> {
@@ -32,6 +32,7 @@ impl Terrain for Canal {
 
 const FISH: Gait = Gait {
     swim: 3.0,
+    lift: 3.0,
     aquatic: true,
     ..Gait::PLAYER
 };

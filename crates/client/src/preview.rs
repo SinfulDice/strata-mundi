@@ -15,7 +15,7 @@ use strata_core::pack::{PackError, read_ron};
 use strata_core::physics::TICK;
 use strata_core::sign_text::SignText;
 use strata_core::updates::{BlockAccess, BlockUpdates, FluidSettings, UpdateRules};
-use strata_protocol::{BlockDisplay, EntityAction, EntityState, NetEntity};
+use strata_protocol::{BlockDisplay, EntityAction, EntityState, NetEntity, Posture};
 
 #[derive(Debug, Deserialize)]
 struct SceneFile {
@@ -54,6 +54,8 @@ struct SceneEntity {
     /// A creature's size over that of its model.
     #[serde(default = "one")]
     scale: f32,
+    #[serde(default)]
+    posture: Posture,
     /// Where it looks: yaw in the world and pitch, in radians.
     #[serde(default)]
     look: Option<(f32, f32)>,
@@ -118,15 +120,14 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             ),
             None => None,
         };
+        let (id, place) = (NetEntity(index as u64), entity.place(REHEARSAL));
         let state = EntityState {
-            id: NetEntity(index as u64),
-            kind,
-            position: entity.place(REHEARSAL).to_array(),
-            yaw: entity.yaw,
             item,
+            posture: entity.posture,
+            scale: entity.scale,
+            ..EntityState::new(id, kind, place.to_array(), entity.yaw)
         };
         world.entities.spawn_from(state, content);
-        world.entities.resize(NetEntity(index as u64), entity.scale);
     }
     let creature = |entity: &SceneEntity| {
         let kind = content.entities.by_identifier(&entity.kind);

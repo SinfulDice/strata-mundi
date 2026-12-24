@@ -6,6 +6,7 @@
 //!              icon.png                           capture taken at the last save
 //!              entities/<namespace>/<dimension>.ron  boats, items on the ground
 //!              block_entities/<namespace>/<dimension>.ron  chest and barrel contents
+//!              mobs/<namespace>/<dimension>/     creatures, by region
 //!              regions/<namespace>/<dimension>/   modified columns only
 //! <backups>/<id>/<date>/                          rotating copies
 //! ```
@@ -14,6 +15,7 @@ mod backup;
 mod block_entities;
 mod entities;
 mod meta;
+mod mobs;
 mod region;
 mod stacks;
 
@@ -24,6 +26,7 @@ pub use meta::{
     FORMAT_VERSION, PlayerData, SavedBed, SavedCamp, SavedPlace, SavedStudies, SavedVitals,
     WorldMeta,
 };
+pub use mobs::{MobStore, SavedMob};
 pub use region::{BlockNames, REGION_SIZE, RegionStore};
 pub use stacks::{SavedData, SavedInventory, SavedStack, load_slots, save_slots};
 pub use strata_core::files::write_atomic;
@@ -82,11 +85,16 @@ pub struct WorldFolder {
 
 impl WorldFolder {
     pub fn regions(&self, dimension: &DimensionId) -> PathBuf {
+        self.of_dimension("regions", dimension)
+    }
+
+    pub fn mobs(&self, dimension: &DimensionId) -> PathBuf {
+        self.of_dimension("mobs", dimension)
+    }
+
+    fn of_dimension(&self, what: &str, dimension: &DimensionId) -> PathBuf {
         let id = &dimension.0;
-        self.dir
-            .join("regions")
-            .join(id.namespace())
-            .join(id.name())
+        self.dir.join(what).join(id.namespace()).join(id.name())
     }
 
     pub fn read_meta(&self) -> Result<WorldMeta, SaveError> {

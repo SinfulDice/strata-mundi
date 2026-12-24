@@ -1,3 +1,5 @@
+use strata_protocol::NetEntity;
+
 /// Handle to an entity. The generation tells apart a live entity from an older one that
 /// was destroyed and whose slot was reused: a stale handle simply finds nothing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -14,6 +16,10 @@ impl Entity {
     /// Network form: never the same for two entities, even when a slot is reused.
     pub fn to_bits(self) -> u64 {
         u64::from(self.index) | (u64::from(self.generation) << 32)
+    }
+
+    pub fn net(self) -> NetEntity {
+        NetEntity(self.to_bits())
     }
 
     /// Any value gives a handle; a forged one simply finds no live entity.

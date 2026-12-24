@@ -12,7 +12,7 @@ use std::path::Path;
 use strata_core::light::PackedLight;
 use strata_core::pack::PackSet;
 use strata_core::physics::TICK;
-use strata_protocol::{EntityAction, EntityState, NetEntity};
+use strata_protocol::{EntityAction, EntityState, NetEntity, Posture};
 
 const FRAME: f64 = 1.0 / 60.0;
 
@@ -23,13 +23,8 @@ fn content() -> Content {
 }
 
 fn spawn(entities: &mut ClientEntities, content: &Content, id: u64, name: &str, at: DVec3) {
-    let state = EntityState {
-        id: NetEntity(id),
-        kind: content.entities.key(&name.parse().unwrap()).unwrap(),
-        position: at.to_array(),
-        yaw: 0.0,
-        item: None,
-    };
+    let kind = content.entities.key(&name.parse().unwrap()).unwrap();
+    let state = EntityState::new(NetEntity(id), kind, at.to_array(), 0.0);
     entities.spawn_from(state, content);
 }
 

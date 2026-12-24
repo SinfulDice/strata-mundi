@@ -1,13 +1,7 @@
 use super::*;
 
 fn state(x: f64, yaw: f32) -> EntityState {
-    EntityState {
-        id: NetEntity(1),
-        kind: EntityTypeId(0),
-        position: [x, 64.0, 0.0],
-        yaw,
-        item: None,
-    }
+    EntityState::new(NetEntity(1), EntityTypeId(0), [x, 64.0, 0.0], yaw)
 }
 
 #[test]

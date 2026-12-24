@@ -114,6 +114,9 @@ impl Gameplay {
             ServerMessage::EntityLooked { id, yaw, pitch } => {
                 self.view.world.entities.looked(id, yaw, pitch);
             }
+            ServerMessage::EntityPosed { id, posture, scale } => {
+                self.view.world.entities.posed(id, posture, scale);
+            }
             ServerMessage::EntityActed { id, action } => {
                 (self.view.world.entities).acted(id, action, &self.info.content);
             }

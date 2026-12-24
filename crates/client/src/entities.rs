@@ -123,6 +123,7 @@ impl ClientEntities {
             let rig = kind.and_then(|e| e.rig);
             entity.creature = rig.map(|rig| Creature::new(state.id, rig));
         }
+        self.posed(state.id, state.posture, state.scale);
     }
 
     fn spawn_as(&mut self, state: EntityState, glows: bool) {
