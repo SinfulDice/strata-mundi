@@ -173,6 +173,11 @@ impl Session {
             }
             UiAction::RefreshSkins => {
                 self.screens.wardrobe.refresh();
+                self.screens.wardrobe.forget_file();
+                self.show_skin();
+                return Ok(());
+            }
+            UiAction::WearSkin => {
                 self.show_skin();
                 return Ok(());
             }

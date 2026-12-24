@@ -158,8 +158,10 @@ pub enum UiAction {
     Respawn,
     /// The statistics screen opened: ask the server for them.
     AskStatistics,
-    /// Lists the skins folder and puts the skin worn on again.
+    /// Lists the skins folder, reads the skin worn again and puts it on.
     RefreshSkins,
+    /// Puts the skin worn on again, as last read.
+    WearSkin,
     OpenSkinFolder,
     ExportSkinTemplate,
     WriteSign {

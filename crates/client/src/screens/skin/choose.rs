@@ -79,6 +79,7 @@ impl SkinModel<'_> {
 
     pub(super) fn choose(&mut self, look: Look) {
         let skin = &mut self.shared.settings.skin;
+        let before = (skin.worn, skin.file.clone());
         match look {
             Look::Default => skin.worn = SkinChoice::Default,
             Look::Made => skin.worn = SkinChoice::Made,
@@ -94,9 +95,12 @@ impl SkinModel<'_> {
                 (skin.worn, skin.file) = (SkinChoice::File, name);
             }
         }
-        // The same file may have been painted over since.
-        self.ask(UiAction::RefreshSkins);
-        self.shared.effects.push(Effect::SettingsChanged);
+        if before == (skin.worn, skin.file.clone()) {
+            // The same file may have been painted over since.
+            self.ask(UiAction::WearSkin);
+        } else {
+            self.shared.effects.push(Effect::SettingsChanged);
+        }
     }
 }
 

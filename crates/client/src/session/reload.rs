@@ -51,6 +51,7 @@ impl Session {
         self.table = Arc::new(BlockTable::from_content(&content));
         self.content = content;
         self.screens.replace_assets(ui, atlas, ui_pipeline);
+        self.screens.wardrobe.forget_file();
         self.show_skin();
         self.screens.available_packs = self.launcher.resource_packs();
         self.remesh()?;

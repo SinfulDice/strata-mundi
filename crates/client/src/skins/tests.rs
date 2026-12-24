@@ -184,6 +184,9 @@ fn a_file_gone_since_last_time_gives_the_default_skin_and_the_choice_stays() {
     assert!(wardrobe.worn().is_some() && wardrobe.note.is_none());
     std::fs::remove_file(folder.0.join("me.png")).unwrap();
     wardrobe.put_on(&loaded.skin, &content);
+    assert!(wardrobe.worn().is_some(), "kept as it was read");
+    wardrobe.forget_file();
+    wardrobe.put_on(&loaded.skin, &content);
     assert!(wardrobe.worn().is_none());
     let refused = SkinNote::Refused("me.png".into(), SkinError::Unreadable);
     assert_eq!(wardrobe.note, Some(refused));
@@ -241,4 +244,34 @@ fn a_pack_without_a_body_leaves_nobody_invisible() {
     assert!(wardrobe.files.is_empty());
     wardrobe.put_on(&chosen, &game());
     assert!(wardrobe.worn().is_some() && wardrobe.note.is_none());
+}
+
+#[test]
+fn a_file_painted_over_shows_once_chosen_again() {
+    let (content, folder) = (game(), Folder::new("again"));
+    let paint = |seed| {
+        content
+            .skin_maker
+            .paint(&content.skin_maker.random(&mut Rng::new(seed)))
+    };
+    let (first, second) = (paint(1), paint(2));
+    let skin = SkinSettings {
+        worn: SkinChoice::File,
+        file: "me.png".into(),
+        ..SkinSettings::default()
+    };
+    let mut wardrobe = Wardrobe::new(folder.0.clone());
+    let mut worn = |choose: bool| {
+        if choose {
+            wardrobe.try_on("me.png", &content);
+            wardrobe.try_on("gone.png", &content);
+        }
+        wardrobe.put_on(&skin, &content);
+        wardrobe.worn().map(|image| image.as_bytes().to_vec())
+    };
+    folder.put("me.png", &png(&first));
+    assert_eq!(worn(false).unwrap(), first.as_bytes());
+    folder.put("me.png", &png(&second));
+    assert_eq!(worn(false).unwrap(), first.as_bytes());
+    assert_eq!(worn(true).unwrap(), second.as_bytes());
 }

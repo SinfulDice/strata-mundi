@@ -35,6 +35,8 @@ pub struct Wardrobe {
     pub files: Vec<String>,
     pub note: Option<SkinNote>,
     worn: Option<Arc<RgbaImage>>,
+    /// The last file worn, as it was read: wearing it again takes neither time nor the file.
+    read: Option<(String, Result<Arc<RgbaImage>, SkinError>)>,
     made: Option<(SkinDesign, Option<Arc<RgbaImage>>)>,
 }
 
@@ -45,6 +47,7 @@ impl Wardrobe {
             files: Vec::new(),
             note: None,
             worn: None,
+            read: None,
             made: None,
         }
     }
@@ -57,13 +60,18 @@ impl Wardrobe {
         self.files = self.folder.list();
     }
 
-    /// The look `chosen`, read or painted again; that of the packs if it cannot be worn.
+    /// The file worn is read again the next time it is put on.
+    pub fn forget_file(&mut self) {
+        self.read = None;
+    }
+
+    /// The look `chosen`; that of the packs if it cannot be worn.
     pub fn put_on(&mut self, chosen: &SkinSettings, content: &Content) {
         (self.made, self.note, self.worn) = (None, None, None);
         match chosen.worn {
             SkinChoice::Default => {}
             SkinChoice::Made => self.worn = self.made(&chosen.design, content),
-            SkinChoice::File => self.worn = self.try_on(&chosen.file, content).map(Arc::new),
+            SkinChoice::File => self.worn = self.file(&chosen.file, content),
         }
         let fits = |skin: &Arc<RgbaImage>| {
             body_rig(content).is_some_and(|rig| rig.skin_factor(skin).is_some())
@@ -76,16 +84,35 @@ impl Wardrobe {
         self.worn.as_ref()
     }
 
-    /// The picture in file `name`, or a note that tells what is wrong with it.
-    pub fn try_on(&mut self, name: &str, content: &Content) -> Option<RgbaImage> {
-        match self.folder.read(name, body_rig(content)?) {
-            Ok(image) => Some(image),
-            Err(error) => {
-                tracing::warn!(name, ?error, "skin not worn");
-                self.note = Some(SkinNote::Refused(name.to_owned(), error));
-                None
-            }
+    /// The picture in file `name` as it is now, or a note that tells what is wrong with it.
+    pub fn try_on(&mut self, name: &str, content: &Content) -> Option<Arc<RgbaImage>> {
+        let read = self.folder.read(name, body_rig(content)?).map(Arc::new);
+        match &read {
+            Ok(_) => self.read = Some((name.to_owned(), read.clone())),
+            Err(error) => tracing::warn!(name, ?error, "skin not worn"),
         }
+        self.told(name, read)
+    }
+
+    fn file(&mut self, name: &str, content: &Content) -> Option<Arc<RgbaImage>> {
+        if let Some((_, read)) = self.read.as_ref().filter(|(known, _)| known == name) {
+            let read = read.clone();
+            return self.told(name, read);
+        }
+        let image = self.try_on(name, content);
+        if let Some(SkinNote::Refused(_, error)) = self.note {
+            self.read = Some((name.to_owned(), Err(error)));
+        }
+        image
+    }
+
+    fn told(
+        &mut self,
+        name: &str,
+        read: Result<Arc<RgbaImage>, SkinError>,
+    ) -> Option<Arc<RgbaImage>> {
+        read.map_err(|error| self.note = Some(SkinNote::Refused(name.to_owned(), error)))
+            .ok()
     }
 
     /// What the editor makes of `design`, kept until another is asked for; a note and none
