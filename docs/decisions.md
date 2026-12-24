@@ -1479,3 +1479,21 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Ouvrir le dossier** : `xdg-open` échoue sans rien dire. Le message rappelle donc toujours où est le chemin, sans prétendre qu'une fenêtre s'est ouverte.
 - **Réglages lus partie par partie** : une partie illisible revient à ses valeurs par défaut, `graphics` à celles du préréglage. Pas de tolérance valeur par valeur : il faudrait un lecteur écrit à la main.
 - **Assis** : les cuisses sont relevées par l'animation (`rest`), la vue ne bouge pas.
+
+## D169 — Créatures : espèce, physique et sauvegarde (v0.4, jalon 3a)
+
+- **Une seule physique** : `Body` porte sa taille (`Stature`) et `step_with` reçoit des vitesses (`Gait`). Le joueur garde exactement ses valeurs. Une créature donne des `MoveInput`, comme un joueur : tout ce qui sera ajouté à la physique vaudra pour les deux.
+- **Taille jamais écrite** (`serde(skip)`) : seul le corps du joueur est sauvé ou envoyé. Une créature la retrouve dans son espèce et son échelle.
+- **`MobDef`**, champ `mob` d'`entities/` : une valeur fausse retire la créature, pas le type d'entité (même règle que les autres champs). `hostile` y est déjà, car le lit ne doit pas refuser le sommeil à cause d'une vache.
+- **Courant** : il n'existait pas. `motion.current` (eau 1,6, lave 0,6 bloc par seconde voulus, soit environ la moitié en dérive) suit la pente de la surface, calculée par la physique partagée : client et serveur restent d'accord. Il touche donc aussi le **joueur**, qui peut nager à contre-courant. 0 le coupe. Les objets au sol et les bateaux n'y sont pas soumis.
+- **`MoveIntent`**, un composant qui dure jusqu'à la prochaine écriture : la réflexion pourra tourner moins souvent que la physique. Une valeur non finie vaut « ne rien faire ».
+- **Flotter est un réflexe**, pas une décision : l'espèce le dit (`floats`), sinon chaque comportement devrait y penser.
+- **Bloc arrivé sur un corps** : sortie par le côté ou le dessus le plus proche (1,25 bloc au plus). Sans issue, il reste et étouffe.
+- **Colonnes voisines absentes** : la créature attend, sans vieillir ni souffrir.
+- **Foule** : tri le long de x, 48 voisins examinés et 8 poussées au plus par corps. Le joueur est poussé deux fois moins, car son client ne prévoit pas ces poussées.
+- **Mort** : `Die` puis `EntityRemoved` aussitôt ; la chute du corps n'existe que chez le client. Expérience et statistique seulement si le joueur a frappé dans les 5 dernières secondes.
+- **Protocole 23** : posture et échelle dans `EntityState`, puis `EntityPosed`. `Posture` est celle du joueur. Portée : distance de vue, 160 blocs au plus, 8 de marge avant l'oubli.
+- **`mobs/`, un fichier par région** au lieu d'`entities/<dimension>.ron` : des milliers de créatures lointaines ne sont ni en mémoire de jeu ni réécrites. Numéro de format ; fichier plus récent laissé intact, fichier abîmé mis de côté (`.damaged`) ; espèce inconnue gardée jusqu'au retour de son pack. Les régions s'écrivent l'une après l'autre : un arrêt brutal entre deux peut dédoubler ou perdre une créature qui venait de passer de l'une à l'autre.
+- **`Mob::data`** (clé → valeur, comme les objets) : place de l'apprivoisement, du nom, de la couleur… Une clé que personne ne lit est gardée.
+- **`/summon` avancé du J13** : les jalons suivants en ont besoin.
+- **Mesure** (banc `mobs`, machine cloud instable) : 100 créatures en marche 0,33 à 0,46 ms par tick, 300 de 0,9 à 1,5 ms ; la part de la physique varie trop d'un passage à l'autre pour être chiffrée finement (de 40 à 90 %).

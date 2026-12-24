@@ -19,7 +19,7 @@
   - [x] J2c — Skins : PNG documenté, éditeur simple en jeu
   - [x] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
-  - [ ] J3a — Mobs dans l'ECS : physique partagée avec le joueur, déplacements terrestre, nageur et volant, envoi au client, sauvegarde
+  - [x] J3a — Mobs dans l'ECS : physique partagée avec le joueur, déplacements terrestre, nageur et volant, envoi au client, sauvegarde
   - [ ] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA
 - [ ] J4 — IA comportementale
 - [ ] J5 — Apparition
@@ -63,12 +63,15 @@ Aucun.
 - **Teinture, reste à faire** (D166) : l'objet en main et l'objet au sol ne montrent pas leur couleur (leurs messages ne portent que l'`ItemId`).
 - **À essayer en jeu (J2)** : le ressenti (vitesse de la caméra, balancement, coups, cape), le panneau Tenue et le métier à bannières à la manette n'ont été vus que sur des images fixes et par des tests.
 - **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).
-- **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : `ClientEntities::resize` ; il manque l'échelle dans le protocole et une boîte de visée à la même taille. Grosse tête : modèle séparé (D162).
-- **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
-- **À la mort d'un mob** : expérience par `Game::spawn_xp`, statistique `strata:mob_kills`, et `progress(Event::Defeated(kind))` (aucun appelant aujourd'hui).
+- **Créatures (J3a, D169)** : espèce = champ `mob` de `entities/` (`MobDef`) ; mode d'emploi dans `docs/explications/creatures.md`. `/summon <espèce> [x y z]` pour essayer. Tests : `mob_tests::field()` donne un terrain, un poisson et une chauve-souris d'essai.
+- **Pour J3b (chemins)** : écrire `ecs.intents` (`MoveIntent`), rien d'autre ; `mobs_tick` (`game/mobs/mod.rs`) la lit au tick suivant, et elle reste jusqu'à la prochaine écriture. Une marche d'un bloc se franchit sans demander `jump`. Largeur et hauteur : `Body::stature` ; saut, marche et chute sûre : `MobDef`. `Mob::awake` est faux tant qu'une colonne voisine manque. Toute créature coûte aujourd'hui un tick complet, même au loin : les niveaux de détail sont à faire là. Le terrain relit une table de colonnes à chaque bloc (`ColumnLoader::block`) : garder la dernière colonne serait le premier gain.
+- **Pour J4 (IA)** : `MoveIntent::{run, rise, look, rest}` ; `mob_acted(entity, Attack)` montre un coup ; `Mob::struck` donne le tick du dernier coup du joueur. Rien ne pense encore : une créature invoquée reste sur place.
+- **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
+- **Apparition (J5)** : `Game::spawn_mob` refuse au-delà de 1 024 créatures éveillées ; le réglage du nombre maximal reste à faire.
+- **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
+- **Butin (J6, J8)** : à ajouter dans `mob_dies` (`game/mobs/life.rs`), qui donne déjà l'expérience, la statistique `strata:mob_kills` et l'événement `Defeated`.
 - **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.
 - **Journal et progrès** : remplir `JournalSection::Bestiary` ; nouveaux onglets par fichiers `advancement_tabs/`.
-- **Blocs** : les mobs respectent portes et barrières (`barrier()` = 1,5 bloc).
 - **Butin** : peaux et tonte remplacent les recettes provisoires du cuir (tannerie) et de la laine (métier à tisser, `strata:wool`).
 
 ### Plus tard
@@ -123,4 +126,5 @@ Bancs CPU du 23/12/2026 (cloud, `cargo bench --workspace --bench '*'`, passe la 
 | Recherche de chaleur : grotte froide / pièce chauffée | 98 ns / 3,9 µs |
 | 100 créatures : de près / au loin / au loin réduit / hors champ | 0,12 / 0,04 / 0,02 / 0,005 ms |
 | 100 joueurs de près : nus / en plates, ceinture et cape | 0,079 / 0,120 ms (24/12/2026) |
+| Un tick de créatures en marche : 100 / 300 | 0,33 à 0,46 / 0,9 à 1,5 ms (dont physique : 0,22 à 0,37 / 0,6 à 1,2) (24/12/2026, machine instable) |
 | 100 panneaux : rien ne change / tout change | 7,8 µs / 0,41 ms |

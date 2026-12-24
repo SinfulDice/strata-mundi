@@ -11,6 +11,7 @@ La surface d'un liquide **penche** selon l'écoulement : pleine près de la sour
 - On **coule doucement** sans rien toucher.
 - **Saut maintenu** : on remonte, jusqu'à flotter à la surface.
 - On avance **deux fois moins vite** dans l'eau, encore bien moins dans la lave.
+- Un **courant** vous emporte doucement dans le sens de la pente ; on peut nager contre lui.
 - Contre une berge, un **petit coup de pied** aide à sortir de l'eau.
 - La tête dans un liquide, la vue se perd dans un **brouillard** bleu (eau) ou orange (lave).
 - En vol créatif, les liquides ne gênent pas.

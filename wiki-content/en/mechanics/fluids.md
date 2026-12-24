@@ -11,6 +11,7 @@ The surface of a liquid **slopes** with the flow: full near the source, almost f
 - You **sink slowly** when you touch nothing.
 - **Hold jump**: you rise, until you float at the surface.
 - You move **half as fast** in water, much slower still in lava.
+- A **current** gently carries you down the slope; you can swim against it.
 - Against a bank, a **little kick** helps you climb out of the water.
 - With your head in a liquid, the view fades into a blue (water) or orange (lava) **fog**.
 - Flying in creative, liquids don't get in the way.

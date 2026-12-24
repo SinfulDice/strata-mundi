@@ -304,6 +304,7 @@
             (version: "0.2.0", change: Added),
             (version: "0.2.1", change: Changed(fr: "L'eau file vers le trou le plus proche (4 blocs au plus) au lieu de s'étaler partout ; portée de 7 blocs.", en: "Water heads for the nearest hole (4 blocks at most) instead of spreading everywhere; it reaches 7 blocks.", lol: "WATUR GOEZ TO TEH CLOSEST HOLE (4 BLOKZ MAX) INSTED OV SPREDDIN EVRYWAER; IT GOEZ 7 BLOKZ.")),
             (version: "0.3.0", change: Changed(fr: "Le seau se fabrique en survie.", en: "The bucket can be made in survival.", lol: "U CAN MAEK TEH BUKKIT IN SURVIVL.")),
+            (version: "0.4.0", change: Changed(fr: "Une eau qui coule emporte doucement le joueur et les créatures.", en: "Flowing water gently carries the player and the creatures.", lol: "FLOWY WATUR PUSHEZ KITTEH AN CRITTERZ.")),
         ],
         "mechanics/game-modes": [
             (version: "0.1.0", change: Added),

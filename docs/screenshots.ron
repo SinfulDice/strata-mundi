@@ -88,6 +88,8 @@
     (name: "creatures-walk", scene: "creatures", pos: (-20.0, 7.2, 0.5), look: (0.0, -18.0)),
     (name: "creatures-night", scene: "creatures", pos: (18.0, 6.6, 1.5), look: (0.0, -10.0), time: 15500),
     (name: "creatures-glass", scene: "creatures", pos: (1.5, 7.0, 16.5), look: (180.0, -14.0)),
+    // Creatures in the air, afloat, on the bottom, at rest and young (v0.4, milestone 3).
+    (name: "mobs", scene: "mobs", pos: (0.8, 8.0, 1.0), look: (8.0, -16.0)),
     // The player: arms, then body, from each view (v0.4, milestone 2).
     (name: "player-hand", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first"),
     (name: "player-sword", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", hold: "strata:iron_sword"),

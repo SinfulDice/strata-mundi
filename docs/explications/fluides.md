@@ -46,7 +46,7 @@ Le même mécanisme (et le même budget par tick) sert au **feu** (voir [Feu](fe
 
 ### Nager
 
-Quand la boîte du joueur touche un liquide dont la surface dépasse ses pieds, il est « immergé » : il avance moins vite (moitié de la marche dans l'eau), on coule doucement, saut maintenu pour remonter. Contre une berge, une poussée aide à sortir. Le vol créatif ignore les liquides. Cette physique est dans `core` : le client la prédit et le serveur la confirme avec le même code (voir [Joueur et interaction](joueur-et-interaction.md)).
+Quand la boîte du joueur touche un liquide dont la surface dépasse ses pieds, il est « immergé » : il avance moins vite (moitié de la marche dans l'eau), on coule doucement, saut maintenu pour remonter. Contre une berge, une poussée aide à sortir. Le vol créatif ignore les liquides. Une eau qui coule **emporte** le corps dans le sens de sa pente (`motion.current` dans le bloc, en blocs par seconde ; 0 pour l'arrêter) ; on peut nager contre elle. Cette physique est dans `core` : le client la prédit et le serveur la confirme avec le même code (voir [Joueur et interaction](joueur-et-interaction.md)).
 
 ### Le seau
 
