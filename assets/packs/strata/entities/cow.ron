@@ -11,5 +11,7 @@ Entity(
         turn: 15,
         knockback_resistance: 0.2,
         xp: (1, 3),
+        // It swims, but would rather walk around.
+        path: (water: 5),
     )),
 )

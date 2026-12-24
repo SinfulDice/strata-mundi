@@ -12,5 +12,6 @@ Entity(
         floats: false,
         xp: (5, 5),
         hostile: true,
+        path: (water: 2, danger: 4),
     )),
 )

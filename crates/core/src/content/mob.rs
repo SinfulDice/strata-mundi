@@ -1,6 +1,7 @@
 //! What makes an entity type a living creature (`mob` in `entities/<name>.ron`): how it
 //! moves, what it withstands, what it leaves. Speeds in blocks per second.
 
+use super::mob_path::PathDef;
 use crate::pack::PackError;
 use crate::physics::{Gait, Stature, TICK, jump_speed};
 use serde::Deserialize;
@@ -80,6 +81,9 @@ pub struct MobDef {
     /// A danger to players: nobody sleeps next to it.
     #[serde(default)]
     pub hostile: bool,
+    /// What it minds on its way.
+    #[serde(default)]
+    pub path: PathDef,
 }
 
 fn swim() -> f64 {
@@ -207,6 +211,10 @@ impl MobDef {
             (
                 self.xp.0 <= self.xp.1 && self.xp.1 <= MAX_XP,
                 "xp from the least to the most, up to 100000",
+            ),
+            (
+                self.path.is_right(),
+                "path: water from 1 to 100, fall from 0 to 64 blocks, other costs from 0 to 100",
             ),
         ];
         (rules.into_iter()).find_map(|(right, rule)| (!right).then_some(rule))

@@ -26,6 +26,7 @@ mod keys;
 mod liquid;
 mod loot;
 mod mob;
+mod mob_path;
 mod particle;
 mod placement;
 mod png_file;
@@ -79,6 +80,7 @@ pub use loot::{
     LootXp, PoolDef,
 };
 pub use mob::{Breathes, MobDef, Movement};
+pub use mob_path::{Climbs, PathDef};
 pub use particle::{
     BlockParticles, BreakingDef, ImpactDef, MAX_BURST, Particle, ParticleDef, ParticleRole,
     ParticleTriggersDef, Particles,

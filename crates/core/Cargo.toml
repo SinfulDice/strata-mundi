@@ -44,3 +44,7 @@ harness = false
 [[bench]]
 name = "rig"
 harness = false
+
+[[bench]]
+name = "path"
+harness = false

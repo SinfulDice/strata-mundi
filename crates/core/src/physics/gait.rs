@@ -4,6 +4,9 @@
 
 use super::TICK;
 
+/// A floating creature keeps under water what is below this part of the height of its eyes.
+pub const WATERLINE: f64 = 0.8;
+
 /// Box and eyes of a body, in blocks.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Stature {

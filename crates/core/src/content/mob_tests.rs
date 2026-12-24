@@ -28,6 +28,8 @@ fn what_is_not_written_is_usual_and_mistakes_are_told() {
         "Mob(health: 10, eyes: 1.2, walk: 2, run: 4, fly: 3)",
         "Mob(health: 10, eyes: 1.2, walk: 2, run: 4, xp: (3, 1))",
         "Mob(health: 10, eyes: 1.2, walk: 2, run: 4, acceleration: 0)",
+        "Mob(health: 10, eyes: 1.2, walk: 2, run: 4, path: (water: 0.5))",
+        "Mob(health: 10, eyes: 1.2, walk: 2, run: 4, path: (doors: Some(NaN)))",
     ] {
         let (def, errors) = read(wrong);
         assert!(def.is_none() && errors.len() == 1, "{wrong}");

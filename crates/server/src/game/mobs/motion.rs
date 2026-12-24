@@ -7,16 +7,14 @@ use glam::DVec2;
 use std::f32::consts::{PI, TAU};
 use strata_core::content::{MobDef, Movement};
 use strata_core::physics::{
-    Aabb, Body, Gait, MoveInput, MovementSettings, Stature, Terrain, free_body, on_climbable,
-    step_with,
+    Aabb, Body, Gait, MoveInput, MovementSettings, Stature, Terrain, WATERLINE, free_body,
+    on_climbable, step_with,
 };
 use strata_protocol::Posture;
 
 /// Shorter wishes are standing still.
 const STILL: f64 = 1e-3;
-/// A floating creature keeps under water what is below this part of the height of its eyes,
-/// and a little more: the push up grows with the depth, over this part of its height.
-const WATERLINE: f64 = 0.8;
+/// Under its waterline, the push up grows with the depth, over this part of its height.
 const BUOYANT: f64 = 0.2;
 /// Slower than this towards where it goes, it is stopped.
 const STOPPED: f64 = 0.1;

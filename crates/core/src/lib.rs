@@ -30,6 +30,7 @@ pub mod light;
 pub mod loadout;
 pub mod messages;
 pub mod pack;
+pub mod path;
 pub mod physics;
 pub mod raycast;
 pub mod rig;
