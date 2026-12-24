@@ -86,7 +86,7 @@ pub fn render_sounds(content: &Content, dir: &Path) -> anyhow::Result<()> {
 /// `<dir>/<namespace>/<name>.png`: each biome seen from a little above, at the first
 /// place of the reference world where it is wide enough.
 pub fn render_biomes(
-    content: &Content,
+    content: &Arc<Content>,
     worldgen: &Arc<WorldgenContent>,
     graphics: GraphicsSettings,
     dimension: &DimensionId,

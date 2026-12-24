@@ -253,7 +253,7 @@ pub fn upscale(image: &RgbaImage, size: u32) -> RgbaImage {
 }
 
 /// `inner` renames first, then `outer` renames the result.
-fn compose(
+pub(crate) fn compose(
     inner: &BTreeMap<String, String>,
     outer: &BTreeMap<String, String>,
 ) -> BTreeMap<String, String> {

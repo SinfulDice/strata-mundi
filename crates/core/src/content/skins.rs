@@ -5,7 +5,7 @@ use super::registry::{Registry, SkinId};
 use super::textures::missing_id;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, category_files, nothing_to_remove, read_ron};
-use crate::texture::{Palette, RgbaImage, SkinRecipe, check_size, paint_skin, seed_of};
+use crate::texture::{Palette, RgbaImage, SkinRecipe, check_size, compose, paint_skin, seed_of};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
@@ -18,18 +18,36 @@ enum Loaded {
 
 type Sources = BTreeMap<Identifier, (Loaded, PathBuf)>;
 
+/// The skins as written, to draw them again in other colours.
+pub(super) struct SkinSources(Sources);
+
+impl SkinSources {
+    /// Skin `id` with the ramps it shows swapped; `None` for a PNG.
+    pub fn recolored(
+        &self,
+        id: &Identifier,
+        swap: &BTreeMap<String, String>,
+        palette: &Palette,
+    ) -> Option<Result<RgbaImage, String>> {
+        let Loaded::Recipe(recipe) = &self.0.get(id)?.0 else {
+            return None;
+        };
+        Some(draw(id, recipe, swap, &self.0, palette))
+    }
+}
+
 pub(super) fn load_skins(
     packs: &PackSet,
     palette: &Palette,
     errors: &mut Vec<PackError>,
-) -> Registry<SkinId, RgbaImage> {
+) -> (Registry<SkinId, RgbaImage>, SkinSources) {
     let sources = read_sources(packs, errors);
     let mut skins = Registry::default();
     skins.insert(missing_id(), missing_texture(MISSING_SIZE));
     for (id, (loaded, path)) in &sources {
         let drawn = match loaded {
             Loaded::Image(image) => Ok(image.clone()),
-            Loaded::Recipe(recipe) => draw(id, recipe, &sources, palette),
+            Loaded::Recipe(recipe) => draw(id, recipe, &BTreeMap::new(), &sources, palette),
         };
         let image = drawn.unwrap_or_else(|message| {
             errors.push(PackError::invalid(path, message));
@@ -39,32 +57,36 @@ pub(super) fn load_skins(
             errors.push(PackError::invalid(path, "too many skins"));
         }
     }
-    skins
+    (skins, SkinSources(sources))
 }
 
 fn draw(
     id: &Identifier,
     recipe: &SkinRecipe,
+    outer: &BTreeMap<String, String>,
     sources: &Sources,
     palette: &Palette,
 ) -> Result<RgbaImage, String> {
-    let none = BTreeMap::new();
-    let (id, recipe, swap) = match recipe {
-        SkinRecipe::Recolor { base, swap } => match sources.get(base) {
-            Some((Loaded::Recipe(recipe), _)) => (base, recipe, swap),
+    let mut swap = outer.clone();
+    let (id, recipe) = match recipe {
+        SkinRecipe::Recolor { base, swap: inner } => match sources.get(base) {
+            Some((Loaded::Recipe(recipe), _)) => {
+                swap = compose(inner, outer);
+                (base, recipe)
+            }
             Some((Loaded::Image(_), _)) => {
                 return Err(format!("cannot recolor `{base}`: it is a PNG"));
             }
             None => return Err(format!("unknown skin `{base}`")),
         },
-        drawn => (id, drawn, &none),
+        drawn => (id, drawn),
     };
     match recipe {
         SkinRecipe::Skin {
             size,
             colors,
             layers,
-        } => paint_skin(*size, colors, layers, (palette, swap, seed_of(id))),
+        } => paint_skin(*size, colors, layers, (palette, &swap, seed_of(id))),
         SkinRecipe::Recolor { .. } => Err(format!("cannot recolor `{id}`: it is a recolor")),
     }
 }

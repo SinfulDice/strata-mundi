@@ -310,6 +310,8 @@ mod crafting_tests;
 #[cfg(test)]
 mod death_tests;
 #[cfg(test)]
+mod dye_tests;
+#[cfg(test)]
 mod equipment_tests;
 #[cfg(test)]
 mod experience_furnace_tests;

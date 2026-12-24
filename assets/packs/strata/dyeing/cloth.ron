@@ -1,0 +1,7 @@
+// Cloth is dyed whole.
+Dyeing(
+    swap: {"cloth": "dyed", "armor_cloth": "dyed_skin"},
+    items: [
+        Dyed(names: ["strata:cloth_hood", "strata:cloth_tunic", "strata:cloth_trousers", "strata:cloth_shoes"]),
+    ],
+)

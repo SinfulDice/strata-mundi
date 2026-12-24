@@ -16,7 +16,7 @@ mod state;
 
 pub(crate) use build::turn_degrees;
 pub use def::{AnimationDef, AttachPoint, Channel, ClipDef, LookDef, RigDef, TrackDef, Wave};
-pub use draw::draw;
+pub use draw::{Dressed, draw};
 pub use motion::Motion;
 pub use quads::RigQuad;
 pub use reach::Reach;

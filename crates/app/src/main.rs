@@ -3,6 +3,7 @@
 mod cli;
 mod content;
 mod crash;
+mod dressing;
 mod launcher;
 mod logging;
 mod maps;
@@ -17,21 +18,17 @@ use glam::DVec3;
 use launcher::GameLauncher;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use strata_client::avatar::PlayerShot;
 use strata_client::bench::{BenchConfig, BenchScene};
 use strata_client::camera::Camera;
 use strata_client::launcher::Launcher;
 use strata_client::screenshot::{MenuShot, ParticleShot, View, capture, capture_sky};
-use strata_client::settings::{
-    GraphicsSettings, InterfaceSettings, Preset, Settings, SkinChoice, SkinSettings,
-};
+use strata_client::settings::{GraphicsSettings, Preset, Settings, SkinChoice, SkinSettings};
 use strata_client::skins::Wardrobe;
 use strata_client::texture_sheet::write_texture_sheet;
 use strata_client::{ClientConfig, DEFAULT_FOV, run};
-use strata_core::content::{Content, EquipSlot, ItemId};
+use strata_core::content::Content;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
-use strata_core::id::Identifier;
 use strata_core::physics::EYE_HEIGHT;
 use strata_core::rng::Rng;
 use strata_core::texture::RgbaImage;
@@ -113,8 +110,10 @@ fn main() -> anyhow::Result<()> {
         let skins = data.join(SKINS);
         let mut wardrobe = Wardrobe::new(skins.clone());
         wardrobe.put_on(&settings.skin, &loaded.content);
-        let menu = args.skin_menu.map(|tab| MenuShot {
-            tab,
+        let (menu, inventory) = dressing::shown(&loaded.content, &args);
+        let menu = menu.map(|menu| MenuShot {
+            menu,
+            inventory,
             ui: loaded.ui.clone(),
             settings,
             skins,
@@ -133,7 +132,7 @@ fn main() -> anyhow::Result<()> {
         settings.graphics.vsync = false;
         settings.graphics.fps_limit = 0;
     }
-    let content = Arc::new(loaded.content);
+    let content = loaded.content;
     let direct = bench.is_some() || args.seed.is_some();
     let mut launcher = GameLauncher {
         content: Arc::clone(&content),
@@ -249,40 +248,13 @@ fn screenshot(
             .iter()
             .map(|&[x, y, z, stage]| (BlockPos::new(x, y, z), stage.unsigned_abs() as usize))
             .collect(),
-        player: player_shot(&loaded.content, args),
+        player: dressing::player_shot(&loaded.content, args),
         held_light: held_light(&loaded.content, args.hold.as_ref()),
         sign_font: Some(loaded.ui.font.font(1)),
         skin,
         menu,
     };
     Ok(capture(&loaded.content, &mut world, &view, path)?)
-}
-
-/// The player `--view` shows.
-fn player_shot(content: &Content, args: &cli::Args) -> Option<PlayerShot> {
-    let item = |id: &Option<Identifier>| {
-        let id = id.as_ref()?;
-        let item = content.items.key(id);
-        if item.is_none() {
-            tracing::warn!(%id, "unknown item");
-        }
-        item
-    };
-    let worn: Vec<_> = (args.wear.iter())
-        .filter_map(|id| item(&Some(id.clone())))
-        .collect();
-    let piece = |slot| {
-        let fits = |&item: &ItemId| content.items.get(item).and_then(|i| i.equip) == Some(slot);
-        worn.iter().copied().find(fits)
-    };
-    Some(PlayerShot {
-        mode: args.view?,
-        pose: args.pose,
-        held: [item(&args.hold), item(&args.hold_off)],
-        worn: EquipSlot::SEEN.map(|slot| piece(slot).map(Into::into)),
-        distance: (args.away)
-            .unwrap_or_else(|| f64::from(InterfaceSettings::default().camera_distance)),
-    })
 }
 
 /// The light of the item `--hold` names (0 without one, or for an item giving none).

@@ -1,0 +1,10 @@
+// The wool, hem included, but not the clasp.
+Dyeing(
+    swap: {"wool": "dyed"},
+    colors: {'k': ("dyed", 0)},
+    skin: [
+        Drawing(at: (34, 14), rows: ["kkkkkkkkkk"]),
+        Drawing(at: (23, 14), rows: ["kkkkkkkkkk"]),
+    ],
+    items: [Dyed(names: ["strata:wool_cloak"])],
+)

@@ -195,7 +195,7 @@ impl Launcher for GameLauncher {
         content::available_resource_packs(&self.args.resource_packs_dir)
     }
 
-    fn reload_resources(&self, enabled: &[String]) -> Option<(Content, UiAssets)> {
+    fn reload_resources(&self, enabled: &[String]) -> Option<(Arc<Content>, UiAssets)> {
         match content::load(&self.args, &self.dimension, enabled) {
             Ok(loaded) => Some((loaded.content, loaded.ui)),
             Err(error) => {

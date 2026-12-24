@@ -76,6 +76,14 @@ Certaines choses en cachent d'autres (`unless`) : un sac à dos remplace le tiss
 
 **Le portrait** de l'inventaire est dessiné par le processeur, une seule fois à chaque changement, avec les mêmes modèles. Il ne montre pas les objets en main.
 
+### Montrer autre chose que ce qu'on porte
+
+L'inventaire a cinq emplacements de plus, dans le panneau **Tenue**. `PlayerInventory::seen` choisit ce qui se voit, dans cet ordre : rien si la pièce est masquée, sinon l'objet de l'emplacement d'apparence, sinon la pièce portée. Tous les calculs (protection, poids, ensembles, usure) lisent la pièce portée et ignorent ces emplacements : une apparence ne peut donc rien changer d'autre.
+
+### Les couleurs
+
+Une pièce se teint au métier à bannières. La pile retient le nom d'une ou deux teintures ; la couleur est calculée à l'affichage. Pour chaque pièce, le jeu prépare une fois une **version grise** de sa peau, où seules les parties en tissu ou en cuir sont grises. La carte graphique multiplie ce gris par la couleur : une seule peau suffit pour toutes les couleurs. Les pixels à ne pas teindre sont marqués par une opacité de 254 au lieu de 255, invisible à l'œil. L'icône et le portrait suivent la même règle.
+
 ### Son apparence
 
 Trois choix : celle du jeu, celle de l'**éditeur**, ou une **image** du dossier `skins/`. Le choix est dans `settings.toml` (`[skin]`).
@@ -112,6 +120,8 @@ Options → Interface : **Vue**, **Distance de la caméra** (2 à 8 blocs), **Ba
 | Choix de la posture | `crates/client/src/avatar/posture.rs` |
 | Poses des captures | `crates/client/src/avatar/shot.rs` |
 | Apparence de ce qui est porté | `crates/core/src/content/worn_look.rs`, `assets/packs/strata/worn_looks/` |
+| Emplacements d'apparence | `crates/core/src/inventory/looks.rs`, `crates/client/src/screens/slots/looks.rs` |
+| Teintures | `crates/core/src/{dye_mix.rs,content/dyeing.rs,crafting/banner_loom.rs}`, `assets/packs/strata/dyeing/` |
 | Portrait sans carte graphique | `crates/client/src/avatar/portrait.rs`, `crates/core/src/rig/draw.rs` |
 | Pièces et couleurs de l'éditeur | `crates/core/src/content/skin_maker.rs`, `assets/packs/strata/{skin_parts,skin_colors}/` |
 | Gabarit et guide | `crates/core/src/rig/sheet.rs` |

@@ -34,6 +34,8 @@ pub struct WornLookDef {
 pub struct WornLayer {
     pub rig: Identifier,
     pub skin: Option<Identifier>,
+    /// The skin a dye colours (`dyeing/`), if it takes one.
+    pub dyed: Option<Identifier>,
     unless: Vec<EquipSlot>,
 }
 
@@ -41,7 +43,7 @@ pub struct WornLayer {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SeenItem {
     pub item: ItemId,
-    /// Multiplies the colours of its skin (sRGB).
+    /// The colour it was dyed (sRGB).
     pub tint: Option<[u8; 3]>,
 }
 
@@ -96,6 +98,13 @@ impl WornLooks {
             }
         }
         looks
+    }
+
+    pub(super) fn layers_mut(&mut self, item: ItemId) -> impl Iterator<Item = &mut WornLayer> {
+        let looks = self.items.iter_mut();
+        looks
+            .filter(move |((known, _), _)| *known == item)
+            .flat_map(|(_, layers)| layers)
     }
 
     /// What `worn` shows on the model `over`, in order, with its tint; an item without a
@@ -159,6 +168,7 @@ impl WornLookDef {
         let layer = WornLayer {
             rig: name.clone(),
             skin: skin.cloned(),
+            dyed: None,
             unless: self.unless.get(name).cloned().unwrap_or_default(),
         };
         Ok((over, layer))

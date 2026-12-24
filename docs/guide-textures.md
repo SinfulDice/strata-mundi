@@ -273,6 +273,26 @@ Peaux à recolorer par `Recolor` :
 
 Pour voir le résultat sans carte graphique : `strata --render-worn <dossier>`.
 
+## Teinture de l'équipement
+
+`dyeing/<nom>.ron` dit quels objets se teignent et où. Le jeu en tire une peau et un calque d'icône gris, multipliés par la couleur.
+
+```ron
+Dyeing(
+    swap: {"armor_leather": "dyed_skin", "leather": "dyed"},  // ces rampes prennent la couleur
+    colors: {'2': ("dyed_skin", 2)},
+    skin: [Drawing(at: (32, 9), rows: ["2222"])],             // tissu ajouté sur les peaux
+    items: [
+        Dyed(names: ["strata:leather_cap"]),
+        Dyed(names: ["mod:iron_hat"], icon: [/* 16 lignes, comme un Sprite */]),
+    ],
+)
+```
+
+- Peindre en gris (rampes `dyed` et `dyed_skin`) : le gris 200 donne la couleur exacte de la teinture, plus sombre pour les ombres.
+- Tout le reste garde sa couleur. Laisser voir le matériau : une bande suffit sur du métal.
+- Un PNG n'a pas de rampe : il est teint en entier, sauf si `skin` ou `icon` disent où.
+
 ## Tenue en main
 
 `grips/<nom>.ron` dit comment un objet est tenu, par famille (`Block`, `Flat`, `Tool`, `Weapon`) ou objet par objet (l'objet nommé gagne) :

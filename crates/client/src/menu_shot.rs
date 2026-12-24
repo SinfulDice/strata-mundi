@@ -1,0 +1,109 @@
+//! A screen drawn over a capture, without a server: what the player has is given.
+
+use crate::camera::Camera;
+use crate::gameplay::Gameplay;
+use crate::interaction::BlockInfo;
+use crate::mesh_scheduler::MeshScheduler;
+use crate::mesher::{BlockTable, MeshOptions};
+use crate::render::{Gpu, OFFSCREEN_FORMAT, OffscreenTarget};
+use crate::screens::{Screens, SkinTab, UiFrame};
+use crate::settings::{Lighting, Settings};
+use crate::skins::Wardrobe;
+use crate::streaming::WorldView;
+use crate::ui::UiAssets;
+use crate::world::ClientWorld;
+use glam::DVec3;
+use std::path::PathBuf;
+use std::sync::Arc;
+use strata_core::content::{Content, StationDef};
+use strata_core::coords::BlockPos;
+use strata_core::crafting::loom_result;
+use strata_core::inventory::{CraftGrid, ItemStack, PlayerInventory};
+use strata_core::light::LightTable;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ShownMenu {
+    Skins(SkinTab),
+    /// The inventory, its appearance panel open or not.
+    Inventory {
+        looks: bool,
+    },
+    /// The banner loom, with this in its cells.
+    Loom(Vec<ItemStack>),
+}
+
+pub struct MenuShot {
+    pub menu: ShownMenu,
+    pub ui: UiAssets,
+    pub settings: Settings,
+    /// The skins folder.
+    pub skins: PathBuf,
+    pub inventory: PlayerInventory,
+}
+
+impl MenuShot {
+    pub(crate) fn draw(
+        &self,
+        gpu: &Gpu,
+        encoder: &mut wgpu::CommandEncoder,
+        target: &OffscreenTarget,
+        content: &Arc<Content>,
+    ) {
+        let mut screens = Screens::new(
+            gpu,
+            OFFSCREEN_FORMAT,
+            self.ui.clone(),
+            content,
+            self.settings.clone(),
+            PathBuf::new(),
+            Wardrobe::new(self.skins.clone()),
+        );
+        let mut game = self.game(content);
+        match &self.menu {
+            ShownMenu::Skins(tab) => screens.show_skins(*tab, content),
+            ShownMenu::Inventory { looks } => screens.show_slots(*looks, content),
+            ShownMenu::Loom(cells) => {
+                screens.show_slots(false, content);
+                if let Some(game) = &mut game {
+                    lay_on_loom(game, cells, content);
+                }
+            }
+        }
+        let frame = UiFrame {
+            encoder,
+            view: &target.view,
+            size: target.size,
+            debug: &[],
+            subtitles: &[],
+        };
+        screens.draw(gpu, frame, content, game.as_mut());
+    }
+
+    /// Someone with the inventory, in an empty world.
+    fn game(&self, content: &Arc<Content>) -> Option<Gameplay> {
+        let table = Arc::new(BlockTable::from_content(content));
+        let meshing = MeshScheduler::new(table, 1, MeshOptions::default()).ok()?;
+        let light = LightTable::from_content(content);
+        let world = ClientWorld::default();
+        let view = WorldView::new(world, meshing, light, Lighting::Flat).ok()?;
+        let camera = Camera::new(DVec3::ZERO, 0.0, 0.0, 70.0);
+        let info = BlockInfo::new(Arc::clone(content));
+        let mut game = Gameplay::new(view, camera, info, self.settings.controls.clone());
+        game.inventory.restore(self.inventory.clone());
+        Some(game)
+    }
+}
+
+fn lay_on_loom(game: &mut Gameplay, cells: &[ItemStack], content: &Content) {
+    let mut grid = CraftGrid::loom();
+    for (cell, stack) in grid.slots.slots.iter_mut().zip(cells) {
+        *cell = Some(stack.clone());
+    }
+    let loom = content.blocks.iter();
+    let loom = loom.filter(|(_, _, block)| block.station == Some(StationDef::BannerLoom));
+    let view = &mut game.crafting.view;
+    view.station = loom.map(|(id, ..)| (id, BlockPos::new(0, 0, 0))).next();
+    view.side = grid.side;
+    view.result = loom_result(&content.banners, &grid, None);
+    view.grid = grid.slots;
+}

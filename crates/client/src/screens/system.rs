@@ -98,10 +98,12 @@ impl Screens {
         match (self.stack.last()?, inventory) {
             (Menu::Slots(state), Some(inventory)) => Some(Portrait {
                 skin: self.wardrobe.worn().cloned(),
-                worn: (EquipSlot::SEEN.into_iter().zip(inventory.seen_worn()))
-                    .filter(|_| self.settings.graphics.worn_equipment)
-                    .filter_map(|(slot, item)| Some((slot, item?)))
-                    .collect(),
+                worn: (EquipSlot::SEEN
+                    .into_iter()
+                    .zip(inventory.seen_worn(content)))
+                .filter(|_| self.settings.graphics.worn_equipment)
+                .filter_map(|(slot, item)| Some((slot, item?)))
+                .collect(),
                 yaw: if state.from_behind { 180.0 } else { 0.0 } + PORTRAIT_TURN,
                 size: PORTRAIT_SIZE,
             }),

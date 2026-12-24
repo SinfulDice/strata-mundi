@@ -1,0 +1,5 @@
+// The leaping boots lose their green for another colour.
+Dyeing(
+    swap: {"grass": "dyed", "moss": "dyed_skin"},
+    items: [Dyed(names: ["strata:leaping_boots"])],
+)

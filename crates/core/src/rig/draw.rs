@@ -2,14 +2,22 @@
 //! and of the wiki.
 
 use super::{Rig, RigQuad};
-use crate::texture::{Rgba, RgbaImage, shaded};
+use crate::content::UNTINTED_ALPHA;
+use crate::texture::{Rgba, RgbaImage, linear_to_srgb, shaded, srgb_to_linear};
 use glam::{Affine3A, Vec2, Vec3};
+
+/// A model with its skin and what multiplies its colours (linear, as in `creature.wgsl`).
+pub struct Dressed<'a> {
+    pub rig: &'a Rig,
+    pub skin: &'a RgbaImage,
+    pub tint: [f32; 3],
+}
 
 /// Draws `models`, which share `pose` (a rig and those worn over it), each with its skin.
 /// `view` goes from the model to the picture: pixels to the right, pixels down, and
 /// blocks towards the viewer.
 pub fn draw(
-    models: &[(&Rig, &RgbaImage)],
+    models: &[Dressed<'_>],
     pose: &[Affine3A],
     view: Affine3A,
     size: (u32, u32),
@@ -18,10 +26,10 @@ pub fn draw(
         image: RgbaImage::new(size.0, size.1, Rgba([0; 4])),
         depths: vec![f32::NEG_INFINITY; size.0 as usize * size.1 as usize],
     };
-    for (rig, skin) in models {
-        for quad in rig.quads() {
+    for model in models {
+        for quad in model.rig.quads() {
             if let Some(bone) = pose.get(quad.bone) {
-                canvas.face(&quad, *bone, view, skin);
+                canvas.face(&quad, *bone, view, model);
             }
         }
     }
@@ -34,7 +42,7 @@ struct Canvas {
 }
 
 impl Canvas {
-    fn face(&mut self, quad: &RigQuad, bone: Affine3A, view: Affine3A, skin: &RgbaImage) {
+    fn face(&mut self, quad: &RigQuad, bone: Affine3A, view: Affine3A, model: &Dressed<'_>) {
         let [corner, below, _, beside] = quad.corners;
         let place = |(point, _): (Vec3, Vec2)| (view * bone).transform_point3(point);
         let origin = place(corner);
@@ -59,7 +67,7 @@ impl Canvas {
                     continue;
                 }
                 let uv = corner.1 + (beside.1 - corner.1) * across + (below.1 - corner.1) * along;
-                let color = sample(skin, uv);
+                let color = tinted(sample(model.skin, uv), model.tint);
                 let depth = origin.z + right.z * across + down.z * along;
                 let index = (y * self.image.width() + x) as usize;
                 if color.0[3] >= 128 && depth > self.depths[index] {
@@ -69,6 +77,20 @@ impl Canvas {
             }
         }
     }
+}
+
+fn tinted(color: Rgba, tint: [f32; 3]) -> Rgba {
+    let Rgba([r, g, b, a]) = color;
+    if a == UNTINTED_ALPHA || tint == [1.0; 3] {
+        return color;
+    }
+    let channel = |c: u8, factor: f32| linear_to_srgb(srgb_to_linear(c) * factor);
+    Rgba([
+        channel(r, tint[0]),
+        channel(g, tint[1]),
+        channel(b, tint[2]),
+        a,
+    ])
 }
 
 fn sample(skin: &RgbaImage, uv: Vec2) -> Rgba {

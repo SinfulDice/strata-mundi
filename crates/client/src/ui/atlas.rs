@@ -1,5 +1,6 @@
 use super::rect::Rect;
-use strata_core::content::{Content, Face, Item, ItemKind, Paint};
+use std::collections::HashMap;
+use strata_core::content::{Content, Face, Item, ItemId, ItemKind, Paint};
 use strata_core::font::Font;
 use strata_core::texture::{Rgba, RgbaImage, shape_icon, upscale};
 
@@ -32,6 +33,8 @@ pub struct UiAtlas {
     /// Banner patterns, brightened so that a dye's colour multiplies them as it is.
     patterns: Vec<Option<Rect>>,
     dyes: Vec<Rgba>,
+    /// What a dye colours of the icon of an item, brightened too.
+    dyed: HashMap<ItemId, Rect>,
 }
 
 impl UiAtlas {
@@ -44,7 +47,11 @@ impl UiAtlas {
         let font_corner = (font.atlas.width(), white_y + 2);
         let patterns = content.banners.patterns();
         let wanted = (content.textures.resolution * 2).min(MAX_ICON);
-        let icon_size = fitting_icon(content.items.len() + patterns.len(), wanted, font_corner);
+        let icon_size = fitting_icon(
+            content.items.len() + patterns.len() + content.dyed_icons.len(),
+            wanted,
+            font_corner,
+        );
         let mut places = icon_places(icon_size, font_corner);
         let icons = content
             .items
@@ -71,7 +78,16 @@ impl UiAtlas {
                 Some(Rect::new(x as i32, y as i32, icon_size, icon_size))
             })
             .collect();
+        let dyed = (content.dyed_icons.iter())
+            .filter_map(|(item, picture)| {
+                let (x, y) = places.next()?;
+                image.draw(&white_dye.image(&upscale(picture, icon_size)), x, y);
+                let place = Rect::new(x as i32, y as i32, icon_size, icon_size);
+                Some((*item, place))
+            })
+            .collect();
         Self {
+            dyed,
             image,
             font,
             white,
@@ -81,8 +97,12 @@ impl UiAtlas {
         }
     }
 
-    pub fn icon(&self, item: strata_core::content::ItemId) -> Option<Rect> {
+    pub fn icon(&self, item: ItemId) -> Option<Rect> {
         self.icons.get(usize::from(item.0)).copied().flatten()
+    }
+
+    pub fn dyed(&self, item: ItemId) -> Option<Rect> {
+        self.dyed.get(&item).copied()
     }
 
     /// The picture and the colour of a layer of a banner (`LayerPlaces`).

@@ -14,7 +14,7 @@ fn id(text: &str) -> Identifier {
     text.parse().unwrap()
 }
 
-fn made(w: &World, name: &str) -> bool {
+pub(super) fn made(w: &World, name: &str) -> bool {
     let key = w.content.advancements.key(&id(name)).unwrap();
     w.game.progress_state().done.contains(&key)
 }
@@ -29,7 +29,7 @@ fn toasts(w: &mut World) -> Vec<Identifier> {
 }
 
 /// Every advancement made but `names`, so that theirs are waiting only for themselves.
-fn all_but(w: &mut World, names: &[&str]) {
+pub(super) fn all_but(w: &mut World, names: &[&str]) {
     let done = (w.content.advancements.list.iter())
         .map(|a| a.id.clone())
         .filter(|a| !names.contains(&a.to_string().as_str()))

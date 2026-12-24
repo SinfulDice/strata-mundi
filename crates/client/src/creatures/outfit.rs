@@ -1,8 +1,7 @@
 //! What a creature wears over its own model: rigs made for it (`Rig::over`), drawn with
 //! the matrices of its pose.
 
-use crate::render::linear_rgb;
-use strata_core::content::{Content, RigId, SkinId, WornLayer};
+use strata_core::content::{Content, RigId, SkinId, WornLayer, dye_factors};
 use strata_core::id::Identifier;
 use strata_core::rig::{Reach, Rig};
 
@@ -11,7 +10,7 @@ pub struct Worn {
     pub rig: Identifier,
     /// Instead of the rig's own.
     pub skin: Option<Identifier>,
-    /// Multiplies its colours (sRGB).
+    /// The colour it was dyed (sRGB).
     pub tint: Option<[u8; 3]>,
 }
 
@@ -28,7 +27,10 @@ impl From<(&WornLayer, Option<[u8; 3]>)> for Worn {
     fn from((layer, tint): (&WornLayer, Option<[u8; 3]>)) -> Self {
         Self {
             rig: layer.rig.clone(),
-            skin: layer.skin.clone(),
+            skin: match tint {
+                Some(_) => layer.dyed.clone().or_else(|| layer.skin.clone()),
+                None => layer.skin.clone(),
+            },
             tint,
         }
     }
@@ -65,7 +67,7 @@ impl Outfit {
             fits.then(|| Garment {
                 rig: id,
                 skin: skin_of(worn, over, content),
-                tint: linear_rgb(worn.tint.unwrap_or([255; 3])).to_array(),
+                tint: worn.tint.map_or([1.0; 3], dye_factors),
             })
         });
         self.layers.clear();

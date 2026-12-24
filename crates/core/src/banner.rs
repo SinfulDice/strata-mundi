@@ -8,7 +8,7 @@ use crate::id::Identifier;
 use crate::inventory::{DataValue, ItemData, ItemStack};
 use crate::pack::{PackError, PackSet, Sourced};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 pub const MAX_BANNER_LAYERS: usize = 6;
@@ -89,7 +89,8 @@ impl BannerLayers {
     }
 }
 
-/// The patterns and dyes of the active packs, and the items they go on.
+/// The patterns and dyes of the active packs, and the items they go on: what the banner
+/// loom knows.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Banners {
     patterns: Vec<BannerPattern>,
@@ -97,6 +98,8 @@ pub struct Banners {
     dyes: BTreeMap<ItemId, Identifier>,
     /// By item: the first block of the banner.
     items: BTreeMap<ItemId, BlockId>,
+    /// Equipment that takes a dye.
+    gear: BTreeSet<ItemId>,
 }
 
 impl Banners {
@@ -130,6 +133,7 @@ impl Banners {
     /// Once the items are known.
     pub(crate) fn with_items(mut self, content: &Content) -> Self {
         self.dyes = content.dye_items.clone();
+        self.gear = content.dyed_icons.keys().copied().collect();
         self.items = (content.items.iter())
             .filter_map(|(item, _, entry)| {
                 let ItemKind::Block(block) = entry.kind else {
@@ -150,6 +154,15 @@ impl Banners {
         self.items.contains_key(&item)
     }
 
+    /// Whether it is a piece of equipment that takes a dye.
+    pub fn is_gear(&self, item: ItemId) -> bool {
+        self.gear.contains(&item)
+    }
+
+    pub fn knows_dye(&self, dye: &Identifier) -> bool {
+        self.dyes.values().any(|known| known == dye)
+    }
+
     pub fn dye_of(&self, item: ItemId) -> Option<&Identifier> {
         self.dyes.get(&item)
     }
@@ -161,8 +174,7 @@ impl Banners {
     /// `layers` without the patterns and dyes no active pack has, nor those past the last.
     pub fn known(&self, layers: BannerLayers) -> BannerLayers {
         let is_known = |layer: &BannerLayer| {
-            self.position(&layer.pattern).is_some()
-                && self.dyes.values().any(|dye| *dye == layer.dye)
+            self.position(&layer.pattern).is_some() && self.knows_dye(&layer.dye)
         };
         let kept = layers.0.into_iter().filter(is_known);
         BannerLayers(kept.take(MAX_BANNER_LAYERS).collect())

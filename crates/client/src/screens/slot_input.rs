@@ -26,6 +26,16 @@ pub struct SlotInput {
 }
 
 impl Screens {
+    /// For captures: an inventory screen alone.
+    pub fn show_slots(&mut self, looks: bool, content: &Content) {
+        self.wardrobe.put_on(&self.settings.skin, content);
+        self.in_world = true;
+        self.stack = vec![Menu::Slots(SlotsState {
+            looks,
+            ..SlotsState::default()
+        })];
+    }
+
     /// The inventory key: every item in creative, the player's slots otherwise.
     pub(super) fn inventory_menu(game: Option<&Gameplay>) -> Menu {
         match game {

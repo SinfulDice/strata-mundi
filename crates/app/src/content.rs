@@ -12,7 +12,7 @@ use strata_core::pack::{PackError, PackSet};
 use strata_worldgen::WorldgenContent;
 
 pub struct Loaded {
-    pub content: Content,
+    pub content: Arc<Content>,
     pub ui: UiAssets,
     pub worldgen: Arc<WorldgenContent>,
     pub assets: PathBuf,
@@ -48,7 +48,7 @@ pub fn load(args: &Args, dimension: &DimensionId, enabled: &[String]) -> anyhow:
         "content loaded"
     );
     Ok(Loaded {
-        content,
+        content: Arc::new(content),
         ui,
         worldgen: Arc::new(worldgen),
         assets,

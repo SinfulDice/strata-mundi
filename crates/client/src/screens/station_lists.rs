@@ -89,6 +89,9 @@ impl SlotsModel<'_> {
 
     pub(super) fn loom_note(&self) -> String {
         let cell = |index: usize| self.crafting.and_then(|c| c.view.grid.get(index));
+        if cell(LOOM_BANNER).is_some_and(|stack| self.content.banners.is_gear(stack.item)) {
+            return self.tr("ui-loom-dye");
+        }
         let full = cell(LOOM_BANNER)
             .is_some_and(|stack| self.content.banners.of_stack(stack).0.len() >= MAX_BANNER_LAYERS);
         let copies = self.crafting.is_some_and(|c| c.view.result.is_some());

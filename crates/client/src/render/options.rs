@@ -4,21 +4,13 @@
 use crate::settings::{CloudMode, ColorFilter, DEFAULT_BRIGHTNESS, GraphicsSettings, Settings};
 use glam::Vec3;
 use strata_core::coords::SECTION_SIZE;
+use strata_core::texture::srgb_to_linear;
 
 /// Fog starts at this fraction of the render distance.
 pub(super) const FOG_START: f32 = 0.6;
 
-fn srgb_to_linear(c: u8) -> f64 {
-    let c = f64::from(c) / 255.0;
-    if c <= 0.04045 {
-        c / 12.92
-    } else {
-        ((c + 0.055) / 1.055).powf(2.4)
-    }
-}
-
 pub(crate) fn linear_rgb([r, g, b]: [u8; 3]) -> Vec3 {
-    Vec3::from_array([r, g, b].map(|c| srgb_to_linear(c) as f32))
+    Vec3::from_array([r, g, b].map(srgb_to_linear))
 }
 
 /// The eyes are inside a liquid: a thick fog of its color hides everything farther.

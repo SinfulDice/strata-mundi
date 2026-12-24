@@ -43,6 +43,8 @@
     "stick": ["#4a3420", "#6b4c2c", "#8c6a40"],
     "wool": ["#b9b4ad", "#d3cec7", "#e8e4de", "#f7f4ef"],
     "painted": ["#a4a4a4", "#bcbcbc", "#cecece", "#e0e0e0"],
+    "dyed": ["#6a6a6a", "#a6a6a6", "#c6c6c6", "#e8e8e8"],
+    "dyed_skin": ["#8a8a8a", "#a8a8a8", "#c4c4c4", "#dcdcdc"],
     "painted_outline": ["#626262", "#7c7c7c"],
     "painted_smooth": ["#c0c0c0", "#c6c6c6", "#cacaca", "#d0d0d0"],
     "painted_clay": ["#b4b4b4", "#c2c2c2", "#cecece", "#d8d8d8"],

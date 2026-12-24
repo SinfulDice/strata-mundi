@@ -7,7 +7,8 @@ use crate::loader::ColumnLoader;
 use strata_core::banner::BannerLayers;
 use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
-use strata_core::crafting::{loom_choices, loom_result, take_loom};
+use strata_core::crafting::{holds_gear, loom_choices, loom_result, take_loom};
+use strata_core::dye_mix::DyeMix;
 use strata_core::inventory::{Click, ItemData, ItemStack};
 use strata_protocol::CraftingView;
 
@@ -57,13 +58,23 @@ impl Game {
         Some(self.torn.swap_remove(index).1)
     }
 
+    /// The colour a client gives a stack in creative: one the loom could have given.
+    pub(super) fn dye_valid(&self, stack: &ItemStack) -> bool {
+        let banners = &self.rules.banners;
+        DyeMix::is_sound(&stack.data, |dye| {
+            banners.is_gear(stack.item) && banners.knows_dye(dye)
+        })
+    }
+
     pub(super) fn loom_click(&mut self, loader: &ColumnLoader, click: Click) {
         let choice = self.ecs.crafts.get(self.player).and_then(|w| w.cut);
         let banners = std::sync::Arc::clone(&self.rules.banners);
+        let dyeing = (self.ecs.crafts.get(self.player))
+            .is_some_and(|window| holds_gear(&banners, &window.grid));
         let made = self.with_window(loader, |window, rules| {
             take_loom(window, &banners, choice, click, rules)
         });
-        if made > 0 {
+        if made > 0 && !dyeing {
             self.progress(strata_core::advancement::Event::Furnished(
                 strata_core::advancement::Furnishing::DecorateBanner,
             ));

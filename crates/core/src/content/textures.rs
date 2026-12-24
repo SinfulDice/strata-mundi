@@ -39,6 +39,44 @@ enum Loaded {
     Image(RgbaImage, Option<u32>),
 }
 
+/// The textures as written, to draw them again in other colours.
+pub(crate) struct TextureSources(BTreeMap<Identifier, (Loaded, PathBuf)>);
+
+impl TextureSources {
+    fn lookup(&self, id: &Identifier) -> Option<Source<'_>> {
+        self.0.get(id).map(|(loaded, _)| match loaded {
+            Loaded::Recipe(recipe) => Source::Recipe(recipe),
+            Loaded::Image(image, _) => Source::Image(image),
+        })
+    }
+
+    /// The first image `recipe` gives.
+    pub fn drawn(&self, recipe: &TextureRecipe, palette: &Palette) -> Result<RgbaImage, String> {
+        let name = missing_id();
+        let lookup = |id: &Identifier| match *id == name {
+            true => Some(Source::Recipe(recipe)),
+            false => self.lookup(id),
+        };
+        let mut images = generate(&name, &lookup, palette)?.images;
+        Ok(images.swap_remove(0))
+    }
+
+    /// Texture `id` with the ramps it shows swapped; `None` for a PNG.
+    pub fn recolored(
+        &self,
+        id: &Identifier,
+        swap: &BTreeMap<String, String>,
+        palette: &Palette,
+    ) -> Option<Result<RgbaImage, String>> {
+        let recipe = TextureRecipe::Recolor {
+            base: id.clone(),
+            swap: swap.clone(),
+        };
+        let drawn = matches!(self.0.get(id)?.0, Loaded::Recipe(_));
+        drawn.then(|| self.drawn(&recipe, palette))
+    }
+}
+
 impl TextureLibrary {
     /// `textures/` of every pack, PNG over RON within a pack, later packs on top.
     /// `generated` textures are used where no pack has one.
@@ -47,25 +85,21 @@ impl TextureLibrary {
         palette: &Palette,
         generated: Vec<(Identifier, Sourced<TextureRecipe>)>,
         errors: &mut Vec<PackError>,
-    ) -> Self {
+    ) -> (Self, TextureSources) {
         let mut sources: BTreeMap<_, _> = (generated.into_iter())
             .map(|(id, Sourced { value, source })| (id, (Loaded::Recipe(value), source)))
             .collect();
         layer_sources(&mut sources, packs, errors);
-        let sources = sources;
+        let sources = TextureSources(sources);
         let resolution = sources
+            .0
             .values()
             .filter_map(|(loaded, _)| match loaded {
                 Loaded::Image(image, _) => Some(image.width()),
                 Loaded::Recipe(_) => None,
             })
             .fold(BASE_SIZE, u32::max);
-        let lookup = |id: &Identifier| {
-            sources.get(id).map(|(loaded, _)| match loaded {
-                Loaded::Recipe(recipe) => Source::Recipe(recipe),
-                Loaded::Image(image, _) => Source::Image(image),
-            })
-        };
+        let lookup = |id: &Identifier| sources.lookup(id);
         let mut library = Self {
             images: Registry::default(),
             extra: Vec::new(),
@@ -75,7 +109,7 @@ impl TextureLibrary {
         library
             .images
             .insert(missing_id(), missing_texture(resolution));
-        for (id, (loaded, path)) in &sources {
+        for (id, (loaded, path)) in &sources.0 {
             let mut generated = generate(id, &lookup, palette).unwrap_or_else(|message| {
                 errors.push(PackError::invalid(path, message));
                 Generated {
@@ -95,7 +129,7 @@ impl TextureLibrary {
                 ));
             }
         }
-        library
+        (library, sources)
     }
 
     fn add(&mut self, id: &Identifier, generated: Generated) -> bool {

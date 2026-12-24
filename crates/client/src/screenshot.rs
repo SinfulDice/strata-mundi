@@ -1,6 +1,7 @@
 use crate::avatar::{PlayerShot, Surroundings};
 use crate::camera::Camera;
 use crate::creatures::CreatureView;
+pub use crate::menu_shot::{MenuShot, ShownMenu};
 use crate::mesher::{BlockTable, MeshOptions, mesh_section};
 use crate::models::ModelLibrary;
 use crate::particles::{ParticleSystem, ParticleTable};
@@ -9,12 +10,9 @@ use crate::render::{
     Renderer, Target, TextureFiltering,
 };
 pub use crate::screens::SkinTab;
-use crate::screens::{Screens, UiFrame};
-use crate::settings::{GraphicsSettings, Lighting, ParticleMode, Settings};
+use crate::settings::{GraphicsSettings, Lighting, ParticleMode};
 use crate::sign_ink::SignInk;
-use crate::skins::Wardrobe;
 use crate::sky::{SkyFrame, sky_openness};
-use crate::ui::UiAssets;
 use crate::view_camera::body_hides;
 use crate::world::ClientWorld;
 use std::fs::File;
@@ -70,44 +68,6 @@ pub struct View {
     pub menu: Option<MenuShot>,
 }
 
-/// The skin screen drawn over the capture.
-pub struct MenuShot {
-    pub tab: SkinTab,
-    pub ui: UiAssets,
-    pub settings: Settings,
-    /// The skins folder.
-    pub skins: PathBuf,
-}
-
-impl MenuShot {
-    fn draw(
-        &self,
-        gpu: &Gpu,
-        encoder: &mut wgpu::CommandEncoder,
-        target: &OffscreenTarget,
-        content: &Content,
-    ) {
-        let mut screens = Screens::new(
-            gpu,
-            OFFSCREEN_FORMAT,
-            self.ui.clone(),
-            content,
-            self.settings.clone(),
-            PathBuf::new(),
-            Wardrobe::new(self.skins.clone()),
-        );
-        screens.show_skins(self.tab, content);
-        let frame = UiFrame {
-            encoder,
-            view: &target.view,
-            size: target.size,
-            debug: &[],
-            subtitles: &[],
-        };
-        screens.draw(gpu, frame, content, None);
-    }
-}
-
 /// Particles frozen at one moment: a block broken at the start, then `seconds` of
 /// simulation (drips need a few to appear).
 #[derive(Debug, Clone, Copy, Default)]
@@ -158,7 +118,7 @@ pub fn capture_sky(
 
 /// Renders one frame without any window (works headless with Mesa lavapipe) and saves it as PNG.
 pub fn capture(
-    content: &Content,
+    content: &Arc<Content>,
     world: &mut ClientWorld,
     view: &View,
     path: &Path,
@@ -171,7 +131,7 @@ pub fn capture(
 
 /// The world is lit first, so its light is complete before meshing.
 pub fn render_image(
-    content: &Content,
+    content: &Arc<Content>,
     world: &mut ClientWorld,
     view: &View,
 ) -> Result<RgbaImage, ScreenshotError> {

@@ -160,7 +160,7 @@ impl Game {
             && self.pinned() != Some(index)
             && stack
                 .as_ref()
-                .is_none_or(|stack| self.bag_contents_valid(stack))
+                .is_none_or(|stack| self.bag_contents_valid(stack) && self.dye_valid(stack))
             && stack.as_ref().is_none_or(|stack| {
                 stack.is_valid(&self.rules) && PlayerInventory::accepts(index, stack, &self.rules)
             });

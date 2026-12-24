@@ -5,7 +5,7 @@ use super::{BODY_RIG, rig_of};
 use crate::creatures::{Outfit, Worn};
 use glam::{Affine3A, Mat3A, Vec3, Vec3A};
 use strata_core::content::{Content, EquipSlot, SeenItem};
-use strata_core::rig::{self, AnimationInput, AnimationState};
+use strata_core::rig::{self, AnimationInput, AnimationState, Dressed};
 use strata_core::texture::RgbaImage;
 
 /// Blocks shown from top to bottom: the model and its tallest helmet, seen from above.
@@ -28,11 +28,20 @@ pub fn portrait(
     let mut outfit = Outfit::default();
     let layers = content.worn_looks.over(worn, id).map(Worn::from).collect();
     outfit.wear(layers, 0.0, content, id);
-    let worn = outfit.layers().iter().map(|worn| (worn.rig, worn.skin));
-    let worn =
-        worn.filter_map(|(rig, skin)| Some((content.rigs.get(rig)?, content.skins.get(skin)?)));
+    let worn = outfit.layers().iter().filter_map(|worn| {
+        Some(Dressed {
+            rig: content.rigs.get(worn.rig)?,
+            skin: content.skins.get(worn.skin)?,
+            tint: worn.tint,
+        })
+    });
     let skin = skin.or_else(|| content.skins.get(body.skin))?;
-    let models: Vec<_> = std::iter::once((body, skin)).chain(worn).collect();
+    let body_model = Dressed {
+        rig: body,
+        skin,
+        tint: [1.0; 3],
+    };
+    let models: Vec<_> = std::iter::once(body_model).chain(worn).collect();
     let mut state = AnimationState::new(0);
     state.advance(&body.motion, &AnimationInput::default(), 0.0);
     let mut pose = Vec::new();
@@ -105,5 +114,32 @@ mod tests {
         }
         let sides = [25.0, 205.0].map(|yaw| dressed(&content, &["strata:iron_backpack"], yaw));
         assert_ne!(sides[0].as_bytes(), sides[1].as_bytes());
+    }
+
+    #[test]
+    fn a_dye_shows_and_leaves_the_metal() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = PackSet::discover(&dir, &mut Vec::new());
+        let content = Content::load(&packs, &PackSet::default()).0;
+        let drawn = |tint| {
+            let name = "strata:iron_plate_chestplate".parse().unwrap();
+            let item = content.items.key(&name).unwrap();
+            let worn = [(EquipSlot::Chest, SeenItem { item, tint })];
+            portrait(&content, None, &worn, 0.0, (96, 160)).unwrap()
+        };
+        let (plain, red) = (drawn(None), drawn(Some([177, 56, 44])));
+        assert_eq!(outline(&plain), outline(&red));
+        let pixels = |image: &RgbaImage| -> Vec<[u8; 3]> {
+            let pixels = image.as_bytes().chunks(4);
+            pixels.map(|c| [c[0], c[1], c[2]]).collect()
+        };
+        let changed = pixels(&red).into_iter().zip(pixels(&plain));
+        let changed: Vec<_> = changed.filter(|(a, b)| a != b).map(|(a, _)| a).collect();
+        assert!(
+            changed.len() > 60 && changed.len() < 1500,
+            "{}",
+            changed.len()
+        );
+        assert!(changed.iter().all(|c| c[0] > c[1] && c[0] > c[2]));
     }
 }

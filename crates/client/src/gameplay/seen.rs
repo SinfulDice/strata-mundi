@@ -188,7 +188,7 @@ impl Gameplay {
                 sneaking: self.sneaking && !player.body.flying,
                 held: [item(self.inventory.selected_index()), item(OFFHAND)],
                 task,
-                worn: self.inventory.seen_worn(),
+                worn: self.inventory.seen_worn(content),
             },
             feet: seat.map_or_else(|| player.feet(), |(feet, _)| feet),
             look: [eyes.yaw, eyes.pitch],

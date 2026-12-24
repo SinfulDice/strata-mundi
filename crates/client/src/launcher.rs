@@ -68,7 +68,7 @@ pub trait Launcher {
     fn resource_packs(&self) -> Vec<String>;
     /// Packs and interface files read again from disk, with the `enabled` resource packs
     /// (lowest priority first); `None` if they are unusable.
-    fn reload_resources(&self, enabled: &[String]) -> Option<(Content, UiAssets)>;
+    fn reload_resources(&self, enabled: &[String]) -> Option<(Arc<Content>, UiAssets)>;
     /// World types and biomes offered on the creation screen.
     fn generation_catalog(&self) -> GenerationCatalog;
     /// Draws the maps of the generation editor (called from a background thread).

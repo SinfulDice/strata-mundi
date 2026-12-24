@@ -1,0 +1,23 @@
+// Leather is dyed whole; its laces and buckles are not.
+Dyeing(
+    swap: {"leather": "dyed", "armor_leather": "dyed_skin"},
+    items: [
+        Dyed(names: [
+            "strata:leather_cap", "strata:leather_tunic", "strata:leather_pants", "strata:leather_boots",
+            "strata:dash_belt", "strata:vial_belt",
+            "strata:leather_backpack", "strata:iron_backpack", "strata:gold_backpack", "strata:diamond_backpack",
+        ]),
+        // Their icon is all iron: the leather above the spikes.
+        Dyed(names: ["strata:crampon_boots"], icon: [
+            "................", "................", "................", "................", "................",
+            "................",
+            "....33....33....",
+            "....22....22....",
+            "....11....11....",
+            "....22....22....",
+            "................", "................", "................", "................", "................",
+            "................",
+        ]),
+    ],
+    colors: {'1': ("dyed", 1), '2': ("dyed", 2), '3': ("dyed", 3)},
+)

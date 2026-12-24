@@ -21,7 +21,7 @@ struct VertexInput {
     @location(9) flash: f32,
     // Its size over that of its model. Not in the bones: they only turn the normals.
     @location(10) scale: f32,
-    // Of what is worn: multiplies its colours.
+    // Of what is worn: multiplies its colours, but those with alpha 254.
     @location(11) tint: vec3<f32>,
 };
 
@@ -63,6 +63,8 @@ fn vs_main(in: VertexInput) -> VertexOutput {
     return out;
 }
 
+// Over it, a pixel takes the tint.
+const TINTED_ALPHA: f32 = 0.998;
 const HURT: vec3<f32> = vec3<f32>(0.8, 0.02, 0.02);
 
 @fragment
@@ -71,7 +73,8 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     if texel.a < 0.5 {
         discard;
     }
-    let painted = mix(texel.rgb * in.tint, HURT, in.flash * 0.55);
+    let tint = select(vec3<f32>(1.0), in.tint, texel.a > TINTED_ALPHA);
+    let painted = mix(texel.rgb * tint, HURT, in.flash * 0.55);
     let color = painted * in.shade * light_color(in.light.x, with_held(in.light.y, in.relative));
     return vec4<f32>(fogged(color, in.relative), 1.0);
 }

@@ -1,7 +1,6 @@
 use super::{Draw, HitKind, Node, Rect};
 use crate::ui::SlotMark;
 use crate::ui::def::SLOT;
-use strata_core::banner::LayerPlaces;
 use strata_core::content::ItemId;
 
 pub(super) fn grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
@@ -33,7 +32,7 @@ pub(super) fn grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         let selected = item.is_some() && d.model.selected(id) == Some(index);
         draw_slot(d, slot, item, focused, selected);
         if let Some(mark) = marks.get(index) {
-            draw_mark(d, slot, *mark);
+            draw_mark(d, slot, item, *mark);
         }
         if item.is_some() {
             d.hit(id, index, slot, HitKind::Slot);
@@ -61,7 +60,7 @@ pub(super) fn view(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
     let place = icon_place(rect);
     d.painter.image(place, icon);
     let mark = d.model.marks(id).first().copied().unwrap_or_default();
-    draw_layers(d, place, mark.layers);
+    draw_layers(d, place, item, mark);
 }
 
 /// Where the icon of an item is in its slot.
@@ -74,8 +73,12 @@ fn icon_place(slot: Rect) -> Rect {
     )
 }
 
-fn draw_layers(d: &mut Draw<'_, '_>, place: Rect, layers: LayerPlaces) {
-    for (pattern, dye) in layers.into_iter().flatten() {
+fn draw_layers(d: &mut Draw<'_, '_>, place: Rect, item: Option<ItemId>, mark: SlotMark) {
+    let dyed = item.and_then(|item| d.painter.atlas.dyed(item));
+    if let (Some(source), Some(color)) = (dyed, mark.dye) {
+        d.painter.quad(place, source, color);
+    }
+    for (pattern, dye) in mark.layers.into_iter().flatten() {
         if let Some((source, color)) = d.painter.atlas.banner_layer(pattern, dye) {
             d.painter.quad(place, source, color);
         }
@@ -110,13 +113,13 @@ pub(super) fn slot_grid(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         let slot = Rect::new(rect.x + cx as i32, rect.y + cy as i32, SLOT, SLOT);
         let focused = d.is_focused(id, index);
         draw_slot(d, slot, item, focused, false);
-        draw_mark(d, slot, marks.get(index).copied().unwrap_or_default());
+        draw_mark(d, slot, item, marks.get(index).copied().unwrap_or_default());
         d.hit(id, index, slot, HitKind::Slot);
     }
 }
 
 /// Count at the bottom right, wear bar at the bottom, a lock frame, a veil when dimmed.
-pub(super) fn draw_mark(d: &mut Draw<'_, '_>, slot: Rect, mark: SlotMark) {
+pub(super) fn draw_mark(d: &mut Draw<'_, '_>, slot: Rect, item: Option<ItemId>, mark: SlotMark) {
     let theme = d.theme();
     let (text, shadow, accent, shade) = (
         theme.text.0,
@@ -124,7 +127,7 @@ pub(super) fn draw_mark(d: &mut Draw<'_, '_>, slot: Rect, mark: SlotMark) {
         theme.accent.0,
         theme.shade.0,
     );
-    draw_layers(d, icon_place(slot), mark.layers);
+    draw_layers(d, icon_place(slot), item, mark);
     if mark.locked {
         let inner = Rect::new(slot.x + 1, slot.y + 1, slot.w - 2, slot.h - 2);
         d.painter.bevel(inner, accent, accent);
@@ -175,7 +178,7 @@ pub(super) fn slots(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         let item = items.get(index).copied().flatten();
         let focused = d.is_focused(id, index);
         draw_slot(d, slot, item, focused, selected == Some(index));
-        draw_mark(d, slot, marks.get(index).copied().unwrap_or_default());
+        draw_mark(d, slot, item, marks.get(index).copied().unwrap_or_default());
         if !d.ctx.editing {
             d.hit(id, index, slot, HitKind::Slot);
         }
@@ -237,5 +240,5 @@ pub(super) fn carried(d: &mut Draw<'_, '_>, (x, y): (i32, i32), item: ItemId, ma
         d.painter
             .image(Rect::new(slot.x + 2, slot.y + 2, 16, 16), icon);
     }
-    draw_mark(d, slot, mark);
+    draw_mark(d, slot, Some(item), mark);
 }

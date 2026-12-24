@@ -25,6 +25,7 @@ mod inventory;
 pub mod launcher;
 mod lighting;
 mod look;
+mod menu_shot;
 mod mesh_scheduler;
 pub mod mesher;
 mod mining;

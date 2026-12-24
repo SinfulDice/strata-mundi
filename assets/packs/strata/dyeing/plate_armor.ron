@@ -1,0 +1,40 @@
+// Plates keep their metal: a crest, a tabard and bands of cloth take the dye.
+Dyeing(
+    swap: {"player_scarf": "dyed_skin", "armor_leather": "dyed_skin"},
+    colors: {
+        '1': ("dyed", 1),
+        '2': ("dyed", 2),
+        '3': ("dyed", 3),
+        'a': ("dyed_skin", 1),
+        'b': ("dyed_skin", 2),
+        'c': ("dyed_skin", 3),
+    },
+    skin: [
+        // Crest, and a band around the brow.
+        Drawing(at: (32, 9), rows: ["bcbcbcbcbcbcbcbcbcbc", "cbcbcbcbcbcbcbcbcbcb"]),
+        Drawing(at: (0, 9), rows: ["cbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcb"]),
+        // Tabard: chest, its bulge, back; then the waist.
+        Drawing(at: (6, 20), rows: ["cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba"]),
+        Drawing(at: (26, 25), rows: ["cbba", "cbba", "cbba", "cbba", "cbba", "cbba"]),
+        Drawing(at: (18, 20), rows: ["cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba", "cbba"]),
+        Drawing(at: (0, 31), rows: ["babababababababababababa"]),
+        // Shoulders, thighs, ankles.
+        Drawing(at: (24, 23), rows: ["cbcbcbcbcbcbcbcbcb"]),
+        Drawing(at: (38, 32), rows: ["cbcbcbcbcbcbcbcb"]),
+        Drawing(at: (16, 38), rows: ["babababababababa"]),
+    ],
+    items: [
+        Dyed(names: ["strata:iron_plate_helmet", "strata:gold_plate_helmet", "strata:diamond_plate_helmet"], icon: [
+            "................", "................", ".......32.......", "................", "................", "....33222221....", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................",
+        ]),
+        Dyed(names: ["strata:iron_plate_chestplate", "strata:gold_plate_chestplate", "strata:diamond_plate_chestplate"], icon: [
+            "................", "................", "................", "................", "................", "......3221......", "......3221......", "......3221......", "......3221......", "......3221......", "......3221......", "......2111......", "................", "................", "................", "................",
+        ]),
+        Dyed(names: ["strata:iron_plate_leggings", "strata:gold_plate_leggings", "strata:diamond_plate_leggings"], icon: [
+            "................", "................", "................", "....33222221....", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................", "................",
+        ]),
+        Dyed(names: ["strata:iron_plate_boots", "strata:gold_plate_boots", "strata:diamond_plate_boots"], icon: [
+            "................", "................", "................", "................", "................", "................", "....32....32....", "....21....21....", "................", "................", "................", "................", "................", "................", "................", "................",
+        ]),
+    ],
+)

@@ -125,3 +125,55 @@ fn layers_read_back_are_known_and_bounded() {
         ["Étoile (blanc)"]
     );
 }
+
+#[test]
+fn equipment_is_dyed_mixed_and_washed_with_the_rest_of_its_data_kept() {
+    let content = test_content();
+    let mut player = PlayerInventory::default();
+    let mut dye = |piece: ItemStack, dyes: [Option<(&str, u16)>; 2]| {
+        let mut grid = CraftGrid::loom();
+        grid.slots.slots[LOOM_BANNER] = Some(piece);
+        for (cell, dye) in [LOOM_DYE, LOOM_COPY].into_iter().zip(dyes) {
+            grid.slots.slots[cell] = dye.map(|(name, count)| stack(content, name, count));
+        }
+        let made = work(&mut grid, &mut player, None, Click::Primary);
+        let left = [LOOM_BANNER, LOOM_DYE, LOOM_COPY]
+            .map(|cell| grid.slots.get(cell).map_or(0, |stack| stack.count));
+        (made, player.cursor.take(), left)
+    };
+    let mut helmet = stack(content, "iron_plate_helmet", 1);
+    helmet.durability = Some(12);
+    let note = "strata:note".parse().unwrap();
+    (helmet.data).set(note, crate::inventory::DataValue::Int(7));
+    let names = |stack: &ItemStack| content.dye_stack_line(stack, "en").unwrap_or_default();
+
+    let (made, red, left) = dye(helmet.clone(), [Some(("red_dye", 3)), None]);
+    let red = red.unwrap();
+    assert_eq!((made, names(&red).as_str()), (1, "Dye: Red"));
+    assert_eq!((left, red.durability), ([0, 2, 0], Some(12)));
+    let (made, same, left) = dye(red.clone(), [Some(("red_dye", 1)), None]);
+    assert_eq!((made, same, left), (0, None, [1, 1, 0]), "already red");
+
+    let two = [Some(("blue_dye", 1)), Some(("red_dye", 1))];
+    let (_, purple, left) = dye(red.clone(), two);
+    let purple = purple.unwrap();
+    assert_eq!(
+        (names(&purple).as_str(), left),
+        ("Dye: Blue and Red", [0; 3])
+    );
+    let twice = [Some(("blue_dye", 1)), Some(("blue_dye", 1))];
+    let (_, blue, left) = dye(red, twice);
+    assert_eq!(
+        (names(&blue.unwrap()).as_str(), left),
+        ("Dye: Blue", [0, 0, 1])
+    );
+
+    let (made, washed, _) = dye(purple, [None, None]);
+    assert_eq!((made, washed), (1, Some(helmet.clone())));
+    assert_eq!(dye(helmet, [None, None]).0, 0, "nothing to wash");
+    let (made, ..) = dye(
+        stack(content, "iron_pickaxe", 1),
+        [Some(("red_dye", 1)), None],
+    );
+    assert_eq!(made, 0, "a pickaxe takes no dye");
+}

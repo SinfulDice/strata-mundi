@@ -6,7 +6,7 @@ use super::registry::{ItemId, Registry};
 use super::tint::{Tint, UNTINTED_ALPHA};
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
-use crate::texture::{HexColor, Rgba, RgbaImage};
+use crate::texture::{HexColor, Rgba, RgbaImage, srgb_to_linear};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -155,6 +155,12 @@ impl PaintDef {
             tint: Tint::from_factors(color.map(|c| c / PAINTED_GREY)),
         })
     }
+}
+
+/// What multiplies the grey of a skin to dye it, in linear light.
+pub fn dye_factors(color: [u8; 3]) -> [f32; 3] {
+    let grey = srgb_to_linear(PAINTED_GREY as u8);
+    color.map(|c| srgb_to_linear(c) / grey)
 }
 
 impl Paint {

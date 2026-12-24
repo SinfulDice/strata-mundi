@@ -11,6 +11,7 @@ mod container;
 mod cracks;
 mod describe;
 mod dye;
+mod dyeing;
 mod entity;
 mod equip_slot;
 mod facing;
@@ -51,7 +52,8 @@ pub use block::{
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
 pub(crate) use dye::MAX_LISTED;
-pub use dye::{Dye, Dyes, Paint, PaintDef};
+pub use dye::{Dye, Dyes, Paint, PaintDef, dye_factors};
+pub use dyeing::{DyedIcons, DyedItems, DyeingDef};
 pub use entity::{DroppedItemDef, DummyDef, EntityDef, EntityType, ModelBox, XpOrbDef};
 pub use equip_slot::EquipSlot;
 pub use facing::{FRONTS, Facing};
@@ -133,6 +135,8 @@ pub struct Content {
     pub grips: Grips,
     /// What worn items look like (`worn_looks/`).
     pub worn_looks: WornLooks,
+    /// The equipment that takes a dye, and what of its icon does (`dyeing/`).
+    pub dyed_icons: DyedIcons,
     pub translations: Translations,
     pub cinematics: BTreeMap<Identifier, Cinematic>,
     /// Day cycles and skies by dimension.
@@ -215,7 +219,8 @@ impl Content {
         let (block_defs, mut generated) = crate::families::load_families(packs, &dyes, &mut errors);
         let painted = std::mem::take(&mut generated.textures);
         let palette = textures::load_palette(&presentation, &mut errors);
-        let textures = TextureLibrary::load(&presentation, &palette, painted, &mut errors);
+        let (textures, icon_sources) =
+            TextureLibrary::load(&presentation, &palette, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
         let sounds = audio::load_sounds(&presentation, &mut errors);
         let presented = Presented {
@@ -226,7 +231,7 @@ impl Content {
         };
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
-        let skins = skins::load_skins(&presentation, &palette, &mut errors);
+        let (mut skins, skin_sources) = skins::load_skins(&presentation, &palette, &mut errors);
         let skin_maker = SkinMaker::load(&presentation, &palette, &mut errors);
         let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
         let entities = entity::load_entities(packs, &textures, &rigs, &mut errors);
@@ -244,7 +249,17 @@ impl Content {
             rigs: &rigs,
             skins: &skins,
         };
-        let worn_looks = WornLooks::load(&presentation, &models, &mut errors);
+        let mut worn_looks = WornLooks::load(&presentation, &models, &mut errors);
+        let pictures = dyeing::Pictures {
+            items: &items,
+            rigs: &rigs,
+            textures: &textures,
+            icons: &icon_sources,
+            skins: &skin_sources,
+            palette: &palette,
+        };
+        let dyed_icons =
+            dyeing::load_dyeing(packs, &pictures, (&mut skins, &mut worn_looks), &mut errors);
         let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
@@ -324,6 +339,7 @@ impl Content {
             rigs,
             grips,
             worn_looks,
+            dyed_icons,
             translations,
             cinematics,
             days,

@@ -181,6 +181,8 @@ pub struct SlotMark {
     pub dim: bool,
     /// Patterns of a banner, drawn over its icon.
     pub layers: LayerPlaces,
+    /// The colour laid over the part of its icon that takes a dye.
+    pub dye: Option<Rgba>,
 }
 
 /// One line of a `Log` widget.

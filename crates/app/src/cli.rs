@@ -1,11 +1,12 @@
 use clap::Parser;
 use std::path::PathBuf;
+use std::str::FromStr;
 use strata_client::avatar::PlayerPose;
 use strata_client::screenshot::SkinTab;
 use strata_client::settings::{GraphicsApi, Preset};
 use strata_client::view_camera::ViewMode;
 use strata_core::generation::WorldgenSettings;
-use strata_core::id::Identifier;
+use strata_core::id::{Identifier, InvalidIdentifier};
 
 /// Strata Mundi — voxel sandbox.
 #[derive(Debug, Clone, Parser)]
@@ -71,9 +72,14 @@ pub struct Args {
     #[arg(long, value_name = "ITEM")]
     pub hold_off: Option<Identifier>,
 
-    /// Screenshot, with `--view`: what they wear, separated by commas.
+    /// Screenshot, with `--view`: what they wear, separated by commas, each with its dyes
+    /// if any (`strata:leather_cap=strata:red+strata:blue`).
     #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
-    pub wear: Vec<Identifier>,
+    pub wear: Vec<Piece>,
+
+    /// Screenshot, with `--view`: what they show instead, as `--wear`.
+    #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
+    pub appear: Vec<Piece>,
 
     /// Screenshot, with `--view`: blocks from their eyes to the camera.
     #[arg(long, value_name = "BLOCKS")]
@@ -87,6 +93,15 @@ pub struct Args {
     /// Screenshot: draws the skin screen over the capture, on this tab.
     #[arg(long, value_name = "TAB", value_parser = parse_skin_tab)]
     pub skin_menu: Option<SkinTab>,
+
+    /// Screenshot: draws the inventory with `--wear` and `--appear` over the capture, or the
+    /// banner loom with `--lay` in its cells.
+    #[arg(long, value_name = "SCREEN", conflicts_with = "skin_menu")]
+    pub slots_menu: Option<SlotsMenu>,
+
+    /// Screenshot, with `--slots-menu loom`: what lies in its cells, as `--wear`.
+    #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
+    pub lay: Vec<Piece>,
 
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]
@@ -179,6 +194,34 @@ fn parse_numbers<T: std::str::FromStr, const N: usize>(text: &str) -> Result<[T;
     parts
         .try_into()
         .map_err(|_| format!("expected {N} comma-separated numbers"))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum SlotsMenu {
+    Inventory,
+    Looks,
+    Loom,
+}
+
+/// An item and its dyes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Piece {
+    pub item: Identifier,
+    pub dyes: Vec<Identifier>,
+}
+
+impl FromStr for Piece {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, String> {
+        let (item, dyes) = text.split_once('=').unwrap_or((text, ""));
+        let parse = |id: &str| id.parse().map_err(|e: InvalidIdentifier| e.to_string());
+        let dyes = dyes.split('+').filter(|dye| !dye.is_empty());
+        Ok(Self {
+            item: parse(item)?,
+            dyes: dyes.map(parse).collect::<Result<_, _>>()?,
+        })
+    }
 }
 
 fn parse_skin_tab(text: &str) -> Result<SkinTab, String> {

@@ -8,6 +8,9 @@ tag-strata-banners = ANY FLAG
 ui-loom-help = FLAG, COLOR DUST, PICK A SHAEP. 6 MAX. PLAIN FLAG SAEM COLOR UNDR DEM = COPY CAT.
 ui-loom-full = FLAG HAZ 6 ALREDDY. IZ FULL.
 ui-loom-copy = TAKE TEH COPY CAT. ONLY PLAIN FLAG GOEZ.
+ui-loom-dye = PUT CLOTHEZ AN 1 COLOR DUST, OR 2 2 MIX DEM. NO DUST = BATH TIEM, COLOR GOEZ AWAY.
+dyed-line = COLOR: { $first }
+dyed-two-line = COLOR: { $first } AN { $second }
 advancement-strata-first_banner = I HAZ A FLAG
 advancement-strata-first_banner-hint = AT FLAG WEEVR, PUT A SHAEP ON FLAG WIF COLOR DUST.
 banner-pattern-strata-stripe = LINE UP DOWN ({ $color })

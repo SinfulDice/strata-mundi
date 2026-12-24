@@ -72,6 +72,7 @@ impl SlotsModel<'_> {
             locked: area == Area::Player && self.inventory.inventory().is_locked(index),
             dim: searched_out || stack.is_broken(),
             layers: self.content.stack_layers(stack),
+            dye: self.content.dyed_color(stack),
         }
     }
 
@@ -104,11 +105,13 @@ impl SlotsModel<'_> {
             text.push_str(&line);
         }
         let banner = self.content.banner_stack_lines(stack, self.language);
+        let dye = self.content.dye_stack_line(stack, self.language);
         for line in (self
             .content
             .book_stack_lines(stack, self.language)
             .into_iter())
         .chain(banner)
+        .chain(dye)
         {
             text.push('\n');
             text.push_str(&line);
@@ -244,6 +247,7 @@ impl ScreenModel for SlotsModel<'_> {
         let mark = SlotMark {
             count: carried.count,
             layers: self.content.stack_layers(carried),
+            dye: self.content.dyed_color(carried),
             ..SlotMark::default()
         };
         Some((carried.item, mark))

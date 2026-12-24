@@ -1443,3 +1443,22 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Aperçu** sans équipement, dessiné par le processeur ; il ne tourne pas seul avec « Réduire les effets caméra ».
 - **`skins/player.ron`** reste une recette à part, qui répète la frange et la tenue de voyage : un pack peut remplacer l'une sans l'autre.
 - **Captures** : `--skin <image|nombre>` et `--skin-menu <choose|editor>`, images d'essai dans `docs/captures/skins/`.
+
+## D165 — Emplacements d'apparence (v0.4, jalon 2d)
+
+- **Cinq emplacements** (tête, buste, jambes, pieds, cape), slots 47 à 51 de l'inventaire du joueur. Ils sont lus par `PlayerInventory::seen` seulement : statistiques, ensembles, poids et usure ne regardent que ce qui est porté, sans exception à écrire.
+- **Pas pour le sac, la ceinture ni le collier** : un sac posé là cacherait son contenu, les deux autres sont trop petits. On peut les **masquer**, comme les cinq autres (`hidden`, gardé dans la sauvegarde).
+- **L'objet y est rangé pour de vrai** : mêmes clics, mêmes contrôles et même règle du monde à la mort que l'équipement (gardé, au sol ou en tombe). Une pièce cassée posée là se voit quand même ; Maj-clic la remet dans le sac, jamais dans l'équipement.
+- **Anciennes tombes** : elles rangeaient leurs objets en vrac juste après l'emplacement 46. La tombe note maintenant le nombre d'emplacements du joueur (`strata:slots`, 47 si absent), sinon ces objets seraient arrivés dans l'apparence.
+- **Panneau** ouvert par « Tenue », à gauche de l'inventaire et fermé par défaut.
+
+## D166 — Teindre l'équipement (v0.4, jalon 2d)
+
+- **Au métier à bannières** : il prend déjà « un objet et une teinture » et montre le résultat ; ses trois cases suffisent (pièce, teinture, seconde teinture à mélanger). Une station de plus n'apporterait rien ; la table d'artisanat n'aurait pas montré la couleur avant de payer.
+- **Prix** : une ou deux teintures. Retirer la couleur est gratuit : la teinture est perdue, l'essai ne doit pas coûter la pièce.
+- **La pile garde les noms des teintures**, triés et sans doublon (`strata:dye`), pas une couleur : bleu et rouge donnent le même objet que rouge et bleu, et un pack qui change une teinture change l'équipement déjà teint. Couleurs différentes : pas d'empilement (règle générale des données). L'enclume clone la pile, donc la couleur survit à l'amélioration et à la réparation.
+- **Mélange** : moyenne quadratique, plus claire et plus proche de l'œil que la moyenne simple.
+- **Un client créatif** ne peut poser qu'une couleur que le métier aurait donnée (teintures connues, triées, deux au plus, sur un objet qui se teint).
+- **`dyeing/`**, 38e catégorie de pack : les rampes qui prennent la couleur (cuir, tissu et laine entiers), ou des bandes de tissu peintes par-dessus (mailles : baudrier ; plates : tabard et cimier). Le métal reste donc reconnaissable. Le jeu en tire au chargement une peau grise et un calque d'icône ; un pixel d'alpha 254 n'est jamais teint (règle des blocs peints, reprise dans `creature.wgsl` et `rig::draw`). Une image PNG d'un pack est mise en gris en entier, faute de rampes.
+- **Pas teints** : l'objet tenu en main et l'objet tombé au sol, dont le message ne porte que le numéro de l'objet. Ramassé, il a sa couleur.
+- **Captures** : `--wear objet=teinture+teinture`, `--appear`, `--slots-menu <inventory|looks|loom>` et `--lay`.

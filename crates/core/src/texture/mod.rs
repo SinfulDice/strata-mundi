@@ -16,7 +16,8 @@ mod skin;
 mod sprite;
 
 pub use art::ArtLayer;
-pub use color::{HexColor, Palette, PaletteFile, Ramp, parse_hex};
+pub use color::{HexColor, Palette, PaletteFile, Ramp, linear_to_srgb, parse_hex, srgb_to_linear};
+pub(crate) use generate::compose;
 pub use generate::{Generated, Source, generate, seed_of, upscale};
 pub use image::{Rgba, RgbaImage};
 pub(crate) use isometric::shaded;

@@ -47,8 +47,8 @@ impl ClientInventory {
     }
 
     /// What shows on the player.
-    pub fn seen_worn(&self) -> SeenWorn {
-        (self.inventory.seen()).map(|stack| stack.map(|stack| stack.item.into()))
+    pub fn seen_worn(&self, content: &Content) -> SeenWorn {
+        (self.inventory.seen()).map(|stack| stack.map(|stack| content.seen_item(stack)))
     }
 
     /// Counts and locks of the first `count` slots (the hotbar), for drawing.
@@ -62,6 +62,7 @@ impl ClientInventory {
                     locked: self.inventory.is_locked(index),
                     dim: stack.is_some_and(ItemStack::is_broken),
                     layers: stack.map_or_else(Default::default, |s| content.stack_layers(s)),
+                    dye: stack.and_then(|s| content.dyed_color(s)),
                 }
             })
             .collect()

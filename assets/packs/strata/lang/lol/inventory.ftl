@@ -25,7 +25,7 @@ ui-look-back = BAG
 ui-look-shown = { $piece }: YA
 ui-look-hidden = { $piece }: NOPE
 ui-look-slot = { $piece }: CLOVEZ HERE = WUT UDDER CATZ SEE. NO UDDER MAGIK.
-ui-look-help = CLOVEZ HERE = WUT UDDER CATZ SEE. NO SHIELDY, NO SCRATCHIEZ.
+ui-look-help = CLOVEZ HERE = WUT CATZ SEE. NO SHIELDY, NO SCRATCHIEZ.
 ui-craft-arrow = =>
 ui-craft-learned = NEW HOW 2 MAEK: { $item }
 ui-craft-hint = DEZ STUFFZ LIEK EACH OTHR…

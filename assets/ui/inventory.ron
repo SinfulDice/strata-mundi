@@ -6,7 +6,8 @@
 // result, in the bench's own arrangement (`layout` of its `benches/` file) and colour (bands); with a container open, the container
 // (or the furnace: input, fuel and its flame, the arrow, output, upgrade slots) on top, a tall chest scrolled by
 // rows, its upgrade slots and filter in a panel beside the window; an open bag's crafting grid and tank in a
-// panel on the other side. The player's slots are always below. Slots
+// panel on the other side, where the appearance panel also opens (what is seen of each
+// piece worn, and whether it is). The player's slots are always below. Slots
 // take clicks (the help below gives way to the crafting hint or the recipe learnt): left takes or puts, right halves or puts one, shift-click sends across
 // (on the result: crafts as many as fit), double-click gathers, middle click (L1) locks.
 Screen(
@@ -210,20 +211,20 @@ Screen(
             Panel(
                 id: "window_wardrobe",
                 anchor: Center,
-                at: (-148, 0),
-                size: (92, 238),
+                at: (-149, 0),
+                size: (98, 238),
                 children: [
                     Label(id: "wardrobe_title", anchor: TopLeft, at: (6, 4), text: "ui-look-title"),
                     SlotGrid(id: "looks", anchor: TopLeft, at: (5, 16), columns: 1, rows: 5),
-                    Button(id: "ui-look-head", anchor: TopLeft, at: (27, 19), size: (60, 14), text: "@ui-look-head"),
-                    Button(id: "ui-look-chest", anchor: TopLeft, at: (27, 39), size: (60, 14), text: "@ui-look-chest"),
-                    Button(id: "ui-look-legs", anchor: TopLeft, at: (27, 59), size: (60, 14), text: "@ui-look-legs"),
-                    Button(id: "ui-look-feet", anchor: TopLeft, at: (27, 79), size: (60, 14), text: "@ui-look-feet"),
-                    Button(id: "ui-look-cloak", anchor: TopLeft, at: (27, 99), size: (60, 14), text: "@ui-look-cloak"),
-                    Button(id: "ui-look-back", anchor: TopLeft, at: (5, 120), size: (82, 14), text: "@ui-look-back"),
-                    Button(id: "ui-look-belt", anchor: TopLeft, at: (5, 136), size: (82, 14), text: "@ui-look-belt"),
-                    Button(id: "ui-look-amulet", anchor: TopLeft, at: (5, 152), size: (82, 14), text: "@ui-look-amulet"),
-                    Label(id: "wardrobe_help", anchor: TopLeft, at: (6, 170), text: "ui-look-help", dim: true, wrap: Some(80)),
+                    Button(id: "ui-look-head", anchor: TopLeft, at: (27, 19), size: (66, 14), text: "@ui-look-head"),
+                    Button(id: "ui-look-chest", anchor: TopLeft, at: (27, 39), size: (66, 14), text: "@ui-look-chest"),
+                    Button(id: "ui-look-legs", anchor: TopLeft, at: (27, 59), size: (66, 14), text: "@ui-look-legs"),
+                    Button(id: "ui-look-feet", anchor: TopLeft, at: (27, 79), size: (66, 14), text: "@ui-look-feet"),
+                    Button(id: "ui-look-cloak", anchor: TopLeft, at: (27, 99), size: (66, 14), text: "@ui-look-cloak"),
+                    Button(id: "ui-look-back", anchor: TopLeft, at: (5, 120), size: (88, 14), text: "@ui-look-back"),
+                    Button(id: "ui-look-belt", anchor: TopLeft, at: (5, 136), size: (88, 14), text: "@ui-look-belt"),
+                    Button(id: "ui-look-amulet", anchor: TopLeft, at: (5, 152), size: (88, 14), text: "@ui-look-amulet"),
+                    Label(id: "wardrobe_help", anchor: TopLeft, at: (6, 170), text: "ui-look-help", dim: true, wrap: Some(86)),
                 ],
             ),
         ]),

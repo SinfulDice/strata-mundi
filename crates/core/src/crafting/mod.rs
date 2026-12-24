@@ -10,7 +10,9 @@ mod matching;
 mod plan;
 mod recipe;
 
-pub use banner_loom::{LOOM_BANNER, LOOM_COPY, LOOM_DYE, loom_choices, loom_result, take_loom};
+pub use banner_loom::{
+    LOOM_BANNER, LOOM_COPY, LOOM_DYE, holds_gear, loom_choices, loom_result, take_loom,
+};
 pub use bench::{
     BENCH_CELLS, BENCH_SIDE, BenchRecipe, Benches, bench_result, can_lay, fill_bench, take_bench,
 };

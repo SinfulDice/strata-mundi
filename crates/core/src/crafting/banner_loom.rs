@@ -1,14 +1,16 @@
 //! The banner loom: a banner, a dye, and a pattern chosen in the list give the banner one
-//! more layer; a plain banner of the same colour laid beside takes a copy instead.
+//! more layer; a plain banner of the same colour laid beside takes a copy instead. It also
+//! dyes equipment: one dye or two mixed, or none to wash the colour out.
 
 use super::{into_cursor, into_inventory};
 use crate::banner::{BannerLayer, Banners, MAX_BANNER_LAYERS};
+use crate::dye_mix::DyeMix;
 use crate::inventory::ItemRules;
 use crate::inventory::{Click, CraftGrid, ItemStack, Window, clear_empty};
 
 pub const LOOM_BANNER: usize = 0;
 pub const LOOM_DYE: usize = 1;
-/// A plain banner, to copy the first one on.
+/// A plain banner, to copy the first one on; for equipment, a second dye.
 pub const LOOM_COPY: usize = 2;
 /// Banners made in one shift click at most.
 const MAX_REPEATS: u32 = 64;
@@ -24,10 +26,30 @@ pub fn loom_choices(banners: &Banners, grid: &CraftGrid) -> Vec<(u16, ItemStack)
 
 /// What taking the result gives now.
 pub fn loom_result(banners: &Banners, grid: &CraftGrid, choice: Option<u16>) -> Option<ItemStack> {
+    if holds_gear(banners, grid) {
+        return dyed(banners, grid);
+    }
     if grid.slots.get(LOOM_COPY).is_some() {
         return copied(banners, grid);
     }
     layered(banners, grid, choice?)
+}
+
+/// Whether what lies in the first cell is to be dyed.
+pub fn holds_gear(banners: &Banners, grid: &CraftGrid) -> bool {
+    let laid = grid.slots.get(LOOM_BANNER);
+    laid.is_some_and(|stack| banners.is_gear(stack.item))
+}
+
+/// The piece laid in the colour of the dyes laid; nothing if it would not change.
+fn dyed(banners: &Banners, grid: &CraftGrid) -> Option<ItemStack> {
+    let piece = grid.slots.get(LOOM_BANNER)?;
+    let laid = [LOOM_DYE, LOOM_COPY].map(|cell| grid.slots.get(cell));
+    let dyes = laid.into_iter().flatten();
+    let dyes: Option<Vec<_>> = dyes.map(|s| banners.dye_of(s.item).cloned()).collect();
+    let mix = DyeMix::new(dyes?);
+    let changes = mix != DyeMix::read_from(&piece.data);
+    changes.then(|| with_layers(piece, |stack| mix.write_to(&mut stack.data)))
 }
 
 fn copied(banners: &Banners, grid: &CraftGrid) -> Option<ItemStack> {
@@ -89,18 +111,24 @@ pub fn take_loom(
         if !placed {
             break;
         }
-        consume(window);
+        consume(window, banners);
         times += 1;
     }
     times
 }
 
-/// Copying uses the plain banner only; a layer uses the banner and the dye.
-fn consume(window: &mut Window<'_>) {
+/// Copying uses the plain banner only; a layer uses the banner and the dye; dyeing uses
+/// everything laid, but one dye put twice only once.
+fn consume(window: &mut Window<'_>, banners: &Banners) {
     let Some(grid) = window.craft.as_deref_mut() else {
         return;
     };
+    let dyeing = holds_gear(banners, grid);
+    let item = |cell| grid.slots.get(cell).map(|stack| stack.item);
+    let twice = item(LOOM_DYE) == item(LOOM_COPY);
     let used: &[usize] = match grid.slots.get(LOOM_COPY) {
+        _ if dyeing && twice => &[LOOM_BANNER, LOOM_DYE],
+        _ if dyeing => &[LOOM_BANNER, LOOM_DYE, LOOM_COPY],
         Some(_) => &[LOOM_COPY],
         None => &[LOOM_BANNER, LOOM_DYE],
     };

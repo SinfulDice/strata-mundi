@@ -308,5 +308,8 @@ fn a_tint_reaches_the_card() {
         seen.tint = Some([255, 0, 0]);
     }
     avatar.advance(&content, &now, DT);
-    assert_eq!(avatar.outfits[0].layers()[0].tint, [1.0, 0.0, 0.0]);
+    let hood = avatar.outfits[0].layers()[0];
+    assert_eq!(hood.tint, strata_core::content::dye_factors([255, 0, 0]));
+    let skin = content.skins.identifier(hood.skin).unwrap();
+    assert!(skin.name().starts_with("dyed__"), "{skin}");
 }

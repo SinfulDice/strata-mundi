@@ -14,6 +14,7 @@ pub mod coords;
 pub mod crafting;
 pub mod dimension;
 pub mod discovery;
+pub mod dye_mix;
 pub mod experience;
 pub mod families;
 pub mod files;

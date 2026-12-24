@@ -19,7 +19,7 @@ const BACKGROUND: Rgba = Rgba([0x26, 0x26, 0x2b, 255]);
 const SCENE_SIZE: (u32, u32) = (TILE * COLUMNS + GAP * (COLUMNS - 1), 540);
 
 pub fn write_texture_sheet(
-    content: &Content,
+    content: &std::sync::Arc<Content>,
     preview: &mut ClientWorld,
     path: &Path,
 ) -> Result<(), ScreenshotError> {

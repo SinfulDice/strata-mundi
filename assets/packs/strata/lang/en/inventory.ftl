@@ -25,7 +25,7 @@ ui-look-back = Bag
 ui-look-shown = { $piece }: yes
 ui-look-hidden = { $piece }: no
 ui-look-slot = { $piece }: a piece laid here shows instead of the one you wear, and changes nothing else.
-ui-look-help = A piece laid here shows instead of the one you wear. It neither protects nor wears out.
+ui-look-help = A piece laid here is seen instead of yours. No protection, no wear.
 ui-craft-arrow = =>
 ui-craft-learned = New recipe learnt: { $item }
 ui-craft-hint = These items seem to go together…

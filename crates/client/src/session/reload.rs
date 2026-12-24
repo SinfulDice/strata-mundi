@@ -49,7 +49,7 @@ impl Session {
         self.renderer = renderer;
         self.post = post;
         self.table = Arc::new(BlockTable::from_content(&content));
-        self.content = Arc::new(content);
+        self.content = content;
         self.screens.replace_assets(ui, atlas, ui_pipeline);
         self.show_skin();
         self.screens.available_packs = self.launcher.resource_packs();
