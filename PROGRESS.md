@@ -24,6 +24,8 @@
   - [x] J3a-bis — Corrections de la revue de J3a : flottaison, sortie des murs, sauvegarde (D169)
   - [x] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA (D170 à D172)
 - [ ] J4 — IA comportementale
+  - [ ] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
+  - [ ] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + touche)
 - [ ] J5 — Apparition
 - [ ] J6 — Animaux
 - [ ] J7 — Familiers combattants
