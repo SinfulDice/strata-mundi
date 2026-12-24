@@ -275,3 +275,15 @@ fn a_file_painted_over_shows_once_chosen_again() {
     assert_eq!(worn(false).unwrap(), first.as_bytes());
     assert_eq!(worn(true).unwrap(), second.as_bytes());
 }
+
+#[test]
+fn a_crowded_folder_lists_the_first_names() {
+    let folder = Folder::new("crowded");
+    for n in (0..520).rev() {
+        folder.put(&format!("{n:03}.png"), b"");
+    }
+    let names = SkinFolder::new(folder.0.clone()).list();
+    assert_eq!(names.len(), 500);
+    let expected = (0..500).map(|n| format!("{n:03}.png"));
+    assert!(names.into_iter().eq(expected));
+}

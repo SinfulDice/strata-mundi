@@ -56,9 +56,16 @@ impl SkinFolder {
             .filter(|entry| entry.path().is_file())
             .filter_map(|entry| entry.file_name().into_string().ok())
             .filter(|name| is_png(name))
-            .take(MAX_FILES)
             .collect();
         names.sort_by_key(|name| name.to_lowercase());
+        if names.len() > MAX_FILES {
+            let left_out = names.len() - MAX_FILES;
+            tracing::warn!(
+                left_out,
+                "too many skins in the folder: the first ones are listed"
+            );
+            names.truncate(MAX_FILES);
+        }
         names
     }
 
