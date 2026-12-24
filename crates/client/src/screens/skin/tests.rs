@@ -269,3 +269,23 @@ fn the_portrait_turns_until_it_is_turned_by_hand() {
     assert_eq!(game.state().yaw(), turned);
     assert!((turned - 180.0).abs() <= TURN_STEP);
 }
+
+#[test]
+fn the_names_of_parts_and_colours_fit_between_their_arrows() {
+    let game = fixture(SkinTab::Editor);
+    let maker = &game.content.skin_maker;
+    let mut names: Vec<String> = SkinPartKind::ALL
+        .into_iter()
+        .flat_map(|kind| maker.parts(kind))
+        .map(|part| part.id.translation_key("skin-part"))
+        .collect();
+    let areas = maker.all_areas().iter();
+    names.extend(areas.map(|area| area.id.translation_key("skin-color")));
+    for language in strata_core::lang::LANGUAGES {
+        for key in &names {
+            let text = game.content.translations.text(language, key);
+            let width = game.atlas.font.width(&text);
+            assert!(width <= 56, "{language}: {width} for {text}");
+        }
+    }
+}
