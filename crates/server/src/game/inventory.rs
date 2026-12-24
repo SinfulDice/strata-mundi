@@ -132,6 +132,9 @@ impl Game {
             InventoryRequest::ToggleLock(index) => {
                 self.with_inventory(|inventory, _| inventory.toggle_lock(usize::from(index)));
             }
+            InventoryRequest::HidePiece { piece, hidden } => {
+                self.with_inventory(|inventory, _| inventory.hide(piece, hidden));
+            }
             InventoryRequest::QuickDeposit => {
                 self.with_bag_pinned(|game| game.quick_deposit(loader))
             }

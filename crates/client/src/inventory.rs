@@ -2,7 +2,7 @@ use crate::ui::SlotMark;
 use std::sync::Arc;
 use strata_core::content::{Content, Item, ItemId, Registry};
 use strata_core::inventory::{
-    Area, Click, HOTBAR, ItemStack, PlayerInventory, SEEN_SLOTS, SlotRef, SortOrder, worn_slots,
+    Area, Click, HOTBAR, ItemStack, PlayerInventory, SlotRef, SortOrder, worn_slots,
 };
 use strata_core::upgrade::{ItemStats, StatsCache, max_durability};
 use strata_core::worn::{Equipment, WornCache, worn_stats};
@@ -46,13 +46,9 @@ impl ClientInventory {
         self.inventory.slots.get(index)
     }
 
-    /// What shows on the player, a broken piece has
-    /// fallen apart.
+    /// What shows on the player.
     pub fn seen_worn(&self) -> SeenWorn {
-        SEEN_SLOTS.map(|slot| {
-            let stack = self.stack(slot?).filter(|stack| !stack.is_broken());
-            stack.map(|stack| stack.item.into())
-        })
+        (self.inventory.seen()).map(|stack| stack.map(|stack| stack.item.into()))
     }
 
     /// Counts and locks of the first `count` slots (the hotbar), for drawing.

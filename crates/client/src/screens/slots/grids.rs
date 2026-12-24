@@ -4,7 +4,7 @@
 use super::SlotsModel;
 use strata_core::cooking::{FURNACE_FUEL, FURNACE_INPUT, FURNACE_OUTPUT};
 use strata_core::inventory::{
-    ACCESSORIES, ARMOR, Area, BACK, HOTBAR, ItemStack, MAIN, OFFHAND, SlotRef,
+    ACCESSORIES, ARMOR, Area, BACK, HOTBAR, ItemStack, LOOKS, MAIN, OFFHAND, SlotRef,
 };
 
 /// Where the slots of a grid are: the area and its slots (the open container's grids
@@ -16,6 +16,7 @@ fn grid(id: &str) -> Option<(Area, std::ops::Range<usize>)> {
         "armor" => (Area::Player, ARMOR),
         "offhand" => (Area::Player, OFFHAND..OFFHAND + 1),
         "accessories" => (Area::Player, ACCESSORIES),
+        "looks" => (Area::Player, LOOKS),
         "back" => (Area::Player, BACK..BACK + 1),
         "furnace_input" => (Area::Open, FURNACE_INPUT..FURNACE_INPUT + 1),
         "furnace_fuel" => (Area::Open, FURNACE_FUEL..FURNACE_FUEL + 1),

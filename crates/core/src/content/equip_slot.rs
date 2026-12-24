@@ -26,6 +26,8 @@ impl EquipSlot {
         Self::Belt,
         Self::Cloak,
     ];
+    /// Pieces that may show another item instead, in the order of the look slots.
+    pub const LOOKS: [Self; 5] = [Self::Head, Self::Chest, Self::Legs, Self::Feet, Self::Cloak];
     /// Those seen on who wears them, from the skin outwards.
     pub const SEEN: [Self; 8] = [
         Self::Legs,

@@ -230,3 +230,42 @@ fn an_unknown_piece_hides_the_protection_total_and_its_uses() {
     let cap_tip = model.tooltip("armor", 0).unwrap();
     assert!(cap_tip.contains("Uses:"), "{cap_tip}");
 }
+
+#[test]
+fn the_appearance_panel_opens_names_its_slots_and_hides_pieces() {
+    let content = content();
+    let cap = item(&content, "strata:leather_cap");
+    let mut inventory = PlayerInventory::default();
+    inventory.slots.slots[strata_core::inventory::LOOKS.start] =
+        Some(ItemStack::new(cap, 1, &content.items));
+    inventory.hide(strata_core::content::EquipSlot::Belt, true);
+    let mut hotbar = ClientInventory::default();
+    hotbar.restore(inventory);
+    let (mut state, mut effects) = (SlotsState::default(), Vec::new());
+    let mut model = SlotsModel {
+        knowledge: &Default::default(),
+        state: &mut state,
+        inventory: &mut hotbar,
+        container: None,
+        crafting: None,
+        levels: None,
+        effects: &mut effects,
+        content: &content,
+        language: "en",
+    };
+    assert!(!model.shown("wardrobe_side"));
+    model.activate("look_open", 0);
+    assert!(model.shown("wardrobe_side"));
+    assert_eq!(model.items("looks"), [Some(cap), None, None, None, None]);
+    assert!(model.tooltip("looks", 4).unwrap().starts_with("Cloak"));
+    assert_eq!(model.text("ui-look-head").unwrap(), "Head: yes");
+    assert_eq!(model.text("ui-look-belt").unwrap(), "Belt: no");
+    model.activate("ui-look-head", 0);
+    model.activate("ui-look-belt", 0);
+    let asked = |piece, hidden| InventoryRequest::HidePiece { piece, hidden };
+    use strata_core::content::EquipSlot::{Belt, Head};
+    assert_eq!(
+        hotbar.take_requests(),
+        [asked(Head, true), asked(Belt, false)]
+    );
+}

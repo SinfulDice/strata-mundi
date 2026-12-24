@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use strata_core::book::MAX_PAGES;
-use strata_core::content::{BlockId, ItemId, RecipeId};
+use strata_core::content::{BlockId, EquipSlot, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{Area, Click, Container, ItemStack, SlotRef, SortOrder};
 
@@ -25,6 +25,11 @@ pub enum InventoryRequest {
         language: String,
     },
     ToggleLock(u16),
+    /// Shows or hides a piece worn (looks only).
+    HidePiece {
+        piece: EquipSlot,
+        hidden: bool,
+    },
     /// Unlocked main-slot stacks go into the chests around that already hold such items.
     QuickDeposit,
     /// Creative only: put any stack in a slot (or empty it).

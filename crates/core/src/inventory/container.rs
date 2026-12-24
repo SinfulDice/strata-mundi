@@ -1,8 +1,8 @@
+use super::looks::slot_look;
 use super::stack::{ItemRules, ItemStack, clear_empty};
 use crate::content::{EquipSlot, ItemId};
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
-use std::sync::LazyLock;
 
 pub const HOTBAR: Range<usize> = 0..9;
 pub const MAIN: Range<usize> = 9..36;
@@ -14,17 +14,12 @@ pub const OFFHAND: usize = 40;
 pub const ACCESSORIES: Range<usize> = 41..46;
 /// The backpack worn on the back; saves from before it have 46 slots and get it empty.
 pub const BACK: usize = 46;
-pub const PLAYER_SLOTS: usize = 47;
+pub const PLAYER_SLOTS: usize = 52;
 
 /// The slots whose stack is worn: armour, then accessories.
 pub fn worn_slots() -> impl Iterator<Item = usize> + Clone {
     ARMOR.chain(ACCESSORIES)
 }
-
-/// The slots whose stack is seen on the player, in the order of `EquipSlot::SEEN`.
-pub static SEEN_SLOTS: LazyLock<[Option<usize>; EquipSlot::SEEN.len()]> = LazyLock::new(|| {
-    EquipSlot::SEEN.map(|piece| (0..PLAYER_SLOTS).find(|&slot| slot_equip(slot) == Some(piece)))
-});
 
 /// The kind of piece slot `index` takes, for armour and accessory slots.
 pub fn slot_equip(index: usize) -> Option<EquipSlot> {
@@ -171,8 +166,8 @@ impl Container {
     }
 }
 
-/// The player's 47 slots (hotbar, main, armour, off hand, accessories, back), the selected hotbar slot,
-/// the locked slots and the stack carried under the pointer while a screen is open.
+/// The player's 52 slots (hotbar, main, armour, off hand, accessories, back, looks), the
+/// selected hotbar slot, the locked slots and the stack carried under the pointer while a screen is open.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlayerInventory {
     pub slots: Container,
@@ -181,6 +176,9 @@ pub struct PlayerInventory {
     pub locked: Vec<bool>,
     pub selected: u8,
     pub cursor: Option<ItemStack>,
+    /// Pieces the player chose not to show.
+    #[serde(default)]
+    pub hidden: Vec<EquipSlot>,
 }
 
 impl Default for PlayerInventory {
@@ -190,6 +188,7 @@ impl Default for PlayerInventory {
             locked: vec![false; PLAYER_SLOTS],
             selected: 0,
             cursor: None,
+            hidden: Vec::new(),
         }
     }
 }
@@ -221,10 +220,10 @@ impl PlayerInventory {
         lockable
     }
 
-    /// Whether `stack` may lie in slot `index` (armour and accessory slots take only
-    /// their piece).
+    /// Whether `stack` may lie in slot `index` (armour, accessory and look slots take
+    /// only their piece).
     pub fn accepts(index: usize, stack: &ItemStack, rules: &impl ItemRules) -> bool {
-        match slot_equip(index) {
+        match slot_equip(index).or_else(|| slot_look(index)) {
             Some(equip) => rules.equip(stack.item) == Some(equip),
             None => index < PLAYER_SLOTS,
         }
@@ -265,5 +264,8 @@ impl PlayerInventory {
         self.slots.slots.resize(PLAYER_SLOTS, None);
         self.locked.resize(PLAYER_SLOTS, false);
         self.selected = self.selected.min(HOTBAR.end as u8 - 1);
+        for piece in std::mem::take(&mut self.hidden) {
+            self.hide(piece, true);
+        }
     }
 }

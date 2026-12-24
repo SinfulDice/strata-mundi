@@ -36,6 +36,8 @@ pub struct SlotsState {
     pub filter_choice: usize,
     /// The portrait of the player shows their back.
     pub from_behind: bool,
+    /// The appearance panel is open.
+    pub looks: bool,
 }
 
 pub struct SlotsModel<'a> {
@@ -209,7 +211,7 @@ impl ScreenModel for SlotsModel<'_> {
                 None => self.block_title(open.block),
             }),
             "tank_contents" => self.tank_text(),
-            _ => None,
+            _ => self.look_text(id),
         }
     }
 
@@ -306,6 +308,7 @@ impl ScreenModel for SlotsModel<'_> {
             "anvil_scroll" => self.upgrades_scroll(),
             "cut_scroll" => self.cut_most_rows() > 0,
             "player_side" | "look_side" => !open && station.is_none(),
+            "wardrobe_side" => self.state.looks && !open && station.is_none(),
             "crafting" => self.crafting.is_some(),
             _ => true,
         }
@@ -335,10 +338,12 @@ impl ScreenModel for SlotsModel<'_> {
             "filter_next" => self.next_filter(),
             "filter_mode" => self.toggle_filter_mode(),
             "look_turn" => self.state.from_behind = !self.state.from_behind,
+            "look_open" => self.state.looks = !self.state.looks,
             "tank" => self.inventory.request(InventoryRequest::Tank),
             "book" => self
                 .effects
                 .push(Effect::Push(Menu::Journal(JournalState::for_grid()))),
+            _ if self.toggle_look(id) => {}
             _ => {
                 self.press(id, index, SlotPress::Click(Click::Primary));
             }
@@ -383,7 +388,11 @@ impl SlotsModel<'_> {
 }
 
 mod grids;
+mod looks;
 mod protection;
+
+#[cfg(test)]
+pub use looks::translation_keys;
 
 #[cfg(test)]
 mod tests;

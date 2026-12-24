@@ -5,6 +5,7 @@ use super::container::{
     BACK, Container, HOTBAR, MAIN, OFFHAND, PLAYER_SLOTS, PlayerInventory, slot_equip, worn_slots,
 };
 use super::craft_grid::CraftGrid;
+use super::looks::slot_look;
 use super::stack::{ItemRules, ItemStack, clear_empty};
 use serde::{Deserialize, Serialize};
 
@@ -232,6 +233,7 @@ impl Window<'_> {
         let player = &mut *self.player;
         let worn = worn_slots().chain([BACK]).find(|&index| {
             slot_equip(from).is_none()
+                && slot_look(from).is_none()
                 && PlayerInventory::accepts(index, &stack, rules)
                 && player.slots.get(index).is_none()
         });

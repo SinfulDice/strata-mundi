@@ -19,6 +19,8 @@ use strata_protocol::commands::Feedback;
 /// Who a gravestone belongs to. One local player for now; multiplayer (v1.0) names its
 /// players.
 const LOCAL_PLAYER: &str = "local";
+/// Slots saved in gravestones from before they told how many the player had.
+const OLD_SLOTS: i64 = 47;
 /// How far around the place of death a free cell is looked for, in blocks.
 const SEARCH_RADIUS: i32 = 2;
 
@@ -28,6 +30,11 @@ fn owner_key() -> Identifier {
 
 fn experience_key() -> Identifier {
     strata_core::survival::engine("experience")
+}
+
+/// How many of its first cells were slots of the player; the others held loose stacks.
+fn slots_key() -> Identifier {
+    strata_core::survival::engine("slots")
 }
 
 impl Game {
@@ -69,6 +76,7 @@ impl Game {
         let data = &mut entity.data.0;
         data.insert(owner_key(), DataValue::Text(LOCAL_PLAYER.to_owned()));
         data.insert(experience_key(), DataValue::Int(i64::from(points)));
+        data.insert(slots_key(), DataValue::Int(PLAYER_SLOTS as i64));
         self.set_block(loader, pos, tomb, changes);
         self.block_entities.insert(pos, entity);
         let args = [("x", pos.x), ("y", pos.y), ("z", pos.z)].map(|(k, v)| (k, v.to_string()));
@@ -168,12 +176,17 @@ impl Game {
             Some(DataValue::Int(points)) => u32::try_from(*points).unwrap_or(0),
             _ => 0,
         };
+        let slots = match entity.data.0.get(&slots_key()) {
+            Some(DataValue::Int(slots)) => *slots,
+            _ => OLD_SLOTS,
+        };
+        let slots = usize::try_from(slots).unwrap_or(0);
         let left = self
             .with_inventory(|inventory, rules| {
                 let mut left = Vec::new();
                 for (index, stack) in entity.container.slots.into_iter().enumerate() {
                     let Some(stack) = stack else { continue };
-                    let slot = inventory.slots.slots.get_mut(index);
+                    let slot = (inventory.slots.slots.get_mut(index)).filter(|_| index < slots);
                     match slot {
                         Some(slot @ None) if PlayerInventory::accepts(index, &stack, rules) => {
                             *slot = Some(stack);

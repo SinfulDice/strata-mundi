@@ -196,11 +196,34 @@ Screen(
             Panel(
                 id: "window_look",
                 anchor: Center,
-                at: (131, -65),
-                size: (62, 108),
+                at: (131, -57),
+                size: (62, 124),
                 children: [
                     Image(id: "look", anchor: Top, at: (0, 5), size: (48, 80)),
-                    Button(id: "look_turn", anchor: Bottom, at: (0, -5), size: (54, 14), text: "ui-inventory-look-turn"),
+                    Button(id: "look_turn", anchor: Bottom, at: (0, -21), size: (54, 14), text: "ui-inventory-look-turn"),
+                    Button(id: "look_open", anchor: Bottom, at: (0, -5), size: (54, 14), text: "ui-inventory-looks"),
+                ],
+            ),
+        ]),
+        // What shows instead of the pieces worn, beside a button that hides each piece.
+        Group(id: "wardrobe_side", children: [
+            Panel(
+                id: "window_wardrobe",
+                anchor: Center,
+                at: (-148, 0),
+                size: (92, 238),
+                children: [
+                    Label(id: "wardrobe_title", anchor: TopLeft, at: (6, 4), text: "ui-look-title"),
+                    SlotGrid(id: "looks", anchor: TopLeft, at: (5, 16), columns: 1, rows: 5),
+                    Button(id: "ui-look-head", anchor: TopLeft, at: (27, 19), size: (60, 14), text: "@ui-look-head"),
+                    Button(id: "ui-look-chest", anchor: TopLeft, at: (27, 39), size: (60, 14), text: "@ui-look-chest"),
+                    Button(id: "ui-look-legs", anchor: TopLeft, at: (27, 59), size: (60, 14), text: "@ui-look-legs"),
+                    Button(id: "ui-look-feet", anchor: TopLeft, at: (27, 79), size: (60, 14), text: "@ui-look-feet"),
+                    Button(id: "ui-look-cloak", anchor: TopLeft, at: (27, 99), size: (60, 14), text: "@ui-look-cloak"),
+                    Button(id: "ui-look-back", anchor: TopLeft, at: (5, 120), size: (82, 14), text: "@ui-look-back"),
+                    Button(id: "ui-look-belt", anchor: TopLeft, at: (5, 136), size: (82, 14), text: "@ui-look-belt"),
+                    Button(id: "ui-look-amulet", anchor: TopLeft, at: (5, 152), size: (82, 14), text: "@ui-look-amulet"),
+                    Label(id: "wardrobe_help", anchor: TopLeft, at: (6, 170), text: "ui-look-help", dim: true, wrap: Some(80)),
                 ],
             ),
         ]),

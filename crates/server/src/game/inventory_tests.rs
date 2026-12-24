@@ -18,7 +18,7 @@ fn survival() -> World {
     w
 }
 
-fn request(w: &mut World, request: InventoryRequest) {
+pub(super) fn request(w: &mut World, request: InventoryRequest) {
     w.game
         .inventory_request(&w.loader, request, &|item, _| item.0.to_string());
 }

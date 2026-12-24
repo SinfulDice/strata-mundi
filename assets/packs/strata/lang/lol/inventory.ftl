@@ -12,6 +12,20 @@ option-item-distance = FLOOR STUFFZ U SEE
 option-item-distance-help = HOW FAR (BLOKZ) U SEE STUFFZ ON TEH FLOOR. SHORTR = LESS WERK 4 COMPUTR.
 ui-inventory-journal = MAH DIARY
 ui-inventory-look-turn = SPIN
+ui-inventory-looks = LOOKZ
+ui-look-title = MAH LOOKZ
+ui-look-head = HED
+ui-look-chest = TUMMEH
+ui-look-legs = LEGZ
+ui-look-feet = PAWZ
+ui-look-cloak = CAPE
+ui-look-amulet = NECK
+ui-look-belt = BELTZ
+ui-look-back = BAG
+ui-look-shown = { $piece }: YA
+ui-look-hidden = { $piece }: NOPE
+ui-look-slot = { $piece }: CLOVEZ HERE = WUT UDDER CATZ SEE. NO UDDER MAGIK.
+ui-look-help = CLOVEZ HERE = WUT UDDER CATZ SEE. NO SHIELDY, NO SCRATCHIEZ.
 ui-craft-arrow = =>
 ui-craft-learned = NEW HOW 2 MAEK: { $item }
 ui-craft-hint = DEZ STUFFZ LIEK EACH OTHR…

@@ -337,6 +337,8 @@ mod joinery_tests;
 #[cfg(test)]
 mod knowledge_tests;
 #[cfg(test)]
+mod looks_tests;
+#[cfg(test)]
 mod mining_tests;
 #[cfg(test)]
 mod mobility_tests;

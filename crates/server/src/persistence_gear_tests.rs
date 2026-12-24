@@ -4,7 +4,8 @@ use super::tests::{content, new_world, settings};
 use super::*;
 use crate::loader::tests::loader;
 use crate::rules::BlockRules;
-use strata_core::inventory::{ACCESSORIES, DurabilityMode, OFFHAND, PLAYER_SLOTS};
+use strata_core::content::EquipSlot;
+use strata_core::inventory::{ACCESSORIES, DurabilityMode, LOOKS, OFFHAND, PLAYER_SLOTS};
 use strata_core::upgrade::{installed, with_area, with_upgrade};
 use strata_protocol::GameMode;
 
@@ -122,4 +123,29 @@ fn an_inventory_saved_before_accessories_gets_their_slots_empty() {
         "a torch is no ring"
     );
     assert_eq!(back.slots.count(item("strata:torch")), 5);
+}
+
+#[test]
+fn looks_and_hidden_pieces_are_saved_and_absent_from_older_inventories() {
+    let content = content();
+    let item = |name: &str| content.items.key(&name.parse().unwrap()).unwrap();
+    let mut inventory = PlayerInventory::default();
+    let cap = ItemStack::new(item("strata:leather_cap"), 1, &content.items);
+    inventory.slots.slots[LOOKS.start] = Some(cap);
+    inventory.hide(EquipSlot::Cloak, true);
+    let mut saved = SavedInventory::from_inventory(&inventory, &content.items);
+    let read = |saved: &SavedInventory| -> PlayerInventory {
+        let text = ron::to_string(saved).unwrap();
+        let read: SavedInventory = ron::from_str(&text).unwrap();
+        let mut back = read.to_inventory(&content.items);
+        assert!(back.sanitize(&content.items).is_empty());
+        back
+    };
+    assert_eq!(read(&saved), inventory);
+    saved.slots.truncate(LOOKS.start);
+    saved.locked.truncate(LOOKS.start);
+    saved.hidden.clear();
+    assert!(!ron::to_string(&saved).unwrap().contains("hidden"));
+    let old = read(&saved);
+    assert_eq!(old, PlayerInventory::default(), "nothing in the new slots");
 }

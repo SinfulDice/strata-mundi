@@ -12,6 +12,20 @@ option-item-distance = Objets au sol visibles
 option-item-distance-help = Distance, en blocs, jusqu'à laquelle les objets posés au sol sont dessinés. Plus court = moins de calcul.
 ui-inventory-journal = Journal
 ui-inventory-look-turn = Tourner
+ui-inventory-looks = Apparence
+ui-look-title = Apparence
+ui-look-head = Tête
+ui-look-chest = Buste
+ui-look-legs = Jambes
+ui-look-feet = Pieds
+ui-look-cloak = Cape
+ui-look-amulet = Collier
+ui-look-belt = Ceinture
+ui-look-back = Sac
+ui-look-shown = { $piece } : oui
+ui-look-hidden = { $piece } : non
+ui-look-slot = { $piece } : la pièce posée ici se voit à la place de la tienne, sans rien changer d'autre.
+ui-look-help = Une pièce posée ici se voit à la place de la tienne. Elle ne protège pas et ne s'use pas.
 ui-craft-arrow = =>
 ui-craft-learned = Nouvelle recette apprise : { $item }
 ui-craft-hint = Ces objets semblent aller ensemble…

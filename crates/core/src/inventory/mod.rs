@@ -4,15 +4,17 @@
 mod click;
 mod container;
 mod craft_grid;
+mod looks;
 mod sort;
 mod stack;
 
 pub use click::{Area, Click, SlotPolicy, SlotRef, Window};
 pub use container::{
     ACCESSORIES, ARMOR, BACK, Container, HOTBAR, MAIN, OFFHAND, PLAYER_SLOTS, PlayerInventory,
-    SEEN_SLOTS, slot_equip, worn_slots,
+    slot_equip, worn_slots,
 };
 pub use craft_grid::CraftGrid;
+pub use looks::{LOOKS, slot_look};
 pub use sort::{SortOrder, deposit_matching, sort};
 pub use stack::{
     DataValue, DurabilityMode, ItemData, ItemRules, ItemStack, clear_empty, wear_slot,

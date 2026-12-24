@@ -12,6 +12,20 @@ option-item-distance = Items on the ground
 option-item-distance-help = Distance, in blocks, up to which items lying on the ground are drawn. Shorter = less work.
 ui-inventory-journal = Journal
 ui-inventory-look-turn = Turn
+ui-inventory-looks = Looks
+ui-look-title = Looks
+ui-look-head = Head
+ui-look-chest = Body
+ui-look-legs = Legs
+ui-look-feet = Feet
+ui-look-cloak = Cloak
+ui-look-amulet = Necklace
+ui-look-belt = Belt
+ui-look-back = Bag
+ui-look-shown = { $piece }: yes
+ui-look-hidden = { $piece }: no
+ui-look-slot = { $piece }: a piece laid here shows instead of the one you wear, and changes nothing else.
+ui-look-help = A piece laid here shows instead of the one you wear. It neither protects nor wears out.
 ui-craft-arrow = =>
 ui-craft-learned = New recipe learnt: { $item }
 ui-craft-hint = These items seem to go together…

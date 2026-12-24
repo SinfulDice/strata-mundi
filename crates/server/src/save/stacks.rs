@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use strata_core::content::{Item, ItemId, Registry};
+use strata_core::content::{EquipSlot, Item, ItemId, Registry};
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, DataValue, ItemData, ItemStack, PlayerInventory};
 
@@ -92,6 +92,8 @@ pub struct SavedInventory {
     /// In the crafting grid when saved (a screen open); given back on loading.
     #[serde(default)]
     pub craft: Vec<SavedStack>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hidden: Vec<EquipSlot>,
 }
 
 impl SavedStack {
@@ -144,6 +146,7 @@ impl SavedInventory {
                 .as_ref()
                 .and_then(|stack| SavedStack::from_stack(stack, items)),
             craft: Vec::new(),
+            hidden: inventory.hidden.clone(),
         }
     }
 
@@ -169,6 +172,7 @@ impl SavedInventory {
             locked: self.locked.clone(),
             selected: self.selected,
             cursor: self.cursor.as_ref().and_then(|stack| stack.to_stack(items)),
+            hidden: self.hidden.clone(),
         };
         inventory.normalize();
         inventory
