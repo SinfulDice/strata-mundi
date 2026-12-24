@@ -54,7 +54,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
     );
     match setting {
         Setting::Preset => {
-            let next = cycle(&Preset::ALL, s.preset.unwrap_or(Preset::High), step);
+            let next = cycle(&Preset::ALL, s.preset.unwrap_or(s.base_preset), step);
             s.apply_preset(next);
         }
         Setting::FpsLimit => g.fps_limit = cycle(&FPS_LIMITS, g.fps_limit, step),

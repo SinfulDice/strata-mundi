@@ -42,7 +42,7 @@ fn main() -> anyhow::Result<()> {
     tracing::info!(version = env!("CARGO_PKG_VERSION"), "starting Strata Mundi");
     let dimension = DimensionId(args.dimension.clone());
     let settings_path = data.join("config/settings.toml");
-    let mut settings = settings_for(&args, &settings_path);
+    let (mut settings, settings_kept) = settings_for(&args, &settings_path);
     // Tools render the base packs only, whatever the player enabled.
     let tool = args.texture_sheet.is_some()
         || args.screenshot.is_some()
@@ -155,6 +155,7 @@ fn main() -> anyhow::Result<()> {
         ui: loaded.ui,
         settings,
         settings_path,
+        settings_kept,
         music_cache: data.join("cache").join("music"),
         skins: data.join(SKINS),
         bench,
@@ -165,16 +166,17 @@ fn main() -> anyhow::Result<()> {
 }
 
 /// The saved settings, with the command line on top (`--preset`, `--lang`). Benchmarks
-/// then run without frame limit or VSync, so they measure the machine.
-fn settings_for(args: &cli::Args, path: &Path) -> Settings {
-    let mut settings = Settings::load(path);
+/// then run without frame limit or VSync, so they measure the machine. Also tells where the
+/// file was copied when part of it could not be read.
+fn settings_for(args: &cli::Args, path: &Path) -> (Settings, Option<PathBuf>) {
+    let (mut settings, kept) = Settings::load(path);
     if let Some(preset) = args.preset {
         settings.apply_preset(preset);
     }
     if let Some(language) = &args.lang {
         settings.interface.language.clone_from(language);
     }
-    settings
+    (settings, kept)
 }
 
 /// Pictures the player adds, in the data folder.

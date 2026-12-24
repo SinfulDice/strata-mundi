@@ -179,7 +179,7 @@ fn a_file_gone_since_last_time_gives_the_default_skin_and_the_choice_stays() {
         ..Settings::default()
     };
     settings.save(&path);
-    let loaded = Settings::load(&path);
+    let (loaded, _) = Settings::load(&path);
     assert_eq!(loaded, settings);
     let mut wardrobe = Wardrobe::new(folder.0.clone());
     wardrobe.put_on(&loaded.skin, &content);
@@ -192,7 +192,7 @@ fn a_file_gone_since_last_time_gives_the_default_skin_and_the_choice_stays() {
     assert!(wardrobe.worn().is_none());
     let refused = SkinNote::Refused("me.png".into(), SkinError::Unreadable);
     assert_eq!(wardrobe.note, Some(refused));
-    assert_eq!(Settings::load(&path).skin, settings.skin);
+    assert_eq!(Settings::load(&path).0.skin, settings.skin);
 }
 
 #[test]

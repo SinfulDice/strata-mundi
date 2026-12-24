@@ -1459,7 +1459,8 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **La pile garde les noms des teintures**, triés et sans doublon (`strata:dye`), pas une couleur : bleu et rouge donnent le même objet que rouge et bleu, et un pack qui change une teinture change l'équipement déjà teint. Couleurs différentes : pas d'empilement (règle générale des données). L'enclume clone la pile, donc la couleur survit à l'amélioration et à la réparation.
 - **Mélange** : moyenne quadratique, plus claire et plus proche de l'œil que la moyenne simple.
 - **Un client créatif** ne peut poser qu'une couleur que le métier aurait donnée (teintures connues, triées, deux au plus, sur un objet qui se teint).
-- **`dyeing/`**, 38e catégorie de pack : les rampes qui prennent la couleur (cuir, tissu et laine entiers), ou des bandes de tissu peintes par-dessus (mailles : baudrier ; plates : tabard et cimier). Le métal reste donc reconnaissable. Le jeu en tire au chargement une peau grise et un calque d'icône ; un pixel d'alpha 254 n'est jamais teint (règle des blocs peints, reprise dans `creature.wgsl` et `rig::draw`). Une image PNG d'un pack est mise en gris en entier, faute de rampes.
+- **Bottes à crampons et de saut** (et toute recette, à une station ou à la grille, dont un ingrédient et le résultat se teignent) : le résultat garde la couleur. En posant les ingrédients, le jeu prend d'abord les piles sans données.
+- **`dyeing/`**, 38e catégorie de pack (le pack le plus prioritaire décide pour chaque objet, comme `worn_looks/`) : les rampes qui prennent la couleur (cuir, tissu et laine entiers), ou des bandes de tissu peintes par-dessus (mailles : baudrier ; plates : tabard et cimier). Le métal reste donc reconnaissable. Le jeu en tire au chargement une peau grise et un calque d'icône ; un pixel d'alpha 254 n'est jamais teint (règle des blocs peints, reprise dans `creature.wgsl` et `rig::draw`). Une image PNG d'un pack est mise en gris en entier, faute de rampes.
 - **Pas teints** : l'objet tenu en main et l'objet tombé au sol, dont le message ne porte que le numéro de l'objet. Ramassé, il a sa couleur.
 - **Captures** : `--wear objet=teinture+teinture`, `--appear`, `--slots-menu <inventory|looks|loom>` et `--lay`.
 
@@ -1478,6 +1479,8 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Image gardée décodée** : relue quand on la choisit, sur demande et au rechargement des packs seulement.
 - **Ouvrir le dossier** : `xdg-open` échoue sans rien dire. Le message rappelle donc toujours où est le chemin, sans prétendre qu'une fenêtre s'est ouverte.
 - **Réglages lus partie par partie** : une partie illisible revient à ses valeurs par défaut, `graphics` à celles du préréglage. Pas de tolérance valeur par valeur : il faudrait un lecteur écrit à la main.
+- **Fichier de réglages gardé** : dès qu'une partie est illisible, une copie exacte est faite à côté (`settings.toml.bad`, puis `.bad2`… sans jamais écraser une autre) et un message le dit au menu principal.
+- **`base_preset`** : dernier préréglage choisi, gardé même quand les réglages sont personnalisés ; c'est le repli. Un ancien fichier ne l'a pas et ne distingue pas « personnalisé » de High : on prend le préréglage dont ses valeurs graphiques sont les plus proches.
 - **Assis** : les cuisses sont relevées par l'animation (`rest`), la vue ne bouge pas.
 
 ## D169 — Créatures : espèce, physique et sauvegarde (v0.4, jalon 3a)

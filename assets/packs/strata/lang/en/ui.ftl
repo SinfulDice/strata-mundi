@@ -148,6 +148,7 @@ ui-crash-detail = The report is in the crash-reports folder.
 ui-crash-report = Report this crash
 ui-crash-ignore = Don't report
 ui-update-available = New version { $version } available on GitHub
+ui-settings-unreadable = Some settings could not be read: defaults are used, the original is kept beside them (settings.toml.bad).
 ui-reload-failed = Resources not reloaded: see the log.
 ui-reload-blocks-changed = Blocks or items changed: restart the game.
 hud-dismount = <key:Sneak>: get off the boat

@@ -148,6 +148,7 @@ ui-crash-detail = Le rapport est dans le dossier crash-reports.
 ui-crash-report = Signaler ce plantage
 ui-crash-ignore = Ne pas signaler
 ui-update-available = Nouvelle version { $version } disponible sur GitHub
+ui-settings-unreadable = Réglages illisibles en partie : valeurs par défaut reprises, original gardé à côté (settings.toml.bad).
 ui-reload-failed = Ressources non rechargées : voir le journal.
 ui-reload-blocks-changed = Blocs ou objets modifiés : relancez le jeu.
 hud-dismount = <key:Sneak> : descendre du bateau

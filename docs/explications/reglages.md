@@ -21,7 +21,7 @@ preset = "ds"            # absent = « personnalisé »
 [game]                   # mises à jour, sauvegarde auto, copies, arrière-plan, packs
 ```
 
-Une valeur absente reprend sa valeur par défaut. Une valeur illisible fait revenir toute sa partie aux valeurs par défaut (celles du préréglage pour `graphics`), sans toucher aux autres : une faute dans `[skin]` ne coûte pas les touches. Seul un fichier qui n'est plus du TOML est ignoré en entier. Un fichier abîmé ne casse jamais le jeu. Les touches sont écrites par action (`MoveForward = [{ Key = "KeyW" }, { Pad = "DPadUp" }]`) pour rester modifiables à la main. `KeyW` est la **position** de la touche (Z sur un clavier AZERTY).
+Une valeur absente reprend sa valeur par défaut. Une valeur illisible fait revenir toute sa partie aux valeurs par défaut (celles du préréglage pour `graphics`), sans toucher aux autres : une faute dans `[skin]` ne coûte pas les touches. Un fichier qui n'est plus du TOML n'est lu que jusqu'à sa première partie, de quoi garder le préréglage (`base_preset`, le dernier choisi, même en « personnalisé »). Dans tous ces cas, le fichier d'origine est d'abord copié à côté (`settings.toml.bad`) et le jeu prévient au menu principal. Un fichier abîmé ne casse jamais le jeu. Les touches sont écrites par action (`MoveForward = [{ Key = "KeyW" }, { Pad = "DPadUp" }]`) pour rester modifiables à la main. `KeyW` est la **position** de la touche (Z sur un clavier AZERTY).
 
 ### Préréglages
 

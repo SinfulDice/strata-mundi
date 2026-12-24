@@ -123,6 +123,10 @@ impl Session {
                 if session.launcher.unreported_crash() {
                     session.screens.show_crash();
                 }
+                if let Some(copy) = config.settings_kept {
+                    tracing::warn!(copy = %copy.display(), "settings partly back to defaults");
+                    session.screens.show_notice("ui-settings-unreadable");
+                }
             }
         }
         Ok(session)

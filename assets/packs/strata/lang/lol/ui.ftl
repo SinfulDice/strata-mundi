@@ -148,6 +148,7 @@ ui-crash-detail = TEH REPORT IZ IN CRASH-REPORTS.
 ui-crash-report = TELL TEH HOOMANS
 ui-crash-ignore = NVM
 ui-update-available = NEW GAEM { $version } ON GITHUB, KTHX
+ui-settings-unreadable = SETTINGZ BROKEN: SUM R DEFAULT NAO. OLD FILE SAFE IN settings.toml.bad.
 ui-reload-failed = NO RELOAD, CHECK TEH LOG.
 ui-reload-blocks-changed = BLOKZ CHANGED, RESTART PLZ.
 hud-dismount = <key:Sneak>: GIT OFF TEH FLOATEE

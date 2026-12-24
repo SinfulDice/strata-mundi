@@ -39,6 +39,8 @@ pub struct ClientConfig {
     pub settings: Settings,
     /// Where setting changes are written.
     pub settings_path: PathBuf,
+    /// The copy of the settings file when part of it could not be read: the player is told.
+    pub settings_kept: Option<PathBuf>,
     /// Where pieces of music are rendered once and kept.
     pub music_cache: PathBuf,
     /// The player's own pictures.
