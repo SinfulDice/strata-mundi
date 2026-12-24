@@ -6,6 +6,7 @@
 use super::*;
 use crate::loader::tests::generator;
 use crate::persistence::tests::{content, new_world, settings};
+use crate::rules::BlockRules;
 use strata_core::content::{BlockId, Face, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{Area, Click, SlotRef};

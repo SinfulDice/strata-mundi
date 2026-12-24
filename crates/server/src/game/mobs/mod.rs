@@ -12,6 +12,7 @@ mod motion;
 mod paths;
 mod reports;
 mod travel;
+mod trip;
 
 pub use detail::Detail;
 pub use motion::mob_movement;
