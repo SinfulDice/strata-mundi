@@ -1,5 +1,6 @@
 entity-strata-cow = Cow
 entity-strata-zombie = Zombie
+entity-strata-arrow = Arrow
 
 option-creature-distance = Creature distance
 option-creature-distance-help = Distance, in blocks, up to which animals and monsters are drawn. Shorter = less work.

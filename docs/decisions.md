@@ -1550,3 +1550,35 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Réglage « Activité des créatures »**, de 16 à 160 blocs : très bas 24, bas et DS 32, moyen 48, élevé 64, ultra 80. Un test vérifie qu'aucun préréglage n'endort une créature encore dessinée. C'est un réglage du client, transmis au serveur intégré ; en multijoueur (v1.0), le serveur devra le borner.
 - **Revue** : une créature au repos est de nouveau examinée dès qu'un bloc change contre elle (feu, ensevelissement), même si rien ne la déplace.
 - **Réglage absent d'un ancien fichier** : il prend la valeur du préréglage du joueur (`base_preset`), pour toutes les options graphiques, et non plus celle d'« élevé ».
+
+## D173 — IA par utilité, en liste plate (v0.4, jalon 4a)
+
+- **Utilité plutôt qu'arbre de comportement** : un esprit est une liste de comportements nommés et pesés ; le plus lourd qui a un sens gagne. Un pack ajoute, remplace ou retire un comportement par son nom (`mind_changes/`) ; dans un arbre, il faudrait en connaître la forme.
+- **Deux canaux**, les jambes et les bras : frapper n'arrête pas la marche, sans brique « avancer en frappant ».
+- **Poids fixes** : la brique dit seulement si elle a un sens. Une courbe d'urgence par brique serait plus fine, mais illisible dans un fichier. Les conditions `when` (jour, nuit, santé) couvrent les variantes.
+- **Stabilité** : bonus de 25 pendant la première seconde, de 5 ensuite, et deux seuils pour les distances.
+- **Une erreur ne coûte que son comportement** ; une brique inconnue fait refuser le fichier, et celui du pack d'en dessous reste.
+- **Rien n'est sauvegardé** : ni cible, ni rancune, ni foyer. La rancune dure moins d'une demi-minute ; la perdre au rechargement ne se remarque pas.
+
+## D174 — Perception des créatures (v0.4, jalon 4a)
+
+- **Une ligne de vue par regard**, vers la tête puis le milieu, tous les 6 ticks au plus pour une même cible ; 48 par tick pour tout le monde. Celle qui n'en a plus garde ce qu'elle savait et passe en premier la fois suivante.
+- **`see_through`** sur les blocs : le verre clair laisse voir, le verre teinté non. Le rendu ne suffit pas à le dire (les feuilles et le verre clair ont le même).
+- **Lumière sans éclairer le monde** : `light::glimpse` cherche lampes et ciel ouvert à 10 pas, réponse gardée 40 à 60 ticks. Éclairer les colonnes côté serveur coûterait mémoire et temps pour une question par seconde. Sous 6 sur 15, la valeur peut être sous-estimée.
+- **L'ouïe donne un endroit**, à travers les murs, sans calcul de propagation.
+- **Le joueur en créatif** est vu mais jamais attaqué ni entendu ; le spectateur n'existe pas.
+- **Option `monsters` coupée** : aucune créature n'attaque la première ; frappée, elle se défend.
+
+## D175 — Projectiles (v0.4, jalon 4a)
+
+- **Un champ `projectile` de type d'entité** : gravité, frottement, durée, type de dégâts, recul. Vitesse et dégâts viennent du tireur.
+- **Trajet par segment** à chaque tick : ni un mur mince ni un corps ne sont traversés, quelle que soit la vitesse.
+- **Bornés** : 256 en l'air, durée limitée, retirés hors des colonnes chargées, jamais sauvegardés.
+- **Aucun message nouveau** : `EntitySpawned`, `EntityMoved`, `EntityLooked` (inclinaison) et `EntityRemoved` suffisent.
+
+## D176 — Coups des créatures (v0.4, jalon 4a)
+
+- **Un coup se montre avant de toucher** (0,25 s pour le zombie), puis vérifie portée et ligne de vue : reculer à temps sert à quelque chose.
+- **Zombie plus lent que la marche du joueur** : dangereux en groupe, dans le noir ou dans un cul-de-sac, jamais inévitable.
+- **Même porte pour tous** : `land_blow` applique `Game::hurt`, le recul et la rancune, pour un coup comme pour une flèche.
+- **Sortir de la lave** : une créature monte dans tout liquide sur son chemin, pas seulement dans l'eau ; sans cela elle restait au fond d'un trou de lave.

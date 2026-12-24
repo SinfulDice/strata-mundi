@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Une vache, un zombie, un poisson ou une chauve-souris sont des **entités** (voir [ECS](ecs.md)) qui bougent, nagent, tombent, prennent des coups, meurent et reviennent au rechargement du monde. Cette page explique le corps. Le chemin qu'elle prend est expliqué dans [Trouver son chemin](pathfinding.md) ; ce qu'elle **décide** viendra se brancher dessus.
+Une vache, un zombie, un poisson ou une chauve-souris sont des **entités** (voir [ECS](ecs.md)) qui bougent, nagent, tombent, prennent des coups, meurent et reviennent au rechargement du monde. Cette page explique le corps. Le chemin qu'elle prend est expliqué dans [Trouver son chemin](pathfinding.md) ; ce qu'elle **décide**, dans [Comportement des créatures](comportement-des-creatures.md).
 
 ## Comment ça marche
 

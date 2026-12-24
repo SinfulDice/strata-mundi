@@ -7,7 +7,7 @@
 - `/goto me`: THEY COME. THEY FOLLOW. U HAZ FRENZ.
 - `/goto away`: SHOO!
 - `/goto <x y z>`: GO DER. `~` IZ WHERE KITTEH IZ, `~4` IZ 4 BLOKZ MOAR.
-- `/goto stop`: SIT.
+- `/goto stop`: SIT. DEN DEY DO WAT DEY WANTZ AGAIN.
 
 ## XAMPLZ
 

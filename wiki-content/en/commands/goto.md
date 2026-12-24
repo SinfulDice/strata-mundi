@@ -7,7 +7,7 @@
 - `/goto me`: they come to you and follow you.
 - `/goto away`: they move away from where you are.
 - `/goto <x y z>`: they go to that place. `~` is your own position, `~4` four blocks further.
-- `/goto stop`: they stop there.
+- `/goto stop`: they stop there and go back to their lives. Until then, they only obey.
 
 ## Examples
 

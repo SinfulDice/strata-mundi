@@ -24,7 +24,7 @@
   - [x] J3a-bis — Corrections de la revue de J3a : flottaison, sortie des murs, sauvegarde (D169)
   - [x] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA (D170 à D172)
 - [ ] J4 — IA comportementale
-  - [ ] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
+  - [x] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
   - [ ] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + touche)
 - [ ] J5 — Apparition
 - [ ] J6 — Animaux
@@ -69,12 +69,16 @@ Aucun.
 - **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).
 - **Créatures (J3a, D169)** : espèce = champ `mob` de `entities/` (`MobDef`) ; mode d'emploi dans `docs/explications/creatures.md`. `/summon <espèce> [x y z]` pour essayer. Tests : `mob_tests::field()` donne un terrain, un poisson et une chauve-souris d'essai.
 - **Chemins (J3b, D170 à D172)** : mode d'emploi dans `docs/explications/pathfinding.md`. `Game::mob_go(entity, Aim::{Place, Entity, Away}, courir)`, à redemander à chaque pensée sans coût ; `mob_travel(entity) -> Travel` ; `mob_stop(entity)`. Tant qu'un voyage existe, il écrit `heading`, `run`, `rise` et `jump` ; `look` et `rest` restent à l'IA. Pour bouger à la main : `mob_stop`, puis `ecs.intents`. Tests : `paths.inline = true` (déjà dans `mob_tests::field()`).
-- **Pour J4 (IA)** : `MoveIntent::{run, rise, look, rest}` ; `mob_acted(entity, Attack)` montre un coup ; `Mob::struck` donne le tick du dernier coup du joueur. Rien ne pense encore : une créature invoquée reste sur place. Faire tourner la pensée sur `Game::thinkers()` (déjà étalée et moins fréquente au loin). Affichage de debug : envoyer `ClientMessage::ShowPaths(true)`, puis dessiner `ServerMessage::CreaturePath` (ignoré dans `gameplay/messages.rs`).
+- **Comportement (J4a, D173 à D176)** : mode d'emploi dans `docs/explications/comportement-des-creatures.md`. Esprits en pack (`minds/`, `mind_changes/`, `perception.ron`), code dans `core::mind` et `game/minds/`. Tests : `mob_tests::field()` éteint les esprits (`Game::thinking`), `mind_tests::minded()` les allume avec un joueur en survie, `give_mind` donne un esprit à une espèce. `/goto` met l'esprit de côté jusqu'à `/goto stop`.
+- **Pour J4b** : `Who::Kin`, `groups` et `rally` sont prêts et testés (alerte de groupe) ; aucune espèce ne s'en sert encore. Troupeau, sommeil, abri et repas : nouvelles briques. S'allonger : `MoveIntent::rest`. Debug : `Thoughts` donne le comportement en cours, qui est connu et la rancune ; chemins par `ClientMessage::ShowPaths(true)` et `ServerMessage::CreaturePath` (ignoré dans `gameplay/messages.rs`). Les portes ouvertes par les créatures et leurs pas ne font pas de bruit.
+- **Pour J5** : `light::glimpse` donne la lumière d'un endroit côté serveur, sans éclairer le monde. L'option `monsters` empêche déjà d'attaquer le joueur en premier ; la remontrer quand elle coupera aussi l'apparition.
+- **Pour J7** : suivre son maître et le défendre demandent un nouveau `Who`.
+- **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches traversent encore les mannequins et ne se ramassent pas ; leur texture est celle des planches.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Apparition (J5)** : `Game::spawn_mob` refuse au-delà de 1 024 créatures éveillées ; le réglage du nombre maximal reste à faire.
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **Butin (J6, J8)** : à ajouter dans `mob_dies` (`game/mobs/life.rs`), qui donne déjà l'expérience, la statistique `strata:mob_kills` et l'événement `Defeated`.
-- **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`). Les spectateurs doivent être invisibles pour les mobs.
+- **Options à remontrer** : `monsters` et `discover_bestiary` (`GAME_RULES`, `FIELDS`, `world_options.ron`).
 - **Journal et progrès** : remplir `JournalSection::Bestiary` ; nouveaux onglets par fichiers `advancement_tabs/`.
 - **Butin** : peaux et tonte remplacent les recettes provisoires du cuir (tannerie) et de la laine (métier à tisser, `strata:wool`).
 

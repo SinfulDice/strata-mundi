@@ -1,5 +1,6 @@
 entity-strata-cow = MOO COW
 entity-strata-zombie = BRAINZ GUY
+entity-strata-arrow = POINTY STIK
 
 option-creature-distance = HOW FAR U SEE CRITTERZ
 option-creature-distance-help = HOW FAR (BLOKZ) U SEE AMINALS AN MONSTRZ. SHORTR = LESS WERK 4 COMPUTR.

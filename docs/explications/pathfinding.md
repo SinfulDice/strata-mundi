@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Une créature sait où elle veut aller : vers le joueur, loin du feu, à un pré. Il lui faut un **chemin** : contourner le mur, prendre l'escalier, éviter la lave. Cette page explique comment il est trouvé, puis suivi. Ce que la créature **veut** viendra avec son comportement ; son corps est décrit dans [Créatures](creatures.md).
+Une créature sait où elle veut aller : vers le joueur, loin du feu, à un pré. Il lui faut un **chemin** : contourner le mur, prendre l'escalier, éviter la lave. Cette page explique comment il est trouvé, puis suivi. Ce que la créature **veut** est expliqué dans [Comportement des créatures](comportement-des-creatures.md) ; son corps est décrit dans [Créatures](creatures.md).
 
 ## Comment ça marche
 

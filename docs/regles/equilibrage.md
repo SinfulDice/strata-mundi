@@ -563,6 +563,35 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 | Filons de diamant (`features/diamond_ore.ron`) | 0,7 par colonne (1,2 avant le jalon 17), hauteurs 5 à 28 |
 | Palier « atteint » pour les estimations | équipement complet : pioche, hache, pelle, épée, plates |
 
+## Créatures (v0.4, `entities/`, `minds/`, `perception.ron`)
+
+Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
+
+| Valeur | Vache | Zombie |
+|---|---|---|
+| Vie | 10 | 20 |
+| Marche, course (blocs/s) | 1,6 ; 4,6 | 1,8 ; 3,4 : on lui échappe en marchant |
+| Vue (portée, cône) | 14 blocs, 220° | 22 blocs, 130° |
+| Vue dans le noir | 40 % | 70 % |
+| Mémoire | 5 s | 9 s, puis 6 s de recherche |
+| Rancune après un coup | 6 s, fuit à 14 blocs | 20 s |
+| Coup | — | 4 dégâts toutes les 1,2 s, 0,25 s pour reculer, portée 0,7 bloc entre les corps |
+| Promenade | à 8 blocs au plus, toutes les 6 à 18 s, autour de chez elle (20 blocs) | 7 blocs, 5 à 15 s, 24 blocs |
+
+- **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
+- **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
+
+| Bruit | Portée (blocs) | Bruit | Portée (blocs) |
+|---|---|---|---|
+| Pas | 7 | Bloc cassé | 16 |
+| Course | 14 | Bloc posé | 10 |
+| Accroupi | 1,5 | Porte | 12 |
+| Atterrissage | 10 | Coup | 14 |
+
+Accroupi, on est vu à 60 % de la distance. Lumière de plein jour pour l'œil : 9 sur 15.
+
+Flèche (`entities/arrow.ron`) : demi-gravité, 10 % de vitesse perdue par seconde, 8 s de vol, 5 s plantée, 60 % du recul. Vitesse et dégâts viennent du tireur ; aucune espèce du jeu ne tire encore.
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 Résultats : [`rapport.md`](../equilibrage/rapport.md) et les CSV de `docs/equilibrage/` ; mode d'emploi : [`outils-equilibrage.md`](../explications/outils-equilibrage.md).

@@ -7,7 +7,7 @@
 - `/goto me` : elles viennent vers vous et vous suivent.
 - `/goto away` : elles s'éloignent de l'endroit où vous êtes.
 - `/goto <x y z>` : elles vont à cet endroit. `~` reprend votre position, `~4` quatre blocs plus loin.
-- `/goto stop` : elles s'arrêtent là.
+- `/goto stop` : elles s'arrêtent là et reprennent leur vie. Jusque-là, elles ne font qu'obéir.
 
 ## Exemples
 

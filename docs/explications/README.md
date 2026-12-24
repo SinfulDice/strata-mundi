@@ -31,6 +31,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
 21. [Bateaux et entités](bateaux-et-entites.md) : types d'entité en pack, physique du bateau, modèles en boîtes.
     - [Créatures : vie et mouvement](creatures.md) : espèces en pack, physique partagée, foule, mort, sauvegarde par colonne.
     - [Trouver son chemin](pathfinding.md) : A*, coûts par espèce, recherches hors du tick, suivi, créatures au loin.
+    - [Comportement des créatures](comportement-des-creatures.md) : envies pesées, vue, ouïe, mémoire, relations, coups et projectiles.
     - [Modèles articulés et animation](modeles-et-animation.md) : os, cubes, peaux, mélange des mouvements.
     - [Le joueur à l'écran](joueur-a-l-ecran.md) : vues F5, caméra qui évite les murs, bras, objets tenus.
 22. [Lumière](lumiere.md) : ciel et blocs 0-15, propagation, thread dédié, lissage par sommet, shader.

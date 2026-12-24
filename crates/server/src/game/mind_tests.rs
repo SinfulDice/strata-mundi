@@ -365,3 +365,26 @@ fn the_same_world_lives_the_same_twice_and_looks_are_counted() {
     assert!(first == second, "it went otherwise");
     assert!(first.1 > 20, "{} know of the player", first.1);
 }
+
+#[test]
+fn when_too_many_look_at_once_each_has_its_turn() {
+    let mut w = minded([8.5, 64.0, -10.5]);
+    let zombies: Vec<Entity> = (0..200)
+        .map(|index| {
+            let (x, z) = (f64::from(index % 20), f64::from(index / 20));
+            spawn(&mut w, "strata:zombie", [x * 0.8, 64.0, z * 0.4])
+        })
+        .collect();
+    let informed = |w: &World| {
+        let sees = |&&mob: &&Entity| knows(w, mob).is_some_and(|known| known.visible);
+        zombies.iter().filter(sees).count()
+    };
+    let mut before = 0;
+    for _ in 0..16 {
+        wait(&mut w, 1);
+        let now = informed(&w);
+        assert!(now <= before + 48, "{now} after {before}");
+        before = now;
+    }
+    assert_eq!(before, zombies.len());
+}
