@@ -3,11 +3,12 @@
 use crate::ecs::{Aim, Entity, MoveIntent, Travel};
 use crate::game::{Game, mob_movement};
 use crate::generation::GenerationWorkers;
-use crate::loader::ColumnLoader;
+use crate::loader::{ColumnLoader, Viewer};
 use crate::rules::BlockRules;
 use crate::save::{BlockNames, RegionStore};
 use glam::{DVec2, DVec3};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use strata_core::chunk::Column;
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::ColumnPos;
@@ -31,12 +32,16 @@ pub struct Herd {
 impl Herd {
     /// `count` cows and zombies walking in circles; `None` without the packs of the game.
     pub fn new(packs: &PackSet, count: usize) -> Option<Self> {
+        Self::on(packs, count, 1)
+    }
+
+    fn on(packs: &PackSet, count: usize, threads: usize) -> Option<Self> {
         let content = Content::load(packs, &PackSet::default()).0;
         let terra = "strata:terra".parse().ok()?;
         let worldgen = WorldgenContent::load(packs, &content.blocks, &terra, &mut Vec::new())?;
         let generator = Arc::new(Generator::new(Seed(1), Arc::new(worldgen)));
         let store = RegionStore::in_memory(Arc::new(BlockNames::new(&content.blocks)));
-        let workers = GenerationWorkers::spawn(1, generator).ok()?;
+        let workers = GenerationWorkers::spawn(threads, generator).ok()?;
         let mut loader = ColumnLoader::new(workers, store);
         let stone = content.blocks.key(&"strata:stone".parse().ok()?)?;
         for (x, z) in (-REACH..=REACH).flat_map(|x| (-REACH..=REACH).map(move |z| (x, z))) {
@@ -62,6 +67,45 @@ impl Herd {
             mobs,
             tick: 0,
         })
+    }
+
+    /// How long the columns around the player take to come, on two threads, while `count`
+    /// creatures are after someone out of reach who keeps moving.
+    pub fn siege(packs: &PackSet, count: usize) -> Option<Duration> {
+        let mut herd = Self::on(packs, count, 2)?;
+        let player = herd.game.player;
+        let viewer = Viewer {
+            x: 0.0,
+            z: 0.0,
+            yaw: 0.0,
+            view_distance: 14,
+        };
+        let aim = Aim::Entity {
+            entity: player,
+            within: 1.0,
+        };
+        let (start, mut quiet) = (Instant::now(), 0);
+        let mut last = start.elapsed();
+        while quiet < 4 {
+            herd.tick += 1;
+            herd.game.tick += 1;
+            let turn = f64::from(herd.tick) / 10.0;
+            herd.game.ecs.bodies.get_mut(player)?.position =
+                DVec3::new(turn.cos() * 12.0, 90.0, turn.sin() * 12.0);
+            for &mob in &herd.mobs {
+                herd.game.mob_go(mob, aim, true);
+            }
+            herd.game.mobs_tick(&mut herd.loader);
+            for _ in 0..10 {
+                match herd.loader.update(&viewer).is_empty() {
+                    true => {}
+                    false => (last, quiet) = (start.elapsed(), 0),
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            quiet += 1;
+        }
+        Some(last)
     }
 
     fn think(&mut self) {

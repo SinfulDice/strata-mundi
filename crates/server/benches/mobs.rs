@@ -25,6 +25,11 @@ fn paced(rounds: u64, mut tick: impl FnMut() -> usize) -> Duration {
 fn mobs(criterion: &mut Criterion) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
+    for count in [0, 60] {
+        let mut times: Vec<_> = (0..5).filter_map(|_| Herd::siege(&packs, count)).collect();
+        times.sort();
+        println!("columns with {count} creatures after someone out of reach: {times:?}");
+    }
     for count in [100, 300] {
         let herd = || {
             let mut herd = Herd::new(&packs, count).expect("the game's own packs");
