@@ -78,3 +78,4 @@ skin-face-left = gauche
 ui-skin-dressed = Équipé : oui
 ui-skin-undressed = Équipé : non
 ui-skin-incomplete = Un pack a retiré une pièce indispensable à l'éditeur : l'apparence du jeu est portée à la place.
+ui-skin-opened = Dossier demandé au système. Si aucune fenêtre ne s'ouvre, son chemin est écrit au-dessus.

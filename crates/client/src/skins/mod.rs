@@ -25,6 +25,8 @@ pub enum SkinNote {
     NotWritten,
     /// The packs no longer have what the editor needs.
     Incomplete,
+    /// Asked of the system, which does not say whether a window came.
+    Opened,
     /// The system has nothing to show a folder with.
     NotOpened,
 }
@@ -167,7 +169,7 @@ impl Wardrobe {
 
 impl SkinNote {
     pub fn is_bad(&self) -> bool {
-        !matches!(self, Self::Exported(_) | Self::Template(..))
+        !matches!(self, Self::Exported(_) | Self::Template(..) | Self::Opened)
     }
 
     /// Fluent message and its arguments.
@@ -193,6 +195,7 @@ impl SkinNote {
             ),
             Self::NotWritten => ("ui-skin-not-written", Vec::new()),
             Self::Incomplete => ("ui-skin-incomplete", Vec::new()),
+            Self::Opened => ("ui-skin-opened", Vec::new()),
             Self::NotOpened => ("ui-skin-not-opened", Vec::new()),
         }
     }

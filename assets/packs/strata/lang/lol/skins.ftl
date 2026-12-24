@@ -78,3 +78,4 @@ skin-face-left = left
 ui-skin-dressed = CLOVEZ: YA
 ui-skin-undressed = CLOVEZ: NOPE
 ui-skin-incomplete = A PACK ATE A PART OV UR LOOK. U WEARZ TEH NORMUL WAN NAO.
+ui-skin-opened = ASKD TEH MASHEEN 2 OPEN TEH BOX. NO WINDOW? TEH PATH IZ UP DERE.

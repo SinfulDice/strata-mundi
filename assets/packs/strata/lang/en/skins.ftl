@@ -78,3 +78,4 @@ skin-face-left = left
 ui-skin-dressed = Geared: yes
 ui-skin-undressed = Geared: no
 ui-skin-incomplete = A pack took away a part the editor needs: the game's own look is worn instead.
+ui-skin-opened = The system was asked to open the folder. If no window shows, its path is written above.

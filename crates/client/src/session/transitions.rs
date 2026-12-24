@@ -184,9 +184,12 @@ impl Session {
             UiAction::OpenSkinFolder => {
                 let wardrobe = &mut self.screens.wardrobe;
                 wardrobe.refresh();
-                if !self.launcher.open_folder(wardrobe.folder()) {
-                    wardrobe.note = Some(SkinNote::NotOpened);
-                }
+                let opened = self.launcher.open_folder(wardrobe.folder());
+                wardrobe.note = Some(if opened {
+                    SkinNote::Opened
+                } else {
+                    SkinNote::NotOpened
+                });
                 return Ok(());
             }
             UiAction::ExportSkinTemplate => {

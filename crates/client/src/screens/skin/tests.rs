@@ -243,7 +243,10 @@ fn every_message_fits_beside_the_back_button_in_each_language() {
         )),
         Some(SkinNote::NotWritten),
         Some(SkinNote::NotOpened),
+        Some(SkinNote::Opened),
+        Some(SkinNote::Incomplete),
     ];
+    assert!(!SkinNote::Opened.is_bad() && SkinNote::NotOpened.is_bad());
     for language in strata_core::lang::LANGUAGES {
         game.settings.interface.language = language.to_owned();
         for note in &notes {

@@ -308,6 +308,7 @@ pub fn translation_keys(content: &Content) -> Vec<String> {
             "ui-skin-exported",
             "ui-skin-template-written",
             "ui-skin-not-written",
+            "ui-skin-opened",
             "ui-skin-not-opened",
             "ui-skin-incomplete",
             "ui-skin-editor-help",
