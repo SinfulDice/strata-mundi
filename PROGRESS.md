@@ -17,7 +17,7 @@
   - [x] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
   - [x] J2b — Armure, sac à dos, cape et accessoires visibles
   - [x] J2c — Skins : PNG documenté, éditeur simple en jeu
-  - [ ] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
+  - [x] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
 - [ ] J4 — IA comportementale
 - [ ] J5 — Apparition
@@ -57,8 +57,9 @@ Aucun.
 ### v0.4 — Créatures
 
 - **Modèles articulés (J1, D158, D159, D162)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
-- **J2d, cosmétiques** (D163) : remplir `SeenItem` (`item` = l'apparence choisie, `tint` = la teinture) dans `ClientInventory::seen_worn` ; tout le reste suit (corps, manches, mobs), sauf `rig::draw`, qui ignore encore la teinte. Vêtements et chapeaux : fichiers `worn_looks/`, sans code. Le portrait ne montre pas les objets en main, et l'aperçu de l'écran Apparence (`screens/skin/`, D164) aucun équipement ; coiffe déjà peinte dans la couche du dessus de la tête.
-- **À essayer en jeu (J2a, J2b)** : le ressenti (vitesse de la caméra, balancement, coups, cape) n'a été vu que sur des images fixes.
+- **Têtes de mobs (J9)** (D167) : un objet `equip: Some(Head)` sans `armor`, un fichier `worn_looks/` dont le modèle est `over: "strata:player"`, et une entrée `dyeing/` s'il se teint ; pas de code. L'emplacement d'apparence de la tête l'accepte déjà. `clothes_tests.rs` vérifie toute la catégorie `strata:clothes`.
+- **Teinture, reste à faire** (D166) : l'objet en main et l'objet au sol ne montrent pas leur couleur (leurs messages ne portent que l'`ItemId`).
+- **À essayer en jeu (J2)** : le ressenti (vitesse de la caméra, balancement, coups, cape), le panneau Tenue et le métier à bannières à la manette n'ont été vus que sur des images fixes et par des tests.
 - **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).
 - **Mobs (J3 et suivants)** : envoyer `EntitySpawned`, `EntityMoved`, `EntityLooked`, `EntityActed` (`Die`, puis `EntityRemoved`). `Puppet` ne sait pas encore si une créature est en l'air ou au repos (`Posing::stance`) : il faudra un message. Petits : `ClientEntities::resize` ; il manque l'échelle dans le protocole et une boîte de visée à la même taille. Grosse tête : modèle séparé (D162).
 - **Combat** : les mobs ont une `Health` et un `Body` dans l'ECS ; `Game::danger_near` (lit) les voit déjà. Leurs coups utilisent le type `strata:attack` et `Game::hurt`. `attack_entity` ne vise que les mannequins (`target_box`) : y ajouter la boîte des mobs. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).

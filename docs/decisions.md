@@ -1470,3 +1470,12 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Teinture sur la partie en tissu** : le ruban sur la paille, les pétales sur la couronne, tout le reste en entier, motifs clairs gardés.
 - **Jupe en deux moitiés**, une par jambe : elle suit la marche sans être traversée.
 - **Têtes de mobs (jalon 9)** : même recette. Un objet `equip: Some(Head)` sans armure, un fichier `worn_looks/` avec un modèle `over: "strata:player"`, et rien d'autre à coder ; l'emplacement d'apparence les accepte déjà. Les tests `clothes_tests.rs` vérifient la catégorie entière.
+
+## D168 — Écran Apparence et réglages plus solides (v0.4, jalon 2d)
+
+- **Aperçu équipé** (change D164) : en partie, il porte l'équipement visible, avec un bouton pour l'enlever. Depuis le menu principal, rien à montrer, donc pas de bouton.
+- **Peau de l'éditeur trouée** (un pack a retiré `strata:body`) : refusée comme une image trouée, avec un message. Une pièce qu'un pack abîme laisse celle du pack d'avant (`PackSet::checked`).
+- **Image gardée décodée** : relue quand on la choisit, sur demande et au rechargement des packs seulement.
+- **Ouvrir le dossier** : `xdg-open` échoue sans rien dire. Le message rappelle donc toujours où est le chemin, sans prétendre qu'une fenêtre s'est ouverte.
+- **Réglages lus partie par partie** : une partie illisible revient à ses valeurs par défaut, `graphics` à celles du préréglage. Pas de tolérance valeur par valeur : il faudrait un lecteur écrit à la main.
+- **Assis** : les cuisses sont relevées par l'animation (`rest`), la vue ne bouge pas.

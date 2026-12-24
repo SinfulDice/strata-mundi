@@ -90,6 +90,9 @@ Trois choix : celle du jeu, celle de l'**éditeur**, ou une **image** du dossier
 
 - **L'éditeur ne garde pas une image mais une description** : le nom de chaque pièce et les couleurs changées. La même description donne la même image partout. Le joueur choisit une couleur ; le jeu en tire toute la rampe, avec les écarts d'ombre et de lumière de la palette.
 - **Une image n'est jamais crue sur parole** : poids limité, signature, puis taille annoncée jugée *avant* de réserver la mémoire des pixels, puis recherche d'un trou dans la peau de base. Sinon, un petit fichier qui annonce 60 000 × 60 000 pixels suffirait à remplir la mémoire.
+- **Quand une image est lue** : au moment où on la choisit, avec « Relire les images », et au rechargement des packs. Entre-temps, le jeu garde l'image décodée : changer un réglage ne relit rien, et effacer le fichier en pleine partie ne déshabille personne.
+- **Une pièce indispensable de l'éditeur retirée par un pack** : apparence du jeu et message, plutôt qu'un joueur troué.
+- **L'aperçu** porte l'équipement de la partie en cours ; un bouton l'enlève.
 - **Fichier disparu ou abîmé** : apparence du jeu et message dans l'écran ; le choix reste dans les réglages et revient avec le fichier.
 - **F6** relit les packs, donc repeint aussi l'apparence.
 

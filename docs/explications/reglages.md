@@ -21,7 +21,7 @@ preset = "ds"            # absent = « personnalisé »
 [game]                   # mises à jour, sauvegarde auto, copies, arrière-plan, packs
 ```
 
-Une valeur absente ou invalide reprend sa valeur par défaut, sans toucher au reste : un fichier abîmé ne casse jamais le jeu. Les touches sont écrites par action (`MoveForward = [{ Key = "KeyW" }, { Pad = "DPadUp" }]`) pour rester modifiables à la main. `KeyW` est la **position** de la touche (Z sur un clavier AZERTY).
+Une valeur absente reprend sa valeur par défaut. Une valeur illisible fait revenir toute sa partie aux valeurs par défaut (celles du préréglage pour `graphics`), sans toucher aux autres : une faute dans `[skin]` ne coûte pas les touches. Seul un fichier qui n'est plus du TOML est ignoré en entier. Un fichier abîmé ne casse jamais le jeu. Les touches sont écrites par action (`MoveForward = [{ Key = "KeyW" }, { Pad = "DPadUp" }]`) pour rester modifiables à la main. `KeyW` est la **position** de la touche (Z sur un clavier AZERTY).
 
 ### Préréglages
 
