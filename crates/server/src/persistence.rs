@@ -403,3 +403,7 @@ mod camp_tests;
 #[cfg(test)]
 #[path = "persistence_progress_tests.rs"]
 mod progress_tests;
+
+#[cfg(test)]
+#[path = "persistence_mobs_tests.rs"]
+mod mobs_tests;

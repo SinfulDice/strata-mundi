@@ -28,7 +28,7 @@ pub use meta::{
 };
 pub use mobs::{MobStore, SavedMob};
 pub use region::{BlockNames, REGION_SIZE, RegionStore};
-pub use stacks::{SavedData, SavedInventory, SavedStack, load_slots, save_slots};
+pub use stacks::{SavedData, SavedInventory, SavedStack, SavedValue, load_slots, save_slots};
 pub use strata_core::files::write_atomic;
 
 use meta::FormatOnly;
