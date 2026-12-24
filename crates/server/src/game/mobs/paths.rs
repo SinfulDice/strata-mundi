@@ -56,6 +56,34 @@ pub struct Found {
     pub seen: u64,
 }
 
+/// The answer of a search, sent whatever happens to it: without one, its place among those
+/// going on would never be free again.
+struct Reply {
+    results: Sender<Found>,
+    found: Option<Found>,
+}
+
+impl Reply {
+    fn new(results: Sender<Found>, (ask, id, seen): (Ask, u64, u64)) -> Self {
+        let found = Some(Found {
+            ask,
+            id,
+            route: None,
+            seen,
+        });
+        Self { results, found }
+    }
+}
+
+impl Drop for Reply {
+    fn drop(&mut self) {
+        if let Some(found) = self.found.take() {
+            // Nobody listens once the world is closed.
+            let _ = self.results.send(found);
+        }
+    }
+}
+
 /// A way found lately.
 struct Known {
     ask: Ask,
@@ -218,17 +246,14 @@ impl Paths {
         let cancelled = Arc::clone(&waiting.cancelled);
         let (results, seen) = (self.results.0.clone(), loader.changes.count());
         let search = move || {
+            let mut reply = Reply::new(results, (ask, id, seen));
             let stop = || cancelled.load(Ordering::Relaxed);
             let route = (!stop())
                 .then(|| find(&region, &ask.walker, ask.feet, &ask.goal, &ask.limits, stop))
                 .flatten();
-            // Nobody listens once the world is closed.
-            let _ = results.send(Found {
-                ask,
-                id,
-                route,
-                seen,
-            });
+            if let Some(found) = &mut reply.found {
+                found.route = route;
+            }
         };
         if self.inline {
             search();
@@ -275,4 +300,41 @@ fn length(feet: DVec3, points: &[Waypoint]) -> f64 {
     (points.iter())
         .map(|point| std::mem::replace(&mut at, point.at).distance(point.at))
         .sum()
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_search_that_panics_still_answers() {
+        let mut ecs = crate::ecs::Entities::default();
+        let def = ron::from_str("Mob(health: 10, eyes: 1, walk: 2, run: 4)").unwrap();
+        let stature = strata_core::physics::Stature {
+            width: 0.9,
+            height: 1.4,
+            eyes: 1.0,
+        };
+        let at = DVec3::ZERO;
+        let ask = Ask {
+            entity: ecs.spawn(),
+            feet: at,
+            goal: Goal::Reach { at, within: 1.0 },
+            walker: Walker::new(&def, stature).unwrap(),
+            limits: crate::game::Detail::Full.limits(),
+            away: 0.0,
+        };
+        let mut paths = Paths::default();
+        let results = paths.results.0.clone();
+        let search = move || {
+            let _reply = Reply::new(results, (ask, 7, 0));
+            panic!("gone wrong");
+        };
+        assert!(std::thread::spawn(search).join().is_err());
+        paths.out = 1;
+        let found = paths.collect(0);
+        assert!(found.len() == 1 && found[0].id == 7 && found[0].route.is_none());
+        assert_eq!(paths.out, 0);
+    }
 }

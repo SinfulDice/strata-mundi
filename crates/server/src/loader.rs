@@ -199,7 +199,7 @@ impl ColumnLoader {
         self.columns.get(&pos).cloned()
     }
 
-    /// Runs `task` on the generation threads, before any column; `false` when too many wait.
+    /// Runs `task` on the generation threads, between two columns; `false` when too many wait.
     pub fn run_aside(&self, task: Task) -> bool {
         self.workers.run(task)
     }

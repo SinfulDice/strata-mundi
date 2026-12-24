@@ -1,4 +1,5 @@
 use crossbeam_channel::{Receiver, Sender, TrySendError, bounded, select, unbounded};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use strata_core::chunk::{BiomeMap, Column};
@@ -12,7 +13,7 @@ enum Job {
     Biomes(ColumnPos),
 }
 
-/// Short work of another kind, which passes before the columns (creatures' paths).
+/// Short work of another kind, done between the columns (creatures' paths).
 pub type Task = Box<dyn FnOnce() + Send>;
 
 pub enum Generated {
@@ -124,24 +125,37 @@ impl GenerationWorkers {
     }
 }
 
-/// Runs what comes, tasks first, until the server lets go of the channels or `generate`
-/// has nobody to answer to.
+enum Work {
+    Task(Task),
+    Column(Job),
+}
+
+/// Runs what comes until the server lets go of the channels or `generate` has nobody to
+/// answer to. Tasks pass first, but a column follows each: neither holds up the other.
 fn work(tasks: &Receiver<Task>, jobs: &Receiver<Job>, generate: impl Fn(Job) -> bool) {
+    let mut column_next = false;
     loop {
-        if let Ok(task) = tasks.try_recv() {
-            task();
-            continue;
-        }
-        select! {
-            recv(tasks) -> task => match task {
-                Ok(task) => task(),
-                Err(_) => return,
-            },
-            recv(jobs) -> job => {
-                if !job.is_ok_and(&generate) {
-                    return;
+        let task = || tasks.try_recv().ok().map(Work::Task);
+        let column = || jobs.try_recv().ok().map(Work::Column);
+        let ready = match column_next {
+            true => column().or_else(task),
+            false => task().or_else(column),
+        };
+        let next = ready.or_else(|| {
+            select! {
+                recv(tasks) -> task => task.ok().map(Work::Task),
+                recv(jobs) -> job => job.ok().map(Work::Column),
+            }
+        });
+        column_next = matches!(next, Some(Work::Task(_)));
+        match next {
+            Some(Work::Task(task)) => {
+                if catch_unwind(AssertUnwindSafe(task)).is_err() {
+                    tracing::error!("a task of the generation threads panicked");
                 }
             }
+            Some(Work::Column(job)) if generate(job) => {}
+            _ => return,
         }
     }
 }
@@ -153,5 +167,39 @@ impl Drop for GenerationWorkers {
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    #[test]
+    fn columns_and_tasks_take_turns_and_a_task_that_panics_stops_nothing() {
+        let (tasks, task_receiver) = unbounded::<Task>();
+        let (jobs, job_receiver) = unbounded();
+        let order = Arc::new(Mutex::new(String::new()));
+        for turn in 0..4 {
+            let order = Arc::clone(&order);
+            let task = move || {
+                if let Ok(mut order) = order.lock() {
+                    order.push('t');
+                }
+                assert!(turn != 1, "a search gone wrong");
+            };
+            tasks.send(Box::new(task)).ok();
+            jobs.send(Job::Biomes(ColumnPos { x: turn, z: 0 })).ok();
+        }
+        drop((tasks, jobs));
+        let generated = Arc::clone(&order);
+        let running = thread::spawn(move || {
+            work(&task_receiver, &job_receiver, |_| {
+                generated.lock().map(|mut order| order.push('c')).is_ok()
+            });
+        });
+        assert!(running.join().is_ok());
+        let order = order.lock().map(|order| order.clone()).unwrap_or_default();
+        assert_eq!(order, "tctctctc");
     }
 }
