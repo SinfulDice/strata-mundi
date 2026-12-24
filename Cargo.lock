@@ -3436,6 +3436,7 @@ name = "strata-server"
 version = "0.3.0"
 dependencies = [
  "chrono",
+ "criterion",
  "crossbeam-channel",
  "glam",
  "postcard",

@@ -84,7 +84,7 @@ impl Game {
         }
     }
 
-    pub(super) fn mobs_tick(&mut self, loader: &mut ColumnLoader) {
+    pub fn mobs_tick(&mut self, loader: &mut ColumnLoader) {
         self.put_mobs_away(loader);
         let terrain = super::terrain::WorldTerrain {
             loader,

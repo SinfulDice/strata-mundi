@@ -156,8 +156,7 @@ impl ColumnLoader {
         self.store.flush()
     }
 
-    /// Puts a ready-made column in place, as if just loaded.
-    #[cfg(test)]
+    /// Puts a ready-made column in place, as if just loaded (tests and benchmarks).
     pub fn insert(&mut self, column: Column) {
         self.arrived.push(column.pos);
         let biomes = BiomeMap::uniform(strata_core::chunk::BiomeId(0));

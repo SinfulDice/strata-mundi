@@ -67,7 +67,9 @@ mod world_settings;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use entity_map::BlockEntities;
+pub use mobs::mob_movement;
 pub use start_camp::CampSite;
+pub use terrain::WorldTerrain;
 
 use crate::ecs::{Ecs, Entity};
 use crate::loader::{Bounded, ColumnLoader};

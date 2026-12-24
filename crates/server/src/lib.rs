@@ -9,6 +9,8 @@ mod generation;
 mod integrated;
 mod loader;
 mod mining_rules;
+#[doc(hidden)]
+pub mod mob_bench;
 mod persistence;
 mod rules;
 pub mod save;

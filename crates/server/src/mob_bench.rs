@@ -1,0 +1,117 @@
+//! A herd on uneven ground, for the `mobs` benchmark: the modules it needs are private.
+
+use crate::ecs::{Entity, MoveIntent};
+use crate::game::{Game, mob_movement};
+use crate::generation::GenerationWorkers;
+use crate::loader::ColumnLoader;
+use crate::rules::BlockRules;
+use crate::save::{BlockNames, RegionStore};
+use glam::{DVec2, DVec3};
+use std::sync::Arc;
+use strata_core::chunk::Column;
+use strata_core::content::{BlockId, Content};
+use strata_core::coords::ColumnPos;
+use strata_core::pack::PackSet;
+use strata_core::physics::Body;
+use strata_protocol::GameMode;
+use strata_worldgen::{Generator, Seed, WorldgenContent};
+
+/// Half-width of the ground, in columns.
+const REACH: i32 = 3;
+/// Ticks a creature takes to walk around its circle.
+const ROUND: f64 = 60.0;
+
+pub struct Herd {
+    game: Game,
+    loader: ColumnLoader,
+    mobs: Vec<Entity>,
+    tick: u32,
+}
+
+impl Herd {
+    /// `count` cows and zombies walking in circles; `None` without the packs of the game.
+    pub fn new(packs: &PackSet, count: usize) -> Option<Self> {
+        let content = Content::load(packs, &PackSet::default()).0;
+        let terra = "strata:terra".parse().ok()?;
+        let worldgen = WorldgenContent::load(packs, &content.blocks, &terra, &mut Vec::new())?;
+        let generator = Arc::new(Generator::new(Seed(1), Arc::new(worldgen)));
+        let store = RegionStore::in_memory(Arc::new(BlockNames::new(&content.blocks)));
+        let workers = GenerationWorkers::spawn(1, generator).ok()?;
+        let mut loader = ColumnLoader::new(workers, store);
+        let stone = content.blocks.key(&"strata:stone".parse().ok()?)?;
+        for (x, z) in (-REACH..=REACH).flat_map(|x| (-REACH..=REACH).map(move |z| (x, z))) {
+            loader.insert(ground(ColumnPos { x, z }, stone));
+        }
+        let body = Body::at(DVec3::new(0.5, 66.0, 0.5));
+        let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Creative);
+        game.set_view_distance(REACH as u32);
+        let kinds = ["strata:cow", "strata:zombie"].map(|name| {
+            let id = name.parse().ok()?;
+            content.entities.key(&id)
+        });
+        let row = (count as f64).sqrt().ceil() as usize;
+        let mut mobs = Vec::new();
+        for index in 0..count {
+            let place = |cell: usize| (cell as f64 / row as f64 - 0.5) * 80.0;
+            let at = DVec3::new(place(index % row), 66.0, place(index / row));
+            mobs.push(game.spawn_mob(kinds[index % 2]?, at, 0.0)?);
+        }
+        Some(Self {
+            game,
+            loader,
+            mobs,
+            tick: 0,
+        })
+    }
+
+    fn think(&mut self) {
+        self.tick += 1;
+        for (index, &mob) in self.mobs.iter().enumerate() {
+            let angle = (f64::from(self.tick) / ROUND + index as f64) * std::f64::consts::TAU;
+            let intent = MoveIntent {
+                heading: DVec2::from_angle(angle),
+                ..MoveIntent::default()
+            };
+            self.game.ecs.intents.insert(mob, intent);
+        }
+    }
+
+    /// One tick of the creatures: physics, crowds, harm and messages (their number).
+    pub fn tick(&mut self) -> usize {
+        self.think();
+        self.game.mobs_tick(&mut self.loader);
+        self.game.take_messages().len()
+    }
+
+    /// The same with the physics only.
+    pub fn physics(&mut self) {
+        self.think();
+        let terrain = crate::game::WorldTerrain {
+            loader: &self.loader,
+            rules: &self.game.rules,
+            border: self.game.border,
+        };
+        let loaded = |space: &_| terrain.loaded_around(space);
+        mob_movement(&mut self.game.ecs, &self.game.rules, &terrain, loaded);
+    }
+
+    pub fn len(&self) -> usize {
+        self.game.ecs.mobs.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
+/// Stone, one cell in five a block higher.
+fn ground(pos: ColumnPos, stone: BlockId) -> Column {
+    let mut column = Column::empty(pos);
+    for (x, z) in (0..16).flat_map(|x| (0..16).map(move |z| (x, z))) {
+        let top = if (x * 7 + z * 3) % 5 == 0 { 65 } else { 64 };
+        for y in 40..top {
+            column.set(x, y, z, stone);
+        }
+    }
+    column
+}
