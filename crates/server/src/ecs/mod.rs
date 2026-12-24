@@ -4,12 +4,16 @@
 
 mod entity;
 mod mob;
+mod projectile;
 mod storage;
+mod thoughts;
 mod trip;
 
 pub use entity::{Entities, Entity};
-pub use mob::{Mob, MoveIntent, Shown};
+pub use mob::{Mob, MoveIntent, Peril, Shown};
+pub use projectile::Projectile;
 pub use storage::Storage;
+pub use thoughts::{Doing, Known, Offence, Plan, Thoughts};
 pub use trip::{Aim, Ticket, Travel, Trip};
 
 use crate::game::{CraftWindow, OpenWindow};
@@ -66,6 +70,9 @@ pub struct Ecs {
     pub intents: Storage<MoveIntent>,
     /// Where creatures are going.
     pub trips: Storage<Trip>,
+    /// What creatures know and are doing.
+    pub thoughts: Storage<Thoughts>,
+    pub projectiles: Storage<Projectile>,
 }
 
 /// A training dummy: its type, where it stands, the damage of its last hits.
@@ -299,6 +306,8 @@ impl Ecs {
         self.mobs.remove(entity);
         self.intents.remove(entity);
         self.trips.remove(entity);
+        self.thoughts.remove(entity);
+        self.projectiles.remove(entity);
         self.entities.despawn(entity);
     }
 }

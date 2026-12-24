@@ -17,7 +17,12 @@ use strata_protocol::Posture;
 /// creatures. The game's own species, a fish and a bat.
 /// Searches of ways run within the tick, so that every test always goes the same.
 pub(super) fn field() -> World {
+    field_with(|_| {})
+}
+
+pub(super) fn field_with(edit: impl FnOnce(&mut Content)) -> World {
     let mut w = world_with(|content| {
+        edit(content);
         species(content, "test:spider", (1.4, 0.9), |mob| MobDef {
             eyes: 0.6,
             path: PathDef {
@@ -60,6 +65,7 @@ pub(super) fn field() -> World {
         w.loader.insert(column);
     }
     w.game.paths.inline = true;
+    w.game.thinking = false;
     w.game.teleport([-12.5, 90.0, -12.5]);
     wait(&mut w, 1);
     w.game.take_messages();

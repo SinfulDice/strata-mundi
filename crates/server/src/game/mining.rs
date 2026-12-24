@@ -214,6 +214,7 @@ impl Game {
             self.progress(strata_core::advancement::Event::Mined(item));
         }
         self.stop_break();
+        self.block_noise(strata_core::mind::Noise::Break, pos);
         if let Some(rolled) = self.roll_up(loader, pos, block, &mut changes) {
             heap.push((rolled.item, rolled.count));
         }

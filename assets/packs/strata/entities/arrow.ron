@@ -1,0 +1,7 @@
+// Shot by who has a `Shoot` behaviour (`minds/`), which sets its speed and its damage.
+Entity(
+    model: "strata:arrow",
+    texture: "strata:oak_planks",
+    size: (0.25, 0.25),
+    projectile: (gravity: 0.5, drag: 0.1, lifetime: 8, stays: 5, knockback: 0.6),
+)

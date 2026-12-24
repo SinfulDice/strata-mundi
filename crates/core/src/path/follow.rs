@@ -259,6 +259,11 @@ impl Follow {
             Step::Swim if up > 0.05 => stride.rise = 1.0,
             _ => {}
         }
+        // Out of any liquid, lava too.
+        let cell = feet.floor().as_ivec3();
+        if up > 0.05 && grid.block(cell.x, cell.y, cell.z).liquid > 0 {
+            stride.rise = 1.0;
+        }
         // A drop is walked off, not leapt off; in the air, it steers to where it lands.
         let drops = |point: &Waypoint| point.step == Step::Drop;
         if drops(point) {

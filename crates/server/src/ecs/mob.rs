@@ -19,6 +19,8 @@ pub struct Mob {
     pub age: u32,
     /// Ticks without what it breathes.
     pub breathless: u32,
+    /// What harms it where it is.
+    pub peril: Option<Peril>,
     /// Everything around it is loaded: it lives this tick.
     pub awake: bool,
     /// Blocks fallen when it landed during this tick.
@@ -39,6 +41,15 @@ pub struct Mob {
     pub harmless: bool,
     /// What the client last knew of it; nothing while it is out of range.
     pub shown: Option<Shown>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Peril {
+    /// A block it touches hurts it.
+    Burnt,
+    /// It burns until it finds water.
+    OnFire,
+    Breathless,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

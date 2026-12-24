@@ -2,7 +2,7 @@
 //! their death.
 
 use super::Game;
-use crate::ecs::Entity;
+use crate::ecs::{Entity, Peril};
 use crate::game::vitals::Surroundings;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
@@ -52,11 +52,30 @@ impl Game {
                 mob.harmless = around.is_harmless() && def.breathes != Breathes::Water;
             }
             self.mob_breath(entity, &def, &around);
+            let peril = self.peril_of(entity, &def, &around);
+            if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+                mob.peril = peril;
+            }
             self.effects_tick(entity, around.wet);
             let fall = fall_damage(fallen, &self.rules.survival.rules.fall) * def.fall_damage;
             self.hazards_tick(entity, &around, fall);
             self.settle_mob(entity);
         }
+    }
+
+    fn peril_of(&self, entity: Entity, def: &MobDef, around: &Surroundings) -> Option<Peril> {
+        if around.is_harmed() {
+            return Some(Peril::Burnt);
+        }
+        let defs = &self.rules.survival.effects;
+        let burning = self.ecs.effects.get(entity).is_some_and(|effects| {
+            (defs.iter()).any(|(id, def)| def.ends_in_water && effects.has(id))
+        });
+        if burning {
+            return Some(Peril::OnFire);
+        }
+        let breathless = self.ecs.mobs.get(entity)?.breathless;
+        (breathless > def.breath_ticks() / 2).then_some(Peril::Breathless)
     }
 
     /// Its death, if it has no health left.
@@ -68,7 +87,7 @@ impl Game {
         }
     }
 
-    pub(super) fn mob_def(&self, entity: Entity) -> Option<MobDef> {
+    pub(in crate::game) fn mob_def(&self, entity: Entity) -> Option<MobDef> {
         self.rules.mob(self.ecs.mobs.get(entity)?.kind).copied()
     }
 

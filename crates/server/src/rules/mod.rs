@@ -12,6 +12,7 @@ use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemRules;
+use strata_core::light::LightTable;
 use strata_core::path::PathBlocks;
 use strata_core::physics::{Climb, LiquidCell};
 use strata_core::shape::Shape;
@@ -28,7 +29,12 @@ use tables::{block_items, xp_orb_entity};
 pub struct BlockRules {
     /// What each block stops bodies with.
     shapes: Vec<Shape>,
+    /// What each block hides from the eyes of creatures.
+    screens: Vec<Shape>,
     forms: Vec<Option<Form>>,
+    /// How blocks give and stop light.
+    pub lights: Arc<LightTable>,
+    pub perception: strata_core::mind::Perception,
     placeable: Vec<bool>,
     breakable: Vec<bool>,
     replaceable: Vec<bool>,
@@ -95,6 +101,9 @@ impl BlockRules {
     pub fn new(content: &Content) -> Self {
         Self {
             shapes: content.barriers(),
+            screens: content.screens(),
+            lights: Arc::new(LightTable::new(content.blocks.iter().map(|(_, _, b)| b))),
+            perception: content.perception,
             forms: content.blocks.iter().map(|(_, _, b)| b.form).collect(),
             placeable: content
                 .blocks
@@ -185,6 +194,13 @@ impl BlockRules {
     /// What the block stops bodies with (nothing for plants and liquids).
     pub fn shape(&self, block: BlockId) -> Shape {
         (self.shapes.get(usize::from(block.0)))
+            .copied()
+            .unwrap_or(Shape::Empty)
+    }
+
+    /// What of the block stops the sight of creatures.
+    pub fn screen(&self, block: BlockId) -> Shape {
+        (self.screens.get(usize::from(block.0)))
             .copied()
             .unwrap_or(Shape::Empty)
     }

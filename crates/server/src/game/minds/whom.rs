@@ -1,0 +1,155 @@
+//! Who a creature has to do with, and what blows make of its feelings.
+
+use super::{Game, Me, ticks};
+use crate::ecs::{Entity, Known, Offence, Thoughts};
+use strata_core::mind::{Bonds, Mind, Who};
+use strata_core::survival::Health;
+use strata_protocol::GameMode;
+
+/// How many blocks nearer another must be to take the place of who it is after.
+const LOYALTY: f64 = 4.0;
+/// Someone hidden counts as this much farther.
+const HIDDEN: f64 = 16.0;
+
+impl Game {
+    /// Someone there to be perceived: alive, and no spectator.
+    pub(in crate::game) fn is_there(&self, entity: Entity) -> bool {
+        let alive = (self.ecs.healths.get(entity)).is_some_and(|health: &Health| !health.is_dead());
+        let hidden = (self.ecs.controls.get(entity))
+            .is_some_and(|control| control.mode == GameMode::Spectator || self.is_dead());
+        alive && !hidden && self.ecs.bodies.get(entity).is_some()
+    }
+
+    fn may_attack(&self, entity: Entity, resented: bool) -> bool {
+        match self.ecs.controls.get(entity) {
+            Some(control) => !control.mode.invulnerable() && (self.monsters || resented),
+            None => true,
+        }
+    }
+
+    pub(super) fn bonds(&self, mind: &Mind, entity: Entity) -> Bonds {
+        if self.ecs.controls.get(entity).is_some() {
+            return mind.player;
+        }
+        let kind = self.ecs.mobs.get(entity).map(|mob| mob.kind);
+        (kind.and_then(|kind| mind.others.get(&kind)))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    pub(super) fn resents(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity) -> bool {
+        thoughts.offence.is_some_and(|offence| {
+            offence.by == entity && self.tick.saturating_sub(offence.tick) <= ticks(mind.grudge)
+        })
+    }
+
+    fn is_one(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
+        let bonds = self.bonds(mind, entity);
+        match who {
+            Who::Player => self.ecs.controls.get(entity).is_some(),
+            Who::Enemies => bonds.enemy,
+            Who::Prey => bonds.prey,
+            Who::Fears => bonds.fear,
+            Who::Kin => bonds.kin,
+            Who::Offender => self.resents(mind, thoughts, entity),
+        }
+    }
+
+    /// The nearest of those it knows of who is one of `whom`.
+    pub(super) fn nearest<'a>(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &'a Thoughts,
+        whom: &[Who],
+    ) -> Option<&'a Known> {
+        self.pick(me, thoughts, |known| {
+            (whom.iter()).any(|&who| self.is_one(mind, thoughts, known.entity, who))
+        })
+    }
+
+    /// The same, among those it may attack.
+    pub(super) fn quarry<'a>(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &'a Thoughts,
+        whom: &[Who],
+    ) -> Option<&'a Known> {
+        self.pick(me, thoughts, |known| {
+            self.may_attack(known.entity, self.resents(mind, thoughts, known.entity))
+                && (whom.iter()).any(|&who| self.is_one(mind, thoughts, known.entity, who))
+        })
+    }
+
+    fn pick<'a>(
+        &self,
+        me: &Me,
+        thoughts: &'a Thoughts,
+        wanted: impl Fn(&Known) -> bool,
+    ) -> Option<&'a Known> {
+        let current = thoughts.moves.as_ref().and_then(|doing| doing.plan.whom);
+        let rank = |known: &Known| {
+            let hidden = if known.visible { 0.0 } else { HIDDEN };
+            let loyal = if current == Some(known.entity) {
+                LOYALTY
+            } else {
+                0.0
+            };
+            me.away_from(known.at) + hidden - loyal
+        };
+        (thoughts.known.iter().filter(|known| wanted(known))).min_by(|a, b| {
+            let order = rank(a).total_cmp(&rank(b));
+            order.then(a.entity.cmp(&b.entity))
+        })
+    }
+
+    /// `victim` was struck by `by`: it knows by whom, and so do its kin nearby.
+    pub(in crate::game) fn offend(&mut self, victim: Entity, by: Entity) {
+        let kind = self.ecs.mobs.get(victim).map(|mob| mob.kind);
+        let place = self.ecs.bodies.get(victim).map(|body| body.position);
+        let (Some(kind), Some(place)) = (kind, place) else {
+            return;
+        };
+        let rallied: Vec<Entity> = (self.ecs.mobs.iter())
+            .filter(|&(entity, mob)| {
+                let mind = self.rules.entity(mob.kind).and_then(|s| s.mind.as_ref());
+                let near = (self.ecs.bodies.get(entity))
+                    .zip(mind)
+                    .is_some_and(|(body, mind)| {
+                        let kin = mind.others.get(&kind).is_some_and(|bonds| bonds.kin);
+                        kin && body.position.distance(place) < mind.rally
+                    });
+                entity == victim || near && entity != by
+            })
+            .map(|(entity, _)| entity)
+            .collect();
+        let Some(culprit) = self.known_now(by) else {
+            return;
+        };
+        let offence = Offence {
+            by,
+            tick: self.tick,
+        };
+        for entity in rallied {
+            if let Some(thoughts) = self.ecs.thoughts.get_mut(entity) {
+                thoughts.offence = Some(offence);
+                thoughts.known.retain(|known| known.entity != by);
+                thoughts.known.push(culprit);
+            }
+        }
+    }
+
+    /// Someone as they are, seen.
+    pub(super) fn known_now(&self, entity: Entity) -> Option<Known> {
+        let body = self.ecs.bodies.get(entity)?;
+        Some(Known {
+            entity,
+            at: body.position,
+            moves: body.velocity,
+            perceived: self.tick,
+            visible: true,
+            looked: self.tick,
+        })
+    }
+}

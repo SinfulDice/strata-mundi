@@ -50,6 +50,7 @@ impl Herd {
         let body = Body::at(DVec3::new(0.5, 66.0, 0.5));
         let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Creative);
         game.set_view_distance(REACH as u32);
+        game.thinking = false;
         let kinds = ["strata:cow", "strata:zombie"].map(|name| {
             let id = name.parse().ok()?;
             content.entities.key(&id)

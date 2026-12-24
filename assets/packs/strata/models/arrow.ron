@@ -1,0 +1,10 @@
+// An arrow, in sixteenths of a block around its middle: shaft, point and feathers; it
+// flies north (-Z) at yaw 0 and pitch 0.
+Model(
+    boxes: [
+        (from: (0, 0, -6), to: (1, 1, 7)),
+        (from: (-1, 0, -8), to: (2, 1, -6)),
+        (from: (-1, 0, 4), to: (2, 1, 7)),
+        (from: (0, -1, 4), to: (1, 2, 7)),
+    ],
+)

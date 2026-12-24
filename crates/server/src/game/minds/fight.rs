@@ -1,0 +1,161 @@
+//! Blows and shots: a move that shows first, then what it does if the other is still there.
+
+use super::{Game, Me, ticks};
+use crate::ecs::{Entity, Known, Thoughts};
+use crate::game::projectiles::Launch;
+use crate::loader::ColumnLoader;
+use glam::DVec3;
+use strata_core::mind::{Shot, Strike};
+use strata_core::physics::{Aabb, TICK};
+use strata_core::survival::{engine, knockback};
+use strata_protocol::EntityAction;
+
+/// Reach given back to a blow that has started.
+const LUNGE: f64 = 0.3;
+
+fn gap(a: &Aabb, b: &Aabb) -> f64 {
+    let apart = (a.min - b.max).max(b.min - a.max).max(DVec3::ZERO);
+    apart.length()
+}
+
+impl Game {
+    pub(super) fn can_hit(&self, me: &Me, known: &Known, reach: f64) -> bool {
+        known.visible && self.is_within(me, known.entity, reach)
+    }
+
+    fn is_within(&self, me: &Me, target: Entity, reach: f64) -> bool {
+        let target = self.ecs.bodies.get(target).map(|body| body.aabb());
+        target.is_some_and(|target| gap(&me.body.aabb(), &target) <= reach)
+    }
+
+    pub(super) fn strike_with(
+        &mut self,
+        me: &Me,
+        thoughts: &mut Thoughts,
+        quarry: Option<Known>,
+        strike: &Strike,
+        loader: &ColumnLoader,
+    ) {
+        let quarry = quarry.filter(|known| self.can_hit(me, known, strike.reach));
+        let Some(target) = self.swings(me, thoughts, quarry, (strike.every, strike.windup)) else {
+            return;
+        };
+        let Some(body) = self.ecs.bodies.get(target).copied() else {
+            return;
+        };
+        let hits = self.is_there(target)
+            && self.is_within(me, target, strike.reach + LUNGE)
+            && self.is_clear(loader, me.body.eyes(), body.eyes());
+        if hits {
+            let from = me.body.position;
+            self.land_blow(Blow {
+                target,
+                by: me.entity,
+                from,
+                kind: &engine("attack"),
+                damage: strike.damage,
+                push: strike.knockback,
+            });
+        }
+    }
+
+    /// Starts a move when it is time; who it is for, once it lands.
+    fn swings(
+        &mut self,
+        me: &Me,
+        thoughts: &mut Thoughts,
+        quarry: Option<Known>,
+        (every, windup): (f32, f32),
+    ) -> Option<Entity> {
+        let now = self.tick;
+        if let Some((lands, target)) = thoughts.swing {
+            if now < lands {
+                return None;
+            }
+            thoughts.swing = None;
+            return Some(target);
+        }
+        let quarry = quarry.filter(|_| now >= thoughts.next_blow)?;
+        thoughts.next_blow = now + ticks(every);
+        self.mob_acted(me.entity, EntityAction::Attack);
+        if windup > 0.0 {
+            thoughts.swing = Some((now + ticks(windup), quarry.entity));
+            return None;
+        }
+        Some(quarry.entity)
+    }
+
+    pub(super) fn shoot_with(
+        &mut self,
+        me: &Me,
+        thoughts: &mut Thoughts,
+        quarry: Option<Known>,
+        shot: &Shot,
+    ) {
+        let away = |known: &Known| me.away_from(known.at);
+        let quarry = quarry
+            .filter(|known| known.visible && (shot.range.0..=shot.range.1).contains(&away(known)));
+        let Some(target) = self.swings(me, thoughts, quarry, (shot.every, shot.windup)) else {
+            return;
+        };
+        let known = thoughts.of(target).copied().filter(|known| known.visible);
+        let kind = self.rules.entities.key(&shot.projectile);
+        let def = kind.and_then(|kind| self.rules.entity(kind)?.projectile.clone());
+        let (Some(known), Some(kind), Some(def)) = (known, kind, def) else {
+            return;
+        };
+        let Some(body) = self.ecs.bodies.get(target).copied() else {
+            return;
+        };
+        let from = me.body.eyes();
+        let middle = known.at + DVec3::Y * (body.stature.height * 0.6);
+        // On the ground, nobody keeps falling.
+        let moves = match body.on_ground {
+            true => known.moves.with_y(0.0),
+            false => known.moves,
+        };
+        let Some(straight) = def.aimed(from, middle, moves, shot.speed) else {
+            return;
+        };
+        let mut chance = self.chance(me.entity, 6);
+        let mut off = || f64::from(chance.signed() * shot.spread.to_radians());
+        let aside = DVec3::new(off(), off(), off()) * shot.speed;
+        self.launch(Launch {
+            kind,
+            by: me.entity,
+            from,
+            velocity: straight + aside,
+            damage: shot.damage,
+        });
+    }
+
+    /// Harm done by someone, with its push, and what the victim makes of it.
+    pub(in crate::game) fn land_blow(&mut self, blow: Blow<'_>) -> f32 {
+        let dealt = self.hurt(blow.target, blow.kind, blow.damage);
+        if dealt <= 0.0 {
+            return dealt;
+        }
+        let rules = &self.rules.survival.rules.combat;
+        let resistance = self.mob_resistance(blow.target).unwrap_or(0.0);
+        if let Some(body) = self.ecs.bodies.get_mut(blow.target)
+            && self.ecs.mounts.get(blow.target).is_none()
+        {
+            let push = knockback(blow.from, body.position, 1.0, resistance, rules);
+            body.velocity += push * f64::from(blow.push) / TICK;
+            body.on_ground = false;
+        }
+        self.offend(blow.target, blow.by);
+        self.settle_mob(blow.target);
+        dealt
+    }
+}
+
+/// A blow about to land; `push`: share of that of a player's full blow, away from `from`.
+pub(in crate::game) struct Blow<'a> {
+    pub target: Entity,
+    pub by: Entity,
+    pub from: DVec3,
+    pub kind: &'a strata_core::id::Identifier,
+    pub damage: f32,
+    pub push: f32,
+}

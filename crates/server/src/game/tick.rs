@@ -22,10 +22,12 @@ impl Game {
         let moved = boat_movement(&mut self.ecs, &self.rules, &terrain);
         self.report_moves(&moved);
         self.count_moves(before);
+        self.player_noises(before);
         self.drops_tick(loader);
         self.orbs_tick(loader);
         self.dummies_tick(loader);
         let mut changes = self.mobs_tick(loader);
+        self.projectiles_tick(loader);
         self.magnets_tick(loader);
         changes.extend(self.run_queued_actions(loader));
         self.vitals_tick(loader);

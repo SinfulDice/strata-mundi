@@ -7,6 +7,7 @@ use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::content::HitShape;
+use strata_core::mind::Noise;
 use strata_core::physics::{Aabb, Terrain};
 use strata_core::raycast::{ray_box, raycast};
 use strata_core::survival::{CombatRules, blow_damage, charge, engine, is_critical, knockback};
@@ -62,7 +63,7 @@ impl Game {
     }
 
     /// The box of a living entity that can be struck.
-    fn target_box(&self, entity: Entity) -> Option<Aabb> {
+    pub(super) fn target_box(&self, entity: Entity) -> Option<Aabb> {
         self.ecs.healths.get(entity)?;
         if entity == self.player {
             return None;
@@ -144,9 +145,11 @@ impl Game {
         let total = self.dummy_struck(target, dealt, push);
         if landed {
             self.mob_struck(target, push);
+            self.offend(target, self.player);
             self.wear_held(weapon.wear);
         }
         self.count("blows", 1);
+        self.make_noise(Noise::Blow, body.position, self.player);
         if let Some(kind) = self.ecs.dummies.get(target).map(|dummy| dummy.kind) {
             self.progress(strata_core::advancement::Event::Struck(kind));
         }

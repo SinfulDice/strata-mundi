@@ -29,6 +29,11 @@ pub(super) struct Surroundings {
 }
 
 impl Surroundings {
+    /// A block it touches hurts.
+    pub(super) fn is_harmed(&self) -> bool {
+        !self.contacts.is_empty()
+    }
+
     pub(super) fn is_harmless(&self) -> bool {
         !(self.underwater || self.wet || self.buried) && self.contacts.is_empty()
     }

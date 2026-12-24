@@ -90,6 +90,11 @@ impl Game {
             paths: Default::default(),
             stirred: 0,
             path_views: None,
+            thinking: true,
+            monsters: true,
+            noises: Default::default(),
+            glimpses: Default::default(),
+            unseeing: [None; 2],
         };
         game.fresh_vitals();
         game

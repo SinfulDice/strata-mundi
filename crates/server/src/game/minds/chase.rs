@@ -1,0 +1,100 @@
+//! Going after someone, by sight, by ear, then from memory.
+
+use super::{Game, Me, ticks};
+use crate::ecs::{Aim, Known, Plan, Travel};
+use glam::DVec3;
+use strata_core::mind::Seconds;
+
+/// Seconds between two places looked at around where it lost them, and how far those are.
+const LOOKS_EVERY: Seconds = (1.0, 2.0);
+const AROUND: f64 = 5.0;
+/// How far aside it looks meanwhile, in radians.
+const ASIDE: f32 = 1.4;
+
+impl Game {
+    /// Whether it gives up.
+    pub(super) fn hunt(
+        &mut self,
+        me: &Me,
+        plan: &mut Plan,
+        quarry: Option<Known>,
+        (near, run, search): (f64, bool, f32),
+    ) -> bool {
+        let Some(quarry) = quarry else {
+            return true;
+        };
+        plan.whom = Some(quarry.entity);
+        if quarry.visible {
+            (plan.until, plan.place) = (None, None);
+            let aim = Aim::Entity {
+                entity: quarry.entity,
+                within: near,
+            };
+            self.mob_go(me.entity, aim, run);
+            let look = self.towards(me, &quarry);
+            self.look_at(me.entity, look);
+            return false;
+        }
+        if plan.place != Some(quarry.at) {
+            // Seen or heard since.
+            (plan.place, plan.until) = (Some(quarry.at), None);
+            self.look_at(me.entity, None);
+            let (at, within) = (quarry.at, 1.0);
+            self.mob_go(me.entity, Aim::Place { at, within }, run);
+            return false;
+        }
+        let Some(until) = plan.until else {
+            let aim = Aim::Place {
+                at: quarry.at,
+                within: 1.0,
+            };
+            self.mob_go(me.entity, aim, run);
+            let travel = self.mob_travel(me.entity);
+            let on_its_way = matches!(travel, Travel::Searching | Travel::Going);
+            if !on_its_way {
+                plan.until = Some(self.tick + ticks(search));
+            }
+            return false;
+        };
+        if self.tick >= plan.next {
+            let mut chance = self.chance(me.entity, 5);
+            plan.next = self.tick + ticks(chance.range(LOOKS_EVERY));
+            let offset = DVec3::new(chance.signed().into(), 0.0, chance.signed().into());
+            let aim = Aim::Place {
+                at: quarry.at + offset * AROUND,
+                within: 1.0,
+            };
+            self.mob_go(me.entity, aim, false);
+            let yaw = (self.ecs.mobs.get(me.entity)).map_or(0.0, |mob| mob.yaw);
+            self.look_at(me.entity, Some([yaw + chance.signed() * ASIDE, 0.0]));
+        }
+        self.tick >= until
+    }
+
+    pub(super) fn keep_away(
+        &mut self,
+        me: &Me,
+        plan: &mut Plan,
+        quarry: Option<Known>,
+        (least, most, run): (f64, f64, bool),
+    ) -> bool {
+        let Some(quarry) = quarry else {
+            return true;
+        };
+        plan.whom = Some(quarry.entity);
+        let (away, enough) = (me.away_from(quarry.at), (least + most) / 2.0);
+        // Once it steps back, it goes on until it has some room.
+        let limit = if plan.place.is_some() { enough } else { least };
+        plan.place = (away < limit).then_some(quarry.at);
+        match plan.place {
+            Some(from) => {
+                let distance = enough;
+                self.mob_go(me.entity, Aim::Away { from, distance }, run);
+            }
+            None => self.mob_stop(me.entity),
+        }
+        let look = self.towards(me, &quarry);
+        self.look_at(me.entity, look);
+        false
+    }
+}

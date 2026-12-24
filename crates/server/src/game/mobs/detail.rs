@@ -92,7 +92,6 @@ impl Game {
 
     /// The creatures whose turn it is to think this tick: spread out, and less often far
     /// from the player.
-    #[allow(dead_code, reason = "the minds of the next milestone start here")]
     pub fn thinkers(&self) -> Vec<Entity> {
         (self.ecs.mobs.iter())
             .filter(|(_, mob)| mob.awake)

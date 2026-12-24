@@ -63,6 +63,7 @@ impl Game {
         if let (true, Some(variant)) = (allowed, variant) {
             self.set_block(loader, target, variant, &mut changes);
             self.count_block("placed", variant);
+            self.block_noise(strata_core::mind::Noise::Place, target);
             if let Some(item) = self.rules.block_item(variant) {
                 self.progress(strata_core::advancement::Event::Placed(item));
             }

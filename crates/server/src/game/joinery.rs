@@ -46,6 +46,7 @@ impl Game {
         for (at, block) in moves {
             self.set_block(loader, at, block, &mut changes);
         }
+        self.block_noise(strata_core::mind::Noise::Door, pos);
         changes
     }
 

@@ -19,7 +19,7 @@ pub use motion::mob_movement;
 pub use paths::Paths;
 
 use super::Game;
-use crate::ecs::{Entity, Mob, MoveIntent};
+use crate::ecs::{Entity, Mob, MoveIntent, Thoughts};
 use crate::loader::{ColumnLoader, Zone};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
@@ -55,6 +55,7 @@ impl Game {
             growing: None,
             age: 0,
             breathless: 0,
+            peril: None,
             awake: false,
             fallen: 0.0,
             off_ground: 0,
@@ -72,6 +73,7 @@ impl Game {
         self.ecs.healths.insert(entity, Health::full(def.health));
         self.ecs.effects.insert(entity, Default::default());
         self.ecs.intents.insert(entity, MoveIntent::default());
+        self.ecs.thoughts.insert(entity, Thoughts::default());
         Some(entity)
     }
 
@@ -114,6 +116,7 @@ impl Game {
     pub fn mobs_tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         self.put_mobs_away(loader);
         self.settle_details();
+        self.minds_tick(loader);
         let changes = self.travel_tick(loader);
         let terrain = super::terrain::WorldTerrain::new(loader, &self.rules, self.border);
         let loaded = |space: &Aabb| terrain.loaded_around(space);

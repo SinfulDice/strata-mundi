@@ -49,6 +49,7 @@ impl Console<'_> {
             .filter(|&entity| near(entity))
             .collect();
         for &entity in &heard {
+            self.game.order_mob(entity, aim.is_some());
             match aim {
                 Some(aim) => self.game.mob_go(entity, aim, false),
                 None => self.game.mob_stop(entity),

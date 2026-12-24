@@ -34,6 +34,7 @@ mod kits;
 mod knowledge;
 mod landmarks;
 mod magnets;
+mod minds;
 mod mining;
 mod mobs;
 mod modes;
@@ -43,6 +44,7 @@ mod paintings;
 mod placing;
 mod player;
 mod policy;
+mod projectiles;
 mod rewards;
 mod rope;
 mod seat_exit;
@@ -217,6 +219,14 @@ pub struct Game {
     stirred: u64,
     /// While debugging, the ways of creatures as the client knows them.
     path_views: Option<HashMap<Entity, strata_protocol::PathView>>,
+    /// Creatures decide what they do (off to watch their bodies alone).
+    pub(crate) thinking: bool,
+    /// World option: creatures attack the player first.
+    monsters: bool,
+    noises: minds::Noises,
+    glimpses: minds::Glimpses,
+    /// The first creature that had no line of sight left, on even then odd ticks.
+    unseeing: [Option<Entity>; 2],
 }
 
 impl Game {
@@ -301,6 +311,10 @@ mod knowledge_tests;
 #[cfg(test)]
 mod looks_tests;
 #[cfg(test)]
+mod mind_fight_tests;
+#[cfg(test)]
+mod mind_tests;
+#[cfg(test)]
 mod mining_tests;
 #[cfg(test)]
 mod mob_detail_tests;
@@ -324,6 +338,8 @@ mod modes_tests;
 mod paintings_tests;
 #[cfg(test)]
 mod placing_tests;
+#[cfg(test)]
+mod projectile_tests;
 #[cfg(test)]
 mod reward_tests;
 #[cfg(test)]

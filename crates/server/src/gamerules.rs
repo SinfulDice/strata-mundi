@@ -142,6 +142,7 @@ pub fn apply(game: &mut Game, meta: &WorldMeta) {
     game.set_fluid_settings(meta.fluids);
     game.set_fire_settings(meta.fire);
     game.set_structure_settings(meta.structure);
+    game.set_monsters(meta.monsters);
     game.set_advancements(meta.advancements);
 }
 
