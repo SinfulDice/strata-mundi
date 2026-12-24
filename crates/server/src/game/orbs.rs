@@ -94,11 +94,7 @@ impl Game {
         };
         let lifetime = u64::from(def.lifetime) * u64::from(TICKS_PER_SECOND);
         let eyes = (self.player_body().filter(|_| self.player_alive())).map(|body| body.eyes());
-        let terrain = WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        };
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let (mut expired, mut moved) = (Vec::new(), Vec::new());
         for (entity, orb) in self.ecs.orbs.iter_mut() {
             orb.age = orb.age.saturating_add(1);

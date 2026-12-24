@@ -5,10 +5,12 @@
 mod entity;
 mod mob;
 mod storage;
+mod trip;
 
 pub use entity::{Entities, Entity};
 pub use mob::{Mob, MoveIntent, Shown};
 pub use storage::Storage;
+pub use trip::{Aim, Ticket, Travel, Trip};
 
 use crate::game::{CraftWindow, OpenWindow};
 use glam::DVec3;
@@ -62,6 +64,8 @@ pub struct Ecs {
     pub mobs: Storage<Mob>,
     /// What each creature wants to do, written by its mind and read by the physics.
     pub intents: Storage<MoveIntent>,
+    /// Where creatures are going.
+    pub trips: Storage<Trip>,
 }
 
 /// A training dummy: its type, where it stands, the damage of its last hits.
@@ -294,6 +298,7 @@ impl Ecs {
         self.dummies.remove(entity);
         self.mobs.remove(entity);
         self.intents.remove(entity);
+        self.trips.remove(entity);
         self.entities.despawn(entity);
     }
 }

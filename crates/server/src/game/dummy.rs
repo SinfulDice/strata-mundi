@@ -67,11 +67,7 @@ impl Game {
 
     /// One tick of every dummy: falling and sliding, healing once left alone.
     pub(super) fn dummies_tick(&mut self, loader: &ColumnLoader) {
-        let terrain = super::terrain::WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        };
+        let terrain = super::terrain::WorldTerrain::new(loader, &self.rules, self.border);
         let mut moved = Vec::new();
         let mut healed = Vec::new();
         for (entity, dummy) in self.ecs.dummies.iter_mut() {

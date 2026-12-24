@@ -1,3 +1,4 @@
+use crate::game::Detail;
 use crate::save::SavedData;
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
@@ -29,6 +30,13 @@ pub struct Mob {
     pub struck: Option<u64>,
     /// Kept with it in the save, whoever reads it: its owner, its name…
     pub data: SavedData,
+    pub detail: Detail,
+    /// Where it was and how fast when it last came to rest: as long as nothing stirs it,
+    /// its body needs no physics.
+    pub rest: Option<(DVec3, DVec3)>,
+    pub dormant: bool,
+    /// Nothing around it did anything to it when it was last looked at.
+    pub harmless: bool,
     /// What the client last knew of it; nothing while it is out of range.
     pub shown: Option<Shown>,
 }

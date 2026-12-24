@@ -5,6 +5,7 @@ pub use super::graphics_modes::{CloudMode, Lighting, MapPreview, ParticleMode, V
 pub use super::preset::Preset;
 pub use crate::creatures::AnimationQuality;
 use serde::{Deserialize, Serialize};
+use strata_protocol::{MAX_CREATURE_DISTANCE, MIN_CREATURE_DISTANCE};
 
 /// Every graphics option. Threads at 0 mean "automatic".
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -58,6 +59,9 @@ pub struct GraphicsSettings {
     /// How far animals and monsters are drawn, in blocks.
     #[serde(default = "default_creature_distance")]
     pub creature_distance: u32,
+    /// Blocks around the player within which they think fully; asleep past twice as far.
+    #[serde(default = "default_creature_activity")]
+    pub creature_activity: u32,
     /// How smoothly they move their limbs.
     #[serde(default)]
     pub animation_quality: AnimationQuality,
@@ -161,6 +165,13 @@ impl GraphicsSettings {
                 Preset::High => 80,
                 Preset::Ultra => 112,
             },
+            creature_activity: match preset {
+                Preset::VeryLow => 24,
+                Preset::Low | Preset::Ds => 32,
+                Preset::Medium => 48,
+                Preset::High => 64,
+                Preset::Ultra => 80,
+            },
             animation_quality: match preset {
                 Preset::VeryLow | Preset::Low | Preset::Ds => AnimationQuality::Reduced,
                 _ => AnimationQuality::Full,
@@ -221,6 +232,10 @@ fn default_creature_distance() -> u32 {
     64
 }
 
+fn default_creature_activity() -> u32 {
+    64
+}
+
 fn default_sign_distance() -> u32 {
     16
 }
@@ -242,6 +257,7 @@ pub const BRIGHTNESS: (u32, u32) = (0, 100);
 pub const BIOME_BLEND: (u32, u32) = (0, crate::mesher::MAX_BLEND_RADIUS);
 pub const ITEM_DISTANCE: (u32, u32) = (4, 64);
 pub const CREATURE_DISTANCE: (u32, u32) = (16, 160);
+pub const CREATURE_ACTIVITY: (u32, u32) = (MIN_CREATURE_DISTANCE, MAX_CREATURE_DISTANCE);
 pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
 pub const SIGN_COUNT: (u32, u32) = (8, 256);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
@@ -261,6 +277,7 @@ impl GraphicsSettings {
         clamp(&mut self.biome_blend, BIOME_BLEND);
         clamp(&mut self.item_distance, ITEM_DISTANCE);
         clamp(&mut self.creature_distance, CREATURE_DISTANCE);
+        clamp(&mut self.creature_activity, CREATURE_ACTIVITY);
         clamp(&mut self.sign_distance, SIGN_DISTANCE);
         clamp(&mut self.sign_count, SIGN_COUNT);
         if self.max_texture_size != 0 {

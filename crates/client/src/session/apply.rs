@@ -84,6 +84,12 @@ impl Session {
             let distance = requested_view_distance(g.render_distance);
             world.connection.send(ClientMessage::ViewDistance(distance));
         }
+        if g.creature_activity != before.creature_activity
+            && let Stage::Playing(world) = &self.stage
+        {
+            let distance = ClientMessage::CreatureDistance(g.creature_activity);
+            world.connection.send(distance);
+        }
         if g.vsync != before.vsync {
             self.surface.set_vsync(g.vsync);
         }

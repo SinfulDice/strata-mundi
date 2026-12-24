@@ -1,4 +1,5 @@
 use crate::GameMode;
+use crate::PathView;
 use crate::Posture;
 use crate::commands::Feedback;
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
@@ -26,6 +27,11 @@ pub enum ClientMessage {
     /// Columns to keep loaded around the player, in each direction
     /// (`MIN_VIEW_DISTANCE..=MAX_VIEW_DISTANCE`).
     ViewDistance(u32),
+    /// Blocks around the player within which creatures are fully simulated
+    /// (`MIN_CREATURE_DISTANCE..=MAX_CREATURE_DISTANCE`).
+    CreatureDistance(u32),
+    /// Debugging: the server tells the ways of creatures (`CreaturePath`), or stops.
+    ShowPaths(bool),
     /// Comfort options from the client's settings.
     MovementPreferences { auto_jump: bool, step_up: bool },
     /// Creative or spectator only (flying modes): move the player instantly (benchmarks).
@@ -292,6 +298,12 @@ pub enum ServerMessage {
     EntityActed {
         id: NetEntity,
         action: EntityAction,
+    },
+    /// Debugging (`ShowPaths`): where a creature goes and how, when it changes; `None` once
+    /// it goes nowhere.
+    CreaturePath {
+        id: NetEntity,
+        path: Option<PathView>,
     },
     /// The player now rides this entity (a boat), or walks again (`None`).
     Mounted(Option<NetEntity>),

@@ -28,21 +28,29 @@ impl Game {
         for entity in dead {
             self.settle_mob(entity);
         }
-        let awake: Vec<(Entity, f64)> = (self.ecs.mobs.iter_mut())
+        let awake: Vec<(Entity, f64, bool)> = (self.ecs.mobs.iter_mut())
             .filter(|(_, mob)| mob.awake)
             .map(|(entity, mob)| {
                 mob.age = mob.age.saturating_add(1);
-                (entity, std::mem::take(&mut mob.fallen))
+                let fallen = std::mem::take(&mut mob.fallen);
+                (entity, fallen, mob.dormant && mob.harmless)
             })
             .collect();
-        for (entity, fallen) in awake {
+        for (entity, fallen, same) in awake {
             let Some(def) = self.mob_def(entity) else {
                 continue;
             };
             if let Some(health) = self.ecs.healths.get_mut(entity) {
                 health.tick();
             }
-            let around = self.surroundings(entity, loader);
+            // At rest where nothing hurts: nothing does.
+            let around = match same {
+                true => Surroundings::default(),
+                false => self.surroundings(entity, loader),
+            };
+            if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+                mob.harmless = around.is_harmless() && def.breathes != Breathes::Water;
+            }
             self.mob_breath(entity, &def, &around);
             self.effects_tick(entity, around.wet);
             let fall = fall_damage(fallen, &self.rules.survival.rules.fall) * def.fall_damage;

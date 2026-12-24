@@ -102,11 +102,7 @@ impl Game {
         };
         let seconds = self.item_lifetime.unwrap_or(def.lifetime);
         let lifetime = u64::from(seconds) * u64::from(TICKS_PER_SECOND);
-        let terrain = WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        };
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let bags = &self.rules.bags;
         let lasts = |stack: &ItemStack| lasts_forever(bags, stack);
         let mut expired = Vec::new();
@@ -278,5 +274,5 @@ fn lasts_forever(bags: &strata_core::bag::Bags, stack: &ItemStack) -> bool {
 pub(super) fn column_loaded(terrain: &WorldTerrain<'_>, position: DVec3) -> bool {
     let y = (position.y.floor() as i32).clamp(0, WORLD_HEIGHT - 1);
     let pos = BlockPos::new(position.x.floor() as i32, y, position.z.floor() as i32);
-    terrain.loader.block(pos).is_some()
+    terrain.block_at(pos).is_some()
 }

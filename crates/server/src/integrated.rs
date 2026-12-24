@@ -239,6 +239,8 @@ impl IntegratedServer {
                 self.view_distance = distance.clamp(MIN_VIEW_DISTANCE, MAX_VIEW_DISTANCE);
                 self.game.set_view_distance(self.view_distance);
             }
+            ClientMessage::CreatureDistance(distance) => self.game.set_creature_distance(distance),
+            ClientMessage::ShowPaths(shown) => self.game.show_paths(shown),
             ClientMessage::MovementPreferences { auto_jump, step_up } => {
                 self.game.set_preferences(auto_jump, step_up);
             }

@@ -8,7 +8,7 @@ use std::sync::Arc;
 use strata_core::inventory::{DurabilityMode, PlayerInventory};
 use strata_core::physics::{Body, MovementSettings};
 use strata_core::updates::{BlockUpdates, FluidSettings};
-use strata_protocol::{GameMode, MIN_VIEW_DISTANCE};
+use strata_protocol::{GameMode, MAX_CREATURE_DISTANCE, MIN_VIEW_DISTANCE};
 
 impl Game {
     pub fn new(rules: BlockRules, border: i32, spawn: Body, mode: GameMode) -> Self {
@@ -86,6 +86,10 @@ impl Game {
             recipe_progress: Default::default(),
             advancements_on: true,
             progress_sent: None,
+            creature_distance: f64::from(MAX_CREATURE_DISTANCE),
+            paths: Default::default(),
+            stirred: 0,
+            path_views: None,
         };
         game.fresh_vitals();
         game

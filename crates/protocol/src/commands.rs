@@ -56,7 +56,7 @@ impl CommandSpec {
 
 pub const TIME_PRESETS: [&str; 4] = ["day", "noon", "night", "midnight"];
 
-pub const COMMANDS: [CommandSpec; 15] = [
+pub const COMMANDS: [CommandSpec; 16] = [
     CommandSpec {
         name: "help",
         args: &[Arg::Command],
@@ -152,6 +152,16 @@ pub const COMMANDS: [CommandSpec; 15] = [
         args: &[
             Arg::Species,
             Arg::Coordinate,
+            Arg::Coordinate,
+            Arg::Coordinate,
+        ],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "goto",
+        args: &[
+            Arg::Choice(&["me", "away", "stop", "~"]),
             Arg::Coordinate,
             Arg::Coordinate,
         ],

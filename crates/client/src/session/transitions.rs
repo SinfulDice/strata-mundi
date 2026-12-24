@@ -103,6 +103,10 @@ impl Session {
         running
             .connection
             .send(ClientMessage::ViewDistance(distance));
+        let activity = self.applied.graphics.creature_activity;
+        running
+            .connection
+            .send(ClientMessage::CreatureDistance(activity));
         let camera = Camera::new(DVec3::ZERO, 0.0, 0.0, self.applied.graphics.fov as f32);
         let view = self.new_view(ClientWorld::default())?;
         let info = BlockInfo::new(Arc::clone(&self.content));

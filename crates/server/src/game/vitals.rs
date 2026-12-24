@@ -28,6 +28,12 @@ pub(super) struct Surroundings {
     contacts: Vec<Contact>,
 }
 
+impl Surroundings {
+    pub(super) fn is_harmless(&self) -> bool {
+        !(self.underwater || self.wet || self.buried) && self.contacts.is_empty()
+    }
+}
+
 impl Game {
     /// World options: which needs count and how fast.
     pub fn set_survival_options(&mut self, options: SurvivalOptions) {
@@ -180,11 +186,7 @@ impl Game {
         let Some(body) = self.ecs.bodies.get(entity).copied() else {
             return Surroundings::default();
         };
-        let terrain = WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        };
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let survival = &self.rules.survival;
         let calm = |pos: BlockPos| {
             let block = loader.block(pos)?;

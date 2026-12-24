@@ -12,6 +12,7 @@ use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemRules;
+use strata_core::path::PathBlocks;
 use strata_core::physics::{Climb, LiquidCell};
 use strata_core::shape::Shape;
 use strata_core::storage::{SlotLayout, Storage};
@@ -46,6 +47,7 @@ pub struct BlockRules {
     slipperiness: Vec<f32>,
     pub entities: Arc<Registry<EntityTypeId, EntityType>>,
     updates: Arc<UpdateRules>,
+    paths: Arc<PathBlocks>,
     /// Break times and loot.
     pub mining: Arc<MiningRules>,
     pub recipes: Arc<Recipes>,
@@ -171,6 +173,7 @@ impl BlockRules {
             gravestone: (content.survival.rules.gravestone.as_ref())
                 .and_then(|id| content.blocks.key(id)),
             updates: Arc::new(UpdateRules::new(content)),
+            paths: Arc::new(PathBlocks::new(content)),
             mining: Arc::new(MiningRules::new(content)),
         }
     }
@@ -194,6 +197,11 @@ impl BlockRules {
     /// Placing while aiming at it replaces it (plants).
     pub fn is_replaceable(&self, block: BlockId) -> bool {
         flag(&self.replaceable, block)
+    }
+
+    /// The blocks as creatures looking for their way see them.
+    pub fn paths(&self) -> &Arc<PathBlocks> {
+        &self.paths
     }
 
     /// Neighbour reactions and liquids.

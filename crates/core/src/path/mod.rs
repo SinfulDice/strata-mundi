@@ -4,6 +4,7 @@
 //! of the world handed to another thread.
 
 mod block;
+mod follow;
 mod goal;
 mod ground;
 mod open;
@@ -16,6 +17,7 @@ mod tests;
 mod walker;
 
 pub use block::{Grid, PathBlock, PathBlocks};
+pub use follow::{Follow, Progress, Stride};
 pub use goal::Goal;
 pub use region::Region;
 pub use route::{End, Route, Step, Waypoint};

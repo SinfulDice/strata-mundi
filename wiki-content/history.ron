@@ -8,6 +8,7 @@
         (id: "0.3.0", date: "2026-12-23"),
     ],
     entries: {
+        "commands/goto": [(version: "0.4.0", change: Added)],
         "commands/summon": [(version: "0.4.0", change: Added)],
         "items/strata/straw_hat": [(version: "0.4.0", change: Added)],
         "items/strata/top_hat": [(version: "0.4.0", change: Added)],

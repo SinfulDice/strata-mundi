@@ -65,3 +65,6 @@ command-summon-unknown = WUT IZ { $species }?
 command-summon-refused = NOPE. OUTSIDE TEH WURLD OR 2 MANY CRITTERZ.
 command-summon-usage = /summon <CRITTER> [x y z]
 command-summon-help = MAEKZ A CRITTER, AT UR PAWZ OR OVER THERE.
+command-goto-done = CRITTERZ DAT LISTENZ: { $count }.
+command-goto-usage = /goto me | away | stop | <x y z>
+command-goto-help = MAEKZ CRITTERZ COME, GO WAY OR WALK SUMWHERE. U WATCH DEM FIND TEH WAY.

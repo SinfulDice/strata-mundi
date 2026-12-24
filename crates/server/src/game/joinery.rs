@@ -3,6 +3,7 @@
 
 use super::Game;
 use crate::loader::{Bounded, ColumnLoader};
+use glam::DVec3;
 use strata_core::content::{BlockId, Face, Facing, Form, FormKind};
 use strata_core::coords::BlockPos;
 use strata_core::updates::BlockChange;
@@ -37,6 +38,44 @@ impl Game {
     /// if a leaf would close on someone.
     fn toggle(&mut self, loader: &mut ColumnLoader, pos: BlockPos, form: Form) -> Vec<BlockChange> {
         let ahead = Facing::front_toward_viewer(self.look()[0]).opposite();
+        let mut changes = Vec::new();
+        let moves = self.leaves(loader, (pos, form), ahead);
+        if moves.is_empty() || !self.take_action() {
+            return changes;
+        }
+        for (at, block) in moves {
+            self.set_block(loader, at, block, &mut changes);
+        }
+        changes
+    }
+
+    /// A creature at `feet` opens the door or gate at `pos`, by the rules of a player.
+    pub(super) fn mob_opens(
+        &mut self,
+        loader: &mut ColumnLoader,
+        pos: BlockPos,
+        feet: DVec3,
+        changes: &mut Vec<BlockChange>,
+    ) {
+        let form = loader.block(pos).and_then(|block| self.rules.form(block));
+        let Some(form) = form.filter(|form| !form.is_open()) else {
+            return;
+        };
+        let way = DVec3::new(f64::from(pos.x) + 0.5, 0.0, f64::from(pos.z) + 0.5) - feet;
+        let ahead = Facing::front_toward_viewer(way.x.atan2(-way.z) as f32).opposite();
+        for (at, block) in self.leaves(loader, (pos, form), ahead) {
+            self.set_block(loader, at, block, changes);
+        }
+    }
+
+    /// The blocks that turn when the door at `pos` does; none if one would close on
+    /// someone.
+    fn leaves(
+        &self,
+        loader: &ColumnLoader,
+        (pos, form): (BlockPos, Form),
+        ahead: Face,
+    ) -> Vec<(BlockPos, BlockId)> {
         let mut moves: Vec<(BlockPos, BlockId)> = Vec::new();
         for (leaf, form) in [(pos, form)]
             .into_iter()
@@ -56,14 +95,10 @@ impl Game {
             let before = loader.block(at);
             self.blocks_a_player(at, block) && !before.is_some_and(|b| self.blocks_a_player(at, b))
         };
-        let mut changes = Vec::new();
-        if moves.iter().any(caught) || !self.take_action() {
-            return changes;
+        if moves.iter().any(caught) {
+            moves.clear();
         }
-        for (at, block) in moves {
-            self.set_block(loader, at, block, &mut changes);
-        }
-        changes
+        moves
     }
 
     fn is_open_at(&self, loader: &ColumnLoader, pos: BlockPos) -> bool {

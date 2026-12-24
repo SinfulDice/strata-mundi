@@ -7,6 +7,7 @@ pub mod gamerules;
 mod inventory;
 mod local;
 mod messages;
+mod path_view;
 mod player_view;
 mod progress;
 mod vitals;
@@ -22,6 +23,7 @@ pub use messages::{
     EntityAction, EntityState, Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage,
     WorldAction,
 };
+pub use path_view::{PathView, TravelView};
 pub use player_view::{PlayerView, Posture, SeenWorn, Task};
 pub use progress::ProgressView;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
@@ -32,6 +34,10 @@ pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};
 pub const MIN_VIEW_DISTANCE: u32 = 2;
 pub const MAX_VIEW_DISTANCE: u32 = 40;
 
+/// Bounds of `ClientMessage::CreatureDistance`, in blocks.
+pub const MIN_CREATURE_DISTANCE: u32 = 16;
+pub const MAX_CREATURE_DISTANCE: u32 = 160;
+
 /// Whether the column `(dx, dz)` away from the player's lies in the loaded disc.
 pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
     let r = view_distance as i32;
@@ -39,4 +45,4 @@ pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
 }
 
 /// Bumped whenever a message changes in an incompatible way.
-pub const PROTOCOL_VERSION: u32 = 23;
+pub const PROTOCOL_VERSION: u32 = 24;

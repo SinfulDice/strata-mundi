@@ -1,12 +1,17 @@
 //! Keeps the columns around the player loaded: nearest and in front first, generated in
 //! the background, sent to the client, and forgotten once far behind.
 
-use crate::generation::{Generated, GenerationWorkers};
+mod changes;
+
+pub use changes::{Changes, Zone};
+
+use crate::generation::{Generated, GenerationWorkers, Task};
 use crate::save::{MobStore, RegionStore, SaveError};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
+use std::sync::Arc;
 use strata_core::chunk::{BiomeMap, Column};
 use strata_core::content::BlockId;
-use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
+use strata_core::coords::{BlockPos, ColumnMap, ColumnPos, SECTION_SIZE};
 use strata_core::updates::BlockAccess;
 
 /// Columns sent per tick at most, so a burst never floods the client.
@@ -39,9 +44,10 @@ pub struct ColumnLoader {
     pub mobs: MobStore,
     /// Load order for the last centre, heading sector and distance (recomputed on change).
     order: Option<((ColumnPos, i32, u32), Vec<ColumnPos>)>,
-    columns: HashMap<ColumnPos, Column>,
+    /// Shared with the path searches going on; copied if changed meanwhile.
+    columns: ColumnMap<Arc<Column>>,
     /// Never saved: recomputed from the seed for columns read from a save.
-    biomes: HashMap<ColumnPos, BiomeMap>,
+    biomes: ColumnMap<BiomeMap>,
     requested: HashSet<ColumnPos>,
     biomes_requested: HashSet<ColumnPos>,
     /// Columns read from a save, waiting for their biomes.
@@ -50,6 +56,7 @@ pub struct ColumnLoader {
     modified: HashSet<ColumnPos>,
     /// Columns put in place since the last `take_arrived`.
     arrived: Vec<ColumnPos>,
+    pub changes: Changes,
 }
 
 impl ColumnLoader {
@@ -59,14 +66,15 @@ impl ColumnLoader {
             store,
             mobs: MobStore::default(),
             order: None,
-            columns: HashMap::new(),
-            biomes: HashMap::new(),
+            columns: ColumnMap::default(),
+            biomes: ColumnMap::default(),
             requested: HashSet::new(),
             biomes_requested: HashSet::new(),
             without_biomes: HashSet::new(),
             sent: HashSet::new(),
             modified: HashSet::new(),
             arrived: Vec::new(),
+            changes: Changes::default(),
         }
     }
 
@@ -87,7 +95,7 @@ impl ColumnLoader {
         for pos in ready {
             if let (Some(column), Some(biomes)) = (self.columns.get(&pos), self.biomes.get(&pos)) {
                 self.sent.insert(pos);
-                events.push(LoadEvent::Loaded(column.clone(), biomes.clone()));
+                events.push(LoadEvent::Loaded(Column::clone(column), biomes.clone()));
             }
         }
         events
@@ -117,7 +125,7 @@ impl ColumnLoader {
                 let pos = column.pos;
                 if self.requested.remove(&pos) && !self.columns.contains_key(&pos) {
                     self.arrived.push(pos);
-                    self.columns.insert(pos, column);
+                    self.columns.insert(pos, Arc::new(column));
                     self.biomes.insert(pos, biomes);
                 }
             }
@@ -163,7 +171,7 @@ impl ColumnLoader {
         let biomes = BiomeMap::uniform(strata_core::chunk::BiomeId(0));
         self.biomes.insert(column.pos, biomes);
         self.sent.insert(column.pos);
-        self.columns.insert(column.pos, column);
+        self.columns.insert(column.pos, Arc::new(column));
     }
 
     /// As if the client had not received the column yet.
@@ -183,7 +191,17 @@ impl ColumnLoader {
     }
 
     pub fn column(&self, pos: ColumnPos) -> Option<&Column> {
-        self.columns.get(&pos)
+        self.columns.get(&pos).map(|column| &**column)
+    }
+
+    /// The same, to read from another thread.
+    pub fn shared_column(&self, pos: ColumnPos) -> Option<Arc<Column>> {
+        self.columns.get(&pos).cloned()
+    }
+
+    /// Runs `task` on the generation threads, before any column; `false` when too many wait.
+    pub fn run_aside(&self, task: Task) -> bool {
+        self.workers.run(task)
     }
 
     /// The biome of the column at `pos`, once known.
@@ -215,8 +233,9 @@ impl ColumnLoader {
             pos.x.rem_euclid(SECTION_SIZE),
             pos.z.rem_euclid(SECTION_SIZE),
         );
-        column.set(x as u32, pos.y, z as u32, block);
+        Arc::make_mut(column).set(x as u32, pos.y, z as u32, block);
         self.modified.insert(pos.column());
+        self.changes.record(pos);
         true
     }
 
@@ -244,7 +263,7 @@ impl ColumnLoader {
         for pos in saved {
             if let Some(column) = self.store.load(pos) {
                 self.arrived.push(pos);
-                self.columns.insert(pos, column);
+                self.columns.insert(pos, Arc::new(column));
                 self.without_biomes.insert(pos);
             }
         }

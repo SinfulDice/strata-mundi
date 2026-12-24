@@ -1,0 +1,178 @@
+//! Ways that change, searches that wait, are cancelled or run on other threads.
+
+#![allow(clippy::unwrap_used)]
+
+use super::mob_path_tests::{arrival, go};
+use super::mob_tests::{body, field, fill, spawn};
+use super::tests::{World, wait};
+use super::*;
+use crate::ecs::Travel;
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
+use strata_protocol::{ServerMessage, TravelView};
+
+/// A room whose only way out is at (8, 64, 4), two blocks high; a creature inside.
+fn room(name: &str) -> (World, Entity) {
+    let mut w = field();
+    fill(&mut w, [0, 64, 0], [8, 67, 8], "strata:stone");
+    fill(&mut w, [1, 64, 1], [7, 67, 7], "strata:air");
+    fill(&mut w, [8, 64, 4], [8, 65, 4], "strata:air");
+    let mob = spawn(&mut w, name, [2.5, 64.0, 4.5]);
+    go(&mut w, mob, [14.5, 64.0, 4.5]);
+    (w, mob)
+}
+
+fn door(w: &mut World, open: &str) {
+    let name = format!("strata:oak_door__west{open}");
+    fill(w, [8, 64, 4], [8, 64, 4], &name);
+    fill(w, [8, 65, 4], [8, 65, 4], &format!("{name}_upper"));
+}
+
+#[test]
+fn a_door_shut_on_the_way_stops_it_until_it_opens() {
+    let (mut w, zombie) = room("strata:zombie");
+    door(&mut w, "_open");
+    wait(&mut w, 30);
+    assert_eq!(w.game.mob_travel(zombie), Travel::Going);
+    door(&mut w, "");
+    assert_eq!(arrival(&mut w, zombie, 200), Travel::Partial);
+    assert!(body(&w, zombie).position.x < 8.0);
+    door(&mut w, "_open");
+    wait(&mut w, 30);
+    assert_eq!(w.game.mob_travel(zombie), Travel::Going, "it noticed");
+    assert_eq!(arrival(&mut w, zombie, 300), Travel::Arrived);
+}
+
+#[test]
+fn who_can_opens_the_door() {
+    let (mut w, guest) = room("test:guest");
+    door(&mut w, "");
+    assert_eq!(arrival(&mut w, guest, 400), Travel::Arrived);
+    let leaf = |y| w.loader.block(BlockPos::new(8, y, 4)).unwrap();
+    let open = |block| w.game.rules.form(block).unwrap().is_open();
+    assert!(open(leaf(64)) && open(leaf(65)));
+}
+
+#[test]
+fn a_block_put_across_is_gone_around() {
+    let mut w = field();
+    let cow = spawn(&mut w, "strata:cow", [1.5, 64.0, 8.5]);
+    go(&mut w, cow, [14.5, 64.0, 8.5]);
+    wait(&mut w, 40);
+    fill(&mut w, [7, 64, 6], [7, 65, 10], "strata:stone");
+    assert_eq!(arrival(&mut w, cow, 600), Travel::Arrived);
+    // And a hole dug under its feet's way.
+    go(&mut w, cow, [1.5, 64.0, 14.5]);
+    wait(&mut w, 10);
+    fill(&mut w, [5, 51, 9], [6, 63, 15], "strata:air");
+    assert_eq!(arrival(&mut w, cow, 600), Travel::Arrived);
+    let health = w.game.ecs.healths.get(cow).unwrap();
+    assert_eq!(health.current, health.max);
+}
+
+#[test]
+fn a_place_not_loaded_is_approached_and_waited_for() {
+    let mut w = field();
+    let cow = spawn(&mut w, "strata:cow", [22.5, 64.0, 8.5]);
+    go(&mut w, cow, [45.5, 64.0, 8.5]);
+    assert_eq!(arrival(&mut w, cow, 400), Travel::Partial);
+    let at = body(&w, cow).position;
+    assert!((29.0..32.0).contains(&at.x) && at.y == 64.0, "{at}");
+}
+
+#[test]
+fn a_creature_gone_or_stopped_cancels_its_search() {
+    let mut w = field();
+    let cows = [4.5, 8.5].map(|x| spawn(&mut w, "strata:cow", [x, 64.0, 8.5]));
+    for cow in cows {
+        go(&mut w, cow, [25.5, 64.0, 8.5]);
+    }
+    wait(&mut w, 2);
+    let ticket = |w: &World, cow| {
+        let trip = w.game.ecs.trips.get(cow)?;
+        Some(Arc::clone(&trip.search.as_ref()?.cancelled))
+    };
+    let tickets = cows.map(|cow| ticket(&w, cow).unwrap());
+    w.game.mob_stop(cows[0]);
+    w.game.ecs.despawn(cows[1]);
+    assert!(tickets.iter().all(|ticket| ticket.load(Ordering::Relaxed)));
+    wait(&mut w, 5);
+    assert_eq!(w.game.mob_travel(cows[0]), Travel::Idle);
+    assert_eq!(body(&w, cows[0]).position.x, 4.5);
+    assert_eq!(w.game.paths.loads().1, 0);
+}
+
+#[test]
+fn a_crowd_waits_its_turn_and_shares_the_ways_found() {
+    let mut w = field();
+    let herd: Vec<Entity> = (0..60)
+        .map(|i| {
+            let (x, z) = (f64::from(i % 10), f64::from(i / 10));
+            spawn(&mut w, "strata:cow", [x + 0.5, 64.0, z * 2.0 + 0.5])
+        })
+        .collect();
+    for (index, &cow) in herd.iter().enumerate() {
+        go(&mut w, cow, [27.5, 64.0, 2.5 + (index / 30) as f64 * 20.0]);
+    }
+    let mut searched = 0;
+    for _ in 0..60 {
+        w.game.paths.inline = true;
+        wait(&mut w, 1);
+        let (_, out, known) = w.game.paths.loads();
+        assert!(out <= 8 && known <= 32, "{out} {known}");
+        searched += out;
+    }
+    let going = |&cow: &Entity| w.game.mob_travel(cow) == Travel::Going;
+    assert!(herd.iter().all(going), "everyone got an answer");
+    assert!(
+        searched < 40,
+        "{searched} searches for 60 cows and 2 places"
+    );
+}
+
+#[test]
+fn on_the_other_threads_it_gets_there_too() {
+    let mut w = field();
+    w.game.paths.inline = false;
+    fill(&mut w, [8, 64, 2], [8, 66, 13], "strata:stone");
+    let mobs = [4.5, 8.5, 12.5].map(|z| spawn(&mut w, "strata:zombie", [3.5, 64.0, z]));
+    for (index, mob) in mobs.into_iter().enumerate() {
+        go(&mut w, mob, [14.5, 64.0, 4.5 + 4.0 * index as f64]);
+    }
+    for _ in 0..600 {
+        wait(&mut w, 1);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    for mob in mobs {
+        assert_eq!(w.game.mob_travel(mob), Travel::Arrived);
+    }
+}
+
+#[test]
+fn the_ways_are_told_only_to_who_asks() {
+    let mut w = field();
+    let cow = spawn(&mut w, "strata:cow", [2.5, 64.0, 8.5]);
+    w.game.set_view_distance(8);
+    let paths = |w: &mut World| -> Vec<_> {
+        let messages = w.game.take_messages().into_iter();
+        messages
+            .filter_map(|message| match message {
+                ServerMessage::CreaturePath { id, path } if id == cow.net() => Some(path),
+                _ => None,
+            })
+            .collect()
+    };
+    go(&mut w, cow, [12.5, 64.0, 8.5]);
+    wait(&mut w, 10);
+    assert!(paths(&mut w).is_empty());
+    w.game.show_paths(true);
+    wait(&mut w, 10);
+    let told = paths(&mut w);
+    assert_eq!(told.len(), 1, "once, as nothing changes");
+    let view = told[0].clone().unwrap();
+    assert_eq!((view.state, view.complete), (TravelView::Going, true));
+    assert_eq!(view.points, [[12.5, 64.0, 8.5]]);
+    w.game.mob_stop(cow);
+    wait(&mut w, 1);
+    assert_eq!(paths(&mut w), [None]);
+}

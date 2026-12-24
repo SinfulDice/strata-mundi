@@ -114,6 +114,8 @@ impl Gameplay {
             ServerMessage::EntityLooked { id, yaw, pitch } => {
                 self.view.world.entities.looked(id, yaw, pitch);
             }
+            // Drawn with the debug view of creatures (v0.4, milestone 4).
+            ServerMessage::CreaturePath { .. } => {}
             ServerMessage::EntityPosed { id, posture, scale } => {
                 self.view.world.entities.posed(id, posture, scale);
             }

@@ -22,6 +22,11 @@ fn the_ds_preset_is_light() {
     assert!((1..16).contains(&ds.sign_distance));
     assert_eq!(ds.sign_count, 16);
     assert_eq!(ds.animation_quality, AnimationQuality::Reduced);
+    // What is seen is never asleep.
+    for preset in Preset::ALL {
+        let graphics = GraphicsSettings::for_preset(preset);
+        assert!(graphics.creature_distance <= 2 * graphics.creature_activity);
+    }
     assert!(ds.creature_distance < GraphicsSettings::for_preset(Preset::High).creature_distance);
     assert_eq!(ds.map_preview, MapPreview::Coarse);
     let very_low = GraphicsSettings::for_preset(Preset::VeryLow);

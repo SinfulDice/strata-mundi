@@ -8,15 +8,32 @@ use super::*;
 use crate::ecs::{Mob, MoveIntent};
 use glam::DVec2;
 use strata_core::chunk::Column;
-use strata_core::content::{Breathes, Content, MobDef, Movement};
+use strata_core::content::{Breathes, Climbs, Content, MobDef, Movement, PathDef};
 use strata_core::coords::ColumnPos;
 use strata_core::physics::BoxSize;
 use strata_protocol::Posture;
 
 /// Three columns by three of flat stone (top at y = 64) around the player, far from the
 /// creatures. The game's own species, a fish and a bat.
+/// Searches of ways run within the tick, so that every test always goes the same.
 pub(super) fn field() -> World {
     let mut w = world_with(|content| {
+        species(content, "test:spider", (1.4, 0.9), |mob| MobDef {
+            eyes: 0.6,
+            path: PathDef {
+                climbs: Climbs::Walls,
+                ..mob.path
+            },
+            ..mob
+        });
+        species(content, "test:guest", (0.6, 1.8), |mob| MobDef {
+            path: PathDef {
+                doors: Some(1.0),
+                climbs: Climbs::Ladders,
+                ..mob.path
+            },
+            ..mob
+        });
         species(content, "test:fish", (0.5, 0.4), |mob| MobDef {
             movement: Movement::Water,
             breathes: Breathes::Water,
@@ -42,6 +59,7 @@ pub(super) fn field() -> World {
         }
         w.loader.insert(column);
     }
+    w.game.paths.inline = true;
     w.game.teleport([-12.5, 90.0, -12.5]);
     wait(&mut w, 1);
     w.game.take_messages();

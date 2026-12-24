@@ -82,7 +82,19 @@ impl Grid for Region {
         let Some(column) = self.column(x, z) else {
             return PathBlock::WALL;
         };
-        let (x, z) = (x.rem_euclid(SECTION_SIZE), z.rem_euclid(SECTION_SIZE));
+        // A creature right beside a column not loaded waits for it: nobody walks there.
+        let (left, back) = (x.rem_euclid(SECTION_SIZE), z.rem_euclid(SECTION_SIZE));
+        let beside = |local: i32| match local {
+            0 => -1,
+            local if local == SECTION_SIZE - 1 => 1,
+            _ => 0,
+        };
+        let (dx, dz) = (beside(left), beside(back));
+        let open = |x: i32, z: i32| self.column(x, z).is_some();
+        if (dx != 0 && !open(x + dx, z)) || (dz != 0 && !open(x, z + dz)) {
+            return PathBlock::WALL;
+        }
+        let (x, z) = (left, back);
         self.blocks.get(column.get(x as u32, y, z as u32))
     }
 }

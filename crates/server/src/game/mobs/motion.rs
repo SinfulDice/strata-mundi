@@ -1,14 +1,15 @@
 //! The movement of creatures: what they want, turned into the inputs of the player's own
 //! physics (`strata_core::physics::step_with`) at the speeds of their species.
 
+use super::Detail;
 use crate::ecs::{Ecs, Mob, MoveIntent};
 use crate::rules::BlockRules;
 use glam::DVec2;
 use std::f32::consts::{PI, TAU};
-use strata_core::content::{MobDef, Movement};
+use strata_core::content::{Climbs, MobDef, Movement};
 use strata_core::physics::{
-    Aabb, Body, Gait, MoveInput, MovementSettings, Stature, Terrain, WATERLINE, free_body,
-    on_climbable, step_with,
+    Aabb, Body, Gait, Mobility, MoveInput, MovementSettings, Stature, Terrain, WATERLINE,
+    free_body, is_under, on_climbable, step_with,
 };
 use strata_protocol::Posture;
 
@@ -16,6 +17,8 @@ use strata_protocol::Posture;
 const STILL: f64 = 1e-3;
 /// Under its waterline, the push up grows with the depth, over this part of its height.
 const BUOYANT: f64 = 0.2;
+/// Squared change of place or speed under which nothing moves it any more.
+const STEADY: f64 = 1e-12;
 /// Slower than this towards where it goes, it is stopped.
 const STOPPED: f64 = 0.1;
 /// In a liquid deeper than this part of its height, it swims: well below `WATERLINE`,
@@ -23,29 +26,40 @@ const STOPPED: f64 = 0.1;
 const SWIMS: f64 = 0.15;
 /// Off the ground for this many ticks, it no longer walks: steps and stairs do not count.
 const AIRBORNE_AFTER: u8 = 3;
+/// Up a wall, in blocks per second: as fast as up a ladder.
+const WALL_SPEED: f64 = 2.4;
 /// Ticks between two tries to grow.
 const GROWS_EVERY: u32 = 8;
 /// Standing, the body follows the head past this angle.
 const NECK: f32 = 1.0;
 
 /// Moves every creature one tick. Those `loaded` does not hold for (a column around them
-/// has not arrived) wait where they are.
+/// has not arrived) wait where they are; those at rest cost nothing until something moves
+/// them, or until a block changes around them (`stirred`).
 pub fn mob_movement(
     ecs: &mut Ecs,
     rules: &BlockRules,
     terrain: &impl Terrain,
-    loaded: impl Fn(&Aabb) -> bool,
+    (loaded, stirred): (impl Fn(&Aabb) -> bool, impl Fn(&Aabb) -> bool),
 ) {
     for (entity, mob) in ecs.mobs.iter_mut() {
         let (Some(def), Some(body)) = (rules.mob(mob.kind), ecs.bodies.get_mut(entity)) else {
             mob.awake = false;
             continue;
         };
-        mob.awake = loaded(&body.aabb());
+        mob.dormant &= mob.rest == Some((body.position, body.velocity));
+        mob.awake = mob.dormant && mob.awake || loaded(&body.aabb());
         if !mob.awake {
             continue;
         }
-        let intent = (ecs.intents.get(entity)).map_or_else(MoveIntent::default, sound);
+        let intent = (ecs.intents.get(entity)).filter(|_| mob.detail != Detail::Asleep);
+        let intent = intent.map_or_else(MoveIntent::default, sound);
+        mob.dormant &= is_idle(&intent) && mob.growing.is_none() && !stirred(&body.aabb());
+        if mob.dormant {
+            doze(mob, body, &intent, def);
+            continue;
+        }
+        let before = (body.position, body.velocity);
         free_body(body, &|x, y, z| terrain.shape(x, y, z));
         if mob.age.is_multiple_of(GROWS_EVERY) {
             let species = rules.entity(mob.kind).and_then(|species| species.stature());
@@ -58,6 +72,10 @@ pub fn mob_movement(
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
             auto_jump: def.jump >= 1.0,
+            mobility: Mobility {
+                climb: (climbs_walls(def) && intent.jump).then_some(WALL_SPEED),
+                ..Mobility::default()
+            },
             ..MovementSettings::default()
         };
         step_with(body, &input, &settings, &gait, terrain);
@@ -72,6 +90,29 @@ pub fn mob_movement(
             mob.off_ground.saturating_add(1)
         };
         mob.posture = posture(mob, body, &intent, swims, terrain);
+        let steady = body.position.distance_squared(before.0) < STEADY
+            && body.velocity.distance_squared(before.1) < STEADY;
+        mob.dormant = steady && !mob.is_shaken() && is_idle(&intent);
+        mob.rest = mob.dormant.then_some((body.position, body.velocity));
+    }
+}
+
+/// At rest: only its head and the way it sits may change.
+fn doze(mob: &mut Mob, body: &Body, intent: &MoveIntent, def: &MobDef) {
+    turn(mob, intent, def);
+    if body.on_ground && mob.posture != Posture::Swimming {
+        mob.posture = intent.rest.unwrap_or(Posture::Standing);
+    }
+}
+
+fn is_idle(intent: &MoveIntent) -> bool {
+    intent.heading.length() <= STILL && intent.rise == 0.0 && !intent.jump
+}
+
+impl Mob {
+    /// What happened to it this tick is still to be counted.
+    fn is_shaken(&self) -> bool {
+        self.fallen > 0.0 || self.growing.is_some()
     }
 }
 
@@ -102,6 +143,10 @@ fn sound(intent: &MoveIntent) -> MoveIntent {
         rise: intent.rise.clamp(-1.0, 1.0),
         ..*intent
     }
+}
+
+fn climbs_walls(def: &MobDef) -> bool {
+    def.path.climbs == Climbs::Walls
 }
 
 fn yaw_of(heading: DVec2) -> f32 {
@@ -180,9 +225,7 @@ fn depth(body: &Body, terrain: &impl Terrain) -> f64 {
 /// Whether the body is in a liquid at this part of its height.
 fn wet(body: &Body, part: f64, terrain: &impl Terrain) -> bool {
     let point = (body.position).with_y(body.position.y + body.stature.height * part + 0.01);
-    let cell = point.floor().as_ivec3();
-    (terrain.liquid(cell.x, cell.y, cell.z))
-        .is_some_and(|liquid| point.y < f64::from(cell.y) + liquid.surface)
+    is_under(point, terrain)
 }
 
 fn posture(

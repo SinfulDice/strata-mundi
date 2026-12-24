@@ -3,6 +3,8 @@ entity-strata-zombie = Zombie
 
 option-creature-distance = Distance des créatures
 option-creature-distance-help = Distance, en blocs, jusqu'à laquelle les animaux et les monstres sont dessinés. Plus court = moins de calcul.
+option-creature-activity = Activité des créatures
+option-creature-activity-help = Distance, en blocs, où les créatures réfléchissent pleinement. Au-delà, elles réfléchissent moins souvent ; à plus du double, elles se reposent. Plus court = moins de calcul.
 option-animation-quality = Animation des créatures
 option-animation-quality-help = Fluidité des mouvements. Réduite : les créatures lointaines bougent par à-coups ; désactivée : pattes immobiles.
 animation-quality-off = Désactivée

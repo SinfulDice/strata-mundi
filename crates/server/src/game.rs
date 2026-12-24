@@ -68,6 +68,7 @@ mod world_settings;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use entity_map::BlockEntities;
+pub use mobs::Detail;
 #[cfg(feature = "bench")]
 pub use mobs::mob_movement;
 pub use start_camp::CampSite;
@@ -108,7 +109,7 @@ pub struct Game {
     /// Columns the player's client has around them (refusals tell only about those).
     view_distance: u32,
     updates: BlockUpdates,
-    tick: u64,
+    pub(crate) tick: u64,
     /// News for the clients (entities, action answers), taken by the server after each
     /// tick or message, after the block changes.
     messages: Vec<ServerMessage>,
@@ -207,6 +208,14 @@ pub struct Game {
     advancements_on: bool,
     /// The progress as the client last knew it (revision, recording).
     progress_sent: Option<(u64, bool)>,
+    /// Blocks from the player within which creatures are fully simulated.
+    creature_distance: f64,
+    /// The searches of ways going on for creatures.
+    paths: mobs::Paths,
+    /// The blocks changed until this one have already woken the creatures around them.
+    stirred: u64,
+    /// While debugging, the ways of creatures as the client knows them.
+    path_views: Option<HashMap<Entity, strata_protocol::PathView>>,
 }
 
 impl Game {
@@ -229,31 +238,23 @@ impl Game {
         self.apply_equipment();
         self.knowledge_tick();
         let border = self.border;
-        let terrain = terrain::WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border,
-        };
+        let terrain = terrain::WorldTerrain::new(loader, &self.rules, border);
         let before = self.player_body().map(|body| body.position);
         let dismounts = player_movement(&mut self.ecs, &terrain);
         for rider in dismounts {
             self.dismount(loader, rider);
         }
         self.seats_tick(loader);
-        let terrain = terrain::WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border,
-        };
+        let terrain = terrain::WorldTerrain::new(loader, &self.rules, border);
         let moved = boat_movement(&mut self.ecs, &self.rules, &terrain);
         self.report_moves(&moved);
         self.count_moves(before);
         self.drops_tick(loader);
         self.orbs_tick(loader);
         self.dummies_tick(loader);
-        self.mobs_tick(loader);
+        let mut changes = self.mobs_tick(loader);
         self.magnets_tick(loader);
-        let mut changes = self.run_queued_actions(loader);
+        changes.extend(self.run_queued_actions(loader));
         self.vitals_tick(loader);
         self.send_landmarks();
         changes.extend(self.death_check(loader));
@@ -353,11 +354,17 @@ mod looks_tests;
 #[cfg(test)]
 mod mining_tests;
 #[cfg(test)]
+mod mob_detail_tests;
+#[cfg(test)]
 mod mob_edge_tests;
 #[cfg(test)]
 mod mob_life_tests;
 #[cfg(test)]
+mod mob_path_tests;
+#[cfg(test)]
 mod mob_tests;
+#[cfg(test)]
+mod mob_way_tests;
 #[cfg(test)]
 mod mobility_tests;
 #[cfg(test)]

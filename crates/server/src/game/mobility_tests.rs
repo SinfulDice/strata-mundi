@@ -64,11 +64,7 @@ fn the_client_s_prediction_matches_the_server_tick_after_tick() {
     let mut predicted = *w.game.player_body().unwrap();
     let mut bodies = Vec::new();
     for (sequence, input) in inputs().into_iter().enumerate() {
-        let terrain = WorldTerrain {
-            loader: &w.loader,
-            rules: &w.game.rules,
-            border: w.game.border,
-        };
+        let terrain = WorldTerrain::new(&w.loader, &w.game.rules, w.game.border);
         step(&mut predicted, &input, &movement, &terrain);
         bodies.push(predicted);
         w.game.queue_input(sequence as u32, input);
@@ -77,11 +73,7 @@ fn the_client_s_prediction_matches_the_server_tick_after_tick() {
     }
     let from = 10;
     let mut replayed = bodies[from];
-    let terrain = WorldTerrain {
-        loader: &w.loader,
-        rules: &w.game.rules,
-        border: w.game.border,
-    };
+    let terrain = WorldTerrain::new(&w.loader, &w.game.rules, w.game.border);
     for input in &inputs()[from + 1..] {
         step(&mut replayed, input, &movement, &terrain);
     }

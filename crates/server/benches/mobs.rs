@@ -1,11 +1,25 @@
-//! One tick of 100 and 300 creatures walking on uneven ground: all of it, then the part
-//! of the physics alone.
+//! One tick of 100 and 300 creatures walking on uneven ground: all of it, then with the
+//! ways they find and follow, at rest, and the part of the physics alone.
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
 use std::path::Path;
+use std::time::{Duration, Instant};
 use strata_core::pack::PackSet;
 use strata_server::mob_bench::Herd;
+
+/// Ticks with a pause between them, as in play: the searches run on another thread, and the
+/// caches of the processor are cold.
+fn paced(rounds: u64, mut tick: impl FnMut() -> usize) -> Duration {
+    (0..rounds)
+        .map(|_| {
+            std::thread::sleep(Duration::from_millis(2));
+            let start = Instant::now();
+            black_box(tick());
+            start.elapsed()
+        })
+        .sum()
+}
 
 #[allow(clippy::expect_used)]
 fn mobs(criterion: &mut Criterion) {
@@ -23,6 +37,25 @@ fn mobs(criterion: &mut Criterion) {
         let mut whole = herd();
         criterion.bench_function(&format!("mobs_{count}_tick"), |bencher| {
             bencher.iter(|| black_box(whole.tick()));
+        });
+        criterion.bench_function(&format!("mobs_{count}_tick_paced"), |bencher| {
+            bencher.iter_custom(|rounds| paced(rounds, || whole.tick()));
+        });
+        let mut going = herd();
+        for _ in 0..200 {
+            going.travel();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        criterion.bench_function(&format!("mobs_{count}_paths"), |bencher| {
+            bencher.iter_custom(|rounds| paced(rounds, || going.travel()));
+        });
+        println!("{} of {count} on their way", going.going());
+        let mut resting = Herd::new(&packs, count).expect("the game's own packs");
+        for _ in 0..200 {
+            resting.rest();
+        }
+        criterion.bench_function(&format!("mobs_{count}_rest"), |bencher| {
+            bencher.iter(|| black_box(resting.rest()));
         });
         let mut moving = herd();
         criterion.bench_function(&format!("mobs_{count}_physics"), |bencher| {

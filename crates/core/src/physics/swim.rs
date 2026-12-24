@@ -77,13 +77,20 @@ pub fn drift(body: &Body, motion: LiquidMotion, terrain: &impl Terrain) -> DVec2
     slope.normalize_or_zero() * motion.current
 }
 
+/// Whether a point is in a liquid: a liquid under more of it fills its whole cell.
+pub fn is_under(point: DVec3, terrain: &impl Terrain) -> bool {
+    let cell = point.floor().as_ivec3();
+    (terrain.liquid(cell.x, cell.y, cell.z)).is_some_and(|liquid| {
+        point.y < f64::from(cell.y) + liquid.surface
+            || terrain.liquid(cell.x, cell.y + 1, cell.z).is_some()
+    })
+}
+
 /// An aquatic body goes where it wishes, up and down too; its back out of the water, it
 /// comes down.
 pub fn dive(body: &mut Body, wish: DVec2, rise: f64, terrain: &impl Terrain) {
     let back = (body.aabb().max - DVec3::Y * CLIMB_OUT_REACH).y;
-    let cell = body.position.with_y(back).floor().as_ivec3();
-    let covered = (terrain.liquid(cell.x, cell.y, cell.z))
-        .is_some_and(|liquid| back < f64::from(cell.y) + liquid.surface);
+    let covered = is_under(body.position.with_y(back), terrain);
     body.velocity.x += (wish.x - body.velocity.x) * SWIM_GRIP;
     body.velocity.z += (wish.y - body.velocity.z) * SWIM_GRIP;
     let rise = if covered { rise } else { rise.min(0.0) };

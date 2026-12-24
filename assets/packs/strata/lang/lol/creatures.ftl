@@ -3,6 +3,8 @@ entity-strata-zombie = BRAINZ GUY
 
 option-creature-distance = HOW FAR U SEE CRITTERZ
 option-creature-distance-help = HOW FAR (BLOKZ) U SEE AMINALS AN MONSTRZ. SHORTR = LESS WERK 4 COMPUTR.
+option-creature-activity = HOW FAR CRITTERZ THINK
+option-creature-activity-help = CRITTERZ CLOSER DAN DIS (BLOKZ) R SMART. FARTHR THEY THINK SLOW, 2X FARTHR THEY NAP. SHORTR = LESS WERK 4 COMPUTR.
 option-animation-quality = CRITTERZ WIGGLE
 option-animation-quality-help = HOW SMOOTH DEY WIGGLE. LESS: FAR CRITTERZ GO JERKY; NOPE: NO MOAR LEGGIES MOVIN.
 animation-quality-off = NOPE

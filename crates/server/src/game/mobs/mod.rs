@@ -4,21 +4,28 @@
 //! (`keeping`).
 
 mod crowd;
+mod debug;
+mod detail;
 mod keeping;
 mod life;
 mod motion;
+mod paths;
 mod reports;
+mod travel;
 
+pub use detail::Detail;
 pub use motion::mob_movement;
+pub use paths::Paths;
 
 use super::Game;
 use crate::ecs::{Entity, Mob, MoveIntent};
-use crate::loader::ColumnLoader;
+use crate::loader::{ColumnLoader, Zone};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
-use strata_core::coords::WORLD_HEIGHT;
+use strata_core::coords::{BlockPos, WORLD_HEIGHT};
 use strata_core::physics::{Aabb, Body};
 use strata_core::survival::Health;
+use strata_core::updates::BlockChange;
 use strata_protocol::Posture;
 
 /// Creatures awake at once past which no more are made (those of a save always wake).
@@ -53,6 +60,10 @@ impl Game {
             posture: Posture::Standing,
             struck: None,
             data: Default::default(),
+            detail: Detail::Full,
+            rest: None,
+            dormant: false,
+            harmless: false,
             shown: None,
         };
         self.ecs.mobs.insert(entity, mob);
@@ -93,21 +104,40 @@ impl Game {
         let stature = (self.rules.entity(mob.kind)).and_then(|species| species.stature());
         if let Some(stature) = stature {
             mob.scale = scale;
+            mob.rest = None;
             body.stature = stature.scaled(f64::from(mob.scale));
         }
     }
 
-    pub fn mobs_tick(&mut self, loader: &mut ColumnLoader) {
+    /// Returns the blocks they changed.
+    pub fn mobs_tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         self.put_mobs_away(loader);
-        let terrain = super::terrain::WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        };
+        self.settle_details();
+        let changes = self.travel_tick(loader);
+        let terrain = super::terrain::WorldTerrain::new(loader, &self.rules, self.border);
         let loaded = |space: &Aabb| terrain.loaded_around(space);
-        mob_movement(&mut self.ecs, &self.rules, &terrain, loaded);
+        let since = std::mem::replace(&mut self.stirred, loader.changes.count());
+        let stirred = |space: &Aabb| {
+            since != loader.changes.count() && loader.changes.touched(since, &zone_around(space))
+        };
+        mob_movement(&mut self.ecs, &self.rules, &terrain, (loaded, stirred));
         self.part_crowds();
         self.mobs_life(loader);
         self.report_mobs(loader);
+        self.report_paths();
+        changes
+    }
+}
+
+/// The blocks a body may touch, those it stands on or is pressed against included.
+fn zone_around(space: &Aabb) -> Zone {
+    let corner = |at: DVec3| {
+        let cell = at.floor().as_ivec3();
+        BlockPos::new(cell.x, cell.y, cell.z)
+    };
+    // Walls reach above their block.
+    Zone {
+        min: corner(space.min - DVec3::new(1.0, 2.0, 1.0)),
+        max: corner(space.max + 1.0),
     }
 }

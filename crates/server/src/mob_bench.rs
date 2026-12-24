@@ -1,6 +1,6 @@
 //! A herd on uneven ground, for the `mobs` benchmark: the modules it needs are private.
 
-use crate::ecs::{Entity, MoveIntent};
+use crate::ecs::{Aim, Entity, MoveIntent, Travel};
 use crate::game::{Game, mob_movement};
 use crate::generation::GenerationWorkers;
 use crate::loader::ColumnLoader;
@@ -79,20 +79,55 @@ impl Herd {
     /// One tick of the creatures: physics, crowds, harm and messages (their number).
     pub fn tick(&mut self) -> usize {
         self.think();
+        self.game.tick += 1;
         self.game.mobs_tick(&mut self.loader);
         self.game.take_messages().len()
+    }
+
+    /// One tick of creatures going across the ground by the ways they find, and setting off
+    /// again once there.
+    pub fn travel(&mut self) -> usize {
+        self.tick += 1;
+        for (index, &mob) in self.mobs.iter().enumerate() {
+            let state = self.game.mob_travel(mob);
+            if matches!(state, Travel::Searching | Travel::Going) {
+                continue;
+            }
+            let place = |salt: u32| f64::from((index as u32 * 37 + self.tick * salt) % 80) - 40.0;
+            let at = DVec3::new(place(7), 64.0, place(13));
+            self.game.mob_stop(mob);
+            self.game.mob_go(mob, Aim::Place { at, within: 1.0 }, false);
+        }
+        self.game.tick += 1;
+        self.game.mobs_tick(&mut self.loader);
+        self.game.take_messages().len()
+    }
+
+    /// One tick of creatures left alone.
+    pub fn rest(&mut self) -> usize {
+        self.game.tick += 1;
+        self.game.mobs_tick(&mut self.loader);
+        self.game.take_messages().len()
+    }
+
+    /// How many are on their way.
+    pub fn going(&self) -> usize {
+        let going = |&&mob: &&Entity| self.game.mob_travel(mob) == Travel::Going;
+        self.mobs.iter().filter(going).count()
     }
 
     /// The same with the physics only.
     pub fn physics(&mut self) {
         self.think();
-        let terrain = crate::game::WorldTerrain {
-            loader: &self.loader,
-            rules: &self.game.rules,
-            border: self.game.border,
-        };
+        let terrain =
+            crate::game::WorldTerrain::new(&self.loader, &self.game.rules, self.game.border);
         let loaded = |space: &_| terrain.loaded_around(space);
-        mob_movement(&mut self.game.ecs, &self.game.rules, &terrain, loaded);
+        mob_movement(
+            &mut self.game.ecs,
+            &self.game.rules,
+            &terrain,
+            (loaded, |_: &_| false),
+        );
     }
 
     pub fn len(&self) -> usize {

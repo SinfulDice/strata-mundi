@@ -220,11 +220,7 @@ impl Game {
     }
 
     pub(super) fn terrain<'a>(&'a self, loader: &'a ColumnLoader) -> WorldTerrain<'a> {
-        WorldTerrain {
-            loader,
-            rules: &self.rules,
-            border: self.border,
-        }
+        WorldTerrain::new(loader, &self.rules, self.border)
     }
 }
 

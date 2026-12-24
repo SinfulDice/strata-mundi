@@ -26,6 +26,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::Vegetation,
     Setting::Particles,
     Setting::CreatureDistance,
+    Setting::CreatureActivity,
     Setting::AnimationQuality,
     Setting::WornEquipment,
     Setting::ItemDistance,
