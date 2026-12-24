@@ -10,8 +10,8 @@
         (from: (-9, 5, -14), to: (-6, 8, -12), block: "strata:stone"),
     ],
     entities: [
-        (kind: "strata:cow", position: (3.4, 6.25, -7.0), yaw: 1.9, speed: 1.3, posture: Swimming),
-        (kind: "strata:cow", position: (6.8, 6.55, -8.6), yaw: 2.4, speed: 0.8, scale: 0.5, posture: Swimming),
+        (kind: "strata:cow", position: (3.4, 5.79, -7.0), yaw: 1.9, speed: 1.3, posture: Swimming),
+        (kind: "strata:cow", position: (6.8, 6.33, -8.6), yaw: 2.4, speed: 0.8, scale: 0.5, posture: Swimming),
         (kind: "strata:zombie", position: (4.6, 3.0, -5.8), yaw: 2.0, speed: 0.9),
         (kind: "strata:cow", position: (-7.4, 7.2, -10.4), yaw: 2.6, speed: 1.0, posture: Airborne),
         (kind: "strata:zombie", position: (-4.4, 6.4, -9.0), yaw: 2.9, posture: Airborne),

@@ -25,11 +25,11 @@ graph LR
 
 `MoveIntent` est la seule porte d'entrée : une direction, courir ou non, monter ou descendre, sauter, regarder, se reposer. L'intelligence écrit dedans, la physique fait ce qu'elle peut.
 
-- Une créature **terrestre** garde la tête hors de l'eau, sauf si son espèce ne flotte pas (le zombie marche au fond).
+- Une créature **terrestre** flotte, le corps dans l'eau, la tête et le haut du dos dehors, sauf si son espèce ne flotte pas (le zombie marche au fond).
 - Une **nageuse** ne coule ni ne monte toute seule, et ne sort pas de l'eau. Au sec, elle retombe et finit par manquer d'air.
 - Une **volante** décolle si on lui demande de monter, se pose en descendant jusqu'au sol, et sort aussitôt de l'eau.
 
-Un bloc qui arrive sur elle (sable, porte) la pousse vers la place libre la plus proche. Si une colonne voisine n'est pas chargée, elle attend sans bouger : elle ne peut pas tomber dans un monde qui n'est pas encore là.
+Un bloc qui arrive sur elle (sable, porte) la pousse vers la place libre la plus proche, jamais à travers un mur. Une jeune qui grandit fait pareil, et attend s'il n'y a pas de place. Si une colonne voisine n'est pas chargée, elle attend sans bouger : elle ne peut pas tomber dans un monde qui n'est pas encore là.
 
 ### La foule
 

@@ -5,7 +5,7 @@ block-form-strata-banner = { $dyed ->
     }
 block-strata-banner_loom = Banner Loom
 tag-strata-banners = any banner
-ui-loom-help = A banner, a dye, then a pattern: six layers at most. Or a piece of equipment and one or two dyes. A plain banner of the same colour, below them, takes a copy.
+ui-loom-help = A banner, a dye, then a pattern: six layers at most. Or equipment and one or two dyes. Plain banner of the same colour below: a copy.
 ui-loom-full = This banner already has its six layers.
 ui-loom-copy = Take the copy: only the plain banner is used.
 ui-loom-dye = A piece of equipment and a dye, or two to mix them. Without any dye, the colour washes out.

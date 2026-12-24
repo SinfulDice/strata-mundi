@@ -13,13 +13,15 @@
   - [x] J1a — Format des modèles et des animations en pack, textures générées, pose calculée dans `core` (sans GPU)
   - [x] J1b — Rendu instancié, élimination hors champ, niveaux de détail, interpolation, captures
   - [x] J1c — Corrections de la revue (D162)
-- [ ] J2 — Modèle du joueur
+- [x] J2 — Modèle du joueur
   - [x] J2a — Modèle du joueur, vues 1re et 3e personne (F5), bras et objet tenu
   - [x] J2b — Armure, sac à dos, cape et accessoires visibles
   - [x] J2c — Skins : PNG documenté, éditeur simple en jeu
   - [x] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
+  - [x] J2e — Corrections de la revue de J2d (D165 à D168)
 - [ ] J3 — Physique et pathfinding
   - [x] J3a — Mobs dans l'ECS : physique partagée avec le joueur, déplacements terrestre, nageur et volant, envoi au client, sauvegarde
+  - [x] J3a-bis — Corrections de la revue de J3a : flottaison, sortie des murs, sauvegarde (D169)
   - [ ] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA
 - [ ] J4 — IA comportementale
 - [ ] J5 — Apparition
@@ -66,7 +68,7 @@ Aucun.
 - **Créatures (J3a, D169)** : espèce = champ `mob` de `entities/` (`MobDef`) ; mode d'emploi dans `docs/explications/creatures.md`. `/summon <espèce> [x y z]` pour essayer. Tests : `mob_tests::field()` donne un terrain, un poisson et une chauve-souris d'essai.
 - **Pour J3b (chemins)** : écrire `ecs.intents` (`MoveIntent`), rien d'autre ; `mobs_tick` (`game/mobs/mod.rs`) la lit au tick suivant, et elle reste jusqu'à la prochaine écriture. Une marche d'un bloc se franchit sans demander `jump`. Largeur et hauteur : `Body::stature` ; saut, marche et chute sûre : `MobDef`. `Mob::awake` est faux tant qu'une colonne voisine manque. Toute créature coûte aujourd'hui un tick complet, même au loin : les niveaux de détail sont à faire là. Le terrain relit une table de colonnes à chaque bloc (`ColumnLoader::block`) : garder la dernière colonne serait le premier gain.
 - **Pour J4 (IA)** : `MoveIntent::{run, rise, look, rest}` ; `mob_acted(entity, Attack)` montre un coup ; `Mob::struck` donne le tick du dernier coup du joueur. Rien ne pense encore : une créature invoquée reste sur place.
-- **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
+- **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Apparition (J5)** : `Game::spawn_mob` refuse au-delà de 1 024 créatures éveillées ; le réglage du nombre maximal reste à faire.
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **Butin (J6, J8)** : à ajouter dans `mob_dies` (`game/mobs/life.rs`), qui donne déjà l'expérience, la statistique `strata:mob_kills` et l'événement `Defeated`.
@@ -80,6 +82,7 @@ Aucun.
 - **v0.7** : la carte du camp (`hint` de `start_camp.ron`) peut viser le premier village ; nouveaux repères = entrées de `Game::landmarks` et couleur `landmark_<nom>` dans le thème ; onglet Quêtes dans `JournalSection::ALL` et `journal.ron`.
 - **v0.9** : la magie paie par `pay_xp(XpCost::Points | Levels)` ; remontrer `discover_spells` ; onglet Sorts.
 - **v0.10** : remontrer `away_death` (`WorldMeta::away_death`).
+- **v1.0** : messages des créatures lointaines à espacer (bande passante, sans importance en solo).
 - **v1.0** : camp rangé au niveau du monde (dette multijoueur, D124).
 
 ### Pièges connus

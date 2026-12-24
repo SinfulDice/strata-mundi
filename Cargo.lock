@@ -3444,6 +3444,7 @@ dependencies = [
  "serde",
  "strata-core",
  "strata-protocol",
+ "strata-server",
  "strata-worldgen",
  "thiserror 2.0.21",
  "tracing",
