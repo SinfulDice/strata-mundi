@@ -1,6 +1,7 @@
 //! Moving inside a liquid: slower, sinking slowly, rising while jump is held.
 
-use super::body::{Body, GRAVITY, TICK};
+use super::body::{Body, TICK};
+use super::gait::GRAVITY;
 use super::{Solids, Terrain};
 use crate::content::LiquidMotion;
 use glam::{DVec2, DVec3};
@@ -40,6 +41,54 @@ pub fn immersion(body: &Body, terrain: &impl Terrain) -> Option<LiquidMotion> {
         }
     }
     thickest
+}
+
+/// How far below the lip of the next cell a liquid may stand and still pour there.
+const FALL: f64 = 1.0;
+/// Fraction of the normal gravity on an aquatic body whose back is out of the water.
+const BREACH: f64 = 0.5;
+
+/// The velocity a flowing liquid carries a body at: down the slope of its surface, like
+/// someone swimming that way at `LiquidMotion::current`.
+pub fn drift(body: &Body, motion: LiquidMotion, terrain: &impl Terrain) -> DVec2 {
+    if motion.current <= 0.0 {
+        return DVec2::ZERO;
+    }
+    let feet = body.position + DVec3::Y * CLIMB_OUT_REACH;
+    let cell = feet.floor().as_ivec3();
+    let Some(here) = terrain.liquid(cell.x, cell.y, cell.z) else {
+        return DVec2::ZERO;
+    };
+    let slope: DVec2 = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        .into_iter()
+        .map(|(dx, dz)| {
+            let (x, z) = (cell.x + dx, cell.z + dz);
+            let drop = match terrain.liquid(x, cell.y, z) {
+                Some(there) => here.surface - there.surface,
+                None if terrain.solid(x, cell.y, z) => 0.0,
+                None => (terrain.liquid(x, cell.y - 1, z))
+                    .map_or(0.0, |below| here.surface + FALL - below.surface),
+            };
+            DVec2::new(f64::from(dx), f64::from(dz)) * drop
+        })
+        .sum();
+    slope.normalize_or_zero() * motion.current
+}
+
+/// An aquatic body goes where it wishes, up and down too; its back out of the water, it
+/// comes down.
+pub fn dive(body: &mut Body, wish: DVec2, rise: f64, terrain: &impl Terrain) {
+    let back = (body.aabb().max - DVec3::Y * CLIMB_OUT_REACH).y;
+    let cell = body.position.with_y(back).floor().as_ivec3();
+    let covered = (terrain.liquid(cell.x, cell.y, cell.z))
+        .is_some_and(|liquid| back < f64::from(cell.y) + liquid.surface);
+    body.velocity.x += (wish.x - body.velocity.x) * SWIM_GRIP;
+    body.velocity.z += (wish.y - body.velocity.z) * SWIM_GRIP;
+    let rise = if covered { rise } else { rise.min(0.0) };
+    body.velocity.y += (rise - body.velocity.y) * SWIM_GRIP;
+    if !covered {
+        body.velocity.y -= GRAVITY * BREACH * TICK;
+    }
 }
 
 pub fn steer(body: &mut Body, wish: DVec2, jump: bool) {
@@ -95,11 +144,13 @@ mod tests {
         speed: 0.5,
         drag: 0.8,
         gravity: 0.15,
+        current: 0.0,
     };
     const LAVA: LiquidMotion = LiquidMotion {
         speed: 0.25,
         drag: 0.5,
         gravity: 0.25,
+        current: 0.0,
     };
 
     fn settings() -> MovementSettings {

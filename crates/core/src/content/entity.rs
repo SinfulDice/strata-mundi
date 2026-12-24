@@ -1,11 +1,12 @@
 //! Entity types (`entities/<name>.ron`) and the box models that draw them
 //! (`models/<name>.ron`).
 
+use super::mob::MobDef;
 use super::registry::{EntityTypeId, Registry, RigId, TextureId};
 use super::textures::TextureLibrary;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Sourced};
-use crate::physics::{BoatHandling, BoxSize};
+use crate::physics::{BoatHandling, BoxSize, Stature};
 use crate::rig::Rig;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -42,6 +43,9 @@ pub struct EntityDef {
     /// Makes it a training dummy.
     #[serde(default)]
     pub dummy: Option<DummyDef>,
+    /// Makes it a living creature.
+    #[serde(default)]
+    pub mob: Option<MobDef>,
 }
 
 /// A training dummy: put down like a boat, it takes hits, tells the damage dealt and
@@ -163,6 +167,15 @@ pub struct EntityType {
     pub dropped_item: Option<DroppedItemDef>,
     pub xp_orb: Option<XpOrbDef>,
     pub dummy: Option<DummyDef>,
+    pub mob: Option<MobDef>,
+}
+
+impl EntityType {
+    /// The body of a creature of this type at its full size.
+    pub fn stature(&self) -> Option<Stature> {
+        let size = (self.size.width, self.size.height);
+        self.mob.map(|mob| mob.stature(size))
+    }
 }
 
 pub(super) fn load_entities(
@@ -245,6 +258,7 @@ fn entity_type(
             }
             valid
         }),
+        mob: (def.mob).and_then(|mob| mob.checked(height, source, errors)),
         xp_orb: def.xp_orb.filter(|orb| valid_orb(orb, source, errors)),
         dummy: def.dummy.filter(|dummy| {
             let valid = dummy.health.is_finite()

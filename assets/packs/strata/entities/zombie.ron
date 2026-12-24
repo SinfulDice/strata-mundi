@@ -1,1 +1,16 @@
-Entity(rig: "strata:zombie", size: (0.6, 1.95))
+// Slow, but it walks on the bottom of the water and never drowns.
+Entity(
+    rig: "strata:zombie",
+    size: (0.6, 1.95),
+    mob: Some(Mob(
+        health: 20,
+        eyes: 1.7,
+        walk: 1.8,
+        run: 3.4,
+        swim: 3.0,
+        breathes: Anything,
+        floats: false,
+        xp: (5, 5),
+        hostile: true,
+    )),
+)

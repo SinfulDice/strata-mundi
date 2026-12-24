@@ -1,5 +1,6 @@
 use super::abilities::{self, AbilityState, Mobility};
 use super::climb;
+use super::gait::{Gait, Stature};
 use super::swim;
 use super::{Aabb, Solids, Terrain};
 use crate::content::LiquidMotion;
@@ -9,24 +10,15 @@ use serde::{Deserialize, Serialize};
 
 /// Fixed simulation step: 20 ticks per second.
 pub const TICK: f64 = 0.05;
-pub const WIDTH: f64 = 0.6;
-pub const HEIGHT: f64 = 1.8;
-pub const EYE_HEIGHT: f64 = 1.62;
-pub(super) const GRAVITY: f64 = 32.0;
+pub const WIDTH: f64 = Stature::PLAYER.width;
+pub const HEIGHT: f64 = Stature::PLAYER.height;
+pub const EYE_HEIGHT: f64 = Stature::PLAYER.eyes;
 const TERMINAL_SPEED: f64 = 78.4;
-const JUMP_SPEED: f64 = 8.4;
-const WALK_SPEED: f64 = 4.317;
-const SPRINT_SPEED: f64 = 5.612;
-const SNEAK_SPEED: f64 = 1.31;
-const FLY_SPEED: f64 = 10.9;
-const FLY_VERTICAL_SPEED: f64 = 7.5;
-/// Fraction of the gap to the wished velocity closed each tick, on ground and in the air.
-const GROUND_GRIP: f64 = 0.6;
+/// Fraction of the gap to the wished velocity closed each tick, falling and flying.
 const AIR_GRIP: f64 = 0.1;
 const FLY_GRIP: f64 = 0.3;
 /// Longest move done in one go: thinner than any block, so nothing is ever skipped.
 const MAX_SUBSTEP: f64 = 0.4;
-const STEP_HEIGHT: f64 = 0.5;
 /// A carpet never stops anyone, even without the option that climbs half blocks.
 const CARPET_HEIGHT: f64 = 1.0 / 16.0;
 /// `MovementSettings::speed` beyond this is read as this: armour slows (below 1), and
@@ -108,29 +100,49 @@ pub struct Body {
     pub flying: bool,
     #[serde(default)]
     pub abilities: AbilityState,
+    /// Only the player's is saved or sent as a body, so it is never written.
+    #[serde(skip)]
+    pub stature: Stature,
 }
 
 impl Body {
+    /// The player's body.
     pub fn at(position: DVec3) -> Self {
+        Self::of(Stature::PLAYER, position)
+    }
+
+    pub fn of(stature: Stature, position: DVec3) -> Self {
         Self {
             position,
             velocity: DVec3::ZERO,
             on_ground: false,
             flying: false,
             abilities: AbilityState::default(),
+            stature,
         }
     }
 
     pub fn aabb(&self) -> Aabb {
-        Aabb::standing(self.position, WIDTH, HEIGHT)
+        Aabb::standing(self.position, self.stature.width, self.stature.height)
     }
 }
 
-/// Advances `body` by one tick. Flying ignores liquids.
+/// Advances the player's `body` by one tick. Flying ignores liquids.
 pub fn step(
     body: &mut Body,
     input: &MoveInput,
     settings: &MovementSettings,
+    terrain: &impl Terrain,
+) {
+    step_with(body, input, settings, &Gait::PLAYER, terrain);
+}
+
+/// `step` for a body that goes at the speeds of `gait`.
+pub fn step_with(
+    body: &mut Body,
+    input: &MoveInput,
+    settings: &MovementSettings,
+    gait: &Gait,
     terrain: &impl Terrain,
 ) {
     if input.toggle_flight && settings.can_fly {
@@ -151,7 +163,7 @@ pub fn step(
     } else {
         swim::immersion(body, terrain)
     };
-    let wish = wished_velocity(body, input, settings.can_sprint, liquid);
+    let wish = wished_velocity(body, input, (settings.can_sprint, gait), liquid);
     let wish = if body.flying {
         wish
     } else {
@@ -160,23 +172,31 @@ pub fn step(
     let walking = liquid.is_none() && !body.flying;
     abilities::begin(body, walking);
     match liquid {
-        Some(_) => swim::steer(body, wish, input.jump),
-        None => steer(body, wish, input),
+        Some(motion) => {
+            let drift = swim::drift(body, motion, terrain);
+            if gait.aquatic {
+                swim::dive(body, wish + drift, vertical(input) * gait.swim, terrain);
+            } else {
+                swim::steer(body, wish + drift, input.jump);
+            }
+        }
+        None => steer(body, wish, input, gait),
     }
     if walking {
         abilities::steer(body, input, &settings.mobility, wish);
     }
     let delta = body.velocity * TICK;
-    let blocked = move_body(body, delta, input, settings, &solid);
+    let blocked = move_body(body, delta, input, (settings, gait), &solid);
     match liquid {
         None => {
-            fall(body);
-            after_dry_move(body, input, settings, wish, blocked, &solid);
+            fall(body, gait);
+            after_dry_move(body, input, (settings, gait), wish, blocked, &solid);
             if walking && !body.flying {
                 abilities::climb(body, input, &settings.mobility, wish, &solid);
                 climb::climb(body, input, wish, terrain, &solid);
             }
         }
+        Some(_) if gait.aquatic => {}
         Some(motion) => {
             swim::sink(body, motion);
             if blocked {
@@ -190,14 +210,14 @@ pub fn step(
 fn after_dry_move(
     body: &mut Body,
     input: &MoveInput,
-    settings: &MovementSettings,
+    (settings, gait): (&MovementSettings, &Gait),
     wish: DVec2,
     blocked: bool,
     solid: &impl Solids,
 ) {
     let may_jump = settings.auto_jump && body.on_ground && !body.flying && !input.sneak;
     if blocked && may_jump && faces_one_block_step(body, wish, solid) {
-        body.velocity.y = JUMP_SPEED;
+        body.velocity.y = gait.jump;
     }
     if body.flying && body.on_ground && !settings.no_clip {
         body.flying = false;
@@ -207,25 +227,29 @@ fn after_dry_move(
 impl Body {
     /// Where the eyes are, for the camera and for aiming.
     pub fn eyes(&self) -> DVec3 {
-        self.position + DVec3::Y * EYE_HEIGHT
+        self.position + DVec3::Y * self.stature.eyes
     }
 }
 
 fn wished_velocity(
     body: &Body,
     input: &MoveInput,
-    can_sprint: bool,
+    (can_sprint, gait): (bool, &Gait),
     liquid: Option<LiquidMotion>,
 ) -> DVec2 {
     let sprint = input.sprint && (can_sprint || body.flying);
     let speed = match (body.flying, sprint, input.sneak) {
-        (true, true, _) => FLY_SPEED * 2.0,
-        (true, false, _) => FLY_SPEED,
-        (false, _, true) => SNEAK_SPEED,
-        (false, true, false) => SPRINT_SPEED,
-        (false, false, false) => WALK_SPEED,
+        (true, true, _) => gait.fly_fast,
+        (true, false, _) => gait.fly,
+        (false, _, true) => gait.sneak,
+        (false, true, false) => gait.sprint,
+        (false, false, false) => gait.walk,
     };
-    let speed = liquid.map_or(speed, |motion| WALK_SPEED * motion.speed);
+    let speed = match liquid {
+        Some(_) if gait.aquatic => gait.swim,
+        Some(motion) => gait.swim * motion.speed,
+        None => speed,
+    };
     let (sin, cos) = f64::from(input.yaw).sin_cos();
     let forward = DVec2::new(sin, -cos);
     let right = DVec2::new(cos, sin);
@@ -233,28 +257,32 @@ fn wished_velocity(
     (right * wish.x + forward * wish.y) * speed
 }
 
-fn steer(body: &mut Body, wish: DVec2, input: &MoveInput) {
+/// Up with jump, down with sneak.
+fn vertical(input: &MoveInput) -> f64 {
+    f64::from(u8::from(input.jump)) - f64::from(u8::from(input.sneak))
+}
+
+fn steer(body: &mut Body, wish: DVec2, input: &MoveInput, gait: &Gait) {
     let grip = match (body.flying, body.on_ground) {
         (true, _) => FLY_GRIP,
-        (false, true) => GROUND_GRIP,
+        (false, true) => gait.grip,
         (false, false) => AIR_GRIP,
     };
     body.velocity.x += (wish.x - body.velocity.x) * grip;
     body.velocity.z += (wish.y - body.velocity.z) * grip;
     if body.flying {
-        let vertical = f64::from(u8::from(input.jump)) - f64::from(u8::from(input.sneak));
-        body.velocity.y += (vertical * FLY_VERTICAL_SPEED - body.velocity.y) * FLY_GRIP * 2.0;
+        body.velocity.y += (vertical(input) * gait.lift - body.velocity.y) * FLY_GRIP * 2.0;
         return;
     }
     if input.jump && body.on_ground {
-        body.velocity.y = JUMP_SPEED;
+        body.velocity.y = gait.jump;
     }
 }
 
 /// Applied after moving, so a jump starts at full speed (Minecraft's order).
-fn fall(body: &mut Body) {
+fn fall(body: &mut Body, gait: &Gait) {
     if !body.flying {
-        body.velocity.y = (body.velocity.y - GRAVITY * TICK).max(-TERMINAL_SPEED);
+        body.velocity.y = (body.velocity.y - gait.gravity * TICK).max(-TERMINAL_SPEED);
     }
 }
 
@@ -263,14 +291,14 @@ fn move_body(
     body: &mut Body,
     delta: DVec3,
     input: &MoveInput,
-    settings: &MovementSettings,
+    (settings, gait): (&MovementSettings, &Gait),
     solid: &impl Solids,
 ) -> bool {
     let steps = (delta.length() / MAX_SUBSTEP).ceil().max(1.0);
     let part = delta / steps;
     let mut blocked = false;
     let step = if settings.step_up {
-        STEP_HEIGHT
+        gait.step
     } else {
         CARPET_HEIGHT
     };

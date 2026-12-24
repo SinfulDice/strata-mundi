@@ -14,6 +14,9 @@ pub struct LiquidMotion {
     pub drag: f64,
     /// Fraction of the normal gravity: how fast a body sinks.
     pub gravity: f64,
+    /// Blocks per second its flow carries bodies at, before `drag` (0: still).
+    #[serde(default)]
+    pub current: f64,
 }
 
 impl Default for LiquidMotion {
@@ -22,6 +25,7 @@ impl Default for LiquidMotion {
             speed: 0.5,
             drag: 0.8,
             gravity: 0.15,
+            current: 0.0,
         }
     }
 }
@@ -32,6 +36,7 @@ impl LiquidMotion {
             speed: self.speed.clamp(0.0, 1.0),
             drag: self.drag.clamp(0.0, 0.99),
             gravity: self.gravity.clamp(0.0, 1.0),
+            current: self.current.clamp(0.0, 10.0),
         }
     }
 }

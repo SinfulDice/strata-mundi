@@ -25,6 +25,7 @@ mod item;
 mod keys;
 mod liquid;
 mod loot;
+mod mob;
 mod particle;
 mod placement;
 mod png_file;
@@ -77,6 +78,7 @@ pub use loot::{
     EntryDef, LootCondition, LootContext, LootDrop, LootEntry, LootPool, LootTable, LootTableDef,
     LootXp, PoolDef,
 };
+pub use mob::{Breathes, MobDef, Movement};
 pub use particle::{
     BlockParticles, BreakingDef, ImpactDef, MAX_BURST, Particle, ParticleDef, ParticleRole,
     ParticleTriggersDef, Particles,

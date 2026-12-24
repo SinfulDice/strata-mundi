@@ -1,0 +1,90 @@
+//! What tells one body from another in the shared physics: its box, and how fast it goes
+//! on land, in liquids and in the air. The player's own values are here; a creature's
+//! come from its species (`MobDef`).
+
+use super::TICK;
+
+/// Box and eyes of a body, in blocks.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Stature {
+    pub width: f64,
+    pub height: f64,
+    /// Height of the eyes above the feet.
+    pub eyes: f64,
+}
+
+impl Stature {
+    pub const PLAYER: Self = Self {
+        width: 0.6,
+        height: 1.8,
+        eyes: 1.62,
+    };
+
+    pub fn scaled(self, scale: f64) -> Self {
+        Self {
+            width: self.width * scale,
+            height: self.height * scale,
+            eyes: self.eyes * scale,
+        }
+    }
+}
+
+impl Default for Stature {
+    fn default() -> Self {
+        Self::PLAYER
+    }
+}
+
+/// Speeds in blocks per second.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Gait {
+    pub walk: f64,
+    pub sprint: f64,
+    pub sneak: f64,
+    pub fly: f64,
+    pub fly_fast: f64,
+    /// Going up or down, flying.
+    pub lift: f64,
+    /// Speed wished in a liquid, which slows it further; an aquatic body's real speed.
+    pub swim: f64,
+    /// At home in liquids: it neither sinks nor floats there, and goes up and down with
+    /// `jump` and `sneak`, without leaving the water.
+    pub aquatic: bool,
+    /// Fraction of the gap to the wished velocity closed each tick on the ground.
+    pub grip: f64,
+    /// Blocks per second².
+    pub gravity: f64,
+    /// Speed a jump starts with.
+    pub jump: f64,
+    /// Height climbed without jumping.
+    pub step: f64,
+}
+
+pub(super) const GRAVITY: f64 = 32.0;
+
+impl Gait {
+    pub const PLAYER: Self = Self {
+        walk: 4.317,
+        sprint: 5.612,
+        sneak: 1.31,
+        fly: 10.9,
+        fly_fast: 21.8,
+        lift: 7.5,
+        swim: 4.317,
+        aquatic: false,
+        grip: 0.6,
+        gravity: GRAVITY,
+        jump: 8.4,
+        step: 0.5,
+    };
+}
+
+/// The speed a jump of `height` blocks starts with (the first tick moves at full speed).
+pub fn jump_speed(height: f64, gravity: f64) -> f64 {
+    let half = TICK / 2.0;
+    gravity * ((half * half + 2.0 * height.max(0.0) / gravity).sqrt() - half)
+}
+
+#[cfg(test)]
+#[path = "gait_tests.rs"]
+mod tests;

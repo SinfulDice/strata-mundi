@@ -1,4 +1,4 @@
-//! Movement (players, boats) shared by the server (authoritative) and the client (prediction):
+//! Movement (players, creatures, boats) shared by the server (authoritative) and the client (prediction):
 //! the same code on both sides, so they agree tick after tick.
 
 mod aabb;
@@ -6,18 +6,24 @@ mod abilities;
 mod boat;
 mod body;
 mod climb;
+mod gait;
 mod item;
 mod swim;
+mod unstick;
 
 pub use aabb::Aabb;
 pub use abilities::{AbilityState, Dash, Mobility};
 pub use boat::{
     BoatBody, BoatControls, BoatHandling, BoxSize, DEFAULT_SLIPPERINESS, liquid_surface, step_boat,
 };
-pub use body::{Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, step};
+pub use body::{
+    Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, step, step_with,
+};
 pub use climb::{Climb, on_climbable};
+pub use gait::{Gait, Stature, jump_speed};
 pub use item::{ItemBody, step_item};
 pub use swim::LiquidCell;
+pub use unstick::free_body;
 
 use crate::coords::{BlockPos, WORLD_HEIGHT};
 use crate::shape::Shape;

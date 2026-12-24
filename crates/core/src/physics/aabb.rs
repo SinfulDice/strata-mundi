@@ -91,9 +91,18 @@ impl Aabb {
         self.min[axis] + EPSILON < other.max[axis] && other.min[axis] < self.max[axis] - EPSILON
     }
 
+    /// Overlap, a hair of contact not counted.
+    pub(super) fn meets(&self, other: &Aabb) -> bool {
+        (0..3).all(|axis| self.touches_along(other, axis))
+    }
+
     /// Shows `visit` every box of the blocks in the cells the box overlaps, and of those
     /// beneath that reach above their cell (walls), until it answers `true`.
-    fn each_box(&self, solid: &impl Solids, mut visit: impl FnMut(Aabb) -> bool) -> bool {
+    pub(super) fn each_box(
+        &self,
+        solid: &impl Solids,
+        mut visit: impl FnMut(Aabb) -> bool,
+    ) -> bool {
         let rows = self.cells(1);
         let below = *rows.start() - 1;
         for x in self.cells(0) {
@@ -130,16 +139,14 @@ impl Aabb {
 
     /// Whether the box overlaps any block.
     pub fn collides(&self, solid: &impl Solids) -> bool {
-        self.each_box(solid, |block| {
-            (0..3).all(|axis| self.touches_along(&block, axis))
-        })
+        self.each_box(solid, |block| self.meets(&block))
     }
 
     /// The lowest top among the blocks the box overlaps: where to lift it out.
     pub(super) fn lowest_top_inside(&self, solid: &impl Solids) -> Option<f64> {
         let mut lowest: Option<f64> = None;
         self.each_box(solid, |block| {
-            if (0..3).all(|axis| self.touches_along(&block, axis)) {
+            if self.meets(&block) {
                 let top = block.max.y;
                 lowest = Some(lowest.map_or(top, |low| low.min(top)));
             }

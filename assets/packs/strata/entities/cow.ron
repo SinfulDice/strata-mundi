@@ -1,1 +1,15 @@
-Entity(rig: "strata:cow", size: (0.9, 1.4))
+// Speeds in blocks per second (the player walks at 4.3 and sprints at 5.6).
+Entity(
+    rig: "strata:cow",
+    size: (0.9, 1.4),
+    mob: Some(Mob(
+        health: 10,
+        eyes: 1.25,
+        walk: 1.6,
+        run: 4.6,
+        swim: 2.6,
+        turn: 15,
+        knockback_resistance: 0.2,
+        xp: (1, 3),
+    )),
+)

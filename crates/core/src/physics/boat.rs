@@ -3,7 +3,8 @@
 
 use super::Terrain;
 use super::aabb::Aabb;
-use super::body::{GRAVITY, TICK};
+use super::body::TICK;
+use super::gait::GRAVITY;
 use glam::{DVec2, DVec3};
 use serde::{Deserialize, Serialize};
 
@@ -224,6 +225,7 @@ mod tests {
                     speed: 0.5,
                     drag: 0.8,
                     gravity: 0.15,
+                    current: 0.0,
                 },
                 surface: if y == 4 { 0.875 } else { 1.0 },
             })
