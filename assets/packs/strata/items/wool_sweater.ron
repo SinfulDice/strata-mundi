@@ -1,0 +1,7 @@
+// Wool sweater.
+Item(
+    texture: "strata:wool_sweater",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Chest),
+)

@@ -18,6 +18,7 @@ tag-strata-diamond_ores = diamond ore
 category-strata-weapons = Weapons
 category-strata-armor = Armour
 category-strata-accessories = Accessories
+category-strata-clothes = Clothes
 set-strata-leather = Leather set
 set-strata-cloth = Cloth set
 set-strata-iron_mail = Iron mail set

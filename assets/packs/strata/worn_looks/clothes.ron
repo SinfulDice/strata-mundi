@@ -1,0 +1,16 @@
+// Hats and clothes worn for their looks.
+WornLook(
+    items: {
+        "strata:straw_hat": ["strata:straw_hat"],
+        "strata:top_hat": ["strata:top_hat"],
+        "strata:pointed_hat": ["strata:pointed_hat"],
+        "strata:flower_crown": ["strata:flower_crown"],
+        "strata:chef_toque": ["strata:chef_toque"],
+        "strata:pompom_beanie": ["strata:pompom_beanie"],
+        "strata:wool_sweater": ["strata:wool_sweater", "strata:wool_sweater_sleeves"],
+        "strata:waistcoat": ["strata:waistcoat"],
+        "strata:overalls": ["strata:overalls"],
+        "strata:pleated_skirt": ["strata:pleated_skirt"],
+        "strata:bunny_slippers": ["strata:bunny_slippers"],
+    },
+)

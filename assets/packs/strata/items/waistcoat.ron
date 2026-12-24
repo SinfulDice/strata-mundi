@@ -1,0 +1,7 @@
+// Waistcoat.
+Item(
+    texture: "strata:waistcoat",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Chest),
+)

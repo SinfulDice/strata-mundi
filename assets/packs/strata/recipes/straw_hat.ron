@@ -1,0 +1,6 @@
+// Plant fibre plaited in a round.
+Shaped(
+    pattern: [" F ", "FFF"],
+    key: {'F': Item("strata:plant_fiber")},
+    result: Result(item: "strata:straw_hat"),
+)

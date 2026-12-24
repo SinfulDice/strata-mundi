@@ -1,0 +1,30 @@
+// Hats and clothes: their cloth, felt or wool, and on straw the ribbon.
+Dyeing(
+    swap: {
+        "ribbon": "dyed_skin",
+        "felt": "dyed_skin",
+        "plum_felt": "dyed_skin",
+        "petals": "dyed_skin",
+        "linen": "dyed_skin",
+        "knit": "dyed_skin",
+        "vest": "dyed_skin",
+        "denim": "dyed_skin",
+        "pleats": "dyed_skin",
+        "bunny": "dyed_skin",
+    },
+    items: [
+        Dyed(names: [
+            "strata:straw_hat",
+            "strata:top_hat",
+            "strata:pointed_hat",
+            "strata:flower_crown",
+            "strata:chef_toque",
+            "strata:pompom_beanie",
+            "strata:wool_sweater",
+            "strata:waistcoat",
+            "strata:overalls",
+            "strata:pleated_skirt",
+            "strata:bunny_slippers",
+        ]),
+    ],
+)

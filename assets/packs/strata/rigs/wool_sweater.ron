@@ -1,0 +1,12 @@
+// A loose sweater, its sleeves down to the wrists.
+Rig(skin: "strata:wool_sweater", texture_size: (64, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 0), inflate: 0.7),
+    ]),
+    (name: "right_arm", cubes: [
+        (from: (4, 14, -2), size: (3, 9, 4), uv: (24, 0), inflate: 0.56),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-7, 14, -2), size: (3, 9, 4), uv: (24, 0), inflate: 0.56, mirror: true),
+    ]),
+])

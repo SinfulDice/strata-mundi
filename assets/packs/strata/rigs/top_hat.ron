@@ -1,0 +1,7 @@
+// A tall hat.
+Rig(skin: "strata:top_hat", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-6, 29.2, -6), size: (12, 1, 12), uv: (0, 0)),
+        (from: (-4, 30, -4), size: (8, 5, 8), uv: (0, 13), inflate: 0.62),
+    ]),
+])

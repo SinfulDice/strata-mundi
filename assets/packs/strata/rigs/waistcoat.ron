@@ -1,0 +1,6 @@
+// A waistcoat over the shirt, arms free.
+Rig(skin: "strata:waistcoat", texture_size: (32, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "body", cubes: [
+        (from: (-4, 11, -2), size: (8, 12, 4), uv: (0, 0), inflate: 0.62),
+    ]),
+])

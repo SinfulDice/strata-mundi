@@ -1,0 +1,7 @@
+BenchRecipe(
+    bench: "strata:loom",
+    ingredients: [
+        (Item("strata:wool"), 4),
+    ],
+    result: Result(item: "strata:bunny_slippers"),
+)

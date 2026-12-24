@@ -1,0 +1,7 @@
+// Pleated skirt.
+Item(
+    texture: "strata:pleated_skirt",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Legs),
+)

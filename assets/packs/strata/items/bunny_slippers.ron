@@ -1,0 +1,7 @@
+// Bunny slippers.
+Item(
+    texture: "strata:bunny_slippers",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Feet),
+)

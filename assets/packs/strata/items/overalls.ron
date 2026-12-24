@@ -1,0 +1,7 @@
+// Dungarees.
+Item(
+    texture: "strata:overalls",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Legs),
+)

@@ -18,6 +18,7 @@ tag-strata-diamond_ores = minerai de diamant
 category-strata-weapons = Armes
 category-strata-armor = Armures
 category-strata-accessories = Accessoires
+category-strata-clothes = Vêtements
 set-strata-leather = Ensemble de cuir
 set-strata-cloth = Ensemble de tissu
 set-strata-iron_mail = Ensemble de mailles de fer

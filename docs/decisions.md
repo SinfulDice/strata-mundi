@@ -1462,3 +1462,11 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **`dyeing/`**, 38e catégorie de pack : les rampes qui prennent la couleur (cuir, tissu et laine entiers), ou des bandes de tissu peintes par-dessus (mailles : baudrier ; plates : tabard et cimier). Le métal reste donc reconnaissable. Le jeu en tire au chargement une peau grise et un calque d'icône ; un pixel d'alpha 254 n'est jamais teint (règle des blocs peints, reprise dans `creature.wgsl` et `rig::draw`). Une image PNG d'un pack est mise en gris en entier, faute de rampes.
 - **Pas teints** : l'objet tenu en main et l'objet tombé au sol, dont le message ne porte que le numéro de l'objet. Ramassé, il a sa couleur.
 - **Captures** : `--wear objet=teinture+teinture`, `--appear`, `--slots-menu <inventory|looks|loom>` et `--lay`.
+
+## D167 — Chapeaux et vêtements décoratifs (v0.4, jalon 2d)
+
+- **Six chapeaux et cinq vêtements**, catégorie `strata:clothes` : de simples objets `equip` sans `armor` ni `durability`. Rien de particulier dans le code ; un chapeau posé dans la vraie case de tête s'affiche aussi, au prix de la protection.
+- **Coût proche d'une pièce de tissu** : décorer est accessible tôt, sans prendre la place d'une armure dans la progression. Au métier à tisser, déjà la station du tissu et de la laine ; le chapeau de paille et la couronne de fleurs à la grille, appris avec la première fleur.
+- **Teinture sur la partie en tissu** : le ruban sur la paille, les pétales sur la couronne, tout le reste en entier, motifs clairs gardés.
+- **Jupe en deux moitiés**, une par jambe : elle suit la marche sans être traversée.
+- **Têtes de mobs (jalon 9)** : même recette. Un objet `equip: Some(Head)` sans armure, un fichier `worn_looks/` avec un modèle `over: "strata:player"`, et rien d'autre à coder ; l'emplacement d'apparence les accepte déjà. Les tests `clothes_tests.rs` vérifient la catégorie entière.

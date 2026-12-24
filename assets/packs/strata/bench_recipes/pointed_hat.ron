@@ -1,0 +1,9 @@
+BenchRecipe(
+    bench: "strata:loom",
+    ingredients: [
+        (Item("strata:cloth"), 5),
+        (Item("strata:leather"), 1),
+        (Item("strata:gold_ingot"), 1),
+    ],
+    result: Result(item: "strata:pointed_hat"),
+)

@@ -48,3 +48,9 @@ Un seul objet, onze images de un à huit blocs. Accrochez-le, puis **utilisez-le
 ## Découverte
 
 Cueillir une fleur apprend les premières teintures ; en fabriquer une apprend les mélanges, la teinture des blocs, le tableau et la bannière.
+
+## Teindre l'équipement
+
+Au **métier à bannières**, posez une pièce d'équipement et une teinture ; ajoutez une seconde teinture pour les **mélanger**. Sans teinture, la couleur part au lavage, gratuitement.
+
+Le cuir, le tissu et la laine se teignent en entier. Le métal reste visible : la couleur va sur un baudrier, un tabard ou des bandes de tissu. Elle reste après une réparation ou une amélioration.

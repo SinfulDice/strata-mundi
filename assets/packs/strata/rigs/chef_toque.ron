@@ -1,0 +1,7 @@
+// A band and its puff.
+Rig(skin: "strata:chef_toque", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 28.9, -4), size: (8, 3, 8), uv: (0, 14), inflate: 0.66),
+        (from: (-5, 32, -5), size: (10, 4, 10), uv: (0, 0)),
+    ]),
+])

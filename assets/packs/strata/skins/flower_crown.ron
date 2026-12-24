@@ -1,0 +1,17 @@
+// A ring of leaves and little flowers, with nothing over the hair; the larger flowers in front.
+Skin(
+    size: (32, 16),
+    colors: {
+        'g': ("grass", 1),
+        'G': ("grass", 3),
+        'P': ("petals", 2),
+        'p': ("petals", 1),
+        'Q': ("petals", 3),
+        'Y': ("gold", 2),
+    },
+    layers: [
+        Drawing(at: (0, 8), rows: ["gGgg.GgGPpgG.gGggGgg.GgGPpgG.gGg", "GgG.gGggPg.gGgPGGgG.gGggPg.gGgPG"]),
+        Fill(at: (0, 10), size: (8, 1), ramp: "petals", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Drawing(at: (0, 11), rows: ["pQPQpPPp", "PPYPPPpP", "pQPQpPPp"]),
+    ],
+)

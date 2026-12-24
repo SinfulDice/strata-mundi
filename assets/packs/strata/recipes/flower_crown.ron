@@ -1,0 +1,5 @@
+// Any flowers on a braid.
+Shapeless(
+    ingredients: [Tag("strata:flowers"), Tag("strata:flowers"), Tag("strata:flowers"), Item("strata:plant_fiber"), Item("strata:plant_fiber")],
+    result: Result(item: "strata:flower_crown"),
+)

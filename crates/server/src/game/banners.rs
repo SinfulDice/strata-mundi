@@ -4,6 +4,7 @@
 use super::Game;
 use super::crafting::CraftWindow;
 use crate::loader::ColumnLoader;
+use strata_core::advancement::{Event, Furnishing};
 use strata_core::banner::BannerLayers;
 use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
@@ -69,15 +70,18 @@ impl Game {
     pub(super) fn loom_click(&mut self, loader: &ColumnLoader, click: Click) {
         let choice = self.ecs.crafts.get(self.player).and_then(|w| w.cut);
         let banners = std::sync::Arc::clone(&self.rules.banners);
-        let dyeing = (self.ecs.crafts.get(self.player))
-            .is_some_and(|window| holds_gear(&banners, &window.grid));
+        let grid = self.ecs.crafts.get(self.player).map(|w| &w.grid);
+        let done = match grid.filter(|grid| holds_gear(&banners, grid)) {
+            None => Some(Furnishing::DecorateBanner),
+            Some(grid) => loom_result(&banners, grid, None)
+                .filter(|dyed| !DyeMix::read_from(&dyed.data).is_empty())
+                .map(|_| Furnishing::DyeGear),
+        };
         let made = self.with_window(loader, |window, rules| {
             take_loom(window, &banners, choice, click, rules)
         });
-        if made > 0 && !dyeing {
-            self.progress(strata_core::advancement::Event::Furnished(
-                strata_core::advancement::Furnishing::DecorateBanner,
-            ));
+        if let Some(done) = done.filter(|_| made > 0) {
+            self.progress(Event::Furnished(done));
         }
     }
 

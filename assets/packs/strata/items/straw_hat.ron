@@ -1,0 +1,7 @@
+// Straw hat: only for its looks, like all of `strata:clothes`.
+Item(
+    texture: "strata:straw_hat",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

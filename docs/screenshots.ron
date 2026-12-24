@@ -12,7 +12,9 @@
 // to the camera `away` (`--away`); without it, neither arm nor body. `skin` (`--skin`) is their
 // look: a picture of `<data_dir>/skins` (`--data-dir`), or the number of a look made at random
 // by the editor. `skin_menu` (`--skin-menu choose|editor`) draws the skin screen over the
-// image; to check its texts, also try `--lang en` and `--lang lol`.
+// image; `slots_menu` (`--slots-menu inventory|looks|loom`) draws the inventory, with its
+// appearance panel or at the banner loom with `lay` (`--lay`) in its cells. `appear`
+// (`--appear`) is what is seen instead of `wear`; in these lists, `item=dye+dye` is dyed. To check the texts, also try `--lang en` and `--lang lol`.
 [
     (name: "preview", pos: (-12.0, 15.5, 14.0), look: (41.0, -28.0)),
     (name: "spawn-42", seed: "42", look: (30.0, -20.0)),
@@ -132,4 +134,18 @@
     (name: "looks-panel", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), slots_menu: "looks", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings=strata:blue", "strata:iron_plate_boots", "strata:leather_backpack=strata:green"], appear: ["strata:leather_cap=strata:yellow", "strata:cloth_tunic=strata:red"]),
     (name: "looks-worn", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"], appear: ["strata:leather_cap=strata:yellow", "strata:cloth_tunic=strata:red"]),
     (name: "loom-dyeing", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), slots_menu: "loom", wear: ["strata:leather_cap"], lay: ["strata:iron_plate_chestplate", "strata:red_dye", "strata:blue_dye"]),
+    // Hats and clothes, worn for their looks (v0.4, milestone 2d).
+    (name: "hat-straw_hat", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:straw_hat"]),
+    (name: "hat-top_hat", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:top_hat"]),
+    (name: "hat-pointed_hat", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:pointed_hat"]),
+    (name: "hat-flower_crown", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:flower_crown"]),
+    (name: "hat-chef_toque", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:chef_toque"]),
+    (name: "hat-pompom_beanie", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:pompom_beanie"]),
+    (name: "hats-dyed", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 2.2, wear: ["strata:straw_hat=strata:blue", "strata:wool_sweater=strata:lime"]),
+    (name: "clothes-sweater", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:wool_sweater", "strata:pleated_skirt", "strata:bunny_slippers"]),
+    (name: "clothes-overalls", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:waistcoat", "strata:overalls", "strata:bunny_slippers"]),
+    (name: "clothes-overalls-behind", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "behind", away: 3.2, wear: ["strata:overalls", "strata:straw_hat", "strata:bunny_slippers"]),
+    (name: "clothes-walking", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, pose: "walking", wear: ["strata:pompom_beanie=strata:cyan", "strata:wool_sweater=strata:cyan", "strata:pleated_skirt=strata:gray", "strata:bunny_slippers=strata:pink"]),
+    (name: "clothes-over-armour", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"], appear: ["strata:top_hat", "strata:waistcoat"]),
+    (name: "clothes-hand", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", hold: "strata:bread", wear: ["strata:wool_sweater=strata:purple"]),
 ]

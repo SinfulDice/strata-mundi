@@ -8,6 +8,7 @@ use strata_core::dye_mix::DyeMix;
 use strata_core::inventory::{Click, DataValue, ItemStack, SlotRef};
 use strata_protocol::InventoryRequest;
 
+const DYED_GEAR: &str = "strata:first_dyed_gear";
 const FIRST_BANNER: &str = "strata:first_banner";
 
 fn mix(dyes: &[&str]) -> DyeMix {
@@ -43,7 +44,7 @@ fn the_loom_dyes_a_piece_without_calling_it_a_banner() {
         ("strata:red_dye", 1),
         ("strata:blue_dye", 1),
     ]);
-    all_but(&mut w, &[FIRST_BANNER]);
+    all_but(&mut w, &[FIRST_BANNER, DYED_GEAR]);
     let result = w.game.crafting_view().unwrap().result.unwrap();
     assert_eq!(
         DyeMix::read_from(&result.data),
@@ -56,6 +57,7 @@ fn the_loom_dyes_a_piece_without_calling_it_a_banner() {
     assert_eq!(w.game.inventory().cursor, Some(result));
     assert!(w.game.crafting_view().unwrap().grid.is_empty());
     assert!(!made(&w, FIRST_BANNER), "only a banner makes it");
+    assert!(made(&w, DYED_GEAR));
 }
 
 #[test]
@@ -126,4 +128,19 @@ fn a_creative_client_cannot_forge_a_colour() {
     let mut forged = dyed(&w, "strata:leather_cap", &[]);
     (forged.data).set("strata:dye".parse().unwrap(), DataValue::Int(3));
     assert!(!set(forged));
+}
+
+#[test]
+fn washing_is_free_and_is_no_dyeing() {
+    let w = world();
+    let cap = dyed(&w, "strata:leather_cap", &["strata:red"]);
+    let mut w = at_loom(&[]);
+    all_but(&mut w, &[DYED_GEAR]);
+    put(&mut w, 9, cap);
+    click(&mut w, SlotRef::player(9), Click::Primary);
+    click(&mut w, SlotRef::craft(0), Click::Primary);
+    click(&mut w, RESULT, Click::Primary);
+    let plain = stack(&w, "strata:leather_cap", 1);
+    assert_eq!(w.game.inventory().cursor, Some(plain));
+    assert!(!made(&w, DYED_GEAR));
 }

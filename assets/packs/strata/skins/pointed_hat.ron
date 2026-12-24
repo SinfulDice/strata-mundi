@@ -1,0 +1,21 @@
+// Soft felt, a leather band and its gold buckle.
+Skin(
+    size: (64, 32),
+    colors: {
+        'b': "#2a1c14",
+        'B': "#3c291c",
+        'G': ("gold", 2),
+        'g': ("gold", 1),
+        '0': ("plum_felt", 0),
+        '3': ("plum_felt", 3),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (14, 1, 14), ramp: "plum_felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Cube(uv: (0, 15), size: (8, 2, 8), ramp: "plum_felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.16),
+        Drawing(at: (0, 24), rows: ["bBbBbBbBbBbBbBbBbBbBbBbBbBbBbBbB"]),
+        Drawing(at: (11, 23), rows: ["GG", "GG"]),
+        Cube(uv: (32, 15), size: (5, 2, 5), ramp: "plum_felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.18),
+        Drawing(at: (32, 20), rows: ["..0....3..0...3..0.."]),
+        Cube(uv: (52, 15), size: (2, 2, 2), ramp: "plum_felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.12),
+    ],
+)

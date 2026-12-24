@@ -1,0 +1,28 @@
+// Flower crown: leaves braided, flowers here and there.
+Sprite(
+    colors: {
+        'g': ("grass", 1),
+        'G': ("grass", 3),
+        'P': ("petals", 2),
+        'Q': ("petals", 3),
+        'Y': ("gold", 2),
+    },
+    rows: [
+        "................",
+        "................",
+        "................",
+        "................",
+        "....gQQg.gQQg...",
+        "..gQPYYPgPYYPPg.",
+        ".gQPYPPPGPPPYPPg",
+        ".GgPPgGgGgGgPPgG",
+        ".gG...gQQg...Gg.",
+        "..gGggQYYPggGg..",
+        "...gGgPPPPgGg...",
+        ".....g.PP.g.....",
+        "................",
+        "................",
+        "................",
+        "................",
+    ],
+)

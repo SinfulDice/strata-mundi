@@ -1,0 +1,9 @@
+// A ring on the hair, three flowers in front.
+Rig(skin: "strata:flower_crown", texture_size: (32, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 28, -4), size: (8, 2, 8), uv: (0, 0), inflate: 0.78),
+        (from: (-1.5, 27.9, -5.6), size: (3, 3, 1), uv: (0, 10)),
+        (from: (2.1, 28.3, -5.5), size: (3, 3, 1), uv: (0, 10)),
+        (from: (-5.1, 28.3, -5.5), size: (3, 3, 1), uv: (0, 10)),
+    ]),
+])

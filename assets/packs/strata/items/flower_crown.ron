@@ -1,0 +1,7 @@
+// Flower crown.
+Item(
+    texture: "strata:flower_crown",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

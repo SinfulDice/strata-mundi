@@ -320,6 +320,18 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17). Un même effe
 | Joaillier | — | à l'établi : 2 lingots de cuivre, 1 lingot de fer, 3 planches |
 | Laine (provisoire jusqu'aux moutons, v0.4) | — | métier à tisser : 4 fibres végétales |
 
+| Chapeaux et vêtements (v0.4, `strata:clothes`) : ni protection, ni effet, ni usure | Recette |
+|---|---|
+| Chapeau de paille | grille : 4 fibres végétales (appris avec la première fleur) |
+| Couronne de fleurs | grille : 3 fleurs, 2 fibres végétales (appris avec la première fleur) |
+| Haut-de-forme, jupe plissée | métier à tisser : 5 tissus, 1 cuir |
+| Chapeau pointu | métier à tisser : 5 tissus, 1 cuir, 1 lingot d'or |
+| Toque de chef | métier à tisser : 4 tissus |
+| Gilet | métier à tisser : 5 tissus, 2 fibres végétales |
+| Salopette | métier à tisser : 7 tissus |
+| Bonnet à pompon, chaussons lapins, pull en laine | métier à tisser : 3, 4 et 6 laines |
+| Teindre une pièce (métier à bannières) | 1 teinture, ou 2 à mélanger ; laver : gratuit |
+
 | Ensemble (4 pièces) | 2 pièces | 3 pièces | 4 pièces |
 |---|---|---|---|
 | Cuir | +1 protection | — | +2 protection, +1 isolation |
@@ -347,7 +359,7 @@ Chaque matériau a sa station ; aucune armure ne se fait à l'établi. Valeurs d
 |---|---|---|
 | Forge (32) | lingots de fer, d'or et de cuivre (4 minerais + 1 charbon → 5, instantané ; le four : 1 → 1 en 10 s, 8 par charbon) ; anneaux de fer et d'or, écailles de diamant ; mailles de fer et d'or, plates de fer, d'or et de diamant, écailles de diamant (4 pièces chacune) ; bottes de saut et à crampons | 1 charbon (ou charbon de bois) par pièce de métal ; pas pour les écailles |
 | Tannerie (5) | cuir (provisoire : 2 fibres + 1 boue), casque, tunique, pantalon, bottes en cuir | — |
-| Métier à tisser (7) | tissu (3 fibres), laine (provisoire : 4 fibres), capuche, tunique, pantalon, chaussures en tissu, cape de laine | — |
+| Métier à tisser (7) | tissu (3 fibres), laine (provisoire : 4 fibres), capuche, tunique, pantalon, chaussures en tissu, cape de laine, chapeaux et vêtements décoratifs | — |
 | Joaillier (4) | anneau de vitalité, amulette de respiration courte, ceinture à fioles, ceinture de course | — |
 
 Ce que le charbon ajoute : un ensemble de plates (24 lingots) brûle 4 charbons ; un ensemble de mailles (24 anneaux = 12 lingots) 6 charbons d'anneaux + 4 de pièces.

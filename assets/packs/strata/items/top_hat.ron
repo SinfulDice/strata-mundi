@@ -1,0 +1,7 @@
+// Top hat.
+Item(
+    texture: "strata:top_hat",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

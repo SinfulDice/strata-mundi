@@ -43,7 +43,7 @@ fn everything_worn_in_the_pack_shows_on_the_player_but_rings() {
         let worn = [(slot, id.into())];
         let shows = |over| content.worn_looks.over(&worn, over).count();
         assert!(shows(body) > 0, "{name} has no look: add it to worn_looks/");
-        let sleeves = item.gear.armor.is_some() && slot == EquipSlot::Chest;
+        let sleeves = slot == EquipSlot::Chest && name.name() != "waistcoat";
         assert_eq!(shows(hands) > 0, sleeves, "{name}: sleeves in the own view");
     }
 }
@@ -181,16 +181,40 @@ fn a_cloak_trails_behind_the_legs_even_in_boots() {
     }
 }
 
+/// Models of `worn_looks/clothes.ron`, with those they are never worn with.
+const CLOTHES: [(&str, &[&str]); 4] = [
+    (
+        "helmet",
+        &[
+            "straw_hat",
+            "top_hat",
+            "pointed_hat",
+            "flower_crown",
+            "chef_toque",
+            "pompom_beanie",
+        ],
+    ),
+    ("chest", &["wool_sweater", "waistcoat"]),
+    ("legs", &["overalls", "pleated_skirt"]),
+    ("boots", &["bunny_slippers"]),
+];
+
 /// The outsides of two models drawn with the same bones, on the same plane and over each
 /// other, would flicker.
 #[test]
 fn nothing_worn_together_shares_a_plane() {
     let content = load().0;
     let base = rig(&content, "strata:player");
-    let sets: [&[&str]; 5] = [
+    let clothes: Vec<&str> = CLOTHES
+        .iter()
+        .flat_map(|(_, names)| *names)
+        .copied()
+        .collect();
+    let sets: [&[&str]; 6] = [
         &["light_helmet", "light_chest", "light_legs", "light_boots"],
         &["mail_helmet", "mail_chest", "mail_legs", "mail_boots"],
         &["plate_helmet", "plate_chest", "plate_legs", "plate_boots"],
+        &clothes,
         &["crampons", "backpack", "backpack_straps", "amulet"],
         &["cloak_collar", "cloak", "vial_belt"],
     ];
@@ -201,14 +225,21 @@ fn nothing_worn_together_shares_a_plane() {
         assert!(*name == "player" || worn.over == Some(base), "{name}");
         cubes.extend(worn.cubes.iter().map(|cube| (*name, cube)));
     }
-    let mail_or_plate = |name: &str| sets.iter().position(|set| set.contains(&name));
+    let slot = |name: &str| {
+        let clothes = CLOTHES.iter().find(|(_, names)| names.contains(&name));
+        clothes.map_or_else(
+            || name.rsplit('_').next().unwrap_or(name).to_owned(),
+            |c| c.0.into(),
+        )
+    };
+    let set_of = |name: &str| sets.iter().position(|set| set.contains(&name));
     let mut touching = Vec::new();
     for (index, (name, cube)) in cubes.iter().enumerate() {
         for (other, under) in &cubes[..index] {
-            let (a, b) = (mail_or_plate(name), mail_or_plate(other));
-            let slot = |name: &str| name.rsplit('_').next().map(str::to_owned);
+            let (a, b) = (set_of(name), set_of(other));
             // Two pieces of one slot are never worn together.
-            let apart = a != b && a < Some(3) && b < Some(3) && a.is_some() && b.is_some();
+            let garments = a < Some(4) && b < Some(4) && a.is_some() && b.is_some();
+            let apart = garments && name != other;
             if apart && slot(name) == slot(other) || cube.bone != under.bone {
                 continue;
             }

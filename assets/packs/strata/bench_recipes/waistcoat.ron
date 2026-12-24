@@ -1,0 +1,8 @@
+BenchRecipe(
+    bench: "strata:loom",
+    ingredients: [
+        (Item("strata:cloth"), 5),
+        (Item("strata:plant_fiber"), 2),
+    ],
+    result: Result(item: "strata:waistcoat"),
+)

@@ -1,0 +1,10 @@
+// Dyes a piece of equipment at the banner loom.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_dye",
+    icon: "strata:wool_sweater",
+    criteria: [Furnish(DyeGear)],
+    reward: Reward(
+        experience: 5,
+    ),
+)

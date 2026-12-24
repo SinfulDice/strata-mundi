@@ -1,0 +1,7 @@
+// A wide straw hat; its brim shades the face.
+Rig(skin: "strata:straw_hat", texture_size: (64, 32), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-8, 29, -8), size: (16, 1, 16), uv: (0, 0)),
+        (from: (-4, 29.9, -4), size: (8, 3, 8), uv: (0, 17), inflate: 0.72),
+    ]),
+])

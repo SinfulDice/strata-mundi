@@ -1,0 +1,7 @@
+// Pointed hat.
+Item(
+    texture: "strata:pointed_hat",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

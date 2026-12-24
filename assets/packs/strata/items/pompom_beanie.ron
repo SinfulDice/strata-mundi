@@ -1,0 +1,7 @@
+// Woolly hat with a pompom.
+Item(
+    texture: "strata:pompom_beanie",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

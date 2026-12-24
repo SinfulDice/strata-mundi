@@ -18,6 +18,7 @@ tag-strata-diamond_ores = SHINY IN TEH ROCK
 category-strata-weapons = STABBY STUFFZ
 category-strata-armor = CLANKY CLOTHEZ
 category-strata-accessories = SHINY STUFFZ
+category-strata-clothes = CLOVEZ
 set-strata-leather = LETHR MATCHY
 set-strata-cloth = CLOFF MATCHY
 set-strata-iron_mail = IRON LOOPZ MATCHY

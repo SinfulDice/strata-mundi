@@ -48,3 +48,9 @@ One item, eleven pictures of one to eight blocks. Hang it, then **use it** to se
 ## Discovery
 
 Picking a flower teaches the first dyes; making one teaches mixing, dyeing blocks, the painting and the banner.
+
+## Dyeing equipment
+
+At the **banner loom**, lay a piece of equipment and a dye; add a second dye to **mix** them. Without any dye, the colour washes out for free.
+
+Leather, cloth and wool take the colour whole. Metal stays visible: the colour goes on a sash, a tabard or bands of cloth. It stays through repairs and upgrades.

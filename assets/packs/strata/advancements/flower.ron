@@ -6,6 +6,6 @@ Advancement(
     criteria: [Obtain(Tag("strata:flowers"))],
     reward: Reward(
         experience: 2,
-        recipes: ["strata:red_dye"],
+        recipes: ["strata:red_dye", "strata:flower_crown", "strata:straw_hat"],
     ),
 )

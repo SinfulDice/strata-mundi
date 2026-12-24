@@ -1,0 +1,22 @@
+// Ribbed knitting: a rolled collar, cuffs, pale patterns.
+Skin(
+    size: (64, 16),
+    colors: {
+        'c': "#cfc6b2",
+        'C': "#efe8d8",
+        '0': ("knit", 0),
+        '1': ("knit", 1),
+        '3': ("knit", 3),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 12, 4), ramp: "knit", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (0, 4), rows: ["313131313131313131313131"]),
+        Drawing(at: (4, 0), rows: ["31313131", "31313131", "31313131", "31313131"]),
+        Drawing(at: (0, 6), rows: ["C..CC..CC..CC..CC..CC..C", ".CC..CC..CC..CC..CC..CC.", "cccccccccccccccccccccccc"]),
+        Drawing(at: (0, 11), rows: ["c...c...c...c...c...c..."]),
+        Drawing(at: (0, 14), rows: ["313131313131313131313131", "101010101010101010101010"]),
+        Cube(uv: (24, 0), size: (3, 9, 4), ramp: "knit", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (24, 6), rows: ["C..CC..CC..CC.", ".CC..CC..CC..C", "cccccccccccccc"]),
+        Drawing(at: (24, 11), rows: ["31313131313131", "10101010101010"]),
+    ],
+)

@@ -1,0 +1,9 @@
+// The sleeves of `wool_sweater`, in the player's own view.
+Rig(skin: "strata:wool_sweater", texture_size: (64, 16), over: "strata:player_hands", density: 17.2, bones: [
+    (name: "right_arm", cubes: [
+        (from: (7.5, -16.5, -7), size: (3, 9, 4), uv: (24, 0), inflate: 0.56),
+    ]),
+    (name: "left_arm", cubes: [
+        (from: (-10.5, -16.5, -7), size: (3, 9, 4), uv: (24, 0), inflate: 0.56, mirror: true),
+    ]),
+])

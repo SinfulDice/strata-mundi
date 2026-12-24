@@ -1,0 +1,17 @@
+// Ribbed knitting, a pale zigzag, a folded brim.
+Skin(
+    size: (64, 16),
+    colors: {
+        'c': "#cfc6b2",
+        'C': "#efe8d8",
+        '0': ("knit", 0),
+        '1': ("knit", 1),
+        '3': ("knit", 3),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 4, 8), ramp: "knit", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (0, 8), rows: ["C.c.C.c.C.c.C.c.C.c.C.c.C.c.C.c.", ".C.c.C.c.C.c.C.c.C.c.C.c.C.c.C.c", "31313131313131313131313131313131", "10101010101010101010101010101010"]),
+        Drawing(at: (8, 0), rows: ["1..3..1.", ".1..1..3", "1..3..1.", ".1..1..3", "1..3..1.", ".1..1..3", "1..3..1.", ".1..1..3"]),
+        Cube(uv: (32, 0), size: (3, 3, 3), ramp: "wool", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.14),
+    ],
+)

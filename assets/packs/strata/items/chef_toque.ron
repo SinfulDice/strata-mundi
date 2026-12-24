@@ -1,0 +1,7 @@
+// Chef hat.
+Item(
+    texture: "strata:chef_toque",
+    max_stack: 1,
+    category: Some("strata:clothes"),
+    equip: Some(Head),
+)

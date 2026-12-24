@@ -300,6 +300,8 @@ mod book_tests;
 #[cfg(test)]
 mod camp_tests;
 #[cfg(test)]
+mod clothes_tests;
+#[cfg(test)]
 mod combat_tests;
 #[cfg(test)]
 mod conservation_tests;

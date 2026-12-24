@@ -65,6 +65,8 @@ pub enum Furnishing {
     WriteSign,
     /// A pattern put on a banner, or a banner copied.
     DecorateBanner,
+    /// Equipment dyed, not washed.
+    DyeGear,
     /// Every place of a shelf taken.
     FillShelf,
     PotPlant,

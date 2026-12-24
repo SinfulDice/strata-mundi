@@ -1,0 +1,7 @@
+// A warm hat down to the ears.
+Rig(skin: "strata:pompom_beanie", texture_size: (64, 16), over: "strata:player", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 27.6, -4), size: (8, 4, 8), uv: (0, 0), inflate: 0.82),
+        (from: (-1.5, 32.5, -1.5), size: (3, 3, 3), uv: (32, 0)),
+    ]),
+])

@@ -1,0 +1,18 @@
+// Brushed felt and its band.
+Skin(
+    size: (64, 32),
+    colors: {
+        'c': "#cfc6b2",
+        'C': "#efe8d8",
+        '0': ("felt", 0),
+        '3': ("felt", 3),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (12, 1, 12), ramp: "felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.22),
+        Cube(uv: (0, 13), size: (8, 5, 8), ramp: "felt", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.2),
+        Drawing(at: (9, 21), rows: ["3", "3", "3"]),
+        Drawing(at: (3, 21), rows: ["3", "3", "3"]),
+        Drawing(at: (0, 24), rows: ["CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", "CcCcCcCcCcCcCcCcCcCcCcCcCcCcCcCc"]),
+        Drawing(at: (0, 23), rows: ["00000000000000000000000000000000"]),
+    ],
+)

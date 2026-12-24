@@ -1,0 +1,23 @@
+// Denim: a bib and its pocket, straps crossed behind, turned-up legs.
+Skin(
+    size: (64, 16),
+    colors: {
+        '0': ("denim", 0),
+        '1': ("denim", 1),
+        '2': ("denim", 2),
+        '3': ("denim", 3),
+        'y': ("gold", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (4, 9, 4), ramp: "denim", pattern: Noise(cells: (6, 4), octaves: 2), edge: 0.16),
+        Drawing(at: (0, 11), rows: ["3333333333333333", "2121212121212121"]),
+        Drawing(at: (5, 7), rows: ["33", "30"]),
+        Drawing(at: (20, 0), rows: [".2....2.", ".2....2.", ".2....2.", ".2....2."]),
+        Drawing(at: (20, 4), rows: [".2....2.", ".2....2.", ".2....2.", ".y....y.", ".333333.", ".321123.", ".310013.", ".321123.", "33333333", "22222222", "21222212", "22222222"]),
+        Drawing(at: (32, 4), rows: [".2....2.", ".22..22.", "..2222..", "...22...", "...22...", "..2222..", ".22..22.", ".333333.", "33333333", "22222222", "21222212", "22222222"]),
+        Fill(at: (16, 12), size: (4, 4), ramp: "denim", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Fill(at: (28, 12), size: (4, 4), ramp: "denim", pattern: Noise(cells: (6, 4), octaves: 2)),
+        Drawing(at: (16, 12), rows: ["3333"]),
+        Drawing(at: (28, 12), rows: ["3333"]),
+    ],
+)

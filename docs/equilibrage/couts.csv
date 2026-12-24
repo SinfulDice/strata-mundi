@@ -97,11 +97,13 @@ strata:brown_terracotta_stairs;Escalier de terre cuite marron;fabrication;3,63;0
 strata:brown_terracotta_wall;Muret de terre cuite marron;fabrication;2,42;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 1 strata:terracotta
 strata:brown_wool;Laine marron;fabrication;14,26;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 4 strata:plant_fiber
 strata:bucket;Seau;fabrication;106,92;2,4 strata:iron_ore + 0,7 strata:jungle_log
+strata:bunny_slippers;Chaussons lapins;station;52,21;16 strata:plant_fiber
 strata:bush;Buisson;monde;52,67;1 strata:bush
 strata:cactus;Cactus;monde;42,78;1 strata:cactus
 strata:campfire;Feu de camp;fabrication;18,66;4,54 strata:jungle_log
 strata:chain;Chaîne;fabrication;45,19;0,98 strata:iron_ore + 0,29 strata:jungle_log
 strata:charcoal;Charbon de bois;cuisson;5,99;1,17 strata:jungle_log
+strata:chef_toque;Toque de chef;station;41,66;12 strata:plant_fiber
 strata:chest;Coffre;fabrication;10,99;2 strata:jungle_log
 strata:chiseled_deep_stone_bricks;Briques de roche profonde sculptées;fabrication;3,12;1 strata:deep_stone
 strata:chiseled_ferrous_rock_bricks;Briques de roche ferrugineuse sculptées;fabrication;5,02;1 strata:ferrous_rock
@@ -222,6 +224,7 @@ strata:fir_table;Table en sapin;fabrication;4,86;0,38 strata:fir_log + 0,25 stra
 strata:fir_trapdoor;Trappe en sapin;fabrication;4,47;0,75 strata:fir_log
 strata:flint;Silex;monde;4,44;1 strata:flint
 strata:flint_and_steel;Briquet;fabrication;41,42;1 strata:flint + 0,8 strata:iron_ore + 0,23 strata:jungle_log
+strata:flower_crown;Couronne de fleurs;fabrication;49,18;3 strata:dandelion + 2 strata:plant_fiber
 strata:flower_pot;Pot de fleurs;fabrication;1,55;1 strata:terracotta
 strata:folding_ladder;Échelle pliante;fabrication;10,85;0,75 strata:jungle_log + 0,75 strata:plant_fiber
 strata:forge;Forge;fabrication;120,65;13 strata:cobblestone + 2,4 strata:iron_ore + 0,7 strata:jungle_log
@@ -443,6 +446,7 @@ strata:orange_terracotta_wall;Muret de terre cuite orange;fabrication;1,36;1 str
 strata:orange_wool;Laine orange;fabrication;13,97;0,12 strata:ferrous_rock + 4 strata:plant_fiber
 strata:ore_pouch;Sacoche à minerais;fabrication;63,32;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 6 strata:plant_fiber
 strata:output_module;Module de double sortie;fabrication;606,21;1 strata:diamond + 3,2 strata:gold_ore + 3,2 strata:iron_ore + 1,87 strata:jungle_log
+strata:overalls;Salopette;station;71,4;21 strata:plant_fiber
 strata:painting;Tableau;fabrication;27,21;0,88 strata:jungle_log + 4 strata:plant_fiber + 1 strata:verdigris_rock
 strata:paper;Papier;fabrication;3,3;1 strata:plant_fiber
 strata:patterned_stone_bricks;Briques de pierre ouvragées;outil sur bloc;7,57;1 strata:cobblestone + 0,17 strata:jungle_log
@@ -462,7 +466,9 @@ strata:pink_terracotta_stairs;Escalier de terre cuite rose;taille;5,82;0,06 stra
 strata:pink_terracotta_wall;Muret de terre cuite rose;fabrication;4,15;0,06 strata:daisy + 0,06 strata:poppy + 1 strata:terracotta
 strata:pink_wool;Laine rose;fabrication;15,99;0,06 strata:daisy + 4 strata:plant_fiber + 0,06 strata:poppy
 strata:plant_fiber;Fibre végétale;monde;2,64;1 strata:plant_fiber
+strata:pleated_skirt;Jupe plissée;station;60,36;1 strata:dirt + 17 strata:plant_fiber
 strata:podzol;Podzol;aucune;;
+strata:pointed_hat;Chapeau pointu;station;128,74;1 strata:dirt + 0,8 strata:gold_ore + 0,23 strata:jungle_log + 17 strata:plant_fiber
 strata:polished_deep_stone;Roche profonde polie;fabrication;1,95;1 strata:deep_stone
 strata:polished_deep_stone_slab;Dalle de roche profonde polie;fabrication;1,31;0,5 strata:deep_stone
 strata:polished_deep_stone_stairs;Escalier de roche profonde polie;fabrication;3,43;1,5 strata:deep_stone
@@ -479,6 +485,7 @@ strata:polished_verdigris_rock;Roche vert-de-gris polie;fabrication;3,22;1 strat
 strata:polished_verdigris_rock_slab;Dalle de roche vert-de-gris polie;fabrication;1,94;0,5 strata:verdigris_rock
 strata:polished_verdigris_rock_stairs;Escalier de roche vert-de-gris polie;taille;4,72;1 strata:verdigris_rock
 strata:polished_verdigris_rock_wall;Muret de roche vert-de-gris polie;fabrication;3,56;1 strata:verdigris_rock
+strata:pompom_beanie;Bonnet à pompon;station;39,66;12 strata:plant_fiber
 strata:poppy;Coquelicot;monde;14,09;1 strata:poppy
 strata:portal;Portail d'essai;aucune;;
 strata:potion_pouch;Sacoche à potions;fabrication;32,36;3 strata:dirt + 0,17 strata:jungle_log + 6 strata:plant_fiber + 1 strata:sand
@@ -554,6 +561,7 @@ strata:stone_slab;Dalle de pierre;fabrication;2,53;0,5 strata:cobblestone + 0,08
 strata:stone_stairs;Escalier de pierre;taille;6,4;1 strata:cobblestone + 0,17 strata:jungle_log
 strata:stone_wall;Muret de pierre;fabrication;4,73;1 strata:cobblestone + 0,17 strata:jungle_log
 strata:stonecutter;Tailleur de pierre;fabrication;50,18;3 strata:cobblestone + 0,8 strata:iron_ore + 0,73 strata:jungle_log
+strata:straw_hat;Chapeau de paille;fabrication;12,55;4 strata:plant_fiber
 strata:study_table;Table d'étude;fabrication;9,74;1,5 strata:jungle_log
 strata:tall_grass;Herbes hautes;monde;0,66;1 strata:tall_grass
 strata:tank_upgrade;Amélioration de réservoir;fabrication;283,95;4 strata:dirt + 5,6 strata:iron_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
@@ -563,6 +571,7 @@ strata:terracotta;Terre cuite;monde;0,88;1 strata:terracotta
 strata:terracotta_slab;Dalle de terre cuite;fabrication;0,77;0,5 strata:terracotta
 strata:terracotta_stairs;Escalier de terre cuite;fabrication;1,82;1,5 strata:terracotta
 strata:terracotta_wall;Muret de terre cuite;fabrication;1,21;1 strata:terracotta
+strata:top_hat;Haut-de-forme;station;60,36;1 strata:dirt + 17 strata:plant_fiber
 strata:torch;Torche;fabrication;2,26;0,32 strata:jungle_log
 strata:training_dummy;Mannequin d'entraînement;fabrication;45,36;0,12 strata:jungle_log + 13 strata:plant_fiber
 strata:verdigris_rock;Roche vert-de-gris;monde;2,72;1 strata:verdigris_rock
@@ -577,6 +586,7 @@ strata:verdigris_rock_wall;Muret de roche vert-de-gris;fabrication;3,06;1 strata
 strata:vial_belt;Ceinture à fioles;station;63,32;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 6 strata:plant_fiber
 strata:vine;Liane;monde;2,28;1 strata:vine
 strata:void_upgrade;Amélioration de destruction;fabrication;9801,06;3,2 strata:iron_ore + 1,93 strata:jungle_log + 1 strata:obsidian
+strata:waistcoat;Gilet;station;56,85;17 strata:plant_fiber
 strata:water_bottle;Bouteille d'eau;remplissage;6,68;0,17 strata:jungle_log + 1 strata:sand
 strata:water_bucket;Seau d'eau;remplissage;108,92;2,4 strata:iron_ore + 0,7 strata:jungle_log
 strata:waterskin;Gourde en cuir;fabrication;30,98;3 strata:dirt + 7 strata:plant_fiber
@@ -598,6 +608,7 @@ strata:white_terracotta_wall;Muret de terre cuite blanche;fabrication;1,49;1 str
 strata:white_wool;Laine blanche;fabrication;13,05;4 strata:plant_fiber
 strata:wool;Laine;station;12,55;4 strata:plant_fiber
 strata:wool_cloak;Cape de laine;station;57,49;18 strata:plant_fiber
+strata:wool_sweater;Pull en laine;station;77,32;24 strata:plant_fiber
 strata:writable_book;Livre et plume;fabrication;29,75;1 strata:dirt + 1,29 strata:jungle_log + 5 strata:plant_fiber
 strata:written_book;Livre écrit;signature;31,75;1 strata:dirt + 1,29 strata:jungle_log + 5 strata:plant_fiber
 strata:yellow_banner;Bannière jaune;fabrication;94,86;0,75 strata:dandelion + 0,12 strata:jungle_log + 24 strata:plant_fiber
