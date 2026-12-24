@@ -8,7 +8,8 @@
 // (`--world-code`) generates the world with these settings (world types). `cracks`
 // (`--crack x,y,z,stage`, repeated) draws breaking cracks on blocks (stage 0 to 9).
 // `view` (`--view first|behind|front`) shows the player whose eyes are at `pos`, with `pose`
-// (`--pose`), `hold` and `hold_off` (`--hold`, `--hold-off`); without it, neither arm nor body.
+// (`--pose`), `hold` and `hold_off` (`--hold`, `--hold-off`), `wear` (`--wear a,b`) and the blocks
+// to the camera `away` (`--away`); without it, neither arm nor body.
 [
     (name: "preview", pos: (-12.0, 15.5, 14.0), look: (41.0, -28.0)),
     (name: "spawn-42", seed: "42", look: (30.0, -20.0)),
@@ -94,4 +95,20 @@
     (name: "player-sitting", scene: "player", pos: (10.5, 6.25, 4.5), look: (180.0, -10.0), view: "front", pose: "sitting", hold: "strata:bread"),
     // A wall behind brings the camera closer.
     (name: "player-wall", scene: "player", pos: (0.0, 6.62, 12.3), look: (0.0, -5.0), view: "behind", hold: "strata:iron_pickaxe"),
+    // Worn: the three weights from both sides, then sleeves, backpack, cloak, seat and death
+    // (v0.4, milestone 2b).
+    (name: "worn-light-front", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:leather_cap", "strata:leather_tunic", "strata:leather_pants", "strata:leather_boots"]),
+    (name: "worn-light-behind", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "behind", away: 3.2, wear: ["strata:leather_cap", "strata:leather_tunic", "strata:leather_pants", "strata:leather_boots"]),
+    (name: "worn-mail-front", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:iron_mail_coif", "strata:iron_mail_shirt", "strata:iron_mail_leggings", "strata:iron_mail_boots"]),
+    (name: "worn-mail-behind", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "behind", away: 3.2, wear: ["strata:iron_mail_coif", "strata:iron_mail_shirt", "strata:iron_mail_leggings", "strata:iron_mail_boots"]),
+    (name: "worn-plate-front", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "front", away: 3.2, wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"]),
+    (name: "worn-plate-behind", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "behind", away: 3.2, wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"]),
+    (name: "worn-light-hand", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", wear: ["strata:leather_cap", "strata:leather_tunic", "strata:leather_pants", "strata:leather_boots"]),
+    (name: "worn-mail-hand", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", hold: "strata:iron_sword", wear: ["strata:iron_mail_coif", "strata:iron_mail_shirt", "strata:iron_mail_leggings", "strata:iron_mail_boots"]),
+    (name: "worn-plate-hands", scene: "player", pos: (0.0, 6.62, 0.0), look: (0.0, -5.0), view: "first", hold: "strata:iron_sword", hold_off: "strata:lantern", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots"]),
+    (name: "worn-backpack", scene: "player", pos: (0.0, 6.62, 0.0), look: (-30.0, -10.0), view: "behind", away: 3.2, pose: "walking", wear: ["strata:iron_mail_coif", "strata:iron_mail_shirt", "strata:iron_mail_leggings", "strata:iron_mail_boots", "strata:diamond_backpack", "strata:wool_cloak"]),
+    (name: "worn-belt", scene: "player", pos: (0.0, 6.62, 0.0), look: (-40.0, -10.0), view: "front", away: 3.2, pose: "walking", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots", "strata:vial_belt", "strata:wool_cloak"]),
+    (name: "worn-cloak-running", scene: "player", pos: (0.0, 6.62, 0.0), look: (-40.0, -10.0), view: "behind", away: 3.0, pose: "running", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots", "strata:wool_cloak"]),
+    (name: "worn-sitting", scene: "player", pos: (10.5, 6.25, 4.5), look: (100.0, -15.0), view: "behind", away: 2.2, pose: "sitting", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots", "strata:wool_cloak"]),
+    (name: "worn-dead", scene: "player", pos: (0.0, 6.62, 0.0), look: (60.0, 20.0), view: "front", away: 3.0, pose: "dead", wear: ["strata:iron_plate_helmet", "strata:iron_plate_chestplate", "strata:iron_plate_leggings", "strata:iron_plate_boots", "strata:iron_backpack"]),
 ]
