@@ -200,7 +200,8 @@ impl<'a, G: Grid> Probe<'a, G> {
             if self.walker.floats && afloat.is_some() {
                 return self.settle(base, water, false);
             }
-            let deepest = if water.is_some() {
+            // Any fall, where one is taken, may end in water.
+            let deepest = if water.is_some() || down > 0 {
                 DEEPEST * UNIT
             } else {
                 down

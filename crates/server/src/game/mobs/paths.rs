@@ -44,6 +44,8 @@ struct Waiting {
     ask: Ask,
     id: u64,
     since: u64,
+    /// The last way found when it last looked for one to join.
+    compared: Option<u64>,
     cancelled: Arc<AtomicBool>,
 }
 
@@ -98,6 +100,8 @@ pub struct Paths {
     out: usize,
     results: (Sender<Found>, Receiver<Found>),
     known: VecDeque<Known>,
+    /// Ways remembered since the world opened.
+    remembered: u64,
     ids: u64,
     /// Searches run within the tick: always the same outcome, for tests.
     pub inline: bool,
@@ -110,6 +114,7 @@ impl Default for Paths {
             out: 0,
             results: unbounded(),
             known: VecDeque::new(),
+            remembered: 0,
             ids: 0,
             inline: false,
         }
@@ -143,6 +148,7 @@ impl Paths {
             ask,
             id: self.ids,
             since: tick,
+            compared: None,
             cancelled: Arc::clone(&cancelled),
         });
         Ticket {
@@ -170,6 +176,7 @@ impl Paths {
         if self.known.len() == KEPT {
             self.known.pop_front();
         }
+        self.remembered += 1;
         self.known.push_back(Known {
             ask: found.ask,
             zone: zone(found.ask.feet, &route, margin(&route)),
@@ -209,12 +216,13 @@ impl Paths {
             tick.saturating_sub(known.found) < KEPT_FOR && !changes.touched(known.seen, &known.zone)
         });
         let mut answers = Vec::new();
-        for waiting in self
-            .waiting
-            .drain(..self.waiting.len().min(PER_TICK))
-            .collect::<Vec<_>>()
-        {
-            if let Some(route) = self.join(&waiting.ask, terrain) {
+        let next = self.waiting.len().min(PER_TICK);
+        for mut waiting in self.waiting.drain(..next).collect::<Vec<_>>() {
+            let compared = waiting.compared.replace(self.remembered);
+            let known = (compared != Some(self.remembered))
+                .then(|| self.join(&waiting.ask, terrain))
+                .flatten();
+            if let Some(route) = known {
                 answers.push(Found {
                     ask: waiting.ask,
                     id: waiting.id,

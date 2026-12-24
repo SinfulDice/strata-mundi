@@ -125,6 +125,7 @@ impl ColumnLoader {
                 let pos = column.pos;
                 if self.requested.remove(&pos) && !self.columns.contains_key(&pos) {
                     self.arrived.push(pos);
+                    self.changes.record_column(pos);
                     self.columns.insert(pos, Arc::new(column));
                     self.biomes.insert(pos, biomes);
                 }
@@ -168,6 +169,7 @@ impl ColumnLoader {
     #[cfg(any(test, feature = "bench"))]
     pub fn insert(&mut self, column: Column) {
         self.arrived.push(column.pos);
+        self.changes.record_column(column.pos);
         let biomes = BiomeMap::uniform(strata_core::chunk::BiomeId(0));
         self.biomes.insert(column.pos, biomes);
         self.sent.insert(column.pos);
@@ -263,6 +265,7 @@ impl ColumnLoader {
         for pos in saved {
             if let Some(column) = self.store.load(pos) {
                 self.arrived.push(pos);
+                self.changes.record_column(pos);
                 self.columns.insert(pos, Arc::new(column));
                 self.without_biomes.insert(pos);
             }
@@ -292,6 +295,7 @@ impl ColumnLoader {
         self.without_biomes.retain(|p| !far(p));
         gone.into_iter()
             .filter_map(|pos| {
+                self.changes.record_column(pos);
                 self.biomes.remove(&pos);
                 if let Some(column) = self.columns.remove(&pos)
                     && self.modified.remove(&pos)

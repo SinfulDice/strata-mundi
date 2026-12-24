@@ -27,6 +27,10 @@ fn the_creatures_around_are_sent_where_asked_and_the_far_ones_are_not() {
         assert_eq!(done.args[0].1, "1");
         assert_eq!(travels(&console), [Travel::Searching, Travel::Idle]);
     }
+    for outside in ["/goto 1e30 64 0", "/goto 0 -5 0"] {
+        let refused = console.run(outside).feedback;
+        assert_eq!(refused.key, "command-goto-outside", "{outside}");
+    }
     assert!(!console.run("/goto stop").feedback.error);
     assert_eq!(travels(&console), [Travel::Idle; 2]);
     for wrong in ["/goto", "/goto 1 2", "/goto here", "/goto 1 NaN 3"] {

@@ -144,3 +144,42 @@ fn a_wall_put_across_a_long_swim_is_noticed() {
         assert!(!route.holds(&walled, &walker, feet, 0, usize::MAX));
     }
 }
+
+#[test]
+fn water_breaks_any_fall_and_nothing_else_does() {
+    let cliff = |bottom| {
+        World::lane()
+            .fill([5, -12, 0], [11, -1, 1], PathBlock::AIR)
+            .fill([5, -12, 0], [11, -11, 1], bottom)
+    };
+    let down = |bottom, walker: &Walker| {
+        let goal = to(9.5, -11.0, 0.5);
+        go(&cliff(bottom), walker, [0.5, 0.0, 0.5], goal).end
+    };
+    assert_eq!(down(WATER, &cow()), End::Reached);
+    assert_eq!(down(PathBlock::WALL, &cow()), End::Nearest);
+    assert_eq!(down(LAVA, &cow()), End::Nearest);
+}
+
+#[test]
+fn a_door_that_does_not_open_is_given_up() {
+    let leaf = |side| crate::shape::Shape::Model(crate::shape::Model::Panel(side));
+    let door = PathBlock {
+        shape: leaf(crate::content::Face::West),
+        opened: Some(leaf(crate::content::Face::North)),
+        ..PathBlock::AIR
+    };
+    let world = World::lane()
+        .fill([5, 0, 0], [5, 4, 1], PathBlock::WALL)
+        .fill([5, 0, 0], [5, 1, 0], door);
+    let guest = species((0.6, 1.8), "path: (doors: Some(2))");
+    let route = along(&world, &guest);
+    let mut follow = Follow::new(route, DVec3::new(0.5, 0.0, 0.5));
+    let mut body = crate::physics::Body::at(DVec3::new(4.0, 0.0, 0.5));
+    body.on_ground = true;
+    let ends = (0..100).find_map(|_| match follow.step(&body, &guest, 2.0, &world) {
+        Progress::Stuck => Some(true),
+        _ => None,
+    });
+    assert_eq!(ends, Some(true));
+}

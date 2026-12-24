@@ -47,35 +47,26 @@ pub struct GraphicsSettings {
     pub mipmaps: bool,
     /// Texture images larger than this side are halved on loading (0: as made); saves
     /// GPU memory with high-resolution resource packs.
-    #[serde(default)]
     pub max_texture_size: u32,
     /// Anisotropic filtering: 1 (off), 2, 4, 8 or 16.
     pub anisotropy: u32,
     pub vegetation: Vegetation,
     pub particles: ParticleMode,
     /// How far items lying on the ground are drawn, in blocks.
-    #[serde(default = "default_item_distance")]
     pub item_distance: u32,
     /// How far animals and monsters are drawn, in blocks.
-    #[serde(default = "default_creature_distance")]
     pub creature_distance: u32,
     /// Blocks around the player within which they think fully; asleep past twice as far.
-    #[serde(default = "default_creature_activity")]
     pub creature_activity: u32,
     /// How smoothly they move their limbs.
-    #[serde(default)]
     pub animation_quality: AnimationQuality,
     /// What players and creatures wear is drawn on them.
-    #[serde(default = "shown")]
     pub worn_equipment: bool,
     /// How far the writing on signs is drawn, in blocks (0: never).
-    #[serde(default = "default_sign_distance")]
     pub sign_distance: u32,
     /// How many signs at most have their writing drawn, the nearest first.
-    #[serde(default = "default_sign_count")]
     pub sign_count: u32,
     /// How far a lantern or a torch in hand lights.
-    #[serde(default)]
     pub held_light: crate::held_light::HeldLightMode,
     pub map_preview: MapPreview,
     /// Background threads for meshing.
@@ -218,30 +209,6 @@ impl GraphicsSettings {
     pub fn world_threads(&self) -> usize {
         resolve_threads(self.generation_threads)
     }
-}
-
-fn default_item_distance() -> u32 {
-    32
-}
-
-fn shown() -> bool {
-    true
-}
-
-fn default_creature_distance() -> u32 {
-    64
-}
-
-fn default_creature_activity() -> u32 {
-    64
-}
-
-fn default_sign_distance() -> u32 {
-    16
-}
-
-fn default_sign_count() -> u32 {
-    32
 }
 
 /// Stored value meaning "as many as the machine allows".

@@ -8,7 +8,7 @@ use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{Aabb, Terrain};
+use strata_core::physics::{Aabb, Terrain, is_under};
 use strata_core::survival::{
     Contact, EffectPulse, Exertion, Health, NeedHarm, Needs, NeedsContext, StatusEffects,
     SurvivalOptions, engine, fall_damage,
@@ -195,8 +195,11 @@ impl Game {
         };
         let eyes = body.eyes();
         let eye_cell = cell_of(eyes);
-        let underwater =
-            calm(eye_cell).is_some_and(|cell| eyes.y < f64::from(eye_cell.y) + cell.surface);
+        // The player breathes in the hollow at the top of each block of water; creatures
+        // are under it as their physics says.
+        let covered = self.ecs.mobs.get(entity).is_some() && is_under(eyes, &terrain);
+        let underwater = calm(eye_cell)
+            .is_some_and(|cell| covered || eyes.y < f64::from(eye_cell.y) + cell.surface);
         let mut around = Surroundings {
             underwater,
             buried: (terrain.shape(eye_cell.x, eye_cell.y, eye_cell.z))

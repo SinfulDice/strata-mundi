@@ -9,6 +9,7 @@ use super::*;
 use crate::ecs::{Aim, Travel};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use strata_core::coords::ColumnPos;
 use strata_protocol::{ServerMessage, TravelView};
 
 /// A room whose only way out is at (8, 64, 4), two blocks high; a creature inside.
@@ -78,6 +79,16 @@ fn a_place_not_loaded_is_approached_and_waited_for() {
     assert_eq!(arrival(&mut w, cow, 400), Travel::Partial);
     let at = body(&w, cow).position;
     assert!((29.0..32.0).contains(&at.x) && at.y == 64.0, "{at}");
+    // The ground arrives: it notices without waiting for its next try.
+    w.game.ecs.trips.get_mut(cow).unwrap().not_before = u64::MAX;
+    for (x, z) in (1..=3).flat_map(|x| (-1..=1).map(move |z| (x, z))) {
+        let mut column = w.loader.column(ColumnPos { x: 0, z: 0 }).unwrap().clone();
+        column.pos = ColumnPos { x, z };
+        w.loader.insert(column);
+    }
+    assert_eq!(arrival(&mut w, cow, 1), Travel::Partial);
+    wait(&mut w, 40);
+    assert_eq!(arrival(&mut w, cow, 400), Travel::Arrived);
 }
 
 #[test]

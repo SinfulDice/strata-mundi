@@ -134,3 +134,14 @@ fn a_flyer_takes_off_hovers_lands_and_leaves_the_water() {
     wait(&mut w, 40);
     assert!(body(&w, soaked).position.y > 63.5, "out of the water");
 }
+
+#[test]
+fn deep_water_gives_no_breath_between_two_of_its_blocks() {
+    let mut w = field();
+    fill(&mut w, [6, 58, 6], [10, 63, 10], "strata:water");
+    let cow = spawn(&mut w, "strata:cow", [8.5, 60.0, 8.5]);
+    // Its eyes in the top of a block of water, under more of it.
+    let body = w.game.ecs.bodies.get_mut(cow).unwrap();
+    body.position.y = 60.95 - body.stature.eyes;
+    assert!(w.game.surroundings(cow, &w.loader).underwater);
+}

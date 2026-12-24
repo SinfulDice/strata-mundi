@@ -35,6 +35,11 @@ impl Console<'_> {
             }),
             _ => return None,
         };
+        if let Some(Aim::Place { at, .. }) = aim
+            && !self.game.in_world(at)
+        {
+            return Some(Feedback::error("command-goto-outside", &[]));
+        }
         let bodies = &self.game.ecs.bodies;
         let near = |entity: Entity| {
             (bodies.get(entity)).is_some_and(|body| body.position.distance(feet) <= HEARD)

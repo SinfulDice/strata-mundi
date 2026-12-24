@@ -66,5 +66,6 @@ command-summon-refused = Not here: out of the world, or too many creatures.
 command-summon-usage = /summon <creature> [x y z]
 command-summon-help = Makes a creature appear, at your feet or at the given place.
 command-goto-done = Creatures obeying: { $count }.
+command-goto-outside = Impossible: that place is outside the world.
 command-goto-usage = /goto me | away | stop | <x y z>
 command-goto-help = Sends the creatures nearby to you, away from you or to a place, to watch them find their way.

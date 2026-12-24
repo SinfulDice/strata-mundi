@@ -182,7 +182,11 @@ impl Follow {
         if let Some(door) = point.door.filter(shut)
             && length - along < DOORSTEP
         {
-            return Progress::AtDoor(door);
+            self.waited += 1;
+            return match self.waited > PATIENCE {
+                true => Progress::Stuck,
+                false => Progress::AtDoor(door),
+            };
         }
         let away = feet.distance(point.at);
         if away < self.closest - CLOSER {

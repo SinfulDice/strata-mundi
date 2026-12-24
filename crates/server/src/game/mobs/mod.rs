@@ -75,7 +75,7 @@ impl Game {
         Some(entity)
     }
 
-    fn in_world(&self, position: DVec3) -> bool {
+    pub fn in_world(&self, position: DVec3) -> bool {
         let border = f64::from(self.border);
         position.is_finite()
             && position.x.abs().max(position.z.abs()) < border

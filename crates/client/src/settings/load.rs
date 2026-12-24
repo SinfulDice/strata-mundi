@@ -39,6 +39,13 @@ impl Settings {
     fn from_table(mut saved: toml::Table) -> (Self, bool) {
         let sections = saved.len();
         let (preset, base_preset) = presets(&saved);
+        let own = GraphicsSettings::for_preset(base_preset);
+        // What the file does not say, an option newer than it, is as in its preset.
+        if let Some(toml::Value::Table(graphics)) = saved.get_mut("graphics") {
+            let mut whole = toml::Table::try_from(&own).unwrap_or_default();
+            whole.extend(std::mem::take(graphics));
+            *graphics = whole;
+        }
         saved.retain(|name, value| {
             let alone = toml::Table::from_iter([(name.to_owned(), value.clone())]);
             let read = alone.try_into::<Self>();
@@ -48,19 +55,13 @@ impl Settings {
             read.is_ok()
         });
         let sound = saved.len() == sections;
-        let graphics = saved.get("graphics").and_then(toml::Value::as_table);
-        let has_graphics = graphics.is_some();
-        let has_held_light = graphics.is_some_and(|g| g.contains_key("held_light"));
+        let has_graphics = saved.contains_key("graphics");
         let mut settings = saved.try_into::<Self>().unwrap_or_default();
         settings.base_preset = base_preset;
         settings.preset = preset;
-        let own = GraphicsSettings::for_preset(base_preset);
         if !has_graphics {
             settings.preset = Some(base_preset);
             settings.graphics = own;
-        } else if !has_held_light {
-            // Saved before the option existed: a DS keeps a light setting.
-            settings.graphics.held_light = own.held_light;
         }
         (settings, sound)
     }

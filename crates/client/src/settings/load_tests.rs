@@ -143,3 +143,24 @@ fn customised_settings_remember_their_preset() {
     }
     std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
 }
+
+#[test]
+fn what_a_file_does_not_say_is_that_of_its_preset() {
+    let ds = GraphicsSettings::for_preset(Preset::Ds);
+    let table = toml::Table::try_from(&ds).unwrap();
+    for name in table.keys() {
+        let mut graphics = table.clone();
+        graphics.remove(name);
+        graphics.insert("fov".into(), 80.into());
+        let mut file = toml::Table::from_iter([("base_preset".into(), "ds".into())]);
+        file.insert("graphics".into(), graphics.into());
+        let path = saved("absent", &file.to_string());
+        let loaded = Settings::load(&path).0.graphics;
+        let expected = GraphicsSettings {
+            fov: loaded.fov,
+            ..ds.clone()
+        };
+        assert_eq!(loaded, expected, "{name}");
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+}
