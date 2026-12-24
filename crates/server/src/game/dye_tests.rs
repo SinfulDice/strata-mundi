@@ -144,3 +144,65 @@ fn washing_is_free_and_is_no_dyeing() {
     assert_eq!(w.game.inventory().cursor, Some(plain));
     assert!(!made(&w, DYED_GEAR));
 }
+
+/// At a forge, choosing the crampon boots lays the ingredients the player has.
+fn crampons_from(boots: &[ItemStack]) -> (World, ItemStack) {
+    let mut w = world();
+    w.game.set_mode(GameMode::Survival);
+    let forge = block(&w.content, "strata:forge");
+    assert!(w.loader.set_block(SPOT, forge));
+    assert!(w.game.open_block(&w.loader, SPOT));
+    let others = [
+        stack(&w, "strata:iron_ingot", 2),
+        stack(&w, "strata:coal", 1),
+    ];
+    for (index, stack) in boots.iter().chain(&others).enumerate() {
+        put(&mut w, 9 + index, stack.clone());
+    }
+    let recipes = w.content.benches.list().iter();
+    let index = (recipes.map(|recipe| recipe.id.to_string()))
+        .position(|id| id == "strata:crampon_boots")
+        .unwrap();
+    request(&mut w, InventoryRequest::ChooseCut(index as u16));
+    let result = w.game.crafting_view().unwrap().result.unwrap();
+    (w, result)
+}
+
+#[test]
+fn boots_made_from_dyed_ones_keep_the_colour_but_plain_ones_go_first() {
+    let w = world();
+    let red = dyed(&w, "strata:leather_boots", &["strata:red"]);
+    let plain = stack(&w, "strata:leather_boots", 1);
+    let (_, result) = crampons_from(std::slice::from_ref(&red));
+    assert_eq!(DyeMix::read_from(&result.data), mix(&["strata:red"]));
+    let (w, result) = crampons_from(&[red.clone(), plain]);
+    assert!(result.data.is_empty());
+    assert!(w.game.inventory().slots.slots.contains(&Some(red)));
+}
+
+#[test]
+fn a_creative_client_cannot_hide_a_false_dye_in_a_bag() {
+    use strata_core::bag::BagContents;
+    let mut w = world();
+    let mut set = |inner: ItemStack| {
+        let mut bag = stack(&w, "strata:leather_backpack", 1);
+        let layout = w.content.bags.get(bag.item).unwrap().layout.clone();
+        let mut contents = BagContents::read(&bag.data, &layout).0;
+        contents.storage.slots[0] = Some(inner);
+        contents.write(&mut bag.data);
+        request(
+            &mut w,
+            InventoryRequest::CreativeSet {
+                index: 9,
+                stack: Some(bag.clone()),
+            },
+        );
+        let taken = w.game.inventory().slots.slots[9] == Some(bag);
+        w.game.with_inventory(|i, _| i.slots.slots[9] = None);
+        taken
+    };
+    let w = world();
+    assert!(set(dyed(&w, "strata:leather_cap", &["strata:red"])));
+    assert!(!set(dyed(&w, "strata:leather_cap", &["strata:nope"])));
+    assert!(!set(dyed(&w, "strata:stone", &["strata:red"])));
+}

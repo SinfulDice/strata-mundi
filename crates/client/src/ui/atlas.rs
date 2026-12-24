@@ -80,7 +80,10 @@ impl UiAtlas {
             .collect();
         let dyed = (content.dyed_icons.iter())
             .filter_map(|(item, picture)| {
-                let (x, y) = places.next()?;
+                let Some((x, y)) = places.next() else {
+                    tracing::warn!("interface atlas full: some dyed icons are missing");
+                    return None;
+                };
                 image.draw(&white_dye.image(&upscale(picture, icon_size)), x, y);
                 let place = Rect::new(x as i32, y as i32, icon_size, icon_size);
                 Some((*item, place))

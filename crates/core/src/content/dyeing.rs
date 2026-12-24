@@ -9,7 +9,7 @@ use super::textures::TextureSources;
 use super::worn_look::WornLooks;
 use super::{TextureLibrary, UNTINTED_ALPHA};
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced};
+use crate::pack::{Claims, PackError, PackSet, Ranked, Sourced};
 use crate::rig::Rig;
 use crate::texture::{
     ColorRef, Palette, Rgba, RgbaImage, SkinLayer, TextureRecipe, paint_layers, upscale,
@@ -57,9 +57,12 @@ pub(super) fn load_dyeing(
     errors: &mut Vec<PackError>,
 ) -> DyedIcons {
     let mut icons = DyedIcons::new();
-    for (id, Sourced { value, source }) in packs.layered::<DyeingDef>("dyeing", errors) {
+    let mut claims = Claims::default();
+    for Ranked { rank, id, entry } in packs.ranked::<DyeingDef>("dyeing", errors) {
+        let Sourced { value, source } = entry;
         for dyed in &value.items {
             for name in &dyed.names {
+                claims.claim(rank, format!("`{name}`"), &source, errors);
                 let done = value.dye(name, dyed, (pictures, &id), (skins, looks));
                 match done {
                     Ok((item, icon)) => {

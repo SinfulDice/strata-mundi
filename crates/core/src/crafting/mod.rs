@@ -20,7 +20,7 @@ pub use bench_load::BenchRecipeDef;
 pub(crate) use bench_load::load_benches;
 pub use bench_style::{BenchStyle, PLAIN_LAYOUT};
 pub use craft::{Crafted, grid_recipe, grid_result, take_result};
-pub(crate) use craft::{into_cursor, into_inventory};
+pub(crate) use craft::{dye_like, into_cursor, into_inventory};
 pub use matching::{GridItems, Recipes};
 pub use plan::{can_make, counts, fill, plan};
 pub use recipe::{Ingredient, IngredientDef, MAX_GRID, Recipe, RecipeDef, RecipeShape, ResultDef};

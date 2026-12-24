@@ -83,6 +83,14 @@ pub struct Layers<T> {
     pub missing: Vec<(Identifier, PathBuf)>,
 }
 
+/// An entry, its name, and the place of its pack in the order of priority.
+#[derive(Debug)]
+pub struct Ranked<T> {
+    pub rank: usize,
+    pub id: Identifier,
+    pub entry: Sourced<T>,
+}
+
 /// What the entries of `PackSet::ranked` name: twice the same thing in one pack leaves the
 /// choice to the names of the files, and is told.
 #[derive(Debug, Default)]
@@ -114,14 +122,18 @@ impl PackSet {
         &self,
         category: &str,
         errors: &mut Vec<PackError>,
-    ) -> Vec<(usize, Sourced<T>)> {
+    ) -> Vec<Ranked<T>> {
         let packs = self.packs();
         let rank = |source: &Path| packs.iter().rposition(|p| source.starts_with(&p.root));
-        let entries = self.layered(category, errors).into_values();
+        let entries = self.layered(category, errors).into_iter();
         let mut ranked: Vec<_> = entries
-            .map(|entry| (rank(&entry.source).unwrap_or(0), entry))
+            .map(|(id, entry)| Ranked {
+                rank: rank(&entry.source).unwrap_or(0),
+                id,
+                entry,
+            })
             .collect();
-        ranked.sort_by_key(|(rank, _)| *rank);
+        ranked.sort_by_key(|ranked| ranked.rank);
         ranked
     }
 

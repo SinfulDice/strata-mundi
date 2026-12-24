@@ -18,11 +18,7 @@ pub struct DyeMix(Vec<Identifier>);
 
 impl DyeMix {
     pub fn new(dyes: impl IntoIterator<Item = Identifier>) -> Self {
-        let mut dyes: Vec<_> = dyes.into_iter().collect();
-        dyes.sort();
-        dyes.dedup();
-        dyes.truncate(MAX_MIXED);
-        Self(dyes)
+        Self(in_order(dyes.into_iter().collect()))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -35,13 +31,7 @@ impl DyeMix {
 
     /// The dyes kept in some data; what is no dye is left out.
     pub fn read_from(data: &ItemData) -> Self {
-        let Some(DataValue::List(list)) = KEY.as_ref().and_then(|key| data.get(key)) else {
-            return Self::default();
-        };
-        Self::new(list.iter().filter_map(|value| match value {
-            DataValue::Id(dye) => Some(dye.clone()),
-            _ => None,
-        }))
+        Self(kept_in(data).into_iter().cloned().collect())
     }
 
     pub fn write_to(&self, data: &mut ItemData) {
@@ -68,19 +58,38 @@ impl DyeMix {
         let same = KEY.as_ref().and_then(|key| written.get(key)) == Some(kept);
         same && mix.0.iter().all(known)
     }
+}
 
-    /// Between its dyes, as light as they are; none if the packs know none of them.
-    pub fn color(&self, dyes: &Dyes) -> Option<Rgba> {
-        let found: Vec<_> = (self.0.iter())
-            .filter_map(|id| Some(dyes.get(id)?.color.0))
-            .collect();
-        let square = |c: u8| f32::from(c) * f32::from(c);
-        let mean = |i: usize| {
-            let sum: f32 = found.iter().map(|color| square(color[i])).sum();
-            (sum / found.len() as f32).sqrt().round() as u8
-        };
-        (!found.is_empty()).then(|| Rgba::rgb(mean(0), mean(1), mean(2)))
-    }
+fn in_order<T: Ord>(mut dyes: Vec<T>) -> Vec<T> {
+    dyes.sort();
+    dyes.dedup();
+    dyes.truncate(MAX_MIXED);
+    dyes
+}
+
+/// The dyes of `DyeMix::read_from`, not copied: colours are read at every frame.
+fn kept_in(data: &ItemData) -> Vec<&Identifier> {
+    let Some(DataValue::List(list)) = KEY.as_ref().and_then(|key| data.get(key)) else {
+        return Vec::new();
+    };
+    let dyes = list.iter().filter_map(|value| match value {
+        DataValue::Id(dye) => Some(dye),
+        _ => None,
+    });
+    in_order(dyes.collect())
+}
+
+/// Between the dyes, as light as they are; none if the packs know none of them.
+fn mixed_color(mix: &[&Identifier], dyes: &Dyes) -> Option<Rgba> {
+    let found: Vec<_> = (mix.iter())
+        .filter_map(|id| Some(dyes.get(id)?.color.0))
+        .collect();
+    let square = |c: u8| f32::from(c) * f32::from(c);
+    let mean = |i: usize| {
+        let sum: f32 = found.iter().map(|color| square(color[i])).sum();
+        (sum / found.len() as f32).sqrt().round() as u8
+    };
+    (!found.is_empty()).then(|| Rgba::rgb(mean(0), mean(1), mean(2)))
 }
 
 impl Content {
@@ -89,7 +98,7 @@ impl Content {
         if stack.data.is_empty() || !self.banners.is_gear(stack.item) {
             return None;
         }
-        DyeMix::read_from(&stack.data).color(&self.dyes)
+        mixed_color(&kept_in(&stack.data), &self.dyes)
     }
 
     /// A stack as it is seen when worn.

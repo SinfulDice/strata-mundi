@@ -57,6 +57,10 @@ pub trait ItemRules {
     fn remainder(&self, _item: ItemId) -> Option<ItemId> {
         None
     }
+    /// Whether it is a piece of equipment that keeps the dyes it is given.
+    fn takes_dye(&self, _item: ItemId) -> bool {
+        false
+    }
 }
 
 impl ItemRules for Registry<ItemId, Item> {

@@ -4,6 +4,7 @@
 use super::matching::{GridItems, Recipes};
 use crate::book::Book;
 use crate::content::{ItemId, RecipeId};
+use crate::dye_mix::DyeMix;
 use crate::inventory::{Click, CraftGrid, HOTBAR, ItemRules, ItemStack, MAIN, Window, clear_empty};
 
 /// Crafts in one shift click at most (a full grid of full stacks).
@@ -44,7 +45,25 @@ pub fn grid_result(
         book.generation += 1;
         book.write(&mut made.data);
     }
+    dye_like(&mut made, grid.slots.slots.iter().flatten(), rules);
     Some(made)
+}
+
+/// Equipment made from a dyed piece keeps its colour.
+pub(crate) fn dye_like<'a>(
+    made: &mut ItemStack,
+    used: impl Iterator<Item = &'a ItemStack>,
+    rules: &impl ItemRules,
+) {
+    if !rules.takes_dye(made.item) {
+        return;
+    }
+    let mut dyes = used
+        .filter(|stack| rules.takes_dye(stack.item))
+        .map(|stack| DyeMix::read_from(&stack.data));
+    if let Some(mix) = dyes.find(|mix| !mix.is_empty()) {
+        mix.write_to(&mut made.data);
+    }
 }
 
 /// The grid's stack a copy recipe copies (it stays in the grid).

@@ -63,8 +63,8 @@ fn vs_main(in: VertexInput) -> VertexOutput {
     return out;
 }
 
-// Over it, a pixel takes the tint.
-const TINTED_ALPHA: f32 = 0.998;
+// The one alpha of the pixels that keep their colour, as in `rig::draw`.
+const UNTINTED_ALPHA: f32 = 254.0;
 const HURT: vec3<f32> = vec3<f32>(0.8, 0.02, 0.02);
 
 @fragment
@@ -73,7 +73,7 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     if texel.a < 0.5 {
         discard;
     }
-    let tint = select(vec3<f32>(1.0), in.tint, texel.a > TINTED_ALPHA);
+    let tint = select(vec3<f32>(1.0), in.tint, abs(texel.a * 255.0 - UNTINTED_ALPHA) > 0.5);
     let painted = mix(texel.rgb * tint, HURT, in.flash * 0.55);
     let color = painted * in.shade * light_color(in.light.x, with_held(in.light.y, in.relative));
     return vec4<f32>(fogged(color, in.relative), 1.0);

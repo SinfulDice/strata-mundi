@@ -299,10 +299,13 @@ impl Game {
         };
         let (contents, cut) = BagContents::read(&stack.data, &rules.layout);
         let items = self.rules.items();
-        let stored = (contents.storage.slots.iter().flatten())
-            .all(|inner| inner.is_valid(&self.rules) && bags.admits(rules, inner));
+        let stored = (contents.storage.slots.iter().flatten()).all(|inner| {
+            inner.is_valid(&self.rules) && bags.admits(rules, inner) && self.dye_valid(inner)
+        });
         let upgrades = (contents.upgrades.slots.iter().flatten()).all(|inner| {
-            inner.is_valid(&self.rules) && self.rules.upgrades.of_item(items, inner.item).is_some()
+            inner.is_valid(&self.rules)
+                && self.rules.upgrades.of_item(items, inner.item).is_some()
+                && self.dye_valid(inner)
         });
         cut.is_empty() && stored && upgrades
     }

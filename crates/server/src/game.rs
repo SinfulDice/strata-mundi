@@ -51,6 +51,7 @@ mod settling;
 mod setup;
 mod shelves;
 mod signs;
+mod slot_edits;
 mod start_camp;
 mod stats;
 mod storage;

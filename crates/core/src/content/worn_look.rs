@@ -7,7 +7,7 @@ use super::equip_slot::EquipSlot;
 use super::item::Item;
 use super::registry::{ItemId, Registry, RigId, SkinId};
 use crate::id::Identifier;
-use crate::pack::{Claims, PackError, PackSet, Sourced};
+use crate::pack::{Claims, PackError, PackSet, Ranked, Sourced};
 use crate::rig::Rig;
 use crate::texture::RgbaImage;
 use serde::{Deserialize, Serialize};
@@ -72,7 +72,8 @@ impl WornLooks {
     pub(super) fn load(packs: &PackSet, models: &Models<'_>, errors: &mut Vec<PackError>) -> Self {
         let mut looks = Self::default();
         let mut claims = Claims::default();
-        for (rank, Sourced { value, source }) in packs.ranked::<WornLookDef>("worn_looks", errors) {
+        for Ranked { rank, entry, .. } in packs.ranked::<WornLookDef>("worn_looks", errors) {
+            let Sourced { value, source } = entry;
             let strays = (value.strays()).map(|rig| {
                 let message = format!("`{rig}` is worn by none of the `items` of this file");
                 PackError::invalid(&source, message)

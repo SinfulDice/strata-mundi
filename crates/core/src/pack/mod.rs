@@ -7,7 +7,7 @@ mod manifest;
 
 pub use error::PackError;
 pub(crate) use layered::nothing_to_remove;
-pub use layered::{Claims, Layers, Removals, Sourced};
+pub use layered::{Claims, Layers, Ranked, Removals, Sourced};
 pub use manifest::{Pack, PackManifest};
 
 use crate::id::{Identifier, is_valid_part};

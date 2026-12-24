@@ -4,7 +4,7 @@
 //! inventory), the result taken like a crafting result.
 
 use super::bench_style::BenchStyle;
-use super::{into_cursor, into_inventory};
+use super::{dye_like, into_cursor, into_inventory};
 use crate::content::ItemId;
 use crate::crafting::Ingredient;
 use crate::id::Identifier;
@@ -123,8 +123,11 @@ pub fn bench_result(
     rules: &impl ItemRules,
 ) -> Option<ItemStack> {
     let recipe = recipe?;
-    recipe.cells(grid)?;
-    Some(ItemStack::new(recipe.result, recipe.count, rules))
+    let cells = recipe.cells(grid)?;
+    let mut made = ItemStack::new(recipe.result, recipe.count, rules);
+    let used = cells.into_iter().filter_map(|cell| grid.slots.get(cell));
+    dye_like(&mut made, used, rules);
+    Some(made)
 }
 
 /// A click on the result: how many crafts were made, and the remainders that fitted
@@ -250,22 +253,27 @@ fn laid(
     Some((player, grid))
 }
 
-/// `count` items of one kind the ingredient accepts, from the hotbar and main slots.
+/// `count` items of one kind the ingredient accepts, from the hotbar and main slots:
+/// plain ones before those dyed or holding something.
 fn take_from(
     slots: &mut [Option<ItemStack>],
     ingredient: &Ingredient,
     count: u16,
 ) -> Option<ItemStack> {
     let indices = || HOTBAR.chain(MAIN);
-    let kind = indices().find_map(|index| {
+    let enough = |index: usize, plain: bool| {
         let stack = slots.get(index)?.as_ref()?;
         let total: u32 = indices()
             .filter_map(|i| slots.get(i)?.as_ref())
             .filter(|other| other.stacks_with(stack))
             .map(|other| u32::from(other.count))
             .sum();
-        (ingredient.accepts(stack.item) && total >= u32::from(count)).then(|| stack.clone())
-    })?;
+        let fits = ingredient.accepts(stack.item) && stack.data.is_empty() == plain;
+        (fits && total >= u32::from(count)).then(|| stack.clone())
+    };
+    let kind = [true, false]
+        .into_iter()
+        .find_map(|plain| indices().find_map(|index| enough(index, plain)))?;
     let mut left = count;
     for index in indices().rev() {
         let Some(slot) = slots.get_mut(index) else {

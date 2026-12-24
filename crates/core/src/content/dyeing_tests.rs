@@ -67,3 +67,41 @@ fn all_armour_takes_a_dye() {
         assert!(!takes || item.equip.is_some(), "{name}");
     }
 }
+
+/// Whatever the names of the files, and even when the packs before draw it otherwise.
+#[test]
+fn the_pack_of_highest_priority_says_how_an_item_is_dyed() {
+    let folder = std::env::temp_dir().join(format!("strata-dyeing-{}", std::process::id()));
+    let root = folder.join("amod");
+    std::fs::create_dir_all(root.join("dyeing")).unwrap();
+    let manifest = "(namespace: \"amod\", version: \"1.0.0\", priority: 5)";
+    std::fs::write(root.join("pack.ron"), manifest).unwrap();
+    let row = "\"1...............\", ".repeat(16);
+    let cap = format!(
+        "Dyeing(items: [Dyed(names: [\"strata:leather_cap\"], icon: [{row}])], \
+         colors: {{'1': (\"dyed\", 1)}})"
+    );
+    std::fs::write(root.join("dyeing/aaa.ron"), &cap).unwrap();
+    let load = || {
+        let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let mut errors = Vec::new();
+        let base = PackSet::discover(&base, &mut errors);
+        let packs = PackSet::joined(&base, &PackSet::discover(&folder, &mut errors));
+        let (content, more) = Content::load(&packs, &PackSet::default());
+        errors.extend(more);
+        (content, errors)
+    };
+    let (modded, errors) = load();
+    assert!(errors.is_empty(), "{errors:?}");
+    let cap_id = named(&modded, "leather_cap");
+    let (takes, _) = painted(&modded.dyed_icons[&cap_id]);
+    let scale = modded.dyed_icons[&cap_id].width() as usize / 16;
+    assert_eq!(takes, 16 * scale * scale, "the column the last pack paints");
+    let mut looks = modded.worn_looks.clone();
+    for layer in looks.layers_mut(cap_id) {
+        assert_eq!(layer.dyed.as_ref().unwrap().namespace(), "amod");
+    }
+    std::fs::write(root.join("dyeing/bbb.ron"), &cap).unwrap();
+    assert_eq!(load().1.len(), 1, "twice in one pack is told");
+    std::fs::remove_dir_all(folder).unwrap();
+}

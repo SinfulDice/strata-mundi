@@ -367,6 +367,10 @@ impl ItemRules for BlockRules {
     fn remainder(&self, item: ItemId) -> Option<ItemId> {
         self.items.remainder(item)
     }
+
+    fn takes_dye(&self, item: ItemId) -> bool {
+        self.banners.is_gear(item)
+    }
 }
 
 fn flag(flags: &[bool], block: BlockId) -> bool {

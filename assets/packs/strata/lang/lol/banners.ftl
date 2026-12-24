@@ -5,7 +5,7 @@ block-form-strata-banner = { $dyed ->
     }
 block-strata-banner_loom = FLAG WEEVR
 tag-strata-banners = ANY FLAG
-ui-loom-help = FLAG, COLOR DUST, PICK A SHAEP. 6 MAX. PLAIN FLAG SAEM COLOR UNDR DEM = COPY CAT.
+ui-loom-help = FLAG, COLOR DUST, PICK A SHAEP. 6 MAX. OR UR CLOTHEZ + 1 OR 2 COLOR DUST. PLAIN FLAG SAEM COLOR UNDR DEM = COPY CAT.
 ui-loom-full = FLAG HAZ 6 ALREDDY. IZ FULL.
 ui-loom-copy = TAKE TEH COPY CAT. ONLY PLAIN FLAG GOEZ.
 ui-loom-dye = PUT CLOTHEZ AN 1 COLOR DUST, OR 2 2 MIX DEM. NO DUST = BATH TIEM, COLOR GOEZ AWAY.

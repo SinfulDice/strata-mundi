@@ -154,13 +154,19 @@ fn round_fits(
 }
 
 /// One item off the main slots first, then the hotbar, from the last slot; only from a
-/// stack that joins `like` (the cell's stack, same wear and data).
+/// stack that joins `like` (the cell's stack, same wear and data), plain ones first.
 fn take_one(
     player: &mut PlayerInventory,
     item: ItemId,
     like: Option<&ItemStack>,
 ) -> Option<ItemStack> {
-    for index in MAIN.rev().chain(HOTBAR.rev()) {
+    let plain = |index: &usize| {
+        let stack = player.slots.get(*index);
+        stack.is_some_and(|stack| stack.item == item && stack.data.is_empty())
+    };
+    let indices = || MAIN.rev().chain(HOTBAR.rev());
+    let first = indices().find(plain).filter(|_| like.is_none());
+    for index in first.into_iter().chain(indices()) {
         let slot = &mut player.slots.slots[index];
         let fits = |stack: &&mut ItemStack| {
             stack.item == item && like.is_none_or(|like| like.stacks_with(stack))

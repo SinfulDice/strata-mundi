@@ -5,7 +5,7 @@ use super::block::Block;
 use super::item::{Item, ItemKind};
 use super::registry::{BlockId, ItemId, Registry};
 use crate::id::Identifier;
-use crate::pack::{Claims, PackError, PackSet, Sourced};
+use crate::pack::{Claims, PackError, PackSet, Ranked, Sourced};
 use crate::rig::turn_degrees;
 use glam::{Affine3A, Quat, Vec3};
 use serde::Deserialize;
@@ -80,7 +80,8 @@ impl Grips {
     ) -> Self {
         let mut grips = Self::default();
         let mut claims = Claims::default();
-        for (rank, Sourced { value, source }) in packs.ranked::<GripDef>("grips", errors) {
+        for Ranked { rank, entry, .. } in packs.ranked::<GripDef>("grips", errors) {
+            let Sourced { value, source } = entry;
             let targets = (value.fits.iter().map(|family| format!("{family:?}")))
                 .chain(value.items.iter().map(|id| format!("`{id}`")));
             for target in targets {
