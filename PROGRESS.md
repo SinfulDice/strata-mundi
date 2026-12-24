@@ -19,6 +19,8 @@
   - [x] J2c — Skins : PNG documenté, éditeur simple en jeu
   - [x] J2d — Cosmétiques : emplacements d'apparence, teintures d'équipement, chapeaux et vêtements
 - [ ] J3 — Physique et pathfinding
+  - [ ] J3a — Mobs dans l'ECS : physique partagée avec le joueur, déplacements terrestre, nageur et volant, envoi au client, sauvegarde
+  - [ ] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA
 - [ ] J4 — IA comportementale
 - [ ] J5 — Apparition
 - [ ] J6 — Animaux
