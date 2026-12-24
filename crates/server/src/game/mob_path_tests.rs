@@ -178,15 +178,6 @@ fn a_fish_swims_around_a_wall_under_water() {
     fill(&mut w, [7, 56, 0], [7, 63, 4], "strata:stone");
     let fish = spawn(&mut w, "test:fish", [2.5, 62.0, 2.5]);
     go(&mut w, fish, [12.5, 62.0, 2.5]);
-    for _ in 0..160 {
-        wait(&mut w, 1);
-        eprintln!(
-            "{:?} {:?} {:?}",
-            body(&w, fish).position,
-            body(&w, fish).velocity,
-            w.game.ecs.intents.get(fish)
-        );
-    }
     assert_eq!(arrival(&mut w, fish, 400), Travel::Arrived);
     assert!(body(&w, fish).position.x > 11.5);
     go(&mut w, fish, [20.5, 64.0, 2.5]);

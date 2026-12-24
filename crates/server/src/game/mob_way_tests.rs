@@ -176,3 +176,21 @@ fn the_ways_are_told_only_to_who_asks() {
     wait(&mut w, 1);
     assert_eq!(paths(&mut w), [None]);
 }
+
+#[test]
+fn a_known_way_is_not_joined_across_lava() {
+    let mut w = field();
+    fill(&mut w, [14, 63, 3], [17, 63, 8], "strata:lava");
+    fill(&mut w, [10, 64, 4], [10, 64, 4], "strata:stone_slab");
+    let zombies =
+        [[2.5, 64.0, 1.5], [10.5, 64.5, 4.5]].map(|at| spawn(&mut w, "strata:zombie", at));
+    for zombie in zombies {
+        go(&mut w, zombie, [25.5, 64.0, 1.5]);
+        wait(&mut w, 2);
+    }
+    for zombie in zombies {
+        assert_eq!(arrival(&mut w, zombie, 500), Travel::Arrived);
+        let health = w.game.ecs.healths.get(zombie).unwrap();
+        assert_eq!(health.current, health.max, "it burnt");
+    }
+}

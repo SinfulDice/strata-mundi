@@ -127,3 +127,20 @@ fn what_is_not_loaded_is_a_wall() {
     });
     assert_eq!(ends, [(true, false), (false, true)]);
 }
+
+#[test]
+fn a_wall_put_across_a_long_swim_is_noticed() {
+    let lake = || World::default().fill([2, -4, -12], [16, -1, 12], WATER);
+    let swims = species((0.9, 1.4), "path: (water: 1)");
+    let sinks = species(
+        (0.6, 1.95),
+        "breathes: Anything, floats: false, path: (water: 1)",
+    );
+    for walker in [swims, sinks] {
+        let route = go(&lake(), &walker, [0.5, 0.0, 0.5], to(18.5, 0.0, 0.5));
+        assert!(has(&route, Step::Swim), "{route:?}");
+        let walled = lake().fill([9, -4, -12], [9, 2, 12], PathBlock::WALL);
+        let feet = DVec3::new(0.5, 0.0, 0.5);
+        assert!(!route.holds(&walled, &walker, feet, 0, usize::MAX));
+    }
+}

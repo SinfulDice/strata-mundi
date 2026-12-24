@@ -10,7 +10,7 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use strata_core::coords::BlockPos;
-use strata_core::path::{End, Goal, Limits, PathBlocks, Region, Route, Walker, find};
+use strata_core::path::{End, Goal, Limits, PathBlocks, Region, Route, Walker, Waypoint, find};
 
 /// Searches started in a tick, and going on at once.
 const PER_TICK: usize = 8;
@@ -242,15 +242,17 @@ impl Paths {
                 return None;
             }
             let count = known.route.points.len();
-            let best = length(known.ask.feet, &known.route) - near;
+            let best = length(known.ask.feet, &known.route.points) - near;
             (0..count).rev().take(JOINED).find_map(|first| {
+                let points = known.route.points.get(first..)?;
+                if length(ask.feet, points) > best + DETOUR {
+                    return None;
+                }
                 let route = Route {
-                    points: known.route.points[first..].to_vec(),
-                    ..known.route.clone()
+                    points: points.to_vec(),
+                    ..known.route
                 };
-                let short = length(ask.feet, &route) <= best + DETOUR;
-                let open = || route.holds(terrain, &ask.walker, ask.feet, 0, usize::MAX);
-                (short && open()).then_some(route)
+                (route.welcomes(terrain, &ask.walker, ask.feet)).then_some(route)
             })
         })
     }
@@ -261,10 +263,9 @@ impl Paths {
     }
 }
 
-fn length(feet: DVec3, route: &Route) -> f64 {
+fn length(feet: DVec3, points: &[Waypoint]) -> f64 {
     let mut at = feet;
-    let points = route.points.iter();
-    points
+    (points.iter())
         .map(|point| std::mem::replace(&mut at, point.at).distance(point.at))
         .sum()
 }

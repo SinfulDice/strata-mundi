@@ -13,6 +13,9 @@ const FARTHEST: usize = 24;
 /// Between two looks along a line, and the room wanted aside where there is some.
 const STRIDE: f64 = 0.25;
 const ROOM: f64 = 0.05;
+/// Two cells side by side are closer than this, seen from above, wherever the body is on
+/// the first.
+const BESIDE: f64 = 1.75;
 /// Part of the width that must be over the ground along a line off the grid.
 const FOOTING: f64 = 0.5;
 
@@ -129,6 +132,18 @@ impl Route {
             .all(|to| probe.leads(std::mem::replace(&mut from, to.at), to))
     }
 
+    /// Whether another body, at `feet`, may take this way at its first point: straight there
+    /// on the same level, then along points that still hold.
+    pub fn welcomes(&self, grid: &impl Grid, walker: &Walker, feet: DVec3) -> bool {
+        let probe = Probe::new(grid, walker);
+        self.points.first().is_none_or(|first| {
+            matches!(first.step, Step::Walk | Step::Swim | Step::Fly)
+                && first.door.is_none()
+                && probe.in_line(feet, first.at, first.step, true)
+                && self.holds(grid, walker, first.at, 1, usize::MAX)
+        })
+    }
+
     pub fn last(&self) -> Option<DVec3> {
         self.points.last().map(|point| point.at)
     }
@@ -200,7 +215,9 @@ impl<G: Grid> Probe<'_, G> {
         // Up a wall or through deep water, nothing is underfoot.
         let hangs = to.step == Step::Climb || to.step == Step::Swim && !self.walker.floats;
         let carried = hangs || self.is_carried(to.at, false);
-        let near = from.with_y(to.at.y).distance(to.at) < 1.5;
-        carried && (!near || self.look(&space).is_clear())
+        if from.with_y(to.at.y).distance(to.at) < BESIDE {
+            return carried && self.look(&space).is_clear();
+        }
+        to.step == Step::Swim && self.in_line(from, to.at, to.step, false)
     }
 }
