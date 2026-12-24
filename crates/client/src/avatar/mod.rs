@@ -129,6 +129,7 @@ impl Avatar {
         let after = ModelPose {
             position: now.feet,
             yaw: self.facing,
+            pitch: 0.0,
         };
         let from = ModelPose {
             position: before,

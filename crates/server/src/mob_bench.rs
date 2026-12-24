@@ -155,6 +155,28 @@ impl Herd {
         self.game.take_messages().len()
     }
 
+    /// Leaves them to their minds, the player among them, whom they may attack.
+    pub fn awaken(&mut self) {
+        self.game.thinking = true;
+        self.game.set_mode(GameMode::Survival);
+    }
+
+    /// One tick of creatures doing as they please.
+    pub fn live(&mut self) -> usize {
+        if let Some(health) = self.game.ecs.healths.get_mut(self.game.player) {
+            health.current = health.max;
+        }
+        self.game.tick += 1;
+        self.game.mobs_tick(&mut self.loader);
+        self.game.take_messages().len()
+    }
+
+    /// How many know of the player.
+    pub fn informed(&self) -> usize {
+        let thoughts = self.game.ecs.thoughts.iter();
+        thoughts.filter(|(_, mind)| !mind.known.is_empty()).count()
+    }
+
     /// How many are on their way.
     pub fn going(&self) -> usize {
         let going = |&&mob: &&Entity| self.game.mob_travel(mob) == Travel::Going;

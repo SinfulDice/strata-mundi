@@ -1,5 +1,5 @@
 //! One tick of 100 and 300 creatures walking on uneven ground: all of it, then with the
-//! ways they find and follow, at rest, and the part of the physics alone.
+//! ways they find and follow, at rest, left to their minds, and the part of the physics alone.
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
@@ -62,6 +62,17 @@ fn mobs(criterion: &mut Criterion) {
         criterion.bench_function(&format!("mobs_{count}_rest"), |bencher| {
             bencher.iter(|| black_box(resting.rest()));
         });
+        let mut living = herd();
+        living.awaken();
+        for _ in 0..200 {
+            living.live();
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        criterion.bench_function(&format!("mobs_{count}_minds"), |bencher| {
+            bencher.iter_custom(|rounds| paced(rounds, || living.live()));
+        });
+        let (informed, left) = (living.informed(), living.len());
+        println!("{informed} of {left} know of the player");
         let mut moving = herd();
         criterion.bench_function(&format!("mobs_{count}_physics"), |bencher| {
             bencher.iter(|| moving.physics());

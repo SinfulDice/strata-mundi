@@ -47,6 +47,8 @@ pub struct ModelPose {
     pub position: DVec3,
     /// Radians, 0 = north (-Z).
     pub yaw: f32,
+    /// Radians, up.
+    pub pitch: f32,
 }
 
 /// Where a model is drawn, turned and sized in any way.
@@ -61,7 +63,7 @@ impl From<ModelPose> for ModelPlace {
     fn from(pose: ModelPose) -> Self {
         Self {
             origin: pose.position,
-            matrix: Affine3A::from_quat(yaw_rotation(pose.yaw)),
+            matrix: Affine3A::from_quat(yaw_rotation(pose.yaw) * Quat::from_rotation_x(pose.pitch)),
         }
     }
 }

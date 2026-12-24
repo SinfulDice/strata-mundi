@@ -50,3 +50,21 @@ fn turning_past_north_takes_the_short_way() {
     let turn = shortest_turn(6.2, 0.1);
     assert!((turn - (0.1 + std::f32::consts::TAU - 6.2)).abs() < 1e-5);
 }
+
+#[test]
+fn what_is_thrown_points_where_it_flies() {
+    let mut entities = ClientEntities::default();
+    entities.spawn_as(state(0.0, 0.0), false);
+    entities.looked(NetEntity(1), 0.0, 0.8);
+    assert_eq!(entities.pose(NetEntity(1)).unwrap().pitch, 0.8);
+    entities.advance(TICK);
+    entities.moved(NetEntity(1), [1.0, 64.0, 0.0], 0.0);
+    entities.looked(NetEntity(1), 0.0, 0.4);
+    entities.advance(TICK / 2.0);
+    let pose = entities.pose(NetEntity(1)).unwrap();
+    assert!((pose.pitch - 0.6).abs() < 1e-6);
+    let ahead = crate::models::ModelPlace::from(pose)
+        .matrix
+        .transform_vector3(glam::Vec3::NEG_Z);
+    assert!((ahead.y - 0.6_f32.sin()).abs() < 1e-6, "{ahead}");
+}

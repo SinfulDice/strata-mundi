@@ -29,11 +29,19 @@ impl ClientEntities {
     }
 
     pub fn looked(&mut self, id: NetEntity, yaw: f32, pitch: f32) {
-        if let Some(creature) = self.creature(id)
-            && yaw.is_finite()
-            && pitch.is_finite()
-        {
-            creature.puppet.look(yaw, pitch);
+        let Some(entity) = (self.entities.get_mut(&id)).filter(|_| (yaw + pitch).is_finite())
+        else {
+            return;
+        };
+        match &mut entity.creature {
+            Some(creature) => creature.puppet.look(yaw, pitch),
+            // Something thrown points where it flies, from the start.
+            None => {
+                entity.current.pitch = pitch;
+                if entity.age == 0.0 {
+                    entity.previous.pitch = pitch;
+                }
+            }
         }
     }
 

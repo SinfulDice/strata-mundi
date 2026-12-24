@@ -73,11 +73,13 @@ impl ClientEntity {
             return ModelPose {
                 position: position + DVec3::Y * bob,
                 yaw: phase as f32,
+                pitch: 0.0,
             };
         }
         ModelPose {
             position,
             yaw: self.previous.yaw + turn * alpha as f32,
+            pitch: self.previous.pitch + (self.current.pitch - self.previous.pitch) * alpha as f32,
         }
     }
 
@@ -98,7 +100,11 @@ impl ClientEntity {
 /// `None` for a place that is not a number: gliding from it would never end.
 fn finite_pose(position: [f64; 3], yaw: f32) -> Option<ModelPose> {
     let position = DVec3::from_array(position);
-    (position.is_finite() && yaw.is_finite()).then_some(ModelPose { position, yaw })
+    (position.is_finite() && yaw.is_finite()).then_some(ModelPose {
+        position,
+        yaw,
+        pitch: 0.0,
+    })
 }
 
 /// From `from` to `to` the short way round, in radians.
@@ -149,7 +155,8 @@ impl ClientEntities {
             && let Some(pose) = finite_pose(position, yaw)
         {
             entity.previous = entity.pose();
-            entity.current = pose;
+            let pitch = entity.current.pitch;
+            entity.current = ModelPose { pitch, ..pose };
             entity.elapsed = 0.0;
             let jump = entity.previous.position.distance(entity.current.position);
             if jump > TELEPORT {

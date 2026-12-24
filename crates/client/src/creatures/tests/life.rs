@@ -38,6 +38,7 @@ fn heads_turn_the_short_way() {
     let still = crate::models::ModelPose {
         position: DVec3::ZERO,
         yaw: 0.0,
+        pitch: 0.0,
     };
     puppet.follow(still, still, TICK / 2.0);
     let [yaw, pitch] = puppet.gaze().unwrap();
@@ -122,6 +123,7 @@ fn a_small_creature_takes_more_steps() {
         let mut at = crate::models::ModelPose {
             position: DVec3::ZERO,
             yaw: 0.0,
+            pitch: 0.0,
         };
         let mut poses = Vec::new();
         for _ in 0..200 {

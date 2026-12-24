@@ -31,6 +31,7 @@ fn a_box_gives_six_quads_and_turns_with_the_yaw() {
     let pose = ModelPose {
         position: DVec3::new(10.0, 64.0, 10.0),
         yaw: std::f32::consts::FRAC_PI_2,
+        pitch: 0.0,
     };
     let mut out = Vec::new();
     models.place(

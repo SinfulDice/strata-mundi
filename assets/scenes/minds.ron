@@ -1,0 +1,18 @@
+// What creatures do of themselves (v0.4, milestone 4): a zombie strikes, another comes,
+// a cow runs away; arrows in flight and planted in a wall.
+(
+    fills: [
+        (from: (-20, 0, -30), to: (20, 3, 10), block: "strata:stone"),
+        (from: (-20, 4, -30), to: (20, 4, 10), block: "strata:grass_block"),
+        (from: (3, 5, -13), to: (6, 8, -13), block: "strata:stone"),
+    ],
+    entities: [
+        (kind: "strata:zombie", position: (-1.2, 5.0, -4.6), yaw: 2.9, action: Some((Attack, 0.15))),
+        (kind: "strata:zombie", position: (-0.2, 5.0, -11.5), yaw: 2.9, speed: 3.4),
+        (kind: "strata:cow", position: (1.6, 5.0, -9.5), yaw: 0.9, speed: 4.6),
+        (kind: "strata:arrow", position: (1.4, 6.6, -5.4), yaw: 0.6, look: Some((0.6, 0.35))),
+        (kind: "strata:arrow", position: (3.2, 7.0, -7.4), yaw: 0.3, look: Some((0.3, -0.3))),
+        (kind: "strata:arrow", position: (4.3, 6.7, -12.0), yaw: 0.2, look: Some((0.2, -0.2))),
+        (kind: "strata:arrow", position: (5.2, 7.2, -12.0), yaw: -0.3, look: Some((-0.3, 0.1))),
+    ],
+)

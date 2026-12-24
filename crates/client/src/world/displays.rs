@@ -205,6 +205,7 @@ fn laid(form: Form, pos: BlockPos, place: usize, item: ItemId) -> Option<(ModelK
         let pose = ModelPose {
             position: corner(pos) + DVec3::new(0.5, POT_TOP, 0.5),
             yaw: 0.0,
+            pitch: 0.0,
         };
         return Some((ModelKind::Potted(item), pose));
     }
@@ -222,6 +223,7 @@ fn laid(form: Form, pos: BlockPos, place: usize, item: ItemId) -> Option<(ModelK
     let pose = ModelPose {
         position: corner(pos) + DVec3::new(x, SHELF_TOP, z),
         yaw: (dx as f32).atan2(-dz as f32),
+        pitch: 0.0,
     };
     Some((ModelKind::Shown(item), pose))
 }
