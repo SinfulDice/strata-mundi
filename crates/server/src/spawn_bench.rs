@@ -1,6 +1,10 @@
 //! Creatures appearing on the terrain of the game, for the `spawns` benchmark: the modules
 //! it needs are private.
 
+mod night;
+
+pub use night::{Outcome, Scene};
+
 use crate::ecs::Entity;
 use crate::game::Game;
 use crate::generation::GenerationWorkers;

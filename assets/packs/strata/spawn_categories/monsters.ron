@@ -1,9 +1,9 @@
 // What comes out of the dark, all the time, and goes away once left behind, or once light
 // comes where it is.
 SpawnCategory(
-    limit: 40,
+    limit: 28,
     monsters: true,
-    every: 4,
-    wild: Some((near: 0.1, even: 0.5)),
+    every: 8,
+    wild: Some((near: 0.05, even: 0.5)),
     vanishes: Some((from: 48, after: 40, beyond: 112, misplaced: Some(30))),
 )

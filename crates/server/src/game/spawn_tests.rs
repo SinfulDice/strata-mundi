@@ -282,8 +282,8 @@ fn options_and_the_setting_limit_them() {
         wait(&mut w, 600);
         places(&w, "strata:zombie").len()
     };
-    assert_eq!(after(&|_| {}), 40, "the limit of the pack");
-    assert_eq!(after(&|w| w.game.set_creature_limit(45)), 20, "its share");
+    assert_eq!(after(&|_| {}), 28, "the limit of the pack");
+    assert_eq!(after(&|w| w.game.set_creature_limit(45)), 16, "its share");
     assert_eq!(after(&|w| w.game.set_creature_limit(0)), 0);
     assert_eq!(after(&|w| w.game.set_monsters(false)), 0);
     assert_eq!(after(&|w| w.game.set_creature_spawning(false)), 0);
@@ -295,7 +295,7 @@ fn options_and_the_setting_limit_them() {
             spawn(w, "strata:cow", [f64::from(x) * 2.0 - 40.0, 64.0, -40.5]);
         }
     });
-    assert_eq!(crowded, 20);
+    assert_eq!(crowded, 16);
 
     // Without monsters, animals still come.
     let mut w = land(|content| {
