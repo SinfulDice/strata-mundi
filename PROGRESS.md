@@ -30,6 +30,14 @@
   - [ ] J5a — Règles d'apparition en pack, groupes, limites par catégorie, disparition au loin, option « monstres », réglage du nombre de créatures
   - [ ] J5b — Nuits plus dangereuses : obscurité loin des lumières (réglable), monstres plus nombreux loin des lumières et des constructions, équilibrage, captures
   - [ ] J5c — Corrections des revues de J4b et J5
+    - Revue de J4b, aucun point bloquant (lignes du commit 629e893) ; le point 4, sorties Criterion suivies par Git, est corrigé :
+    - 1. `Gather` (`minds/herd.rs:71-87`, `cow.ron:11`) repart sans pause après un trajet `Partial` ou `Blocked` : la vache reste contre la clôture sans dormir ni brouter. `is_there` (`trip.rs:209`) mesure à plat, `makes_sense` (`bricks.rs:39-42`) en 3D : immobile en pente. Pause dans la brique, mesure à plat des deux côtés, test avec deux groupes séparés par un mur la nuit.
+    - 2. `Surround` (`herd.rs:146-165`) oscille avec `hunt` si la place est murée : retenir l'échec quelques secondes, test en couloir.
+    - 3. Recherche d'abri (`shelter.rs:105-128`, `minds/mod.rs:79-89`) : zombie immobile 5 à 25 s, budget toujours servi aux mêmes. Faire tourner la priorité, flâner pendant la recherche, test avec 100 zombies.
+    - 5. `LOYALTY` (`whom.rs:108`, `minds/mod.rs:212`) jamais appliquée au déplacement (`moves` retiré avant `perform`) : passer `doing.plan.whom` à `quarry`.
+    - 6. Comptage des semblables synchronisé (`herd.rs:46-49`) : décaler selon l'index.
+    - 7. Recherche de refuge sans budget global par tick (`flight.rs:102-159`).
+    - 8. `persistence_tests.rs` : 486 lignes, factoriser `NewWorld`.
 - [ ] J6 — Animaux
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
