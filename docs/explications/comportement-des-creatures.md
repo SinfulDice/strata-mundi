@@ -2,7 +2,7 @@
 
 ## À quoi ça sert
 
-Une vache flâne, regarde passer le joueur et détale quand on la frappe. Un zombie voit, entend, poursuit, cherche, frappe. Cette page explique comment une créature **décide**. Son corps est décrit dans [Créatures](creatures.md), son chemin dans [Trouver son chemin](pathfinding.md).
+Une vache broute avec son troupeau, dort la nuit, et tout le troupeau détale quand on en frappe une. Un zombie voit, entend, poursuit, cherche, frappe. Cette page explique comment une créature **décide**. Son corps est décrit dans [Créatures](creatures.md), son chemin dans [Trouver son chemin](pathfinding.md).
 
 ## Comment ça marche
 
@@ -40,13 +40,15 @@ Quelqu'un est vu si les quatre conditions sont réunies :
 - **rien ne le cache** : une ligne part des yeux vers sa tête, puis vers son milieu. Les murs, les feuilles et le verre teinté arrêtent la vue ; le verre clair, non (`see_through` du bloc) ;
 - il n'est pas spectateur.
 
+Les menaces et les proies sont regardées avant les autres : une foule ne fait pas oublier un ennemi.
+
 Tenir une torche éclaire celui qui la porte, donc le trahit la nuit.
 
 Le serveur ne calcule pas la lumière du monde. `light::glimpse` cherche seulement les lampes et le ciel ouvert à 10 pas autour de la personne regardée, et garde la réponse deux secondes environ.
 
 ### Entendre
 
-Pas, course, atterrissage, bloc cassé ou posé, porte, coup : chaque bruit porte à une distance écrite dans `perception.ron`, même à travers les murs. Entendre donne un **endroit**, pas une cible : la créature va voir. Accroupi, on ne s'entend presque pas. En créatif, on ne fait aucun bruit.
+Pas, course, atterrissage, bloc cassé ou posé, porte, coup : chaque bruit porte à une distance écrite dans `perception.ron`, même à travers les murs. Entendre donne un **endroit**, pas une cible : la créature va voir. Accroupi, on ne s'entend presque pas. En créatif, on ne fait aucun bruit. Les créatures s'entendent aussi entre elles : leurs pas et les portes qu'elles ouvrent font du bruit.
 
 ### Se souvenir
 
@@ -54,7 +56,21 @@ Ce qui n'est plus vu reste connu `memory` secondes, à la dernière place. Un ch
 
 ### Les relations
 
-`enemies`, `prey` et `fears` désignent `Player`, `Species("strata:cow")` ou `Group("strata:undead")`. Les briques parlent ensuite de `Enemies`, `Prey`, `Fears`, `Kin` (les siens) ou `Offender` (qui l'a frappée il y a moins de `grudge` secondes). Une créature **neutre jusqu'au premier coup** chasse seulement `Offender`. Avec `rally`, les siens autour d'elle prennent le coup pour eux.
+`enemies`, `prey` et `fears` désignent `Player`, `Species("strata:cow")` ou `Group("strata:undead")`. Les briques parlent ensuite de `Enemies`, `Prey`, `Fears`, `Kin` (les siens) ou `Offender` (qui l'a frappée il y a moins de `grudge` secondes). Une créature **neutre jusqu'au premier coup** chasse seulement `Offender`. Avec `rally`, les siens autour d'elle prennent le coup pour eux. Un coup venu des siens est pardonné, sauf avec `feuds: true`.
+
+### Vivre en troupeau, chasser en meute
+
+Personne ne mène un troupeau. Une vache regarde le milieu de ses 7 voisines les plus proches : à plus de `far` blocs elle les rejoint, à moins de `near` elle s'arrête (`Gather`). Trop serrée contre une autre, elle fait un pas de côté (`Spread`). Les deux distances sont éloignées l'une de l'autre, donc elle n'hésite pas entre les deux.
+
+Quand on en frappe une, `rally` prévient les autres : toutes fuient, puis `Gather` les rassemble.
+
+Une meute utilise `Surround` : chacun prend un côté différent de la proie et ne se rapproche qu'une fois près de sa place.
+
+### Dormir, s'abriter, brouter
+
+- **Dormir** (`Sleep`) : allongée, la créature perçoit moins et pense moins souvent. Elle se réveille si quelqu'un qu'elle surveille approche, si on la frappe, s'il fait clair ou quand la nuit finit.
+- **S'abriter** (`Shelter`) : elle cherche autour d'elle un endroit avec un bloc opaque au-dessus, quelques cases à chaque pensée. Si elle n'en trouve pas, elle fait autre chose.
+- **Brouter** (`Eat`) : elle mange une plante ou le sol, qui devient un autre bloc. L'option de monde « Les créatures changent les blocs » coupe l'effet sur le monde.
 
 ### Coup et projectile
 
@@ -64,7 +80,21 @@ Un coup se montre d'abord (`windup`) : le joueur a le temps de reculer. Il ne to
 
 - Près du joueur, on pense tous les 2 ticks, chacun son tour ; plus loin, tous les 10 ; au-delà, on dort.
 - 48 lignes de vue par tick au plus, toutes créatures réunies. Celle qui n'a pas eu la sienne passe en premier la fois suivante.
+- Les siens sont recomptés une fois par seconde, sans ligne de vue ; l'abri se cherche sur 64 cases par tick au plus ; une créature endormie pense tous les 10 ticks.
 - Le hasard vient de la graine du monde, du tick et de la créature : le même monde vit deux fois la même chose.
+
+## Voir ce qu'elles pensent : F3 + I
+
+Maintenir **F3** et appuyer sur **I** (en créatif, ou si les commandes sont permises). Au-dessus de chaque créature : le nom de son comportement dans le pack, sa vie et la distance de sa cible. Des lignes montrent le reste :
+
+| Couleur | Sens |
+|---|---|
+| vert | son chemin (rouge s'il n'arrive pas au but) |
+| rose | de ses yeux à sa cible |
+| jaune | son champ de vue, pour celle qu'on regarde |
+| bleu | jusqu'où elle entend un pas, pour celle qu'on regarde |
+
+![Vue de débogage](../../screenshots/creature-debug-ds.png)
 
 ## Ajouter ou changer
 
@@ -92,6 +122,12 @@ MindChange(
 | `Escape` | quitte ce qui la brûle ou la noie |
 | `Hunt` | poursuit, puis cherche `search` secondes |
 | `KeepAway` | reste entre `least` et `most` blocs |
+| `Gather` | rejoint les siens quand elle en est loin |
+| `Spread` | s'écarte d'un des siens trop proche |
+| `Surround` | encercle sa cible avec les siens, puis se rapproche |
+| `Sleep` | dort, allongée |
+| `Shelter` | va sous un toit ou un arbre |
+| `Eat` | mange un bloc, qui en devient un autre |
 | `Strike` | frappe à portée |
 | `Shoot` | tire un projectile |
 
@@ -102,4 +138,5 @@ Une erreur dans un comportement est signalée avec le nom du fichier et du compo
 - `crates/core/src/mind/` : briques, choix, sens, lecture des packs (testé sans monde).
 - `crates/server/src/game/minds/` : perception, puis une page par famille de briques.
 - `crates/server/src/game/projectiles.rs` : ce qui vole.
-- Tests : `mind_tests.rs`, `mind_fight_tests.rs`, `projectile_tests.rs`.
+- `crates/server/src/game/mobs/debug.rs` et `crates/client/src/creature_watch.rs` : la vue F3 + I.
+- Tests : `mind_tests.rs`, `mind_fight_tests.rs`, `mind_edge_tests.rs`, `mind_group_tests.rs`, `mind_needs_tests.rs`, `projectile_tests.rs`.

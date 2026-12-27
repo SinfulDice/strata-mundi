@@ -5,7 +5,7 @@
 - **Version en cours** : v0.4 — Créatures, commencée le 23/12/2026 avec l'accord de l'utilisateur. Fichier : `docs/versions/v0.4.md`.
 - **Dernière version terminée** : v0.3 — Survie. Détail, mesures et façon de tester : `docs/versions/v0.3.md`. Le tag `v0.3.0` reste à envoyer par l'utilisateur, sur le commit `24c2db9` (la session cloud reçoit une erreur 403).
 - v0.2.1, v0.2 et v0.1 terminées : détail dans `docs/versions/`.
-- **Dernière session** : 24/12/2026.
+- **Dernière session** : 27/12/2026.
 
 ### Jalons de la v0.4
 
@@ -23,9 +23,9 @@
   - [x] J3a — Mobs dans l'ECS : physique partagée avec le joueur, déplacements terrestre, nageur et volant, envoi au client, sauvegarde
   - [x] J3a-bis — Corrections de la revue de J3a : flottaison, sortie des murs, sauvegarde (D169)
   - [x] J3b — Pathfinding A* : threads de travail, budget par tick, cache, niveaux de détail d'IA (D170 à D172)
-- [ ] J4 — IA comportementale
+- [x] J4 — IA comportementale
   - [x] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
-  - [ ] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + touche)
+  - [x] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + I) ; corrections de la revue de J4a (D173 à D180)
 - [ ] J5 — Apparition
 - [ ] J6 — Animaux
 - [ ] J7 — Familiers combattants
@@ -70,10 +70,11 @@ Aucun.
 - **Créatures (J3a, D169)** : espèce = champ `mob` de `entities/` (`MobDef`) ; mode d'emploi dans `docs/explications/creatures.md`. `/summon <espèce> [x y z]` pour essayer. Tests : `mob_tests::field()` donne un terrain, un poisson et une chauve-souris d'essai.
 - **Chemins (J3b, D170 à D172)** : mode d'emploi dans `docs/explications/pathfinding.md`. `Game::mob_go(entity, Aim::{Place, Entity, Away}, courir)`, à redemander à chaque pensée sans coût ; `mob_travel(entity) -> Travel` ; `mob_stop(entity)`. Tant qu'un voyage existe, il écrit `heading`, `run`, `rise` et `jump` ; `look` et `rest` restent à l'IA. Pour bouger à la main : `mob_stop`, puis `ecs.intents`. Tests : `paths.inline = true` (déjà dans `mob_tests::field()`).
 - **Comportement (J4a, D173 à D176)** : mode d'emploi dans `docs/explications/comportement-des-creatures.md`. Esprits en pack (`minds/`, `mind_changes/`, `perception.ron`), code dans `core::mind` et `game/minds/`. Tests : `mob_tests::field()` éteint les esprits (`Game::thinking`), `mind_tests::minded()` les allume avec un joueur en survie, `give_mind` donne un esprit à une espèce. `/goto` met l'esprit de côté jusqu'à `/goto stop`.
-- **Pour J4b** : `Who::Kin`, `groups` et `rally` sont prêts et testés (alerte de groupe) ; aucune espèce ne s'en sert encore. Troupeau, sommeil, abri et repas : nouvelles briques. S'allonger : `MoveIntent::rest`. Debug : `Thoughts` donne le comportement en cours, qui est connu et la rancune ; chemins par `ClientMessage::ShowPaths(true)` et `ServerMessage::CreaturePath` (ignoré dans `gameplay/messages.rs`). Les portes ouvertes par les créatures et leurs pas ne font pas de bruit.
-- **Pour J5** : `light::glimpse` donne la lumière d'un endroit côté serveur, sans éclairer le monde. L'option `monsters` empêche déjà d'attaquer le joueur en premier ; la remontrer quand elle coupera aussi l'apparition.
+- **Groupes et besoins (J4b, D177 à D180)** : briques `Gather`, `Spread`, `Surround`, `Sleep`, `Shelter`, `Eat`, code dans `game/minds/{herd,sleep,shelter,graze}.rs`. **F3 + I** en jeu montre comportement, vie, cible, chemin et sens : le premier réflexe quand une créature agit bizarrement. Tests : `mind_group_tests.rs` (meute d'essai), `mind_needs_tests.rs`.
+- **Pour J5** : `light::glimpse` donne la lumière d'un endroit côté serveur, sans éclairer le monde. L'option `monsters` empêche déjà d'attaquer le joueur en premier ; la remontrer quand elle coupera aussi l'apparition. Les créatures ont besoin de leurs semblables : faire apparaître les animaux par groupes, à moins de 24 blocs, sinon `Gather` ne sert pas. Un zombie de jour cherche l'ombre (`Shelter`) : `is_covered` dit si un endroit est à couvert.
+- **Pour J6** : le loup chasse avec `Surround` et `rally` ; le mouton reprend `Gather`, `Spread`, `Sleep` et `Eat` de la vache. Laine et faim : se brancher sur `bites_tick` (`game/minds/graze.rs`), où un repas se termine, même option coupée. À faire : l'herbe broutée ne repousse pas (aucun mécanisme n'existe), la nourriture au sol n'est pas mangée, une peur (voir un loup) ne se transmet pas au troupeau, seul un coup le fait.
 - **Pour J7** : suivre son maître et le défendre demandent un nouveau `Who`.
-- **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches traversent encore les mannequins et ne se ramassent pas ; leur texture est celle des planches.
+- **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Apparition (J5)** : `Game::spawn_mob` refuse au-delà de 1 024 créatures éveillées ; le réglage du nombre maximal reste à faire.
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
@@ -139,4 +140,7 @@ Bancs CPU du 23/12/2026 (cloud, `cargo bench --workspace --bench '*'`, passe la 
 | Avec une pause entre les ticks, en marche → en suivant un chemin : 100 / 300 | 0,25 → 0,33 / 0,69 → 0,84 ms (24/12/2026) |
 | Créatures au repos : 100 / 300 | 0,015 / 0,047 ms (24/12/2026) |
 | Chemin : court / long / impossible / volant impossible | 0,07 / 3,9 / 4,4 / 8,9 ms, hors du tick (instantané : 2,3 µs) (24/12/2026) |
+| Un tick de créatures qui pensent : 100 / 300 | 0,16 / 0,37 ms, contre 0,18 / 0,44 ms à J4a en mesures alternées (27/12/2026) |
+| En troupeaux de vaches, le jour : 100 / 300 ; endormies : 100 / 300 | 0,17 / 0,47 ; 0,08 / 0,21 ms (27/12/2026) |
+| Lumière sur quelqu'un : plaine de jour / de nuit / près d'une torche / grotte | 0,6 / 28 / 7 / 26 µs, contre 0,6 / 83 / 17 / 74 (27/12/2026) |
 | 100 panneaux : rien ne change / tout change | 7,8 µs / 0,41 ms |

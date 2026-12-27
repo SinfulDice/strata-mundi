@@ -1558,13 +1558,15 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Poids fixes** : la brique dit seulement si elle a un sens. Une courbe d'urgence par brique serait plus fine, mais illisible dans un fichier. Les conditions `when` (jour, nuit, santé) couvrent les variantes.
 - **Stabilité** : bonus de 25 pendant la première seconde, de 5 ensuite, et deux seuils pour les distances.
 - **Une erreur ne coûte que son comportement** ; une brique inconnue fait refuser le fichier, et celui du pack d'en dessous reste.
+- **Un fichier aux valeurs fausses** laisse aussi la place à celui du pack d'en dessous (`PackSet::ranked_checked`), et chaque erreur nomme le fichier où le comportement est écrit, même s'il vient de `mind_changes/`.
+- **Les coups entre membres d'un même groupe ne donnent pas de rancune**, sauf si l'esprit dit `feuds: true` : une flèche perdue ne retourne pas un groupe contre lui-même.
 - **Rien n'est sauvegardé** : ni cible, ni rancune, ni foyer. La rancune dure moins d'une demi-minute ; la perdre au rechargement ne se remarque pas.
 
 ## D174 — Perception des créatures (v0.4, jalon 4a)
 
-- **Une ligne de vue par regard**, vers la tête puis le milieu, tous les 6 ticks au plus pour une même cible ; 48 par tick pour tout le monde. Celle qui n'en a plus garde ce qu'elle savait et passe en premier la fois suivante.
+- **Une ligne de vue par regard**, vers la tête puis le milieu, tous les 6 ticks au plus pour une même cible ; 48 par tick pour tout le monde. Celle qui n'en a plus garde ce qu'elle savait et passe en premier la fois suivante : seul un regard réellement fait compte comme un regard. Ceux qui comptent (qui l'a frappée, ennemis, proies, craintes) sont regardés et retenus avant les siens, donc une foule ne fait pas oublier un ennemi.
 - **`see_through`** sur les blocs : le verre clair laisse voir, le verre teinté non. Le rendu ne suffit pas à le dire (les feuilles et le verre clair ont le même).
-- **Lumière sans éclairer le monde** : `light::glimpse` cherche lampes et ciel ouvert à 10 pas, réponse gardée 40 à 60 ticks. Éclairer les colonnes côté serveur coûterait mémoire et temps pour une question par seconde. Sous 6 sur 15, la valeur peut être sous-estimée.
+- **Lumière sans éclairer le monde** : `light::glimpse` cherche lampes et ciel ouvert à 10 pas, réponse gardée 40 à 60 ticks. Le pire cas, une plaine la nuit, coûte 28 µs (83 avant J4b, grâce à un tableau de bits à la place d'un ensemble) et compte pour 12 lignes de vue : 4 par tick au plus, toutes créatures réunies. Éclairer les colonnes côté serveur coûterait mémoire et temps pour une question par seconde. Sous 6 sur 15, la valeur peut être sous-estimée.
 - **L'ouïe donne un endroit**, à travers les murs, sans calcul de propagation.
 - **Le joueur en créatif** est vu mais jamais attaqué ni entendu ; le spectateur n'existe pas.
 - **Option `monsters` coupée** : aucune créature n'attaque la première ; frappée, elle se défend.
@@ -1574,6 +1576,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Un champ `projectile` de type d'entité** : gravité, frottement, durée, type de dégâts, recul. Vitesse et dégâts viennent du tireur.
 - **Trajet par segment** à chaque tick : ni un mur mince ni un corps ne sont traversés, quelle que soit la vitesse.
 - **Bornés** : 256 en l'air, durée limitée, retirés hors des colonnes chargées, jamais sauvegardés.
+- **Plantés, ils ne coûtent rien** ; en vol, ils cherchent les corps dans la même grille que les créatures. Ils touchent aussi les mannequins.
 - **Aucun message nouveau** : `EntitySpawned`, `EntityMoved`, `EntityLooked` (inclinaison) et `EntityRemoved` suffisent.
 
 ## D176 — Coups des créatures (v0.4, jalon 4a)
@@ -1581,4 +1584,38 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Un coup se montre avant de toucher** (0,25 s pour le zombie), puis vérifie portée et ligne de vue : reculer à temps sert à quelque chose.
 - **Zombie plus lent que la marche du joueur** : dangereux en groupe, dans le noir ou dans un cul-de-sac, jamais inévitable.
 - **Même porte pour tous** : `land_blow` applique `Game::hurt`, le recul et la rancune, pour un coup comme pour une flèche.
-- **Sortir de la lave** : une créature monte dans tout liquide sur son chemin, pas seulement dans l'eau ; sans cela elle restait au fond d'un trou de lave.
+- **Voir et toucher demandent la même chose** : la cible montre sa tête ou son milieu. Avant, une créature pouvait voir sans pouvoir frapper.
+- **Un coup commencé appartient au comportement en cours** : en changer annule le coup.
+- **Rien n'attaque pendant l'arrivée** du joueur : la paix dure jusqu'à 3 secondes après l'envoi des colonnes autour de lui.
+- **Sortir de la lave** : le calcul de chemin refuse de traverser des blocs dangereux ; la créature cherche donc de proche en proche l'endroit sûr le plus près et y va à pied, sans lui.
+
+## D177 — Troupeau et meute (v0.4, jalon 4b)
+
+- **Pas de meneur ni de groupe enregistré** : chacun compare sa place au milieu des 7 siens les plus proches (24 blocs), recomptés une fois par seconde. Un troupeau se coupe et se reforme sans code ni sauvegarde.
+- **Deux seuils** (`far` pour partir, `near` pour s'arrêter) et un pas de côté pour `Spread` : ni oscillation, ni animaux superposés.
+- **Encercler** : chaque chasseur prend un angle autour de la proie, à parts égales, et ne se rapproche qu'une fois près de sa place. La cible est partagée par `rally`, comme l'alerte.
+- **Une peur ne se transmet pas**, seulement un coup : une vache qui voit un prédateur fuit seule. À revoir avec le loup (J6).
+- Aucune espèce du jeu ne chasse en meute : le loup vient au J6, une espèce d'essai sert aux tests.
+
+## D178 — Dormir, s'abriter, brouter (v0.4, jalon 4b)
+
+- **Dormir est un comportement**, pas un état : ses heures sont dans `when`, ses réveils sont ceux qui lui retirent son sens (quelqu'un de `wary` trop près, coup, lumière) ou une envie plus forte. Endormie, une créature pense tous les 10 ticks et ses sens sont réduits.
+- **Couchers décalés** de créature en créature : un troupeau ne tombe pas d'un bloc.
+- **Abri = un bloc opaque au-dessus** (`is_covered`). La recherche avance en spirale, 16 endroits par pensée et 64 par tick. La pluie (v0.5) n'aura besoin que d'une condition `when`.
+- **Le zombie cherche l'ombre le jour** ; il ne brûle pas : c'est au J8 d'en décider.
+- **Brouter change le bloc**, selon une liste du pack, si l'option de monde `creatures_change_blocks` le permet (activée par défaut, aussi dans `/gamerule`). Coupée, l'animal broute sans rien abîmer : le J6 pourra le nourrir quand même.
+- **L'herbe broutée ne repousse pas** : aucun mécanisme de repousse n'existe encore. Une vache mange au plus un bloc par minute ou deux.
+
+## D179 — Bruits des créatures (v0.4, jalon 4b)
+
+- Pas et portes des créatures s'entendent, avec les mêmes portées que ceux du joueur, un pas tous les 8 ticks. Chacune n'écoute que ceux qui comptent pour elle : ennemis, proies, craintes.
+- **Coût borné** : les bruits d'un tick ont un nombre limité, dont 16 places gardées pour le joueur.
+
+## D180 — Vue de débogage des créatures (v0.4, jalon 4b)
+
+- **F3 + I**, réaffectable. F3 seul agit désormais au relâchement, pour ne pas ouvrir l'écran quand il sert de combinaison ; I seul ne fait rien.
+- **Permise au mode créatif et aux mondes à commandes** : voir à travers les murs est une triche. Le serveur vérifie à la demande puis à chaque tick, et refuse avec un message.
+- **Rien n'est envoyé quand elle est éteinte.** Allumée : 32 créatures à 48 blocs, tous les 4 ticks, seulement ce qui change. Protocole 25.
+- **Noms des comportements non traduits** : ce sont ceux des fichiers du pack, à retrouver tels quels pour les modifier. Le reste (vie, cible) est traduit.
+- **Champ de vue et ouïe d'une seule créature**, celle qu'on regarde : ceux de tout un troupeau seraient illisibles en 800 × 480.
+- Le contour du bloc visé et ces lignes partagent un même dessin de lignes colorées (`render/overlays/lines.rs`).

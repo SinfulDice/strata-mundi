@@ -33,7 +33,9 @@ Une ligne de saisie en bas de l'écran, les réponses au-dessus :
 
 ### F3 : informations de débogage
 
-Images par seconde (moyenne sur une demi-seconde), position, section, direction du regard, colonnes chargées, maillages en attente, bloc visé et son identifiant, **mémoire utilisée** par le jeu (relevée une fois par seconde) et carte graphique. Sur la manette : Select.
+Images par seconde (moyenne sur une demi-seconde), position, section, direction du regard, colonnes chargées, maillages en attente, bloc visé et son identifiant, **mémoire utilisée** par le jeu (relevée une fois par seconde) et carte graphique. L'écran s'ouvre et se ferme quand on relâche la touche. Pas de bouton de manette par défaut.
+
+**F3 + I** montre ce que font les créatures proches : voir [Comportement des créatures](comportement-des-creatures.md).
 
 ### F6 : recharger les ressources
 
