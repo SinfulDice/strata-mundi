@@ -18,7 +18,7 @@ graph TD
     R -->|non| X[Rien, on réessaiera]
 ```
 
-- **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (3 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne déjà modifiée (camp de départ, construction) n'est pas peuplée.
+- **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (3 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne modifiée avant son tour (camp de départ, construction) n'est pas peuplée.
 - **Vague** : toutes les 4 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
 
 ### Un endroit qui convient
@@ -35,11 +35,11 @@ Un endroit non chargé est toujours refusé. Si le groupe ne peut pas atteindre 
 
 ### Le joueur est laissé tranquille
 
-Aucune vague pendant le chargement et les secondes qui suivent, pendant le sommeil, après la mort ou en spectateur. Les abords du point d'apparition et du réveil au camp restent toujours libres.
+Aucune vague pendant le chargement et les secondes qui suivent, pendant le sommeil, après la mort ou en spectateur. Les abords du point d'apparition, du réveil au camp et du lit du joueur restent toujours libres.
 
 ### Combien
 
-Chaque **catégorie** a sa limite : 50 animaux, 40 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Il vaut 40 sur le préréglage DS.
+Chaque **catégorie** a sa limite : 50 animaux, 40 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
 
 ### Disparaître
 
@@ -53,7 +53,7 @@ Une créature **nommée, apprivoisée ou marquée persistante** reste toujours, 
 
 ### Même graine, mêmes créatures
 
-Le hasard est tiré de la graine du monde, de l'heure et de la colonne. Deux parties identiques donnent les mêmes créatures, ce qui rend les tests possibles.
+Le hasard est tiré de la graine du monde, de l'instant et de la colonne, jamais de l'horloge de l'ordinateur. Rejouer **exactement** la même partie donne les mêmes créatures, ce qui rend les tests possibles. Deux joueurs sur la même graine ne verront pourtant pas les mêmes : les vagues dépendent de l'heure et de la place du joueur, et un troupeau peut être décalé ou absent selon l'ordre d'arrivée des terres et la place déjà prise.
 
 ## Ajouter une règle
 

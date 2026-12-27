@@ -1633,7 +1633,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - La marque « déjà peuplée » est dans le fichier de région de `mobs/`, champ facultatif : le format reste 1.
 - **Une colonne modifiée n'est pas peuplée** : ni camp ni construction envahis. Les anciens mondes reçoivent des animaux sur leurs terres intactes.
-- Un fichier de région illisible compte comme peuplé. Un build plus ancien qui réécrit la région perd les marques : la terre se repeuplerait.
+- Un fichier de région illisible ou abîmé compte comme entièrement peuplé (la marque est réécrite) : personne ne sait plus qui y vivait. Un build plus ancien qui réécrit la région perd les marques : la terre se repeuplerait.
 
 ## D183 — Disparition (v0.4, jalon 5a)
 
@@ -1664,3 +1664,12 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **La caméra attend à la première image clé**, dès que le point d'apparition est connu. Elle attendait en (0, 0, 0) : en profil DS (4 sections de haut), le sol n'était donc pas maillé avant la mesure, qui en payait le prix.
 - **Le repos complet reste exigé** : il arrive toujours (6 à 9 minutes en rendu logiciel, distance de vue 16). Partir plus tôt mêlerait le chargement à la mesure.
 - La progression est écrite dans le journal toutes les 10 secondes.
+
+## D187 — Corrections de l'apparition (v0.4, jalon 5c)
+
+- **Part garantie** : la limite d'une catégorie est sa part du réglage, dont la somme fait exactement le réglage. Avant, des animaux en surnombre (réglage baissé, `/summon`) empêchaient les monstres de venir. Le total peut donc dépasser le réglage quand une catégorie dépassait déjà sa part, jamais par apparition.
+- **Budget séparé** pour les terres nouvelles et les vagues, et un seul troupeau cherché par tick. Un budget épuisé sur un tirage toujours identique compte comme « personne » : la colonne ne revient plus dans la file.
+- **Un troupeau attend tout entier** si l'un des siens apparaîtrait sous les yeux du joueur : le même tirage redonnera le même troupeau.
+- **Une terre bâtie pendant l'attente** n'est pas peuplée. Une colonne n'attend qu'une fois, et sort de la file quand elle est déchargée.
+- **Le lit** du joueur est protégé comme le point d'apparition.
+- `settles` et `vanishes` ensemble sont refusés : la terre serait vide pour toujours.

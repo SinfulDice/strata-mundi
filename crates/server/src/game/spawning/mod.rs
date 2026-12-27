@@ -15,8 +15,8 @@ use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::{Entity, Mob};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
-use place::Want;
-use std::collections::VecDeque;
+use place::{No, Want};
+use std::collections::{HashMap, VecDeque};
 use strata_core::content::EntityTypeId;
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::rng::Rng;
@@ -34,7 +34,7 @@ const DOWN: i32 = 32;
 /// The others of a group are looked for so much above and below the first.
 const LEVELS: i32 = 4;
 
-/// What is left to look at in this tick.
+/// What is left to look at in this tick, for the waves; new land has its own.
 struct Budget {
     spots: u32,
     lights: u32,
@@ -46,12 +46,6 @@ impl Default for Budget {
             spots: SPOTS_PER_TICK,
             lights: LIGHTS_PER_TICK,
         }
-    }
-}
-
-impl Budget {
-    fn is_whole(&self) -> bool {
-        (self.spots, self.lights) == (SPOTS_PER_TICK, LIGHTS_PER_TICK)
     }
 }
 
@@ -68,8 +62,9 @@ pub struct Population {
     allowed: bool,
     /// Setting: the most of them, all categories together.
     most: u32,
-    /// New land that may get its group, looked at in turn, and the tick it came.
-    unsettled: VecDeque<(ColumnPos, u64)>,
+    /// New land that may get its group, looked at in turn, and the tick each came.
+    unsettled: VecDeque<ColumnPos>,
+    came: HashMap<ColumnPos, u64>,
     /// Off to test the rest of the game alone.
     #[cfg(any(test, feature = "bench"))]
     pub(crate) still: bool,
@@ -81,9 +76,18 @@ impl Default for Population {
             allowed: true,
             most: MAX_CREATURE_LIMIT,
             unsettled: VecDeque::new(),
+            came: HashMap::new(),
             #[cfg(any(test, feature = "bench"))]
             still: false,
         }
+    }
+}
+
+#[cfg(test)]
+impl Population {
+    /// Columns still to be looked at.
+    pub(crate) fn waiting(&self) -> Vec<ColumnPos> {
+        self.unsettled.iter().copied().collect()
     }
 }
 
@@ -110,11 +114,11 @@ impl Game {
             return;
         }
         self.vanish_tick(loader);
+        self.settle_tick(loader);
         if !self.population.allowed {
             return;
         }
         let mut budget = Budget::default();
-        self.settle_tick(loader, &mut budget);
         let spawning = std::sync::Arc::clone(&self.rules.spawning);
         for (index, (_, category)) in spawning.categories.iter().enumerate() {
             let period = (category.every * TICKS_PER_SECOND as f32).round() as u64;
@@ -156,14 +160,11 @@ impl Game {
             .count() as u32
     }
 
+    /// Its own share: too many of the others take nothing from it.
     fn room_for(&self, category: usize) -> u32 {
         let spawning = &self.rules.spawning;
-        let all: u32 = (0..spawning.categories.len())
-            .map(|index| self.count_of(index))
-            .sum();
-        let most = self.population.most;
-        let own = spawning.limit(category, most);
-        (own.saturating_sub(self.count_of(category))).min(most.saturating_sub(all))
+        let share = spawning.limit(category, self.population.most);
+        share.saturating_sub(self.count_of(category))
     }
 
     /// Looks for a place around the player: the draw of the tick, whatever came before.
@@ -199,12 +200,14 @@ impl Game {
                 daylight: self.daylight,
                 unseen: true,
             };
-            let Ok(places) = self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget))
-            else {
-                continue;
-            };
-            let kind = rule.kind;
-            return Some(Group { kind, places });
+            match self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget)) {
+                Ok(places) => {
+                    let kind = rule.kind;
+                    return Some(Group { kind, places });
+                }
+                Err(No::Spent) => return None,
+                Err(No::Never | No::NotNow) => {}
+            }
         }
         None
     }

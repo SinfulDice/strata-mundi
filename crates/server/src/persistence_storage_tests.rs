@@ -140,3 +140,73 @@ fn a_furnace_file_written_before_upgrade_slots_loads_with_its_module() {
     assert_eq!(entity.upgrades.get(0).map(|s| s.item), Some(output));
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+#[test]
+fn chests_and_items_on_the_ground_are_saved() {
+    let (saves, folder, meta) = new_world("chests");
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let mut game = Game::new(
+        BlockRules::new(&content),
+        5_000,
+        Body::at(DVec3::new(0.5, 70.0, 0.5)),
+        GameMode::Survival,
+    );
+    let stone = content.items.key(&"strata:stone".parse().unwrap()).unwrap();
+    let mut chest = BlockEntity {
+        container: strata_core::inventory::Container::new(27),
+        ..BlockEntity::default()
+    };
+    chest.container.slots[26] = Some(ItemStack::new(stone, 12, &content.items));
+    let pos = BlockPos::new(3, 64, -9);
+    game.block_entities.insert(pos, chest.clone());
+    game.block_entities
+        .insert(BlockPos::new(0, 1, 0), BlockEntity::default());
+    game.spawn_drop(
+        ItemStack::new(stone, 5, &content.items),
+        DVec3::new(9.5, 70.0, 2.5),
+        DVec3::ZERO,
+    );
+    persistence.save(&game, &mut loader(), &dimension, None);
+
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
+    let entities = reopened.block_entities(&dimension);
+    assert_eq!(entities.len(), 1, "empty containers are not written");
+    assert_eq!(entities.get(&pos), Some(&chest));
+    let drops = reopened.drops(&dimension);
+    assert_eq!(drops.len(), 1);
+    assert_eq!((drops[0].0.item, drops[0].0.count), (stone, 5));
+    assert_eq!(drops[0].1.position, DVec3::new(9.5, 70.0, 2.5));
+    std::fs::remove_dir_all(saves).unwrap();
+}
+
+#[test]
+fn a_double_chest_comes_back_whole() {
+    let (saves, folder, meta) = new_world("double");
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    let rules = BlockRules::new(&content);
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let mut game = Game::new(rules.clone(), 5_000, body, GameMode::Survival);
+    let dirt = content.items.key(&"strata:dirt".parse().unwrap()).unwrap();
+    let halves = [BlockPos::new(4, 64, 4), BlockPos::new(5, 64, 4)];
+    for (pos, count) in halves.into_iter().zip([3, 60]) {
+        let mut entity = BlockEntity {
+            container: strata_core::inventory::Container::new(27),
+            ..BlockEntity::default()
+        };
+        entity.container.slots[26] = Some(ItemStack::new(dirt, count, &content.items));
+        game.block_entities.insert(pos, entity);
+    }
+    let saved = game.block_entities.clone();
+    persistence.save(&game, &mut loader(), &dimension, None);
+
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
+    let mut back = Game::new(rules, 5_000, body, GameMode::Survival);
+    back.set_block_entities(reopened.block_entities(&dimension));
+    assert_eq!(back.block_entities, saved);
+    assert_eq!(back.ecs.drops.len(), 0, "nothing over-full to throw");
+    std::fs::remove_dir_all(saves).unwrap();
+}

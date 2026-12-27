@@ -79,6 +79,10 @@ type Columns = BTreeMap<(i32, i32), Vec<SavedMob>>;
 struct Settled(BTreeMap<u8, u32>);
 
 impl Settled {
+    fn everywhere() -> Self {
+        Self((0..REGION_SIZE as u8).map(|row| (row, u32::MAX)).collect())
+    }
+
     fn bit(pos: ColumnPos) -> (u8, u32) {
         let within = |along: i32| along.rem_euclid(REGION_SIZE);
         (within(pos.z) as u8, 1 << within(pos.x))
@@ -240,6 +244,10 @@ impl MobStore {
                 self.unreadable.insert(region);
                 Area::default()
             });
+            if area.settled == Settled::everywhere() {
+                // It may come from no file any more.
+                self.dirty.insert(region);
+            }
             self.regions.insert(region, area);
         }
         self.regions.entry(region).or_default()
@@ -253,7 +261,8 @@ struct FormatOnly {
     format: u32,
 }
 
-/// A missing file holds nobody; a damaged one is set aside. One that cannot be read at
+/// A missing file holds nobody; a damaged one is set aside, and nobody new settles there:
+/// who did is not known any more. One that cannot be read at
 /// all or copied, or of a newer version, is an error: it must not be replaced.
 fn read(dir: &Path, region: Region) -> Result<Area, SaveError> {
     let path = region_path(dir, region, "ron");
@@ -270,7 +279,10 @@ fn read(dir: &Path, region: Region) -> Result<Area, SaveError> {
     }
     let Ok(file) = ron::from_str::<MobFile<Box<RawValue>>>(&text) else {
         set_aside(&path);
-        return Ok(Area::default());
+        return Ok(Area {
+            settled: Settled::everywhere(),
+            ..Area::default()
+        });
     };
     let (mut lost, settled) = (0, file.settled);
     let columns = (file.columns.into_iter()).map(|column| {

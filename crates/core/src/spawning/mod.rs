@@ -186,15 +186,26 @@ impl Spawning {
     }
 
     /// The most creatures of a category, when there may be `most` in all: every category
-    /// gives way alike.
+    /// gives way alike, and keeps its share whatever the others do. The shares make up
+    /// `most`, no more.
     pub fn limit(&self, index: usize, most: u32) -> u32 {
-        let all: u64 = (self.categories.iter())
-            .map(|(_, category)| u64::from(category.limit))
-            .sum();
-        let own = self.category(index).map_or(0, |category| category.limit);
-        if all <= u64::from(most) {
-            return own;
+        let limits = || (self.categories.iter()).map(|(_, category)| u64::from(category.limit));
+        let (all, most) = (limits().sum::<u64>(), u64::from(most));
+        let Some(own) = limits().nth(index) else {
+            return 0;
+        };
+        if all <= most {
+            return own as u32;
         }
-        (u64::from(own) * u64::from(most)).div_ceil(all) as u32
+        let share = |limit: u64| limit * most / all;
+        let rest = |limit: u64| limit * most % all;
+        // What the divisions leave goes to those that lost the most by them.
+        let over = most - limits().map(share).sum::<u64>();
+        let before = (limits().enumerate())
+            .filter(|&(other, limit)| {
+                rest(limit) > rest(own) || rest(limit) == rest(own) && other < index
+            })
+            .count() as u64;
+        (share(own) + u64::from(before < over)) as u32
     }
 }

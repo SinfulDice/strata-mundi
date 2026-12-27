@@ -24,48 +24,58 @@ impl Game {
         let spawning = &self.rules.spawning;
         let any = (spawning.categories.iter()).any(|(_, category)| category.settles > 0.0);
         if any && !loader.is_changed(pos) && !loader.mobs.is_settled(pos) {
-            self.population.unsettled.push_back((pos, self.tick));
+            let known = self.population.came.insert(pos, self.tick);
+            if known.is_none() {
+                self.population.unsettled.push_back(pos);
+            }
         }
     }
 
-    pub(super) fn settle_tick(&mut self, loader: &mut ColumnLoader, budget: &mut Budget) {
+    pub(super) fn settle_tick(&mut self, loader: &mut ColumnLoader) {
+        // One column with a herd in a tick.
+        let mut searched = false;
         for _ in 0..PER_TICK.min(self.population.unsettled.len()) {
-            let Some((pos, since)) = self.population.unsettled.pop_front() else {
+            let Some(pos) = self.population.unsettled.pop_front() else {
                 return;
             };
-            // Gone, it is noted again when it comes back.
-            if loader.column(pos).is_none() || loader.mobs.is_settled(pos) {
+            // Gone, it is noted again when it comes back; changed since, it is someone's.
+            if loader.column(pos).is_none() || loader.mobs.is_settled(pos) || loader.is_changed(pos)
+            {
+                self.population.came.remove(&pos);
                 continue;
             }
             // What waits for room or for the player to look away is in no hurry.
+            let since = self.population.came.get(&pos).copied().unwrap_or_default();
             let fresh = self.tick.saturating_sub(since) < FRESH;
             let turn = self.tick.wrapping_add(salt(pos));
-            if !fresh && !turn.is_multiple_of(PATIENCE) {
-                self.population.unsettled.push_back((pos, since));
-                continue;
-            }
-            match self.settlers((pos, fresh), loader, budget) {
-                Ok(groups) => {
+            let now = self.population.allowed && (fresh || turn.is_multiple_of(PATIENCE));
+            match now
+                .then(|| self.settlers((pos, fresh), loader, &mut searched))
+                .flatten()
+            {
+                Some(groups) => {
                     loader.mobs.settle(pos);
+                    self.population.came.remove(&pos);
                     for group in groups {
                         self.appear(&group, salt(pos));
                     }
                 }
-                Err(_) => self.population.unsettled.push_back((pos, since)),
+                None => self.population.unsettled.push_back(pos),
             }
         }
     }
 
-    /// Who lives in a new column.
+    /// Who lives in a new column; `None` to ask again later.
     fn settlers(
         &self,
         (pos, fresh): (ColumnPos, bool),
         loader: &ColumnLoader,
-        budget: &mut Budget,
-    ) -> Result<Vec<Group>, No> {
+        searched: &mut bool,
+    ) -> Option<Vec<Group>> {
         let mut rng = self.lot(salt(pos), 0x5E77);
         let spawning = Arc::clone(&self.rules.spawning);
         let mut groups = Vec::new();
+        let taken = *searched;
         for (index, (_, category)) in spawning.categories.iter().enumerate() {
             // Drawn whatever the category: each has its own luck.
             let mut own = Rng::new(rng.next_u64());
@@ -84,17 +94,22 @@ impl Game {
             let largest = (spawning.rules.iter().filter(|rule| rule.category == index))
                 .map(|rule| u32::from(rule.def.group.1))
                 .max();
-            // One herd in a tick, so that it is whole.
-            if !ready || !budget.is_whole() || room < largest.unwrap_or(0) {
-                return Err(No::NotNow);
+            if !ready || taken || room < largest.unwrap_or(0) {
+                return None;
             }
-            groups.extend(self.settler_group(
-                (index, pos, fresh),
-                room,
-                (loader, &mut own, budget),
-            )?);
+            *searched = true;
+            // The draw is the same every time: what a whole budget does not find, no later
+            // search would.
+            let mut budget = Budget::default();
+            let group =
+                self.settler_group((index, pos, fresh), room, (loader, &mut own, &mut budget));
+            match group {
+                Ok(group) => groups.extend(group),
+                Err(No::NotNow) => return None,
+                Err(No::Never | No::Spent) => {}
+            }
         }
-        Ok(groups)
+        Some(groups)
     }
 
     fn settler_group(
@@ -131,8 +146,8 @@ impl Game {
                     let kind = rule.kind;
                     return Ok(Some(Group { kind, places }));
                 }
-                Err(No::NotNow) => return Err(No::NotNow),
                 Err(No::Never) => {}
+                Err(no) => return Err(no),
             }
         }
         Ok(None)

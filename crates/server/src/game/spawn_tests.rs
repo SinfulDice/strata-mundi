@@ -6,7 +6,6 @@
 use super::mob_tests::{body, spawn};
 use super::tests::{World, block, wait, world_with};
 use super::*;
-use crate::save::SavedValue;
 use strata_core::chunk::Column;
 use strata_core::content::Content;
 use strata_core::coords::{ColumnPos, SECTION_SIZE};
@@ -15,7 +14,7 @@ use strata_core::mind::in_cone;
 use strata_core::spawning::{Habitat, Hours, SpawnRule};
 
 /// Half-width of the ground, in columns.
-const REACH: i32 = 6;
+pub(super) const REACH: i32 = 6;
 pub(super) const SEED: u64 = 7;
 type Edit<'a> = &'a dyn Fn(&mut SpawnRule);
 
@@ -55,11 +54,11 @@ pub(super) fn land(edit: impl FnOnce(&mut Content)) -> World {
     land_of("strata:grass_block", edit)
 }
 
-fn square(reach: i32) -> impl Iterator<Item = ColumnPos> {
+pub(super) fn square(reach: i32) -> impl Iterator<Item = ColumnPos> {
     (-reach..=reach).flat_map(move |x| (-reach..=reach).map(move |z| ColumnPos { x, z }))
 }
 
-fn flat(pos: ColumnPos, ground: BlockId) -> Column {
+pub(super) fn flat(pos: ColumnPos, ground: BlockId) -> Column {
     let mut column = Column::empty(pos);
     for (x, z) in (0..16).flat_map(|x| (0..16).map(move |z| (x, z))) {
         column.set(x, 63, z, ground);
@@ -253,16 +252,26 @@ fn the_player_is_left_in_peace_while_arriving_asleep_dead_or_watching() {
         }),
         0
     );
-    // The camp and the spawn point stay clear, wherever the player is.
-    let mut w = land(|_| {});
+}
+
+#[test]
+fn where_the_player_wakes_stays_clear_wherever_they_are() {
     let wake = DVec3::new(48.5, 64.0, 8.5);
-    w.game.set_spawn(wake);
-    w.game.set_creature_limit(200);
-    come(&mut w);
-    let nearest = (places(&w, "strata:zombie").iter())
-        .map(|at| at.distance(wake))
-        .fold(f64::MAX, f64::min);
-    assert!(nearest >= 24.0, "{nearest}");
+    let bed = BlockPos::new(48, 64, 8);
+    let terra: strata_core::id::Identifier = "strata:terra".parse().unwrap();
+    let places_to_wake: [&dyn Fn(&mut World); 2] = [&|w| w.game.set_spawn(wake), &|w| {
+        w.game.set_bed(Some((terra.clone(), bed)));
+    }];
+    for prepare in places_to_wake {
+        let mut w = land(|_| {});
+        prepare(&mut w);
+        w.game.set_creature_limit(200);
+        come(&mut w);
+        let nearest = (places(&w, "strata:zombie").iter())
+            .map(|at| at.distance(wake))
+            .fold(f64::MAX, f64::min);
+        assert!(nearest >= 24.0, "{nearest}");
+    }
 }
 
 #[test]
@@ -278,6 +287,15 @@ fn options_and_the_setting_limit_them() {
     assert_eq!(after(&|w| w.game.set_creature_limit(0)), 0);
     assert_eq!(after(&|w| w.game.set_monsters(false)), 0);
     assert_eq!(after(&|w| w.game.set_creature_spawning(false)), 0);
+
+    // Too many animals take nothing from the share of the others.
+    let crowded = after(&|w| {
+        w.game.set_creature_limit(45);
+        for x in 0..40 {
+            spawn(w, "strata:cow", [f64::from(x) * 2.0 - 40.0, 64.0, -40.5]);
+        }
+    });
+    assert_eq!(crowded, 20);
 
     // Without monsters, animals still come.
     let mut w = land(|content| {
@@ -320,92 +338,4 @@ fn rivals(content: &mut Content) {
     cow.def.weight = 30;
     let all = content.spawning.categories.iter_mut();
     all.for_each(|(_, category)| category.limit = 1000);
-}
-
-fn mark(w: &mut World, mob: Entity, name: &str) {
-    let mob = w.game.ecs.mobs.get_mut(mob).unwrap();
-    let value = SavedValue::Text("Viator".into());
-    mob.data.0.insert(name.parse().unwrap(), value);
-}
-
-#[test]
-fn those_left_behind_vanish_unless_someone_cares() {
-    let mut w = land(|_| {});
-    w.game.set_creature_limit(0);
-    let zombie = |w: &mut World, x: f64| spawn(w, "strata:zombie", [x, 64.0, -7.5]);
-    let near = zombie(&mut w, 40.5);
-    let left = [58.5, 60.5, 62.5, 64.5].map(|x| zombie(&mut w, x));
-    let kept = ["strata:name", "strata:owner", "strata:persistent"];
-    let kept = kept.map(|name| {
-        let mob = zombie(&mut w, 90.5);
-        mark(&mut w, mob, name);
-        mob
-    });
-    let cow = spawn(&mut w, "strata:cow", [80.5, 64.0, 8.5]);
-    let there = |w: &World, mob: Entity| w.game.ecs.mobs.get(mob).is_some();
-    wait(&mut w, 40);
-    assert!(left.iter().any(|&mob| there(&w, mob)), "not at once");
-    wait(&mut w, 20 * 400);
-    assert!(there(&w, near) && there(&w, cow));
-    assert!(kept.iter().all(|&mob| there(&w, mob)));
-    assert!(!left.iter().any(|&mob| there(&w, mob)));
-
-    // Past `beyond`, at once: the player went up.
-    super::vitals_tests::place_body(&mut w, DVec3::new(8.5, 200.0, 8.5));
-    w.game.set_mode(GameMode::Creative);
-    wait(&mut w, 21);
-    assert!(!there(&w, near));
-    assert!(there(&w, cow) && kept.iter().all(|&mob| there(&w, mob)));
-}
-
-#[test]
-fn by_day_monsters_leave_the_open_but_not_the_caves_nor_a_fight() {
-    let mut w = land(|_| {});
-    w.game.set_creature_limit(0);
-    let stone = block(&w.content, "strata:stone");
-    for (x, z) in (-60..=-20).flat_map(|x| (-20..=20).map(move |z| (x, z))) {
-        w.loader.set_block(BlockPos::new(x, 68, z), stone);
-    }
-    let [cave, open, fight] = [-30.5, 40.5, 20.5]
-        .map(|x| [0.0, 2.0, 4.0].map(|z| spawn(&mut w, "strata:zombie", [x, 64.0, z])));
-    let left = |w: &World, all: [Entity; 3]| {
-        all.iter()
-            .filter(|&&mob| w.game.ecs.mobs.get(mob).is_some())
-            .count()
-    };
-    wait(&mut w, 20 * 300);
-    assert_eq!(
-        [cave, open, fight].map(|all| left(&w, all)),
-        [3; 3],
-        "at night"
-    );
-    w.game.daylight = 1.0;
-    wait(&mut w, 20 * 300);
-    assert_eq!([cave, open, fight].map(|all| left(&w, all)), [3, 0, 3]);
-}
-
-#[test]
-fn a_column_that_goes_takes_only_those_who_stay() {
-    let mut w = land(|_| {});
-    w.game.set_creature_limit(0);
-    let at = [40.5, 64.0, 8.5];
-    spawn(&mut w, "strata:zombie", at);
-    let named = spawn(&mut w, "strata:zombie", at);
-    mark(&mut w, named, "strata:name");
-    spawn(&mut w, "strata:cow", at);
-    wait(&mut w, 1);
-    let away = crate::loader::Viewer {
-        x: 8000.0,
-        z: 0.0,
-        yaw: 0.0,
-        view_distance: 2,
-    };
-    w.loader.update(&away);
-    wait(&mut w, 1);
-    assert_eq!(w.game.ecs.mobs.iter().count(), 0);
-    let grass = block(&w.content, "strata:grass_block");
-    w.loader.insert(flat(ColumnPos { x: 2, z: 0 }, grass));
-    wait(&mut w, 1);
-    assert_eq!(places(&w, "strata:cow").len(), 1);
-    assert_eq!(places(&w, "strata:zombie").len(), 1, "the named one");
 }

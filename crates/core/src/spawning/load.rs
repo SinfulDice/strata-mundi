@@ -56,6 +56,8 @@ fn mistake_in_category(def: &SpawnCategory) -> Option<String> {
         "settles must be between 0 and 1"
     } else if def.monsters && def.settles > 0.0 {
         "monsters do not settle: the player may wake among them"
+    } else if def.vanishes.is_some() && def.settles > 0.0 {
+        "settles is for those who stay, not with vanishes: the land would soon be empty for good"
     } else if (def.vanishes).is_some_and(|v| {
         !(16.0..=v.beyond).contains(&v.from)
             || !(1.0..=3600.0).contains(&v.after)

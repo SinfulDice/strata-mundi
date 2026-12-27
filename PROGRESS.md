@@ -31,11 +31,7 @@
   - [ ] J5b — Nuits plus dangereuses : obscurité loin des lumières (réglable), monstres plus nombreux loin des lumières et des constructions, équilibrage, captures
   - [ ] J5c — Corrections des revues de J4b et J5
     - Revue de J4b : les 8 points sont corrigés (D185).
-    - Revue de J5a, aucun point bloquant (lignes du commit fea5a2a), à corriger :
-    - J5a-1. `spawning/settle.rs:26,37` : `is_changed` n'est pas revérifié au moment de peupler ; une terre bâtie peut l'être si l'option est rallumée.
-    - J5a-2. `settle.rs:66-71,134`, `place.rs:91,174` : une colonne en attente sans fin (tirage identique) vide le budget et peut bloquer les vagues.
-    - J5a-3. `spawning/mod.rs:160-167` : les animaux réduisent la place des monstres (`most - all`) ; garantir une part à chaque catégorie.
-    - Mineurs : `place.rs:71-78` (compagnon en vue → `NotNow`) ; `place.rs:189-197` (protéger aussi le lit) ; `settle.rs:27` (file sans borne quand l'option est coupée) ; `save/mobs.rs:271-273` contredit D182 ; `core/src/spawning/load.rs:50-72` (refuser `settles` > 0 avec `vanishes`) ; déterminisme surestimé dans `apparition.md` ; test manquant d'un monstre regardé qui reste (`vanish.rs:59`) ; `spawn_tests.rs` 411 lignes.
+    - Revue de J5a : les 11 points sont corrigés (D187).
 - [ ] J6 — Animaux
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres

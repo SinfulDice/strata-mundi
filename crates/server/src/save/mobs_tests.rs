@@ -72,7 +72,12 @@ fn a_file_from_the_future_stays_and_a_damaged_one_is_set_aside() {
     assert_eq!(std::fs::read_to_string(&path).unwrap(), future);
 
     std::fs::write(&path, "Mobs(form").unwrap();
+    // Nobody knows any more who lived there: nobody new comes, ever.
     let mut store = MobStore::on_disk(dir.clone());
+    assert!(store.is_settled(HERE));
+    store.flush(Vec::new()).unwrap();
+    let mut store = MobStore::on_disk(dir.clone());
+    assert!(store.is_settled(HERE) && !store.is_settled(FAR));
     store.flush(vec![(HERE, cow(16.0))]).unwrap();
     let aside = std::fs::read_to_string(dir.join("r.0.-1.damaged")).unwrap();
     assert_eq!(aside, "Mobs(form");

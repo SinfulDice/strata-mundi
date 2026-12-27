@@ -144,6 +144,10 @@ fn wrong_categories_are_told() {
         ("limit: 10, settles: 1.5", "settles"),
         ("limit: 10, monsters: true, settles: 0.1", "settle"),
         (
+            "limit: 10, settles: 0.1, vanishes: Some((from: 20, after: 5, beyond: 90))",
+            "settle",
+        ),
+        (
             "limit: 10, vanishes: Some((from: 90, after: 5, beyond: 60))",
             "vanishes",
         ),
@@ -185,7 +189,10 @@ fn categories_share_what_the_setting_allows() {
     let limits = |most| [0, 1, 2].map(|index| spawning.limit(index, most));
     assert_eq!(limits(200), [60, 30, 1]);
     assert_eq!(limits(91), [60, 30, 1]);
-    assert_eq!(limits(45), [30, 15, 1]);
+    assert_eq!(limits(45), [30, 15, 0], "never more than allowed in all");
+    for most in 0..=91 {
+        assert_eq!(limits(most).iter().sum::<u32>(), most);
+    }
     assert_eq!(limits(0), [0, 0, 0]);
     assert_eq!(spawning.limit(9, 100), 0);
 }

@@ -36,6 +36,8 @@ pub(super) enum No {
     Never,
     /// It would be, once the player looks elsewhere or something is loaded.
     NotNow,
+    /// Nobody knows: the budget ran out first.
+    Spent,
 }
 
 /// What is looked at with, and how much is left of it.
@@ -58,9 +60,10 @@ impl Game {
         }
         let first = self.spot_under(want, (cell, down), &[], (loader, budget))?;
         let mut places = vec![first];
+        let mut short = false;
         let size = u32::from(rng.count(def.group)).min(room);
         let spread = f32::from(def.spread);
-        for _ in 1..size {
+        'others: for _ in 1..size {
             for _ in 0..TRIES {
                 let aside = DVec3::new(rng.signed().into(), 0.0, rng.signed().into());
                 let near = (first + aside * f64::from(spread) * std::f64::consts::FRAC_1_SQRT_2)
@@ -68,13 +71,23 @@ impl Game {
                     .as_ivec3();
                 let from = BlockPos::new(near.x, near.y + LEVELS, near.z);
                 let spot = self.spot_under(want, (from, 2 * LEVELS), &places, (loader, budget));
-                if let Ok(spot) = spot {
-                    places.push(spot);
-                    break;
+                match spot {
+                    Ok(spot) => {
+                        places.push(spot);
+                        break;
+                    }
+                    Err(No::Never) => {}
+                    // Elsewhere would do, but the same draw must give the same herd.
+                    Err(No::NotNow) => return Err(No::NotNow),
+                    Err(No::Spent) => {
+                        short = true;
+                        break 'others;
+                    }
                 }
             }
         }
         match places.len() < fewest {
+            true if short => Err(No::Spent),
             true => Err(No::Never),
             false => Ok(places),
         }
@@ -89,7 +102,7 @@ impl Game {
         (loader, budget): (&ColumnLoader, &mut Budget),
     ) -> Result<DVec3, No> {
         if !take(&mut budget.spots) {
-            return Err(No::NotNow);
+            return Err(No::Spent);
         }
         let (lowest, highest) = want.rule.def.heights;
         let from = cell.y.min(highest).min(WORLD_HEIGHT - 1);
@@ -172,7 +185,7 @@ impl Game {
         }
         if want.rule.def.light != (0, MAX_LIGHT) {
             if !take(&mut budget.lights) {
-                return Err(No::NotNow);
+                return Err(No::Spent);
             }
             let daylight = f64::from(want.daylight);
             let light = glimpse(cell, &self.rules.lights, daylight, |pos| {
@@ -185,7 +198,7 @@ impl Game {
         Ok(at)
     }
 
-    /// Too near where the player wakes in a new world, or comes back to without a bed.
+    /// Too near where the player wakes in a new world, sleeps, or comes back to.
     fn is_a_waking_place(&self, at: DVec3, near: f64) -> bool {
         let here = (self.spawn_dimension.as_ref())
             .is_none_or(|dimension| self.dimension.as_ref() == Some(dimension));
@@ -193,7 +206,13 @@ impl Game {
             let wake = camp.wake;
             DVec3::new(wake.x.into(), wake.y.into(), wake.z.into())
         });
-        (here.then_some(self.spawn).into_iter().chain(camp)).any(|wake| wake.distance(at) < near)
+        let bed = (self.bed()).map(|foot| DVec3::new(foot.x.into(), foot.y.into(), foot.z.into()));
+        let places = here
+            .then_some(self.spawn)
+            .into_iter()
+            .chain(camp)
+            .chain(bed);
+        places.into_iter().any(|wake| wake.distance(at) < near)
     }
 
     /// Whether the player sees a body, or could without turning their head much.
