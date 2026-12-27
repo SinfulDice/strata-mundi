@@ -8,10 +8,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-/// A mind as the packs leave it, and the file it began in.
+/// A mind as the packs leave it, the file it began in and that of each behaviour.
 pub(crate) struct MindSource {
     pub def: MindDef,
     pub source: PathBuf,
+    written: BTreeMap<String, PathBuf>,
 }
 
 /// The species, for what minds say of them.
@@ -40,15 +41,22 @@ pub(crate) fn load_minds(
     errors: &mut Vec<PackError>,
 ) -> BTreeMap<Identifier, MindSource> {
     let mut minds = BTreeMap::new();
-    for Ranked { rank, id, entry } in packs.ranked::<MindDef>("minds", errors) {
+    let check = |_: &Identifier, def: &MindDef| match mistake(def) {
+        Some(mistake) => Err(mistake.to_owned()),
+        None => Ok(()),
+    };
+    for Ranked { rank, id, entry } in packs.ranked_checked::<MindDef>("minds", check, errors) {
         let mut def = entry.value;
-        if let Some(mistake) = mistake(&def) {
-            errors.push(PackError::invalid(&entry.source, mistake));
-            continue;
-        }
         keep_right(&mut def.behaviors, &entry.source, errors);
         let source = entry.source;
-        minds.insert(id, (rank, MindSource { def, source }));
+        let names = def.behaviors.keys();
+        let written = names.map(|name| (name.clone(), source.clone())).collect();
+        let mind = MindSource {
+            def,
+            source,
+            written,
+        };
+        minds.insert(id, (rank, mind));
     }
     for change in packs.ranked::<MindChange>("mind_changes", errors) {
         let Ranked { rank, entry, .. } = change;
@@ -57,7 +65,7 @@ pub(crate) fn load_minds(
         for id in &change.minds {
             match minds.get_mut(id) {
                 Some((written, mind)) if *written <= rank => {
-                    alter(&mut mind.def, &change, (id, &entry.source), errors);
+                    alter(mind, &change, (id, &entry.source), errors);
                 }
                 // Written anew by a later pack.
                 Some(_) => {}
@@ -98,35 +106,75 @@ fn keep_right(
 }
 
 fn alter(
-    def: &mut MindDef,
+    mind: &mut MindSource,
     change: &MindChange,
     (id, source): (&Identifier, &Path),
     errors: &mut Vec<PackError>,
 ) {
     for name in &change.remove {
-        if def.behaviors.remove(name).is_none() {
+        if mind.def.behaviors.remove(name).is_none() {
             let message = format!("cannot remove `{name}`: no such behavior in mind `{id}`");
             errors.push(PackError::invalid(source, message));
         }
     }
-    let set = change.set.iter();
-    def.behaviors
-        .extend(set.map(|(name, behavior)| (name.clone(), behavior.clone())));
+    for (name, behavior) in &change.set {
+        (mind.def.behaviors).insert(name.clone(), behavior.clone());
+        mind.written.insert(name.clone(), source.to_owned());
+    }
 }
 
-/// The mind `id` for the species `kind`.
+/// What minds name that does not exist, told once whatever the species that have them.
+pub(crate) fn check_names(
+    minds: &BTreeMap<Identifier, MindSource>,
+    kinds: &Kinds<'_>,
+    errors: &mut Vec<PackError>,
+) {
+    for MindSource {
+        def,
+        source,
+        written,
+    } in minds.values()
+    {
+        for being in def.enemies.iter().chain(&def.prey).chain(&def.fears) {
+            let unknown = match being {
+                Being::Species(id) if !kinds.species.contains_key(id) => format!("species `{id}`"),
+                Being::Group(id) if members(id, minds, kinds).is_empty() => format!("group `{id}`"),
+                _ => continue,
+            };
+            errors.push(PackError::invalid(source, format!("unknown {unknown}")));
+        }
+        for (name, behavior) in &def.behaviors {
+            if let Some(unknown) = unknown_in(&behavior.does, kinds) {
+                let message = format!("behavior `{name}`: {unknown}");
+                let source = written.get(name).unwrap_or(source);
+                errors.push(PackError::invalid(source, message));
+            }
+        }
+    }
+}
+
+fn unknown_in(brick: &Brick, kinds: &Kinds<'_>) -> Option<String> {
+    match brick {
+        Brick::Shoot(shot) if !kinds.projectiles.contains(&shot.projectile) => {
+            Some(format!("unknown projectile `{}`", shot.projectile))
+        }
+        _ => None,
+    }
+}
+
+/// The mind `id` for the species `kind`, without what it names that does not exist.
 pub(crate) fn mind_of(
     kind: EntityTypeId,
     id: &Identifier,
     minds: &BTreeMap<Identifier, MindSource>,
     kinds: &Kinds<'_>,
-    errors: &mut Vec<PackError>,
 ) -> Option<Arc<Mind>> {
-    let MindSource { def, source } = minds.get(id)?;
+    let MindSource { def, .. } = minds.get(id)?;
     let mut mind = Mind {
         senses: def.senses,
         grudge: def.grudge,
         rally: def.rally,
+        feuds: def.feuds,
         behaviors: Vec::new(),
         player: Bonds::default(),
         others: BTreeMap::new(),
@@ -156,7 +204,7 @@ pub(crate) fn mind_of(
     ];
     for (beings, bond) in feelings {
         for being in beings {
-            feel(&mut mind, being, bond, (minds, kinds), source, errors);
+            feel(&mut mind, being, bond, (minds, kinds));
         }
     }
     let kin = Bonds {
@@ -169,17 +217,10 @@ pub(crate) fn mind_of(
             mind.others.entry(other).or_default().join(kin);
         }
     }
-    for (name, behavior) in &def.behaviors {
-        if let Brick::Shoot(shot) = &behavior.does
-            && !kinds.projectiles.contains(&shot.projectile)
-        {
-            let unknown = &shot.projectile;
-            let message = format!("behavior `{name}`: unknown projectile `{unknown}`");
-            errors.push(PackError::invalid(source, message));
-            continue;
-        }
-        mind.behaviors.push((name.clone(), behavior.clone()));
-    }
+    let known = |(_, behavior): &(&String, &Behavior)| unknown_in(&behavior.does, kinds).is_none();
+    mind.behaviors = (def.behaviors.iter().filter(known))
+        .map(|(name, behavior)| (name.clone(), behavior.clone()))
+        .collect();
     Some(Arc::new(mind))
 }
 
@@ -201,20 +242,12 @@ fn feel(
     being: &Being,
     bond: Bonds,
     (minds, kinds): (&BTreeMap<Identifier, MindSource>, &Kinds<'_>),
-    source: &Path,
-    errors: &mut Vec<PackError>,
 ) {
-    let (found, name) = match being {
+    let found = match being {
         Being::Player => return mind.player.join(bond),
-        Being::Species(id) => (
-            kinds.species.get(id).copied().into_iter().collect(),
-            format!("species `{id}`"),
-        ),
-        Being::Group(id) => (members(id, minds, kinds), format!("group `{id}`")),
+        Being::Species(id) => kinds.species.get(id).copied().into_iter().collect(),
+        Being::Group(id) => members(id, minds, kinds),
     };
-    if found.is_empty() {
-        errors.push(PackError::invalid(source, format!("unknown {name}")));
-    }
     for kind in found {
         mind.others.entry(kind).or_default().join(bond);
     }

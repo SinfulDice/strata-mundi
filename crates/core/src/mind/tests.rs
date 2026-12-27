@@ -155,6 +155,30 @@ fn mistakes_are_told_and_cost_no_more_than_themselves() {
 }
 
 #[test]
+fn a_mind_of_wrong_values_leaves_the_one_below_and_names_are_told_once_where_written() {
+    let wrong = r#"Mind(rally: 900, behaviors: {"a": (does: Escape, weight: 1)})"#;
+    let shot = r#"MindChange(minds: ["strata:cow"], set: {"a": (does: Shoot((whom: [Player],
+        projectile: "strata:cow", damage: 1, speed: 9, range: (1, 9), every: 1)), weight: 1)})"#;
+    let twin = r#"Entity(rig: "strata:cow", mind: "strata:cow", size: (0.9, 1.4),
+        mob: Some(Mob(health: 10, eyes: 1, walk: 1, run: 2, swim: 1)))"#;
+    let (content, errors) = packed(
+        "wrong",
+        &[
+            ("minds/strata/cow.ron", wrong),
+            ("mind_changes/shot.ron", shot),
+            ("entities/twin.ron", twin),
+        ],
+    );
+    assert_eq!(names(&content, "strata:cow"), names(&content, "other:twin"));
+    assert!(names(&content, "strata:cow").contains(&"stroll".to_owned()));
+    assert_eq!(errors.len(), 2, "{errors:?}");
+    let told = |file: &str, text: &str| {
+        (errors.iter()).any(|error| error.contains(file) && error.contains(text))
+    };
+    assert!(told("cow.ron", "rally") && told("shot.ron", "unknown projectile"));
+}
+
+#[test]
 fn the_best_wins_but_what_goes_on_is_not_left_for_little() {
     let going = |index, fresh| Some(Going { index, fresh });
     let pick = |scores: [f32; 3], going| choose(scores.into_iter().enumerate(), going);

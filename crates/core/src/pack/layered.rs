@@ -125,10 +125,23 @@ impl PackSet {
         category: &str,
         errors: &mut Vec<PackError>,
     ) -> Vec<Ranked<T>> {
+        self.ranked_checked(category, |_, _| Ok(()), errors)
+    }
+
+    /// `ranked`, with the entries `check` refuses left out as in `checked`.
+    pub fn ranked_checked<T: DeserializeOwned>(
+        &self,
+        category: &str,
+        check: impl Fn(&Identifier, &T) -> Result<(), String>,
+        errors: &mut Vec<PackError>,
+    ) -> Vec<Ranked<T>> {
         let packs = self.packs();
         let rank = |source: &Path| packs.iter().rposition(|p| source.starts_with(&p.root));
-        let entries = self.layered(category, errors).into_iter();
-        let mut ranked: Vec<_> = entries
+        let Layers {
+            entries, missing, ..
+        } = self.checked(category, BTreeMap::new(), check, errors);
+        errors.extend((missing.iter()).map(|(id, file)| nothing_to_remove(category, id, file)));
+        let mut ranked: Vec<_> = (entries.into_iter())
             .map(|(id, entry)| Ranked {
                 rank: rank(&entry.source).unwrap_or(0),
                 id,

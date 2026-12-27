@@ -10,7 +10,7 @@ mod senses;
 
 pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Shot, Strike, Who};
 pub use choice::{Going, choose};
-pub(crate) use load::{Kinds, load_minds, load_perception, mind_of};
+pub(crate) use load::{Kinds, check_names, load_minds, load_perception, mind_of};
 pub use senses::{Loudness, Noise, Perception, Senses, in_cone, look_angles};
 
 use crate::content::EntityTypeId;
@@ -50,6 +50,9 @@ pub struct MindDef {
     /// their own; 0 for none.
     #[serde(default)]
     pub rally: f64,
+    /// Resents the blows of its own kin too.
+    #[serde(default)]
+    pub feuds: bool,
     pub behaviors: BTreeMap<String, Behavior>,
 }
 
@@ -97,6 +100,7 @@ pub struct Mind {
     pub senses: Senses,
     pub grudge: f32,
     pub rally: f64,
+    pub feuds: bool,
     /// In the order of their names.
     pub behaviors: Vec<(String, Behavior)>,
     pub player: Bonds,
