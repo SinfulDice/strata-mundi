@@ -15,7 +15,7 @@ use strata_core::raycast::raycast;
 /// Lines of sight in a tick, all creatures together; one around which light must be looked
 /// for counts for several.
 const PER_TICK: u32 = 48;
-const LIGHT_COSTS: u32 = 4;
+const LIGHT_COSTS: u32 = 12;
 /// Ticks between two looks at the same one, seen or not.
 const LOOKS_EVERY: u64 = 6;
 /// Those it keeps in mind, and the neighbours it considers at once.

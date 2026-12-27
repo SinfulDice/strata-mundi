@@ -32,10 +32,20 @@ pub struct Herd {
 impl Herd {
     /// `count` cows and zombies walking in circles; `None` without the packs of the game.
     pub fn new(packs: &PackSet, count: usize) -> Option<Self> {
-        Self::on(packs, count, 1)
+        Self::on(packs, count, 1, ["strata:cow", "strata:zombie"])
     }
 
-    fn on(packs: &PackSet, count: usize, threads: usize) -> Option<Self> {
+    /// `count` cows, by themselves: herds.
+    pub fn cows(packs: &PackSet, count: usize) -> Option<Self> {
+        Self::on(packs, count, 1, ["strata:cow"; 2])
+    }
+
+    /// Night falls, or day breaks.
+    pub fn set_night(&mut self, night: bool) {
+        self.game.set_daylight(if night { 0.0 } else { 1.0 });
+    }
+
+    fn on(packs: &PackSet, count: usize, threads: usize, kinds: [&str; 2]) -> Option<Self> {
         let content = Content::load(packs, &PackSet::default()).0;
         let terra = "strata:terra".parse().ok()?;
         let worldgen = WorldgenContent::load(packs, &content.blocks, &terra, &mut Vec::new())?;
@@ -51,7 +61,7 @@ impl Herd {
         let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Creative);
         game.set_view_distance(REACH as u32);
         game.thinking = false;
-        let kinds = ["strata:cow", "strata:zombie"].map(|name| {
+        let kinds = kinds.map(|name| {
             let id = name.parse().ok()?;
             content.entities.key(&id)
         });
@@ -73,7 +83,7 @@ impl Herd {
     /// How long the columns around the player take to come, on two threads, while `count`
     /// creatures are after someone out of reach who keeps moving.
     pub fn siege(packs: &PackSet, count: usize) -> Option<Duration> {
-        let mut herd = Self::on(packs, count, 2)?;
+        let mut herd = Self::on(packs, count, 2, ["strata:cow", "strata:zombie"])?;
         let player = herd.game.player;
         let viewer = Viewer {
             x: 0.0,
