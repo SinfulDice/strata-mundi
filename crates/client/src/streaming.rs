@@ -291,6 +291,12 @@ impl WorldView {
         self.meshing.pending()
     }
 
+    /// How far `is_settled` is: loaded columns, sections to mesh, light at rest.
+    pub fn progress(&self) -> (usize, usize, bool) {
+        let lit = self.lighting.as_ref().is_none_or(LightWorker::is_idle);
+        (self.world.column_count(), self.meshing.pending(), lit)
+    }
+
     /// Nothing left to light or mesh among at least `columns` loaded columns.
     pub fn is_settled(&self, columns: usize) -> bool {
         self.world.column_count() >= columns

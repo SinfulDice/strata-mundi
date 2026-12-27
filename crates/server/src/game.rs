@@ -223,13 +223,11 @@ pub struct Game {
     watch: Option<mobs::Watch>,
     /// World option: cheating commands may be used.
     commands_allowed: bool,
-    /// Creatures decide what they do.
     pub(crate) thinking: bool,
     /// World option: monsters appear, and creatures attack the player first.
     monsters: bool,
     pub(crate) population: spawning::Population,
-    /// The world around the player is not all on their screen yet: they are left in peace,
-    /// then until `settled_from`.
+    /// The world around the player is still coming: peace, then until `settled_from`.
     arriving: bool,
     settled_from: u64,
     /// World option: creatures may change blocks (grazing).

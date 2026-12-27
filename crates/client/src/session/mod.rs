@@ -243,7 +243,11 @@ impl Session {
                         bench.advance(frame_seconds, &mut world.game.camera);
                         world.game.follow_camera(&world.connection);
                     }
-                    Some(_) => {}
+                    Some(bench) => {
+                        bench.wait(frame_seconds, &mut world.game.camera, || {
+                            world.game.view.progress()
+                        });
+                    }
                     // In menus the world goes on (unless paused) but the player stands still.
                     None if menu_open => world.game.update(dt, &self.idle, &world.connection),
                     None => world.game.update(dt, &self.input, &world.connection),

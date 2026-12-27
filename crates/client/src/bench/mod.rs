@@ -27,11 +27,16 @@ pub struct BenchConfig {
 }
 
 const MEMORY_SAMPLE_PERIOD: f32 = 0.5;
+const WAIT_TOLD_EVERY: f32 = 10.0;
 
 pub struct BenchRun {
     config: BenchConfig,
     elapsed: f32,
     origin: DVec3,
+    /// The origin is known.
+    placed: bool,
+    /// Seconds since how the loading goes was told.
+    waited: f32,
     frames: Samples,
     cpu: Samples,
     gpu: Vec<f32>,
@@ -51,6 +56,8 @@ impl BenchRun {
             config,
             elapsed: 0.0,
             origin: DVec3::ZERO,
+            placed: false,
+            waited: 0.0,
             frames: Samples::default(),
             cpu: Samples::default(),
             gpu: Vec::new(),
@@ -65,11 +72,32 @@ impl BenchRun {
     /// Keyframe positions are relative to this point (the world spawn).
     pub fn set_origin(&mut self, origin: DVec3) {
         self.origin = origin;
+        self.placed = true;
     }
 
     /// Whether measuring has begun (it never pauses once started).
     pub fn started(&self) -> bool {
         self.elapsed > 0.0
+    }
+
+    /// While the world loads, looks from where the path begins, so that what is there is
+    /// ready: only sections near its height are ever made.
+    pub fn wait(
+        &mut self,
+        dt: f32,
+        camera: &mut Camera,
+        progress: impl Fn() -> (usize, usize, bool),
+    ) {
+        self.waited += dt;
+        if self.waited >= WAIT_TOLD_EVERY {
+            self.waited = 0.0;
+            let (columns, sections, lit) = progress();
+            tracing::info!(columns, sections, lit, "the world is loading");
+        }
+        if self.placed {
+            self.config.scene.pose(self.measured_time(), camera);
+            camera.position += self.origin;
+        }
     }
 
     /// Moves the camera along the scripted path.
