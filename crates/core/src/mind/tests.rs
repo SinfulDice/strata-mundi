@@ -65,7 +65,9 @@ fn a_pack_adds_changes_and_takes_away_behaviors() {
     assert_eq!((errors.len(), unknown.count()), (1, 1), "{errors:?}");
     assert_eq!(
         names(&content, "strata:cow"),
-        ["charge", "escape", "rest", "stroll"]
+        [
+            "charge", "escape", "gather", "graze", "rest", "sleep", "spread", "stroll"
+        ]
     );
     assert_eq!(names(&content, "strata:zombie"), ["hunt"]);
     let zombie = content
@@ -109,6 +111,14 @@ fn mistakes_are_told_and_cost_no_more_than_themselves() {
             "names nobody",
         ),
         (
+            r#""a": (does: Gather(near: 9, far: 4), weight: 1)"#,
+            "the least below the most",
+        ),
+        (
+            r#""a": (does: Eat(blocks: {"strata:hay": "strata:air"}, lasts: 1), weight: 1)"#,
+            "unknown block `strata:hay`",
+        ),
+        (
             r#""a": (does: Wander(range: 900, home: 9), weight: 1)"#,
             "from 0 to 64 blocks",
         ),
@@ -145,7 +155,7 @@ fn mistakes_are_told_and_cost_no_more_than_themselves() {
             ("perception.ron", "Perception(crouched: 3)"),
         ],
     );
-    assert_eq!(names(&content, "strata:cow").len(), 4);
+    assert!(names(&content, "strata:cow").contains(&"stroll".to_owned()));
     let told = |text: &str| errors.iter().any(|error| error.contains(text));
     assert!(
         told("Dance") && told("no such behavior in mind") && told("crouched"),

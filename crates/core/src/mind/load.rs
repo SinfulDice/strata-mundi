@@ -1,7 +1,7 @@
 //! Reading `minds/`, `mind_changes/` and `perception.ron`.
 
 use super::{Behavior, Being, Bonds, Brick, Mind, MindChange, MindDef, Perception};
-use crate::content::EntityTypeId;
+use crate::content::{Block, BlockId, EntityTypeId, Registry};
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Ranked, last_file};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +21,7 @@ pub(crate) struct Kinds<'a> {
     /// The mind of each species that has one.
     pub minds: BTreeMap<EntityTypeId, &'a Identifier>,
     pub projectiles: BTreeSet<&'a Identifier>,
+    pub blocks: &'a Registry<BlockId, Block>,
 }
 
 pub(crate) fn load_perception(packs: &PackSet, errors: &mut Vec<PackError>) -> Perception {
@@ -158,8 +159,23 @@ fn unknown_in(brick: &Brick, kinds: &Kinds<'_>) -> Option<String> {
         Brick::Shoot(shot) if !kinds.projectiles.contains(&shot.projectile) => {
             Some(format!("unknown projectile `{}`", shot.projectile))
         }
+        Brick::Eat { blocks, .. } => (blocks.iter())
+            .flat_map(|(eaten, left)| [eaten, left])
+            .find(|id| kinds.blocks.key(id).is_none())
+            .map(|id| format!("unknown block `{id}`")),
         _ => None,
     }
+}
+
+/// `behavior`, its blocks found.
+fn ready(behavior: &Behavior, kinds: &Kinds<'_>) -> Behavior {
+    let mut behavior = behavior.clone();
+    if let Brick::Eat { blocks, menu, .. } = &mut behavior.does {
+        *menu = (blocks.iter())
+            .filter_map(|(eaten, left)| Some((kinds.blocks.key(eaten)?, kinds.blocks.key(left)?)))
+            .collect();
+    }
+    behavior
 }
 
 /// The mind `id` for the species `kind`, without what it names that does not exist.
@@ -219,7 +235,7 @@ pub(crate) fn mind_of(
     }
     let known = |(_, behavior): &(&String, &Behavior)| unknown_in(&behavior.does, kinds).is_none();
     mind.behaviors = (def.behaviors.iter().filter(known))
-        .map(|(name, behavior)| (name.clone(), behavior.clone()))
+        .map(|(name, behavior)| (name.clone(), ready(behavior, kinds)))
         .collect();
     Some(Arc::new(mind))
 }

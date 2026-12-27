@@ -36,6 +36,16 @@ impl Default for Senses {
 }
 
 impl Senses {
+    /// With this share of its sight and hearing.
+    pub fn dulled(self, share: Option<f64>) -> Self {
+        let share = share.unwrap_or(1.0);
+        Self {
+            sight: self.sight * share,
+            hearing: self.hearing * share,
+            ..self
+        }
+    }
+
     pub(super) fn mistake(&self) -> Option<&'static str> {
         let right = (0.0..=64.0).contains(&self.sight)
             && (1.0..=360.0).contains(&self.cone)

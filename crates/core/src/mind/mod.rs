@@ -8,7 +8,7 @@ mod choice;
 mod load;
 mod senses;
 
-pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Shot, Strike, Who};
+pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Shot, Sleep, Strike, Surround, Who};
 pub use choice::{Going, choose};
 pub(crate) use load::{Kinds, check_names, load_minds, load_perception, mind_of};
 pub use senses::{Loudness, Noise, Perception, Senses, in_cone, look_angles};
@@ -127,6 +127,11 @@ impl Mind {
     /// Whether other creatures matter to it, those that struck it aside.
     pub fn notices_others(&self) -> bool {
         self.others.values().any(|bonds| self.is_about_bonds(bonds))
+    }
+
+    /// Whether some behaviour is among its kin.
+    pub fn is_social(&self) -> bool {
+        (self.behaviors.iter()).any(|(_, behavior)| behavior.does.is_social())
     }
 
     fn is_about_bonds(&self, bonds: &Bonds) -> bool {

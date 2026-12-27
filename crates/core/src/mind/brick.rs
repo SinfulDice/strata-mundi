@@ -1,12 +1,16 @@
 //! The bricks behaviours are made of. Distances in blocks, times in seconds.
 
+use crate::content::BlockId;
 use crate::id::Identifier;
 use serde::Deserialize;
+use std::collections::BTreeMap;
 
 /// Seconds, at least and at most: drawn each time.
 pub type Seconds = (f32, f32);
 
 const MAX_DISTANCE: f64 = 64.0;
+/// A shelter is looked for no farther.
+const MAX_SEARCH: f64 = 32.0;
 const MAX_SECONDS: f32 = 600.0;
 const MAX_DAMAGE: f32 = 10_000.0;
 
@@ -45,6 +49,8 @@ pub enum Condition {
     /// Share of its full health.
     HealthBelow(f32),
     HealthAbove(f32),
+    /// Someone struck it, or one of its own, lately.
+    Struck,
 }
 
 /// A blow.
@@ -63,6 +69,42 @@ pub struct Strike {
     /// Share of the push of a player's full blow.
     #[serde(default = "one")]
     pub knockback: f32,
+}
+
+/// Going after someone among one's own, from every side.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Surround {
+    pub whom: Vec<Who>,
+    /// How far around them it goes to its own side, before it closes in.
+    pub radius: f64,
+    /// Closer, it stops.
+    #[serde(default = "beside")]
+    pub near: f64,
+    #[serde(default = "yes")]
+    pub run: bool,
+    /// Seconds it looks around where it lost them.
+    pub search: f32,
+    /// Its kin within this many blocks are told where they are.
+    #[serde(default)]
+    pub call: f64,
+}
+
+/// Lying down, its senses dulled.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sleep {
+    /// Those within `within` who keep it awake, or wake it once seen or heard.
+    #[serde(default)]
+    pub wary: Vec<Who>,
+    #[serde(default = "near")]
+    pub within: f64,
+    /// Share of its sight and hearing left.
+    #[serde(default = "dulled")]
+    pub senses: f64,
+    /// It does not sleep in more light than this (0 to 15).
+    #[serde(default)]
+    pub light: Option<f64>,
 }
 
 /// Something thrown.
@@ -138,6 +180,35 @@ pub enum Brick {
         #[serde(default = "yes")]
         run: bool,
     },
+    /// Comes back `near` the middle of its kin once farther than `far` from it.
+    Gather {
+        near: f64,
+        far: f64,
+        #[serde(default)]
+        run: bool,
+    },
+    /// Steps aside from one of its kin closer than `apart`.
+    Spread {
+        apart: f64,
+    },
+    Surround(Surround),
+    Sleep(Sleep),
+    /// Under the open sky, goes to the nearest place under a roof or a tree, at most
+    /// `range` away; as long as its conditions hold, it then strolls under cover only.
+    Shelter {
+        range: f64,
+        #[serde(default)]
+        run: bool,
+    },
+    /// Eats one of these blocks beside it, which becomes another.
+    Eat {
+        blocks: BTreeMap<Identifier, Identifier>,
+        /// Seconds.
+        lasts: f32,
+        /// `blocks`, once every block is known.
+        #[serde(skip)]
+        menu: BTreeMap<BlockId, BlockId>,
+    },
     Strike(Strike),
     Shoot(Shot),
 }
@@ -152,6 +223,10 @@ fn yes() -> bool {
 
 fn near() -> f64 {
     6.0
+}
+
+fn dulled() -> f64 {
+    0.3
 }
 
 fn beside() -> f64 {
@@ -184,10 +259,20 @@ impl Brick {
             | Self::Flee { whom, .. }
             | Self::Hunt { whom, .. }
             | Self::KeepAway { whom, .. }
+            | Self::Surround(Surround { whom, .. })
+            | Self::Sleep(Sleep { wary: whom, .. })
             | Self::Strike(Strike { whom, .. })
             | Self::Shoot(Shot { whom, .. }) => whom,
-            Self::Wander { .. } | Self::Escape => &[],
+            _ => &[],
         }
+    }
+
+    /// Whether it needs to know where its kin are.
+    pub fn is_social(&self) -> bool {
+        matches!(
+            self,
+            Self::Gather { .. } | Self::Spread { .. } | Self::Surround(_)
+        )
     }
 
     fn mistake(&self) -> Option<&'static str> {
@@ -196,8 +281,16 @@ impl Brick {
         let lasting = |value: f32| (0.0..=MAX_SECONDS).contains(&value);
         let every = |value: f32| value >= 0.1 && lasting(value);
         let harm = |value: f32| (0.0..=MAX_DAMAGE).contains(&value);
-        let nobody = !matches!(self, Self::Rest { .. } | Self::Wander { .. } | Self::Escape)
-            && self.whom().is_empty();
+        let nobody = match self {
+            Self::Follow { whom, .. }
+            | Self::Flee { whom, .. }
+            | Self::Hunt { whom, .. }
+            | Self::KeepAway { whom, .. }
+            | Self::Surround(Surround { whom, .. })
+            | Self::Strike(Strike { whom, .. })
+            | Self::Shoot(Shot { whom, .. }) => whom.is_empty(),
+            _ => false,
+        };
         let right = match self {
             Self::Rest { lasts, within, .. } => is_span(lasts) && blocks(*within),
             Self::Wander { range, home, .. } => some(*range) && some(*home),
@@ -206,6 +299,18 @@ impl Brick {
             Self::Escape => true,
             Self::Hunt { near, search, .. } => blocks(*near) && lasting(*search),
             Self::KeepAway { least, most, .. } => blocks(*least) && some(*most) && least < most,
+            Self::Gather { near, far, .. } => some(*near) && blocks(*far) && near < far,
+            Self::Spread { apart } => some(*apart),
+            Self::Surround(hunt) => {
+                some(hunt.radius) && blocks(hunt.near) && lasting(hunt.search) && blocks(hunt.call)
+            }
+            Self::Sleep(sleep) => {
+                blocks(sleep.within)
+                    && (0.0..=1.0).contains(&sleep.senses)
+                    && (sleep.light).is_none_or(|light| (0.0..=15.0).contains(&light))
+            }
+            Self::Shelter { range, .. } => some(*range) && *range <= MAX_SEARCH,
+            Self::Eat { blocks, lasts, .. } => !blocks.is_empty() && lasting(*lasts),
             Self::Strike(strike) => {
                 harm(strike.damage)
                     && blocks(strike.reach)
@@ -229,7 +334,8 @@ impl Brick {
             (_, false) => Some(
                 "distances from 0 to 64 blocks (the least below the most), times from 0 to \
                  600 seconds, `every` from 0.1 and no shorter than `windup`, speed from 1 to \
-                 100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0",
+                 100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter within 32 blocks, \
+                 something to eat, senses from 0 to 1, light from 0 to 15",
             ),
             _ => None,
         }
@@ -246,7 +352,7 @@ impl Behavior {
             Condition::HealthBelow(share) | Condition::HealthAbove(share) => {
                 (0.0..=1.0).contains(share)
             }
-            Condition::Day | Condition::Night => true,
+            Condition::Day | Condition::Night | Condition::Struck => true,
         };
         if !(self.weight > 0.0 && self.weight <= 100.0) {
             Some("weight above 0, up to 100")

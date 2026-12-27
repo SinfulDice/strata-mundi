@@ -1,10 +1,11 @@
 //! Entity types (`entities/<name>.ron`).
 
+use super::block::Block;
 pub use super::entity_model::ModelBox;
 use super::entity_model::load_models;
 use super::mob::MobDef;
 use super::projectile::ProjectileDef;
-use super::registry::{EntityTypeId, Registry, RigId, TextureId};
+use super::registry::{BlockId, EntityTypeId, Registry, RigId, TextureId};
 use super::textures::TextureLibrary;
 use crate::id::Identifier;
 use crate::mind::{Kinds, Mind, check_names, load_minds, mind_of};
@@ -164,6 +165,7 @@ pub(super) fn load_entities(
     packs: &PackSet,
     textures: &TextureLibrary,
     rigs: &Registry<RigId, Rig>,
+    blocks: &Registry<BlockId, Block>,
     errors: &mut Vec<PackError>,
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
@@ -181,13 +183,16 @@ pub(super) fn load_entities(
             None => errors.push(PackError::invalid(&source, "too many entity types")),
         }
     }
-    give_minds(&mut entities, &minded, packs, errors);
+    give_minds((&mut entities, blocks), &minded, packs, errors);
     entities
 }
 
 /// Once every species is known: minds are about others.
 fn give_minds(
-    entities: &mut Registry<EntityTypeId, EntityType>,
+    (entities, blocks): (
+        &mut Registry<EntityTypeId, EntityType>,
+        &Registry<BlockId, Block>,
+    ),
     minded: &[(EntityTypeId, Identifier, PathBuf)],
     packs: &PackSet,
     errors: &mut Vec<PackError>,
@@ -199,6 +204,7 @@ fn give_minds(
         }
     }
     let kinds = Kinds {
+        blocks,
         species: (entities.iter())
             .filter(|(_, _, entity)| entity.mob.is_some())
             .map(|(kind, id, _)| (id, kind))
