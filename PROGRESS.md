@@ -33,6 +33,10 @@
     - Revue de J4b : les 8 points sont corrigés (D185).
     - Revue de J5a : les 11 points sont corrigés (D187).
 - [ ] J6 — Animaux
+  - [ ] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
+  - [ ] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
+  - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
+  - [ ] J6d — Corrections des revues de J6
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
