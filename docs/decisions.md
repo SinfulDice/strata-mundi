@@ -1619,3 +1619,33 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Noms des comportements non traduits** : ce sont ceux des fichiers du pack, à retrouver tels quels pour les modifier. Le reste (vie, cible) est traduit.
 - **Champ de vue et ouïe d'une seule créature**, celle qu'on regarde : ceux de tout un troupeau seraient illisibles en 800 × 480.
 - Le contour du bloc visé et ces lignes partagent un même dessin de lignes colorées (`render/overlays/lines.rs`).
+
+## D181 — Règles et catégories d'apparition en pack (v0.4, jalon 5a)
+
+- **Deux dossiers** : `creature_spawns/` (qui, où, quand) et `spawn_categories/` (combien, à quel rythme, disparition). Une espèce peut avoir plusieurs règles ; la première dans l'ordre des packs fixe sa catégorie.
+- **Deux façons d'apparaître** : peuplement unique des terres nouvelles, vagues autour du joueur. Les animaux tués ne reviennent que lentement et sous 8 (`refill`), pour qu'une région chassée se vide sans devenir stérile.
+- **Un groupe est entier ou ne vient pas** : `Gather` a besoin de semblables.
+- **Coût borné** : 32 endroits et 8 lumières (`light::glimpse`) par tick, un seul troupeau peuplé par tick.
+- **Hasard tiré de la graine**, du tick et de la colonne, jamais de l'horloge.
+- **`Game::suits` est la seule porte** : le J5b y ajoutera l'éloignement des lumières et des constructions.
+
+## D182 — Peuplement noté dans la sauvegarde (v0.4, jalon 5a)
+
+- La marque « déjà peuplée » est dans le fichier de région de `mobs/`, champ facultatif : le format reste 1.
+- **Une colonne modifiée n'est pas peuplée** : ni camp ni construction envahis. Les anciens mondes reçoivent des animaux sur leurs terres intactes.
+- Un fichier de région illisible compte comme peuplé. Un build plus ancien qui réécrit la région perd les marques : la terre se repeuplerait.
+
+## D183 — Disparition (v0.4, jalon 5a)
+
+- **Seules les catégories avec `vanishes` disparaissent.** Exceptions : les clés `strata:name`, `strata:owner`, `strata:persistent` de `Mob::data` (`Mob::is_kept`), que le J7 remplira.
+- **`misplaced`** : un monstre dont l'endroit est devenu trop clair s'en va, hors de vue et à plus de 24 blocs. Sans cela, la surface gardait environ 30 zombies toute la journée ; il en reste 1 à 5.
+- **40 monstres, un essai toutes les 4 s** au lieu de 50 et 2 s : la nuit se remplit en 3 à 4 minutes au lieu d'une à deux.
+- Limite connue : un monstre du matin resté à moins de 24 blocs ne disparaît pas. Le J8 décidera s'il brûle.
+
+## D184 — Options et réglage des créatures (v0.4, jalon 5a)
+
+- **Deux options de monde** : `monsters` (remontrée à la création) et `creature_spawning`. Aucune n'enlève les créatures présentes.
+- **Réglage `creature_limit`** (0 à 200) : très bas 30, DS 40, bas 50, moyen 70, élevé et ultra 100. Les limites du pack sont réduites en proportion quand leur somme le dépasse. Un fichier de réglages sans cette valeur prend celle de son préréglage : une DS déjà configurée reçoit 40.
+- **Tranquillité à l'arrivée** : pas de vague pendant le chargement, le sommeil, la mort ou en spectateur ; abords du point d'apparition et du camp toujours libres.
+- Le serveur ignore la vue de face (F5) : un monstre peut alors apparaître dans l'image, jamais près.
+- Protocole 26.

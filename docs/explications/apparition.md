@@ -1,0 +1,102 @@
+# Apparition des créatures
+
+## À quoi ça sert
+
+Un monde neuf a déjà ses troupeaux. La nuit et dans les grottes, des monstres surgissent hors de vue. Cette page explique **qui** apparaît, **où**, **quand**, et ce qui fait disparaître ceux qu'on laisse derrière soi.
+
+## Comment ça marche
+
+### Deux façons d'apparaître
+
+```mermaid
+graph TD
+    N[Terrain nouveau chargé] -->|une seule fois| P[Peuplement<br>un troupeau, parfois]
+    T[Toutes les quelques secondes] --> V[Vague<br>un groupe autour du joueur]
+    P --> R{L'endroit convient-il<br>à la règle ?}
+    V --> R
+    R -->|oui| A[Le groupe apparaît]
+    R -->|non| X[Rien, on réessaiera]
+```
+
+- **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (3 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne déjà modifiée (camp de départ, construction) n'est pas peuplée.
+- **Vague** : toutes les 4 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
+
+### Un endroit qui convient
+
+La règle est dans le pack ; le serveur pose les questions les moins coûteuses d'abord :
+
+1. dimension, heure, hauteur, biome ;
+2. le bloc sous les pieds (`on`), ou de l'eau si `habitat: Water` ;
+3. la **place** pour le corps, sans toucher un bloc ni une autre créature ;
+4. ni trop près ni trop loin du joueur, et **pas sous ses yeux** ;
+5. la **lumière**, en dernier : c'est la question la plus chère.
+
+Un endroit non chargé est toujours refusé. Si le groupe ne peut pas atteindre sa taille minimale, personne ne vient : une vache seule n'aurait pas de troupeau.
+
+### Le joueur est laissé tranquille
+
+Aucune vague pendant le chargement et les secondes qui suivent, pendant le sommeil, après la mort ou en spectateur. Les abords du point d'apparition et du réveil au camp restent toujours libres.
+
+### Combien
+
+Chaque **catégorie** a sa limite : 50 animaux, 40 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Il vaut 40 sur le préréglage DS.
+
+### Disparaître
+
+Une catégorie sans `vanishes` ne disparaît jamais : c'est le cas des animaux. Un monstre s'en va :
+
+- aussitôt, au-delà de 112 blocs ;
+- au bout de 40 secondes en moyenne, au-delà de 48 blocs et hors de vue ;
+- au bout de 30 secondes en moyenne s'il ne pourrait plus apparaître là où il est (le jour s'est levé), hors de vue et à plus de 24 blocs.
+
+Une créature **nommée, apprivoisée ou marquée persistante** reste toujours, et ne compte pas dans les limites.
+
+### Même graine, mêmes créatures
+
+Le hasard est tiré de la graine du monde, de l'heure et de la colonne. Deux parties identiques donnent les mêmes créatures, ce qui rend les tests possibles.
+
+## Ajouter une règle
+
+Un fichier dans `creature_spawns/` :
+
+```ron
+CreatureSpawn(
+    creature: "strata:cow",
+    category: "strata:animals",
+    weight: 10,                    // face aux autres règles de la catégorie
+    biomes: ["strata:plains"],     // absent : partout
+    on: ["strata:grass_block"],    // absent : tout bloc plein et opaque
+    light: (9, 15),
+    hours: Day,                    // Any, Day ou Night
+    group: (3, 5),
+    spread: 6,                     // blocs autour du premier
+    distance: (24, 80),            // blocs jusqu'au joueur
+)
+```
+
+Autres champs : `dimensions`, `heights`, `habitat`. Les catégories sont dans `spawn_categories/`. Un nom inconnu ou une valeur impossible donne une erreur au chargement, avec le nom du fichier. Un pack peut remplacer ou retirer chaque règle (voir [Packs](packs.md)).
+
+## Options et réglages
+
+| Où | Nom | Effet |
+|---|---|---|
+| Création du monde, `/gamerule creature_spawning` | Apparition des créatures | Coupée : plus rien n'apparaît seul |
+| Création du monde, `/gamerule monsters` | Monstres | Coupée : aucun monstre n'apparaît ni n'attaque en premier |
+| Options, graphismes | Créatures au plus | De 0 à 200 |
+
+Couper une option n'enlève pas les créatures déjà là.
+
+## Où c'est dans le code
+
+- `crates/core/src/spawning/` : format des règles et des catégories, vérifications au chargement.
+- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `settle.rs` (peuplement), `vanish.rs` (disparition).
+- `crates/server/src/save/mobs.rs` : les colonnes déjà peuplées.
+- `crates/server/benches/spawns.rs` : coût par tick, et nombre de créatures sur trois mondes.
+
+<details><summary>Côté Rust</summary>
+
+- **`Result<Vec<DVec3>, No>`** : chercher une place rend soit la liste des places, soit la raison du refus. `No::Never` et `No::NotNow` disent au peuplement s'il faut oublier la colonne ou la revoir plus tard.
+- **Budget** : une petite structure prêtée en `&mut` à chaque recherche compte les endroits et les lumières regardés. Quand elle est vide, tout s'arrête jusqu'au tick suivant : le coût d'un tick est borné.
+- **`VecDeque`** : une file où l'on ajoute à un bout et retire à l'autre, pour les colonnes en attente.
+
+</details>

@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death, hardcore (read only: chosen at creation), storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, notes), equipment mobility, worn-out items, day/night cycle, liquids, fire and what creatures do to blocks.
+`/gamerule` reads or changes the **world rules** chosen when it was created: hunger, thirst, stamina, temperature, fall damage, how fast hunger and thirst go down, what becomes of the belongings at death, hardcore (read only: chosen at creation), storage magnets, how long items stay on the ground, knowledge to discover (recipes, statistics, notes), equipment mobility, worn-out items, day/night cycle, liquids, fire, creatures appearing, monsters and what creatures do to blocks.
 
 ## Syntax
 
@@ -15,6 +15,8 @@ Yes/no rules take `true` or `false` (`on` and `off` work too). `on_death` takes 
 - `/gamerule on_death keep`: everything is kept at death.
 - `/gamerule hunger false`: no more hunger.
 - `/gamerule item_lifetime 0`: items on the ground never vanish.
+- `/gamerule monsters false`: no monster appears or attacks first any more; those already there stay.
+- `/gamerule creature_spawning false`: no creature appears by itself any more.
 - `/gamerule creatures_change_blocks false`: animals graze without harming the grass.
 - `/gamerule discover_recipes false`: every recipe is known.
 

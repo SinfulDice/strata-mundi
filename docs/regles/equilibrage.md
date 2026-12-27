@@ -592,6 +592,20 @@ Accroupi, on est vu à 60 % de la distance. Lumière de plein jour pour l'œil :
 
 Flèche (`entities/arrow.ron`) : demi-gravité, 10 % de vitesse perdue par seconde, 8 s de vol, 5 s plantée, 60 % du recul. Vitesse et dégâts viennent du tireur ; aucune espèce du jeu ne tire encore.
 
+### Apparition (`creature_spawns/`, `spawn_categories/`)
+
+| Valeur | Vache | Zombie |
+|---|---|---|
+| Où | plaines, prairie fleurie, forêts, savane, montagnes, sur l'herbe | partout, sur un bloc plein |
+| Lumière, heure | 9 à 15, le jour | 0 à 5, à toute heure |
+| Groupe, écart | 3 à 5, 6 blocs | 1 à 3, 5 blocs |
+| Distance au joueur | 24 à 80 blocs | 24 à 72 blocs |
+| Limite de la catégorie | 50 | 40 |
+| Rythme | terres nouvelles : 3 % des colonnes ; ensuite un essai toutes les 30 s, sous 8 animaux | un essai toutes les 4 s |
+| Disparition | jamais | au-delà de 112 blocs ; 40 s en moyenne au-delà de 48 ; 30 s en moyenne si l'endroit est devenu trop clair |
+
+Mesuré sur trois mondes (distance de vue 8, joueur immobile) : 3 à 18 vaches au départ ; 14 à 22 monstres après une minute de nuit, 35 à 40 après quatre, dont 22 à 27 dehors ; de jour, 1 à 5 dehors après deux minutes, le reste dans les grottes. Une torche tient les zombies à environ 8 blocs.
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 Résultats : [`rapport.md`](../equilibrage/rapport.md) et les CSV de `docs/equilibrage/` ; mode d'emploi : [`outils-equilibrage.md`](../explications/outils-equilibrage.md).
