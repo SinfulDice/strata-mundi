@@ -61,9 +61,7 @@ impl Game {
         (hides, loader): (bool, &ColumnLoader),
     ) -> bool {
         let Some(at) = plan.place else {
-            plan.place = self
-                .stroll(me, range, home, loader)
-                .filter(|&at| !hides || self.is_covered(at, loader));
+            plan.place = self.stroll(me, range, home, (hides, loader));
             plan.until = Some(self.tick + ticks(LONGEST));
             if let Some(at) = plan.place {
                 self.mob_go(me.entity, Aim::Place { at, within: 1.0 }, run);
@@ -78,13 +76,14 @@ impl Game {
         !on_its_way || plan.until.is_some_and(|until| self.tick >= until)
     }
 
-    /// A place to go to, at most `range` away, nearer its home when it is far from it.
+    /// A place to go to, at most `range` away, nearer its home when it is far from it, under
+    /// cover if it hides.
     pub(super) fn stroll(
         &self,
         me: &Me,
         range: f64,
         (home, around): (DVec3, f64),
-        loader: &ColumnLoader,
+        (hides, loader): (bool, &ColumnLoader),
     ) -> Option<DVec3> {
         let mut chance = self.chance(me.entity, 4);
         let feet = me.body.position;
@@ -96,6 +95,7 @@ impl Game {
                 at = feet + (home - feet).with_y(0.0).clamp_length_max(range) * unit().abs();
             }
             self.place_near(me, at + DVec3::Y * offset.y.clamp(-3.0, 3.0), loader)
+                .filter(|&at| !hides || self.is_covered(at, loader))
         })
     }
 

@@ -105,6 +105,41 @@ impl Wilds {
         self.game.spawning_tick(&mut self.loader);
     }
 
+    /// Seconds each monster there from the first to the last of `ticks` stood still at the
+    /// longest, sorted; those who hold the player are left out.
+    pub fn stillness(&mut self, ticks: u32) -> Vec<f32> {
+        const MOVED: f64 = 0.5;
+        const HELD: f64 = 4.0;
+        let start = self.game.ecs.mobs.iter();
+        let mut watched: Vec<(Entity, DVec3, u32, u32)> = start
+            .filter(|(_, mob)| mob.kind == self.monster)
+            .filter_map(|(entity, _)| Some((entity, self.place(entity)?, 0, 0)))
+            .collect();
+        for _ in 0..ticks {
+            self.live();
+            let player = self.place(self.game.player).unwrap_or_default();
+            watched.retain(|&(entity, ..)| {
+                (self.place(entity)).is_some_and(|at| at.distance(player) > HELD)
+            });
+            for (entity, from, now, longest) in &mut watched {
+                let at = self.place(*entity).unwrap_or(*from);
+                *now += 1;
+                if at.distance(*from) > MOVED {
+                    (*from, *now) = (at, 0);
+                }
+                *longest = (*longest).max(*now);
+            }
+        }
+        let longest = watched.iter().map(|&(.., longest)| longest as f32 / 20.0);
+        let mut longest: Vec<f32> = longest.collect();
+        longest.sort_by(f32::total_cmp);
+        longest
+    }
+
+    fn place(&self, entity: Entity) -> Option<DVec3> {
+        self.game.ecs.bodies.get(entity).map(|body| body.position)
+    }
+
     /// Takes every monster away.
     pub fn clear(&mut self) {
         let monsters = self.game.ecs.mobs.iter();

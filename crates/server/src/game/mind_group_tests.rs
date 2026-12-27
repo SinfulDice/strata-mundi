@@ -17,7 +17,7 @@ const PACK: [&str; 3] = [
     "(does: Rest(lasts: (60, 60)), weight: 10)",
 ];
 
-fn pack(player: [f64; 3]) -> World {
+pub(super) fn pack(player: [f64; 3]) -> World {
     let mut w = field_with(|content| {
         give_mind(content, "strata:cow", &PACK);
         let cow = content.entities.key(&"strata:cow".parse().unwrap());
@@ -33,7 +33,7 @@ fn pack(player: [f64; 3]) -> World {
     w
 }
 
-fn place(w: &World, mob: Entity) -> DVec3 {
+pub(super) fn place(w: &World, mob: Entity) -> DVec3 {
     body(w, mob).position
 }
 

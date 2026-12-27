@@ -22,10 +22,13 @@ pub struct Thoughts {
     /// Its nearest kin, and the tick they are counted again.
     pub kin: Vec<Entity>,
     pub count_next: u64,
+    /// The middle of its kin when it found no way to them, and until when it lets them be.
+    pub cut_off: Option<(DVec3, u64)>,
     /// The share of its senses left while it sleeps.
     pub asleep: Option<f64>,
     /// Whether it is under the open sky, while that matters to it.
     pub exposed: Option<Sky>,
+    pub search: Search,
     /// Sent somewhere by an order: it decides nothing until let go.
     pub ordered: bool,
 }
@@ -36,6 +39,19 @@ pub struct Sky {
     pub cell: DVec3,
     pub tick: u64,
     pub open: bool,
+}
+
+/// Looking for a place under cover, while it does something else.
+#[derive(Debug, Clone, Default)]
+pub struct Search {
+    /// Where it began, and how many places it looked at since.
+    pub from: Option<DVec3>,
+    pub count: usize,
+    pub found: Option<DVec3>,
+    /// A place it could not get to.
+    pub avoid: Option<DVec3>,
+    /// Nothing around: not again before this tick.
+    pub next: u64,
 }
 
 /// A behaviour going on.
@@ -57,10 +73,8 @@ pub struct Plan {
     pub look: Option<[f32; 2]>,
     /// The blow or the shot under way: when it lands, and on whom.
     pub swing: Option<(u64, Entity)>,
-    /// How many places it looked at.
-    pub count: usize,
-    /// A place it could not get to.
-    pub avoid: Option<DVec3>,
+    /// Until when it hunts straight on, its side of the quarry being out of reach.
+    pub straight_until: u64,
     pub bite: Option<Bite>,
 }
 

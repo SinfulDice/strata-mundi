@@ -136,9 +136,11 @@ fn without_any_shelter_it_goes_about_its_business() {
     let mut looked = 0;
     for _ in 0..600 {
         wait(&mut w, 1);
-        looked += u32::from(doing(&w, zombie) == "shade");
+        assert_ne!(doing(&w, zombie), "shade", "it knows of none");
+        looked = looked.max(thoughts(&w, zombie).search.count);
     }
-    assert!((1..300).contains(&looked), "{looked}");
+    assert!(looked > 700, "{looked} places");
+    assert!(thoughts(&w, zombie).search.next > 0, "it lets it be");
 }
 
 #[test]

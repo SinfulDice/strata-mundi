@@ -44,7 +44,8 @@ impl Game {
         let Some(peril) = me.peril else {
             return true;
         };
-        let looks = self.tick >= plan.next;
+        // Without its turn, it goes on as it was.
+        let looks = self.tick >= plan.next && self.searches.refuge(me.entity);
         if looks {
             let way = self.refuge(me, peril, loader);
             plan.place = way.last().map(middle);

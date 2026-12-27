@@ -10,6 +10,19 @@ use strata_server::spawn_bench::Wilds;
 const WAVE: u64 = 80;
 const MINUTE: u32 = 1200;
 
+/// How long monsters stand still at the longest in half a minute.
+fn stillness(wilds: &mut Wilds) -> String {
+    let all = wilds.stillness(MINUTE / 2);
+    let at = |share: f32| all.get((all.len() as f32 * share) as usize).copied();
+    let longest = all.last().copied();
+    format!(
+        "{} monsters, still for {:?} s (median), {:?} s (one in ten), {longest:?} s (longest)",
+        all.len(),
+        at(0.5),
+        at(0.9)
+    )
+}
+
 #[allow(clippy::expect_used)]
 fn spawns(criterion: &mut Criterion) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
@@ -19,9 +32,16 @@ fn spawns(criterion: &mut Criterion) {
         println!("seed {seed}: {:?}", wilds.census());
         for night in [true, false] {
             wilds.set_night(night);
+            if !night {
+                (0..MINUTE / 2).for_each(|_| wilds.live());
+                println!("by day {}", stillness(&mut wilds));
+            }
             for minute in 1..=6 {
                 (0..MINUTE).for_each(|_| wilds.live());
                 println!("night {night}, minute {minute}: {:?}", wilds.census());
+            }
+            if night {
+                println!("by night {}", stillness(&mut wilds));
             }
         }
     }

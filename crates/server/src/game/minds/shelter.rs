@@ -2,17 +2,19 @@
 //! on, a few at each thought and a limited number in a tick, all creatures together.
 
 use super::{Game, Me};
-use crate::ecs::{Aim, Plan, Sky, Thoughts, Travel};
+use crate::ecs::{Aim, Search, Sky, Thoughts, Travel};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use std::sync::LazyLock;
 use strata_core::content::BlockId;
 use strata_core::coords::{BlockPos, SECTION_SIZE};
-use strata_core::mind::{Brick, Mind};
+use strata_core::mind::{Brick, Mind, Seconds};
 
 /// Places looked at in a thought, and in a tick.
 const PER_THOUGHT: u32 = 16;
 pub(super) const PER_TICK: u32 = 64;
+/// Seconds before it looks again where there was none.
+const AGAIN: Seconds = (20.0, 40.0);
 /// Ticks before it looks at the sky above the same place again.
 const SKY_EVERY: u64 = 20;
 /// Farthest place looked at (`Shelter` allows no more), in blocks.
@@ -35,21 +37,24 @@ static AROUND: LazyLock<Vec<(i32, i32)>> = LazyLock::new(|| {
 
 impl Game {
     /// Keeps `thoughts.exposed` right while one of its behaviours fears the open sky.
+    /// Under it, a shelter is looked for.
     pub(super) fn feel_the_sky(
-        &self,
+        &mut self,
         me: &Me,
         mind: &Mind,
         thoughts: &mut Thoughts,
         loader: &ColumnLoader,
     ) {
-        let hides = (mind.behaviors.iter()).any(|(_, behavior)| {
-            matches!(behavior.does, Brick::Shelter { .. })
-                && self.allows(me, mind, thoughts, behavior)
+        let hides = (mind.behaviors.iter()).find_map(|(_, behavior)| match behavior.does {
+            Brick::Shelter { range, .. } => {
+                (self.allows(me, mind, thoughts, behavior)).then_some(range)
+            }
+            _ => None,
         });
-        if !hides {
-            thoughts.exposed = None;
+        let Some(range) = hides else {
+            (thoughts.exposed, thoughts.search) = (None, Search::default());
             return;
-        }
+        };
         let cell = me.body.position.floor();
         let known = (thoughts.exposed)
             .filter(|sky| sky.cell == cell && self.tick.saturating_sub(sky.tick) < SKY_EVERY);
@@ -59,6 +64,11 @@ impl Game {
                 tick: self.tick,
                 open: !self.is_covered(cell, loader),
             });
+        }
+        if thoughts.exposed.is_some_and(|sky| sky.open) {
+            self.seek_shelter(me, &mut thoughts.search, range, loader);
+        } else {
+            thoughts.search = Search::default();
         }
     }
 
@@ -84,48 +94,53 @@ impl Game {
             })
     }
 
-    /// Whether it gives up; it no longer makes sense once under cover.
-    pub(super) fn take_shelter(
-        &mut self,
-        me: &Me,
-        plan: &mut Plan,
-        (range, run): (f64, bool),
-        loader: &ColumnLoader,
-    ) -> bool {
-        if let Some(at) = plan.place {
-            self.mob_go(me.entity, Aim::Place { at, within: 0.4 }, run);
-            let travel = self.mob_travel(me.entity);
-            if !matches!(travel, Travel::Searching | Travel::Going) {
-                // Someone took it, or there is no way: another, elsewhere.
-                (plan.place, plan.avoid) = (None, Some(at));
-                self.mob_stop(me.entity);
-            }
-            return false;
+    /// Looks at a few more places, whatever it is doing.
+    fn seek_shelter(&mut self, me: &Me, search: &mut Search, range: f64, loader: &ColumnLoader) {
+        if search.found.is_some() || self.tick < search.next {
+            return;
         }
+        let from = *(search.from).get_or_insert(me.body.position);
         for _ in 0..PER_THOUGHT {
-            if self.shelters_left == 0 {
-                return false;
+            if !self.searches.shelter(me.entity) {
+                return;
             }
-            let next = AROUND.get(plan.count).copied();
+            let next = AROUND.get(search.count).copied();
             let Some((x, z)) = next.filter(|(x, z)| f64::from(x * x + z * z) <= range * range)
             else {
-                return true;
+                let next = self.tick + self.draw(me.entity, 6, AGAIN);
+                *search = Search {
+                    next,
+                    ..Search::default()
+                };
+                return;
             };
-            plan.count += 1;
-            self.shelters_left -= 1;
-            let beside = me.body.position + DVec3::new(x.into(), 0.0, z.into());
-            if (plan.avoid).is_some_and(|failed| (beside - failed).with_y(0.0).length() < ELSEWHERE)
-            {
+            search.count += 1;
+            let beside = from + DVec3::new(x.into(), 0.0, z.into());
+            let avoided = |failed: DVec3| (beside - failed).with_y(0.0).length() < ELSEWHERE;
+            if search.avoid.is_some_and(avoided) {
                 continue;
             }
-            let place = (self.place_near(me, beside, loader))
+            search.found = (self.place_near(me, beside, loader))
                 .filter(|&at| self.is_covered(at, loader) && !self.is_taken(me, at));
-            if place.is_some() {
-                plan.place = place;
-                return false;
+            if search.found.is_some() {
+                return;
             }
         }
-        false
+    }
+
+    /// Goes where it found a shelter; it no longer makes sense once under cover.
+    pub(super) fn take_shelter(&mut self, me: &Me, thoughts: &mut Thoughts, run: bool) -> bool {
+        let Some(at) = thoughts.search.found else {
+            return true;
+        };
+        self.mob_go(me.entity, Aim::Place { at, within: 0.4 }, run);
+        let travel = self.mob_travel(me.entity);
+        let over = !matches!(travel, Travel::Searching | Travel::Going);
+        if over {
+            // Someone took it, or there is no way: another, elsewhere.
+            (thoughts.search.found, thoughts.search.avoid) = (None, Some(at));
+        }
+        over
     }
 
     fn is_taken(&self, me: &Me, at: DVec3) -> bool {

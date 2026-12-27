@@ -24,7 +24,7 @@ impl Game {
                 whom, near, far, ..
             } => {
                 let limit = if goes_on { *near } else { *far };
-                nearest(whom).is_some_and(|known| me.away_from(known.at) > limit)
+                nearest(whom).is_some_and(|known| me.way_from(known.at) > limit)
             }
             Brick::Flee { whom, distance, .. } => {
                 let limit = distance * if goes_on { 1.0 } else { 0.6 };
@@ -38,12 +38,16 @@ impl Game {
             }
             Brick::Gather { near, far, .. } => {
                 let limit = if goes_on { *near } else { *far };
-                (self.middle_of_kin(thoughts)).is_some_and(|middle| me.away_from(middle) > limit)
+                (self.middle_of_kin(thoughts)).is_some_and(|middle| {
+                    me.way_from(middle) > limit && !self.is_cut_off(thoughts, middle)
+                })
             }
             Brick::Spread { apart } => goes_on || self.too_close(me, thoughts, *apart).is_some(),
             Brick::Surround(hunt) => self.quarry(me, mind, thoughts, &hunt.whom).is_some(),
             Brick::Sleep(sleep) => self.may_sleep(me, mind, thoughts, sleep),
-            Brick::Shelter { .. } => thoughts.exposed.is_some_and(|sky| sky.open),
+            Brick::Shelter { .. } => {
+                thoughts.exposed.is_some_and(|sky| sky.open) && thoughts.search.found.is_some()
+            }
             Brick::Eat { .. } => me.body.on_ground,
             Brick::Strike(strike) => {
                 swings()
@@ -133,7 +137,7 @@ impl Game {
                 over
             }
             Brick::Sleep(sleep) => self.sleep(me, thoughts, plan, sleep, loader),
-            Brick::Shelter { range, run } => self.take_shelter(me, plan, (*range, *run), loader),
+            Brick::Shelter { run, .. } => self.take_shelter(me, thoughts, *run),
             Brick::Eat { menu, lasts, .. } => self.graze(me, plan, (menu, *lasts), loader),
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();

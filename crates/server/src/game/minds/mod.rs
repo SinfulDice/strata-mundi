@@ -16,6 +16,7 @@ mod herd;
 mod light;
 mod noises;
 mod perceive;
+mod searches;
 mod shelter;
 mod sleep;
 mod whom;
@@ -25,6 +26,7 @@ pub use graze::Bite;
 pub use light::Glimpses;
 pub use noises::Noises;
 pub(in crate::game) use perceive::{MobGrid, within};
+pub use searches::Searches;
 
 use super::Game;
 use crate::clock::TICKS_PER_SECOND;
@@ -33,6 +35,7 @@ use crate::loader::ColumnLoader;
 use glam::DVec3;
 use perceive::Rays;
 use std::sync::Arc;
+use strata_core::content::Movement;
 use strata_core::coords::{BlockPos, SECTION_SIZE};
 use strata_core::mind::{Behavior, Channel, Condition, Going, Mind, Seconds, Senses, choose};
 use strata_core::physics::Body;
@@ -57,11 +60,26 @@ struct Me {
     peril: Option<Peril>,
     /// Those of its species, duller asleep.
     senses: Senses,
+    /// Who its legs were after until now.
+    after: Option<Entity>,
+    /// Moves up and down as it likes: heights count in distances.
+    free: bool,
 }
 
 impl Me {
     fn away_from(&self, place: DVec3) -> f64 {
         self.body.position.distance(place)
+    }
+
+    /// The distance left to go, as ways measure it: on the ground, along it.
+    fn way_from(&self, place: DVec3) -> f64 {
+        let offset = place - self.body.position;
+        if self.free {
+            offset
+        } else {
+            offset.with_y(0.0)
+        }
+        .length()
     }
 }
 
@@ -76,18 +94,18 @@ impl Game {
             return;
         }
         let mut thinkers = self.thinkers();
-        // Who had no turn to look comes first.
+        // Who had no turn to look or to search comes first.
         thinkers.sort_unstable();
         let turn = usize::from(!self.tick.is_multiple_of(2));
         let first = (self.unseeing[turn].take())
             .and_then(|entity| thinkers.iter().position(|&thinker| thinker >= entity));
         thinkers.rotate_left(first.unwrap_or(0));
         let mut rays = Rays::default();
-        self.shelters_left = shelter::PER_TICK;
+        self.searches = Searches::of_a_tick();
         for entity in thinkers {
             self.think(entity, loader, &mut rays);
         }
-        self.unseeing[turn] = rays.refused;
+        self.unseeing[turn] = rays.refused.or(self.searches.refused());
         self.noises.fade(self.tick);
         self.forget_glimpses();
     }
@@ -133,6 +151,8 @@ impl Game {
         self.count_kin(&me, &mind, &mut thoughts, rays);
         self.feel_the_sky(&me, &mind, &mut thoughts, loader);
         for channel in Channel::ALL {
+            let moves = thoughts.moves.as_ref();
+            me.after = moves.and_then(|doing| doing.plan.whom);
             self.decide(&me, &mind, &mut thoughts, channel);
             self.go_on(&me, &mind, &mut thoughts, channel, loader);
         }
@@ -151,6 +171,8 @@ impl Game {
             health: health.current / health.max.max(1.0),
             peril: mob.peril,
             senses: Senses::default(),
+            after: None,
+            free: (self.mob_def(entity)).is_some_and(|def| def.movement != Movement::Land),
         })
     }
 

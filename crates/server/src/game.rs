@@ -223,7 +223,7 @@ pub struct Game {
     watch: Option<mobs::Watch>,
     /// World option: cheating commands may be used.
     commands_allowed: bool,
-    /// Creatures decide what they do (off to watch their bodies alone).
+    /// Creatures decide what they do.
     pub(crate) thinking: bool,
     /// World option: monsters appear, and creatures attack the player first.
     monsters: bool,
@@ -234,12 +234,12 @@ pub struct Game {
     settled_from: u64,
     /// World option: creatures may change blocks (grazing).
     creatures_change_blocks: bool,
-    /// Blocks eaten in this tick, and places for a shelter still looked at in it.
+    /// Blocks eaten in this tick.
     bites: Vec<minds::Bite>,
-    shelters_left: u32,
+    searches: minds::Searches,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
-    /// The first creature that had no line of sight left, on even then odd ticks.
+    /// The first creature refused a look or a search, on even then odd ticks.
     unseeing: [Option<Entity>; 2],
 }
 
@@ -324,6 +324,8 @@ mod joinery_tests;
 mod knowledge_tests;
 #[cfg(test)]
 mod looks_tests;
+#[cfg(test)]
+mod mind_crowd_tests;
 #[cfg(test)]
 mod mind_edge_tests;
 #[cfg(test)]

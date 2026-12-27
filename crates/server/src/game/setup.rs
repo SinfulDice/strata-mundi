@@ -98,7 +98,7 @@ impl Game {
             settled_from: 0,
             creatures_change_blocks: true,
             bites: Vec::new(),
-            shelters_left: 0,
+            searches: Default::default(),
             noises: Default::default(),
             glimpses: Default::default(),
             unseeing: [None; 2],

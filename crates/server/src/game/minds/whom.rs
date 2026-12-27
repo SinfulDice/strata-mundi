@@ -105,10 +105,9 @@ impl Game {
         thoughts: &'a Thoughts,
         wanted: impl Fn(&Known) -> bool,
     ) -> Option<&'a Known> {
-        let current = thoughts.moves.as_ref().and_then(|doing| doing.plan.whom);
         let rank = |known: &Known| {
             let hidden = if known.visible { 0.0 } else { HIDDEN };
-            let loyal = if current == Some(known.entity) {
+            let loyal = if me.after == Some(known.entity) {
                 LOYALTY
             } else {
                 0.0

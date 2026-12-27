@@ -15,6 +15,12 @@ const COMPANY: usize = 7;
 const COUNTED_EVERY: u64 = 20;
 /// Room taken beyond the distance asked for, so that two do not step aside for ever.
 const ROOM: f64 = 1.0;
+/// Its kin out of reach, it lets them be this long, in ticks, unless they come this near
+/// or go this far, in blocks.
+const CUT_OFF: u64 = 1200;
+const MOVED: f64 = 4.0;
+/// Its side of the quarry out of reach, it hunts straight on this long, in ticks.
+const HEMMED_IN: u64 = 100;
 /// Ticks between two calls to its kin.
 const CALLS_EVERY: u64 = 10;
 /// Farther than this from its side of the quarry, in radians, it goes around; it closes in
@@ -46,7 +52,9 @@ impl Game {
         if self.tick < thoughts.count_next || !mind.is_social() {
             return;
         }
-        thoughts.count_next = self.tick + COUNTED_EVERY;
+        // Each in its own tick.
+        let turn = (self.tick + me.entity.index() as u64) % COUNTED_EVERY;
+        thoughts.count_next = self.tick + COUNTED_EVERY - turn;
         let feet = me.body.position;
         let mut near: Vec<(f64, Entity)> = within(rays.grid(self), (feet - REACH, feet + REACH))
             .filter(|&entity| entity != me.entity && self.bonds(mind, entity).kin)
@@ -80,10 +88,17 @@ impl Game {
         // From now on it strolls around where they are.
         thoughts.home = None;
         self.mob_go(me.entity, Aim::Place { at, within: near }, run);
-        matches!(
-            self.mob_travel(me.entity),
-            Travel::Partial | Travel::Blocked
-        )
+        let travel = self.mob_travel(me.entity);
+        if matches!(travel, Travel::Partial | Travel::Blocked) {
+            thoughts.cut_off = Some((at, self.tick + CUT_OFF));
+        }
+        !matches!(travel, Travel::Searching | Travel::Going)
+    }
+
+    /// Whether it lately found no way to its kin, who are still there.
+    pub(super) fn is_cut_off(&self, thoughts: &Thoughts, middle: DVec3) -> bool {
+        (thoughts.cut_off)
+            .is_some_and(|(at, until)| self.tick < until && at.distance(middle) < MOVED)
     }
 
     /// The nearest of its kin closer than `apart`.
@@ -144,11 +159,12 @@ impl Game {
         angles.extend(others.filter_map(|&kin| Some(angle(self.place_of(kin)?))));
         let aside = wrapped(side(&angles) - angles[0]);
         let limit = if plan.place.is_some() { BESIDE } else { ASIDE };
-        let stuck = matches!(
-            self.mob_travel(me.entity),
-            Travel::Partial | Travel::Blocked
-        );
-        if angles.len() < 2 || aside.abs() < limit || stuck {
+        let travel = self.mob_travel(me.entity);
+        if plan.place.is_some() && matches!(travel, Travel::Partial | Travel::Blocked) {
+            plan.straight_until = self.tick + HEMMED_IN;
+        }
+        let straight = self.tick < plan.straight_until;
+        if angles.len() < 2 || aside.abs() < limit || straight {
             plan.place = None;
             let next = plan.next;
             let over = self.hunt(me, plan, quarry, alone);
