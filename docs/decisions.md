@@ -1649,3 +1649,18 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Tranquillité à l'arrivée** : pas de vague pendant le chargement, le sommeil, la mort ou en spectateur ; abords du point d'apparition et du camp toujours libres.
 - Le serveur ignore la vue de face (F5) : un monstre peut alors apparaître dans l'image, jamais près.
 - Protocole 26.
+
+## D185 — Créatures qui ne peuvent pas (v0.4, jalon 5c)
+
+- **Renoncer un temps** plutôt que recommencer sans cesse. `Gather` sans chemin : une minute, ou jusqu'à ce que les siens aient bougé de 4 blocs. `Surround` sans accès à sa place : 5 secondes de poursuite directe.
+- **Distances à plat** pour les créatures au sol, comme les trajets : une marche entre deux vaches les figeait, l'une se croyant arrivée et trop loin à la fois.
+- **La recherche d'abri n'est plus un comportement** : elle avance pendant que la créature flâne, et `Shelter` n'a de sens qu'une fois l'endroit trouvé. Avant, 92 zombies sur 100 restaient plantés 10 secondes au lever du jour.
+- **Budgets partagés** (`minds/searches.rs`) : 64 cases d'abri et 8 sorties de danger par tick. Le premier refusé passe en tête au tick suivant, comme pour les lignes de vue. Une sortie coûte 0,03 ms, 0,2 au pire.
+- **Pause du zombie entre deux promenades** : 3 à 8 s au lieu de 5 à 15. Immobilité la plus longue en 30 s, médiane de trois mondes : 8 à 13 s le jour (15 à 17 avant), 8 à 11 s la nuit (12 à 13 avant). Un sur dix reste encore 18 à 30 s : sous un arbre ou dans une petite grotte, il a peu d'endroits où aller.
+- **`LOYALTY`** (garder sa proie si une autre n'est pas nettement plus proche) s'applique enfin aux déplacements.
+
+## D186 — Attente avant une scène de mesure (v0.4, jalon 5c)
+
+- **La caméra attend à la première image clé**, dès que le point d'apparition est connu. Elle attendait en (0, 0, 0) : en profil DS (4 sections de haut), le sol n'était donc pas maillé avant la mesure, qui en payait le prix.
+- **Le repos complet reste exigé** : il arrive toujours (6 à 9 minutes en rendu logiciel, distance de vue 16). Partir plus tôt mêlerait le chargement à la mesure.
+- La progression est écrite dans le journal toutes les 10 secondes.

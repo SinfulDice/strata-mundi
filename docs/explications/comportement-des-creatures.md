@@ -60,16 +60,16 @@ Ce qui n'est plus vu reste connu `memory` secondes, à la dernière place. Un ch
 
 ### Vivre en troupeau, chasser en meute
 
-Personne ne mène un troupeau. Une vache regarde le milieu de ses 7 voisines les plus proches : à plus de `far` blocs elle les rejoint, à moins de `near` elle s'arrête (`Gather`). Trop serrée contre une autre, elle fait un pas de côté (`Spread`). Les deux distances sont éloignées l'une de l'autre, donc elle n'hésite pas entre les deux.
+Personne ne mène un troupeau. Une vache regarde le milieu de ses 7 voisines les plus proches : à plus de `far` blocs elle les rejoint, à moins de `near` elle s'arrête (`Gather`). Trop serrée contre une autre, elle fait un pas de côté (`Spread`). Les deux distances sont éloignées l'une de l'autre, donc elle n'hésite pas entre les deux. Si une clôture l'empêche de rejoindre les autres, elle y renonce une minute et vit sa vie.
 
 Quand on en frappe une, `rally` prévient les autres : toutes fuient, puis `Gather` les rassemble.
 
-Une meute utilise `Surround` : chacun prend un côté différent de la proie et ne se rapproche qu'une fois près de sa place.
+Une meute utilise `Surround` : chacun prend un côté différent de la proie et ne se rapproche qu'une fois près de sa place. Dans un couloir, où cette place est dans le mur, il va droit sur la proie.
 
 ### Dormir, s'abriter, brouter
 
 - **Dormir** (`Sleep`) : allongée, la créature perçoit moins et pense moins souvent. Elle se réveille si quelqu'un qu'elle surveille approche, si on la frappe, s'il fait clair ou quand la nuit finit.
-- **S'abriter** (`Shelter`) : elle cherche autour d'elle un endroit avec un bloc opaque au-dessus, quelques cases à chaque pensée. Si elle n'en trouve pas, elle fait autre chose.
+- **S'abriter** (`Shelter`) : elle cherche autour d'elle un endroit avec un bloc opaque au-dessus, quelques cases à chaque pensée, tout en continuant ce qu'elle faisait. Elle n'y va qu'une fois l'endroit trouvé. S'il n'y en a pas, elle recommence 20 à 40 secondes plus tard.
 - **Brouter** (`Eat`) : elle mange une plante ou le sol, qui devient un autre bloc. L'option de monde « Les créatures changent les blocs » coupe l'effet sur le monde.
 
 ### Coup et projectile
@@ -80,7 +80,7 @@ Un coup se montre d'abord (`windup`) : le joueur a le temps de reculer. Il ne to
 
 - Près du joueur, on pense tous les 2 ticks, chacun son tour ; plus loin, tous les 10 ; au-delà, on dort.
 - 48 lignes de vue par tick au plus, toutes créatures réunies. Celle qui n'a pas eu la sienne passe en premier la fois suivante.
-- Les siens sont recomptés une fois par seconde, sans ligne de vue ; l'abri se cherche sur 64 cases par tick au plus ; une créature endormie pense tous les 10 ticks.
+- Les siens sont recomptés une fois par seconde, sans ligne de vue ; l'abri se cherche sur 64 cases par tick au plus, la sortie de la lave 8 fois par tick au plus. Celle qui n'a pas eu son tour passe en premier la fois suivante ; une créature endormie pense tous les 10 ticks.
 - Le hasard vient de la graine du monde, du tick et de la créature : le même monde vit deux fois la même chose.
 
 ## Voir ce qu'elles pensent : F3 + I
@@ -137,6 +137,7 @@ Une erreur dans un comportement est signalée avec le nom du fichier et du compo
 
 - `crates/core/src/mind/` : briques, choix, sens, lecture des packs (testé sans monde).
 - `crates/server/src/game/minds/` : perception, puis une page par famille de briques.
+- `crates/server/src/game/minds/searches.rs` : ce que toutes ensemble peuvent chercher en un tick.
 - `crates/server/src/game/projectiles.rs` : ce qui vole.
 - `crates/server/src/game/mobs/debug.rs` et `crates/client/src/creature_watch.rs` : la vue F3 + I.
-- Tests : `mind_tests.rs`, `mind_fight_tests.rs`, `mind_edge_tests.rs`, `mind_group_tests.rs`, `mind_needs_tests.rs`, `projectile_tests.rs`.
+- Tests : `mind_tests.rs`, `mind_fight_tests.rs`, `mind_edge_tests.rs`, `mind_group_tests.rs`, `mind_needs_tests.rs`, `mind_crowd_tests.rs`, `projectile_tests.rs`.
