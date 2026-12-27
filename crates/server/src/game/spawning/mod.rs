@@ -6,6 +6,7 @@
 //! Everything is drawn from the seed of the world, the tick or the column: the same world
 //! goes the same way. The places and the lights looked at in a tick are counted (`Budget`).
 
+mod homes;
 mod place;
 mod settle;
 mod vanish;
@@ -62,6 +63,10 @@ pub struct Population {
     allowed: bool,
     /// Setting: the most of them, all categories together.
     most: u32,
+    /// World option: how much more dangerous it is far from lights and buildings (1: as the
+    /// packs say).
+    danger: f32,
+    homes: homes::Homes,
     /// New land that may get its group, looked at in turn, and the tick each came.
     unsettled: VecDeque<ColumnPos>,
     came: HashMap<ColumnPos, u64>,
@@ -75,6 +80,8 @@ impl Default for Population {
         Self {
             allowed: true,
             most: MAX_CREATURE_LIMIT,
+            danger: 1.0,
+            homes: homes::Homes::default(),
             unsettled: VecDeque::new(),
             came: HashMap::new(),
             #[cfg(any(test, feature = "bench"))]
@@ -113,6 +120,7 @@ impl Game {
         if self.population.still {
             return;
         }
+        self.homes_tick(loader);
         self.vanish_tick(loader);
         self.settle_tick(loader);
         if !self.population.allowed {
@@ -121,7 +129,9 @@ impl Game {
         let mut budget = Budget::default();
         let spawning = std::sync::Arc::clone(&self.rules.spawning);
         for (index, (_, category)) in spawning.categories.iter().enumerate() {
-            let period = (category.every * TICKS_PER_SECOND as f32).round() as u64;
+            // More often in a world where the wild is more dangerous than the packs say.
+            let every = category.every / self.wildest_share(index).max(1.0);
+            let period = (every * TICKS_PER_SECOND as f32).round() as u64;
             // Each category has its own tick.
             let turn = self.tick.wrapping_add(index as u64 * 7);
             if period == 0 || !turn.is_multiple_of(period) || !self.may_appear(index) {
@@ -160,10 +170,14 @@ impl Game {
             .count() as u32
     }
 
-    /// Its own share: too many of the others take nothing from it.
+    /// Its own share, less of it where the player is among lights and buildings: too many of
+    /// the others take nothing from it.
     fn room_for(&self, category: usize) -> u32 {
         let spawning = &self.rules.spawning;
         let share = spawning.limit(category, self.population.most);
+        let here = self.player_body().map_or(DVec3::ZERO, |body| body.position);
+        let wild = self.wild_share(category, here).min(1.0);
+        let share = (f64::from(share) * f64::from(wild)).round() as u32;
         share.saturating_sub(self.count_of(category))
     }
 
@@ -199,13 +213,14 @@ impl Game {
                 far: rule.def.distance.1,
                 daylight: self.daylight,
                 unseen: true,
+                luck: rng.unit() * self.wildest_share(category).max(1.0),
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget)) {
                 Ok(places) => {
                     let kind = rule.kind;
                     return Some(Group { kind, places });
                 }
-                Err(No::Spent) => return None,
+                Err(No::Spent | No::Refuge) => return None,
                 Err(No::Never | No::NotNow) => {}
             }
         }

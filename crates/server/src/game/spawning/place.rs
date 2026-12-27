@@ -1,7 +1,6 @@
 //! Whether a creature may appear somewhere, the cheap questions first.
 //!
-//! What should make monsters rarer or more numerous by place (lights, buildings: milestone
-//! 5b) belongs in `Game::suits`, the one door every creature that appears goes through.
+//! `Game::suits` is the one door every creature that appears goes through.
 
 use super::{Budget, Game, LEVELS, TRIES, take};
 use crate::game::terrain::WorldTerrain;
@@ -28,6 +27,8 @@ pub(super) struct Want<'a> {
     pub daylight: f32,
     /// The player must not see it appear.
     pub unseen: bool,
+    /// Drawn for the group: under the share its category has at the place, it comes.
+    pub luck: f32,
 }
 
 /// Why a place is not right.
@@ -36,6 +37,9 @@ pub(super) enum No {
     Never,
     /// It would be, once the player looks elsewhere or something is loaded.
     NotNow,
+    /// It would, but lights and buildings keep the group away this time. Another place
+    /// must not be tried instead: that would only move them.
+    Refuge,
     /// Nobody knows: the budget ran out first.
     Spent,
 }
@@ -78,7 +82,7 @@ impl Game {
                     }
                     Err(No::Never) => {}
                     // Elsewhere would do, but the same draw must give the same herd.
-                    Err(No::NotNow) => return Err(No::NotNow),
+                    Err(no @ (No::NotNow | No::Refuge)) => return Err(no),
                     Err(No::Spent) => {
                         short = true;
                         break 'others;
@@ -167,6 +171,9 @@ impl Game {
         let away = player.position.distance(at);
         if !(want.near..=want.far).contains(&away) || self.is_a_waking_place(at, want.near) {
             return Err(No::Never);
+        }
+        if want.luck >= self.wild_share(want.rule.category, at) {
+            return Err(No::Refuge);
         }
         let space = body.aabb();
         let crowded = || {

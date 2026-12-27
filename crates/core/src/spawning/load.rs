@@ -1,6 +1,7 @@
 //! Reading `spawn_categories/` and `creature_spawns/`: a file with a wrong value leaves the
 //! one of the packs before; a rule that names nothing real is left out.
 
+use super::refuge::load_refuge;
 use super::{
     CreatureSpawnDef, Habitat, MAX_AWAY, MAX_GROUP, MAX_SPREAD, SpawnCategory, SpawnRule, Spawning,
 };
@@ -30,6 +31,7 @@ pub(crate) fn load_spawning(
         categories: (categories.into_iter())
             .map(|ranked| (ranked.id, ranked.entry.value))
             .collect(),
+        refuge: load_refuge(packs, sources.blocks, errors),
         ..Spawning::default()
     };
     // In the order of the packs: a species stays in the category the first one gave it.
@@ -56,6 +58,8 @@ fn mistake_in_category(def: &SpawnCategory) -> Option<String> {
         "settles must be between 0 and 1"
     } else if def.monsters && def.settles > 0.0 {
         "monsters do not settle: the player may wake among them"
+    } else if def.wild.is_some_and(|wild| !wild.is_right()) {
+        "wild: near from 0 to even, even from 0.01 to 1"
     } else if def.vanishes.is_some() && def.settles > 0.0 {
         "settles is for those who stay, not with vanishes: the land would soon be empty for good"
     } else if (def.vanishes).is_some_and(|v| {

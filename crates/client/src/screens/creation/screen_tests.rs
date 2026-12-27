@@ -309,7 +309,22 @@ fn monsters_and_creatures_are_chosen_at_the_creation() {
     let mut form = fixture.form();
     form.page = Page::Options;
     assert!(form.world().monsters && form.world().creature_spawning);
+    assert_eq!(form.world().wild_danger, 100);
     let mut menu = Menu::CreateWorld(Box::new(form));
+    for wanted in [
+        (true, 200),
+        (false, 100),
+        (true, 0),
+        (true, 100),
+        (true, 200),
+    ] {
+        fixture.press(&mut menu, "monsters");
+        let Menu::CreateWorld(form) = &menu else {
+            panic!("still there");
+        };
+        let world = form.world();
+        assert_eq!((world.monsters, world.wild_danger), wanted);
+    }
     fixture.press(&mut menu, "monsters");
     fixture.press(&mut menu, "creature_spawning");
     let Menu::CreateWorld(form) = &menu else {

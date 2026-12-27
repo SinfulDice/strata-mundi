@@ -142,6 +142,7 @@ fn wrong_categories_are_told() {
         ("limit: 2000", "limit"),
         ("limit: 10, every: 0.01", "every"),
         ("limit: 10, settles: 1.5", "settles"),
+        ("limit: 10, wild: Some((near: 0.6, even: 0.5))", "wild"),
         ("limit: 10, monsters: true, settles: 0.1", "settle"),
         (
             "limit: 10, settles: 0.1, vanishes: Some((from: 20, after: 5, beyond: 90))",
@@ -180,6 +181,7 @@ fn categories_share_what_the_setting_allows() {
         refill: None,
         settles: 0.0,
         vanishes: None,
+        wild: None,
     };
     let named = |name: &str, limit| (name.parse().unwrap(), category(limit));
     let spawning = Spawning {
@@ -195,6 +197,76 @@ fn categories_share_what_the_setting_allows() {
     }
     assert_eq!(limits(0), [0, 0, 0]);
     assert_eq!(spawning.limit(9, 100), 0);
+}
+
+#[test]
+fn monsters_follow_the_calm_as_much_as_the_world_wants() {
+    let wild = Wild {
+        near: 0.25,
+        even: 0.5,
+    };
+    let shares = |danger| [1.0, 0.0].map(|calm| wild.share(calm, danger));
+    assert_eq!(shares(0.0), [0.5, 0.5], "the same everywhere");
+    assert_eq!(shares(1.0), [0.25, 1.0]);
+    assert_eq!(shares(2.0), [0.25, 1.5], "a home stays a home");
+    assert!(wild.share(0.5, 1.0) < 0.7);
+
+    let refuge = Refuge {
+        reach: 40.0,
+        enough: 40.0,
+        ..Refuge::default()
+    };
+    let calm = |signs: &[(f32, f32)]| refuge.calm(signs.iter().copied());
+    assert_eq!(calm(&[]), 0.0);
+    assert_eq!(calm(&[(8.0, 0.0)]), 0.2, "one torch is no home");
+    assert_eq!(calm(&[(20.0, 20.0)]), 0.25);
+    assert_eq!(calm(&[(100.0, 40.0), (100.0, 90.0)]), 0.0);
+    assert_eq!(calm(&[(100.0, 0.0), (100.0, 0.0)]), 1.0);
+}
+
+#[test]
+fn lights_and_buildings_are_signs_of_a_home_and_wrong_ones_are_told() {
+    let (content, _) = packed("refuge", &[]);
+    let weight = |name: &str| {
+        let block = content.blocks.key(&name.parse().unwrap()).unwrap();
+        content.spawning.refuge.weight(block)
+    };
+    for name in [
+        "torch",
+        "lantern",
+        "campfire",
+        "chest",
+        "oak_door",
+        "oak_planks",
+        "red_bed",
+    ] {
+        assert!(weight(&format!("strata:{name}")) > 0.0, "{name}");
+    }
+    for name in [
+        "air",
+        "lava",
+        "water",
+        "fire",
+        "stone",
+        "oak_log",
+        "grass_block",
+    ] {
+        assert_eq!(weight(&format!("strata:{name}")), 0.0, "{name}");
+    }
+    for (text, says) in [
+        (
+            "reach: 2, enough: 10, light: 1, bright: 9, blocks: {}",
+            "reach",
+        ),
+        (
+            "reach: 20, enough: 10, light: 1, bright: 9, blocks: {\"x:y\": 1}",
+            "x:y",
+        ),
+    ] {
+        let text = format!("Refuge({text})");
+        let (_, errors) = packed("no-refuge", &[("refuge.ron", &text)]);
+        assert!(errors.len() == 1 && errors[0].contains(says), "{errors:?}");
+    }
 }
 
 #[test]

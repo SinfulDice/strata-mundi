@@ -53,7 +53,7 @@ pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
 /// Options saved with the world but without effect yet (`away_death`, the
 /// discovery of spells and creatures) are left out until their content exists.
-pub const GAME_RULES: [RuleSpec; 25] = [
+pub const GAME_RULES: [RuleSpec; 26] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -101,6 +101,15 @@ pub const GAME_RULES: [RuleSpec; 25] = [
     },
     flag("creature_spawning"),
     flag("monsters"),
+    RuleSpec {
+        name: "wild_danger",
+        kind: RuleKind::Number {
+            min: 0,
+            max: crate::MAX_WILD_DANGER as u32,
+            word: None,
+        },
+        read_only: false,
+    },
     flag("creatures_change_blocks"),
     flag("advancements"),
 ];

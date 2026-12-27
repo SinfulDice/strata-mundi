@@ -248,6 +248,7 @@ pub fn create(
         commands_used: false,
         away_death: new.away_death,
         monsters: new.monsters,
+        wild_danger: new.wild_danger,
         creature_spawning: new.creature_spawning,
         creatures_change_blocks: new.creatures_change_blocks,
         item_lifetime: new.item_lifetime,

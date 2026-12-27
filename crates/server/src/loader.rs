@@ -54,6 +54,8 @@ pub struct ColumnLoader {
     without_biomes: HashSet<ColumnPos>,
     sent: HashSet<ColumnPos>,
     modified: HashSet<ColumnPos>,
+    /// Columns changed since the last `take_touched`.
+    touched: HashSet<ColumnPos>,
     /// Columns put in place since the last `take_arrived`.
     arrived: Vec<ColumnPos>,
     pub changes: Changes,
@@ -73,6 +75,7 @@ impl ColumnLoader {
             without_biomes: HashSet::new(),
             sent: HashSet::new(),
             modified: HashSet::new(),
+            touched: HashSet::new(),
             arrived: Vec::new(),
             changes: Changes::default(),
         }
@@ -197,6 +200,11 @@ impl ColumnLoader {
         std::mem::take(&mut self.arrived)
     }
 
+    /// The columns changed since the last call, in no order.
+    pub fn take_touched(&mut self) -> impl Iterator<Item = ColumnPos> + use<> {
+        std::mem::take(&mut self.touched).into_iter()
+    }
+
     pub fn column(&self, pos: ColumnPos) -> Option<&Column> {
         self.columns.get(&pos).map(|column| &**column)
     }
@@ -242,6 +250,7 @@ impl ColumnLoader {
         );
         Arc::make_mut(column).set(x as u32, pos.y, z as u32, block);
         self.modified.insert(pos.column());
+        self.touched.insert(pos.column());
         self.changes.record(pos);
         true
     }

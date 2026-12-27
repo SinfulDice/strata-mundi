@@ -92,6 +92,10 @@ pub struct WorldMeta {
     /// World option: monsters appear and attack first.
     #[serde(default = "yes")]
     pub monsters: bool,
+    /// World option: how much more dangerous it is far from lights and buildings, in
+    /// percent (0: the same everywhere).
+    #[serde(default = "as_the_packs_say")]
+    pub wild_danger: u16,
     /// World option: creatures may change blocks (cows eat the grass).
     #[serde(default = "yes")]
     pub creatures_change_blocks: bool,
@@ -141,6 +145,10 @@ pub struct SavedPlace {
 
 fn yes() -> bool {
     true
+}
+
+fn as_the_packs_say() -> u16 {
+    100
 }
 
 impl WorldMeta {

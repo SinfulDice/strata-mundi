@@ -14,6 +14,10 @@ const ITEM_LIFETIMES: [Option<u32>; 5] = [None, Some(60), Some(900), Some(3600),
 /// Fire spreads, fire destroys: the states of the one fire button, in turn.
 const FIRE_STATES: [(bool, bool); 4] = [(true, true), (true, false), (false, true), (false, false)];
 
+/// Monsters, and how much more dangerous it is far from lights and buildings: the states of
+/// the one monsters button, in turn.
+const MONSTER_STATES: [(bool, u16); 4] = [(true, 100), (true, 200), (false, 100), (true, 0)];
+
 pub struct WorldOptionsModel<'a> {
     pub form: &'a mut CreateForm,
     pub shared: Shared<'a>,
@@ -42,6 +46,15 @@ impl WorldOptionsModel<'_> {
         }
     }
 
+    fn monsters(&self) -> &'static str {
+        match (self.form.monsters, self.form.wild_danger) {
+            (false, _) => "off",
+            (true, 0) => "even",
+            (true, 1..=100) => "wild",
+            (true, _) => "fierce",
+        }
+    }
+
     fn item_lifetime(&self) -> String {
         match self.form.item_lifetime {
             None => self.shared.tr("ui-new-world-items-default"),
@@ -61,7 +74,6 @@ impl WorldOptionsModel<'_> {
             "day_cycle" => &mut form.day_cycle,
             "structure" => &mut form.structural_integrity,
             "creature_spawning" => &mut form.creature_spawning,
-            "monsters" => &mut form.monsters,
             "creature_blocks" => &mut form.creatures_change_blocks,
             "recipes" => &mut form.discover_recipes,
             "stats" => &mut form.discovery.stats,
@@ -97,7 +109,10 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 "on",
                 form.creature_spawning,
             ),
-            "monsters" => self.toggle("ui-new-world-monsters", "on", form.monsters),
+            "monsters" => (self.shared).tr_with(
+                "ui-new-world-monsters",
+                &[("monsters", self.monsters().to_owned())],
+            ),
             "creature_blocks" => self.toggle(
                 "ui-new-world-creature-blocks",
                 "allowed",
@@ -146,6 +161,10 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "fire" => {
                 let (spread, destroy) = next(&FIRE_STATES, (form.fire_spread, form.fire_destroy));
                 (form.fire_spread, form.fire_destroy) = (spread, destroy);
+            }
+            "monsters" => {
+                (form.monsters, form.wild_danger) =
+                    next(&MONSTER_STATES, (form.monsters, form.wild_danger));
             }
             "durability" => {
                 form.durability = match form.durability {

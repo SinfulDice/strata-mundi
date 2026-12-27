@@ -48,9 +48,11 @@ ui-new-world-creature-spawning = CRITTERZ: { $on ->
         [on] DEY COME
        *[off] NONE
     }
-ui-new-world-monsters = MONSTRZ: { $on ->
-        [on] YUS
-       *[off] NOPE
+ui-new-world-monsters = MONSTRZ: { $monsters ->
+        [off] NOPE
+        [even] SAEM EVRYWER
+        [fierce] SUPR SCARY NITEZ
+       *[wild] SCARY NITEZ
     }
 ui-new-world-creature-blocks = CRITTERZ NOM GRASS: { $allowed ->
         [on] YUS

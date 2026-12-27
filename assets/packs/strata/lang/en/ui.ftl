@@ -48,9 +48,11 @@ ui-new-world-creature-spawning = Creatures: { $on ->
         [on] they appear
        *[off] none
     }
-ui-new-world-monsters = Monsters: { $on ->
-        [on] yes
-       *[off] no
+ui-new-world-monsters = Monsters: { $monsters ->
+        [off] none
+        [even] the same all over
+        [fierce] terrible nights
+       *[wild] dangerous nights
     }
 ui-new-world-creature-blocks = The grass gets eaten: { $allowed ->
         [on] yes

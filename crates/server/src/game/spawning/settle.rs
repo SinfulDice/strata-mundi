@@ -21,6 +21,9 @@ const DOWN: i32 = 48;
 impl Game {
     /// Columns that just came: those nobody has settled yet wait for their turn.
     pub(in crate::game) fn note_new_land(&mut self, loader: &mut ColumnLoader, pos: ColumnPos) {
+        if loader.is_changed(pos) {
+            self.population.homes.look_at(pos);
+        }
         let spawning = &self.rules.spawning;
         let any = (spawning.categories.iter()).any(|(_, category)| category.settles > 0.0);
         if any && !loader.is_changed(pos) && !loader.mobs.is_settled(pos) {
@@ -106,7 +109,7 @@ impl Game {
             match group {
                 Ok(group) => groups.extend(group),
                 Err(No::NotNow) => return None,
-                Err(No::Never | No::Spent) => {}
+                Err(No::Never | No::Refuge | No::Spent) => {}
             }
         }
         Some(groups)
@@ -140,6 +143,7 @@ impl Game {
                 daylight: 1.0,
                 // They come to the screen with their land.
                 unseen: !fresh,
+                luck: 0.0,
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, rng, budget)) {
                 Ok(places) => {

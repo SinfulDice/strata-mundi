@@ -1,9 +1,12 @@
-//! Which creatures appear, where, when and how many (`creature_spawns/` and
-//! `spawn_categories/`). The server draws from it; nothing about a species is in the code.
+//! Which creatures appear, where, when and how many (`creature_spawns/`,
+//! `spawn_categories/` and `refuge.ron`). The server draws from it; nothing about a species is in the code.
 
 mod load;
+mod refuge;
 #[cfg(test)]
 mod tests;
+
+pub use refuge::{Refuge, Wild};
 
 pub(crate) use load::{SpawnSources, load_spawning};
 
@@ -38,6 +41,9 @@ pub struct SpawnCategory {
     /// Chance that a column of land nobody has seen or changed holds a group, 0 to 1.
     #[serde(default)]
     pub settles: f32,
+    /// Fewer around lights and buildings; without it, as many everywhere.
+    #[serde(default)]
+    pub wild: Option<Wild>,
     /// How they go away; without it they stay for good, and are saved with their land.
     #[serde(default)]
     pub vanishes: Option<Vanishing>,
@@ -172,6 +178,7 @@ impl SpawnRule {
 pub struct Spawning {
     pub categories: Vec<(Identifier, SpawnCategory)>,
     pub rules: Vec<SpawnRule>,
+    pub refuge: Refuge,
     species: BTreeMap<EntityTypeId, usize>,
 }
 
