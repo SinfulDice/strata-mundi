@@ -10,13 +10,15 @@ Une terre découverte pour la première fois a parfois son troupeau, qui y reste
 
 Ils apparaissent par petits groupes, à 24 blocs au moins, **jamais sous les yeux** du joueur. Il leur faut du noir et la place de tenir debout. Une **torche** les empêche d'apparaître à environ huit blocs autour d'elle : éclairer sa maison et ses galeries suffit à les tenir dehors.
 
+Ils sont **nombreux loin de tout**, rares autour d'un refuge. Lumières posées, murs, portes, meubles et coffres font un refuge, dont l'effet porte à une quarantaine de blocs et faiblit avec la distance. Une torche seule n'y suffit pas. Les monstres peuvent toujours venir à pied : il faut aussi des murs et une porte.
+
 Laissés loin derrière, ils disparaissent. Au matin, ceux restés à découvert s'en vont peu à peu ; ceux des grottes restent.
 
 Rien ne surgit pendant l'arrivée dans le monde ou le sommeil, ni tout près du premier réveil.
 
 ## Réglages
 
-À la création du monde, on peut couper les **monstres** ou toute **apparition de créatures** ; `/gamerule` les change ensuite. Dans les options graphiques, **Créatures au plus** limite leur nombre, pour les machines modestes.
+À la création du monde, on peut couper les **monstres** ou toute **apparition de créatures** ; Le bouton **Monstres** règle aussi le danger loin de tout : partout pareil, nuits rudes ou nuits terribles (`/gamerule wild_danger`, de 0 à 200 %). `/gamerule` change tout cela ensuite. Dans les options graphiques, **Créatures au plus** limite leur nombre, pour les machines modestes.
 
 ## Découverte en jeu
 

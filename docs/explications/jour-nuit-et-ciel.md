@@ -68,6 +68,10 @@ Le **brouillard** du terrain prend la couleur de l'horizon du moment, **teintée
 
 La clarté du ciel est un simple nombre dans l'uniforme de la caméra. Le shader des blocs le multiplie à la lumière du ciel de chaque sommet (voir [Lumière](lumiere.md)). Le terrain n'est donc **pas recalculé** quand la nuit tombe : seul ce nombre change. Le réglage de luminosité relève la courbe proportionnellement à son **carré** : à 50 %, seulement un quart du relèvement. La nuit (0,4) laisse le relief et les silhouettes lisibles au clair de lune, environ six fois plus sombre que le jour en lumière réelle, et une teinte froide (`MOON_LIGHT`) sur la lumière du ciel la fait lire comme une nuit ; les torches et les feux, chauds, ressortent.
 
+### Des nuits sombres loin des lampes
+
+À l'écart de toute lampe, `SkyFrame::darkened` baisse encore ce nombre (jusqu'à moitié) et rapproche le brouillard jusqu'à 64 blocs. Quatre choses l'allègent : une lampe près des yeux ou en main, la lune (40 % de moins quand elle est pleine), la luminosité au-dessus de 50 %, et le réglage « Nuits sombres ». Le plancher d'ambiance reste le même, donc rien ne devient tout noir, et une grotte fermée ne change pas. Code : `crates/client/src/sky/dark_night.rs`.
+
 ### Les nuages
 
 Le fichier de ciel peut contenir une section `clouds` (hauteur, épaisseur, taille de cellule, couverture, vitesse, direction, couleurs de jour, de crépuscule et de nuit). Sans elle, pas de nuages.

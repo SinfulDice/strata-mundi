@@ -9,6 +9,7 @@ Sur Terra, une journée dure **20 minutes** : environ 10 minutes de jour, 10 de 
 - **Les étoiles** scintillent la nuit et s'effacent près de l'horizon et à l'aube.
 - **Les nuages** dérivent doucement, toujours dans le même sens, très haut : au-dessus des collines, sous les grands pics. Leur couleur suit l'heure (blancs le jour, rosés au crépuscule, gris sombre la nuit). Le vent ne les fait avancer que tant que le temps passe : en pause, ils s'arrêtent.
 - **La lumière du jour** baisse la nuit sans jamais tomber à zéro : on y voit encore un peu à la lueur du ciel. Depuis la 0.2, les nuits sont **bleutées** : au clair de lune, le relief et les silhouettes restent lisibles, mais pas les détails, et une torche n'a jamais été aussi appréciée. Les lumières posées (torches, lanternes, pierre lumineuse) font la différence.
+- **Loin de toute lampe**, la nuit est plus sombre et l'on voit moins loin. Une torche posée ou tenue, ou la pleine lune, rend une partie de la vue. On n'est jamais dans le noir complet.
 
 ## Régler l'heure
 
@@ -19,7 +20,8 @@ Sur Terra, une journée dure **20 minutes** : environ 10 minutes de jour, 10 de 
 
 ## Réglages
 
-Deux réglages graphiques concernent le ciel (onglet Graphismes) :
+Trois réglages graphiques concernent le ciel (onglet Graphismes) :
+- **Nuits sombres** : activées ou non. Coût nul. Augmenter la **luminosité** les adoucit aussi, et les annule à 100 %.
 - **Étoiles** : activées ou non. Coût presque nul. Coupées dans le préréglage « Très bas ».
 - **Nuages** : **désactivés**, **simples** (une couche plate, très légère) ou **complets** (avec du volume, un peu plus de travail pour la carte graphique). Les préréglages « Très bas » les coupent, « Bas » et « DS » les gardent simples, les autres les veulent complets.
 

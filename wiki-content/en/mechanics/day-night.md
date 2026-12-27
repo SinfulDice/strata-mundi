@@ -9,6 +9,7 @@ On Terra, a day lasts **20 minutes**: about 10 minutes of daylight and 10 of nig
 - **Stars** twinkle at night and fade near the horizon and at dawn.
 - **Clouds** drift gently, always the same way, very high up: above the hills, below the great peaks. Their colour follows the time (white by day, pinkish at twilight, dark grey at night). They only move while time passes: when the game is paused, they stop.
 - **Daylight** drops at night but never to zero: you can still see a little by the glow of the sky. Since 0.2, nights are **bluish**: by moonlight, shapes and slopes stay readable but not the details, and a torch has never been more welcome. Placed lights (torches, lanterns, glowstone) make the difference.
+- **Far from any lamp**, the night is darker and you see less far. A torch, placed or held, or the full moon gives part of your sight back. It is never pitch black.
 
 ## Setting the time
 
@@ -19,7 +20,8 @@ On Terra, a day lasts **20 minutes**: about 10 minutes of daylight and 10 of nig
 
 ## Settings
 
-Two graphics settings are about the sky (Graphics tab):
+Three graphics settings are about the sky (Graphics tab):
+- **Dark nights**: on or off. No cost. More **brightness** softens them too, and cancels them at 100%.
 - **Stars**: on or off. Almost no cost. Off in the "Very low" preset.
 - **Clouds**: **off**, **simple** (one flat layer, very light) or **full** (with volume, a little more work for the graphics card). "Very low" turns them off, "Low" and "DS" keep them simple, the others use full ones.
 

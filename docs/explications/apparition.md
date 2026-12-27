@@ -19,7 +19,7 @@ graph TD
 ```
 
 - **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (3 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne modifiée avant son tour (camp de départ, construction) n'est pas peuplée.
-- **Vague** : toutes les 4 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
+- **Vague** : toutes les 8 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
 
 ### Un endroit qui convient
 
@@ -39,7 +39,25 @@ Aucune vague pendant le chargement et les secondes qui suivent, pendant le somme
 
 ### Combien
 
-Chaque **catégorie** a sa limite : 50 animaux, 40 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
+Chaque **catégorie** a sa limite : 50 animaux, 28 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
+
+### Loin de tout, ou chez soi
+
+Les monstres sont nombreux loin des lumières et des constructions, rares autour. Le serveur calcule le **calme** d'un endroit, de 0 (nature) à 1 (refuge) :
+
+```mermaid
+graph LR
+    B[Terre modifiée] --> C[Torches, murs,<br>meubles, coffres…]
+    C -->|poids de refuge.ron,<br>moindre avec la distance| K[Calme 0 à 1]
+    K --> L[Moins de monstres<br>autour du joueur]
+    K --> G[Les groupes refusent<br>souvent l'endroit]
+```
+
+- Seules les terres **modifiées** sont lues, et seuls les blocs qui ont un poids comptent : un seau d'eau ou un trou ne font pas un refuge, une torche seule un tout petit peu.
+- La catégorie dit quoi en faire : `wild: Some((near: 0.05, even: 0.5))`, soit 5 % de la limite dans un refuge, 100 % loin de tout. `even` sert quand le monde coupe ce danger : 50 % partout.
+- Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, et relus seulement quand un bloc change.
+
+Cette règle ne remplace pas la lumière : un monstre peut toujours venir de loin en marchant. Un vrai refuge a des murs et une porte.
 
 ### Disparaître
 
@@ -82,6 +100,7 @@ Autres champs : `dimensions`, `heights`, `habitat`. Les catégories sont dans `s
 |---|---|---|
 | Création du monde, `/gamerule creature_spawning` | Apparition des créatures | Coupée : plus rien n'apparaît seul |
 | Création du monde, `/gamerule monsters` | Monstres | Coupée : aucun monstre n'apparaît ni n'attaque en premier |
+| Création du monde (bouton Monstres), `/gamerule wild_danger` | Danger loin de tout | De 0 (partout pareil) à 200 % (vagues une fois et demie plus rapides) |
 | Options, graphismes | Créatures au plus | De 0 à 200 |
 
 Couper une option n'enlève pas les créatures déjà là.
@@ -89,8 +108,9 @@ Couper une option n'enlève pas les créatures déjà là.
 ## Où c'est dans le code
 
 - `crates/core/src/spawning/` : format des règles et des catégories, vérifications au chargement.
-- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `settle.rs` (peuplement), `vanish.rs` (disparition).
+- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `settle.rs` (peuplement), `vanish.rs` (disparition).
 - `crates/server/src/save/mobs.rs` : les colonnes déjà peuplées.
+- `crates/server/examples/nights.rs` : nuits simulées, pour régler le nombre de monstres.
 - `crates/server/benches/spawns.rs` : coût par tick, et nombre de créatures sur trois mondes.
 
 <details><summary>Côté Rust</summary>

@@ -1673,3 +1673,24 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - **Une terre bâtie pendant l'attente** n'est pas peuplée. Une colonne n'attend qu'une fois, et sort de la file quand elle est déchargée.
 - **Le lit** du joueur est protégé comme le point d'apparition.
 - `settles` et `vanishes` ensemble sont refusés : la terre serait vide pour toujours.
+
+## D188 — Refuges et monstres loin de tout (v0.4, jalon 5b)
+
+- **Ce qui fait un refuge** : les lumières posées et les blocs de construction (`refuge.ron`, un poids par catégorie de blocs), seulement sur une terre **modifiée**. Un seau d'eau, un trou, de la terre ou des rondins posés ne comptent pas ; la lave et les lumières naturelles des terres intactes non plus. Limite acceptée : planches ou torches jetées au hasard forment un refuge.
+- **Le calme** (0 à 1) additionne ces poids, de moins en moins avec la distance, jusqu'à 40 blocs. Une torche seule vaut 0,2 au plus : il faut s'installer.
+- **Deux effets**, réglés par `wild` dans la catégorie : la part de la limite là où est le joueur, et la chance qu'un groupe accepte l'endroit tiré. Un refus termine la recherche : essayer ailleurs ne ferait que déplacer le groupe.
+- **Coût borné** : poids retenus par section de 16 blocs, deux colonnes relues par tick, seulement après un changement ou un chargement.
+- **Option `wild_danger`** (0 à 200 %) : 0 rend le monde partout pareil, plus de 100 accélère les vagues loin de tout sans dépasser la limite ni toucher aux refuges. À la création, elle partage le bouton « Monstres », car la page est pleine.
+- **Villages (v0.7)** : `Homes::look_at(colonne)` suffira à faire compter un village généré.
+
+## D189 — Nuits sombres (v0.4, jalon 5b)
+
+- Loin de toute lampe, le ciel de nuit éclaire deux fois moins et le brouillard se ferme à 64 blocs. À 48, les torches de sa propre maison disparaissaient trop tôt.
+- Une lampe près des yeux ou en main rend la vue, en douceur. La pleine lune enlève 40 % de l'obscurité.
+- **Jamais de noir total** : le plancher d'ambiance ne change pas. Sous terre non plus : une grotte fermée est identique au pixel près le jour et la nuit.
+- Réglage « Nuits sombres », gardé par tous les préréglages. La luminosité l'allège à partir de 50 % et l'annule à 100 %. Sans éclairage (« plat »), l'effet est coupé.
+- Seuls deux nombres de l'image changent : rien à recalculer, donc aucun coût attendu sur DS.
+
+## D190 — Nombre de monstres réglé par simulation (v0.4, jalon 5b)
+
+`cargo run --release -p strata-server --example nights` joue des nuits entières avec un joueur très simple : immobile, ou qui frappe à l'épée de fer avec retard et 35 % de coups manqués, sans reculer ni s'abriter. Avec 40 monstres et une vague toutes les 4 s, il survivait 5 nuits sur 8 en armure de fer. Retenu : **28 monstres, une vague toutes les 8 s, 5 % près d'un refuge** (14 nuits sur 16). C'est une simulation : le ressenti reste à juger en jeu.

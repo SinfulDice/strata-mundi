@@ -66,7 +66,7 @@
         "commands/know": [(version: "0.3.0", change: Added)],
         "commands/gamerule": [
             (version: "0.3.0", change: Added),
-            (version: "0.4.0", change: Changed(fr: "Règles `monsters`, `creature_spawning` et `creatures_change_blocks`.", en: "Rules `monsters`, `creature_spawning` and `creatures_change_blocks`.", lol: "NU RULZ: `monsters`, `creature_spawning` AN `creatures_change_blocks`.")),
+            (version: "0.4.0", change: Changed(fr: "Règles `monsters`, `wild_danger`, `creature_spawning` et `creatures_change_blocks`.", en: "Rules `monsters`, `wild_danger`, `creature_spawning` and `creatures_change_blocks`.", lol: "NU RULZ: `monsters`, `wild_danger`, `creature_spawning` AN `creatures_change_blocks`.")),
         ],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed": [(version: "0.3.0", change: Added)],
@@ -300,6 +300,7 @@
                 en: "Darker nights and fog tinted by the biome.",
                 lol: "DARKR NITEZ AN FOG TINTD BY TEH BIOM.",
             )),
+            (version: "0.4.0", change: Changed(fr: "Nuits plus sombres loin des lumières, réglables.", en: "Darker nights far from lights, adjustable.", lol: "NITEZ MOAR DARK FAR FRUM LITEZ, U CAN PICK.")),
         ],
         "mechanics/fire": [
             (version: "0.2.0", change: Added),

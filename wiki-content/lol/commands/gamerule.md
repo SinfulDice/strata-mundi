@@ -15,6 +15,7 @@ YESH/NOPE RULZ TAEK `true` OR `false` (`on` AN `off` 2). `on_death` TAEKZ `drop`
 - `/gamerule on_death keep`: U KEEP ALL WEN DED.
 - `/gamerule hunger false`: NO MOAR HUNGRY.
 - `/gamerule monsters false`: NO NEW MONSTERZ, NO BITE FURST. OLD WUNZ STAY.
+- `/gamerule wild_danger 0`: SAEM MONSTERZ EVRYWER (100: NORMUL, 200: SUPR SCARY).
 - `/gamerule creature_spawning false`: NO KRITTERS COM BY DEMSELVZ.
 - `/gamerule creatures_change_blocks false`: MOO MOOZ NOM BUT GRASS STAYZ.
 - `/gamerule item_lifetime 0`: STUFFZ ON FLOOR NEVR GO POOF.

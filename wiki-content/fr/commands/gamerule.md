@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort, hardcore (lecture seule : il se choisit à la création), aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, notes), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides, feu, apparition des créatures, monstres et effet des créatures sur les blocs.
+`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort, hardcore (lecture seule : il se choisit à la création), aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, notes), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides, feu, apparition des créatures, monstres, danger loin de tout et effet des créatures sur les blocs.
 
 ## Syntaxe
 
@@ -16,6 +16,7 @@ Les règles oui/non prennent `true` ou `false` (`on` et `off` marchent aussi). `
 - `/gamerule hunger false` : plus de faim.
 - `/gamerule item_lifetime 0` : les objets au sol ne disparaissent plus.
 - `/gamerule monsters false` : plus aucun monstre n'apparaît ni n'attaque en premier ; ceux déjà là restent.
+- `/gamerule wild_danger 0` : autant de monstres partout, même loin des maisons (100 : normal, 200 au plus).
 - `/gamerule creature_spawning false` : plus aucune créature n'apparaît d'elle-même.
 - `/gamerule creatures_change_blocks false` : les animaux broutent sans abîmer l'herbe.
 - `/gamerule discover_recipes false` : toutes les recettes sont connues.

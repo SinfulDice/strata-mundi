@@ -10,13 +10,15 @@ Land discovered for the first time sometimes has its herd, which stays: going aw
 
 They appear in small groups, at least 24 blocks away, **never before the eyes** of the player. They need the dark and room to stand. A **torch** keeps them from appearing within about eight blocks: lighting your house and tunnels is enough to keep them out.
 
+They are **many in the wild**, and rare around a home. Placed lights, walls, doors, furniture and chests make a home, felt up to some forty blocks away, less with distance. One torch is not enough. Monsters can still walk in: walls and a door are needed too.
+
 Left far behind, they vanish. In the morning, those still in the open leave little by little; those in caves stay.
 
 Nothing appears while you arrive in the world or sleep, nor close to where you first wake up.
 
 ## Settings
 
-When creating the world, you can turn off **monsters** or all **creatures appearing**; `/gamerule` changes them later. In the graphics options, **Most creatures** limits how many there are, for modest machines.
+When creating the world, you can turn off **monsters** or all **creatures appearing**; The **Monsters** button also sets how dangerous the wild is: the same all over, dangerous nights or terrible nights (`/gamerule wild_danger`, 0 to 200%). `/gamerule` changes all this later. In the graphics options, **Most creatures** limits how many there are, for modest machines.
 
 ## Discovery in game
 
