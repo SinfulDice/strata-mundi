@@ -47,6 +47,8 @@ option-smooth-lighting = Smooth lighting
 option-smooth-lighting-help = Blends light from block to block instead of hard steps. Low cost (meshing).
 option-brightness = Brightness
 option-brightness-help = Lifts dark places (caves, night). No cost.
+option-dark-nights = Dark nights
+option-dark-nights-help = At night, away from any light, you see less far and less well; a torch, placed or held, gives your sight back. More brightness = less dark. No cost.
 option-fog = Fog
 option-fog-help = Fades the distance into the sky. No cost.
 option-animated-textures = Animated textures

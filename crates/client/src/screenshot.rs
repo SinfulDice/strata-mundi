@@ -12,7 +12,7 @@ use crate::render::{
 pub use crate::screens::SkinTab;
 use crate::settings::{GraphicsSettings, Lighting, ParticleMode};
 use crate::sign_ink::SignInk;
-use crate::sky::{SkyFrame, sky_openness};
+use crate::sky::{SkyFrame, far_from_lamps, sky_openness, wanted_darkness};
 use crate::view_camera::body_hides;
 use crate::world::ClientWorld;
 use std::fs::File;
@@ -158,10 +158,14 @@ pub fn render_image(
     let position = camera.position;
     let fog_tint = world.fog_tint_at(position.x, position.z);
     let openness = sky_openness(world.sky_light_at_eyes(position));
+    let in_hand = f32::from(view.graphics.held_light.level(view.held_light));
+    let around = f32::from(world.block_light_at_eyes(position));
+    let lonely = far_from_lamps(around.max(in_hand));
     renderer.sky = view
         .sky
         .with_fog_tint(fog_tint.unwrap_or(glam::Vec3::ONE))
-        .under_ground(openness);
+        .under_ground(openness)
+        .darkened(wanted_darkness(&view.graphics) * lonely, openness);
     renderer.models.library = ModelLibrary::from_content(content);
     renderer.models.entities = world
         .entity_models(position, view.graphics.item_distance)

@@ -47,6 +47,8 @@ option-smooth-lighting = SMOOV LITEZ
 option-smooth-lighting-help = LITE GOEZ SOFT FRUM BLOK 2 BLOK, NO STAIRZ. CHEEP.
 option-brightness = BRITENESS
 option-brightness-help = MAEK DARK PLACEZ LES DARK (CAVEZ, NITE). FREE.
+option-dark-nights = DARK NITEZ
+option-dark-nights-help = AT NITE FAR FRUM LITEZ U SEE LES. TORCH FIXEZ UR EYEZ. MOAR BRITENESS = LES DARK. FREE.
 option-fog = FOGZ
 option-fog-help = FAR STUFFS GOEZ IN TEH SKY. FREE.
 option-animated-textures = WIGGLY PIKCHURS

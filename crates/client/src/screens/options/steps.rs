@@ -32,10 +32,10 @@ pub fn set_setting_fraction(setting: Setting, s: &mut Settings, fraction: f32) {
 }
 
 fn after_change(setting: Setting, s: &mut Settings) {
-    // Brightness is a taste and the API a matter of drivers: every preset keeps them.
+    // Brightness and dark nights are a taste and the API a matter of drivers: every preset keeps them.
     let kept = matches!(
         setting,
-        Setting::Preset | Setting::Brightness | Setting::Api
+        Setting::Preset | Setting::Brightness | Setting::DarkNights | Setting::Api
     );
     let graphics_changed = !kept && GRAPHICS.contains(&setting);
     if graphics_changed {
@@ -67,6 +67,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::AnimatedTextures => g.animated_textures = !g.animated_textures,
         Setting::TextureVariants => g.texture_variants = !g.texture_variants,
         Setting::WornEquipment => g.worn_equipment = !g.worn_equipment,
+        Setting::DarkNights => g.dark_nights = !g.dark_nights,
         Setting::Stars => g.stars = !g.stars,
         Setting::Clouds => g.clouds = cycle(&CloudMode::ALL, g.clouds, step),
         Setting::Mipmaps => g.mipmaps = !g.mipmaps,

@@ -72,9 +72,15 @@ impl Settings {
     pub fn apply_preset(&mut self, preset: Preset) {
         self.preset = Some(preset);
         self.base_preset = preset;
-        let (brightness, api) = (self.graphics.brightness, self.graphics.api);
+        let GraphicsSettings {
+            brightness,
+            dark_nights,
+            api,
+            ..
+        } = self.graphics;
         self.graphics = GraphicsSettings {
             brightness,
+            dark_nights,
             api,
             ..GraphicsSettings::for_preset(preset)
         };

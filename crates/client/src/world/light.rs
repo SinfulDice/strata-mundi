@@ -81,6 +81,13 @@ impl ClientWorld {
             .sky()
     }
 
+    /// Light of the lamps around (0-15) at the eyes at `position`.
+    pub fn block_light_at_eyes(&self, position: DVec3) -> u8 {
+        let cell = position.floor();
+        self.light_at(BlockPos::new(cell.x as i32, cell.y as i32, cell.z as i32))
+            .block()
+    }
+
     fn computed_light(&self, pos: BlockPos) -> Option<PackedLight> {
         if !pos.is_in_height_range() {
             return None;

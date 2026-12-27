@@ -10,7 +10,7 @@ use crate::particles::ParticleSystem;
 use crate::prediction::BlockPredictions;
 use crate::render::{Gpu, Renderer};
 use crate::settings::Lighting;
-use crate::sky::{BiomeFog, CaveFog};
+use crate::sky::{BiomeFog, CaveFog, Loneliness};
 use crate::world::ClientWorld;
 use glam::{DVec3, Vec3};
 use std::collections::HashMap;
@@ -32,6 +32,7 @@ pub struct WorldView {
     light_changes: HashMap<ColumnPos, Vec<(BlockPos, BlockId)>>,
     biome_fog: BiomeFog,
     cave_fog: CaveFog,
+    loneliness: Loneliness,
     /// Off until given one (`with_particles`).
     pub particles: ParticleSystem,
     /// Block changes of this frame with the previous block, for the sounds.
@@ -56,6 +57,7 @@ impl WorldView {
             light_changes: HashMap::new(),
             biome_fog: BiomeFog::default(),
             cave_fog: CaveFog::default(),
+            loneliness: Loneliness::default(),
             particles: ParticleSystem::default(),
             block_changes: Vec::new(),
             predictions: BlockPredictions::default(),
@@ -136,6 +138,12 @@ impl WorldView {
     pub fn follow_cave_fog(&mut self, camera: DVec3, seconds: f32) -> f32 {
         let sky_light = self.world.sky_light_at_eyes(camera);
         self.cave_fog.follow(sky_light, seconds)
+    }
+
+    /// How far from any lamp the eyes are (1: none around nor in hand), eased as well.
+    pub fn follow_lamps(&mut self, camera: DVec3, in_hand: f32, seconds: f32) -> f32 {
+        let around = f32::from(self.world.block_light_at_eyes(camera));
+        self.loneliness.follow(around.max(in_hand), seconds)
     }
 
     pub fn insert(&mut self, column: Column, biomes: BiomeMap) {

@@ -4,10 +4,12 @@
 mod biome_fog;
 mod cave_fog;
 mod clock;
+mod dark_night;
 
 pub use biome_fog::BiomeFog;
 pub use cave_fog::{CaveFog, sky_openness};
 pub use clock::DayClock;
+pub use dark_night::{Loneliness, far_from_lamps, wanted as wanted_darkness};
 
 use crate::render::linear_rgb;
 use glam::{DVec2, Vec3};
@@ -69,6 +71,11 @@ pub struct SkyFrame {
     pub cave_fog: Vec3,
     /// Sky light reaching the world (uniform factor of the block shader).
     pub light: f32,
+    /// How dark the night is far from lamps, 0 by day; what the eyes take of it is asked
+    /// of `darkened`.
+    pub darkness: f32,
+    /// How much closer the fog comes, 0 to 1.
+    pub blindness: f32,
     /// Unit vector toward the sun; the moon is opposite.
     pub sun: Vec3,
     /// Unit vector across the sun's path (the sprites' vertical).
@@ -105,6 +112,7 @@ impl SkyFrame {
     pub fn at(sky: &Sky, cycle: &DayCycle, time: f64, stars: bool) -> Self {
         let daylight = cycle.daylight(time);
         let glow_strength = cycle.twilight_glow(time);
+        let moon_phase = cycle.moon_phase(time.max(0.0) as u64);
         let gradient = |index: usize| {
             let base = linear(sky.night[index]).lerp(linear(sky.day[index]), daylight);
             (base, linear(sky.twilight[index]))
@@ -123,13 +131,15 @@ impl SkyFrame {
             fog: horizon.lerp(glow, glow_strength * TWILIGHT_FOG),
             cave_fog: linear(sky.cave_fog),
             light: cycle.sky_factor(time),
+            darkness: dark_night::darkness(daylight, moon_phase),
+            blindness: 0.0,
             sun,
             across,
             sun_size: sky.sun_size.tan(),
             moon_size: sky.moon_size.tan(),
             sun_layer: u32::from(sky.sun.0),
             moon_layer: u32::from(sky.moon.0),
-            moon_phase: u32::from(cycle.moon_phase(time.max(0.0) as u64)),
+            moon_phase: u32::from(moon_phase),
             stars: star_light * sky.stars.brightness,
             star_density: sky.stars.density,
             star_twinkle: sky.stars.twinkle,

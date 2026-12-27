@@ -14,6 +14,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::Lighting,
     Setting::SmoothLighting,
     Setting::Brightness,
+    Setting::DarkNights,
     Setting::Fog,
     Setting::AnimatedTextures,
     Setting::TextureVariants,

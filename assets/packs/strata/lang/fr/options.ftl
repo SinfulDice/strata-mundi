@@ -47,6 +47,8 @@ option-smooth-lighting = Éclairage lissé
 option-smooth-lighting-help = Fond la lumière d'un bloc à l'autre au lieu de paliers nets. Coût faible (maillage).
 option-brightness = Luminosité
 option-brightness-help = Éclaircit les endroits sombres (grottes, nuit). Coût nul.
+option-dark-nights = Nuits sombres
+option-dark-nights-help = La nuit, on voit moins loin et moins bien à l'écart des lumières ; une torche posée ou tenue rend la vue. Plus de luminosité = moins sombre. Coût nul.
 option-fog = Brouillard
 option-fog-help = Fond le lointain dans le ciel. Coût nul.
 option-animated-textures = Textures animées

@@ -22,15 +22,11 @@ impl Renderer {
                 let color = linear_rgb(liquid.color);
                 ([-end * IMMERSED_FOG_LEAD, end, 1.0], color, 1.0)
             }
-            None => (
-                [
-                    self.options.fog_end * FOG_START,
-                    self.options.fog_end,
-                    f32::from(u8::from(self.options.fog)),
-                ],
-                self.sky.fog,
-                0.0,
-            ),
+            None => {
+                let end = self.sky.sight(self.options.fog_end);
+                let on = f32::from(u8::from(self.options.fog));
+                ([end * FOG_START, end, on], self.sky.fog, 0.0)
+            }
         };
         CameraUniform {
             view_proj,

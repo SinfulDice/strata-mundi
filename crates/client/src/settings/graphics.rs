@@ -30,6 +30,8 @@ pub struct GraphicsSettings {
     pub smooth_lighting: bool,
     /// Lifts dark areas, in percent (0 = moody, 100 = bright); the same in every preset.
     pub brightness: u32,
+    /// Nights darker far from any lamp, less so with more brightness; kept by every preset.
+    pub dark_nights: bool,
     /// Fades the far terrain into the sky, hiding where the world stops.
     pub fog: bool,
     /// Moving textures (water, lava, fire, portals) and liquid ripples, in the shader.
@@ -110,6 +112,7 @@ impl GraphicsSettings {
             lighting: Lighting::Full,
             smooth_lighting: preset != Preset::VeryLow,
             brightness: DEFAULT_BRIGHTNESS,
+            dark_nights: true,
             fog: true,
             animated_textures: preset != Preset::VeryLow,
             texture_variants: preset != Preset::VeryLow,
