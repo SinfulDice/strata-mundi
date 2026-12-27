@@ -22,7 +22,10 @@ impl Game {
 
     fn may_attack(&self, entity: Entity, resented: bool) -> bool {
         match self.ecs.controls.get(entity) {
-            Some(control) => !control.mode.invulnerable() && (self.monsters || resented),
+            Some(control) => {
+                let ready = !self.arriving && self.tick >= self.settled_from;
+                ready && !control.mode.invulnerable() && (self.monsters || resented)
+            }
             None => true,
         }
     }
@@ -41,6 +44,20 @@ impl Game {
         thoughts.offence.is_some_and(|offence| {
             offence.by == entity && self.tick.saturating_sub(offence.tick) <= ticks(mind.grudge)
         })
+    }
+
+    /// Who it had better not forget: 0 for who struck it, and so on.
+    pub(super) fn importance(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity) -> u8 {
+        let bonds = self.bonds(mind, entity);
+        let ranks = [
+            self.resents(mind, thoughts, entity),
+            bonds.enemy,
+            bonds.prey,
+            bonds.fear,
+            entity == self.player,
+            !bonds.kin,
+        ];
+        ranks.iter().position(|&rank| rank).unwrap_or(ranks.len()) as u8
     }
 
     fn is_one(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
@@ -104,13 +121,15 @@ impl Game {
         })
     }
 
-    /// `victim` was struck by `by`: it knows by whom, and so do its kin nearby.
+    /// `victim` was struck by `by`: it knows by whom, and so do its kin nearby. A blow
+    /// among kin is no offence, unless their mind says so.
     pub(in crate::game) fn offend(&mut self, victim: Entity, by: Entity) {
         let kind = self.ecs.mobs.get(victim).map(|mob| mob.kind);
         let place = self.ecs.bodies.get(victim).map(|body| body.position);
         let (Some(kind), Some(place)) = (kind, place) else {
             return;
         };
+        let forgives = |mind: &Mind| !mind.feuds && self.bonds(mind, by).kin;
         let rallied: Vec<Entity> = (self.ecs.mobs.iter())
             .filter(|&(entity, mob)| {
                 let mind = self.rules.entity(mob.kind).and_then(|s| s.mind.as_ref());
@@ -120,7 +139,8 @@ impl Game {
                         let kin = mind.others.get(&kind).is_some_and(|bonds| bonds.kin);
                         kin && body.position.distance(place) < mind.rally
                     });
-                entity == victim || near && entity != by
+                (entity == victim || near && entity != by)
+                    && !mind.is_none_or(|mind| forgives(mind))
             })
             .map(|(entity, _)| entity)
             .collect();

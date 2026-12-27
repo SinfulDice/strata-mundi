@@ -160,6 +160,7 @@ impl Game {
         }
         self.dead = None;
         self.last_harm = None;
+        self.arriving = true;
         if self.hardcore {
             self.restore_gauges();
             self.lock();

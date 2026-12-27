@@ -13,6 +13,11 @@ fn health(w: &World, entity: Entity) -> f32 {
     w.game.ecs.healths.get(entity).unwrap().current
 }
 
+fn swings(w: &World, mob: Entity) -> bool {
+    let acts = thoughts(w, mob).acts.as_ref();
+    acts.is_some_and(|doing| doing.plan.swing.is_some())
+}
+
 /// Ticks at which the player lost health, the player held where they are.
 fn blows(w: &mut World, ticks: u32) -> Vec<u32> {
     let (player, at) = (w.game.player, w.game.player_body().unwrap().position);
@@ -59,11 +64,11 @@ fn a_blow_shows_first_then_hurts_and_pushes_and_one_may_step_aside() {
         let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 8.5]);
         for _ in 0..40 {
             wait(&mut w, 1);
-            if thoughts(&w, zombie).swing.is_some() {
+            if swings(&w, zombie) {
                 break;
             }
         }
-        assert!(thoughts(&w, zombie).swing.is_some());
+        assert!(swings(&w, zombie));
         let acts = |message: &ServerMessage| {
             matches!(
                 message,

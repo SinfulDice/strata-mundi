@@ -17,8 +17,6 @@ pub struct Thoughts {
     pub home: Option<DVec3>,
     /// Tick of its last thought.
     pub last: u64,
-    /// The blow under way: when it lands, and on whom.
-    pub swing: Option<(u64, Entity)>,
     pub next_blow: u64,
     /// Sent somewhere by an order: it decides nothing until let go.
     pub ordered: bool,
@@ -41,6 +39,8 @@ pub struct Plan {
     /// When it looks for another place, or elsewhere.
     pub next: u64,
     pub look: Option<[f32; 2]>,
+    /// The blow or the shot under way: when it lands, and on whom.
+    pub swing: Option<(u64, Entity)>,
 }
 
 /// Someone it sees, or saw or heard lately.

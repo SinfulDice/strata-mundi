@@ -18,20 +18,24 @@ mod whom;
 pub(in crate::game) use fight::Blow;
 pub use light::Glimpses;
 pub use noises::Noises;
+pub(in crate::game) use perceive::{MobGrid, within};
 
 use super::Game;
 use crate::clock::TICKS_PER_SECOND;
-use crate::ecs::{Doing, Entity, Peril, Thoughts};
+use crate::ecs::{Doing, Entity, MoveIntent, Peril, Thoughts};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use perceive::Rays;
 use std::sync::Arc;
+use strata_core::coords::{BlockPos, SECTION_SIZE};
 use strata_core::mind::{Behavior, Brick, Channel, Condition, Going, Mind, Seconds, Who, choose};
 use strata_core::physics::Body;
 use strata_core::rng::Rng;
 
 /// Ticks during which a behaviour that has just begun is hardly given up.
 const FRESH: u64 = 20;
+/// Seconds of peace once the world around the player is there.
+const PEACE: f32 = 3.0;
 /// Daylight between night and day.
 const DUSK: f32 = 0.5;
 
@@ -58,6 +62,7 @@ fn ticks(seconds: f32) -> u64 {
 
 impl Game {
     pub(super) fn minds_tick(&mut self, loader: &ColumnLoader) {
+        self.watch_arrival(loader);
         if !self.thinking {
             return;
         }
@@ -75,6 +80,27 @@ impl Game {
         self.unseeing[turn] = rays.refused;
         self.noises.fade(self.tick);
         self.forget_glimpses();
+    }
+
+    /// Creatures leave the player in peace while the world around them comes to their
+    /// screen, and a moment more.
+    fn watch_arrival(&mut self, loader: &ColumnLoader) {
+        let Some(at) = (self.player_body().filter(|_| self.arriving)).map(|body| body.position)
+        else {
+            return;
+        };
+        let size = f64::from(SECTION_SIZE);
+        let shown = [-size, 0.0, size].into_iter().all(|x| {
+            [-size, 0.0, size].into_iter().all(|z| {
+                let place = (at + DVec3::new(x, 0.0, z)).floor().as_ivec3();
+                let pos = BlockPos::new(place.x, 0, place.z);
+                loader.is_sent(pos.column()) || !pos.is_valid(self.border)
+            })
+        });
+        if shown {
+            self.arriving = false;
+            self.settled_from = self.tick + ticks(PEACE);
+        }
     }
 
     fn think(&mut self, entity: Entity, loader: &ColumnLoader, rays: &mut Rays) {
@@ -153,6 +179,7 @@ impl Game {
         }
         if channel == Channel::Moves {
             self.mob_stop(me.entity);
+            self.steer(me.entity, MoveIntent::default());
             self.look_at(me.entity, None);
         }
     }
@@ -197,6 +224,8 @@ impl Game {
         (brick, goes_on): (&Brick, bool),
     ) -> bool {
         let nearest = |whom: &[Who]| self.nearest(me, mind, thoughts, whom);
+        let swings =
+            || goes_on && (thoughts.acts.as_ref()).is_some_and(|doing| doing.plan.swing.is_some());
         match brick {
             Brick::Rest { .. } | Brick::Wander { .. } => true,
             Brick::Follow {
@@ -216,12 +245,12 @@ impl Game {
                 quarry.is_some_and(|known| known.visible && me.away_from(known.at) < *most)
             }
             Brick::Strike(strike) => {
-                thoughts.swing.is_some()
+                swings()
                     || (self.quarry(me, mind, thoughts, &strike.whom))
                         .is_some_and(|known| self.can_hit(me, known, strike.reach))
             }
             Brick::Shoot(shot) => {
-                thoughts.swing.is_some()
+                swings()
                     || (self.quarry(me, mind, thoughts, &shot.whom)).is_some_and(|known| {
                         let away = me.away_from(known.at);
                         known.visible && (shot.range.0..=shot.range.1).contains(&away)
@@ -297,12 +326,12 @@ impl Game {
             }
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
-                self.strike_with(me, thoughts, quarry, strike, loader);
+                self.strike_with(me, (thoughts, plan), quarry, strike, loader);
                 false
             }
             Brick::Shoot(shot) => {
                 let quarry = self.quarry(me, mind, thoughts, &shot.whom).copied();
-                self.shoot_with(me, thoughts, quarry, shot);
+                self.shoot_with(me, (thoughts, plan), quarry, shot);
                 false
             }
         }

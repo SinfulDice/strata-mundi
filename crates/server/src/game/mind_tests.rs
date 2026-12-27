@@ -23,6 +23,7 @@ pub(super) fn awaken(mut w: World, player: [f64; 3]) -> World {
     w.game.thinking = true;
     w.game.set_mode(GameMode::Survival);
     place_body(&mut w, DVec3::from(player));
+    w.game.arriving = false;
     w
 }
 

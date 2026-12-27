@@ -1,7 +1,7 @@
 //! Blows and shots: a move that shows first, then what it does if the other is still there.
 
 use super::{Game, Me, ticks};
-use crate::ecs::{Entity, Known, Thoughts};
+use crate::ecs::{Entity, Known, Plan, Thoughts};
 use crate::game::projectiles::Launch;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
@@ -31,13 +31,14 @@ impl Game {
     pub(super) fn strike_with(
         &mut self,
         me: &Me,
-        thoughts: &mut Thoughts,
+        (thoughts, plan): (&mut Thoughts, &mut Plan),
         quarry: Option<Known>,
         strike: &Strike,
         loader: &ColumnLoader,
     ) {
         let quarry = quarry.filter(|known| self.can_hit(me, known, strike.reach));
-        let Some(target) = self.swings(me, thoughts, quarry, (strike.every, strike.windup)) else {
+        let Some(target) = self.swings(me, (thoughts, plan), quarry, (strike.every, strike.windup))
+        else {
             return;
         };
         let Some(body) = self.ecs.bodies.get(target).copied() else {
@@ -45,7 +46,7 @@ impl Game {
         };
         let hits = self.is_there(target)
             && self.is_within(me, target, strike.reach + LUNGE)
-            && self.is_clear(loader, me.body.eyes(), body.eyes());
+            && self.shows(loader, me.body.eyes(), &body);
         if hits {
             let from = me.body.position;
             self.land_blow(Blow {
@@ -63,23 +64,23 @@ impl Game {
     fn swings(
         &mut self,
         me: &Me,
-        thoughts: &mut Thoughts,
+        (thoughts, plan): (&mut Thoughts, &mut Plan),
         quarry: Option<Known>,
         (every, windup): (f32, f32),
     ) -> Option<Entity> {
         let now = self.tick;
-        if let Some((lands, target)) = thoughts.swing {
+        if let Some((lands, target)) = plan.swing {
             if now < lands {
                 return None;
             }
-            thoughts.swing = None;
+            plan.swing = None;
             return Some(target);
         }
         let quarry = quarry.filter(|_| now >= thoughts.next_blow)?;
         thoughts.next_blow = now + ticks(every);
         self.mob_acted(me.entity, EntityAction::Attack);
         if windup > 0.0 {
-            thoughts.swing = Some((now + ticks(windup), quarry.entity));
+            plan.swing = Some((now + ticks(windup), quarry.entity));
             return None;
         }
         Some(quarry.entity)
@@ -88,14 +89,15 @@ impl Game {
     pub(super) fn shoot_with(
         &mut self,
         me: &Me,
-        thoughts: &mut Thoughts,
+        (thoughts, plan): (&mut Thoughts, &mut Plan),
         quarry: Option<Known>,
         shot: &Shot,
     ) {
         let away = |known: &Known| me.away_from(known.at);
         let quarry = quarry
             .filter(|known| known.visible && (shot.range.0..=shot.range.1).contains(&away(known)));
-        let Some(target) = self.swings(me, thoughts, quarry, (shot.every, shot.windup)) else {
+        let Some(target) = self.swings(me, (thoughts, plan), quarry, (shot.every, shot.windup))
+        else {
             return;
         };
         let known = thoughts.of(target).copied().filter(|known| known.visible);
@@ -143,6 +145,12 @@ impl Game {
             let push = knockback(blow.from, body.position, 1.0, resistance, rules);
             body.velocity += push * f64::from(blow.push) / TICK;
             body.on_ground = false;
+        }
+        let tick = self.tick;
+        if blow.by == self.player
+            && let Some(mob) = self.ecs.mobs.get_mut(blow.target)
+        {
+            mob.struck = Some(tick);
         }
         self.offend(blow.target, blow.by);
         self.settle_mob(blow.target);

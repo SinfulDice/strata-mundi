@@ -9,6 +9,7 @@ use glam::DVec3;
 use std::collections::HashMap;
 use strata_core::content::HitShape;
 use strata_core::mind::{Mind, Senses, in_cone};
+use strata_core::physics::Body;
 use strata_core::raycast::raycast;
 
 /// Lines of sight in a tick, all creatures together; one around which light must be looked
@@ -24,8 +25,24 @@ const CONSIDERED: usize = 8;
 /// Side of the cells creatures are sorted in, in blocks.
 const CELL: f64 = 16.0;
 
+/// Where creatures are, by cell.
+pub(in crate::game) type MobGrid = HashMap<[i32; 2], Vec<Entity>>;
+
 fn cell_of(at: DVec3) -> [i32; 2] {
     [at.x, at.z].map(|along| (along / CELL).floor() as i32)
+}
+
+/// The creatures of the cells between two corners, and maybe some a little beyond.
+pub(in crate::game) fn within(
+    grid: &MobGrid,
+    (min, max): (DVec3, DVec3),
+) -> impl Iterator<Item = Entity> + '_ {
+    let ([west, north], [east, south]) = (cell_of(min), cell_of(max));
+    (west..=east)
+        .flat_map(move |x| (north..=south).map(move |z| [x, z]))
+        .filter_map(|cell| grid.get(&cell))
+        .flatten()
+        .copied()
 }
 
 /// What is left to look at in this tick.
@@ -34,7 +51,7 @@ pub(super) struct Rays {
     /// The first who wanted more.
     pub refused: Option<Entity>,
     /// Where creatures are, once someone minds them.
-    grid: Option<HashMap<[i32; 2], Vec<Entity>>>,
+    grid: Option<MobGrid>,
 }
 
 impl Default for Rays {
@@ -77,23 +94,21 @@ impl Game {
             self.is_there(known.entity) && (fresh || self.resents(mind, thoughts, known.entity))
         });
         self.listen(me, mind, thoughts, &mut known);
-        for entity in self.around(me, mind, &known, rays) {
+        for entity in self.around(me, mind, (thoughts, &known), rays) {
             let index = known.iter().position(|known| known.entity == entity);
             let before = index.and_then(|index| known.get(index)).copied();
             let due = before.is_none_or(|before| now >= before.looked + LOOKS_EVERY);
             let was_visible = before.is_some_and(|before| before.visible);
-            let visible = match due {
-                true => {
+            let (visible, looked) = match before.filter(|_| !due) {
+                Some(before) => (was_visible, before.looked),
+                None => {
                     let look = (&mind.senses, entity, was_visible);
-                    self.makes_out(me, look, (loader, rays))
-                        .unwrap_or(was_visible)
+                    // No look left: it knows no more than before.
+                    let Some(visible) = self.makes_out(me, look, (loader, rays)) else {
+                        continue;
+                    };
+                    (visible, now)
                 }
-                false => was_visible,
-            };
-            let looked = if due {
-                now
-            } else {
-                before.map_or(now, |b| b.looked)
             };
             let seen = self.known_now(entity).filter(|_| visible);
             match (index.and_then(|index| known.get_mut(index)), seen) {
@@ -104,14 +119,28 @@ impl Game {
             }
         }
         if known.len() > KNOWN {
-            known.sort_by_key(|known| std::cmp::Reverse(known.perceived));
+            let rank = |known: &Known| {
+                let matters = self.importance(mind, thoughts, known.entity);
+                (matters, std::cmp::Reverse(known.perceived))
+            };
+            known.sort_by(|a, b| {
+                let nearer = me.away_from(a.at).total_cmp(&me.away_from(b.at));
+                (rank(a).cmp(&rank(b)).then(nearer)).then(a.entity.cmp(&b.entity))
+            });
             known.truncate(KNOWN);
         }
         thoughts.known = known;
     }
 
-    /// Who may be seen: those it knows of, the player, and the nearest creatures it minds.
-    fn around(&self, me: &Me, mind: &Mind, known: &[Known], rays: &mut Rays) -> Vec<Entity> {
+    /// Who may be seen: those it knows of, the player, and the creatures that matter most
+    /// to it, the nearest first.
+    fn around(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        (thoughts, known): (&Thoughts, &[Known]),
+        rays: &mut Rays,
+    ) -> Vec<Entity> {
         let mut all: Vec<Entity> = known.iter().map(|known| known.entity).collect();
         if mind.notices_player() && self.is_there(self.player) && !all.contains(&self.player) {
             all.push(self.player);
@@ -119,37 +148,31 @@ impl Game {
         if mind.notices_others() {
             let sight = mind.senses.sight;
             let grid = rays.grid.get_or_insert_with(|| self.creatures_by_cell());
-            let ([west, north], [east, south]) = (
-                cell_of(me.body.position - sight),
-                cell_of(me.body.position + sight),
-            );
-            let mut others: Vec<(f64, Entity)> = (west..=east)
-                .flat_map(|x| (north..=south).map(move |z| [x, z]))
-                .filter_map(|cell| grid.get(&cell))
-                .flatten()
-                .filter(|&&entity| {
+            let around = (me.body.position - sight, me.body.position + sight);
+            let mut others: Vec<(u8, f64, Entity)> = within(grid, around)
+                .filter(|&entity| {
                     let kind = self.ecs.mobs.get(entity).map(|mob| mob.kind);
                     entity != me.entity && kind.is_some_and(|kind| mind.notices(kind))
                 })
-                .filter_map(|&entity| {
+                .filter_map(|entity| {
                     let away = me.away_from(self.ecs.bodies.get(entity)?.position);
                     let near = away <= sight && !all.contains(&entity);
-                    near.then_some((away, entity))
+                    near.then(|| (self.importance(mind, thoughts, entity), away, entity))
                 })
                 .collect();
-            others.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            others.sort_by(|a, b| (a.0.cmp(&b.0).then(a.1.total_cmp(&b.1))).then(a.2.cmp(&b.2)));
             all.extend(
                 others
                     .into_iter()
                     .take(CONSIDERED)
-                    .map(|(_, entity)| entity),
+                    .map(|(_, _, entity)| entity),
             );
         }
         all
     }
 
-    fn creatures_by_cell(&self) -> HashMap<[i32; 2], Vec<Entity>> {
-        let mut grid: HashMap<_, Vec<Entity>> = HashMap::new();
+    pub(in crate::game) fn creatures_by_cell(&self) -> MobGrid {
+        let mut grid = MobGrid::new();
         for (entity, _) in self.ecs.mobs.iter() {
             if let Some(body) = self.ecs.bodies.get(entity) {
                 grid.entry(cell_of(body.position)).or_default().push(entity);
@@ -220,12 +243,17 @@ impl Game {
         if away > self.rules.perception.sight(senses, light, crouched) {
             return Some(false);
         }
-        let clear = |to: DVec3| self.is_clear(loader, eyes, to);
-        Some(clear(body.eyes()) || clear(middle))
+        Some(self.shows(loader, eyes, &body))
+    }
+
+    /// Whether the head or the middle of a body shows from a place.
+    pub(super) fn shows(&self, loader: &ColumnLoader, from: DVec3, body: &Body) -> bool {
+        let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
+        self.is_clear(loader, from, body.eyes()) || self.is_clear(loader, from, middle)
     }
 
     /// Whether nothing hides one place from another.
-    pub(super) fn is_clear(&self, loader: &ColumnLoader, from: DVec3, to: DVec3) -> bool {
+    fn is_clear(&self, loader: &ColumnLoader, from: DVec3, to: DVec3) -> bool {
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let line = to - from;
         raycast(from, line, line.length(), |pos| {

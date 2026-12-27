@@ -39,7 +39,7 @@ impl Game {
     }
 
     /// Where it goes and how, leaving where it looks to its mind.
-    fn steer(&mut self, entity: Entity, moves: MoveIntent) {
+    pub(in crate::game) fn steer(&mut self, entity: Entity, moves: MoveIntent) {
         if let Some(intent) = self.ecs.intents.get_mut(entity) {
             let (look, rest) = (intent.look, intent.rest);
             *intent = MoveIntent {

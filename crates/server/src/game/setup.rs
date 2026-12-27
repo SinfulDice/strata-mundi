@@ -92,6 +92,8 @@ impl Game {
             path_views: None,
             thinking: true,
             monsters: true,
+            arriving: true,
+            settled_from: 0,
             noises: Default::default(),
             glimpses: Default::default(),
             unseeing: [None; 2],

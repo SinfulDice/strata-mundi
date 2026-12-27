@@ -2,7 +2,7 @@
 //! body or the end of its time. Never saved: it lasts a few seconds.
 
 use super::Game;
-use super::minds::Blow;
+use super::minds::{Blow, MobGrid, within};
 use super::terrain::WorldTerrain;
 use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::{Entity, Projectile};
@@ -20,6 +20,8 @@ const MAX: usize = 256;
 const WET: f64 = 0.8;
 /// Room around a body in which it is hit.
 const MARGIN: f64 = 0.1;
+/// How far beside its line the middle of a body may be, in blocks.
+const WIDEST: f64 = 4.0;
 
 /// Something about to be thrown; `velocity` in blocks per second.
 pub struct Launch {
@@ -74,8 +76,12 @@ impl Game {
 
     pub(super) fn projectiles_tick(&mut self, loader: &ColumnLoader) {
         let flying: Vec<Entity> = self.ecs.projectiles.iter().map(|(e, _)| e).collect();
+        if flying.is_empty() {
+            return;
+        }
+        let grid = self.creatures_by_cell();
         for entity in flying {
-            let end = self.fly(entity, loader);
+            let end = self.fly(entity, (loader, &grid));
             match end {
                 None => {}
                 Some(End::Planted(at)) => self.plant(entity, at),
@@ -89,7 +95,7 @@ impl Game {
     }
 
     /// One tick of flight; how it ended, if it did.
-    fn fly(&mut self, entity: Entity, loader: &ColumnLoader) -> Option<End> {
+    fn fly(&mut self, entity: Entity, (loader, grid): (&ColumnLoader, &MobGrid)) -> Option<End> {
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let flown = self.ecs.projectiles.get(entity)?.clone();
         let def = self.rules.entity(flown.kind)?.projectile.as_ref()?;
@@ -102,8 +108,9 @@ impl Game {
         let (from, to) = (flown.at, flown.at + line);
         let ahead = cell(to);
         let column = strata_core::coords::BlockPos::new(ahead.x, ahead.y, ahead.z).column();
-        let resting = flown.left.is_some();
-        if !resting && (flown.age >= lifetime || to.y < 0.0 || loader.column(column).is_none()) {
+        if flown.left.is_none()
+            && (flown.age >= lifetime || to.y < 0.0 || loader.column(column).is_none())
+        {
             return Some(End::Over);
         }
         let here = cell(from);
@@ -111,6 +118,12 @@ impl Game {
         let mut velocity = def.slowed(flown.velocity, TICK);
         if wet {
             velocity *= WET;
+        }
+        let inside = cell(from + line.normalize_or_zero() * 0.05);
+        let held = terrain.solid(inside.x, inside.y, inside.z);
+        if let Some(left) = (self.ecs.projectiles.get_mut(entity)?).left.as_mut() {
+            *left -= 1;
+            return (!held).then_some(End::Over);
         }
         let wall = raycast(from, line, line.length(), |pos| {
             let shape = terrain.shape(pos.x, pos.y, pos.z);
@@ -125,23 +138,11 @@ impl Game {
             corner + DVec3::from(hit.at.map(f64::from)) / 16.0
         });
         let free = wall.map_or(line.length(), |at| at.distance(from));
-        let struck = (!resting)
-            .then(|| self.first_body(from, line, free, flown.by))
-            .flatten();
-        if struck.is_some() {
-            return struck.map(End::Hit);
+        let struck = self.first_body((from, line, free), flown.by, grid);
+        if let Some(end) = struck.map(End::Hit).or(wall.map(End::Planted)) {
+            return Some(end);
         }
-        let planted = !resting && wall.is_some();
-        let inside = cell(from + line.normalize_or_zero() * 0.05);
-        let held = terrain.solid(inside.x, inside.y, inside.z);
         let projectile = self.ecs.projectiles.get_mut(entity)?;
-        if let Some(left) = &mut projectile.left {
-            *left -= 1;
-            return (!held).then_some(End::Over);
-        }
-        if planted {
-            return wall.map(End::Planted);
-        }
         projectile.age += 1;
         (projectile.at, projectile.velocity) = (to, velocity);
         self.show_flight(entity, to, velocity);
@@ -157,8 +158,13 @@ impl Game {
             .push(ServerMessage::EntityLooked { id, yaw, pitch });
     }
 
-    /// The first living body on its line, but who threw it.
-    fn first_body(&self, from: DVec3, line: DVec3, free: f64, by: Entity) -> Option<Entity> {
+    /// The first living body or dummy on its line, but who threw it.
+    fn first_body(
+        &self,
+        (from, line, free): (DVec3, DVec3, f64),
+        by: Entity,
+        grid: &MobGrid,
+    ) -> Option<Entity> {
         let reached = |entity: Entity| {
             let space = match entity == self.player {
                 true => self.player_body()?.aabb(),
@@ -170,9 +176,16 @@ impl Game {
                 entity,
             ))
         };
-        (self.ecs.healths.iter())
-            .map(|(entity, _)| entity)
-            .filter(|&entity| entity != by && self.is_there(entity))
+        let corners = (
+            from.min(from + line) - WIDEST,
+            from.max(from + line) + WIDEST,
+        );
+        let dummies = self.ecs.dummies.iter().map(|(entity, _)| entity);
+        let living = within(grid, corners)
+            .chain([self.player])
+            .filter(|&entity| entity != by && self.is_there(entity));
+        living
+            .chain(dummies)
             .filter_map(reached)
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
             .map(|(_, entity)| entity)
@@ -186,6 +199,11 @@ impl Game {
         let Some(def) = def else {
             return;
         };
+        if self.ecs.dummies.get(target).is_some() {
+            let dealt = self.hurt(target, &def.damage_type, flown.damage);
+            self.dummy_struck(target, dealt, DVec3::ZERO);
+            return;
+        }
         self.land_blow(Blow {
             target,
             by: flown.by,

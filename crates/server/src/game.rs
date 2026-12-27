@@ -223,6 +223,10 @@ pub struct Game {
     pub(crate) thinking: bool,
     /// World option: creatures attack the player first.
     monsters: bool,
+    /// The world around the player is not all on their screen yet: they are left in peace,
+    /// then until `settled_from`.
+    arriving: bool,
+    settled_from: u64,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
     /// The first creature that had no line of sight left, on even then odd ticks.
@@ -310,6 +314,8 @@ mod joinery_tests;
 mod knowledge_tests;
 #[cfg(test)]
 mod looks_tests;
+#[cfg(test)]
+mod mind_edge_tests;
 #[cfg(test)]
 mod mind_fight_tests;
 #[cfg(test)]
