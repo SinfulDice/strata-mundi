@@ -18,46 +18,10 @@ pub(crate) fn content() -> Arc<Content> {
 
 #[test]
 fn a_saved_player_comes_back_as_left() {
-    let saves = std::env::temp_dir().join(format!("strata-persist-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&saves);
-    let new = NewWorld {
-        name: "Test".into(),
-        seed: String::new(),
-        mode: GameMode::Creative,
-        border: 5_000,
-        fluids: true,
-        day_cycle: true,
-        fire_spread: true,
-        fire_destroy: true,
-        discover_recipes: true,
-        gear_mobility: true,
-        storage_magnets: true,
-        structural_integrity: true,
-        durability: Default::default(),
-        survival: Default::default(),
-        generation: Default::default(),
-        on_death: Default::default(),
-        hardcore: false,
-        away_death: Default::default(),
-        monsters: true,
-        creature_spawning: true,
-        creatures_change_blocks: true,
-        item_lifetime: None,
-        discovery: Default::default(),
-        commands: true,
-        start_camp: false,
-        advancements: true,
-    };
-    let (folder, meta) = save::create(&saves, &new, 9, 100).unwrap();
-    let settings = |meta| WorldSettings {
-        meta,
-        folder: Some(folder.clone()),
-        autosave_ticks: 0,
-        backups: None,
-    };
+    let (saves, folder, meta) = world_in("player", GameMode::Creative);
     let content = content();
     let dimension = DimensionId("strata:terra".parse().unwrap());
-    let mut persistence = Persistence::new(settings(meta), Arc::clone(&content));
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
     let body = Body::at(DVec3::new(3.5, 140.0, -7.5));
     let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Creative);
     let item = |name: &str| content.items.key(&name.parse().unwrap()).unwrap();
@@ -79,7 +43,7 @@ fn a_saved_player_comes_back_as_left() {
     persistence.count_tick();
     persistence.save(&game, &mut loader(), &dimension, None);
 
-    let reopened = Persistence::new(settings(folder.read_meta().unwrap()), content);
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
     let start = reopened.player_start(&dimension, || DVec3::ZERO);
     assert_eq!(start.body.position, body.position);
     assert_eq!(start.look, [1.0, -0.5]);
@@ -93,46 +57,10 @@ fn a_saved_player_comes_back_as_left() {
 
 #[test]
 fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
-    let saves = std::env::temp_dir().join(format!("strata-boats-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&saves);
-    let new = NewWorld {
-        name: "Boats".into(),
-        seed: String::new(),
-        mode: GameMode::Creative,
-        border: 5_000,
-        fluids: true,
-        day_cycle: true,
-        fire_spread: true,
-        fire_destroy: true,
-        discover_recipes: true,
-        gear_mobility: true,
-        storage_magnets: true,
-        structural_integrity: true,
-        durability: Default::default(),
-        survival: Default::default(),
-        generation: Default::default(),
-        on_death: Default::default(),
-        hardcore: false,
-        away_death: Default::default(),
-        monsters: true,
-        creature_spawning: true,
-        creatures_change_blocks: true,
-        item_lifetime: None,
-        discovery: Default::default(),
-        commands: true,
-        start_camp: false,
-        advancements: true,
-    };
-    let (folder, meta) = save::create(&saves, &new, 9, 100).unwrap();
-    let settings = |meta| WorldSettings {
-        meta,
-        folder: Some(folder.clone()),
-        autosave_ticks: 0,
-        backups: None,
-    };
+    let (saves, folder, meta) = world_in("boats", GameMode::Creative);
     let content = content();
     let dimension = DimensionId("strata:terra".parse().unwrap());
-    let mut persistence = Persistence::new(settings(meta), Arc::clone(&content));
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
     assert!(persistence.boats(&dimension).is_empty(), "no file yet");
     let rules = BlockRules::new(&content);
     let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
@@ -145,7 +73,7 @@ fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
     game.restore_boats(vec![Some((acacia, second))], Some(0));
     persistence.save(&game, &mut loader(), &dimension, None);
 
-    let reopened = Persistence::new(settings(folder.read_meta().unwrap()), content);
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
     let boats = reopened.boats(&dimension);
     assert_eq!(boats, vec![Some((birch, first)), Some((acacia, second))]);
     let start = reopened.player_start(&dimension, || DVec3::ZERO);
@@ -157,13 +85,19 @@ fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
     std::fs::remove_dir_all(saves).unwrap();
 }
 
-pub(crate) fn new_world(name: &str) -> (std::path::PathBuf, save::WorldFolder, WorldMeta) {
+type SavedWorld = (std::path::PathBuf, save::WorldFolder, WorldMeta);
+
+pub(crate) fn new_world(name: &str) -> SavedWorld {
+    world_in(name, GameMode::Survival)
+}
+
+fn world_in(name: &str, mode: GameMode) -> SavedWorld {
     let saves = std::env::temp_dir().join(format!("strata-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&saves);
     let new = NewWorld {
         name: name.into(),
         seed: String::new(),
-        mode: GameMode::Survival,
+        mode,
         border: 5_000,
         fluids: true,
         day_cycle: true,
