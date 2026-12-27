@@ -27,6 +27,9 @@
   - [x] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
   - [x] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + I) ; corrections de la revue de J4a (D173 à D180)
 - [ ] J5 — Apparition
+  - [ ] J5a — Règles d'apparition en pack, groupes, limites par catégorie, disparition au loin, option « monstres », réglage du nombre de créatures
+  - [ ] J5b — Nuits plus dangereuses : obscurité loin des lumières (réglable), monstres plus nombreux loin des lumières et des constructions, équilibrage, captures
+  - [ ] J5c — Corrections des revues de J4b et J5
 - [ ] J6 — Animaux
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
