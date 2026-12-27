@@ -145,6 +145,7 @@ pub fn apply(game: &mut Game, meta: &WorldMeta) {
     game.set_fluid_settings(meta.fluids);
     game.set_fire_settings(meta.fire);
     game.set_structure_settings(meta.structure);
+    game.set_commands_allowed(meta.may_cheat());
     game.set_monsters(meta.monsters);
     game.set_creatures_change_blocks(meta.creatures_change_blocks);
     game.set_advancements(meta.advancements);

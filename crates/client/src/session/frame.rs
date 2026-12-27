@@ -105,6 +105,7 @@ impl Session {
         view: &wgpu::TextureView,
     ) {
         let debug = self.debug_lines();
+        let tags = self.creature_tags();
         let game = match &mut self.stage {
             Stage::Playing(world) => Some(&mut world.game),
             _ => None,
@@ -114,6 +115,7 @@ impl Session {
             view,
             size: self.surface.size(),
             debug: &debug,
+            tags: &tags,
             subtitles: self.audio.subtitles(),
         };
         self.screens.draw(&self.gpu, frame, &self.content, game);

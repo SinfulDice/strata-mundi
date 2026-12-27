@@ -64,10 +64,12 @@ pub enum Action {
     Advancements,
     /// First person, from behind, from the front.
     ChangeView,
+    /// With `ToggleDebug` held: what the creatures nearby do and perceive.
+    WatchCreatures,
 }
 
 impl Action {
-    pub const COUNT: usize = 48;
+    pub const COUNT: usize = 49;
     pub const ALL: [Action; Self::COUNT] = [
         Self::MoveForward,
         Self::MoveBackward,
@@ -117,6 +119,7 @@ impl Action {
         Self::Backpack,
         Self::Advancements,
         Self::ChangeView,
+        Self::WatchCreatures,
     ];
 
     /// Names used in `<key:…>` markup, in the order of `ALL`.
@@ -169,6 +172,7 @@ impl Action {
         "Backpack",
         "Advancements",
         "ChangeView",
+        "WatchCreatures",
     ];
 
     /// By its name in the code (`Inventory`), as written in `<key:…>` markup.

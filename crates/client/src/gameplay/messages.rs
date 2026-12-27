@@ -114,8 +114,19 @@ impl Gameplay {
             ServerMessage::EntityLooked { id, yaw, pitch } => {
                 self.view.world.entities.looked(id, yaw, pitch);
             }
-            // Drawn with the debug view of creatures (v0.4, milestone 4).
-            ServerMessage::CreaturePath { .. } => {}
+            ServerMessage::WatchingCreatures(on) => {
+                self.creature_watch = on.then(CreatureWatch::default);
+            }
+            ServerMessage::CreaturePath { id, path } => {
+                if let Some(watch) = &mut self.creature_watch {
+                    watch.path(id, path);
+                }
+            }
+            ServerMessage::CreatureMind { id, mind } => {
+                if let Some(watch) = &mut self.creature_watch {
+                    watch.mind(id, mind);
+                }
+            }
             ServerMessage::EntityPosed { id, posture, scale } => {
                 self.view.world.entities.posed(id, posture, scale);
             }

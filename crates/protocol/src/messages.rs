@@ -1,8 +1,8 @@
 use crate::GameMode;
-use crate::PathView;
 use crate::Posture;
 use crate::commands::Feedback;
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
+use crate::{MindView, PathView};
 use serde::{Deserialize, Serialize};
 use strata_core::banner::BannerLayers;
 use strata_core::chunk::{BiomeMap, Column};
@@ -30,8 +30,10 @@ pub enum ClientMessage {
     /// Blocks around the player within which creatures are fully simulated
     /// (`MIN_CREATURE_DISTANCE..=MAX_CREATURE_DISTANCE`).
     CreatureDistance(u32),
-    /// Debugging: the server tells the ways of creatures (`CreaturePath`), or stops.
-    ShowPaths(bool),
+    /// Debugging: the server tells the ways and the minds of the creatures nearby
+    /// (`CreaturePath`, `CreatureMind`), or stops. In creative, or where commands are
+    /// allowed; it answers with `WatchingCreatures`.
+    WatchCreatures(bool),
     /// Comfort options from the client's settings.
     MovementPreferences { auto_jump: bool, step_up: bool },
     /// Creative or spectator only (flying modes): move the player instantly (benchmarks).
@@ -299,7 +301,15 @@ pub enum ServerMessage {
         id: NetEntity,
         action: EntityAction,
     },
-    /// Debugging (`ShowPaths`): where a creature goes and how, when it changes; `None` once
+    /// Whether the minds and ways of creatures are told from now on.
+    WatchingCreatures(bool),
+    /// Debugging (`WatchCreatures`): what a creature does, when it changes; `None` once it
+    /// is gone or far away.
+    CreatureMind {
+        id: NetEntity,
+        mind: Option<Box<MindView>>,
+    },
+    /// Debugging (`WatchCreatures`): where a creature goes and how, when it changes; `None` once
     /// it goes nowhere.
     CreaturePath {
         id: NetEntity,

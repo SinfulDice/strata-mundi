@@ -176,7 +176,7 @@ fn the_ways_are_told_only_to_who_asks() {
     go(&mut w, cow, [12.5, 64.0, 8.5]);
     wait(&mut w, 10);
     assert!(paths(&mut w).is_empty());
-    w.game.show_paths(true);
+    w.game.watch_creatures(true);
     wait(&mut w, 10);
     let told = paths(&mut w);
     assert_eq!(told.len(), 1, "once, as nothing changes");
@@ -184,7 +184,7 @@ fn the_ways_are_told_only_to_who_asks() {
     assert_eq!((view.state, view.complete), (TravelView::Going, true));
     assert_eq!(view.points, [[12.5, 64.0, 8.5]]);
     w.game.mob_stop(cow);
-    wait(&mut w, 1);
+    wait(&mut w, 4);
     assert_eq!(paths(&mut w), [None]);
 }
 
@@ -255,4 +255,42 @@ fn a_way_found_too_late_is_taken_from_where_it_is_by_then() {
     let start = body(&w, cow).position;
     assert_eq!(arrival(&mut w, cow, 600), Travel::Arrived);
     assert!(start.z > 12.0);
+}
+
+#[test]
+fn minds_are_told_near_the_player_to_who_may_cheat() {
+    let mut w = field();
+    w.game.thinking = true;
+    let cow = spawn(&mut w, "strata:cow", [-8.5, 64.0, -8.5]);
+    let far = spawn(&mut w, "strata:cow", [30.5, 64.0, 30.5]);
+    w.game.set_view_distance(8);
+    let minds = |w: &mut World| -> Vec<_> {
+        let messages = w.game.take_messages().into_iter();
+        messages
+            .filter_map(|message| match message {
+                ServerMessage::CreatureMind { id, mind } => Some((id, mind)),
+                _ => None,
+            })
+            .collect()
+    };
+    w.game.set_mode(GameMode::Survival);
+    w.game.watch_creatures(true);
+    let refused = ServerMessage::WatchingCreatures(false);
+    assert!(w.game.take_messages().contains(&refused));
+    wait(&mut w, 8);
+    assert!(minds(&mut w).is_empty());
+    w.game.set_commands_allowed(true);
+    w.game.watch_creatures(true);
+    wait(&mut w, 8);
+    let told = minds(&mut w);
+    let (_, mind) = told.iter().find(|(id, _)| *id == cow.net()).unwrap();
+    let mind = mind.as_ref().unwrap();
+    assert!(mind.moves.is_some() && mind.health == [10.0, 10.0]);
+    assert!(told.iter().all(|(id, _)| *id != far.net()));
+    w.game.remove_mob(cow);
+    wait(&mut w, 4);
+    assert!(minds(&mut w).contains(&(cow.net(), None)));
+    w.game.set_commands_allowed(false);
+    wait(&mut w, 1);
+    assert!(w.game.take_messages().contains(&refused), "no longer");
 }

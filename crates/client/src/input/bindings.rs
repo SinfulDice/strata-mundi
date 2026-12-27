@@ -219,6 +219,7 @@ impl Default for Bindings {
                 (Key(KeyCode::F7), RenderDistanceDown),
                 (Key(KeyCode::F8), RenderDistanceUp),
                 (Key(KeyCode::F3), ToggleDebug),
+                (Key(KeyCode::KeyI), WatchCreatures),
                 (Key(KeyCode::F5), ChangeView),
                 (Key(KeyCode::F6), ReloadResources),
                 (Key(KeyCode::KeyT), OpenConsole),

@@ -218,8 +218,10 @@ pub struct Game {
     paths: mobs::Paths,
     /// The blocks changed until this one have already woken the creatures around them.
     stirred: u64,
-    /// While debugging, the ways of creatures as the client knows them.
-    path_views: Option<HashMap<Entity, strata_protocol::PathView>>,
+    /// While debugging, the creatures as the client knows them.
+    watch: Option<mobs::Watch>,
+    /// World option: cheating commands may be used.
+    commands_allowed: bool,
     /// Creatures decide what they do (off to watch their bodies alone).
     pub(crate) thinking: bool,
     /// World option: creatures attack the player first.

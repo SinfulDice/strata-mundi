@@ -1,19 +1,27 @@
 //! What is drawn over the world's blocks: the outline of the aimed block and the cracks
-//! of the blocks being broken.
+//! of the blocks being broken, and the lines of the debug view of creatures.
 
 mod cracks;
-mod outline;
+mod lines;
 
 pub use cracks::{CrackDraw, MAX_CRACKS};
+pub use lines::LineEnd;
 
 use super::Gpu;
 use super::block_pipeline::BlockPipeline;
 use crate::camera::Camera;
 use cracks::CrackPipeline;
 use glam::{DVec3, Vec3};
-use outline::OutlinePipeline;
+use lines::LinePipeline;
 use strata_core::coords::BlockPos;
 use strata_core::shape::Shape;
+
+/// Slightly larger than the block so the lines are not hidden by its faces.
+const GROW: f32 = 0.002;
+const OUTLINE: [u8; 4] = [0, 0, 0, 140];
+/// Lines at most: more than any shape has, and for the debug view.
+const OUTLINE_LINES: usize = 128;
+const DEBUG_LINES: usize = 2048;
 
 /// What the outline goes around.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -25,12 +33,15 @@ pub enum Outline {
 }
 
 pub struct Overlays {
-    outline_pipeline: OutlinePipeline,
+    outline_pipeline: LinePipeline,
+    debug_pipeline: LinePipeline,
     crack_pipeline: CrackPipeline,
     /// What the player aims at.
     pub outline: Option<Outline>,
     /// Blocks being broken, drawn cracked this frame.
     pub cracks: Vec<CrackDraw>,
+    /// Seen through everything, two ends each; drawn once.
+    pub debug: Vec<LineEnd>,
 }
 
 impl Overlays {
@@ -39,11 +50,16 @@ impl Overlays {
         color_format: wgpu::TextureFormat,
         blocks: &BlockPipeline,
     ) -> Self {
+        let lines = |hidden, most| {
+            LinePipeline::new(device, color_format, &blocks.camera_layout, (hidden, most))
+        };
         Self {
-            outline_pipeline: OutlinePipeline::new(device, color_format, &blocks.camera_layout),
+            outline_pipeline: lines(wgpu::CompareFunction::GreaterEqual, OUTLINE_LINES),
+            debug_pipeline: lines(wgpu::CompareFunction::Always, DEBUG_LINES),
             crack_pipeline: CrackPipeline::new(device, color_format, blocks),
             outline: None,
             cracks: Vec::new(),
+            debug: Vec::new(),
         }
     }
 
@@ -63,14 +79,20 @@ impl Overlays {
         if let Some(outline) = self.outline {
             let (low, lines) = outline.lines();
             let corner = DVec3::new(f64::from(low.x), f64::from(low.y), f64::from(low.z));
-            self.outline_pipeline
-                .draw(&gpu.queue, pass, camera.relative(corner), &lines);
+            let corner = camera.relative(corner);
+            let grown = |p: Vec3| corner + p + (p - Vec3::splat(0.5)).signum() * GROW;
+            let ends: Vec<LineEnd> = (lines.iter().flatten())
+                .map(|&p| LineEnd::new(grown(p), OUTLINE))
+                .collect();
+            self.outline_pipeline.draw(&gpu.queue, pass, &ends);
         }
+        self.debug_pipeline.draw(&gpu.queue, pass, &self.debug);
     }
 
     pub(super) fn clear(&mut self) {
         self.outline = None;
         self.cracks.clear();
+        self.debug.clear();
     }
 }
 

@@ -5,6 +5,7 @@ use crate::audio::Audio;
 use crate::camera::Camera;
 use crate::cinematic::PlayingShot;
 use crate::crafting::ClientCrafting;
+use crate::creature_watch::CreatureWatch;
 use crate::hammer::{held_gear, outline_box};
 use crate::input::{Action, InputState};
 use crate::interaction::{BlockInfo, Interaction};
@@ -116,6 +117,8 @@ pub struct Gameplay {
     pub seat: Option<BlockPos>,
     /// The progress tree as the server last sent it.
     pub progress: strata_protocol::ProgressView,
+    /// Debugging: what the creatures nearby do, while it is shown.
+    pub creature_watch: Option<CreatureWatch>,
     /// Advancements just made, told in turn.
     pub toasts: toasts::Toasts,
 }
@@ -276,6 +279,9 @@ impl Gameplay {
                 _ => Outline::Area(low, high),
             }
         });
+        let entities = &world.entities;
+        overlays.debug = (self.creature_watch.as_ref())
+            .map_or_else(Vec::new, |watch| watch.lines(entities, &self.seen.camera));
         let mining = &mut self.interaction.mining;
         overlays.cracks = mining.draws(world, &self.info, self.seen.camera.position);
         for (pos, face) in mining.hits.drain(..) {

@@ -2,10 +2,12 @@
 
 use super::Session;
 use crate::app::ClientError;
+use crate::debug_overlay::DebugKeys;
 use crate::input::{Action, Binding};
 use crate::settings::RENDER_DISTANCE;
 use crate::stage::Stage;
 use glam::Vec2;
+use strata_protocol::ClientMessage;
 use winit::event::{DeviceEvent, MouseScrollDelta, WindowEvent};
 use winit::keyboard::PhysicalKey;
 
@@ -60,8 +62,16 @@ impl Session {
     }
 
     pub(super) fn handle_system_actions(&mut self) -> Result<(), ClientError> {
-        if self.input.just_pressed(Action::ToggleDebug) {
-            self.debug.toggle();
+        let keys = DebugKeys {
+            pressed: self.input.just_pressed(Action::ToggleDebug),
+            held: self.input.is_held(Action::ToggleDebug),
+            creatures: self.input.just_pressed(Action::WatchCreatures),
+        };
+        if self.debug.press(keys)
+            && let Stage::Playing(world) = &self.stage
+        {
+            let watched = world.game.creature_watch.is_some();
+            (world.connection).send(ClientMessage::WatchCreatures(!watched));
         }
         if self.input.just_pressed(Action::RenderDistanceDown) {
             self.set_render_distance(self.applied.graphics.render_distance.saturating_sub(1));

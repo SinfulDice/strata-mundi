@@ -9,6 +9,7 @@ pub mod camera;
 pub mod catalog;
 mod cinematic;
 mod crafting;
+mod creature_watch;
 pub mod creatures;
 mod debug_overlay;
 pub mod entities;

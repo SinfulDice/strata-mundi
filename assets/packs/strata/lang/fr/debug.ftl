@@ -12,3 +12,7 @@ debug-north = nord
 debug-east = est
 debug-south = sud
 debug-west = ouest
+debug-creatures = { $held } + { $key } : ce que font les créatures
+debug-creatures-refused = Réservé au mode créatif et aux mondes où les commandes sont permises
+debug-creature-life = Vie : { $now } / { $max }
+debug-creature-target = Cible : { $distance } m

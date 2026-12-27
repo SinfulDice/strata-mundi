@@ -12,3 +12,7 @@ debug-north = NORF
 debug-east = EEST
 debug-south = SOWF
 debug-west = WEST
+debug-creatures = { $held } + { $key }: WUT KRITTERS DO
+debug-creatures-refused = ONLY IN CREATIV, OR WER COMMANDZ IZ OK
+debug-creature-life = HELTH: { $now } / { $max }
+debug-creature-target = PREY: { $distance } M

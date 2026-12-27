@@ -66,6 +66,8 @@ pub struct UiFrame<'a> {
     pub size: (u32, u32),
     /// F3 overlay lines, drawn over the HUD.
     pub debug: &'a [String],
+    /// Debugging: what creatures do, over their heads.
+    pub tags: &'a [crate::creature_watch::Tag],
     /// Sounds heard lately (empty when subtitles are off).
     pub subtitles: &'a [crate::audio::Subtitle],
 }
@@ -301,6 +303,15 @@ impl Screens {
     /// A key typed something: its printed name may now be known.
     pub fn learn_key(&mut self, code: KeyCode, text: &str) {
         self.labels_stale |= self.key_names.learn(code, text);
+    }
+
+    /// The key or button of an action, as last shown.
+    pub fn key_of(&self, action: Action) -> String {
+        let pad = self.device == InputDevice::Gamepad;
+        let label = self.key_labels.get(action.index());
+        label.map_or_else(String::new, |(key, button)| {
+            if pad { button } else { key }.clone()
+        })
     }
 
     fn refresh_labels(&mut self, content: &Content) {

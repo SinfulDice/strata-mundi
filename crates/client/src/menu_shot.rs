@@ -74,6 +74,7 @@ impl MenuShot {
             view: &target.view,
             size: target.size,
             debug: &[],
+            tags: &[],
             subtitles: &[],
         };
         screens.draw(gpu, frame, content, game.as_mut());

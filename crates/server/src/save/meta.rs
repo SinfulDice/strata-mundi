@@ -142,6 +142,11 @@ fn yes() -> bool {
 
 impl WorldMeta {
     /// Whether cheating commands may be used; an older world decides once, from its mode.
+    pub fn may_cheat(&self) -> bool {
+        self.commands.unwrap_or(self.mode == GameMode::Creative)
+    }
+
+    /// `may_cheat`, from now on whatever the mode.
     pub fn commands_allowed(&mut self) -> bool {
         *self.commands.get_or_insert(self.mode == GameMode::Creative)
     }

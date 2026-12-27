@@ -22,6 +22,16 @@ pub struct DebugOverlay {
     frame_ms: f32,
     memory: Option<MemorySampler>,
     since_memory: f32,
+    /// The key is down and served for nothing else yet.
+    pending: bool,
+}
+
+/// The keys of the overlay in this frame.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DebugKeys {
+    pub pressed: bool,
+    pub held: bool,
+    pub creatures: bool,
 }
 
 /// What the overlay describes this frame.
@@ -32,10 +42,25 @@ pub struct DebugView<'a> {
     pub game: Option<&'a Gameplay>,
     pub adapter: &'a wgpu::AdapterInfo,
     pub render_distance: u32,
+    /// The keys that show what creatures do.
+    pub creature_keys: [String; 2],
 }
 
 impl DebugOverlay {
-    pub fn toggle(&mut self) {
+    /// The overlay comes or goes once its key is released, unless it served with another.
+    /// Returns whether the view of creatures is asked for.
+    pub fn press(&mut self, keys: DebugKeys) -> bool {
+        self.pending |= keys.pressed;
+        let creatures = keys.creatures && (keys.held || keys.pressed);
+        self.pending &= !creatures;
+        if self.pending && !keys.held {
+            self.pending = false;
+            self.toggle();
+        }
+        creatures
+    }
+
+    fn toggle(&mut self) {
         self.visible = !self.visible;
         self.since_memory = MEMORY_EVERY_SECONDS;
     }
@@ -148,6 +173,8 @@ impl DebugOverlay {
                 ("driver", view.adapter.driver.clone()),
             ],
         ));
+        let [held, key] = view.creature_keys.clone();
+        lines.push(tr("debug-creatures", &[("held", held), ("key", key)]));
         lines
     }
 }
@@ -176,6 +203,10 @@ pub fn translation_keys() -> Vec<String> {
         "debug-target",
         "debug-memory",
         "debug-gpu",
+        "debug-creatures",
+        "debug-creatures-refused",
+        "debug-creature-life",
+        "debug-creature-target",
     ]
     .into_iter()
     .chain(DIRECTIONS)
@@ -197,5 +228,25 @@ mod tests {
             overlay.record_frame(1.0 / 60.0);
         }
         assert!((overlay.fps - 60.0).abs() < 1.0, "{}", overlay.fps);
+    }
+
+    #[test]
+    fn the_key_held_with_another_leaves_the_overlay_as_it_is() {
+        let mut overlay = DebugOverlay::default();
+        let keys = |pressed, held, creatures| DebugKeys {
+            pressed,
+            held,
+            creatures,
+        };
+        assert!(!overlay.press(keys(false, false, true)), "alone: nothing");
+        assert!(!overlay.press(keys(true, true, false)));
+        assert!(overlay.press(keys(false, true, true)));
+        overlay.press(keys(false, false, false));
+        assert!(!overlay.visible);
+        overlay.press(keys(true, true, false));
+        overlay.press(keys(false, false, false));
+        assert!(overlay.visible, "on release");
+        overlay.press(keys(true, false, false));
+        assert!(!overlay.visible, "a press shorter than a frame");
     }
 }

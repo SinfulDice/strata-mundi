@@ -14,6 +14,7 @@ mod reports;
 mod travel;
 mod trip;
 
+pub use debug::Watch;
 pub use detail::Detail;
 pub use motion::mob_movement;
 pub use paths::Paths;
@@ -130,7 +131,7 @@ impl Game {
         self.part_crowds();
         self.mobs_life(loader);
         self.report_mobs(loader);
-        self.report_paths();
+        self.report_watched();
         changes
     }
 }

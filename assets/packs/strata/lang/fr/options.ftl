@@ -164,6 +164,7 @@ action-hotbar-9 = Case 9
 action-render-distance-down = Voir moins loin
 action-render-distance-up = Voir plus loin
 action-toggle-debug = Infos de débogage
+action-watch-creatures = Voir les créatures (avec Infos de débogage)
 action-change-view = Changer de vue
 action-reload-resources = Recharger les ressources
 action-open-console = Console

@@ -56,6 +56,7 @@ impl Gameplay {
             open_sign: None,
             seat: None,
             progress: Default::default(),
+            creature_watch: None,
             toasts: Default::default(),
         }
     }

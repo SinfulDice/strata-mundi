@@ -32,6 +32,7 @@ impl Screens {
             view: target,
             size,
             debug,
+            tags,
             subtitles,
         } = frame;
         let fitting = auto_scale(size.0, size.1, MAX_AUTO_SCALE);
@@ -183,6 +184,7 @@ impl Screens {
             let def = &self.assets.screens.hud;
             hits = draw_screen(def, &mut painter, &hud, &hud_ctx, screen, focus);
         }
+        crate::creature_watch::paint(tags, &mut painter, screen, &self.assets.theme);
         crate::debug_overlay::paint(debug, &mut painter, &self.assets.theme);
         if let Some(menu) = self.stack.last_mut() {
             let parts = menu::game_parts(game);
