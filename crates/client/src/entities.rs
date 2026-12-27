@@ -9,9 +9,12 @@ use glam::DVec3;
 use std::collections::HashMap;
 use strata_core::content::{Content, EntityTypeId, ItemId, RigId};
 use strata_core::physics::TICK;
-use strata_protocol::{EntityState, Looks, NetEntity};
+use strata_protocol::{EntityAction, EntityState, Looks, NetEntity};
 
 mod creatures;
+mod signs;
+
+pub use signs::{Shown, show_signs};
 
 /// Turns per second of an item on the ground, and how high it bobs (blocks).
 const ITEM_SPIN: f64 = 0.4;
@@ -48,6 +51,7 @@ struct Creature {
     outfit: Outfit,
     /// Young or grown up, and its coat.
     looks: Looks,
+    voice: signs::Voice,
 }
 
 impl Creature {
@@ -57,6 +61,7 @@ impl Creature {
             puppet: Puppet::new(id),
             outfit: Outfit::default(),
             looks: Looks::default(),
+            voice: signs::Voice::new(id),
         }
     }
 }
@@ -121,6 +126,8 @@ pub struct ClientEntities {
     entities: HashMap<NetEntity, ClientEntity>,
     /// Seconds played.
     clock: f64,
+    /// What they did, not shown yet.
+    signs: Vec<Shown>,
 }
 
 impl ClientEntities {
@@ -178,19 +185,26 @@ impl ClientEntities {
 
     pub fn advance(&mut self, seconds: f64) {
         self.clock += seconds;
-        self.entities.retain(|_, entity| {
+        let mut speaking = Vec::new();
+        self.entities.retain(|&id, entity| {
             let before = entity.creature.as_ref().map(|_| entity.pose());
             entity.elapsed += seconds;
             entity.age += seconds;
             let after = before.map(|_| entity.pose());
             match (&mut entity.creature, before, after) {
-                (Some(Creature { puppet, .. }), Some(before), Some(after)) => {
+                (Some(Creature { puppet, voice, .. }), Some(before), Some(after)) => {
+                    if voice.speaks(seconds) && !puppet.is_down() {
+                        speaking.push(id);
+                    }
                     puppet.follow(before, after, seconds);
                     !puppet.is_gone()
                 }
                 _ => true,
             }
         });
+        for id in speaking {
+            self.sign(id, EntityAction::Murmur);
+        }
     }
 
     /// Where the entity is drawn now.
@@ -222,3 +236,7 @@ impl ClientEntities {
 #[cfg(test)]
 #[path = "entities/tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod look_tests;

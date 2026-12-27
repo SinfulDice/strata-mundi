@@ -240,7 +240,7 @@ impl Gameplay {
         let slot = self.inventory.selected_index();
         let held = self.inventory.selected();
         let consumable = held.filter(|item| content.survival.consumables.contains_key(item));
-        let holding = input.is_held(Action::Use) && self.interaction.entity.is_none();
+        let holding = input.is_held(Action::Use);
         match (self.vitals.pressing, consumable) {
             (Some(pressed), _) if !holding || Some(pressed) != held.map(|item| (item, slot)) => {
                 self.vitals.pressing = None;

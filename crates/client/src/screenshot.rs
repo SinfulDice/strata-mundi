@@ -94,6 +94,7 @@ impl ParticleShot {
             particles.block_changed(pos, world.block_at(pos), BlockId::AIR, world);
             world.set_block(pos.x, pos.y, pos.z, BlockId::AIR);
         }
+        particles.show_signs(&world.entities.take_signs(content));
         particles
     }
 

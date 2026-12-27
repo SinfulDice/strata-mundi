@@ -1,17 +1,39 @@
 //! Entities under the crosshair, and the recharge of the next blow at them.
 
-use super::{BlockInfo, Interaction, REACH};
+use super::{BlockInfo, Interaction, REACH, REPEAT_DELAY};
 use crate::camera::Camera;
 use crate::hammer::held_gear;
+use crate::input::{Action, InputState};
 use crate::inventory::ClientInventory;
 use crate::world::ClientWorld;
 use glam::DVec3;
 use strata_core::content::Content;
 use strata_core::physics::Aabb;
 use strata_core::raycast::{RayHit, ray_box};
-use strata_protocol::NetEntity;
+use strata_protocol::{NetEntity, WorldAction};
 
 impl Interaction {
+    /// Right click gets into the aimed boat or tends the aimed creature, if what is in hand
+    /// has anything to do with it; left click strikes, or takes the boat away (creative).
+    pub(super) fn entity_action(
+        &mut self,
+        input: &InputState,
+        (world, info): (&ClientWorld, &BlockInfo),
+        hotbar: &ClientInventory,
+    ) -> Option<WorldAction> {
+        let entity = self.entity?;
+        let message = if input.just_pressed(Action::Use) && concerns(world, info, entity, hotbar) {
+            self.spend_use();
+            WorldAction::Interact(entity)
+        } else if input.just_pressed(Action::Attack) {
+            WorldAction::Attack(entity)
+        } else {
+            return None;
+        };
+        self.cooldown = REPEAT_DELAY;
+        Some(message)
+    }
+
     /// How charged the next blow is, 0 to 1, with the held weapon (or a fist).
     pub fn blow_charge(&self, hotbar: &ClientInventory, content: &Content) -> f32 {
         let combat = &content.survival.rules.combat;
@@ -26,6 +48,30 @@ impl Interaction {
     pub fn blow_landed(&mut self) {
         self.since_blow = 0.0;
     }
+}
+
+/// Whether a right click with the held item means something to `entity`. To a creature it
+/// may not: then the item is used as if nobody was there (one eats before a zombie).
+fn concerns(
+    world: &ClientWorld,
+    info: &BlockInfo,
+    entity: NetEntity,
+    hotbar: &ClientInventory,
+) -> bool {
+    let content = &info.content;
+    let kind = world.entities.kind(entity);
+    let mob = kind.and_then(|kind| content.entities.get(kind)?.mob.as_ref());
+    let raised = kind.and_then(|kind| content.livestock.get(&kind));
+    let Some(item) = hotbar.selected().filter(|_| mob.is_some()) else {
+        return mob.is_none();
+    };
+    raised.is_some_and(|raised| {
+        let coat = raised.coat.as_ref().is_some_and(|coat| {
+            let tool = content.items.get(item).and_then(|item| item.tool.as_ref());
+            coat.dyed_by(item).is_some() || tool.is_some_and(|tool| tool.is(&coat.tool))
+        });
+        coat || raised.eats.contains(&item) || raised.milk.is_some_and(|milk| milk.takes == item)
+    })
 }
 
 /// The closest entity the view ray crosses within reach, if no block is closer.

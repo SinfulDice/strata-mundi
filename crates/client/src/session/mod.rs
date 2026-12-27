@@ -310,6 +310,8 @@ impl Session {
         } else {
             frame_seconds.min(MAX_FRAME_SECONDS)
         };
+        let signs = view.world.entities.take_signs(&self.content);
+        crate::entities::show_signs(&signs, &mut view.particles, &mut self.audio);
         view.particles.update(particle_seconds, camera, &view.world);
         for (pos, old, new) in view.block_changes.drain(..) {
             self.audio.block_changed(pos, old, new);

@@ -10,7 +10,7 @@ use strata_core::chunk::{BiomeId, BiomeMap, Column};
 use strata_core::content::{BlockId, Content};
 use strata_core::coords::ColumnPos;
 use strata_core::pack::PackSet;
-use strata_protocol::WorldAction;
+use strata_protocol::{EntityState, NetEntity, WorldAction};
 use winit::keyboard::KeyCode;
 
 fn info() -> BlockInfo {
@@ -104,5 +104,47 @@ fn a_press_that_opened_something_does_nothing_more_until_let_go() {
         assert!(matches!(opened, Some(WorldAction::UseBlock { .. })));
         assert!(quiet, "{binding:?} went on after the door");
         assert!(matches!(after, Some(WorldAction::Place { .. })));
+    }
+}
+
+/// What using `held` on a creature two blocks ahead sends, with a key or a button.
+fn tended(info: &BlockInfo, species: &str, held: &str, binding: Binding) -> Option<WorldAction> {
+    let content = &info.content;
+    let kind = content.entities.key(&species.parse().unwrap()).unwrap();
+    let mut world = ClientWorld::default();
+    let state = EntityState::new(NetEntity(7), kind, [8.5, 64.0, 6.5], 0.0);
+    world.entities.spawn_from(state, content);
+    let mut hotbar = ClientInventory::default();
+    hotbar.creative = true;
+    let item = content.items.key(&held.parse().unwrap());
+    assert!(item.is_some(), "{held}");
+    hotbar.set(hotbar.selected_index(), item, &content.items);
+    let camera = Camera::new(DVec3::new(8.5, 64.8, 8.5), 0.0, 0.0, 70.0);
+    let mut input = InputState::new(Bindings::default());
+    input.set_binding(binding, true);
+    Interaction::default().update(0.1, &camera, &world, info, &input, &mut hotbar)
+}
+
+#[test]
+fn a_creature_is_tended_only_with_what_concerns_it() {
+    let info = info();
+    let uses: Vec<Binding> = Bindings::default().bindings_for(Action::Use).collect();
+    assert!(uses.iter().any(|b| matches!(b, Binding::Pad(_))));
+    for binding in uses {
+        for (species, held, concerned) in [
+            ("strata:cow", "strata:fern", true),
+            ("strata:cow", "strata:bucket", true),
+            ("strata:cow", "strata:shears", false),
+            ("strata:sheep", "strata:shears", true),
+            ("strata:sheep", "strata:lime_dye", true),
+            ("strata:sheep", "strata:bread", false),
+            ("strata:pig", "strata:bread", true),
+            ("strata:zombie", "strata:bread", false),
+            ("strata:zombie", "strata:flint_and_steel", false),
+        ] {
+            let sent = tended(&info, species, held, binding);
+            let wanted = concerned.then_some(WorldAction::Interact(NetEntity(7)));
+            assert_eq!(sent, wanted, "{held} on {species}");
+        }
     }
 }

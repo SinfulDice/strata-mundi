@@ -4,9 +4,10 @@
 use super::pool::{LiveParticle, Look, Rng};
 use super::table::ParticleBlock;
 use super::{ParticleSystem, Spawner};
+use crate::entities::Shown;
 use crate::world::ClientWorld;
 use glam::{DVec3, Vec3};
-use strata_core::content::{BlockId, Face, ParticleId, TintFaces};
+use strata_core::content::{BlockId, Face, ParticleId, Sign, TintFaces};
 use strata_core::coords::BlockPos;
 
 /// Blocks around the camera where drips and bubbles appear (horizontally, vertically).
@@ -15,6 +16,12 @@ const REACH: (i32, i32) = (12, 8);
 const MAX_SAMPLES_PER_FRAME: u32 = 96;
 /// Edge of a piece of block texture, in texture coordinates (4 × 4 of 16 pixels).
 const PIECE: f32 = 0.25;
+/// For particles with a texture of their own.
+const PLAIN: Look = Look {
+    layer: 0,
+    uv: [0.0, 0.0, 1.0],
+    color: [1.0; 3],
+};
 
 impl ParticleSystem {
     /// A block changed (server decision): a broken one throws its fragments.
@@ -70,6 +77,27 @@ impl ParticleSystem {
             place(side.z - pos.z, spawner.rng),
         );
         spawner.spawn(kind, block_corner(pos) + inside, source);
+    }
+
+    /// The particles creatures give off, all over their bodies.
+    pub fn show_signs(&mut self, signs: &[(Sign, Shown)]) {
+        if self.budget.capacity == 0 {
+            return;
+        }
+        let divisor = self.budget.burst_divisor;
+        let mut spawner = self.spawner();
+        for (sign, shown) in signs {
+            let Some(kind) = sign.particle else {
+                continue;
+            };
+            let (width, height) = shown.size;
+            for _ in 0..sign.count.div_ceil(divisor) {
+                let mut across = || f64::from(spawner.rng.between([-0.6, 0.6])) * width;
+                let (x, z) = (across(), across());
+                let y = f64::from(spawner.rng.between([0.4, 1.1])) * height;
+                spawner.spawn(kind, shown.feet + DVec3::new(x, y, z), PLAIN);
+            }
+        }
     }
 
     /// Looks at a few random cells around `camera` (a budget per second, carried over

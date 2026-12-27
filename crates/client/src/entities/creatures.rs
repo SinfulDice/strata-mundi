@@ -94,6 +94,7 @@ impl ClientEntities {
     }
 
     pub fn acted(&mut self, id: NetEntity, action: EntityAction, content: &Content) {
+        self.sign(id, action);
         let yaw = self.pose(id).map_or(0.0, |pose| pose.yaw);
         let creature = self.creature(id);
         let rigged = creature.and_then(|c| Some((content.rigs.get(c.rig)?, c)));

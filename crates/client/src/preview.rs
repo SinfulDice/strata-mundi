@@ -15,7 +15,7 @@ use strata_core::pack::{PackError, read_ron};
 use strata_core::physics::TICK;
 use strata_core::sign_text::SignText;
 use strata_core::updates::{BlockAccess, BlockUpdates, FluidSettings, UpdateRules};
-use strata_protocol::{BlockDisplay, EntityAction, EntityState, NetEntity, Posture};
+use strata_protocol::{BlockDisplay, EntityAction, EntityState, Looks, NetEntity, Posture};
 
 #[derive(Debug, Deserialize)]
 struct SceneFile {
@@ -54,6 +54,12 @@ struct SceneEntity {
     /// A creature's size over that of its model.
     #[serde(default = "one")]
     scale: f32,
+    /// Drawn with the model of its young.
+    #[serde(default)]
+    young: bool,
+    /// The dye its coat has the colour of; without one, it is shorn.
+    #[serde(default)]
+    coat: Option<Identifier>,
     #[serde(default)]
     posture: Posture,
     /// Where it looks: yaw in the world and pitch, in radians.
@@ -125,6 +131,11 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             item,
             posture: entity.posture,
             scale: entity.scale,
+            looks: Looks {
+                young: entity.young,
+                coat: (entity.coat.as_ref())
+                    .and_then(|dye| content.livestock.get(&kind)?.coat.as_ref()?.color_of(dye)),
+            },
             ..EntityState::new(id, kind, place.to_array(), entity.yaw)
         };
         world.entities.spawn_from(state, content);

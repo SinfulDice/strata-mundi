@@ -83,7 +83,7 @@ impl Interaction {
         if !input.is_held(Action::Use) || input.just_pressed(Action::Use) {
             self.use_spent = false;
         }
-        if let Some(message) = self.entity_action(input) {
+        if let Some(message) = self.entity_action(input, (world, info), hotbar) {
             return Some(message);
         }
         if let Some(open) = self.container_action(world, info, input, hotbar.selected()) {
@@ -128,7 +128,8 @@ impl Interaction {
             return None;
         }
         let action = held.and_then(|item| info.content.items.get(item)?.action);
-        if let (Some(item), Some(action), true) = (held, action, triggered(Action::Use)) {
+        let uses = triggered(Action::Use) && self.entity.is_none();
+        if let (Some(item), Some(action), true) = (held, action, uses) {
             let action = use_item(camera, world, info, item, action)
                 .filter(|&used| !self.adventure || adventure_may_use(world, info, used));
             if action.is_some() {
@@ -263,20 +264,5 @@ impl Interaction {
             at: target.at,
             block: placed?,
         })
-    }
-
-    /// Right click gets into the aimed boat, left click takes it away (creative).
-    fn entity_action(&mut self, input: &InputState) -> Option<WorldAction> {
-        let entity = self.entity?;
-        let message = if input.just_pressed(Action::Use) {
-            self.spend_use();
-            WorldAction::Interact(entity)
-        } else if input.just_pressed(Action::Attack) {
-            WorldAction::Attack(entity)
-        } else {
-            return None;
-        };
-        self.cooldown = REPEAT_DELAY;
-        Some(message)
     }
 }
