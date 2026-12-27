@@ -40,6 +40,9 @@ pub const MAX_VIEW_DISTANCE: u32 = 40;
 pub const MIN_CREATURE_DISTANCE: u32 = 16;
 pub const MAX_CREATURE_DISTANCE: u32 = 160;
 
+/// Bound of `ClientMessage::CreatureLimit`.
+pub const MAX_CREATURE_LIMIT: u32 = 200;
+
 /// Whether the column `(dx, dz)` away from the player's lies in the loaded disc.
 pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
     let r = view_distance as i32;
@@ -47,4 +50,4 @@ pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
 }
 
 /// Bumped whenever a message changes in an incompatible way.
-pub const PROTOCOL_VERSION: u32 = 25;
+pub const PROTOCOL_VERSION: u32 = 26;

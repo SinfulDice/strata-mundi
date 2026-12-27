@@ -95,6 +95,7 @@ impl IntegratedServer {
                 self.game.set_view_distance(self.view_distance);
             }
             ClientMessage::CreatureDistance(distance) => self.game.set_creature_distance(distance),
+            ClientMessage::CreatureLimit(most) => self.game.set_creature_limit(most),
             ClientMessage::WatchCreatures(on) => self.game.watch_creatures(on),
             ClientMessage::MovementPreferences { auto_jump, step_up } => {
                 self.game.set_preferences(auto_jump, step_up);
@@ -240,6 +241,8 @@ impl IntegratedServer {
     }
 }
 
+#[cfg(test)]
+mod camp_night_tests;
 #[cfg(test)]
 mod diamond_tests;
 #[cfg(test)]

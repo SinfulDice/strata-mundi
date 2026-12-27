@@ -17,9 +17,9 @@ pub use controls::{ControlSettings, DEAD_ZONE, SENSITIVITY};
 pub use game::{GameSettings, MAX_PLAYER_NAME};
 pub use graphics::{
     ANISOTROPY, AUTO_THREADS, AnimationQuality, BIOME_BLEND, BRIGHTNESS, CREATURE_ACTIVITY,
-    CREATURE_DISTANCE, CloudMode, DEFAULT_BRIGHTNESS, FOV, GraphicsSettings, ITEM_DISTANCE,
-    Lighting, MapPreview, ParticleMode, Preset, RENDER_DISTANCE, RENDER_SCALE, SIGN_COUNT,
-    SIGN_DISTANCE, VERTICAL_DISTANCE, Vegetation, default_worker_threads,
+    CREATURE_DISTANCE, CREATURE_LIMIT, CloudMode, DEFAULT_BRIGHTNESS, FOV, GraphicsSettings,
+    ITEM_DISTANCE, Lighting, MapPreview, ParticleMode, Preset, RENDER_DISTANCE, RENDER_SCALE,
+    SIGN_COUNT, SIGN_DISTANCE, VERTICAL_DISTANCE, Vegetation, default_worker_threads,
 };
 pub use interface::{CAMERA_DISTANCE, ColorFilter, FontChoice, InterfaceSettings, MAX_SCALE};
 pub use skin::{SkinChoice, SkinSettings};

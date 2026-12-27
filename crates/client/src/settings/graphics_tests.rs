@@ -58,3 +58,15 @@ fn the_lighting_thread_counts_among_the_worker_threads() {
     graphics.lighting = Lighting::Full;
     assert_eq!(graphics.meshing_threads(), 1);
 }
+
+#[test]
+fn the_ds_makes_fewer_creatures_appear() {
+    let most = |preset| GraphicsSettings::for_preset(preset).creature_limit;
+    assert_eq!((most(Preset::Ds), most(Preset::Ultra)), (40, 100));
+    for preset in Preset::ALL {
+        assert!((1..=100).contains(&most(preset)), "{preset}");
+    }
+    let mut file: GraphicsSettings = toml::from_str("creature_limit = 9000").unwrap();
+    file.sanitize();
+    assert_eq!(file.creature_limit, CREATURE_LIMIT.1);
+}

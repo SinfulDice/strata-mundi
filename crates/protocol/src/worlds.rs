@@ -98,7 +98,9 @@ pub struct NewWorld {
     pub hardcore: bool,
     /// What becomes of the belongings at death outside Terra (used from v0.10).
     pub away_death: strata_core::survival::AwayDeath,
-    /// Hostile creatures appear (used from v0.4).
+    /// Creatures appear by themselves.
+    pub creature_spawning: bool,
+    /// Monsters appear, and attack first.
     pub monsters: bool,
     /// Creatures may change blocks (cows eat the grass).
     pub creatures_change_blocks: bool,

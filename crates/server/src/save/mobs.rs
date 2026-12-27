@@ -1,8 +1,8 @@
 //! `mobs/<namespace>/<dimension>/r.<x>.<z>.ron`: the creatures of a 32×32 area, by the
-//! column they stand in. Those of loaded columns live in the game; the others wait here.
+//! column they stand in, and the columns that already got theirs. Those of loaded columns live in the game; the others wait here.
 //! A world saved before creatures existed simply has no such file.
 
-use super::region::{copy_aside, locate, region_path, set_aside};
+use super::region::{REGION_SIZE, copy_aside, locate, region_path, set_aside};
 use super::{SaveError, SavedData, write_atomic};
 use ron::value::RawValue;
 use serde::{Deserialize, Serialize};
@@ -58,6 +58,8 @@ fn full_size() -> f32 {
 struct MobFile<M> {
     format: u32,
     columns: Vec<MobColumn<M>>,
+    #[serde(default)]
+    settled: Settled,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -71,12 +73,40 @@ struct MobColumn<M> {
 type Region = (i32, i32);
 type Columns = BTreeMap<(i32, i32), Vec<SavedMob>>;
 
+/// The columns of a region where creatures have settled: a row of bits for each z.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+struct Settled(BTreeMap<u8, u32>);
+
+impl Settled {
+    fn bit(pos: ColumnPos) -> (u8, u32) {
+        let within = |along: i32| along.rem_euclid(REGION_SIZE);
+        (within(pos.z) as u8, 1 << within(pos.x))
+    }
+
+    fn has(&self, pos: ColumnPos) -> bool {
+        let (row, bit) = Self::bit(pos);
+        self.0.get(&row).is_some_and(|bits| bits & bit != 0)
+    }
+
+    fn add(&mut self, pos: ColumnPos) {
+        let (row, bit) = Self::bit(pos);
+        *self.0.entry(row).or_default() |= bit;
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct Area {
+    columns: Columns,
+    settled: Settled,
+}
+
 /// The creatures of the columns not loaded, written region by region on `flush`. Without
 /// a folder (benchmarks, tests) they are only remembered until the world closes.
 #[derive(Default)]
 pub struct MobStore {
     dir: Option<PathBuf>,
-    regions: HashMap<Region, Columns>,
+    regions: HashMap<Region, Area>,
     /// Regions whose file no longer tells the truth.
     dirty: BTreeSet<Region>,
     /// Files that could not be read, or of a newer version: never overwritten.
@@ -95,7 +125,7 @@ impl MobStore {
     /// no longer have go on waiting.
     pub fn take(&mut self, pos: ColumnPos, known: impl Fn(&Identifier) -> bool) -> Vec<SavedMob> {
         let region = locate(pos).0;
-        let columns = self.region(region);
+        let columns = &mut self.region(region).columns;
         let Some(waiting) = columns.remove(&(pos.x, pos.z)) else {
             return Vec::new();
         };
@@ -113,8 +143,21 @@ impl MobStore {
 
     pub fn put(&mut self, pos: ColumnPos, mob: SavedMob) {
         let region = locate(pos).0;
-        let columns = self.region(region);
+        let columns = &mut self.region(region).columns;
         columns.entry((pos.x, pos.z)).or_default().push(mob);
+        self.dirty.insert(region);
+    }
+
+    /// Whether creatures were already put in this new land, or none fell to it. So it is said
+    /// too of a region that cannot be read: nobody must come twice.
+    pub fn is_settled(&mut self, pos: ColumnPos) -> bool {
+        let region = locate(pos).0;
+        self.region(region).settled.has(pos) || self.unreadable.contains(&region)
+    }
+
+    pub fn settle(&mut self, pos: ColumnPos) {
+        let region = locate(pos).0;
+        self.region(region).settled.add(pos);
         self.dirty.insert(region);
     }
 
@@ -157,7 +200,10 @@ impl MobStore {
         living: Option<&Columns>,
     ) -> Result<(), SaveError> {
         let path = region_path(dir, region, "ron");
-        let mut columns = self.region(region).clone();
+        let Area {
+            mut columns,
+            settled,
+        } = self.region(region).clone();
         if self.unreadable.contains(&region) {
             let message = "unreadable creatures file kept untouched";
             return Err(SaveError::format(&path, message));
@@ -165,7 +211,7 @@ impl MobStore {
         for (pos, mobs) in living.into_iter().flatten() {
             columns.entry(*pos).or_default().extend(mobs.clone());
         }
-        if columns.is_empty() {
+        if columns.is_empty() && settled.0.is_empty() {
             return match std::fs::remove_file(&path) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(SaveError::io(&path, e)),
                 _ => Ok(()),
@@ -177,6 +223,7 @@ impl MobStore {
             columns: columns
                 .map(|((x, z), mobs)| MobColumn { x, z, mobs })
                 .collect(),
+            settled,
         };
         // Compact: these files are written at every save.
         let text = ron::ser::to_string(&file).map_err(|e| SaveError::format(&path, e))?;
@@ -184,16 +231,16 @@ impl MobStore {
         write_atomic(&path, text.as_bytes()).map_err(|e| SaveError::io(&path, e))
     }
 
-    fn region(&mut self, region: Region) -> &mut Columns {
+    fn region(&mut self, region: Region) -> &mut Area {
         if !self.regions.contains_key(&region)
             && let Some(dir) = &self.dir
         {
-            let columns = read(dir, region).unwrap_or_else(|error| {
+            let area = read(dir, region).unwrap_or_else(|error| {
                 tracing::error!(%error, "creatures unreadable: their file will not be overwritten");
                 self.unreadable.insert(region);
-                Columns::default()
+                Area::default()
             });
-            self.regions.insert(region, columns);
+            self.regions.insert(region, area);
         }
         self.regions.entry(region).or_default()
     }
@@ -208,11 +255,11 @@ struct FormatOnly {
 
 /// A missing file holds nobody; a damaged one is set aside. One that cannot be read at
 /// all or copied, or of a newer version, is an error: it must not be replaced.
-fn read(dir: &Path, region: Region) -> Result<Columns, SaveError> {
+fn read(dir: &Path, region: Region) -> Result<Area, SaveError> {
     let path = region_path(dir, region, "ron");
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Columns::default()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Area::default()),
         Err(e) => return Err(SaveError::io(&path, e)),
     };
     if let Ok(FormatOnly { format }) = ron::from_str(&text)
@@ -223,9 +270,9 @@ fn read(dir: &Path, region: Region) -> Result<Columns, SaveError> {
     }
     let Ok(file) = ron::from_str::<MobFile<Box<RawValue>>>(&text) else {
         set_aside(&path);
-        return Ok(Columns::default());
+        return Ok(Area::default());
     };
-    let mut lost = 0;
+    let (mut lost, settled) = (0, file.settled);
     let columns = (file.columns.into_iter()).map(|column| {
         let read: Vec<SavedMob> = (column.mobs.iter())
             .filter_map(|mob| mob.into_rust().ok())
@@ -241,7 +288,7 @@ fn read(dir: &Path, region: Region) -> Result<Columns, SaveError> {
         );
         copy_aside(&path)?;
     }
-    Ok(columns)
+    Ok(Area { columns, settled })
 }
 
 #[cfg(test)]

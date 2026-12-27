@@ -6,6 +6,8 @@ option-creature-distance = Creature distance
 option-creature-distance-help = Distance, in blocks, up to which animals and monsters are drawn. Shorter = less work.
 option-creature-activity = Creature activity
 option-creature-activity-help = Distance, in blocks, within which creatures think fully. Farther, they think less often; past twice as far, they rest. Shorter = less work.
+option-creature-limit = Most creatures
+option-creature-limit-help = The most animals and monsters that appear by themselves; 0: none. The world may plan for fewer. Fewer = less work, and quieter nights. Those already there stay.
 option-animation-quality = Creature animation
 option-animation-quality-help = How smoothly they move. Reduced: far creatures move in steps; off: still legs.
 animation-quality-off = Off

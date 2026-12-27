@@ -1,0 +1,8 @@
+// Peaceful animals: they live on new land, and stay. Hunted down to a few, some come back
+// slowly, out of sight.
+SpawnCategory(
+    limit: 50,
+    settles: 0.03,
+    every: 30,
+    refill: Some(8),
+)

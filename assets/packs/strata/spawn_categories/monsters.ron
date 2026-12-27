@@ -1,0 +1,7 @@
+// What comes out of the dark, all the time, and goes away once left behind.
+SpawnCategory(
+    limit: 50,
+    monsters: true,
+    every: 2,
+    vanishes: Some((from: 48, after: 40, beyond: 112)),
+)

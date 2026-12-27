@@ -90,6 +90,12 @@ impl Session {
             let distance = ClientMessage::CreatureDistance(g.creature_activity);
             world.connection.send(distance);
         }
+        if g.creature_limit != before.creature_limit
+            && let Stage::Playing(world) = &self.stage
+        {
+            let most = ClientMessage::CreatureLimit(g.creature_limit);
+            world.connection.send(most);
+        }
         if g.vsync != before.vsync {
             self.surface.set_vsync(g.vsync);
         }

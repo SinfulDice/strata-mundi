@@ -44,9 +44,17 @@ ui-new-world-fire = Feu : { $fire ->
         [destroy] détruit
        *[off] contenu
     }
-ui-new-world-creature-blocks = Créatures et blocs : { $allowed ->
-        [on] elles broutent l'herbe
-       *[off] elles ne changent rien
+ui-new-world-creature-spawning = Créatures : { $on ->
+        [on] apparaissent
+       *[off] aucune
+    }
+ui-new-world-monsters = Monstres : { $on ->
+        [on] oui
+       *[off] non
+    }
+ui-new-world-creature-blocks = L'herbe est broutée : { $allowed ->
+        [on] oui
+       *[off] non
     }
 ui-new-world-structure = Intégrité structurelle : { $on ->
         [on] oui

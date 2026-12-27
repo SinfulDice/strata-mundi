@@ -176,6 +176,8 @@ pub struct Content {
     pub survival: crate::survival::Survival,
     /// What every creature sees and hears (`perception.ron`).
     pub perception: crate::mind::Perception,
+    /// Which creatures appear, where and how many (`creature_spawns/`).
+    pub spawning: crate::spawning::Spawning,
     /// The level curve and the orbs of experience (`experience.ron`).
     pub experience: crate::experience::ExperienceRules,
     /// Item tooltips by language, see `item_tooltip`.
@@ -298,6 +300,13 @@ impl Content {
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
         let experience = crate::experience::load_experience(packs, &mut errors);
         let perception = crate::mind::load_perception(packs, &mut errors);
+        let spawn_sources = crate::spawning::SpawnSources {
+            blocks: &blocks,
+            entities: &entities,
+            biomes: crate::advancement::pack_names(packs, "biomes"),
+            dimensions: crate::advancement::pack_names(packs, "dimensions"),
+        };
+        let spawning = crate::spawning::load_spawning(packs, &spawn_sources, &mut errors);
         let beds = bed::load_beds(packs, &blocks, &mut errors);
         let statistics = crate::stats::StatisticDefs::load(packs, &mut errors);
         let knowledge_sources = crate::knowledge::KnowledgeSources {
@@ -369,6 +378,7 @@ impl Content {
             benches,
             survival,
             perception,
+            spawning,
             experience,
             tooltips: Default::default(),
             beds,

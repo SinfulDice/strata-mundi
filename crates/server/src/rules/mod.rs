@@ -35,6 +35,8 @@ pub struct BlockRules {
     /// How blocks give and stop light.
     pub lights: Arc<LightTable>,
     pub perception: strata_core::mind::Perception,
+    /// Which creatures appear, where and how many.
+    pub spawning: Arc<strata_core::spawning::Spawning>,
     placeable: Vec<bool>,
     breakable: Vec<bool>,
     replaceable: Vec<bool>,
@@ -106,6 +108,7 @@ impl BlockRules {
             screens: content.screens(),
             lights: Arc::new(LightTable::new(content.blocks.iter().map(|(_, _, b)| b))),
             perception: content.perception,
+            spawning: Arc::new(content.spawning.clone()),
             forms: content.blocks.iter().map(|(_, _, b)| b.form).collect(),
             placeable: content
                 .blocks

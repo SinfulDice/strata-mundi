@@ -149,3 +149,59 @@ fn a_creature_leaves_and_returns_with_its_column_once() {
     assert!(open(&folder, meta, &content).mobs().is_empty());
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+/// New land where every column has a herd, around the player.
+fn settle(visit: &mut Visit, content: &Content) {
+    let grass = content.blocks.key(&"strata:grass_block".parse().unwrap());
+    let plains = "strata:plains".parse().unwrap();
+    visit.game.set_biomes(vec![plains]);
+    visit.game.set_world_seed(3, &terra());
+    visit.game.thinking = false;
+    for (x, z) in (-3..=3).flat_map(|x| (-3..=3).map(move |z| (x, z))) {
+        let mut column = Column::empty(ColumnPos { x, z });
+        for (x, z) in (0..16).flat_map(|x| (0..16).map(move |z| (x, z))) {
+            column.set(x, 63, z, grass.unwrap());
+        }
+        visit.loader.insert(column);
+    }
+    for _ in 0..150 {
+        visit.game.tick(&mut visit.loader);
+    }
+}
+
+#[test]
+fn settled_land_is_the_same_after_a_save_and_never_settled_twice() {
+    let (saves, folder, meta) = new_world("mobs-settled");
+    let mut content = Arc::into_inner(content()).unwrap();
+    for (_, category) in &mut content.spawning.categories {
+        category.every = 0.0;
+        category.settles = if category.monsters { 0.0 } else { 0.3 };
+    }
+    let content = Arc::new(content);
+    let sorted = |visit: &Visit| {
+        let mut mobs = visit.mobs();
+        mobs.sort_by(|a, b| a.position.partial_cmp(&b.position).unwrap());
+        (mobs.into_iter().map(|mob| (mob.kind, mob.position))).collect::<Vec<_>>()
+    };
+    let mut visit = open(&folder, meta.clone(), &content);
+    settle(&mut visit, &content);
+    let left = sorted(&visit);
+    assert!(left.len() >= 9, "{}", left.len());
+    visit.save();
+    drop(visit);
+
+    let mut back = open(&folder, meta.clone(), &content);
+    settle(&mut back, &content);
+    assert_eq!(sorted(&back), left);
+    // Hunted to the last: nobody comes instead.
+    let all: Vec<Entity> = back.game.ecs.mobs.iter().map(|(mob, _)| mob).collect();
+    for mob in all {
+        back.game.ecs.healths.get_mut(mob).unwrap().current = 0.0;
+    }
+    back.game.tick(&mut back.loader);
+    back.save();
+    let mut empty = open(&folder, meta, &content);
+    settle(&mut empty, &content);
+    assert!(empty.mobs().is_empty());
+    std::fs::remove_dir_all(saves).unwrap();
+}

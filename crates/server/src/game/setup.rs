@@ -93,6 +93,7 @@ impl Game {
             commands_allowed: false,
             thinking: true,
             monsters: true,
+            population: Default::default(),
             arriving: true,
             settled_from: 0,
             creatures_change_blocks: true,

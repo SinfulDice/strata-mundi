@@ -118,3 +118,28 @@ fn saving_a_herd() {
     println!("{:?} a save, {size} bytes", start.elapsed() / 20);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn land_settled_stays_so_even_when_nobody_lives_there() {
+    let dir = folder("settled");
+    let mut store = MobStore::on_disk(dir.clone());
+    assert!(!store.is_settled(HERE));
+    store.settle(HERE);
+    store.flush(Vec::new()).unwrap();
+    let mut store = MobStore::on_disk(dir.clone());
+    assert!(store.is_settled(HERE) && !store.is_settled(FAR));
+    let beside = ColumnPos { x: 2, z: -2 };
+    let mirrored = ColumnPos { x: 1, z: 2 };
+    assert!(!store.is_settled(beside) && !store.is_settled(mirrored));
+    // Everybody left: the file still tells it.
+    store.flush(vec![(HERE, cow(16.0))]).unwrap();
+    store.flush(Vec::new()).unwrap();
+    let mut store = MobStore::on_disk(dir.clone());
+    assert!(store.is_settled(HERE) && store.take(HERE, all).is_empty());
+
+    // Unreadable: nobody must come there twice.
+    let future = "Mobs(format: 2, columns: [])";
+    std::fs::write(dir.join("r.0.-1.ron"), future).unwrap();
+    assert!(MobStore::on_disk(dir.clone()).is_settled(beside));
+    std::fs::remove_dir_all(dir).unwrap();
+}

@@ -51,9 +51,9 @@ const fn choice(name: &'static str, values: &'static [&'static str]) -> RuleSpec
 
 pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
-/// Options saved with the world but without effect yet (`monsters`, `away_death`, the
+/// Options saved with the world but without effect yet (`away_death`, the
 /// discovery of spells and creatures) are left out until their content exists.
-pub const GAME_RULES: [RuleSpec; 23] = [
+pub const GAME_RULES: [RuleSpec; 25] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -99,6 +99,8 @@ pub const GAME_RULES: [RuleSpec; 23] = [
         },
         read_only: false,
     },
+    flag("creature_spawning"),
+    flag("monsters"),
     flag("creatures_change_blocks"),
     flag("advancements"),
 ];

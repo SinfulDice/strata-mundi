@@ -3,8 +3,8 @@
 use super::super::menu::Shared;
 use crate::settings::{
     AUTO_THREADS, BIOME_BLEND, BRIGHTNESS, CAMERA_DISTANCE, CREATURE_ACTIVITY, CREATURE_DISTANCE,
-    ColorFilter, DEAD_ZONE, FOV, FontChoice, ITEM_DISTANCE, RENDER_DISTANCE, RENDER_SCALE,
-    SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings, VERTICAL_DISTANCE, VOLUME,
+    CREATURE_LIMIT, ColorFilter, DEAD_ZONE, FOV, FontChoice, ITEM_DISTANCE, RENDER_DISTANCE,
+    RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings, VERTICAL_DISTANCE, VOLUME,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +27,7 @@ pub enum Setting {
     BiomeBlend,
     CreatureDistance,
     CreatureActivity,
+    CreatureLimit,
     AnimationQuality,
     WornEquipment,
     ItemDistance,
@@ -163,6 +164,10 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::CreatureActivity => (
             g.creature_activity.to_string(),
             gauge(g.creature_activity, CREATURE_ACTIVITY),
+        ),
+        Setting::CreatureLimit => (
+            g.creature_limit.to_string(),
+            gauge(g.creature_limit, CREATURE_LIMIT),
         ),
         Setting::AnimationQuality => (
             shared.tr(&format!("animation-quality-{}", g.animation_quality.id())),

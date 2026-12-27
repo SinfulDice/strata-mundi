@@ -304,12 +304,29 @@ fn every_value_of_more_options_fits_its_button_at_800_by_480() {
 }
 
 #[test]
+fn monsters_and_creatures_are_chosen_at_the_creation() {
+    let mut fixture = fixture();
+    let mut form = fixture.form();
+    form.page = Page::Options;
+    assert!(form.world().monsters && form.world().creature_spawning);
+    let mut menu = Menu::CreateWorld(Box::new(form));
+    fixture.press(&mut menu, "monsters");
+    fixture.press(&mut menu, "creature_spawning");
+    let Menu::CreateWorld(form) = &menu else {
+        panic!("still there");
+    };
+    let world = form.world();
+    assert!(!world.monsters && !world.creature_spawning);
+    assert!(world.creatures_change_blocks);
+}
+
+#[test]
 fn options_without_effect_yet_are_not_offered() {
     let mut fixture = fixture();
     let mut form = fixture.form();
     form.page = Page::Options;
     let hits = fixture.hits(&mut Menu::CreateWorld(Box::new(form)));
-    for id in ["monsters", "away_death", "spells", "bestiary"] {
+    for id in ["away_death", "spells", "bestiary"] {
         assert!(!ids(&hits).contains(id), "{id}");
         let rule = strata_protocol::gamerules::GAME_RULES.iter();
         assert!(rule.clone().all(|r| !r.name.ends_with(id)), "{id}");

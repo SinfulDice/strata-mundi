@@ -1,0 +1,250 @@
+//! Creatures appearing by themselves, by the rules of the packs (`strata_core::spawning`):
+//! groups settled once on new land (`settle`), others now and then around the player
+//! (`Game::wave`), and those left behind vanishing (`vanish`). What makes a place right for a
+//! rule is in `place`, the same for all.
+//!
+//! Everything is drawn from the seed of the world, the tick or the column: the same world
+//! goes the same way. The places and the lights looked at in a tick are counted (`Budget`).
+
+mod place;
+mod settle;
+mod vanish;
+
+use super::Game;
+use crate::clock::TICKS_PER_SECOND;
+use crate::ecs::{Entity, Mob};
+use crate::loader::ColumnLoader;
+use glam::DVec3;
+use place::Want;
+use std::collections::VecDeque;
+use strata_core::content::EntityTypeId;
+use strata_core::coords::{BlockPos, ColumnPos};
+use strata_core::rng::Rng;
+use strata_core::spawning::SpawnRule;
+use strata_protocol::{GameMode, MAX_CREATURE_LIMIT};
+
+/// Spots looked at in a tick, each going down through some blocks, and lights.
+const SPOTS_PER_TICK: u32 = 32;
+const LIGHTS_PER_TICK: u32 = 8;
+/// Spots tried for the first of a group, then for each of the others.
+const TRIES: u32 = 4;
+/// Blocks above the player from which the ground is looked for, and how far down.
+const ABOVE: f32 = 24.0;
+const DOWN: i32 = 32;
+/// The others of a group are looked for so much above and below the first.
+const LEVELS: i32 = 4;
+
+/// What is left to look at in this tick.
+struct Budget {
+    spots: u32,
+    lights: u32,
+}
+
+impl Default for Budget {
+    fn default() -> Self {
+        Self {
+            spots: SPOTS_PER_TICK,
+            lights: LIGHTS_PER_TICK,
+        }
+    }
+}
+
+impl Budget {
+    fn is_whole(&self) -> bool {
+        (self.spots, self.lights) == (SPOTS_PER_TICK, LIGHTS_PER_TICK)
+    }
+}
+
+fn take(left: &mut u32) -> bool {
+    let some = *left > 0;
+    *left = left.saturating_sub(1);
+    some
+}
+
+/// What the game keeps to make creatures appear.
+#[derive(Debug)]
+pub struct Population {
+    /// World option: creatures appear.
+    allowed: bool,
+    /// Setting: the most of them, all categories together.
+    most: u32,
+    /// New land that may get its group, looked at in turn, and the tick it came.
+    unsettled: VecDeque<(ColumnPos, u64)>,
+    /// Off to test the rest of the game alone.
+    #[cfg(any(test, feature = "bench"))]
+    pub(crate) still: bool,
+}
+
+impl Default for Population {
+    fn default() -> Self {
+        Self {
+            allowed: true,
+            most: MAX_CREATURE_LIMIT,
+            unsettled: VecDeque::new(),
+            #[cfg(any(test, feature = "bench"))]
+            still: false,
+        }
+    }
+}
+
+/// A group about to appear: its species, and where each stands.
+struct Group {
+    kind: EntityTypeId,
+    places: Vec<DVec3>,
+}
+
+impl Game {
+    /// World option: creatures appear by themselves.
+    pub fn set_creature_spawning(&mut self, allowed: bool) {
+        self.population.allowed = allowed;
+    }
+
+    /// The most creatures that appear by themselves (setting).
+    pub fn set_creature_limit(&mut self, most: u32) {
+        self.population.most = most.min(MAX_CREATURE_LIMIT);
+    }
+
+    pub(super) fn spawning_tick(&mut self, loader: &mut ColumnLoader) {
+        #[cfg(any(test, feature = "bench"))]
+        if self.population.still {
+            return;
+        }
+        self.vanish_tick(loader);
+        if !self.population.allowed {
+            return;
+        }
+        let mut budget = Budget::default();
+        self.settle_tick(loader, &mut budget);
+        let spawning = std::sync::Arc::clone(&self.rules.spawning);
+        for (index, (_, category)) in spawning.categories.iter().enumerate() {
+            let period = (category.every * TICKS_PER_SECOND as f32).round() as u64;
+            // Each category has its own tick.
+            let turn = self.tick.wrapping_add(index as u64 * 7);
+            if period == 0 || !turn.is_multiple_of(period) || !self.may_appear(index) {
+                continue;
+            }
+            let ceiling = category.refill.unwrap_or(u32::MAX);
+            let room = self
+                .room_for(index)
+                .min(ceiling.saturating_sub(self.count_of(index)));
+            if room > 0
+                && let Some(group) = self.wave(index, room, loader, &mut budget)
+            {
+                self.appear(&group, index as u64);
+            }
+        }
+    }
+
+    /// Whether creatures of a category may appear now, wherever that is.
+    fn may_appear(&self, category: usize) -> bool {
+        let monsters = (self.rules.spawning.category(category)).is_none_or(|c| c.monsters);
+        let Some(control) = self.ecs.controls.get(self.player) else {
+            return false;
+        };
+        let settled = !self.arriving && self.tick >= self.settled_from && !self.is_dead();
+        let up = control.sleeping.is_none() && control.mode != GameMode::Spectator;
+        settled && up && (self.monsters || !monsters)
+    }
+
+    /// How many of a category there are; those someone cares about are not counted.
+    pub(crate) fn count_of(&self, category: usize) -> u32 {
+        let counted = |mob: &Mob| {
+            self.rules.spawning.category_of(mob.kind) == Some(category) && !mob.is_kept()
+        };
+        (self.ecs.mobs.iter())
+            .filter(|(_, mob)| counted(mob))
+            .count() as u32
+    }
+
+    fn room_for(&self, category: usize) -> u32 {
+        let spawning = &self.rules.spawning;
+        let all: u32 = (0..spawning.categories.len())
+            .map(|index| self.count_of(index))
+            .sum();
+        let most = self.population.most;
+        let own = spawning.limit(category, most);
+        (own.saturating_sub(self.count_of(category))).min(most.saturating_sub(all))
+    }
+
+    /// Looks for a place around the player: the draw of the tick, whatever came before.
+    fn wave(
+        &self,
+        category: usize,
+        room: u32,
+        loader: &ColumnLoader,
+        budget: &mut Budget,
+    ) -> Option<Group> {
+        let player = self.player_body()?.position;
+        let mut rng = self.lot(self.tick, category as u64);
+        let day = self.is_day();
+        let spawning = &self.rules.spawning;
+        let rules: Vec<&SpawnRule> = (spawning.rules.iter())
+            .filter(|rule| rule.category == category && rule.is_its_hour(day))
+            .collect();
+        let far = (rules.iter().map(|rule| rule.def.distance.1)).fold(0.0, f64::max);
+        for _ in 0..TRIES {
+            let angle = f64::from(rng.unit()) * std::f64::consts::TAU;
+            let away = f64::from(rng.unit()).sqrt() * far;
+            let at = player + DVec3::new(angle.cos(), 0.0, angle.sin()) * away;
+            let from = player.y + f64::from(rng.signed() * ABOVE);
+            let cell = at.with_y(from).floor().as_ivec3();
+            let cell = BlockPos::new(cell.x, cell.y, cell.z);
+            let Some(rule) = self.draw_rule(rules.iter().copied(), cell, loader, &mut rng) else {
+                continue;
+            };
+            let want = Want {
+                rule,
+                near: rule.def.distance.0,
+                far: rule.def.distance.1,
+                daylight: self.daylight,
+                unseen: true,
+            };
+            let Ok(places) = self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget))
+            else {
+                continue;
+            };
+            let kind = rule.kind;
+            return Some(Group { kind, places });
+        }
+        None
+    }
+
+    /// One of the rules that hold in the dimension and the biome of a place, by weight.
+    fn draw_rule<'a>(
+        &self,
+        rules: impl Iterator<Item = &'a SpawnRule>,
+        at: BlockPos,
+        loader: &ColumnLoader,
+        rng: &mut Rng,
+    ) -> Option<&'a SpawnRule> {
+        let biome = loader.biome(at)?;
+        let biome = self.biomes.get(usize::from(biome.0));
+        let there: Vec<&SpawnRule> = rules
+            .filter(|rule| rule.lives_in(self.dimension.as_ref(), biome))
+            .collect();
+        let all: u64 = there.iter().map(|rule| u64::from(rule.def.weight)).sum();
+        let mut drawn = rng.next_u64().checked_rem(all)?;
+        there.into_iter().find(|rule| {
+            let weight = u64::from(rule.def.weight);
+            let found = drawn < weight;
+            drawn = drawn.saturating_sub(weight);
+            found
+        })
+    }
+
+    fn appear(&mut self, group: &Group, salt: u64) -> Vec<Entity> {
+        let mut rng = self.lot(self.tick, salt ^ 0xFACE);
+        (group.places.iter())
+            .filter_map(|&at| {
+                let yaw = rng.unit() * std::f32::consts::TAU;
+                self.spawn_mob(group.kind, at, yaw)
+            })
+            .collect()
+    }
+
+    /// Chance, the same for the same world.
+    fn lot(&self, what: u64, salt: u64) -> Rng {
+        let mut rng = Rng::new(self.loot_seed ^ what.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        Rng::new(rng.next_u64() ^ salt.wrapping_mul(0xD6E8_FEB8_6659_FD93))
+    }
+}

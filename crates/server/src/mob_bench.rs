@@ -61,6 +61,7 @@ impl Herd {
         let mut game = Game::new(BlockRules::new(&content), 5_000, body, GameMode::Creative);
         game.set_view_distance(REACH as u32);
         game.thinking = false;
+        game.population.still = true;
         let kinds = kinds.map(|name| {
             let id = name.parse().ok()?;
             content.entities.key(&id)

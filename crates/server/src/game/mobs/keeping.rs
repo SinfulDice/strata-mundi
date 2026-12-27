@@ -36,7 +36,7 @@ impl Game {
         Some((column_of(body.position), saved))
     }
 
-    /// Those whose column is gone wait in the store.
+    /// Those whose column is gone wait in the store, but for those that vanish.
     pub(super) fn put_mobs_away(&mut self, loader: &mut ColumnLoader) {
         let gone: Vec<Entity> = (self.ecs.mobs.iter())
             .filter_map(|(entity, _)| {
@@ -45,7 +45,10 @@ impl Game {
             })
             .collect();
         for entity in gone {
-            if let Some((column, saved)) = self.saved_mob(entity) {
+            let mob = self.ecs.mobs.get(entity);
+            if mob.is_some_and(|mob| self.vanishing(mob).is_none())
+                && let Some((column, saved)) = self.saved_mob(entity)
+            {
                 loader.mobs.put(column, saved);
             }
             self.remove_mob(entity);

@@ -66,6 +66,7 @@ pub(super) fn field_with(edit: impl FnOnce(&mut Content)) -> World {
     }
     w.game.paths.inline = true;
     w.game.thinking = false;
+    w.game.population.still = true;
     w.game.teleport([-12.5, 90.0, -12.5]);
     wait(&mut w, 1);
     w.game.take_messages();

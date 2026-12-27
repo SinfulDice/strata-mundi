@@ -1,0 +1,225 @@
+//! Whether a creature may appear somewhere, the cheap questions first.
+//!
+//! What should make monsters rarer or more numerous by place (lights, buildings: milestone
+//! 5b) belongs in `Game::suits`, the one door every creature that appears goes through.
+
+use super::{Budget, Game, LEVELS, TRIES, take};
+use crate::game::terrain::WorldTerrain;
+use crate::loader::ColumnLoader;
+use glam::DVec3;
+use strata_core::content::BlockId;
+use strata_core::coords::{BlockPos, WORLD_HEIGHT};
+use strata_core::light::{MAX_LIGHT, glimpse};
+use strata_core::mind::in_cone;
+use strata_core::path::{Grid, PathBlock};
+use strata_core::physics::{Aabb, Body, Terrain};
+use strata_core::rng::Rng;
+use strata_core::spawning::{Habitat, SpawnRule};
+
+/// What the player may see without turning, in degrees: a wide screen, with some margin.
+const VIEW: f64 = 150.0;
+
+/// What a place is wanted for.
+pub(super) struct Want<'a> {
+    pub rule: &'a SpawnRule,
+    /// Nearest and farthest from the player.
+    pub near: f64,
+    pub far: f64,
+    pub daylight: f32,
+    /// The player must not see it appear.
+    pub unseen: bool,
+}
+
+/// Why a place is not right.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum No {
+    Never,
+    /// It would be, once the player looks elsewhere or something is loaded.
+    NotNow,
+}
+
+/// What is looked at with, and how much is left of it.
+pub(super) type Means<'a, 'b> = (&'a ColumnLoader, &'b mut Rng, &'b mut Budget);
+
+impl Game {
+    /// Where a group of the rule stands, the first of it going down from `cell` through
+    /// `down` blocks. Too few of them, and none comes.
+    pub(super) fn group_at(
+        &self,
+        want: &Want<'_>,
+        (cell, down): (BlockPos, i32),
+        room: u32,
+        (loader, rng, budget): Means<'_, '_>,
+    ) -> Result<Vec<DVec3>, No> {
+        let def = &want.rule.def;
+        let fewest = usize::from(def.group.0);
+        if room < u32::from(def.group.0) {
+            return Err(No::NotNow);
+        }
+        let first = self.spot_under(want, (cell, down), &[], (loader, budget))?;
+        let mut places = vec![first];
+        let size = u32::from(rng.count(def.group)).min(room);
+        let spread = f32::from(def.spread);
+        for _ in 1..size {
+            for _ in 0..TRIES {
+                let aside = DVec3::new(rng.signed().into(), 0.0, rng.signed().into());
+                let near = (first + aside * f64::from(spread) * std::f64::consts::FRAC_1_SQRT_2)
+                    .floor()
+                    .as_ivec3();
+                let from = BlockPos::new(near.x, near.y + LEVELS, near.z);
+                let spot = self.spot_under(want, (from, 2 * LEVELS), &places, (loader, budget));
+                if let Ok(spot) = spot {
+                    places.push(spot);
+                    break;
+                }
+            }
+        }
+        match places.len() < fewest {
+            true => Err(No::Never),
+            false => Ok(places),
+        }
+    }
+
+    /// The first right place going down from `cell`.
+    fn spot_under(
+        &self,
+        want: &Want<'_>,
+        (cell, down): (BlockPos, i32),
+        taken: &[DVec3],
+        (loader, budget): (&ColumnLoader, &mut Budget),
+    ) -> Result<DVec3, No> {
+        if !take(&mut budget.spots) {
+            return Err(No::NotNow);
+        }
+        let (lowest, highest) = want.rule.def.heights;
+        let from = cell.y.min(highest).min(WORLD_HEIGHT - 1);
+        let to = (cell.y - down).max(lowest).max(1);
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
+        for y in (to..=from).rev() {
+            let at = BlockPos { y, ..cell };
+            if self.holds(want.rule, at, &terrain) {
+                return self.suits(want, at, taken, (loader, budget));
+            }
+        }
+        Err(No::Never)
+    }
+
+    /// Whether the ground, or the water, is of the kind it wants.
+    fn holds(&self, rule: &SpawnRule, at: BlockPos, terrain: &WorldTerrain<'_>) -> bool {
+        let here = terrain.block(at.x, at.y, at.z);
+        if !here.shape.is_empty() || here.harm {
+            return false;
+        }
+        match rule.def.habitat {
+            Habitat::Water => here.liquid > 0,
+            Habitat::Ground => {
+                here.liquid == 0
+                    && (terrain.block_at(BlockPos { y: at.y - 1, ..at }))
+                        .is_some_and(|ground| self.bears(rule, ground))
+            }
+        }
+    }
+
+    fn bears(&self, rule: &SpawnRule, ground: BlockId) -> bool {
+        if !self.rules.shape(ground).is_full() || self.rules.paths().get(ground).harm {
+            return false;
+        }
+        match rule.def.on.is_empty() {
+            true => self.rules.lights.opacity(ground) == MAX_LIGHT,
+            false => rule.on.contains(&ground),
+        }
+    }
+
+    /// The rest, once the ground is right: loaded, far enough, free, dark or lit enough, and
+    /// out of sight.
+    fn suits(
+        &self,
+        want: &Want<'_>,
+        cell: BlockPos,
+        taken: &[DVec3],
+        (loader, budget): (&ColumnLoader, &mut Budget),
+    ) -> Result<DVec3, No> {
+        let at =
+            DVec3::new(cell.x.into(), cell.y.into(), cell.z.into()) + DVec3::new(0.5, 0.0, 0.5);
+        let species = self.rules.entity(want.rule.kind).ok_or(No::Never)?;
+        let body = Body::of(species.stature().ok_or(No::Never)?, at);
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
+        if !self.in_world(at) || !want.rule.likes_height(cell.y) {
+            return Err(No::Never);
+        }
+        if !terrain.loaded_around(&body.aabb()) {
+            return Err(No::NotNow);
+        }
+        let player = self.player_body().ok_or(No::Never)?;
+        let away = player.position.distance(at);
+        if !(want.near..=want.far).contains(&away) || self.is_a_waking_place(at, want.near) {
+            return Err(No::Never);
+        }
+        let space = body.aabb();
+        let crowded = || {
+            let other = |feet: &DVec3| Body::of(body.stature, *feet).aabb().overlaps(&space);
+            let mob = |(entity, _)| {
+                self.mob_box(entity)
+                    .is_some_and(|other| other.overlaps(&space))
+            };
+            taken.iter().any(other) || self.ecs.mobs.iter().any(mob)
+        };
+        if !is_free(&space, want.rule.def.habitat, &terrain) || crowded() {
+            return Err(No::Never);
+        }
+        if want.unseen && self.is_watched(loader, &body) {
+            return Err(No::NotNow);
+        }
+        if want.rule.def.light != (0, MAX_LIGHT) {
+            if !take(&mut budget.lights) {
+                return Err(No::NotNow);
+            }
+            let daylight = f64::from(want.daylight);
+            let light = glimpse(cell, &self.rules.lights, daylight, |pos| {
+                terrain.block_at(pos)
+            });
+            if !want.rule.likes_light(light) {
+                return Err(No::Never);
+            }
+        }
+        Ok(at)
+    }
+
+    /// Too near where the player wakes in a new world, or comes back to without a bed.
+    fn is_a_waking_place(&self, at: DVec3, near: f64) -> bool {
+        let here = (self.spawn_dimension.as_ref())
+            .is_none_or(|dimension| self.dimension.as_ref() == Some(dimension));
+        let camp = self.camp_tent_here().and(self.camp()).map(|camp| {
+            let wake = camp.wake;
+            DVec3::new(wake.x.into(), wake.y.into(), wake.z.into())
+        });
+        (here.then_some(self.spawn).into_iter().chain(camp)).any(|wake| wake.distance(at) < near)
+    }
+
+    /// Whether the player sees a body, or could without turning their head much.
+    pub(super) fn is_watched(&self, loader: &ColumnLoader, body: &Body) -> bool {
+        let Some(player) = self.player_body() else {
+            return false;
+        };
+        let eyes = player.eyes();
+        let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
+        in_cone(middle - eyes, self.look(), VIEW) && self.shows(loader, eyes, body)
+    }
+}
+
+/// Room for the whole box: no block, nothing that harms, and water or none as it lives.
+fn is_free(space: &Aabb, habitat: Habitat, terrain: &WorldTerrain<'_>) -> bool {
+    if space.collides(&|x, y, z| terrain.shape(x, y, z)) {
+        return false;
+    }
+    let (min, max) = (space.min.floor().as_ivec3(), space.max.ceil().as_ivec3());
+    let right = |block: PathBlock| {
+        !block.harm
+            && match habitat {
+                Habitat::Ground => block.liquid == 0,
+                Habitat::Water => block.liquid > 0,
+            }
+    };
+    (min.x..max.x)
+        .all(|x| (min.y..max.y).all(|y| (min.z..max.z).all(|z| right(terrain.block(x, y, z)))))
+}

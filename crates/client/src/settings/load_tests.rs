@@ -13,6 +13,22 @@ fn a_ds_saved_before_the_held_light_gets_a_reduced_one() {
 }
 
 #[test]
+fn a_ds_configured_before_the_creature_limit_gets_its_own() {
+    // As it was written, customised or not, then without `base_preset` (v0.3).
+    let mut old = toml::Table::try_from(GraphicsSettings::for_preset(Preset::Ds)).unwrap();
+    old.remove("creature_limit");
+    old.insert("fov".into(), 80.into());
+    for first in ["preset = \"ds\"", "base_preset = \"ds\"", ""] {
+        let mut file: toml::Table = toml::from_str(first).unwrap();
+        file.insert("graphics".into(), old.clone().into());
+        let path = saved("creatures", &file.to_string());
+        let graphics = Settings::load(&path).0.graphics;
+        assert_eq!((graphics.creature_limit, graphics.fov), (40, 80), "{first}");
+        std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
+    }
+}
+
+#[test]
 fn settings_round_trip_through_toml() {
     let dir = std::env::temp_dir().join(format!("strata-settings-{}", std::process::id()));
     let path = dir.join("settings.toml");

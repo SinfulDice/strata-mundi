@@ -1,0 +1,19 @@
+CreatureSpawn(
+    creature: "strata:cow",
+    category: "strata:animals",
+    weight: 10,
+    biomes: [
+        "strata:plains",
+        "strata:flower_meadow",
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:savanna",
+        "strata:mountains",
+    ],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (3, 5),
+    spread: 6,
+    distance: (24, 80),
+)

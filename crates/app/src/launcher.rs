@@ -74,6 +74,7 @@ impl GameLauncher {
             commands_used: false,
             away_death: Default::default(),
             monsters: true,
+            creature_spawning: true,
             creatures_change_blocks: true,
             item_lifetime: None,
             discovery: Default::default(),

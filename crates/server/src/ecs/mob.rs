@@ -2,6 +2,7 @@ use crate::game::Detail;
 use crate::save::SavedData;
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
+use strata_core::id::Identifier;
 use strata_protocol::Posture;
 
 /// A living creature: its species and what is its own. Where it is and what it withstands
@@ -41,6 +42,21 @@ pub struct Mob {
     pub harmless: bool,
     /// What the client last knew of it; nothing while it is out of range.
     pub shown: Option<Shown>,
+}
+
+/// What in `Mob::data` says that someone cares about it.
+const KEPT_BY: [&str; 3] = ["strata:name", "strata:owner", "strata:persistent"];
+
+impl Mob {
+    /// It never vanishes and does not count among the wild ones: named, tamed, or marked so.
+    pub fn is_kept(&self) -> bool {
+        let kept = |key: &Identifier| {
+            KEPT_BY
+                .iter()
+                .any(|by| by.split_once(':') == Some((key.namespace(), key.name())))
+        };
+        self.data.0.keys().any(kept)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

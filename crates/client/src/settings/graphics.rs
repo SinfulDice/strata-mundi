@@ -5,7 +5,7 @@ pub use super::graphics_modes::{CloudMode, Lighting, MapPreview, ParticleMode, V
 pub use super::preset::Preset;
 pub use crate::creatures::AnimationQuality;
 use serde::{Deserialize, Serialize};
-use strata_protocol::{MAX_CREATURE_DISTANCE, MIN_CREATURE_DISTANCE};
+use strata_protocol::{MAX_CREATURE_DISTANCE, MAX_CREATURE_LIMIT, MIN_CREATURE_DISTANCE};
 
 /// Every graphics option. Threads at 0 mean "automatic".
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -58,6 +58,8 @@ pub struct GraphicsSettings {
     pub creature_distance: u32,
     /// Blocks around the player within which they think fully; asleep past twice as far.
     pub creature_activity: u32,
+    /// The most of them that appear by themselves.
+    pub creature_limit: u32,
     /// How smoothly they move their limbs.
     pub animation_quality: AnimationQuality,
     /// What players and creatures wear is drawn on them.
@@ -163,6 +165,13 @@ impl GraphicsSettings {
                 Preset::High => 64,
                 Preset::Ultra => 80,
             },
+            creature_limit: match preset {
+                Preset::VeryLow => 30,
+                Preset::Ds => 40,
+                Preset::Low => 50,
+                Preset::Medium => 70,
+                Preset::High | Preset::Ultra => 100,
+            },
             animation_quality: match preset {
                 Preset::VeryLow | Preset::Low | Preset::Ds => AnimationQuality::Reduced,
                 _ => AnimationQuality::Full,
@@ -225,6 +234,7 @@ pub const BIOME_BLEND: (u32, u32) = (0, crate::mesher::MAX_BLEND_RADIUS);
 pub const ITEM_DISTANCE: (u32, u32) = (4, 64);
 pub const CREATURE_DISTANCE: (u32, u32) = (16, 160);
 pub const CREATURE_ACTIVITY: (u32, u32) = (MIN_CREATURE_DISTANCE, MAX_CREATURE_DISTANCE);
+pub const CREATURE_LIMIT: (u32, u32) = (0, MAX_CREATURE_LIMIT);
 pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
 pub const SIGN_COUNT: (u32, u32) = (8, 256);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
@@ -245,6 +255,7 @@ impl GraphicsSettings {
         clamp(&mut self.item_distance, ITEM_DISTANCE);
         clamp(&mut self.creature_distance, CREATURE_DISTANCE);
         clamp(&mut self.creature_activity, CREATURE_ACTIVITY);
+        clamp(&mut self.creature_limit, CREATURE_LIMIT);
         clamp(&mut self.sign_distance, SIGN_DISTANCE);
         clamp(&mut self.sign_count, SIGN_COUNT);
         if self.max_texture_size != 0 {

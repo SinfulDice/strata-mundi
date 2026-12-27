@@ -39,6 +39,7 @@ pub mod rng;
 pub mod shape;
 pub mod sign_text;
 pub mod sky;
+pub mod spawning;
 pub mod stats;
 pub mod storage;
 pub mod structure;

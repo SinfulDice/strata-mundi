@@ -187,6 +187,11 @@ impl ColumnLoader {
         self.sent.contains(&pos)
     }
 
+    /// Whether something was changed in the column since it was generated.
+    pub fn is_changed(&mut self, pos: ColumnPos) -> bool {
+        self.modified.contains(&pos) || self.store.has(pos)
+    }
+
     /// The columns loaded (generated or read) since the last call.
     pub fn take_arrived(&mut self) -> Vec<ColumnPos> {
         std::mem::take(&mut self.arrived)

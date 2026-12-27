@@ -235,6 +235,11 @@ impl Game {
         })
     }
 
+    /// By the light of the sky; each creature sees dusk a little sooner or later.
+    pub(in crate::game) fn is_day(&self) -> bool {
+        self.daylight >= DUSK
+    }
+
     /// Chance, the same for the same world: `salt` tells apart the draws of a tick.
     fn chance(&self, entity: Entity, salt: u64) -> Rng {
         let turn = self.tick.wrapping_mul(0x9E37_79B9_7F4A_7C15);
@@ -258,7 +263,8 @@ impl Game {
         self.creatures_change_blocks = allowed;
     }
 
-    /// World option: creatures attack the player first; without it, only once struck.
+    /// World option: monsters appear and creatures attack the player first; without it, only
+    /// once struck.
     pub fn set_monsters(&mut self, monsters: bool) {
         self.monsters = monsters;
     }

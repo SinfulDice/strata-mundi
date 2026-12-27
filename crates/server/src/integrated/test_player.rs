@@ -26,8 +26,13 @@ pub(super) struct Player {
 
 impl Player {
     pub(super) fn arrive() -> Self {
-        let (saves, folder, mut meta) = new_world("diamond");
+        Self::arrive_with(|_| {})
+    }
+
+    pub(super) fn arrive_with(edit: impl FnOnce(&mut crate::save::WorldMeta)) -> Self {
+        let (saves, folder, mut meta) = new_world(&format!("player-{:?}", thread::current().id()));
         meta.commands = Some(false);
+        edit(&mut meta);
         let content = content();
         let (client, connection) = local_pair();
         let config = ServerConfig {
@@ -75,6 +80,10 @@ impl Player {
 
     pub(super) fn at(&self, x: i32, y: i32, z: i32) -> BlockPos {
         BlockPos::new(self.home.x + x, self.home.y + y, self.home.z + z)
+    }
+
+    pub(super) fn species(&self, name: &str) -> strata_core::content::EntityTypeId {
+        self.content.entities.key(&name.parse().unwrap()).unwrap()
     }
 
     pub(super) fn item(&self, name: &str) -> ItemId {

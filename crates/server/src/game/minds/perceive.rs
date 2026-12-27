@@ -251,7 +251,7 @@ impl Game {
     }
 
     /// Whether the head or the middle of a body shows from a place.
-    pub(super) fn shows(&self, loader: &ColumnLoader, from: DVec3, body: &Body) -> bool {
+    pub(in crate::game) fn shows(&self, loader: &ColumnLoader, from: DVec3, body: &Body) -> bool {
         let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
         self.is_clear(loader, from, body.eyes()) || self.is_clear(loader, from, middle)
     }

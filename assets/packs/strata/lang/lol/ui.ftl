@@ -44,9 +44,17 @@ ui-new-world-fire = HOT FIRE: { $fire ->
         [destroy] NOMZ
        *[off] STAYZ PUT
     }
-ui-new-world-creature-blocks = CRITTERZ AN BLOKZ: { $allowed ->
-        [on] DEY NOM GRASS
-       *[off] NO TOUCHIN
+ui-new-world-creature-spawning = CRITTERZ: { $on ->
+        [on] DEY COME
+       *[off] NONE
+    }
+ui-new-world-monsters = MONSTRZ: { $on ->
+        [on] YUS
+       *[off] NOPE
+    }
+ui-new-world-creature-blocks = CRITTERZ NOM GRASS: { $allowed ->
+        [on] YUS
+       *[off] NOPE
     }
 ui-new-world-structure = BLOKZ FALL DOWN: { $on ->
         [on] YUS

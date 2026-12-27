@@ -26,6 +26,7 @@ impl Game {
         self.drops_tick(loader);
         self.orbs_tick(loader);
         self.dummies_tick(loader);
+        self.spawning_tick(loader);
         let mut changes = self.mobs_tick(loader);
         self.projectiles_tick(loader);
         self.magnets_tick(loader);
@@ -44,6 +45,7 @@ impl Game {
         for &pos in &arrived {
             self.wake_column_furnaces(pos);
             self.wake_column_mobs(loader, pos);
+            self.note_new_land(loader, pos);
             if let Some(column) = loader.column(pos) {
                 self.updates.wake_fires(column);
             }

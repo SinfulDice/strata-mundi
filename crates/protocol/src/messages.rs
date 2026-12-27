@@ -30,6 +30,8 @@ pub enum ClientMessage {
     /// Blocks around the player within which creatures are fully simulated
     /// (`MIN_CREATURE_DISTANCE..=MAX_CREATURE_DISTANCE`).
     CreatureDistance(u32),
+    /// The most creatures that appear by themselves, `MAX_CREATURE_LIMIT` at most; 0: none.
+    CreatureLimit(u32),
     /// Debugging: the server tells the ways and the minds of the creatures nearby
     /// (`CreaturePath`, `CreatureMind`), or stops. In creative, or where commands are
     /// allowed; it answers with `WatchingCreatures`.

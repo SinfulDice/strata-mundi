@@ -107,6 +107,8 @@ impl Session {
         running
             .connection
             .send(ClientMessage::CreatureDistance(activity));
+        let most = self.applied.graphics.creature_limit;
+        running.connection.send(ClientMessage::CreatureLimit(most));
         let camera = Camera::new(DVec3::ZERO, 0.0, 0.0, self.applied.graphics.fov as f32);
         let view = self.new_view(ClientWorld::default())?;
         let info = BlockInfo::new(Arc::clone(&self.content));

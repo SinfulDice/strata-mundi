@@ -86,7 +86,10 @@ pub struct WorldMeta {
     /// World option: what becomes of the belongings at death outside Terra (v0.10).
     #[serde(default)]
     pub away_death: strata_core::survival::AwayDeath,
-    /// World option: hostile creatures appear (v0.4).
+    /// World option: creatures appear by themselves.
+    #[serde(default = "yes")]
+    pub creature_spawning: bool,
+    /// World option: monsters appear and attack first.
     #[serde(default = "yes")]
     pub monsters: bool,
     /// World option: creatures may change blocks (cows eat the grass).

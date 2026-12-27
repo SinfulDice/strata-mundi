@@ -54,6 +54,7 @@ mod setup;
 mod shelves;
 mod signs;
 mod slot_edits;
+mod spawning;
 mod start_camp;
 mod stats;
 mod storage;
@@ -224,8 +225,9 @@ pub struct Game {
     commands_allowed: bool,
     /// Creatures decide what they do (off to watch their bodies alone).
     pub(crate) thinking: bool,
-    /// World option: creatures attack the player first.
+    /// World option: monsters appear, and creatures attack the player first.
     monsters: bool,
+    pub(crate) population: spawning::Population,
     /// The world around the player is not all on their screen yet: they are left in peace,
     /// then until `settled_from`.
     arriving: bool,
@@ -373,6 +375,8 @@ mod shape_tests;
 mod shelf_tests;
 #[cfg(test)]
 mod sign_tests;
+#[cfg(test)]
+mod spawn_tests;
 #[cfg(test)]
 mod start_camp_tests;
 #[cfg(test)]
