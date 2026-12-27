@@ -4,6 +4,8 @@ use super::Game;
 use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::{Entity, Mob};
 use crate::loader::ColumnLoader;
+use strata_core::coords::BlockPos;
+use strata_core::light::glimpse;
 use strata_core::spawning::Vanishing;
 
 impl Game {
@@ -12,6 +14,23 @@ impl Game {
         let spawning = &self.rules.spawning;
         let category = spawning.category(spawning.category_of(mob.kind)?)?;
         category.vanishes.filter(|_| !mob.is_kept())
+    }
+
+    /// Whether no rule would make it appear where it is, for the light or the hour. Near the
+    /// player it stays: they are at grips.
+    fn is_misplaced(&self, entity: Entity, away: f64, loader: &ColumnLoader) -> bool {
+        let (Some(mob), Some(body)) = (self.ecs.mobs.get(entity), self.ecs.bodies.get(entity))
+        else {
+            return false;
+        };
+        let feet = body.position.floor().as_ivec3();
+        let cell = BlockPos::new(feet.x, feet.y, feet.z);
+        let daylight = f64::from(self.daylight);
+        let light = glimpse(cell, &self.rules.lights, daylight, |pos| loader.block(pos));
+        let rules = self.rules.spawning.rules.iter();
+        !(rules.filter(|rule| rule.kind == mob.kind)).any(|rule| {
+            away < rule.def.distance.0 || rule.is_its_hour(self.is_day()) && rule.likes_light(light)
+        })
     }
 
     /// Each is looked at once a second.
@@ -30,11 +49,14 @@ impl Game {
                     return false;
                 };
                 let away = body.position.distance(player);
-                let leaves = || {
-                    let luck = self.lot(self.tick, entity.to_bits()).unit();
-                    luck * vanishing.after < 1.0 && !self.is_watched(loader, body)
+                let luck = self.lot(self.tick, entity.to_bits()).unit();
+                let due = |after: f32| luck * after < 1.0;
+                let left = away > vanishing.from && due(vanishing.after);
+                let lost = || {
+                    (vanishing.misplaced).is_some_and(due)
+                        && self.is_misplaced(entity, away, loader)
                 };
-                away > vanishing.beyond || away > vanishing.from && leaves()
+                away > vanishing.beyond || (left || lost()) && !self.is_watched(loader, body)
             })
             .map(|(entity, _)| entity)
             .collect();

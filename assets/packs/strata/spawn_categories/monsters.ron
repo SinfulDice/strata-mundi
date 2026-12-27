@@ -1,7 +1,8 @@
-// What comes out of the dark, all the time, and goes away once left behind.
+// What comes out of the dark, all the time, and goes away once left behind, or once light
+// comes where it is.
 SpawnCategory(
-    limit: 50,
+    limit: 40,
     monsters: true,
-    every: 2,
-    vanishes: Some((from: 48, after: 40, beyond: 112)),
+    every: 4,
+    vanishes: Some((from: 48, after: 40, beyond: 112, misplaced: Some(30))),
 )

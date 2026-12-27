@@ -60,8 +60,10 @@ fn mistake_in_category(def: &SpawnCategory) -> Option<String> {
         !(16.0..=v.beyond).contains(&v.from)
             || !(1.0..=3600.0).contains(&v.after)
             || !(16.0..=512.0).contains(&v.beyond)
+            || v.misplaced
+                .is_some_and(|after| !(1.0..=3600.0).contains(&after))
     }) {
-        "vanishes: from at least 16 blocks and at most beyond, after from 1 to 3600 seconds, \
+        "vanishes: from at least 16 blocks and at most beyond, after and misplaced from 1 to 3600 seconds, \
          beyond at most 512 blocks"
     } else {
         return None;

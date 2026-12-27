@@ -46,7 +46,7 @@ impl Game {
         }
     }
 
-    pub(in crate::game) fn remove_mob(&mut self, entity: Entity) {
+    pub(crate) fn remove_mob(&mut self, entity: Entity) {
         if let Some(mob) = self.ecs.mobs.get_mut(entity)
             && mob.shown.is_some()
         {

@@ -14,6 +14,8 @@ pub mod mob_bench;
 mod persistence;
 mod rules;
 pub mod save;
+#[cfg(feature = "bench")]
+pub mod spawn_bench;
 mod start_camp;
 mod systems;
 

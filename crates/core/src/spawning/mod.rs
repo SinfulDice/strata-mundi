@@ -53,6 +53,10 @@ pub struct Vanishing {
     pub after: f32,
     /// Farther than this, at once.
     pub beyond: f64,
+    /// Seconds on average for one that could no longer appear where it is (the light, the
+    /// hour), at any distance it could appear at. Without it, that does not matter.
+    #[serde(default)]
+    pub misplaced: Option<f32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]

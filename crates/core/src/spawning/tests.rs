@@ -148,6 +148,10 @@ fn wrong_categories_are_told() {
             "vanishes",
         ),
         (
+            "limit: 10, vanishes: Some((from: 20, after: 5, beyond: 60, misplaced: Some(0)))",
+            "vanishes",
+        ),
+        (
             "limit: 10, vanishes: Some((from: 20, after: 0, beyond: 60))",
             "vanishes",
         ),

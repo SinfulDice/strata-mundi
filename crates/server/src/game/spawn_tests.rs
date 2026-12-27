@@ -16,7 +16,7 @@ use strata_core::spawning::{Habitat, Hours, SpawnRule};
 
 /// Half-width of the ground, in columns.
 const REACH: i32 = 6;
-const SEED: u64 = 7;
+pub(super) const SEED: u64 = 7;
 type Edit<'a> = &'a dyn Fn(&mut SpawnRule);
 
 fn rule_of<'a>(content: &'a mut Content, name: &str) -> &'a mut SpawnRule {
@@ -51,7 +51,7 @@ fn land_of(ground: &str, edit: impl FnOnce(&mut Content)) -> World {
     w
 }
 
-fn land(edit: impl FnOnce(&mut Content)) -> World {
+pub(super) fn land(edit: impl FnOnce(&mut Content)) -> World {
     land_of("strata:grass_block", edit)
 }
 
@@ -68,7 +68,7 @@ fn flat(pos: ColumnPos, ground: BlockId) -> Column {
 }
 
 /// One layer of `name` over the whole land.
-fn layer(w: &mut World, y: i32, name: &str) {
+pub(super) fn layer(w: &mut World, y: i32, name: &str) {
     let block = block(&w.content, name);
     let side = REACH * SECTION_SIZE;
     for (x, z) in (-side..side + 16).flat_map(|x| (-side..side + 16).map(move |z| (x, z))) {
@@ -76,7 +76,7 @@ fn layer(w: &mut World, y: i32, name: &str) {
     }
 }
 
-fn places(w: &World, name: &str) -> Vec<DVec3> {
+pub(super) fn places(w: &World, name: &str) -> Vec<DVec3> {
     let kind = w.content.entities.key(&name.parse().unwrap()).unwrap();
     let ours = w.game.ecs.mobs.iter().filter(|(_, mob)| mob.kind == kind);
     ours.map(|(entity, _)| body(w, entity).position).collect()
@@ -273,8 +273,8 @@ fn options_and_the_setting_limit_them() {
         wait(&mut w, 600);
         places(&w, "strata:zombie").len()
     };
-    assert_eq!(after(&|_| {}), 50, "the limit of the pack");
-    assert_eq!(after(&|w| w.game.set_creature_limit(40)), 20, "its share");
+    assert_eq!(after(&|_| {}), 40, "the limit of the pack");
+    assert_eq!(after(&|w| w.game.set_creature_limit(45)), 20, "its share");
     assert_eq!(after(&|w| w.game.set_creature_limit(0)), 0);
     assert_eq!(after(&|w| w.game.set_monsters(false)), 0);
     assert_eq!(after(&|w| w.game.set_creature_spawning(false)), 0);
@@ -359,6 +359,32 @@ fn those_left_behind_vanish_unless_someone_cares() {
 }
 
 #[test]
+fn by_day_monsters_leave_the_open_but_not_the_caves_nor_a_fight() {
+    let mut w = land(|_| {});
+    w.game.set_creature_limit(0);
+    let stone = block(&w.content, "strata:stone");
+    for (x, z) in (-60..=-20).flat_map(|x| (-20..=20).map(move |z| (x, z))) {
+        w.loader.set_block(BlockPos::new(x, 68, z), stone);
+    }
+    let [cave, open, fight] = [-30.5, 40.5, 20.5]
+        .map(|x| [0.0, 2.0, 4.0].map(|z| spawn(&mut w, "strata:zombie", [x, 64.0, z])));
+    let left = |w: &World, all: [Entity; 3]| {
+        all.iter()
+            .filter(|&&mob| w.game.ecs.mobs.get(mob).is_some())
+            .count()
+    };
+    wait(&mut w, 20 * 300);
+    assert_eq!(
+        [cave, open, fight].map(|all| left(&w, all)),
+        [3; 3],
+        "at night"
+    );
+    w.game.daylight = 1.0;
+    wait(&mut w, 20 * 300);
+    assert_eq!([cave, open, fight].map(|all| left(&w, all)), [3, 0, 3]);
+}
+
+#[test]
 fn a_column_that_goes_takes_only_those_who_stay() {
     let mut w = land(|_| {});
     w.game.set_creature_limit(0);
@@ -382,83 +408,4 @@ fn a_column_that_goes_takes_only_those_who_stay() {
     wait(&mut w, 1);
     assert_eq!(places(&w, "strata:cow").len(), 1);
     assert_eq!(places(&w, "strata:zombie").len(), 1, "the named one");
-}
-
-/// New land where each column has its herd.
-fn new_land(seed: u64, edit: impl FnOnce(&mut Content)) -> World {
-    let mut w = land(|content| {
-        let all = content.spawning.categories.iter_mut();
-        all.filter(|(_, category)| !category.monsters)
-            .for_each(|(_, category)| category.settles = 0.1);
-        edit(content);
-    });
-    let terra = DimensionId("strata:terra".parse().unwrap());
-    w.game.set_world_seed(seed, &terra);
-    w
-}
-
-#[test]
-fn new_land_gets_herds_that_hold_together_even_at_night() {
-    let mut w = new_land(SEED, |content| {
-        for (_, category) in &mut content.spawning.categories {
-            category.every = 0.0;
-        }
-    });
-    let mut herds = 0;
-    let mut known: Vec<Entity> = Vec::new();
-    for _ in 0..100 {
-        wait(&mut w, 1);
-        let new: Vec<Entity> = (w.game.ecs.mobs.iter())
-            .map(|(entity, _)| entity)
-            .filter(|entity| !known.contains(entity))
-            .collect();
-        known.extend(&new);
-        let at: Vec<DVec3> = new.iter().map(|&mob| body(&w, mob).position).collect();
-        for a in &at {
-            // Several herds may come in the same tick: each cow has two others near.
-            let near = at.iter().filter(|b| a.distance(**b) < 24.0).count();
-            assert!(near >= 3, "a cow alone at {a}");
-            assert!(a.distance(DVec3::new(8.5, 64.0, 8.5)) >= 24.0);
-        }
-        herds += usize::from(!new.is_empty());
-    }
-    let cows = places(&w, "strata:cow").len();
-    assert!(herds > 1 && (20..=50).contains(&cows), "{herds} {cows}");
-    wait(&mut w, 400);
-    assert_eq!(places(&w, "strata:cow").len(), cows, "once and for all");
-    let boxes: Vec<_> = known.iter().map(|&mob| body(&w, mob).aabb()).collect();
-    let overlap = |i: usize| boxes[..i].iter().any(|other| other.overlaps(&boxes[i]));
-    assert!(!(0..boxes.len()).any(overlap), "nobody inside another");
-}
-
-#[test]
-fn land_someone_changed_and_a_world_without_creatures_stay_empty() {
-    let mut w = new_land(SEED, |_| {});
-    layer(&mut w, 62, "strata:stone");
-    wait(&mut w, 100);
-    assert!(places(&w, "strata:cow").is_empty());
-
-    let mut w = new_land(SEED, |_| {});
-    w.game.set_creature_spawning(false);
-    wait(&mut w, 150);
-    assert!(places(&w, "strata:cow").is_empty());
-    // Allowed later, they come: the land was not marked.
-    w.game.set_creature_spawning(true);
-    wait(&mut w, 150);
-    assert!(places(&w, "strata:cow").len() > 10);
-}
-
-#[test]
-fn the_same_seed_brings_the_same_creatures() {
-    let run = |seed| {
-        let mut w = new_land(seed, |_| {});
-        wait(&mut w, 150);
-        let all = w.game.ecs.mobs.iter();
-        all.map(|(mob, state)| (state.kind, state.yaw.to_bits(), body(&w, mob).position))
-            .collect::<Vec<_>>()
-    };
-    let first = run(SEED);
-    assert!(first.len() > 30);
-    assert_eq!(first, run(SEED));
-    assert_ne!(first, run(SEED + 1));
 }

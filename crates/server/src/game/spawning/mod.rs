@@ -104,7 +104,7 @@ impl Game {
         self.population.most = most.min(MAX_CREATURE_LIMIT);
     }
 
-    pub(super) fn spawning_tick(&mut self, loader: &mut ColumnLoader) {
+    pub(crate) fn spawning_tick(&mut self, loader: &mut ColumnLoader) {
         #[cfg(any(test, feature = "bench"))]
         if self.population.still {
             return;
