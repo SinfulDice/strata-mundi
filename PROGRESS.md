@@ -32,6 +32,13 @@
   - [ ] J5c — Corrections des revues de J4b et J5
     - Revue de J4b : les 8 points sont corrigés (D185).
     - Revue de J5a : les 11 points sont corrigés (D187).
+    - Revue de J5b (lignes de `97f6303`), aucun point bloquant, **à corriger après J6a** :
+      1. `client/src/session/mod.rs:337`, `screenshot.rs:411` : `follow_lamps` reçoit le niveau réduit par `HeldLightMode` ; en DS et « Très bas », la torche tenue ne rend pas la vue. Passer `held_level` brut, un test par mode.
+      2. `spawn_bench.rs:84`, `spawn_bench/night.rs:81` : la simulation part de grottes vides. Simuler au moins 6 min de jour avant la nuit, et compter à part les monstres souterrains si la surface reste vide.
+      3. D190 : comparer l'ancien réglage (40 monstres, 4 s) et le nouveau (28, 8 s) sur les mêmes graines et autant de nuits, plus une série DS (`set_limit(40)`) ; sinon dire « provisoire ».
+      4. `refuge.ron:12-19` : béton, laine, verre teinté et terre cuite colorée pèsent 0. Poids par bloc ou étiquette, sans les terres cuites naturelles des badlands.
+      5. `refuge.ron:13`, `spawning/mod.rs:175` : une ferme à monstres bâtie est un refuge, contraire à la voie mécanique. Décision retenue, **à valider par l'utilisateur** : plafonner le poids des blocs de construction, pour qu'une salle sans lumière ni meuble ne fasse jamais un refuge complet ; test et explication.
+      - Mineurs : `worlds.rs:105-108` commentaire mal placé ; `homes.rs:76-79` distance au bord de section (67 blocs au lieu de 40) ; `equilibrage.md` : lit et établi comptés 0,5 et non 5 ; `portal.ron` et `glowstone.ron` trop forts ; brouillard de nuit à couper en spectateur (`session/mod.rs:445`) ; silhouettes plus claires que le ciel (`uniforms.rs:26`) ; `save/mobs.rs:247-250` région réécrite à chaque chargement ; majuscule après point-virgule dans `spawning.md` (fr et en) ; `game.rs` à 404 lignes.
 - [ ] J6 — Animaux
   - [ ] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
   - [ ] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
