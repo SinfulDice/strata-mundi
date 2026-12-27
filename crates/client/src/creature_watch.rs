@@ -197,8 +197,8 @@ impl Pen<'_> {
     }
 }
 
-/// Times a tag moves up to leave the nearer ones readable; it is left out after that.
-const RAISES: usize = 4;
+/// Nearer tags that one may move above, to leave them readable; it is left out after that.
+const RAISES: usize = 6;
 
 pub fn paint(tags: &[Tag], painter: &mut Painter<'_>, screen: Rect, theme: &Theme) {
     let row = painter.line_height() + 1;
@@ -208,9 +208,7 @@ pub fn paint(tags: &[Tag], painter: &mut Painter<'_>, screen: Rect, theme: &Them
         let (w, h) = (widths.max().unwrap_or(0), row * tag.lines.len() as u32);
         let across = (tag.at[0] * screen.w as f32) as i32 - w as i32 / 2;
         let down = (tag.at[1] * screen.h as f32) as i32 - h as i32;
-        let free = (0..=RAISES as i32)
-            .map(|raise| Rect::new(across, down - raise * row as i32, w, h))
-            .find(|rect| !taken.iter().any(|other| overlap(rect, other)));
+        let free = above(Rect::new(across, down, w, h), &taken);
         let Some(rect) = free.filter(|rect| overlap(rect, &screen)) else {
             continue;
         };
@@ -222,6 +220,17 @@ pub fn paint(tags: &[Tag], painter: &mut Painter<'_>, screen: Rect, theme: &Them
         }
         taken.push(rect);
     }
+}
+
+/// The first free place from `rect` up.
+fn above(mut rect: Rect, taken: &[Rect]) -> Option<Rect> {
+    for _ in 0..=RAISES {
+        let Some(other) = taken.iter().find(|other| overlap(&rect, other)) else {
+            return Some(rect);
+        };
+        rect.y = other.y - rect.h as i32;
+    }
+    None
 }
 
 fn overlap(a: &Rect, b: &Rect) -> bool {
@@ -278,6 +287,16 @@ mod tests {
         assert_eq!(tags[0].lines[0], "hunt + strike");
         assert_eq!((tags[0].lines.len(), tags[1].lines.len()), (3, 1));
         assert!((tags[0].at[0] - 0.5).abs() < 0.01 && tags[0].at[1] < 0.5);
+    }
+
+    #[test]
+    fn a_tag_moves_above_the_nearer_ones() {
+        let tag = Rect::new(0, 40, 20, 10);
+        let taken = [Rect::new(5, 35, 20, 10), Rect::new(-5, 20, 20, 10)];
+        assert_eq!(above(tag, &taken).unwrap().y, 10);
+        assert_eq!(above(tag, &[]).unwrap().y, 40);
+        let pile: Vec<Rect> = (0..12).map(|i| Rect::new(0, 40 - i * 10, 20, 10)).collect();
+        assert!(above(tag, &pile).is_none());
     }
 
     #[test]
