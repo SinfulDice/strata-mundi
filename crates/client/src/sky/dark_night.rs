@@ -9,7 +9,7 @@ use crate::settings::{GraphicsSettings, Lighting};
 /// Share of the night's sky light lost far from everything, under a new moon.
 const DIMMED: f32 = 0.5;
 /// How far one sees then, in blocks.
-const SIGHT: f32 = 48.0;
+const SIGHT: f32 = 64.0;
 /// Part of the darkness a full moon takes away.
 const MOON_RELIEF: f32 = 0.4;
 /// Block light at the eyes from which a lamp begins to help, and at which it does fully.
