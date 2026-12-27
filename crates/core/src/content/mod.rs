@@ -13,6 +13,7 @@ mod describe;
 mod dye;
 mod dyeing;
 mod entity;
+mod entity_model;
 mod equip_slot;
 mod facing;
 mod fire;

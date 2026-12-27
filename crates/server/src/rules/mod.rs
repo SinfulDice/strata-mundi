@@ -1,3 +1,4 @@
+mod items;
 mod kits;
 mod tables;
 
@@ -5,13 +6,12 @@ use crate::mining_rules::MiningRules;
 use std::sync::Arc;
 use strata_core::bag::Bags;
 use strata_core::content::{
-    BlockId, ContainerDef, Content, EntityType, EntityTypeId, EquipSlot, Facing, Form, FurnaceDef,
-    Item, ItemAction, ItemId, MobDef, Registry, StationDef, XpOrbDef,
+    BlockId, ContainerDef, Content, EntityType, EntityTypeId, Facing, Form, FurnaceDef, Item,
+    ItemAction, ItemId, MobDef, Registry, StationDef, XpOrbDef,
 };
 use strata_core::cooking::Cooking;
 use strata_core::crafting::{Benches, Recipes};
 use strata_core::id::Identifier;
-use strata_core::inventory::ItemRules;
 use strata_core::light::LightTable;
 use strata_core::path::PathBlocks;
 use strata_core::physics::{Climb, LiquidCell};
@@ -372,28 +372,6 @@ impl BlockRules {
     /// Outside creative, blocks with a negative hardness (bedrock) cannot be broken.
     pub fn is_breakable(&self, block: BlockId) -> bool {
         flag(&self.breakable, block)
-    }
-}
-
-impl ItemRules for BlockRules {
-    fn max_stack(&self, item: ItemId) -> u16 {
-        self.items.max_stack(item)
-    }
-
-    fn durability(&self, item: ItemId) -> Option<u16> {
-        self.items.durability(item)
-    }
-
-    fn equip(&self, item: ItemId) -> Option<EquipSlot> {
-        self.items.equip(item)
-    }
-
-    fn remainder(&self, item: ItemId) -> Option<ItemId> {
-        self.items.remainder(item)
-    }
-
-    fn takes_dye(&self, item: ItemId) -> bool {
-        self.banners.is_gear(item)
     }
 }
 

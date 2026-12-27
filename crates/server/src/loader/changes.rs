@@ -1,5 +1,5 @@
-//! The blocks changed lately, and the columns come or gone: whoever keeps something worked out from the blocks (a path)
-//! asks here whether it may still be right.
+//! The blocks changed lately, and the columns come or gone: whoever keeps something worked
+//! out from the blocks (a path) asks here whether it may still be right.
 
 use std::collections::VecDeque;
 use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE, WORLD_HEIGHT};
