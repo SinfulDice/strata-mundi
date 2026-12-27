@@ -1,0 +1,30 @@
+// An arrow (`models/arrow.ron`): its sides are read along the last row and those around
+// it, its top along the first column and those around it.
+Sprite(
+    colors: {
+        'w': ("stick", 2),
+        'W': ("stick", 1),
+        'i': ("iron", 1),
+        'I': ("iron", 2),
+        'f': ("wool", 3),
+        'F': ("wool", 2),
+    },
+    rows: [
+        "wwwfFfiiiiFfFwww",
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "ffwwwwwwwwwwwwwf",
+        "FFwwwwwwwwwwwwwF",
+        "ffwwwwwwwwwwwwwf",
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "Iiwwwwwwwwwwwwwi",
+        "Iiwwwwwwwwwwwwwi",
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "wwwfFfiiiiFfFwww",
+        "WwwWwwiiiiwwWwwW",
+    ],
+)

@@ -1,0 +1,26 @@
+// A herd (v0.4, milestone 4): it grazes together by day (north), and sleeps lying down, a
+// few still standing, by night (south).
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (1, 4, -7), to: (1, 4, -7), block: "strata:dirt"),
+        (from: (-3, 4, -9), to: (-3, 4, -9), block: "strata:dirt"),
+    ],
+    entities: [
+        (kind: "strata:cow", position: (-2.4, 5.0, -7.4), yaw: 2.4, look: Some((2.4, -0.9))),
+        (kind: "strata:cow", position: (0.4, 5.0, -5.6), yaw: 1.9, look: Some((1.9, -0.9))),
+        (kind: "strata:cow", position: (3.6, 5.0, -7.8), yaw: 3.9, speed: 1.2),
+        (kind: "strata:cow", position: (-0.4, 5.0, -10.4), yaw: 0.8),
+        (kind: "strata:cow", position: (5.4, 5.0, -11.6), yaw: 5.0),
+        (kind: "strata:cow", position: (-5.4, 5.0, -10.6), yaw: 1.4, speed: 1.2),
+        (kind: "strata:cow", position: (-3.6, 5.0, -4.6), yaw: 2.2, scale: 0.5),
+
+        (kind: "strata:cow", position: (-2.6, 5.0, 7.0), yaw: 5.4, posture: Lying),
+        (kind: "strata:cow", position: (0.6, 5.0, 5.8), yaw: 1.2, posture: Lying),
+        (kind: "strata:cow", position: (3.4, 5.0, 8.2), yaw: 0.4, posture: Lying),
+        (kind: "strata:cow", position: (0.2, 5.0, 9.8), yaw: 2.8, posture: Lying),
+        (kind: "strata:cow", position: (-4.6, 5.0, 10.6), yaw: 0.9),
+        (kind: "strata:cow", position: (3.4, 5.0, 5.4), yaw: 1.4, scale: 0.5, posture: Lying),
+    ],
+)
