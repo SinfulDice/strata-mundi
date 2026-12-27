@@ -58,10 +58,12 @@ impl Game {
         me: &Me,
         plan: &mut Plan,
         (range, home, run): Stroll,
-        loader: &ColumnLoader,
+        (hides, loader): (bool, &ColumnLoader),
     ) -> bool {
         let Some(at) = plan.place else {
-            plan.place = self.stroll(me, range, home, loader);
+            plan.place = self
+                .stroll(me, range, home, loader)
+                .filter(|&at| !hides || self.is_covered(at, loader));
             plan.until = Some(self.tick + ticks(LONGEST));
             if let Some(at) = plan.place {
                 self.mob_go(me.entity, Aim::Place { at, within: 1.0 }, run);
@@ -98,7 +100,7 @@ impl Game {
     }
 
     /// The nearest place above or below `at` where such a creature may be at ease.
-    fn place_near(&self, me: &Me, at: DVec3, loader: &ColumnLoader) -> Option<DVec3> {
+    pub(super) fn place_near(&self, me: &Me, at: DVec3, loader: &ColumnLoader) -> Option<DVec3> {
         let movement = self.mob_def(me.entity)?.movement;
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let (x, z) = (at.x.floor() as i32, at.z.floor() as i32);

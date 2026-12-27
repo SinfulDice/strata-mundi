@@ -89,6 +89,9 @@ pub struct WorldMeta {
     /// World option: hostile creatures appear (v0.4).
     #[serde(default = "yes")]
     pub monsters: bool,
+    /// World option: creatures may change blocks (cows eat the grass).
+    #[serde(default = "yes")]
+    pub creatures_change_blocks: bool,
     /// World option: seconds items stay on the ground (`None`: the packs', 0: forever).
     #[serde(default)]
     pub item_lifetime: Option<u32>,

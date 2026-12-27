@@ -53,7 +53,7 @@ pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
 /// Options saved with the world but without effect yet (`monsters`, `away_death`, the
 /// discovery of spells and creatures) are left out until their content exists.
-pub const GAME_RULES: [RuleSpec; 22] = [
+pub const GAME_RULES: [RuleSpec; 23] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -99,6 +99,7 @@ pub const GAME_RULES: [RuleSpec; 22] = [
         },
         read_only: false,
     },
+    flag("creatures_change_blocks"),
     flag("advancements"),
 ];
 

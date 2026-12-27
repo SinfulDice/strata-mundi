@@ -13,7 +13,7 @@ pub use entity::{Entities, Entity};
 pub use mob::{Mob, MoveIntent, Peril, Shown};
 pub use projectile::Projectile;
 pub use storage::Storage;
-pub use thoughts::{Doing, Known, Offence, Plan, Thoughts};
+pub use thoughts::{Doing, Known, Offence, Plan, Sky, Thoughts};
 pub use trip::{Aim, Ticket, Travel, Trip};
 
 use crate::game::{CraftWindow, OpenWindow};

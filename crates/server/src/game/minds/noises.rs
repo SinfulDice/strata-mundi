@@ -5,10 +5,14 @@ use crate::ecs::Entity;
 use glam::DVec3;
 use strata_core::coords::BlockPos;
 use strata_core::mind::Noise;
+use strata_core::physics::TICK;
 
 /// Ticks a noise is kept (`Detail::period` at most).
 const KEPT: u64 = 12;
 const MAX: usize = 64;
+/// What creatures leave free for the player, and ticks between two steps of one heard.
+const PLAYER_ROOM: usize = 16;
+const STEPS_EVERY: u64 = 8;
 /// Slower than this, in blocks per tick, steps make no noise; a landing after such a fall
 /// does.
 const STILL: f64 = 0.02;
@@ -37,10 +41,10 @@ impl Noises {
     }
 
     /// The same noise again by the same one takes the place of the last.
-    fn add(&mut self, heard: Heard) {
+    fn add(&mut self, heard: Heard, room: usize) {
         self.0
             .retain(|old| (old.by, old.noise) != (heard.by, heard.noise));
-        if self.0.len() < MAX {
+        if self.0.len() + room < MAX {
             self.0.push(heard);
         }
     }
@@ -54,13 +58,42 @@ impl Game {
         }
         let reach = self.rules.perception.loudness(noise);
         let tick = self.tick;
-        self.noises.add(Heard {
+        let room = if by == self.player { 0 } else { PLAYER_ROOM };
+        let heard = Heard {
             noise,
             at,
             by,
             reach,
             tick,
-        });
+        };
+        self.noises.add(heard, room);
+    }
+
+    /// The steps, landings and falls of the creatures some mind listens to.
+    pub(in crate::game) fn mob_noises(&mut self) {
+        if !self.thinking || !self.rules.is_any_heard() {
+            return;
+        }
+        let heard: Vec<(Noise, DVec3, Entity)> = (self.ecs.mobs.iter())
+            .filter(|(_, mob)| mob.awake && !mob.dormant && self.rules.is_heard(mob.kind))
+            .filter_map(|(entity, mob)| {
+                let body = self.ecs.bodies.get(entity)?;
+                let turn = self.tick.wrapping_add(entity.index() as u64);
+                let steps = turn.is_multiple_of(STEPS_EVERY) && body.on_ground;
+                let moves = body.velocity.with_y(0.0).length() * TICK > STILL;
+                let runs = self.ecs.intents.get(entity).is_some_and(|i| i.run);
+                let noise = match (mob.fallen > FALL, runs) {
+                    (true, _) => Noise::Land,
+                    (_, true) => Noise::Run,
+                    _ => Noise::Step,
+                };
+                let sounds = noise == Noise::Land || steps && moves;
+                sounds.then_some((noise, body.position, entity))
+            })
+            .collect();
+        for (noise, at, by) in heard {
+            self.make_noise(noise, at, by);
+        }
     }
 
     pub(in crate::game) fn block_noise(&mut self, noise: Noise, pos: BlockPos) {

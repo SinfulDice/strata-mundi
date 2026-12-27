@@ -117,7 +117,8 @@ impl Game {
         self.put_mobs_away(loader);
         self.settle_details();
         self.minds_tick(loader);
-        let changes = self.travel_tick(loader);
+        let mut changes = self.travel_tick(loader);
+        self.bites_tick(loader, &mut changes);
         let terrain = super::terrain::WorldTerrain::new(loader, &self.rules, self.border);
         let loaded = |space: &Aabb| terrain.loaded_around(space);
         let since = std::mem::replace(&mut self.stirred, loader.changes.count());
@@ -125,6 +126,7 @@ impl Game {
             since != loader.changes.count() && loader.changes.touched(since, &zone_around(space))
         };
         mob_movement(&mut self.ecs, &self.rules, &terrain, (loaded, stirred));
+        self.mob_noises();
         self.part_crowds();
         self.mobs_life(loader);
         self.report_mobs(loader);

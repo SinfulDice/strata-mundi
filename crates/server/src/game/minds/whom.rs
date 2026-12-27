@@ -154,6 +154,7 @@ impl Game {
         for entity in rallied {
             if let Some(thoughts) = self.ecs.thoughts.get_mut(entity) {
                 thoughts.offence = Some(offence);
+                thoughts.asleep = None;
                 thoughts.known.retain(|known| known.entity != by);
                 thoughts.known.push(culprit);
             }

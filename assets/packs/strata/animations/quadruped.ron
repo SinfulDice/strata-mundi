@@ -35,6 +35,14 @@ Animation(
         (role: "head", channel: Pitch, center: -6, amplitude: 2),
         (role: "ear", channel: Roll, amplitude: 7, frequency: 3, fine: true),
     ]),
+    // Asleep: the head on the ground.
+    lie: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -10),
+        (role: "front_leg", channel: Pitch, center: -84),
+        (role: "back_leg", channel: Pitch, center: 84),
+        (role: "back_leg", channel: X, center: 0.8),
+        (role: "head", channel: Pitch, center: -32, amplitude: 1.5),
+    ]),
     attack: (length: 0.5, tracks: [
         (role: "head", channel: Pitch, center: -38),
         (role: "root", channel: Z, center: -4),

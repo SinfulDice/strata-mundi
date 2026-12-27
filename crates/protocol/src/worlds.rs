@@ -100,6 +100,8 @@ pub struct NewWorld {
     pub away_death: strata_core::survival::AwayDeath,
     /// Hostile creatures appear (used from v0.4).
     pub monsters: bool,
+    /// Creatures may change blocks (cows eat the grass).
+    pub creatures_change_blocks: bool,
     /// Seconds items stay on the ground (`None`: as the packs say, 0: forever).
     pub item_lifetime: Option<u32>,
     /// What is learnt by playing besides recipes.

@@ -1,6 +1,6 @@
 //! Tables built once from the content for `BlockRules`.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 use strata_core::content::{BlockId, Content, EntityTypeId, Form, ItemId, ItemKind, XpOrbDef};
 
@@ -38,4 +38,18 @@ pub(super) fn xp_orb_entity(content: &Content) -> Option<(EntityTypeId, XpOrbDef
         .entities
         .iter()
         .find_map(|(id, _, entity)| Some((id, entity.xp_orb?)))
+}
+
+/// The species that matter to some mind, its own kin or another.
+pub(super) fn heard(content: &Content) -> BTreeSet<EntityTypeId> {
+    let minds = || {
+        content
+            .entities
+            .iter()
+            .filter_map(|(_, _, e)| e.mind.as_ref())
+    };
+    (content.entities.iter())
+        .map(|(kind, _, _)| kind)
+        .filter(|&kind| minds().any(|mind| mind.notices(kind)))
+        .collect()
 }

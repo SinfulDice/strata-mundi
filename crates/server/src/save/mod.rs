@@ -248,6 +248,7 @@ pub fn create(
         commands_used: false,
         away_death: new.away_death,
         monsters: new.monsters,
+        creatures_change_blocks: new.creatures_change_blocks,
         item_lifetime: new.item_lifetime,
         discovery: new.discovery,
         structure: strata_core::structure::StructureSettings {

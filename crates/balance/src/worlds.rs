@@ -142,6 +142,7 @@ fn options(def: &TestWorld) -> NewWorld {
         hardcore: false,
         away_death: Default::default(),
         monsters: true,
+        creatures_change_blocks: true,
         item_lifetime: None,
         discovery: Default::default(),
         commands: true,

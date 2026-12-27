@@ -9,7 +9,7 @@ use super::*;
 use crate::ecs::{Aim, Known, Thoughts, Travel};
 use std::sync::Arc;
 use strata_core::content::Content;
-use strata_core::mind::{Behavior, Mind, Noise};
+use strata_core::mind::{Behavior, Brick, Mind, Noise};
 use strata_protocol::NetEntity;
 
 const FAR: DVec3 = DVec3::new(-14.5, 64.0, -14.5);
@@ -37,7 +37,14 @@ pub(super) fn give_mind(content: &mut Content, name: &str, behaviors: &[&str]) {
         .mind
         .clone();
     let behaviors = (behaviors.iter().enumerate())
-        .map(|(index, text)| (index.to_string(), ron::from_str::<Behavior>(text).unwrap()))
+        .map(|(index, text)| {
+            let mut behavior = ron::from_str::<Behavior>(text).unwrap();
+            if let Brick::Eat { blocks, menu, .. } = &mut behavior.does {
+                let key = |id| content.blocks.key(id).unwrap();
+                *menu = blocks.iter().map(|(a, b)| (key(a), key(b))).collect();
+            }
+            (index.to_string(), behavior)
+        })
         .collect();
     let mind = Mind {
         behaviors,

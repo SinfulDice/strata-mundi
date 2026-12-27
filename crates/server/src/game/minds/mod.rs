@@ -1,21 +1,27 @@
 //! What creatures decide. Those whose turn it is (`Game::thinkers`) perceive what is around
 //! them (`perceive`), weigh the behaviours of their mind (`strata_core::mind`), then go on
-//! with the best one of each channel: a way to move (`calm`, `flight`, `chase`) and a blow
+//! with the best one of each channel: a way to move (all other modules) and a blow
 //! or a shot (`fight`). Nothing here knows any species.
 //!
-//! A new brick: a variant of `Brick` with what is wrong in it, its `urgency` here, and what
-//! it does in `perform`.
+//! A new brick: a variant of `Brick` with what is wrong in it, then in `bricks` when it
+//! makes sense and what it does.
 
+mod bricks;
 mod calm;
 mod chase;
 mod fight;
 mod flight;
+mod graze;
+mod herd;
 mod light;
 mod noises;
 mod perceive;
+mod shelter;
+mod sleep;
 mod whom;
 
 pub(in crate::game) use fight::Blow;
+pub use graze::Bite;
 pub use light::Glimpses;
 pub use noises::Noises;
 pub(in crate::game) use perceive::{MobGrid, within};
@@ -28,7 +34,7 @@ use glam::DVec3;
 use perceive::Rays;
 use std::sync::Arc;
 use strata_core::coords::{BlockPos, SECTION_SIZE};
-use strata_core::mind::{Behavior, Brick, Channel, Condition, Going, Mind, Seconds, Who, choose};
+use strata_core::mind::{Behavior, Channel, Condition, Going, Mind, Seconds, Senses, choose};
 use strata_core::physics::Body;
 use strata_core::rng::Rng;
 
@@ -36,8 +42,9 @@ use strata_core::rng::Rng;
 const FRESH: u64 = 20;
 /// Seconds of peace once the world around the player is there.
 const PEACE: f32 = 3.0;
-/// Daylight between night and day.
+/// Daylight between night and day, and how much later or earlier it is for some.
 const DUSK: f32 = 0.5;
+const EARLY: f32 = 0.15;
 
 /// The creature thinking, as it is now.
 struct Me {
@@ -48,6 +55,8 @@ struct Me {
     /// Share of its health left.
     health: f32,
     peril: Option<Peril>,
+    /// Those of its species, duller asleep.
+    senses: Senses,
 }
 
 impl Me {
@@ -74,6 +83,7 @@ impl Game {
             .and_then(|entity| thinkers.iter().position(|&thinker| thinker >= entity));
         thinkers.rotate_left(first.unwrap_or(0));
         let mut rays = Rays::default();
+        self.shelters_left = shelter::PER_TICK;
         for entity in thinkers {
             self.think(entity, loader, &mut rays);
         }
@@ -106,7 +116,8 @@ impl Game {
     fn think(&mut self, entity: Entity, loader: &ColumnLoader, rays: &mut Rays) {
         let kind = self.ecs.mobs.get(entity).map(|mob| mob.kind);
         let species = kind.and_then(|kind| self.rules.entity(kind));
-        let (Some(mind), Some(me)) = (species.and_then(|s| s.mind.clone()), self.me(entity)) else {
+        let (Some(mind), Some(mut me)) = (species.and_then(|s| s.mind.clone()), self.me(entity))
+        else {
             return;
         };
         let Some(thoughts) = self.ecs.thoughts.get_mut(entity) else {
@@ -117,7 +128,10 @@ impl Game {
         }
         let mut thoughts = std::mem::take(thoughts);
         thoughts.paused.resize(mind.behaviors.len(), 0);
+        me.senses = mind.senses.dulled(thoughts.asleep);
         self.perceive(&me, &mind, &mut thoughts, (loader, rays));
+        self.count_kin(&me, &mind, &mut thoughts, rays);
+        self.feel_the_sky(&me, &mind, &mut thoughts, loader);
         for channel in Channel::ALL {
             self.decide(&me, &mind, &mut thoughts, channel);
             self.go_on(&me, &mind, &mut thoughts, channel, loader);
@@ -136,6 +150,7 @@ impl Game {
             look: look.unwrap_or([mob.yaw, 0.0]),
             health: health.current / health.max.max(1.0),
             peril: mob.peril,
+            senses: Senses::default(),
         })
     }
 
@@ -152,7 +167,7 @@ impl Game {
                 let goes_on = going.is_some_and(|going| going.index == index);
                 let rested = goes_on || thoughts.paused.get(index).is_none_or(|&t| now >= t);
                 let makes_sense = rested
-                    && self.allows(me, behavior)
+                    && self.allows(me, mind, thoughts, behavior)
                     && self.makes_sense(me, mind, thoughts, (&behavior.does, goes_on));
                 (index, if makes_sense { behavior.weight } else { 0.0 })
             })
@@ -181,6 +196,8 @@ impl Game {
             self.mob_stop(me.entity);
             self.steer(me.entity, MoveIntent::default());
             self.look_at(me.entity, None);
+            self.lie(me.entity, None);
+            thoughts.asleep = None;
         }
     }
 
@@ -205,136 +222,17 @@ impl Game {
         }
     }
 
-    fn allows(&self, me: &Me, behavior: &Behavior) -> bool {
+    fn allows(&self, me: &Me, mind: &Mind, thoughts: &Thoughts, behavior: &Behavior) -> bool {
+        // A herd does not lie down as one.
+        let late = Rng::new(me.entity.to_bits()).signed() * EARLY;
+        let dusk = DUSK + late;
         behavior.when.iter().all(|condition| match *condition {
-            Condition::Day => self.daylight >= DUSK,
-            Condition::Night => self.daylight < DUSK,
+            Condition::Day => self.daylight >= dusk,
+            Condition::Night => self.daylight < dusk,
             Condition::HealthBelow(share) => me.health < share,
             Condition::HealthAbove(share) => me.health > share,
+            Condition::Struck => self.is_wronged(mind, thoughts),
         })
-    }
-
-    /// Whether a brick has something to do now. Those going on are held a little longer
-    /// (`goes_on`), so that a limit is not crossed back and forth.
-    fn makes_sense(
-        &self,
-        me: &Me,
-        mind: &Mind,
-        thoughts: &Thoughts,
-        (brick, goes_on): (&Brick, bool),
-    ) -> bool {
-        let nearest = |whom: &[Who]| self.nearest(me, mind, thoughts, whom);
-        let swings =
-            || goes_on && (thoughts.acts.as_ref()).is_some_and(|doing| doing.plan.swing.is_some());
-        match brick {
-            Brick::Rest { .. } | Brick::Wander { .. } => true,
-            Brick::Follow {
-                whom, near, far, ..
-            } => {
-                let limit = if goes_on { *near } else { *far };
-                nearest(whom).is_some_and(|known| me.away_from(known.at) > limit)
-            }
-            Brick::Flee { whom, distance, .. } => {
-                let limit = distance * if goes_on { 1.0 } else { 0.6 };
-                nearest(whom).is_some_and(|known| me.away_from(known.at) < limit)
-            }
-            Brick::Escape => me.peril.is_some(),
-            Brick::Hunt { whom, .. } => self.quarry(me, mind, thoughts, whom).is_some(),
-            Brick::KeepAway { whom, most, .. } => {
-                let quarry = self.quarry(me, mind, thoughts, whom);
-                quarry.is_some_and(|known| known.visible && me.away_from(known.at) < *most)
-            }
-            Brick::Strike(strike) => {
-                swings()
-                    || (self.quarry(me, mind, thoughts, &strike.whom))
-                        .is_some_and(|known| self.can_hit(me, known, strike.reach))
-            }
-            Brick::Shoot(shot) => {
-                swings()
-                    || (self.quarry(me, mind, thoughts, &shot.whom)).is_some_and(|known| {
-                        let away = me.away_from(known.at);
-                        known.visible && (shot.range.0..=shot.range.1).contains(&away)
-                    })
-            }
-        }
-    }
-
-    /// One thought of a behaviour; whether it is over.
-    fn perform(
-        &mut self,
-        me: &Me,
-        mind: &Mind,
-        thoughts: &mut Thoughts,
-        (brick, doing): (&Brick, &mut Doing),
-        loader: &ColumnLoader,
-    ) -> bool {
-        let plan = &mut doing.plan;
-        match brick {
-            Brick::Rest {
-                lasts,
-                watches,
-                within,
-            } => {
-                let watched = self.nearest(me, mind, thoughts, watches);
-                let watched =
-                    watched.filter(|known| known.visible && me.away_from(known.at) <= *within);
-                self.rest(me, plan, *lasts, watched.copied())
-            }
-            Brick::Wander { range, home, run } => {
-                let home = (thoughts.home)
-                    .filter(|place| me.away_from(*place) <= home * 2.0)
-                    .map_or((me.body.position, *home), |place| (place, *home));
-                thoughts.home = Some(home.0);
-                self.wander(me, plan, (*range, home, *run), loader)
-            }
-            Brick::Follow {
-                whom, near, run, ..
-            } => {
-                let known = self.nearest(me, mind, thoughts, whom).copied();
-                self.follow(me, known, (*near, *run))
-            }
-            Brick::Flee {
-                whom,
-                distance,
-                run,
-            } => {
-                let known = self.nearest(me, mind, thoughts, whom).copied();
-                self.flee(me, known, (*distance, *run))
-            }
-            Brick::Escape => self.escape(me, plan, loader),
-            Brick::Hunt {
-                whom,
-                near,
-                run,
-                search,
-            } => {
-                let quarry = self.quarry(me, mind, thoughts, whom).copied();
-                let over = self.hunt(me, plan, quarry, (*near, *run, *search));
-                if let (true, Some(quarry)) = (over, quarry) {
-                    thoughts.known.retain(|known| known.entity != quarry.entity);
-                }
-                over
-            }
-            Brick::KeepAway {
-                whom,
-                least,
-                most,
-                run,
-            } => {
-                let quarry = self.quarry(me, mind, thoughts, whom).copied();
-                self.keep_away(me, plan, quarry, (*least, *most, *run))
-            }
-            Brick::Strike(strike) => {
-                let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
-                self.strike_with(me, (thoughts, plan), quarry, strike, loader);
-                false
-            }
-            Brick::Shoot(shot) => {
-                let quarry = self.quarry(me, mind, thoughts, &shot.whom).copied();
-                self.shoot_with(me, (thoughts, plan), quarry, shot);
-                false
-            }
-        }
     }
 
     /// Chance, the same for the same world: `salt` tells apart the draws of a tick.
@@ -355,6 +253,11 @@ impl Game {
         }
     }
 
+    /// World option: creatures may change blocks (grazing).
+    pub fn set_creatures_change_blocks(&mut self, allowed: bool) {
+        self.creatures_change_blocks = allowed;
+    }
+
     /// World option: creatures attack the player first; without it, only once struck.
     pub fn set_monsters(&mut self, monsters: bool) {
         self.monsters = monsters;
@@ -368,6 +271,7 @@ impl Game {
                 ..Thoughts::default()
             };
             self.look_at(entity, None);
+            self.lie(entity, None);
         }
     }
 }

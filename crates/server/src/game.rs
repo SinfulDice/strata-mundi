@@ -71,6 +71,7 @@ mod world_settings;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use entity_map::BlockEntities;
+pub use minds::Bite;
 pub use mobs::Detail;
 #[cfg(feature = "bench")]
 pub use mobs::mob_movement;
@@ -227,6 +228,11 @@ pub struct Game {
     /// then until `settled_from`.
     arriving: bool,
     settled_from: u64,
+    /// World option: creatures may change blocks (grazing).
+    creatures_change_blocks: bool,
+    /// Blocks eaten in this tick, and places for a shelter still looked at in it.
+    bites: Vec<minds::Bite>,
+    shelters_left: u32,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
     /// The first creature that had no line of sight left, on even then odd ticks.
@@ -318,6 +324,10 @@ mod looks_tests;
 mod mind_edge_tests;
 #[cfg(test)]
 mod mind_fight_tests;
+#[cfg(test)]
+mod mind_group_tests;
+#[cfg(test)]
+mod mind_needs_tests;
 #[cfg(test)]
 mod mind_tests;
 #[cfg(test)]

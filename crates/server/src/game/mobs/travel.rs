@@ -11,6 +11,7 @@ use crate::ecs::{Aim, Entity, MoveIntent, Travel, Trip};
 use crate::game::terrain::WorldTerrain;
 use crate::loader::ColumnLoader;
 use strata_core::content::{MobDef, Movement};
+use strata_core::mind::Noise;
 use strata_core::path::{Follow, Goal, Walker};
 use strata_core::updates::BlockChange;
 
@@ -95,6 +96,8 @@ impl Game {
             self.steer(goer.entity, outcome.intent);
             if let Some(door) = outcome.door {
                 self.mob_opens(loader, door, goer.body.position, &mut changes);
+                let at = goer.body.position;
+                self.make_noise(Noise::Door, at, goer.entity);
             }
         }
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);

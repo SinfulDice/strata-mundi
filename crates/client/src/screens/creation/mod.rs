@@ -80,6 +80,7 @@ pub struct CreateForm {
     pub start_camp: bool,
     pub advancements: bool,
     pub structural_integrity: bool,
+    pub creatures_change_blocks: bool,
     pub survival: SurvivalOptions,
     pub on_death: DeathItems,
     pub hardcore: bool,
@@ -121,6 +122,7 @@ impl CreateForm {
             gear_mobility: true,
             storage_magnets: true,
             structural_integrity: true,
+            creatures_change_blocks: true,
             survival: SurvivalOptions::default(),
             on_death: DeathItems::default(),
             hardcore: false,
@@ -181,6 +183,7 @@ impl CreateForm {
             // Without effect before v0.10 and v0.4: not offered yet.
             away_death: AwayDeath::default(),
             monsters: true,
+            creatures_change_blocks: self.creatures_change_blocks,
             item_lifetime: self.item_lifetime,
             discovery: self.discovery,
             commands: self.commands,

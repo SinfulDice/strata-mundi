@@ -1,0 +1,157 @@
+//! When each brick makes sense, and what it does.
+
+use super::{Game, Me};
+use crate::ecs::{Doing, Known, Thoughts};
+use crate::loader::ColumnLoader;
+use strata_core::mind::{Brick, Mind, Who};
+
+impl Game {
+    /// Whether a brick has something to do now. Those going on are held a little longer
+    /// (`goes_on`), so that a limit is not crossed back and forth.
+    pub(super) fn makes_sense(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        (brick, goes_on): (&Brick, bool),
+    ) -> bool {
+        let nearest = |whom: &[Who]| self.nearest(me, mind, thoughts, whom);
+        let swings =
+            || goes_on && (thoughts.acts.as_ref()).is_some_and(|doing| doing.plan.swing.is_some());
+        match brick {
+            Brick::Rest { .. } | Brick::Wander { .. } => true,
+            Brick::Follow {
+                whom, near, far, ..
+            } => {
+                let limit = if goes_on { *near } else { *far };
+                nearest(whom).is_some_and(|known| me.away_from(known.at) > limit)
+            }
+            Brick::Flee { whom, distance, .. } => {
+                let limit = distance * if goes_on { 1.0 } else { 0.6 };
+                nearest(whom).is_some_and(|known| me.away_from(known.at) < limit)
+            }
+            Brick::Escape => me.peril.is_some(),
+            Brick::Hunt { whom, .. } => self.quarry(me, mind, thoughts, whom).is_some(),
+            Brick::KeepAway { whom, most, .. } => {
+                let quarry = self.quarry(me, mind, thoughts, whom);
+                quarry.is_some_and(|known| known.visible && me.away_from(known.at) < *most)
+            }
+            Brick::Gather { near, far, .. } => {
+                let limit = if goes_on { *near } else { *far };
+                (self.middle_of_kin(thoughts)).is_some_and(|middle| me.away_from(middle) > limit)
+            }
+            Brick::Spread { apart } => goes_on || self.too_close(me, thoughts, *apart).is_some(),
+            Brick::Surround(hunt) => self.quarry(me, mind, thoughts, &hunt.whom).is_some(),
+            Brick::Sleep(sleep) => self.may_sleep(me, mind, thoughts, sleep),
+            Brick::Shelter { .. } => thoughts.exposed.is_some_and(|sky| sky.open),
+            Brick::Eat { .. } => me.body.on_ground,
+            Brick::Strike(strike) => {
+                swings()
+                    || (self.quarry(me, mind, thoughts, &strike.whom))
+                        .is_some_and(|known| self.can_hit(me, known, strike.reach))
+            }
+            Brick::Shoot(shot) => {
+                swings()
+                    || (self.quarry(me, mind, thoughts, &shot.whom)).is_some_and(|known| {
+                        let away = me.away_from(known.at);
+                        known.visible && (shot.range.0..=shot.range.1).contains(&away)
+                    })
+            }
+        }
+    }
+
+    /// One thought of a behaviour; whether it is over.
+    pub(super) fn perform(
+        &mut self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &mut Thoughts,
+        (brick, doing): (&Brick, &mut Doing),
+        loader: &ColumnLoader,
+    ) -> bool {
+        let plan = &mut doing.plan;
+        match brick {
+            Brick::Rest {
+                lasts,
+                watches,
+                within,
+            } => {
+                let watched = self.nearest(me, mind, thoughts, watches);
+                let watched =
+                    watched.filter(|known| known.visible && me.away_from(known.at) <= *within);
+                self.rest(me, plan, *lasts, watched.copied())
+            }
+            Brick::Wander { range, home, run } => {
+                let home = (thoughts.home)
+                    .filter(|place| me.away_from(*place) <= home * 2.0)
+                    .map_or((me.body.position, *home), |place| (place, *home));
+                thoughts.home = Some(home.0);
+                let hides = thoughts.exposed.is_some_and(|sky| !sky.open);
+                self.wander(me, plan, (*range, home, *run), (hides, loader))
+            }
+            Brick::Follow {
+                whom, near, run, ..
+            } => {
+                let known = self.nearest(me, mind, thoughts, whom).copied();
+                self.follow(me, known, (*near, *run))
+            }
+            Brick::Flee {
+                whom,
+                distance,
+                run,
+            } => {
+                let known = self.nearest(me, mind, thoughts, whom).copied();
+                self.flee(me, known, (*distance, *run))
+            }
+            Brick::Escape => self.escape(me, plan, loader),
+            Brick::Hunt {
+                whom,
+                near,
+                run,
+                search,
+            } => {
+                let quarry = self.quarry(me, mind, thoughts, whom).copied();
+                let over = self.hunt(me, plan, quarry, (*near, *run, *search));
+                self.give_up_on(thoughts, quarry.filter(|_| over));
+                over
+            }
+            Brick::KeepAway {
+                whom,
+                least,
+                most,
+                run,
+            } => {
+                let quarry = self.quarry(me, mind, thoughts, whom).copied();
+                self.keep_away(me, plan, quarry, (*least, *most, *run))
+            }
+            Brick::Gather { near, run, .. } => self.gather(me, thoughts, (*near, *run)),
+            Brick::Spread { apart } => self.step_aside(me, thoughts, plan, *apart),
+            Brick::Surround(hunt) => {
+                let quarry = self.quarry(me, mind, thoughts, &hunt.whom).copied();
+                let over = self.surround(me, thoughts, (plan, quarry), hunt);
+                self.give_up_on(thoughts, quarry.filter(|_| over));
+                over
+            }
+            Brick::Sleep(sleep) => self.sleep(me, thoughts, plan, sleep, loader),
+            Brick::Shelter { range, run } => self.take_shelter(me, plan, (*range, *run), loader),
+            Brick::Eat { menu, lasts, .. } => self.graze(me, plan, (menu, *lasts), loader),
+            Brick::Strike(strike) => {
+                let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
+                self.strike_with(me, (thoughts, plan), quarry, strike, loader);
+                false
+            }
+            Brick::Shoot(shot) => {
+                let quarry = self.quarry(me, mind, thoughts, &shot.whom).copied();
+                self.shoot_with(me, (thoughts, plan), quarry, shot);
+                false
+            }
+        }
+    }
+
+    /// Given up on: forgotten until perceived again.
+    fn give_up_on(&self, thoughts: &mut Thoughts, quarry: Option<Known>) {
+        if let Some(quarry) = quarry {
+            (thoughts.known).retain(|known| known.entity != quarry.entity);
+        }
+    }
+}

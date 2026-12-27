@@ -1,11 +1,33 @@
-// Peaceful: strolls, looks at who comes near, and runs from who strikes it.
+// Peaceful: grazes and strolls with its herd, sleeps at night, and the whole herd runs from
+// who strikes one of them, then comes together again.
 Mind(
     groups: ["strata:cattle"],
     senses: (sight: 14, cone: 220, dark: 0.4, hearing: 1.0, memory: 5),
     grudge: 6,
+    rally: 12,
     behaviors: {
         "escape": (does: Escape, weight: 90),
         "flee": (does: Flee(whom: [Offender], distance: 14), weight: 80),
+        "gather": (does: Gather(near: 5, far: 10), weight: 40),
+        "sleep": (
+            does: Sleep((wary: [Player], within: 5, senses: 0.35)),
+            weight: 35,
+            when: [Night],
+            pause: (8, 20),
+        ),
+        "spread": (does: Spread(apart: 2), weight: 30, pause: (4, 10)),
+        "graze": (
+            does: Eat(
+                blocks: {
+                    "strata:tall_grass": "strata:air",
+                    "strata:fern": "strata:air",
+                    "strata:grass_block": "strata:dirt",
+                },
+                lasts: 3,
+            ),
+            weight: 25,
+            pause: (60, 180),
+        ),
         "stroll": (does: Wander(range: 8, home: 20), weight: 20, pause: (6, 18)),
         "rest": (does: Rest(lasts: (4, 9), watches: [Player], within: 6), weight: 10),
     },

@@ -52,6 +52,8 @@ pub struct BlockRules {
     sleeping_spots: Vec<Option<strata_core::content::SleepingSpot>>,
     slipperiness: Vec<f32>,
     pub entities: Arc<Registry<EntityTypeId, EntityType>>,
+    /// The species some mind listens to.
+    heard: Arc<std::collections::BTreeSet<EntityTypeId>>,
     updates: Arc<UpdateRules>,
     paths: Arc<PathBlocks>,
     /// Break times and loot.
@@ -131,6 +133,7 @@ impl BlockRules {
                 .map(|(_, _, block)| block.slipperiness)
                 .collect(),
             entities: Arc::new(content.entities.clone()),
+            heard: Arc::new(tables::heard(content)),
             replaceable: content
                 .blocks
                 .iter()
@@ -352,6 +355,15 @@ impl BlockRules {
     /// The block keeping a dead player's belongings, if the packs name one.
     pub fn gravestone(&self) -> Option<BlockId> {
         self.gravestone
+    }
+
+    /// Whether the noises of a species, or of any, matter to some creature.
+    pub fn is_heard(&self, kind: EntityTypeId) -> bool {
+        self.heard.contains(&kind)
+    }
+
+    pub fn is_any_heard(&self) -> bool {
+        !self.heard.is_empty()
     }
 
     pub fn mob(&self, kind: EntityTypeId) -> Option<&MobDef> {

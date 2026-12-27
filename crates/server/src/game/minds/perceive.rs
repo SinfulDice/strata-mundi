@@ -65,6 +65,10 @@ impl Default for Rays {
 }
 
 impl Rays {
+    pub(super) fn grid(&mut self, game: &Game) -> &MobGrid {
+        (self.grid).get_or_insert_with(|| game.creatures_by_cell())
+    }
+
     fn take(&mut self, entity: Entity) -> bool {
         if self.left == 0 {
             self.refused.get_or_insert(entity);
@@ -102,7 +106,7 @@ impl Game {
             let (visible, looked) = match before.filter(|_| !due) {
                 Some(before) => (was_visible, before.looked),
                 None => {
-                    let look = (&mind.senses, entity, was_visible);
+                    let look = (&me.senses, entity, was_visible);
                     // No look left: it knows no more than before.
                     let Some(visible) = self.makes_out(me, look, (loader, rays)) else {
                         continue;
@@ -146,8 +150,8 @@ impl Game {
             all.push(self.player);
         }
         if mind.notices_others() {
-            let sight = mind.senses.sight;
-            let grid = rays.grid.get_or_insert_with(|| self.creatures_by_cell());
+            let sight = me.senses.sight;
+            let grid = rays.grid(self);
             let around = (me.body.position - sight, me.body.position + sight);
             let mut others: Vec<(u8, f64, Entity)> = within(grid, around)
                 .filter(|&entity| {
@@ -193,7 +197,7 @@ impl Game {
                             None => mind.notices_player(),
                         })
             };
-            if me.away_from(noise.at) > noise.reach * mind.senses.hearing || !minded(noise.by) {
+            if me.away_from(noise.at) > noise.reach * me.senses.hearing || !minded(noise.by) {
                 continue;
             }
             let heard = Known {

@@ -79,7 +79,7 @@ impl RuleValue for DurabilityMode {
 type Field = fn(&mut WorldMeta) -> &mut dyn RuleValue;
 
 /// The field of each rule, by name (same names as `GAME_RULES`).
-const FIELDS: [(&str, Field); 22] = [
+const FIELDS: [(&str, Field); 23] = [
     ("hunger", |m| &mut m.survival.hunger),
     ("thirst", |m| &mut m.survival.thirst),
     ("stamina", |m| &mut m.survival.stamina),
@@ -101,6 +101,9 @@ const FIELDS: [(&str, Field); 22] = [
     ("fire_destroy", |m| &mut m.fire.destroy),
     ("structural_integrity", |m| &mut m.structure.enabled),
     ("structural_radius", |m| &mut m.structure.radius),
+    ("creatures_change_blocks", |m| {
+        &mut m.creatures_change_blocks
+    }),
     ("advancements", |m| &mut m.advancements),
 ];
 
@@ -143,6 +146,7 @@ pub fn apply(game: &mut Game, meta: &WorldMeta) {
     game.set_fire_settings(meta.fire);
     game.set_structure_settings(meta.structure);
     game.set_monsters(meta.monsters);
+    game.set_creatures_change_blocks(meta.creatures_change_blocks);
     game.set_advancements(meta.advancements);
 }
 

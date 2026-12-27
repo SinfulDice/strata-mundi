@@ -2,6 +2,7 @@
 //! a save, it looks around anew.
 
 use super::Entity;
+use crate::game::Bite;
 use glam::DVec3;
 use strata_core::mind::Channel;
 
@@ -18,8 +19,23 @@ pub struct Thoughts {
     /// Tick of its last thought.
     pub last: u64,
     pub next_blow: u64,
+    /// Its nearest kin, and the tick they are counted again.
+    pub kin: Vec<Entity>,
+    pub count_next: u64,
+    /// The share of its senses left while it sleeps.
+    pub asleep: Option<f64>,
+    /// Whether it is under the open sky, while that matters to it.
+    pub exposed: Option<Sky>,
     /// Sent somewhere by an order: it decides nothing until let go.
     pub ordered: bool,
+}
+
+/// What is above a place.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sky {
+    pub cell: DVec3,
+    pub tick: u64,
+    pub open: bool,
 }
 
 /// A behaviour going on.
@@ -41,6 +57,11 @@ pub struct Plan {
     pub look: Option<[f32; 2]>,
     /// The blow or the shot under way: when it lands, and on whom.
     pub swing: Option<(u64, Entity)>,
+    /// How many places it looked at.
+    pub count: usize,
+    /// A place it could not get to.
+    pub avoid: Option<DVec3>,
+    pub bite: Option<Bite>,
 }
 
 /// Someone it sees, or saw or heard lately.

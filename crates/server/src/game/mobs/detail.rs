@@ -97,7 +97,12 @@ impl Game {
             .filter(|(_, mob)| mob.awake)
             .filter(|(entity, mob)| {
                 let turn = self.tick.wrapping_add(entity.index() as u64);
-                (mob.detail.period()).is_some_and(|period| turn.is_multiple_of(period))
+                let asleep = (self.ecs.thoughts.get(*entity)).is_some_and(|t| t.asleep.is_some());
+                let period = match asleep {
+                    true => mob.detail.max(Detail::Simple).period(),
+                    false => mob.detail.period(),
+                };
+                period.is_some_and(|period| turn.is_multiple_of(period))
             })
             .map(|(entity, _)| entity)
             .collect()

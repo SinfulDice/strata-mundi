@@ -60,6 +60,7 @@ impl WorldOptionsModel<'_> {
             "fluids" => &mut form.fluids,
             "day_cycle" => &mut form.day_cycle,
             "structure" => &mut form.structural_integrity,
+            "creature_blocks" => &mut form.creatures_change_blocks,
             "recipes" => &mut form.discover_recipes,
             "stats" => &mut form.discovery.stats,
             "lore" => &mut form.discovery.lore,
@@ -89,6 +90,11 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 .shared
                 .tr_with("ui-new-world-fire", &[("fire", self.fire().to_owned())]),
             "structure" => self.toggle("ui-new-world-structure", "on", form.structural_integrity),
+            "creature_blocks" => self.toggle(
+                "ui-new-world-creature-blocks",
+                "allowed",
+                form.creatures_change_blocks,
+            ),
             "recipes" => self.toggle("ui-new-world-recipes", "discover", form.discover_recipes),
             "stats" => self.toggle("ui-new-world-stats", "discover", discovery.stats),
             "lore" => self.toggle("ui-new-world-lore", "discover", discovery.lore),
