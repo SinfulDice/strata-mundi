@@ -7,7 +7,7 @@ use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::coords::SECTION_SIZE;
 use strata_core::physics::Body;
-use strata_protocol::{EntityState, ServerMessage};
+use strata_protocol::{EntityState, Looks, ServerMessage};
 
 /// Farthest a creature is told about, in blocks (the most `creature_distance` shows).
 const RANGE: f64 = 160.0;
@@ -60,6 +60,7 @@ fn introduce(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &Mob, body:
     messages.push(ServerMessage::EntitySpawned(EntityState {
         posture: mob.posture,
         scale: mob.scale,
+        looks: looks_of(mob),
         ..EntityState::new(entity.net(), mob.kind, body.position.to_array(), mob.yaw)
     }));
     Shown {
@@ -68,6 +69,14 @@ fn introduce(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &Mob, body:
         look: None,
         posture: mob.posture,
         scale: mob.scale,
+        looks: looks_of(mob),
+    }
+}
+
+fn looks_of(mob: &Mob) -> Looks {
+    Looks {
+        young: mob.rearing.is_young(),
+        coat: mob.rearing.coat.filter(|_| !mob.rearing.shorn),
     }
 }
 
@@ -84,6 +93,7 @@ fn update(
 ) {
     let (id, yaw) = (entity.net(), mob.yaw);
     let (posture, scale) = (mob.posture, mob.scale);
+    let appears = looks_of(mob);
     let Some(shown) = &mut mob.shown else {
         return;
     };
@@ -108,5 +118,9 @@ fn update(
     if (shown.posture, shown.scale) != (posture, scale) {
         (shown.posture, shown.scale) = (posture, scale);
         messages.push(ServerMessage::EntityPosed { id, posture, scale });
+    }
+    if shown.looks != appears {
+        shown.looks = appears;
+        messages.push(ServerMessage::EntityLooks { id, looks: appears });
     }
 }

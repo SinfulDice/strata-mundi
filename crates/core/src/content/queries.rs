@@ -2,6 +2,23 @@
 
 use super::*;
 
+/// The benches blocks open.
+pub(super) fn bench_stations(
+    blocks: &Registry<BlockId, Block>,
+) -> std::collections::BTreeSet<Identifier> {
+    (blocks.iter())
+        .filter_map(|(_, _, block)| match &block.station {
+            Some(StationDef::Bench(bench)) => Some(bench.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Identifier of the empty block, always `BlockId::AIR`.
+pub fn air_id() -> Identifier {
+    Identifier::builtin("strata", "air")
+}
+
 impl Content {
     /// Translated name of an item (a block's item has the block's name).
     pub fn item_name(&self, item: ItemId, language: &str) -> String {
@@ -21,6 +38,12 @@ impl Content {
         self.loot_tables.get(name)
     }
 
+    /// What a creature leaves behind rolls.
+    pub fn entity_loot(&self, kind: EntityTypeId) -> Option<&LootTable> {
+        self.loot_tables
+            .get(self.entities.get(kind)?.loot.as_ref()?)
+    }
+
     /// Tool kinds named by blocks, items and loot tables (each has a translated name).
     pub fn tool_kinds(&self) -> Vec<&Identifier> {
         let blocks = self.blocks.iter().filter_map(|(_, _, b)| b.tool.as_ref());
@@ -29,6 +52,11 @@ impl Content {
             .map(|tool| &tool.kind)
             .chain(items.flat_map(|tool| &tool.kinds))
             .chain(self.loot_tables.values().flat_map(LootTable::tool_kinds))
+            .chain(
+                self.livestock
+                    .values()
+                    .filter_map(|l| Some(&l.coat.as_ref()?.tool)),
+            )
             .collect();
         kinds.sort();
         kinds.dedup();

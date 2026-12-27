@@ -1,7 +1,7 @@
 //! Eating the blocks beside it.
 
 use super::{Game, Me, ticks};
-use crate::ecs::Plan;
+use crate::ecs::{Entity, Plan};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use std::collections::BTreeMap;
@@ -9,10 +9,12 @@ use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
 use strata_core::mind::look_angles;
 use strata_core::updates::BlockChange;
+use strata_protocol::EntityAction;
 
 /// A block to become another, if it is still what was eaten.
 #[derive(Debug, Clone, Copy)]
 pub struct Bite {
+    pub by: Entity,
     pub pos: BlockPos,
     pub eaten: BlockId,
     pub left: BlockId,
@@ -36,7 +38,7 @@ impl Game {
         self.look_at(me.entity, Some(look_angles(there - me.body.eyes())));
         let over = plan.until.is_none_or(|until| self.tick >= until);
         if over {
-            self.bites.push(bite);
+            self.pasture.bites.push(bite);
         }
         over
     }
@@ -61,12 +63,22 @@ impl Game {
                     ..pos
                 })?;
                 let left = *menu.get(&eaten)?;
-                self.rules
-                    .shape(above)
-                    .is_empty()
-                    .then_some(Bite { pos, eaten, left })
+                self.rules.shape(above).is_empty().then_some(Bite {
+                    by: me.entity,
+                    pos,
+                    eaten,
+                    left,
+                })
             })
         })
+    }
+
+    /// Grass makes wool, even where the world does not let it be eaten away.
+    fn regrow_coat(&mut self, entity: Entity) {
+        if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+            mob.rearing.shorn = false;
+        }
+        self.mob_acted(entity, EntityAction::Eat);
     }
 
     /// What was eaten since the last tick is gone, if the world allows it.
@@ -75,8 +87,12 @@ impl Game {
         loader: &mut ColumnLoader,
         changes: &mut Vec<BlockChange>,
     ) {
-        for bite in std::mem::take(&mut self.bites) {
-            if self.creatures_change_blocks && loader.block(bite.pos) == Some(bite.eaten) {
+        for bite in std::mem::take(&mut self.pasture.bites) {
+            if loader.block(bite.pos) != Some(bite.eaten) {
+                continue;
+            }
+            self.regrow_coat(bite.by);
+            if self.creatures_change_blocks {
                 self.set_block(loader, bite.pos, bite.left, changes);
             }
         }

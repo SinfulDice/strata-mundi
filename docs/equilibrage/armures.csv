@@ -3,12 +3,12 @@ strata:cloth_hood;Capuche en tissu;;Head;light;1;3;44;0;51,57;15 strata:plant_fi
 strata:cloth_shoes;Chaussons en tissu;;Feet;light;1;3;52;0;41,66;12 strata:plant_fiber
 strata:cloth_trousers;Pantalon en tissu;;Legs;light;2;6;60;0;71,4;21 strata:plant_fiber
 strata:cloth_tunic;Tunique en tissu;;Chest;light;2;6;64;0;81,32;24 strata:plant_fiber
-strata:crampon_boots;Bottes à crampons;;Feet;light;1;3;65;0;115,07;4 strata:dirt + 1,6 strata:iron_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
-strata:leaping_boots;Bottes de saut;;Feet;light;1;3;65;0;181,9;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
-strata:leather_boots;Bottes en cuir;;Feet;light;1;3;65;0;37,13;4 strata:dirt + 8 strata:plant_fiber
-strata:leather_cap;Chapeau en cuir;;Head;light;1;3;55;0;45,91;5 strata:dirt + 10 strata:plant_fiber
-strata:leather_pants;Pantalon en cuir;;Legs;light;2;6;75;0;63,47;7 strata:dirt + 14 strata:plant_fiber
-strata:leather_tunic;Tunique en cuir;;Chest;light;3;9;80;0;72,25;8 strata:dirt + 16 strata:plant_fiber
+strata:crampon_boots;Bottes à crampons;;Feet;light;1;3;65;0;136,18;4 strata:dirt + 1,6 strata:iron_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
+strata:leaping_boots;Bottes de saut;;Feet;light;1;3;65;0;203;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
+strata:leather_boots;Bottes en cuir;;Feet;light;1;3;65;0;58,23;4 strata:dirt + 16 strata:plant_fiber
+strata:leather_cap;Chapeau en cuir;;Head;light;1;3;55;0;72,29;5 strata:dirt + 20 strata:plant_fiber
+strata:leather_pants;Pantalon en cuir;;Legs;light;2;6;75;0;100,41;7 strata:dirt + 28 strata:plant_fiber
+strata:leather_tunic;Tunique en cuir;;Chest;light;3;9;80;0;114,47;8 strata:dirt + 32 strata:plant_fiber
 strata:gold_mail_boots;Bottes de mailles en or;gold;Feet;medium;1;3;78;0;152,77;1,6 strata:gold_ore + 2,8 strata:jungle_log
 strata:gold_mail_coif;Coiffe de mailles en or;gold;Head;medium;1;3;66;0;188,96;2 strata:gold_ore + 3,21 strata:jungle_log
 strata:gold_mail_leggings;Jambières de mailles en or;gold;Legs;medium;3;9;90;0;261,34;2,8 strata:gold_ore + 4,03 strata:jungle_log

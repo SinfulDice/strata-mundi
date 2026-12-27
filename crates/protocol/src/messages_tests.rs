@@ -1,5 +1,7 @@
 use super::*;
+use crate::Looks;
 use strata_core::banner::{BannerLayer, BannerLayers};
+use strata_core::content::EntityTypeId;
 
 fn round_trip<T: Serialize + serde::de::DeserializeOwned>(value: &T) -> T {
     let bytes = postcard::to_stdvec(value).unwrap();
@@ -56,6 +58,10 @@ fn entity_messages_survive_serialization() {
         item: Some(ItemId(3)),
         posture: Posture::Airborne,
         scale: 0.5,
+        looks: Looks {
+            young: true,
+            coat: Some(3),
+        },
         ..EntityState::new(id, EntityTypeId(2), [12.5, 63.8125, -40.25], 1.5)
     };
     let server = [
@@ -64,6 +70,10 @@ fn entity_messages_survive_serialization() {
             id,
             position: [1.0, 2.0, 3.0],
             yaw: -0.5,
+        },
+        ServerMessage::EntityLooks {
+            id,
+            looks: state.looks,
         },
         ServerMessage::EntityRemoved(id),
         ServerMessage::EntityLooked {

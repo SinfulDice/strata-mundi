@@ -1,0 +1,117 @@
+//! What the hand of the player does to a creature: dyeing, shearing, milking, feeding.
+//! Nothing is used up by what is refused.
+
+use super::{Game, births::Meal};
+use crate::ecs::Entity;
+use glam::DVec3;
+use strata_core::content::ItemId;
+use strata_core::inventory::ItemStack;
+use strata_protocol::commands::Feedback;
+use strata_protocol::{EntityAction, ServerMessage};
+
+impl Game {
+    /// Right click on a creature within reach.
+    pub(in crate::game) fn tend_mob(&mut self, entity: Entity) -> bool {
+        let alive = self.is_there(entity);
+        let near = self
+            .mob_box(entity)
+            .is_some_and(|space| self.reaches(&space));
+        let Some(item) = self.held_item().filter(|_| alive && near) else {
+            return false;
+        };
+        if !self.take_action() {
+            return false;
+        }
+        self.dye_coat(entity, item)
+            || self.shear(entity)
+            || self.milk(entity, item)
+            || self.hand_feed(entity, item)
+    }
+
+    fn dye_coat(&mut self, entity: Entity, item: ItemId) -> bool {
+        let color = (self
+            .livestock_of(entity)
+            .and_then(|kind| kind.coat.as_ref()))
+        .and_then(|coat| coat.dyed_by(item));
+        let Some(rearing) = self
+            .rearing(entity)
+            .filter(|rearing| color.is_some() && !rearing.shorn && rearing.coat != color)
+        else {
+            return false;
+        };
+        if let Some(mine) = self.rearing_mut(entity) {
+            *mine = crate::ecs::Rearing {
+                coat: color,
+                ..rearing
+            };
+        }
+        self.consume_held();
+        self.tended(entity, EntityAction::Dye);
+        true
+    }
+
+    fn shear(&mut self, entity: Entity) -> bool {
+        let tool = self.held_tool();
+        let sheared = self.livestock_of(entity).and_then(|kind| {
+            let coat = kind.coat.as_ref()?;
+            let rearing = self.rearing(entity)?;
+            let color = coat.get(rearing.coat?)?;
+            let ripe = !rearing.shorn && !rearing.is_young();
+            (ripe && tool.is_some_and(|tool| tool.is(&coat.tool)))
+                .then_some((color.gives, coat.count))
+        });
+        let (Some((wool, count)), Some(middle)) = (sheared, self.middle_of(entity)) else {
+            return false;
+        };
+        if let Some(rearing) = self.rearing_mut(entity) {
+            rearing.shorn = true;
+        }
+        let count = self.chance(entity, 13).count(count);
+        self.spill([ItemStack::new(wool, count, &self.rules)], middle);
+        self.wear_held(1);
+        self.tended(entity, EntityAction::Shear);
+        true
+    }
+
+    fn milk(&mut self, entity: Entity, item: ItemId) -> bool {
+        let milk = (self.livestock_of(entity).and_then(|kind| kind.milk))
+            .filter(|milk| milk.takes == item);
+        let ready = self
+            .ecs
+            .mobs
+            .get_mut(entity)
+            .filter(|mob| !mob.rearing.is_young() && mob.rearing.milked_until <= mob.age);
+        let (Some(milk), Some(mob)) = (milk, ready) else {
+            return false;
+        };
+        mob.rearing.milked_until = mob.age.saturating_add(milk.every);
+        self.exchange_held(milk.gives);
+        self.tended(entity, EntityAction::Milk);
+        true
+    }
+
+    fn hand_feed(&mut self, entity: Entity, item: ItemId) -> bool {
+        match self.feed(entity, item, true) {
+            Meal::Eaten => {
+                self.consume_held();
+                true
+            }
+            Meal::Refused => false,
+            Meal::Crowded => {
+                let crowded = Feedback::error("creature-crowded", &[]);
+                self.messages.push(ServerMessage::Notice(crowded));
+                false
+            }
+        }
+    }
+
+    fn tended(&mut self, entity: Entity, action: EntityAction) {
+        self.keep(entity);
+        self.mob_acted(entity, action);
+    }
+
+    pub(super) fn middle_of(&self, entity: Entity) -> Option<DVec3> {
+        let body = self.ecs.bodies.get(entity)?;
+        Some(body.position + DVec3::Y * (body.stature.height / 2.0))
+    }
+}

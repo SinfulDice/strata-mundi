@@ -66,7 +66,18 @@ fn a_pack_adds_changes_and_takes_away_behaviors() {
     assert_eq!(
         names(&content, "strata:cow"),
         [
-            "charge", "escape", "gather", "graze", "rest", "sleep", "spread", "stroll"
+            "beg",
+            "charge",
+            "court",
+            "escape",
+            "forage",
+            "gather",
+            "graze",
+            "rest",
+            "sleep",
+            "spread",
+            "stay_close",
+            "stroll"
         ]
     );
     assert_eq!(names(&content, "strata:zombie"), ["hunt"]);

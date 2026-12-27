@@ -1,0 +1,15 @@
+// Milk ringing in a bucket.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-milking",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 2,
+    duration: 0.7,
+    range: 16.0,
+    layers: [
+        Grains(count: (14, 20), spread: 0.4, length: (0.02, 0.04), color: White, filter: BandPass((hz: (2200, 3200), q: 1.5)), gain: 0.5),
+        Modes(modes: [(hz: (520, 600), decay: (0.12, 0.2), gain: 0.4)]),
+        Bubbles(count: (4, 7), spread: 0.4, hz: (500, 900), decay: (0.03, 0.06), gain: 0.4),
+    ],
+)

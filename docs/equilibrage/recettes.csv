@@ -1,7 +1,7 @@
 ﻿resultat;nom;nombre;moyen;station;recette;ingredients;voie_la_moins_chere;main_s;four_s;matieres_premieres_par_objet
 strata:acacia_beam;Poutre en acacia;3;fabrication;;strata:acacia_beam;3 strata:acacia_planks;oui;1,17;0;0,25 strata:acacia_log
 strata:acacia_boat;Bateau en acacia;1;fabrication;;strata:acacia_boat;5 strata:acacia_planks;oui;4,5;0;1,25 strata:acacia_log
-strata:acacia_bookshelf;Bibliothèque en acacia;1;fabrication;;strata:acacia_bookshelf;6 strata:acacia_planks + 3 strata:book;oui;26;0;1,5 strata:acacia_log + 3 strata:dirt + 15 strata:plant_fiber
+strata:acacia_bookshelf;Bibliothèque en acacia;1;fabrication;;strata:acacia_bookshelf;6 strata:acacia_planks + 3 strata:book;oui;26;0;1,5 strata:acacia_log + 3 strata:dirt + 21 strata:plant_fiber
 strata:acacia_chair;Chaise en acacia;2;fabrication;;strata:acacia_chair;4 strata:acacia_planks + 2 strata:stick;oui;2,75;0;0,5 strata:acacia_log + 0,12 strata:jungle_log
 strata:acacia_door;Porte en acacia;3;fabrication;;strata:acacia_door;6 strata:acacia_planks;oui;1,67;0;0,5 strata:acacia_log
 strata:acacia_fence;Barrière en acacia;3;fabrication;;strata:acacia_fence;4 strata:acacia_planks + 2 strata:stick;oui;1,83;0;0,33 strata:acacia_log + 0,08 strata:jungle_log
@@ -15,16 +15,16 @@ strata:acacia_slab;Dalle en acacia;6;fabrication;;strata:acacia_slab;3 strata:ac
 strata:acacia_stairs;Escalier en acacia;4;fabrication;;strata:acacia_stairs;6 strata:acacia_planks;oui;1,25;0;0,38 strata:acacia_log
 strata:acacia_table;Table en acacia;2;fabrication;;strata:acacia_table;3 strata:acacia_planks + 4 strata:stick;oui;3,25;0;0,38 strata:acacia_log + 0,25 strata:jungle_log
 strata:acacia_trapdoor;Trappe en acacia;2;fabrication;;strata:acacia_trapdoor;6 strata:acacia_planks;oui;2,5;0;0,75 strata:acacia_log
-strata:ammo_pouch;Bourse à munitions;1;fabrication;;strata:ammo_pouch;1 strata:stick + 3 strata:leather;oui;11,75;0;3 strata:dirt + 0,12 strata:jungle_log + 6 strata:plant_fiber
+strata:ammo_pouch;Bourse à munitions;1;fabrication;;strata:ammo_pouch;1 strata:stick + 3 strata:leather;oui;11,75;0;3 strata:dirt + 0,12 strata:jungle_log + 12 strata:plant_fiber
 strata:amulet_of_short_breath;Amulette de respiration courte;1;station;strata:jeweller;strata:amulet_of_short_breath;2 strata:copper_ingot + 1 strata:iron_ingot + 1 strata:cloth;oui;5,55;6;1,6 strata:copper_ore + 0,8 strata:iron_ore + 0,7 strata:jungle_log + 3 strata:plant_fiber
 strata:anvil;Enclume;1;fabrication;;strata:anvil;7 strata:iron_ingot;oui;5,62;14;5,6 strata:iron_ore + 1,63 strata:jungle_log
 strata:baked_apple;Pomme cuite;1;cuisson;;strata:baked_apple;1 strata:apple;oui;0,58;10;1 strata:apple + 0,17 strata:jungle_log
 strata:bandage;Bandage;2;fabrication;;strata:bandage;1 strata:cloth + 1 strata:plant_fiber;oui;2;0;2 strata:plant_fiber
-strata:banner_loom;Métier à bannières;1;fabrication;;strata:banner_loom;2 strata:stick + 1 strata:black_wool (ou 15 autres) + 3 strata:acacia_planks (ou 4 autres);oui;7,5;0;1 strata:jungle_log + 4 strata:plant_fiber
+strata:banner_loom;Métier à bannières;1;fabrication;;strata:banner_loom;2 strata:stick + 1 strata:black_wool (ou 15 autres) + 3 strata:acacia_planks (ou 4 autres);oui;7,5;0;1 strata:jungle_log + 6 strata:plant_fiber
 strata:barrel;Tonneau;1;fabrication;;strata:barrel;6 strata:acacia_planks (ou 4 autres) + 2 strata:stick;oui;6,5;0;1,75 strata:jungle_log
 strata:birch_beam;Poutre en bouleau;3;fabrication;;strata:birch_beam;3 strata:birch_planks;oui;1,17;0;0,25 strata:birch_log
 strata:birch_boat;Bateau en bouleau;1;fabrication;;strata:birch_boat;5 strata:birch_planks;oui;4,5;0;1,25 strata:birch_log
-strata:birch_bookshelf;Bibliothèque en bouleau;1;fabrication;;strata:birch_bookshelf;6 strata:birch_planks + 3 strata:book;oui;26;0;1,5 strata:birch_log + 3 strata:dirt + 15 strata:plant_fiber
+strata:birch_bookshelf;Bibliothèque en bouleau;1;fabrication;;strata:birch_bookshelf;6 strata:birch_planks + 3 strata:book;oui;26;0;1,5 strata:birch_log + 3 strata:dirt + 21 strata:plant_fiber
 strata:birch_chair;Chaise en bouleau;2;fabrication;;strata:birch_chair;4 strata:birch_planks + 2 strata:stick;oui;2,75;0;0,5 strata:birch_log + 0,12 strata:jungle_log
 strata:birch_door;Porte en bouleau;3;fabrication;;strata:birch_door;6 strata:birch_planks;oui;1,67;0;0,5 strata:birch_log
 strata:birch_fence;Barrière en bouleau;3;fabrication;;strata:birch_fence;4 strata:birch_planks + 2 strata:stick;oui;1,83;0;0,33 strata:birch_log + 0,08 strata:jungle_log
@@ -38,8 +38,8 @@ strata:birch_slab;Dalle en bouleau;6;fabrication;;strata:birch_slab;3 strata:bir
 strata:birch_stairs;Escalier en bouleau;4;fabrication;;strata:birch_stairs;6 strata:birch_planks;oui;1,25;0;0,38 strata:birch_log
 strata:birch_table;Table en bouleau;2;fabrication;;strata:birch_table;3 strata:birch_planks + 4 strata:stick;oui;3,25;0;0,38 strata:birch_log + 0,25 strata:jungle_log
 strata:birch_trapdoor;Trappe en bouleau;2;fabrication;;strata:birch_trapdoor;6 strata:birch_planks;oui;2,5;0;0,75 strata:birch_log
-strata:black_banner;Bannière noire;1;fabrication;;strata:black_banner;6 strata:black_wool + 1 strata:stick;oui;21,19;7,5;1 strata:jungle_log + 24 strata:plant_fiber
-strata:black_carpet;Tapis noir;3;fabrication;;strata:black_carpet;2 strata:black_wool;oui;2,72;0,83;0,1 strata:jungle_log + 2,67 strata:plant_fiber
+strata:black_banner;Bannière noire;1;fabrication;;strata:black_banner;6 strata:black_wool + 1 strata:stick;oui;21,19;7,5;1 strata:jungle_log + 36 strata:plant_fiber
+strata:black_carpet;Tapis noir;3;fabrication;;strata:black_carpet;2 strata:black_wool;oui;2,72;0,83;0,1 strata:jungle_log + 4 strata:plant_fiber
 strata:black_concrete;Béton noir;1;au contact de l'eau;;strata:black_concrete;1 strata:black_concrete_powder;oui;2,57;1,25;0,5 strata:gravel + 0,15 strata:jungle_log + 0,5 strata:sand
 strata:black_concrete;Béton noir;1;fabrication;;strata:black_concrete_from_black_concrete_slab;2 strata:black_concrete_slab;non;5,24;1,25;0,5 strata:gravel + 0,15 strata:jungle_log + 0,5 strata:sand
 strata:black_concrete_powder;Poudre de béton noir;8;fabrication;;strata:dyed_black_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:black_dye;oui;0,57;1,25;0,5 strata:gravel + 0,15 strata:jungle_log + 0,5 strata:sand
@@ -59,10 +59,10 @@ strata:black_terracotta_stairs;Escalier de terre cuite noire;1;taille;;strata:bl
 strata:black_terracotta_stairs;Escalier de terre cuite noire;4;fabrication;;strata:black_terracotta_stairs;6 strata:black_terracotta;oui;1,36;1,88;0,22 strata:jungle_log + 1,5 strata:terracotta
 strata:black_terracotta_wall;Muret de terre cuite noire;1;taille;;strata:black_terracotta_wall_from_black_terracotta;1 strata:black_terracotta;non;2,57;1,25;0,15 strata:jungle_log + 1 strata:terracotta
 strata:black_terracotta_wall;Muret de terre cuite noire;6;fabrication;;strata:black_terracotta_wall;6 strata:black_terracotta;oui;0,91;1,25;0,15 strata:jungle_log + 1 strata:terracotta
-strata:black_wool;Laine noire;8;fabrication;;strata:dyed_black_wool;8 strata:black_wool (ou 15 autres) + 1 strata:black_dye;oui;3,07;1,25;0,15 strata:jungle_log + 4 strata:plant_fiber
+strata:black_wool;Laine noire;8;fabrication;;strata:dyed_black_wool;8 strata:black_wool (ou 15 autres) + 1 strata:black_dye;oui;3,07;1,25;0,15 strata:jungle_log + 6 strata:plant_fiber
 strata:blast_furnace;Haut fourneau;1;fabrication;;strata:blast_furnace;5 strata:iron_ingot + 1 strata:furnace + 3 strata:polished_stone;oui;11,33;40;11 strata:cobblestone + 4 strata:iron_ore + 1,67 strata:jungle_log
-strata:blue_banner;Bannière bleue;1;fabrication;;strata:blue_banner;6 strata:blue_wool + 1 strata:stick;oui;20,75;0;0,75 strata:cornflower + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:blue_carpet;Tapis bleu;3;fabrication;;strata:blue_carpet;2 strata:blue_wool;oui;2,67;0;0,08 strata:cornflower + 2,67 strata:plant_fiber
+strata:blue_banner;Bannière bleue;1;fabrication;;strata:blue_banner;6 strata:blue_wool + 1 strata:stick;oui;20,75;0;0,75 strata:cornflower + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:blue_carpet;Tapis bleu;3;fabrication;;strata:blue_carpet;2 strata:blue_wool;oui;2,67;0;0,08 strata:cornflower + 4 strata:plant_fiber
 strata:blue_concrete;Béton bleu;1;au contact de l'eau;;strata:blue_concrete;1 strata:blue_concrete_powder;oui;2,5;0;0,12 strata:cornflower + 0,5 strata:gravel + 0,5 strata:sand
 strata:blue_concrete;Béton bleu;1;fabrication;;strata:blue_concrete_from_blue_concrete_slab;2 strata:blue_concrete_slab;non;5,17;0;0,12 strata:cornflower + 0,5 strata:gravel + 0,5 strata:sand
 strata:blue_concrete_powder;Poudre de béton bleu;8;fabrication;;strata:dyed_blue_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:blue_dye;oui;0,5;0;0,12 strata:cornflower + 0,5 strata:gravel + 0,5 strata:sand
@@ -82,9 +82,9 @@ strata:blue_terracotta_stairs;Escalier de terre cuite bleue;1;taille;;strata:blu
 strata:blue_terracotta_stairs;Escalier de terre cuite bleue;4;fabrication;;strata:blue_terracotta_stairs;6 strata:blue_terracotta;non;1,25;0;0,19 strata:cornflower + 1,5 strata:terracotta
 strata:blue_terracotta_wall;Muret de terre cuite bleue;1;taille;;strata:blue_terracotta_wall_from_blue_terracotta;1 strata:blue_terracotta;non;2,5;0;0,12 strata:cornflower + 1 strata:terracotta
 strata:blue_terracotta_wall;Muret de terre cuite bleue;6;fabrication;;strata:blue_terracotta_wall;6 strata:blue_terracotta;oui;0,83;0;0,12 strata:cornflower + 1 strata:terracotta
-strata:blue_wool;Laine bleue;8;fabrication;;strata:dyed_blue_wool;8 strata:black_wool (ou 15 autres) + 1 strata:blue_dye;oui;3;0;0,12 strata:cornflower + 4 strata:plant_fiber
-strata:book;Livre;1;fabrication;;strata:book;3 strata:paper + 1 strata:leather;oui;7;0;1 strata:dirt + 5 strata:plant_fiber
-strata:bookshelf;Bibliothèque;1;fabrication;;strata:bookshelf;6 strata:oak_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:oak_log + 15 strata:plant_fiber
+strata:blue_wool;Laine bleue;8;fabrication;;strata:dyed_blue_wool;8 strata:black_wool (ou 15 autres) + 1 strata:blue_dye;oui;3;0;0,12 strata:cornflower + 6 strata:plant_fiber
+strata:book;Livre;1;fabrication;;strata:book;3 strata:paper + 1 strata:leather;oui;7;0;1 strata:dirt + 7 strata:plant_fiber
+strata:bookshelf;Bibliothèque;1;fabrication;;strata:bookshelf;6 strata:oak_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:oak_log + 21 strata:plant_fiber
 strata:bowl;Bol;4;fabrication;;strata:bowl;3 strata:acacia_planks (ou 4 autres);oui;0,88;0;0,19 strata:jungle_log
 strata:bricks;Briques;1;fabrication;;strata:bricks_from_bricks_slab;2 strata:bricks_slab;non;3,17;0;1 strata:terracotta
 strata:bricks;Briques;4;fabrication;;strata:bricks;4 strata:terracotta;oui;0,5;0;1 strata:terracotta
@@ -94,8 +94,8 @@ strata:bricks_stairs;Escalier de briques;1;taille;;strata:bricks_stairs_from_bri
 strata:bricks_stairs;Escalier de briques;4;fabrication;;strata:bricks_stairs;6 strata:bricks;oui;1,25;0;1,5 strata:terracotta
 strata:bricks_wall;Muret de briques;1;taille;;strata:bricks_wall_from_bricks;1 strata:bricks;non;2,5;0;1 strata:terracotta
 strata:bricks_wall;Muret de briques;6;fabrication;;strata:bricks_wall;6 strata:bricks;oui;0,83;0;1 strata:terracotta
-strata:brown_banner;Bannière marron;1;fabrication;;strata:brown_banner;6 strata:brown_wool + 1 strata:stick;oui;21,72;3,75;0,38 strata:ferrous_rock + 0,56 strata:jungle_log + 24 strata:plant_fiber
-strata:brown_carpet;Tapis marron;3;fabrication;;strata:brown_carpet;2 strata:brown_wool;oui;2,77;0,42;0,04 strata:ferrous_rock + 0,05 strata:jungle_log + 2,67 strata:plant_fiber
+strata:brown_banner;Bannière marron;1;fabrication;;strata:brown_banner;6 strata:brown_wool + 1 strata:stick;oui;21,72;3,75;0,38 strata:ferrous_rock + 0,56 strata:jungle_log + 36 strata:plant_fiber
+strata:brown_carpet;Tapis marron;3;fabrication;;strata:brown_carpet;2 strata:brown_wool;oui;2,77;0,42;0,04 strata:ferrous_rock + 0,05 strata:jungle_log + 4 strata:plant_fiber
 strata:brown_concrete;Béton marron;1;au contact de l'eau;;strata:brown_concrete;1 strata:brown_concrete_powder;oui;2,66;0,62;0,06 strata:ferrous_rock + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
 strata:brown_concrete;Béton marron;1;fabrication;;strata:brown_concrete_from_brown_concrete_slab;2 strata:brown_concrete_slab;non;5,33;0,62;0,06 strata:ferrous_rock + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
 strata:brown_concrete_powder;Poudre de béton marron;8;fabrication;;strata:dyed_brown_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:brown_dye;oui;0,66;0,62;0,06 strata:ferrous_rock + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
@@ -116,9 +116,9 @@ strata:brown_terracotta_stairs;Escalier de terre cuite marron;1;taille;;strata:b
 strata:brown_terracotta_stairs;Escalier de terre cuite marron;4;fabrication;;strata:brown_terracotta_stairs;6 strata:brown_terracotta;oui;1,49;0,94;0,09 strata:ferrous_rock + 0,11 strata:jungle_log + 1,5 strata:terracotta
 strata:brown_terracotta_wall;Muret de terre cuite marron;1;taille;;strata:brown_terracotta_wall_from_brown_terracotta;1 strata:brown_terracotta;non;2,66;0,62;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 1 strata:terracotta
 strata:brown_terracotta_wall;Muret de terre cuite marron;6;fabrication;;strata:brown_terracotta_wall;6 strata:brown_terracotta;oui;0,99;0,62;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 1 strata:terracotta
-strata:brown_wool;Laine marron;8;fabrication;;strata:dyed_brown_wool;8 strata:black_wool (ou 15 autres) + 1 strata:brown_dye;oui;3,16;0,62;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 4 strata:plant_fiber
+strata:brown_wool;Laine marron;8;fabrication;;strata:dyed_brown_wool;8 strata:black_wool (ou 15 autres) + 1 strata:brown_dye;oui;3,16;0,62;0,06 strata:ferrous_rock + 0,07 strata:jungle_log + 6 strata:plant_fiber
 strata:bucket;Seau;1;fabrication;;strata:bucket;3 strata:iron_ingot;oui;3,55;6;2,4 strata:iron_ore + 0,7 strata:jungle_log
-strata:bunny_slippers;Chaussons lapins;1;station;strata:loom;strata:bunny_slippers;4 strata:wool;oui;10;0;16 strata:plant_fiber
+strata:bunny_slippers;Chaussons lapins;1;station;strata:loom;strata:bunny_slippers;4 strata:wool;oui;10;0;24 strata:plant_fiber
 strata:campfire;Feu de camp;1;fabrication;;strata:campfire;3 strata:stick + 1 strata:charcoal (ou 1 autres) + 3 strata:acacia_log (ou 4 autres);oui;4,83;10;4,54 strata:jungle_log
 strata:chain;Chaîne;1;fabrication;;strata:chain;2 strata:iron_nugget + 1 strata:iron_ingot;oui;3,08;2,44;0,98 strata:iron_ore + 0,29 strata:jungle_log
 strata:charcoal;Charbon de bois;1;cuisson;;strata:charcoal;1 strata:acacia_log (ou 4 autres);oui;0,58;10;1,17 strata:jungle_log
@@ -158,6 +158,9 @@ strata:cobblestone_wall;Muret de pierre taillée;1;taille;;strata:cobblestone_wa
 strata:cobblestone_wall;Muret de pierre taillée;6;fabrication;;strata:cobblestone_wall;6 strata:cobblestone;oui;0,33;0;1 strata:cobblestone
 strata:compass;Boussole;1;fabrication;;strata:compass;4 strata:copper_ingot + 1 strata:iron_nugget;oui;4,35;8,22;3,2 strata:copper_ore + 0,09 strata:iron_ore + 0,96 strata:jungle_log
 strata:compression_upgrade;Amélioration de compression;1;fabrication;;strata:compression_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:gold_ingot;oui;6,58;10;0,8 strata:gold_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
+strata:cooked_beef;Bœuf grillé;1;cuisson;;strata:cooked_beef;1 strata:beef;non;;;
+strata:cooked_mutton;Mouton grillé;1;cuisson;;strata:cooked_mutton;1 strata:mutton;non;;;
+strata:cooked_porkchop;Côtelette de porc grillée;1;cuisson;;strata:cooked_porkchop;1 strata:porkchop;non;;;
 strata:copper_block;Bloc de cuivre;1;fabrication;;strata:copper_block;9 strata:copper_ingot;oui;6,65;18;7,2 strata:copper_ore + 2,1 strata:jungle_log
 strata:copper_ingot;Lingot de cuivre;1;cuisson;;strata:copper_ingot;1 strata:copper_ore (ou 1 autres);non;0,58;10;1 strata:copper_ore + 0,17 strata:jungle_log
 strata:copper_ingot;Lingot de cuivre;1;fabrication;;strata:copper_ingot_from_nuggets;9 strata:copper_nugget;non;4,52;2;0,8 strata:copper_ore + 0,23 strata:jungle_log
@@ -170,8 +173,8 @@ strata:cracked_ferrous_rock_bricks;Briques de roche ferrugineuse fissurées;1;cu
 strata:cracked_stone_bricks;Briques de pierre fissurées;1;cuisson;;strata:cracked_stone_bricks;1 strata:stone_bricks;oui;1,67;20;1 strata:cobblestone + 0,33 strata:jungle_log
 strata:cracked_verdigris_rock_bricks;Briques de roche vert-de-gris fissurées;1;cuisson;;strata:cracked_verdigris_rock_bricks;1 strata:verdigris_rock_bricks;oui;1,58;10;0,17 strata:jungle_log + 1 strata:verdigris_rock
 strata:crafting_table;Établi;1;fabrication;;strata:crafting_table;4 strata:acacia_planks (ou 4 autres);oui;4;0;1 strata:jungle_log
-strata:crafting_upgrade;Amélioration d'établi;1;fabrication;;strata:crafting_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:crafting_table;oui;20,07;8;4 strata:dirt + 3,2 strata:iron_ore + 1,93 strata:jungle_log + 8 strata:plant_fiber
-strata:crampon_boots;Bottes à crampons;1;station;strata:forge;strata:crampon_boots;1 strata:leather_boots + 2 strata:iron_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:iron_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
+strata:crafting_upgrade;Amélioration d'établi;1;fabrication;;strata:crafting_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:crafting_table;oui;20,07;8;4 strata:dirt + 3,2 strata:iron_ore + 1,93 strata:jungle_log + 16 strata:plant_fiber
+strata:crampon_boots;Bottes à crampons;1;station;strata:forge;strata:crampon_boots;1 strata:leather_boots + 2 strata:iron_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:iron_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
 strata:cut_red_sandstone;Grès rouge taillé;1;fabrication;;strata:cut_red_sandstone_from_cut_red_sandstone_slab;2 strata:cut_red_sandstone_slab;non;5,17;0;4 strata:red_sand
 strata:cut_red_sandstone;Grès rouge taillé;1;taille;;strata:cut_red_sandstone_from_red_sandstone;1 strata:red_sandstone;non;4;0;4 strata:red_sand
 strata:cut_red_sandstone;Grès rouge taillé;4;fabrication;;strata:cut_red_sandstone;4 strata:red_sandstone;oui;2,5;0;4 strata:red_sand
@@ -196,8 +199,8 @@ strata:cut_sandstone_stairs;Escalier de grès taillé;4;fabrication;;strata:cut_
 strata:cut_sandstone_wall;Muret de grès taillé;1;taille;;strata:cut_sandstone_wall_from_cut_sandstone;1 strata:cut_sandstone;non;2,5;0;1 strata:sandstone
 strata:cut_sandstone_wall;Muret de grès taillé;1;taille;;strata:cut_sandstone_wall_from_sandstone;1 strata:sandstone;non;2;0;1 strata:sandstone
 strata:cut_sandstone_wall;Muret de grès taillé;6;fabrication;;strata:cut_sandstone_wall;6 strata:cut_sandstone;oui;0,83;0;1 strata:sandstone
-strata:cyan_banner;Bannière cyan;1;fabrication;;strata:cyan_banner;6 strata:cyan_wool + 1 strata:stick;oui;20,75;0;0,12 strata:jungle_log + 24 strata:plant_fiber + 0,75 strata:verdigris_rock
-strata:cyan_carpet;Tapis cyan;3;fabrication;;strata:cyan_carpet;2 strata:cyan_wool;oui;2,67;0;2,67 strata:plant_fiber + 0,08 strata:verdigris_rock
+strata:cyan_banner;Bannière cyan;1;fabrication;;strata:cyan_banner;6 strata:cyan_wool + 1 strata:stick;oui;20,75;0;0,12 strata:jungle_log + 36 strata:plant_fiber + 0,75 strata:verdigris_rock
+strata:cyan_carpet;Tapis cyan;3;fabrication;;strata:cyan_carpet;2 strata:cyan_wool;oui;2,67;0;4 strata:plant_fiber + 0,08 strata:verdigris_rock
 strata:cyan_concrete;Béton cyan;1;au contact de l'eau;;strata:cyan_concrete;1 strata:cyan_concrete_powder;oui;2,5;0;0,5 strata:gravel + 0,5 strata:sand + 0,12 strata:verdigris_rock
 strata:cyan_concrete;Béton cyan;1;fabrication;;strata:cyan_concrete_from_cyan_concrete_slab;2 strata:cyan_concrete_slab;non;5,17;0;0,5 strata:gravel + 0,5 strata:sand + 0,12 strata:verdigris_rock
 strata:cyan_concrete_powder;Poudre de béton cyan;8;fabrication;;strata:dyed_cyan_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:cyan_dye;oui;0,5;0;0,5 strata:gravel + 0,5 strata:sand + 0,12 strata:verdigris_rock
@@ -218,8 +221,8 @@ strata:cyan_terracotta_stairs;Escalier de terre cuite cyan;1;taille;;strata:cyan
 strata:cyan_terracotta_stairs;Escalier de terre cuite cyan;4;fabrication;;strata:cyan_terracotta_stairs;6 strata:cyan_terracotta;oui;1,25;0;1,5 strata:terracotta + 0,19 strata:verdigris_rock
 strata:cyan_terracotta_wall;Muret de terre cuite cyan;1;taille;;strata:cyan_terracotta_wall_from_cyan_terracotta;1 strata:cyan_terracotta;non;2,5;0;1 strata:terracotta + 0,12 strata:verdigris_rock
 strata:cyan_terracotta_wall;Muret de terre cuite cyan;6;fabrication;;strata:cyan_terracotta_wall;6 strata:cyan_terracotta;oui;0,83;0;1 strata:terracotta + 0,12 strata:verdigris_rock
-strata:cyan_wool;Laine cyan;8;fabrication;;strata:dyed_cyan_wool;8 strata:black_wool (ou 15 autres) + 1 strata:cyan_dye;oui;3;0;4 strata:plant_fiber + 0,12 strata:verdigris_rock
-strata:dash_belt;Ceinture de course;1;station;strata:jeweller;strata:dash_belt;2 strata:leather + 1 strata:gold_ingot + 1 strata:copper_ingot;oui;9,03;4;0,8 strata:copper_ore + 2 strata:dirt + 0,8 strata:gold_ore + 0,47 strata:jungle_log + 4 strata:plant_fiber
+strata:cyan_wool;Laine cyan;8;fabrication;;strata:dyed_cyan_wool;8 strata:black_wool (ou 15 autres) + 1 strata:cyan_dye;oui;3;0;6 strata:plant_fiber + 0,12 strata:verdigris_rock
+strata:dash_belt;Ceinture de course;1;station;strata:jeweller;strata:dash_belt;2 strata:leather + 1 strata:gold_ingot + 1 strata:copper_ingot;oui;9,03;4;0,8 strata:copper_ore + 2 strata:dirt + 0,8 strata:gold_ore + 0,47 strata:jungle_log + 8 strata:plant_fiber
 strata:deep_stone;Roche profonde;1;fabrication;;strata:deep_stone_from_deep_stone_slab;2 strata:deep_stone_slab;non;2,67;0;1 strata:deep_stone
 strata:deep_stone_bricks;Briques de roche profonde;1;fabrication;;strata:deep_stone_bricks_from_deep_stone_bricks_slab;2 strata:deep_stone_bricks_slab;non;3,67;0;1 strata:deep_stone
 strata:deep_stone_bricks;Briques de roche profonde;1;taille;;strata:deep_stone_bricks_from_deep_stone;1 strata:deep_stone;non;2;0;1 strata:deep_stone
@@ -245,8 +248,8 @@ strata:deep_stone_wall;Muret de roche profonde;6;fabrication;;strata:deep_stone_
 strata:diamond;Diamant;1;cuisson;;strata:diamond;1 strata:deep_diamond_ore (ou 1 autres);non;;;
 strata:diamond;Diamant;9;fabrication;;strata:diamond_from_block;1 strata:diamond_block;non;0,44;0;1 strata:diamond
 strata:diamond_axe;Hache en diamant;1;fabrication;;strata:diamond_axe;3 strata:diamond + 2 strata:stick;oui;3,5;0;3 strata:diamond + 0,25 strata:jungle_log
-strata:diamond_backpack;Sac à dos bouclé de diamant;1;trousse d'amélioration;;strata:diamond_backpack_kit;1 strata:gold_backpack + 1 strata:diamond_backpack_kit;oui;60,68;22;3 strata:diamond + 11 strata:dirt + 4 strata:gold_ore + 4,8 strata:iron_ore + 4,57 strata:jungle_log + 26 strata:plant_fiber
-strata:diamond_backpack_kit;Kit de sac à dos en diamant;1;fabrication;;strata:diamond_backpack_kit;3 strata:diamond + 3 strata:leather;oui;11;0;3 strata:diamond + 3 strata:dirt + 6 strata:plant_fiber
+strata:diamond_backpack;Sac à dos bouclé de diamant;1;trousse d'amélioration;;strata:diamond_backpack_kit;1 strata:gold_backpack + 1 strata:diamond_backpack_kit;oui;60,68;22;3 strata:diamond + 11 strata:dirt + 4 strata:gold_ore + 4,8 strata:iron_ore + 4,57 strata:jungle_log + 50 strata:plant_fiber
+strata:diamond_backpack_kit;Kit de sac à dos en diamant;1;fabrication;;strata:diamond_backpack_kit;3 strata:diamond + 3 strata:leather;oui;11;0;3 strata:diamond + 3 strata:dirt + 12 strata:plant_fiber
 strata:diamond_barrel;Tonneau cerclé de diamant;1;fabrication;;strata:diamond_barrel;4 strata:glass + 4 strata:diamond + 1 strata:gold_barrel;non;25,02;62;4 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 5,23 strata:jungle_log + 4 strata:sand
 strata:diamond_barrel;Tonneau cerclé de diamant;1;trousse d'amélioration;;strata:diamond_storage_kit;1 strata:gold_barrel + 1 strata:diamond_storage_kit;oui;26,43;52;3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 5,07 strata:jungle_log + 3 strata:sand
 strata:diamond_blast_furnace;Haut fourneau en diamant;1;fabrication;;strata:diamond_blast_furnace;4 strata:glass + 4 strata:diamond + 1 strata:gold_blast_furnace;non;29,35;102;12 strata:cobblestone + 4 strata:diamond + 4 strata:gold_ore + 8,8 strata:iron_ore + 4,9 strata:jungle_log + 4 strata:sand
@@ -274,7 +277,7 @@ strata:diamond_smoker;Fumoir en diamant;1;fabrication;;strata:diamond_smoker;4 s
 strata:diamond_smoker;Fumoir en diamant;1;trousse d'amélioration;;strata:diamond_furnace_kit;1 strata:gold_smoker + 1 strata:diamond_furnace_kit;oui;23,43;52;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 7,07 strata:jungle_log + 3 strata:sand
 strata:diamond_storage_kit;Kit de rangement en diamant;1;fabrication;;strata:diamond_storage_kit;3 strata:glass + 3 strata:diamond;oui;3,75;30;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:diamond_sword;Épée en diamant;1;fabrication;;strata:diamond_sword;2 strata:diamond + 1 strata:stick;oui;2,75;0;2 strata:diamond + 0,12 strata:jungle_log
-strata:feed_upgrade;Amélioration de nourrissage;1;fabrication;;strata:feed_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:brown_mushroom;oui;16,07;8;1 strata:brown_mushroom + 4 strata:dirt + 3,2 strata:iron_ore + 0,93 strata:jungle_log + 8 strata:plant_fiber
+strata:feed_upgrade;Amélioration de nourrissage;1;fabrication;;strata:feed_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:brown_mushroom;oui;16,07;8;1 strata:brown_mushroom + 4 strata:dirt + 3,2 strata:iron_ore + 0,93 strata:jungle_log + 16 strata:plant_fiber
 strata:ferrous_rock;Roche ferrugineuse;1;fabrication;;strata:ferrous_rock_from_ferrous_rock_slab;2 strata:ferrous_rock_slab;non;2,67;0;1 strata:ferrous_rock
 strata:ferrous_rock_bricks;Briques de roche ferrugineuse;1;fabrication;;strata:ferrous_rock_bricks_from_ferrous_rock_bricks_slab;2 strata:ferrous_rock_bricks_slab;non;3,67;0;1 strata:ferrous_rock
 strata:ferrous_rock_bricks;Briques de roche ferrugineuse;1;taille;;strata:ferrous_rock_bricks_from_ferrous_rock;1 strata:ferrous_rock;non;2;0;1 strata:ferrous_rock
@@ -300,7 +303,7 @@ strata:ferrous_rock_wall;Muret de roche ferrugineuse;6;fabrication;;strata:ferro
 strata:filter_upgrade;Amélioration de filtre;1;fabrication;;strata:filter_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:cloth;oui;8,07;8;3,2 strata:iron_ore + 1,93 strata:jungle_log + 3 strata:plant_fiber
 strata:fir_beam;Poutre en sapin;3;fabrication;;strata:fir_beam;3 strata:fir_planks;oui;1,17;0;0,25 strata:fir_log
 strata:fir_boat;Bateau en sapin;1;fabrication;;strata:fir_boat;5 strata:fir_planks;oui;4,5;0;1,25 strata:fir_log
-strata:fir_bookshelf;Bibliothèque en sapin;1;fabrication;;strata:fir_bookshelf;6 strata:fir_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:fir_log + 15 strata:plant_fiber
+strata:fir_bookshelf;Bibliothèque en sapin;1;fabrication;;strata:fir_bookshelf;6 strata:fir_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:fir_log + 21 strata:plant_fiber
 strata:fir_chair;Chaise en sapin;2;fabrication;;strata:fir_chair;4 strata:fir_planks + 2 strata:stick;oui;2,75;0;0,5 strata:fir_log + 0,12 strata:jungle_log
 strata:fir_door;Porte en sapin;3;fabrication;;strata:fir_door;6 strata:fir_planks;oui;1,67;0;0,5 strata:fir_log
 strata:fir_fence;Barrière en sapin;3;fabrication;;strata:fir_fence;4 strata:fir_planks + 2 strata:stick;oui;1,83;0;0,33 strata:fir_log + 0,08 strata:jungle_log
@@ -323,7 +326,7 @@ strata:fuel_module;Module d'économie;1;fabrication;;strata:fuel_module;4 strata
 strata:furnace;Four;1;fabrication;;strata:furnace;8 strata:cobblestone;oui;2;0;8 strata:cobblestone
 strata:glass;Verre;1;cuisson;;strata:glass;1 strata:red_sand (ou 1 autres);oui;0,58;10;0,17 strata:jungle_log + 1 strata:sand
 strata:glass_bottle;Bouteille en verre;3;fabrication;;strata:glass_bottle;3 strata:glass;oui;1,25;10;0,17 strata:jungle_log + 1 strata:sand
-strata:gold_backpack;Sac à dos bouclé d'or;1;trousse d'amélioration;;strata:gold_backpack_kit;1 strata:iron_backpack + 1 strata:gold_backpack_kit;oui;47,68;22;8 strata:dirt + 4 strata:gold_ore + 4,8 strata:iron_ore + 4,57 strata:jungle_log + 20 strata:plant_fiber
+strata:gold_backpack;Sac à dos bouclé d'or;1;trousse d'amélioration;;strata:gold_backpack_kit;1 strata:iron_backpack + 1 strata:gold_backpack_kit;oui;47,68;22;8 strata:dirt + 4 strata:gold_ore + 4,8 strata:iron_ore + 4,57 strata:jungle_log + 38 strata:plant_fiber
 strata:gold_backpack_kit;Kit de sac à dos en or;1;fabrication;;strata:gold_backpack_kit;5 strata:gold_ingot + 1 strata:iron_ingot;oui;5,1;12;4 strata:gold_ore + 0,8 strata:iron_ore + 1,4 strata:jungle_log
 strata:gold_barrel;Tonneau cerclé d'or;1;fabrication;;strata:gold_barrel;8 strata:gold_ingot + 1 strata:iron_barrel;non;19,72;26;6,4 strata:gold_ore + 4 strata:iron_ore + 5,03 strata:jungle_log
 strata:gold_barrel;Tonneau cerclé d'or;1;trousse d'amélioration;;strata:gold_storage_kit;1 strata:iron_barrel + 1 strata:gold_storage_kit;oui;20,68;22;4 strata:gold_ore + 4,8 strata:iron_ore + 4,57 strata:jungle_log
@@ -358,8 +361,8 @@ strata:golden_hoe;Houe en or;1;fabrication;;strata:golden_hoe;2 strata:gold_ingo
 strata:golden_pickaxe;Pioche en or;1;fabrication;;strata:golden_pickaxe;3 strata:gold_ingot + 2 strata:stick;oui;5,05;6;2,4 strata:gold_ore + 0,95 strata:jungle_log
 strata:golden_shovel;Pelle en or;1;fabrication;;strata:golden_shovel;1 strata:gold_ingot + 2 strata:stick;oui;4,02;2;0,8 strata:gold_ore + 0,48 strata:jungle_log
 strata:golden_sword;Épée en or;1;fabrication;;strata:golden_sword;2 strata:gold_ingot + 1 strata:stick;oui;3,78;4;1,6 strata:gold_ore + 0,59 strata:jungle_log
-strata:gray_banner;Bannière grise;1;fabrication;;strata:gray_banner;6 strata:gray_wool + 1 strata:stick;oui;21,72;3,75;0,38 strata:daisy + 0,56 strata:jungle_log + 24 strata:plant_fiber
-strata:gray_carpet;Tapis gris;3;fabrication;;strata:gray_carpet;2 strata:gray_wool;oui;2,77;0,42;0,04 strata:daisy + 0,05 strata:jungle_log + 2,67 strata:plant_fiber
+strata:gray_banner;Bannière grise;1;fabrication;;strata:gray_banner;6 strata:gray_wool + 1 strata:stick;oui;21,72;3,75;0,38 strata:daisy + 0,56 strata:jungle_log + 36 strata:plant_fiber
+strata:gray_carpet;Tapis gris;3;fabrication;;strata:gray_carpet;2 strata:gray_wool;oui;2,77;0,42;0,04 strata:daisy + 0,05 strata:jungle_log + 4 strata:plant_fiber
 strata:gray_concrete;Béton gris;1;au contact de l'eau;;strata:gray_concrete;1 strata:gray_concrete_powder;oui;2,66;0,62;0,06 strata:daisy + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
 strata:gray_concrete;Béton gris;1;fabrication;;strata:gray_concrete_from_gray_concrete_slab;2 strata:gray_concrete_slab;non;5,33;0,62;0,06 strata:daisy + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
 strata:gray_concrete_powder;Poudre de béton gris;8;fabrication;;strata:dyed_gray_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:gray_dye;oui;0,66;0,62;0,06 strata:daisy + 0,5 strata:gravel + 0,07 strata:jungle_log + 0,5 strata:sand
@@ -379,9 +382,9 @@ strata:gray_terracotta_stairs;Escalier de terre cuite grise;1;taille;;strata:gra
 strata:gray_terracotta_stairs;Escalier de terre cuite grise;4;fabrication;;strata:gray_terracotta_stairs;6 strata:gray_terracotta;non;1,49;0,94;0,09 strata:daisy + 0,11 strata:jungle_log + 1,5 strata:terracotta
 strata:gray_terracotta_wall;Muret de terre cuite grise;1;taille;;strata:gray_terracotta_wall_from_gray_terracotta;1 strata:gray_terracotta;non;2,66;0,62;0,06 strata:daisy + 0,07 strata:jungle_log + 1 strata:terracotta
 strata:gray_terracotta_wall;Muret de terre cuite grise;6;fabrication;;strata:gray_terracotta_wall;6 strata:gray_terracotta;oui;0,99;0,62;0,06 strata:daisy + 0,07 strata:jungle_log + 1 strata:terracotta
-strata:gray_wool;Laine grise;8;fabrication;;strata:dyed_gray_wool;8 strata:black_wool (ou 15 autres) + 1 strata:gray_dye;oui;3,16;0,62;0,06 strata:daisy + 0,07 strata:jungle_log + 4 strata:plant_fiber
-strata:green_banner;Bannière verte;1;fabrication;;strata:green_banner;6 strata:green_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,38 strata:dandelion + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:green_carpet;Tapis vert;3;fabrication;;strata:green_carpet;2 strata:green_wool;oui;2,75;0;0,04 strata:cornflower + 0,04 strata:dandelion + 2,67 strata:plant_fiber
+strata:gray_wool;Laine grise;8;fabrication;;strata:dyed_gray_wool;8 strata:black_wool (ou 15 autres) + 1 strata:gray_dye;oui;3,16;0,62;0,06 strata:daisy + 0,07 strata:jungle_log + 6 strata:plant_fiber
+strata:green_banner;Bannière verte;1;fabrication;;strata:green_banner;6 strata:green_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,38 strata:dandelion + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:green_carpet;Tapis vert;3;fabrication;;strata:green_carpet;2 strata:green_wool;oui;2,75;0;0,04 strata:cornflower + 0,04 strata:dandelion + 4 strata:plant_fiber
 strata:green_concrete;Béton vert;1;au contact de l'eau;;strata:green_concrete;1 strata:green_concrete_powder;oui;2,62;0;0,06 strata:cornflower + 0,06 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:green_concrete;Béton vert;1;fabrication;;strata:green_concrete_from_green_concrete_slab;2 strata:green_concrete_slab;non;5,29;0;0,06 strata:cornflower + 0,06 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:green_concrete_powder;Poudre de béton vert;8;fabrication;;strata:dyed_green_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:green_dye;oui;0,62;0;0,06 strata:cornflower + 0,06 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
@@ -402,10 +405,10 @@ strata:green_terracotta_stairs;Escalier de terre cuite verte;1;taille;;strata:gr
 strata:green_terracotta_stairs;Escalier de terre cuite verte;4;fabrication;;strata:green_terracotta_stairs;6 strata:green_terracotta;non;1,44;0;0,09 strata:cornflower + 0,09 strata:dandelion + 1,5 strata:terracotta
 strata:green_terracotta_wall;Muret de terre cuite verte;1;taille;;strata:green_terracotta_wall_from_green_terracotta;1 strata:green_terracotta;non;2,62;0;0,06 strata:cornflower + 0,06 strata:dandelion + 1 strata:terracotta
 strata:green_terracotta_wall;Muret de terre cuite verte;6;fabrication;;strata:green_terracotta_wall;6 strata:green_terracotta;oui;0,96;0;0,06 strata:cornflower + 0,06 strata:dandelion + 1 strata:terracotta
-strata:green_wool;Laine verte;8;fabrication;;strata:dyed_green_wool;8 strata:black_wool (ou 15 autres) + 1 strata:green_dye;oui;3,12;0;0,06 strata:cornflower + 0,06 strata:dandelion + 4 strata:plant_fiber
+strata:green_wool;Laine verte;8;fabrication;;strata:dyed_green_wool;8 strata:black_wool (ou 15 autres) + 1 strata:green_dye;oui;3,12;0;0,06 strata:cornflower + 0,06 strata:dandelion + 6 strata:plant_fiber
 strata:iron_axe;Hache en fer;1;fabrication;;strata:iron_axe;3 strata:iron_ingot + 2 strata:stick;oui;5,05;6;2,4 strata:iron_ore + 0,95 strata:jungle_log
-strata:iron_backpack;Sac à dos bouclé de fer;1;trousse d'amélioration;;strata:iron_backpack_kit;1 strata:leather_backpack + 1 strata:iron_backpack_kit;oui;40,58;10;8 strata:dirt + 4 strata:iron_ore + 3,17 strata:jungle_log + 20 strata:plant_fiber
-strata:iron_backpack_kit;Kit de sac à dos en fer;1;fabrication;;strata:iron_backpack_kit;5 strata:iron_ingot + 1 strata:leather;oui;7,58;10;1 strata:dirt + 4 strata:iron_ore + 1,17 strata:jungle_log + 2 strata:plant_fiber
+strata:iron_backpack;Sac à dos bouclé de fer;1;trousse d'amélioration;;strata:iron_backpack_kit;1 strata:leather_backpack + 1 strata:iron_backpack_kit;oui;40,58;10;8 strata:dirt + 4 strata:iron_ore + 3,17 strata:jungle_log + 38 strata:plant_fiber
+strata:iron_backpack_kit;Kit de sac à dos en fer;1;fabrication;;strata:iron_backpack_kit;5 strata:iron_ingot + 1 strata:leather;oui;7,58;10;1 strata:dirt + 4 strata:iron_ore + 1,17 strata:jungle_log + 4 strata:plant_fiber
 strata:iron_barrel;Tonneau cerclé de fer;1;fabrication;;strata:iron_barrel;8 strata:iron_ingot + 1 strata:barrel;non;12,63;16;6,4 strata:iron_ore + 3,62 strata:jungle_log
 strata:iron_barrel;Tonneau cerclé de fer;1;trousse d'amélioration;;strata:iron_storage_kit;1 strata:barrel + 1 strata:iron_storage_kit;oui;13,58;10;4 strata:iron_ore + 3,17 strata:jungle_log
 strata:iron_blast_furnace;Haut fourneau en fer;1;fabrication;;strata:iron_blast_furnace;8 strata:iron_ingot + 1 strata:blast_furnace;non;17,47;56;11 strata:cobblestone + 10,4 strata:iron_ore + 3,53 strata:jungle_log
@@ -441,7 +444,7 @@ strata:iron_sword;Épée en fer;1;fabrication;;strata:iron_sword;2 strata:iron_i
 strata:jeweller;Joaillier;1;fabrication;;strata:jeweller;2 strata:copper_ingot + 1 strata:iron_ingot + 3 strata:acacia_planks (ou 4 autres);oui;5,05;6;1,6 strata:copper_ore + 0,8 strata:iron_ore + 1,45 strata:jungle_log
 strata:jungle_beam;Poutre en bois de jungle;3;fabrication;;strata:jungle_beam;3 strata:jungle_planks;oui;1,17;0;0,25 strata:jungle_log
 strata:jungle_boat;Bateau en bois de jungle;1;fabrication;;strata:jungle_boat;5 strata:jungle_planks;oui;4,5;0;1,25 strata:jungle_log
-strata:jungle_bookshelf;Bibliothèque en bois de jungle;1;fabrication;;strata:jungle_bookshelf;6 strata:jungle_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:jungle_log + 15 strata:plant_fiber
+strata:jungle_bookshelf;Bibliothèque en bois de jungle;1;fabrication;;strata:jungle_bookshelf;6 strata:jungle_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:jungle_log + 21 strata:plant_fiber
 strata:jungle_chair;Chaise en bois de jungle;2;fabrication;;strata:jungle_chair;4 strata:jungle_planks + 2 strata:stick;oui;2,75;0;0,62 strata:jungle_log
 strata:jungle_door;Porte en bois de jungle;3;fabrication;;strata:jungle_door;6 strata:jungle_planks;oui;1,67;0;0,5 strata:jungle_log
 strata:jungle_fence;Barrière en bois de jungle;3;fabrication;;strata:jungle_fence;4 strata:jungle_planks + 2 strata:stick;oui;1,83;0;0,42 strata:jungle_log
@@ -457,15 +460,15 @@ strata:jungle_table;Table en bois de jungle;2;fabrication;;strata:jungle_table;3
 strata:jungle_trapdoor;Trappe en bois de jungle;2;fabrication;;strata:jungle_trapdoor;6 strata:jungle_planks;oui;2,5;0;0,75 strata:jungle_log
 strata:lantern;Lanterne;1;fabrication;;strata:lantern;8 strata:iron_nugget + 1 strata:torch;oui;5,07;4,28;0,71 strata:iron_ore + 0,53 strata:jungle_log
 strata:lava_bucket;Seau de lave;1;remplissage;;strata:lava_bucket;1 strata:bucket;oui;5,55;6;2,4 strata:iron_ore + 0,7 strata:jungle_log
-strata:leaping_boots;Bottes de saut;1;station;strata:forge;strata:leaping_boots;1 strata:leather_boots + 2 strata:gold_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
-strata:leather;Cuir;1;station;strata:tannery;strata:leather;2 strata:plant_fiber + 1 strata:mud;oui;3;0;1 strata:dirt + 2 strata:plant_fiber
-strata:leather_backpack;Sac à dos en cuir;1;fabrication;;strata:leather_backpack;7 strata:leather + 1 strata:wool + 1 strata:chest;oui;31;0;7 strata:dirt + 2 strata:jungle_log + 18 strata:plant_fiber
-strata:leather_boots;Bottes en cuir;1;station;strata:tannery;strata:leather_boots;4 strata:leather;oui;14;0;4 strata:dirt + 8 strata:plant_fiber
-strata:leather_cap;Chapeau en cuir;1;station;strata:tannery;strata:leather_cap;5 strata:leather;oui;17;0;5 strata:dirt + 10 strata:plant_fiber
-strata:leather_pants;Pantalon en cuir;1;station;strata:tannery;strata:leather_pants;7 strata:leather;oui;23;0;7 strata:dirt + 14 strata:plant_fiber
-strata:leather_tunic;Tunique en cuir;1;station;strata:tannery;strata:leather_tunic;8 strata:leather;oui;26;0;8 strata:dirt + 16 strata:plant_fiber
-strata:light_blue_banner;Bannière bleu clair;1;fabrication;;strata:light_blue_banner;6 strata:light_blue_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,38 strata:daisy + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:light_blue_carpet;Tapis bleu clair;3;fabrication;;strata:light_blue_carpet;2 strata:light_blue_wool;oui;2,75;0;0,04 strata:cornflower + 0,04 strata:daisy + 2,67 strata:plant_fiber
+strata:leaping_boots;Bottes de saut;1;station;strata:forge;strata:leaping_boots;1 strata:leather_boots + 2 strata:gold_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
+strata:leather;Cuir;1;station;strata:tannery;strata:leather;4 strata:plant_fiber + 1 strata:mud;oui;3;0;1 strata:dirt + 4 strata:plant_fiber
+strata:leather_backpack;Sac à dos en cuir;1;fabrication;;strata:leather_backpack;7 strata:leather + 1 strata:wool + 1 strata:chest;oui;31;0;7 strata:dirt + 2 strata:jungle_log + 34 strata:plant_fiber
+strata:leather_boots;Bottes en cuir;1;station;strata:tannery;strata:leather_boots;4 strata:leather;oui;14;0;4 strata:dirt + 16 strata:plant_fiber
+strata:leather_cap;Chapeau en cuir;1;station;strata:tannery;strata:leather_cap;5 strata:leather;oui;17;0;5 strata:dirt + 20 strata:plant_fiber
+strata:leather_pants;Pantalon en cuir;1;station;strata:tannery;strata:leather_pants;7 strata:leather;oui;23;0;7 strata:dirt + 28 strata:plant_fiber
+strata:leather_tunic;Tunique en cuir;1;station;strata:tannery;strata:leather_tunic;8 strata:leather;oui;26;0;8 strata:dirt + 32 strata:plant_fiber
+strata:light_blue_banner;Bannière bleu clair;1;fabrication;;strata:light_blue_banner;6 strata:light_blue_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,38 strata:daisy + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:light_blue_carpet;Tapis bleu clair;3;fabrication;;strata:light_blue_carpet;2 strata:light_blue_wool;oui;2,75;0;0,04 strata:cornflower + 0,04 strata:daisy + 4 strata:plant_fiber
 strata:light_blue_concrete;Béton bleu clair;1;au contact de l'eau;;strata:light_blue_concrete;1 strata:light_blue_concrete_powder;oui;2,62;0;0,06 strata:cornflower + 0,06 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
 strata:light_blue_concrete;Béton bleu clair;1;fabrication;;strata:light_blue_concrete_from_light_blue_concrete_slab;2 strata:light_blue_concrete_slab;non;5,29;0;0,06 strata:cornflower + 0,06 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
 strata:light_blue_concrete_powder;Poudre de béton bleu clair;8;fabrication;;strata:dyed_light_blue_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:light_blue_dye;oui;0,62;0;0,06 strata:cornflower + 0,06 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
@@ -485,9 +488,9 @@ strata:light_blue_terracotta_stairs;Escalier de terre cuite bleu clair;1;taille;
 strata:light_blue_terracotta_stairs;Escalier de terre cuite bleu clair;4;fabrication;;strata:light_blue_terracotta_stairs;6 strata:light_blue_terracotta;non;1,44;0;0,09 strata:cornflower + 0,09 strata:daisy + 1,5 strata:terracotta
 strata:light_blue_terracotta_wall;Muret de terre cuite bleu clair;1;taille;;strata:light_blue_terracotta_wall_from_light_blue_terracotta;1 strata:light_blue_terracotta;non;2,62;0;0,06 strata:cornflower + 0,06 strata:daisy + 1 strata:terracotta
 strata:light_blue_terracotta_wall;Muret de terre cuite bleu clair;6;fabrication;;strata:light_blue_terracotta_wall;6 strata:light_blue_terracotta;oui;0,96;0;0,06 strata:cornflower + 0,06 strata:daisy + 1 strata:terracotta
-strata:light_blue_wool;Laine bleu clair;8;fabrication;;strata:dyed_light_blue_wool;8 strata:black_wool (ou 15 autres) + 1 strata:light_blue_dye;oui;3,12;0;0,06 strata:cornflower + 0,06 strata:daisy + 4 strata:plant_fiber
-strata:light_gray_banner;Bannière gris clair;1;fabrication;;strata:light_gray_banner;6 strata:light_gray_wool + 1 strata:stick;oui;21,98;1,88;0,56 strata:daisy + 0,34 strata:jungle_log + 24 strata:plant_fiber
-strata:light_gray_carpet;Tapis gris clair;3;fabrication;;strata:light_gray_carpet;2 strata:light_gray_wool;oui;2,8;0,21;0,06 strata:daisy + 0,02 strata:jungle_log + 2,67 strata:plant_fiber
+strata:light_blue_wool;Laine bleu clair;8;fabrication;;strata:dyed_light_blue_wool;8 strata:black_wool (ou 15 autres) + 1 strata:light_blue_dye;oui;3,12;0;0,06 strata:cornflower + 0,06 strata:daisy + 6 strata:plant_fiber
+strata:light_gray_banner;Bannière gris clair;1;fabrication;;strata:light_gray_banner;6 strata:light_gray_wool + 1 strata:stick;oui;21,98;1,88;0,56 strata:daisy + 0,34 strata:jungle_log + 36 strata:plant_fiber
+strata:light_gray_carpet;Tapis gris clair;3;fabrication;;strata:light_gray_carpet;2 strata:light_gray_wool;oui;2,8;0,21;0,06 strata:daisy + 0,02 strata:jungle_log + 4 strata:plant_fiber
 strata:light_gray_concrete;Béton gris clair;1;au contact de l'eau;;strata:light_gray_concrete;1 strata:light_gray_concrete_powder;oui;2,71;0,31;0,09 strata:daisy + 0,5 strata:gravel + 0,04 strata:jungle_log + 0,5 strata:sand
 strata:light_gray_concrete;Béton gris clair;1;fabrication;;strata:light_gray_concrete_from_light_gray_concrete_slab;2 strata:light_gray_concrete_slab;non;5,37;0,31;0,09 strata:daisy + 0,5 strata:gravel + 0,04 strata:jungle_log + 0,5 strata:sand
 strata:light_gray_concrete_powder;Poudre de béton gris clair;8;fabrication;;strata:dyed_light_gray_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:light_gray_dye;oui;0,71;0,31;0,09 strata:daisy + 0,5 strata:gravel + 0,04 strata:jungle_log + 0,5 strata:sand
@@ -507,9 +510,9 @@ strata:light_gray_terracotta_stairs;Escalier de terre cuite gris clair;1;taille;
 strata:light_gray_terracotta_stairs;Escalier de terre cuite gris clair;4;fabrication;;strata:light_gray_terracotta_stairs;6 strata:light_gray_terracotta;non;1,56;0,47;0,14 strata:daisy + 0,05 strata:jungle_log + 1,5 strata:terracotta
 strata:light_gray_terracotta_wall;Muret de terre cuite gris clair;1;taille;;strata:light_gray_terracotta_wall_from_light_gray_terracotta;1 strata:light_gray_terracotta;non;2,71;0,31;0,09 strata:daisy + 0,04 strata:jungle_log + 1 strata:terracotta
 strata:light_gray_terracotta_wall;Muret de terre cuite gris clair;6;fabrication;;strata:light_gray_terracotta_wall;6 strata:light_gray_terracotta;oui;1,04;0,31;0,09 strata:daisy + 0,04 strata:jungle_log + 1 strata:terracotta
-strata:light_gray_wool;Laine gris clair;8;fabrication;;strata:dyed_light_gray_wool;8 strata:black_wool (ou 15 autres) + 1 strata:light_gray_dye;oui;3,21;0,31;0,09 strata:daisy + 0,04 strata:jungle_log + 4 strata:plant_fiber
-strata:lime_banner;Bannière vert clair;1;fabrication;;strata:lime_banner;6 strata:lime_wool + 1 strata:stick;oui;21,88;0;0,19 strata:cornflower + 0,38 strata:daisy + 0,19 strata:dandelion + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:lime_carpet;Tapis vert clair;3;fabrication;;strata:lime_carpet;2 strata:lime_wool;oui;2,79;0;0,02 strata:cornflower + 0,04 strata:daisy + 0,02 strata:dandelion + 2,67 strata:plant_fiber
+strata:light_gray_wool;Laine gris clair;8;fabrication;;strata:dyed_light_gray_wool;8 strata:black_wool (ou 15 autres) + 1 strata:light_gray_dye;oui;3,21;0,31;0,09 strata:daisy + 0,04 strata:jungle_log + 6 strata:plant_fiber
+strata:lime_banner;Bannière vert clair;1;fabrication;;strata:lime_banner;6 strata:lime_wool + 1 strata:stick;oui;21,88;0;0,19 strata:cornflower + 0,38 strata:daisy + 0,19 strata:dandelion + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:lime_carpet;Tapis vert clair;3;fabrication;;strata:lime_carpet;2 strata:lime_wool;oui;2,79;0;0,02 strata:cornflower + 0,04 strata:daisy + 0,02 strata:dandelion + 4 strata:plant_fiber
 strata:lime_concrete;Béton vert clair;1;au contact de l'eau;;strata:lime_concrete;1 strata:lime_concrete_powder;oui;2,69;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:lime_concrete;Béton vert clair;1;fabrication;;strata:lime_concrete_from_lime_concrete_slab;2 strata:lime_concrete_slab;non;5,35;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:lime_concrete_powder;Poudre de béton vert clair;8;fabrication;;strata:dyed_lime_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:lime_dye;oui;0,69;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
@@ -529,10 +532,10 @@ strata:lime_terracotta_stairs;Escalier de terre cuite vert clair;1;taille;;strat
 strata:lime_terracotta_stairs;Escalier de terre cuite vert clair;4;fabrication;;strata:lime_terracotta_stairs;6 strata:lime_terracotta;non;1,53;0;0,05 strata:cornflower + 0,09 strata:daisy + 0,05 strata:dandelion + 1,5 strata:terracotta
 strata:lime_terracotta_wall;Muret de terre cuite vert clair;1;taille;;strata:lime_terracotta_wall_from_lime_terracotta;1 strata:lime_terracotta;non;2,69;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 1 strata:terracotta
 strata:lime_terracotta_wall;Muret de terre cuite vert clair;6;fabrication;;strata:lime_terracotta_wall;6 strata:lime_terracotta;oui;1,02;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 1 strata:terracotta
-strata:lime_wool;Laine vert clair;8;fabrication;;strata:dyed_lime_wool;8 strata:black_wool (ou 15 autres) + 1 strata:lime_dye;oui;3,19;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 4 strata:plant_fiber
+strata:lime_wool;Laine vert clair;8;fabrication;;strata:dyed_lime_wool;8 strata:black_wool (ou 15 autres) + 1 strata:lime_dye;oui;3,19;0;0,03 strata:cornflower + 0,06 strata:daisy + 0,03 strata:dandelion + 6 strata:plant_fiber
 strata:loom;Métier à tisser;1;fabrication;;strata:loom;3 strata:stick + 3 strata:plant_fiber + 3 strata:acacia_planks (ou 4 autres);oui;5,75;0;1,12 strata:jungle_log + 3 strata:plant_fiber
-strata:magenta_banner;Bannière magenta;1;fabrication;;strata:magenta_banner;6 strata:magenta_wool + 1 strata:stick;oui;22,25;0;0,19 strata:cornflower + 0,19 strata:daisy + 0,12 strata:jungle_log + 24 strata:plant_fiber + 0,38 strata:poppy
-strata:magenta_carpet;Tapis magenta;3;fabrication;;strata:magenta_carpet;2 strata:magenta_wool;oui;2,83;0;0,02 strata:cornflower + 0,02 strata:daisy + 2,67 strata:plant_fiber + 0,04 strata:poppy
+strata:magenta_banner;Bannière magenta;1;fabrication;;strata:magenta_banner;6 strata:magenta_wool + 1 strata:stick;oui;22,25;0;0,19 strata:cornflower + 0,19 strata:daisy + 0,12 strata:jungle_log + 36 strata:plant_fiber + 0,38 strata:poppy
+strata:magenta_carpet;Tapis magenta;3;fabrication;;strata:magenta_carpet;2 strata:magenta_wool;oui;2,83;0;0,02 strata:cornflower + 0,02 strata:daisy + 4 strata:plant_fiber + 0,04 strata:poppy
 strata:magenta_concrete;Béton magenta;1;au contact de l'eau;;strata:magenta_concrete;1 strata:magenta_concrete_powder;oui;2,75;0;0,03 strata:cornflower + 0,03 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:magenta_concrete;Béton magenta;1;fabrication;;strata:magenta_concrete_from_magenta_concrete_slab;2 strata:magenta_concrete_slab;non;5,42;0;0,03 strata:cornflower + 0,03 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:magenta_concrete_powder;Poudre de béton magenta;8;fabrication;;strata:dyed_magenta_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:magenta_dye;oui;0,75;0;0,03 strata:cornflower + 0,03 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
@@ -552,9 +555,9 @@ strata:magenta_terracotta_stairs;Escalier de terre cuite magenta;1;taille;;strat
 strata:magenta_terracotta_stairs;Escalier de terre cuite magenta;4;fabrication;;strata:magenta_terracotta_stairs;6 strata:magenta_terracotta;non;1,62;0;0,05 strata:cornflower + 0,05 strata:daisy + 0,09 strata:poppy + 1,5 strata:terracotta
 strata:magenta_terracotta_wall;Muret de terre cuite magenta;1;taille;;strata:magenta_terracotta_wall_from_magenta_terracotta;1 strata:magenta_terracotta;non;2,75;0;0,03 strata:cornflower + 0,03 strata:daisy + 0,06 strata:poppy + 1 strata:terracotta
 strata:magenta_terracotta_wall;Muret de terre cuite magenta;6;fabrication;;strata:magenta_terracotta_wall;6 strata:magenta_terracotta;oui;1,08;0;0,03 strata:cornflower + 0,03 strata:daisy + 0,06 strata:poppy + 1 strata:terracotta
-strata:magenta_wool;Laine magenta;8;fabrication;;strata:dyed_magenta_wool;8 strata:black_wool (ou 15 autres) + 1 strata:magenta_dye;oui;3,25;0;0,03 strata:cornflower + 0,03 strata:daisy + 4 strata:plant_fiber + 0,06 strata:poppy
+strata:magenta_wool;Laine magenta;8;fabrication;;strata:dyed_magenta_wool;8 strata:black_wool (ou 15 autres) + 1 strata:magenta_dye;oui;3,25;0;0,03 strata:cornflower + 0,03 strata:daisy + 6 strata:plant_fiber + 0,06 strata:poppy
 strata:magnet_upgrade;Amélioration d'aimant;1;fabrication;;strata:magnet_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:diamond;oui;6,07;8;1 strata:diamond + 3,2 strata:iron_ore + 1,93 strata:jungle_log
-strata:medical_kit;Trousse de soin;1;fabrication;;strata:medical_kit;1 strata:leather + 3 strata:bandage + 1 strata:iron_nugget;oui;11,28;0,22;1 strata:dirt + 0,09 strata:iron_ore + 0,03 strata:jungle_log + 8 strata:plant_fiber
+strata:medical_kit;Trousse de soin;1;fabrication;;strata:medical_kit;1 strata:leather + 3 strata:bandage + 1 strata:iron_nugget;oui;11,28;0,22;1 strata:dirt + 0,09 strata:iron_ore + 0,03 strata:jungle_log + 10 strata:plant_fiber
 strata:mossy_bricks;Briques moussues;1;fabrication;;strata:mossy_bricks;1 strata:bricks + 1 strata:vine;oui;2,5;0;1 strata:terracotta + 1 strata:vine
 strata:mossy_bricks;Briques moussues;1;fabrication;;strata:mossy_bricks_from_mossy_bricks_slab;2 strata:mossy_bricks_slab;non;5,17;0;1 strata:terracotta + 1 strata:vine
 strata:mossy_bricks_slab;Dalle de briques moussues;2;taille;;strata:mossy_bricks_slab_from_mossy_bricks;1 strata:mossy_bricks;non;2,25;0;0,5 strata:terracotta + 0,5 strata:vine
@@ -629,8 +632,8 @@ strata:oak_slab;Dalle en chêne;6;fabrication;;strata:oak_slab;3 strata:oak_plan
 strata:oak_stairs;Escalier en chêne;4;fabrication;;strata:oak_stairs;6 strata:oak_planks;oui;1,25;0;0,38 strata:oak_log
 strata:oak_table;Table en chêne;2;fabrication;;strata:oak_table;3 strata:oak_planks + 4 strata:stick;oui;3,25;0;0,25 strata:jungle_log + 0,38 strata:oak_log
 strata:oak_trapdoor;Trappe en chêne;2;fabrication;;strata:oak_trapdoor;6 strata:oak_planks;oui;2,5;0;0,75 strata:oak_log
-strata:orange_banner;Bannière orange;1;fabrication;;strata:orange_banner;6 strata:orange_wool + 1 strata:stick;oui;20,75;0;0,75 strata:ferrous_rock + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:orange_carpet;Tapis orange;3;fabrication;;strata:orange_carpet;2 strata:orange_wool;oui;2,67;0;0,08 strata:ferrous_rock + 2,67 strata:plant_fiber
+strata:orange_banner;Bannière orange;1;fabrication;;strata:orange_banner;6 strata:orange_wool + 1 strata:stick;oui;20,75;0;0,75 strata:ferrous_rock + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:orange_carpet;Tapis orange;3;fabrication;;strata:orange_carpet;2 strata:orange_wool;oui;2,67;0;0,08 strata:ferrous_rock + 4 strata:plant_fiber
 strata:orange_concrete;Béton orange;1;au contact de l'eau;;strata:orange_concrete;1 strata:orange_concrete_powder;oui;2,5;0;0,12 strata:ferrous_rock + 0,5 strata:gravel + 0,5 strata:sand
 strata:orange_concrete;Béton orange;1;fabrication;;strata:orange_concrete_from_orange_concrete_slab;2 strata:orange_concrete_slab;non;5,17;0;0,12 strata:ferrous_rock + 0,5 strata:gravel + 0,5 strata:sand
 strata:orange_concrete_powder;Poudre de béton orange;8;fabrication;;strata:dyed_orange_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:orange_dye;oui;0,5;0;0,12 strata:ferrous_rock + 0,5 strata:gravel + 0,5 strata:sand
@@ -651,16 +654,16 @@ strata:orange_terracotta_stairs;Escalier de terre cuite orange;1;taille;;strata:
 strata:orange_terracotta_stairs;Escalier de terre cuite orange;4;fabrication;;strata:orange_terracotta_stairs;6 strata:orange_terracotta;oui;0,5;0;1,5 strata:orange_terracotta
 strata:orange_terracotta_wall;Muret de terre cuite orange;1;taille;;strata:orange_terracotta_wall_from_orange_terracotta;1 strata:orange_terracotta;non;2;0;1 strata:orange_terracotta
 strata:orange_terracotta_wall;Muret de terre cuite orange;6;fabrication;;strata:orange_terracotta_wall;6 strata:orange_terracotta;oui;0,33;0;1 strata:orange_terracotta
-strata:orange_wool;Laine orange;8;fabrication;;strata:dyed_orange_wool;8 strata:black_wool (ou 15 autres) + 1 strata:orange_dye;oui;3;0;0,12 strata:ferrous_rock + 4 strata:plant_fiber
-strata:ore_pouch;Sacoche à minerais;1;fabrication;;strata:ore_pouch;1 strata:iron_ingot + 3 strata:leather;oui;11,52;2;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 6 strata:plant_fiber
+strata:orange_wool;Laine orange;8;fabrication;;strata:dyed_orange_wool;8 strata:black_wool (ou 15 autres) + 1 strata:orange_dye;oui;3;0;0,12 strata:ferrous_rock + 6 strata:plant_fiber
+strata:ore_pouch;Sacoche à minerais;1;fabrication;;strata:ore_pouch;1 strata:iron_ingot + 3 strata:leather;oui;11,52;2;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 12 strata:plant_fiber
 strata:output_module;Module de double sortie;1;fabrication;;strata:output_module;4 strata:iron_ingot + 4 strata:gold_ingot + 1 strata:diamond;oui;6,13;16;1 strata:diamond + 3,2 strata:gold_ore + 3,2 strata:iron_ore + 1,87 strata:jungle_log
 strata:overalls;Salopette;1;station;strata:loom;strata:overalls;7 strata:cloth;oui;16;0;21 strata:plant_fiber
-strata:painting;Tableau;1;fabrication;;strata:painting;7 strata:stick + 1 strata:black_wool (ou 15 autres) + 1 strata:black_dye (ou 15 autres);oui;11,75;0;0,88 strata:jungle_log + 4 strata:plant_fiber + 1 strata:verdigris_rock
+strata:painting;Tableau;1;fabrication;;strata:painting;7 strata:stick + 1 strata:black_wool (ou 15 autres) + 1 strata:black_dye (ou 15 autres);oui;11,75;0;0,88 strata:jungle_log + 6 strata:plant_fiber + 1 strata:verdigris_rock
 strata:paper;Papier;3;fabrication;;strata:paper;3 strata:plant_fiber;oui;0,67;0;1 strata:plant_fiber
 strata:patterned_stone_bricks;Briques de pierre ouvragées;1;outil sur bloc;;strata:patterned_stone_bricks;1 strata:chiseled_stone_bricks;oui;3,75;10;1 strata:cobblestone + 0,17 strata:jungle_log
-strata:pickup_upgrade;Amélioration de ramassage;1;fabrication;;strata:pickup_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:gold_nugget;oui;16,35;8,22;4 strata:dirt + 0,09 strata:gold_ore + 3,2 strata:iron_ore + 0,96 strata:jungle_log + 8 strata:plant_fiber
-strata:pink_banner;Bannière rose;1;fabrication;;strata:pink_banner;6 strata:pink_wool + 1 strata:stick;oui;21,5;0;0,38 strata:daisy + 0,12 strata:jungle_log + 24 strata:plant_fiber + 0,38 strata:poppy
-strata:pink_carpet;Tapis rose;3;fabrication;;strata:pink_carpet;2 strata:pink_wool;oui;2,75;0;0,04 strata:daisy + 2,67 strata:plant_fiber + 0,04 strata:poppy
+strata:pickup_upgrade;Amélioration de ramassage;1;fabrication;;strata:pickup_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:gold_nugget;oui;16,35;8,22;4 strata:dirt + 0,09 strata:gold_ore + 3,2 strata:iron_ore + 0,96 strata:jungle_log + 16 strata:plant_fiber
+strata:pink_banner;Bannière rose;1;fabrication;;strata:pink_banner;6 strata:pink_wool + 1 strata:stick;oui;21,5;0;0,38 strata:daisy + 0,12 strata:jungle_log + 36 strata:plant_fiber + 0,38 strata:poppy
+strata:pink_carpet;Tapis rose;3;fabrication;;strata:pink_carpet;2 strata:pink_wool;oui;2,75;0;0,04 strata:daisy + 4 strata:plant_fiber + 0,04 strata:poppy
 strata:pink_concrete;Béton rose;1;au contact de l'eau;;strata:pink_concrete;1 strata:pink_concrete_powder;oui;2,62;0;0,06 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:pink_concrete;Béton rose;1;fabrication;;strata:pink_concrete_from_pink_concrete_slab;2 strata:pink_concrete_slab;non;5,29;0;0,06 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:pink_concrete_powder;Poudre de béton rose;8;fabrication;;strata:dyed_pink_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:pink_dye;oui;0,62;0;0,06 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
@@ -680,9 +683,9 @@ strata:pink_terracotta_stairs;Escalier de terre cuite rose;1;taille;;strata:pink
 strata:pink_terracotta_stairs;Escalier de terre cuite rose;4;fabrication;;strata:pink_terracotta_stairs;6 strata:pink_terracotta;non;1,44;0;0,09 strata:daisy + 0,09 strata:poppy + 1,5 strata:terracotta
 strata:pink_terracotta_wall;Muret de terre cuite rose;1;taille;;strata:pink_terracotta_wall_from_pink_terracotta;1 strata:pink_terracotta;non;2,62;0;0,06 strata:daisy + 0,06 strata:poppy + 1 strata:terracotta
 strata:pink_terracotta_wall;Muret de terre cuite rose;6;fabrication;;strata:pink_terracotta_wall;6 strata:pink_terracotta;oui;0,96;0;0,06 strata:daisy + 0,06 strata:poppy + 1 strata:terracotta
-strata:pink_wool;Laine rose;8;fabrication;;strata:dyed_pink_wool;8 strata:black_wool (ou 15 autres) + 1 strata:pink_dye;oui;3,12;0;0,06 strata:daisy + 4 strata:plant_fiber + 0,06 strata:poppy
-strata:pleated_skirt;Jupe plissée;1;station;strata:loom;strata:pleated_skirt;5 strata:cloth + 1 strata:leather;oui;15;0;1 strata:dirt + 17 strata:plant_fiber
-strata:pointed_hat;Chapeau pointu;1;station;strata:loom;strata:pointed_hat;5 strata:cloth + 1 strata:leather + 1 strata:gold_ingot;oui;15,52;2;1 strata:dirt + 0,8 strata:gold_ore + 0,23 strata:jungle_log + 17 strata:plant_fiber
+strata:pink_wool;Laine rose;8;fabrication;;strata:dyed_pink_wool;8 strata:black_wool (ou 15 autres) + 1 strata:pink_dye;oui;3,12;0;0,06 strata:daisy + 6 strata:plant_fiber + 0,06 strata:poppy
+strata:pleated_skirt;Jupe plissée;1;station;strata:loom;strata:pleated_skirt;5 strata:cloth + 1 strata:leather;oui;15;0;1 strata:dirt + 19 strata:plant_fiber
+strata:pointed_hat;Chapeau pointu;1;station;strata:loom;strata:pointed_hat;5 strata:cloth + 1 strata:leather + 1 strata:gold_ingot;oui;15,52;2;1 strata:dirt + 0,8 strata:gold_ore + 0,23 strata:jungle_log + 19 strata:plant_fiber
 strata:polished_deep_stone;Roche profonde polie;1;fabrication;;strata:polished_deep_stone_from_polished_deep_stone_slab;2 strata:polished_deep_stone_slab;non;3,17;0;1 strata:deep_stone
 strata:polished_deep_stone;Roche profonde polie;1;taille;;strata:polished_deep_stone_from_deep_stone;1 strata:deep_stone;non;2;0;1 strata:deep_stone
 strata:polished_deep_stone;Roche profonde polie;4;fabrication;;strata:polished_deep_stone;4 strata:deep_stone;oui;0,5;0;1 strata:deep_stone
@@ -732,10 +735,10 @@ strata:polished_verdigris_rock_stairs;Escalier de roche vert-de-gris polie;4;fab
 strata:polished_verdigris_rock_wall;Muret de roche vert-de-gris polie;1;taille;;strata:polished_verdigris_rock_wall_from_polished_verdigris_rock;1 strata:polished_verdigris_rock;non;2,5;0;1 strata:verdigris_rock
 strata:polished_verdigris_rock_wall;Muret de roche vert-de-gris polie;1;taille;;strata:polished_verdigris_rock_wall_from_verdigris_rock;1 strata:verdigris_rock;non;2;0;1 strata:verdigris_rock
 strata:polished_verdigris_rock_wall;Muret de roche vert-de-gris polie;6;fabrication;;strata:polished_verdigris_rock_wall;6 strata:polished_verdigris_rock;oui;0,83;0;1 strata:verdigris_rock
-strata:pompom_beanie;Bonnet à pompon;1;station;strata:loom;strata:pompom_beanie;3 strata:wool;oui;8;0;12 strata:plant_fiber
-strata:potion_pouch;Sacoche à potions;1;fabrication;;strata:potion_pouch;1 strata:glass + 3 strata:leather;oui;11,58;10;3 strata:dirt + 0,17 strata:jungle_log + 6 strata:plant_fiber + 1 strata:sand
-strata:purple_banner;Bannière violette;1;fabrication;;strata:purple_banner;6 strata:purple_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,12 strata:jungle_log + 24 strata:plant_fiber + 0,38 strata:poppy
-strata:purple_carpet;Tapis violet;3;fabrication;;strata:purple_carpet;2 strata:purple_wool;oui;2,75;0;0,04 strata:cornflower + 2,67 strata:plant_fiber + 0,04 strata:poppy
+strata:pompom_beanie;Bonnet à pompon;1;station;strata:loom;strata:pompom_beanie;3 strata:wool;oui;8;0;18 strata:plant_fiber
+strata:potion_pouch;Sacoche à potions;1;fabrication;;strata:potion_pouch;1 strata:glass + 3 strata:leather;oui;11,58;10;3 strata:dirt + 0,17 strata:jungle_log + 12 strata:plant_fiber + 1 strata:sand
+strata:purple_banner;Bannière violette;1;fabrication;;strata:purple_banner;6 strata:purple_wool + 1 strata:stick;oui;21,5;0;0,38 strata:cornflower + 0,12 strata:jungle_log + 36 strata:plant_fiber + 0,38 strata:poppy
+strata:purple_carpet;Tapis violet;3;fabrication;;strata:purple_carpet;2 strata:purple_wool;oui;2,75;0;0,04 strata:cornflower + 4 strata:plant_fiber + 0,04 strata:poppy
 strata:purple_concrete;Béton violet;1;au contact de l'eau;;strata:purple_concrete;1 strata:purple_concrete_powder;oui;2,62;0;0,06 strata:cornflower + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:purple_concrete;Béton violet;1;fabrication;;strata:purple_concrete_from_purple_concrete_slab;2 strata:purple_concrete_slab;non;5,29;0;0,06 strata:cornflower + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
 strata:purple_concrete_powder;Poudre de béton violet;8;fabrication;;strata:dyed_purple_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:purple_dye;oui;0,62;0;0,06 strata:cornflower + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
@@ -756,10 +759,10 @@ strata:purple_terracotta_stairs;Escalier de terre cuite violette;1;taille;;strat
 strata:purple_terracotta_stairs;Escalier de terre cuite violette;4;fabrication;;strata:purple_terracotta_stairs;6 strata:purple_terracotta;non;1,44;0;0,09 strata:cornflower + 0,09 strata:poppy + 1,5 strata:terracotta
 strata:purple_terracotta_wall;Muret de terre cuite violette;1;taille;;strata:purple_terracotta_wall_from_purple_terracotta;1 strata:purple_terracotta;non;2,62;0;0,06 strata:cornflower + 0,06 strata:poppy + 1 strata:terracotta
 strata:purple_terracotta_wall;Muret de terre cuite violette;6;fabrication;;strata:purple_terracotta_wall;6 strata:purple_terracotta;oui;0,96;0;0,06 strata:cornflower + 0,06 strata:poppy + 1 strata:terracotta
-strata:purple_wool;Laine violette;8;fabrication;;strata:dyed_purple_wool;8 strata:black_wool (ou 15 autres) + 1 strata:purple_dye;oui;3,12;0;0,06 strata:cornflower + 4 strata:plant_fiber + 0,06 strata:poppy
-strata:red_banner;Bannière rouge;1;fabrication;;strata:red_banner;6 strata:red_wool + 1 strata:stick;oui;20,75;0;0,12 strata:jungle_log + 24 strata:plant_fiber + 0,75 strata:poppy
-strata:red_bed;Lit rouge;1;fabrication;;strata:red_bed;3 strata:wool + 3 strata:acacia_planks (ou 4 autres);oui;9,5;0;0,75 strata:jungle_log + 12 strata:plant_fiber
-strata:red_carpet;Tapis rouge;3;fabrication;;strata:red_carpet;2 strata:red_wool;oui;2,67;0;2,67 strata:plant_fiber + 0,08 strata:poppy
+strata:purple_wool;Laine violette;8;fabrication;;strata:dyed_purple_wool;8 strata:black_wool (ou 15 autres) + 1 strata:purple_dye;oui;3,12;0;0,06 strata:cornflower + 6 strata:plant_fiber + 0,06 strata:poppy
+strata:red_banner;Bannière rouge;1;fabrication;;strata:red_banner;6 strata:red_wool + 1 strata:stick;oui;20,75;0;0,12 strata:jungle_log + 36 strata:plant_fiber + 0,75 strata:poppy
+strata:red_bed;Lit rouge;1;fabrication;;strata:red_bed;3 strata:wool + 3 strata:acacia_planks (ou 4 autres);oui;9,5;0;0,75 strata:jungle_log + 18 strata:plant_fiber
+strata:red_carpet;Tapis rouge;3;fabrication;;strata:red_carpet;2 strata:red_wool;oui;2,67;0;4 strata:plant_fiber + 0,08 strata:poppy
 strata:red_concrete;Béton rouge;1;au contact de l'eau;;strata:red_concrete;1 strata:red_concrete_powder;oui;2,5;0;0,5 strata:gravel + 0,12 strata:poppy + 0,5 strata:sand
 strata:red_concrete;Béton rouge;1;fabrication;;strata:red_concrete_from_red_concrete_slab;2 strata:red_concrete_slab;non;5,17;0;0,5 strata:gravel + 0,12 strata:poppy + 0,5 strata:sand
 strata:red_concrete_powder;Poudre de béton rouge;8;fabrication;;strata:dyed_red_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:red_dye;oui;0,5;0;0,5 strata:gravel + 0,12 strata:poppy + 0,5 strata:sand
@@ -789,7 +792,7 @@ strata:red_terracotta_stairs;Escalier de terre cuite rouge;1;taille;;strata:red_
 strata:red_terracotta_stairs;Escalier de terre cuite rouge;4;fabrication;;strata:red_terracotta_stairs;6 strata:red_terracotta;oui;0,5;0;1,5 strata:red_terracotta
 strata:red_terracotta_wall;Muret de terre cuite rouge;1;taille;;strata:red_terracotta_wall_from_red_terracotta;1 strata:red_terracotta;non;2;0;1 strata:red_terracotta
 strata:red_terracotta_wall;Muret de terre cuite rouge;6;fabrication;;strata:red_terracotta_wall;6 strata:red_terracotta;oui;0,33;0;1 strata:red_terracotta
-strata:red_wool;Laine rouge;8;fabrication;;strata:dyed_red_wool;8 strata:black_wool (ou 15 autres) + 1 strata:red_dye;oui;3;0;4 strata:plant_fiber + 0,12 strata:poppy
+strata:red_wool;Laine rouge;8;fabrication;;strata:dyed_red_wool;8 strata:black_wool (ou 15 autres) + 1 strata:red_dye;oui;3;0;6 strata:plant_fiber + 0,12 strata:poppy
 strata:ring_of_vitality;Anneau de vitalité;1;station;strata:jeweller;strata:ring_of_vitality;1 strata:gold_ingot + 2 strata:copper_ingot;oui;3,55;6;1,6 strata:copper_ore + 0,8 strata:gold_ore + 0,7 strata:jungle_log
 strata:roasted_mushroom;Champignon grillé;1;cuisson;;strata:roasted_mushroom;1 strata:brown_mushroom;oui;0,58;10;1 strata:brown_mushroom + 0,17 strata:jungle_log
 strata:rope;Corde;4;fabrication;;strata:rope;3 strata:plant_fiber;oui;0,5;0;0,75 strata:plant_fiber
@@ -804,10 +807,10 @@ strata:sandstone_stairs;Escalier de grès;1;taille;;strata:sandstone_stairs_from
 strata:sandstone_stairs;Escalier de grès;4;fabrication;;strata:sandstone_stairs;6 strata:sandstone;oui;0,5;0;1,5 strata:sandstone
 strata:sandstone_wall;Muret de grès;1;taille;;strata:sandstone_wall_from_sandstone;1 strata:sandstone;non;2;0;1 strata:sandstone
 strata:sandstone_wall;Muret de grès;6;fabrication;;strata:sandstone_wall;6 strata:sandstone;oui;0,33;0;1 strata:sandstone
-strata:seed_pouch;Bourse à graines;1;fabrication;;strata:seed_pouch;1 strata:plant_fiber + 3 strata:leather;oui;11;0;3 strata:dirt + 7 strata:plant_fiber
+strata:seed_pouch;Bourse à graines;1;fabrication;;strata:seed_pouch;1 strata:plant_fiber + 3 strata:leather;oui;11;0;3 strata:dirt + 13 strata:plant_fiber
 strata:shears;Cisailles;1;fabrication;;strata:shears;2 strata:iron_ingot;oui;3,03;4;1,6 strata:iron_ore + 0,47 strata:jungle_log
 strata:sickle;Faucille;1;fabrication;;strata:sickle;3 strata:iron_ingot + 1 strata:stick;oui;4,3;6;2,4 strata:iron_ore + 0,83 strata:jungle_log
-strata:sleeping_bag;Sac de couchage;1;fabrication;;strata:sleeping_bag;3 strata:cloth + 3 strata:wool;oui;14;0;21 strata:plant_fiber
+strata:sleeping_bag;Sac de couchage;1;fabrication;;strata:sleeping_bag;3 strata:cloth + 3 strata:wool;oui;14;0;27 strata:plant_fiber
 strata:smoker;Fumoir;1;fabrication;;strata:smoker;4 strata:acacia_log (ou 4 autres) + 1 strata:furnace;oui;4;0;8 strata:cobblestone + 4 strata:jungle_log
 strata:sorting_upgrade;Amélioration de tri;1;fabrication;;strata:sorting_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:copper_ingot;oui;6,58;10;0,8 strata:copper_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
 strata:speed_module;Module de vitesse;1;fabrication;;strata:speed_module;4 strata:iron_ingot + 4 strata:charcoal (ou 1 autres) + 1 strata:gold_ingot;oui;6,92;50;0,8 strata:gold_ore + 3,2 strata:iron_ore + 5,83 strata:jungle_log
@@ -845,7 +848,7 @@ strata:stone_wall;Muret de pierre;6;fabrication;;strata:stone_wall;6 strata:ston
 strata:stonecutter;Tailleur de pierre;1;fabrication;;strata:stonecutter;1 strata:iron_ingot + 3 strata:stone;oui;4,27;32;3 strata:cobblestone + 0,8 strata:iron_ore + 0,73 strata:jungle_log
 strata:straw_hat;Chapeau de paille;1;fabrication;;strata:straw_hat;4 strata:plant_fiber;oui;2;0;4 strata:plant_fiber
 strata:study_table;Table d'étude;1;fabrication;;strata:study_table;2 strata:stick + 5 strata:acacia_planks (ou 4 autres);oui;6;0;1,5 strata:jungle_log
-strata:tank_upgrade;Amélioration de réservoir;1;fabrication;;strata:tank_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:bucket;oui;19,62;14;4 strata:dirt + 5,6 strata:iron_ore + 1,63 strata:jungle_log + 8 strata:plant_fiber
+strata:tank_upgrade;Amélioration de réservoir;1;fabrication;;strata:tank_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:bucket;oui;19,62;14;4 strata:dirt + 5,6 strata:iron_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
 strata:tannery;Tannerie;1;fabrication;;strata:tannery;4 strata:stick + 1 strata:mud + 3 strata:acacia_planks (ou 4 autres);oui;7,5;0;1 strata:dirt + 1,25 strata:jungle_log
 strata:tent;Tente;1;fabrication;;strata:tent;5 strata:cloth + 1 strata:stick;oui;12,75;0;0,12 strata:jungle_log + 15 strata:plant_fiber
 strata:terracotta;Terre cuite;1;cuisson;;strata:terracotta;1 strata:mud;non;1,58;10;1 strata:dirt + 0,17 strata:jungle_log
@@ -856,9 +859,9 @@ strata:terracotta_stairs;Escalier de terre cuite;1;taille;;strata:terracotta_sta
 strata:terracotta_stairs;Escalier de terre cuite;4;fabrication;;strata:terracotta_stairs;6 strata:terracotta;oui;0,5;0;1,5 strata:terracotta
 strata:terracotta_wall;Muret de terre cuite;1;taille;;strata:terracotta_wall_from_terracotta;1 strata:terracotta;non;2;0;1 strata:terracotta
 strata:terracotta_wall;Muret de terre cuite;6;fabrication;;strata:terracotta_wall;6 strata:terracotta;oui;0,33;0;1 strata:terracotta
-strata:top_hat;Haut-de-forme;1;station;strata:loom;strata:top_hat;5 strata:cloth + 1 strata:leather;oui;15;0;1 strata:dirt + 17 strata:plant_fiber
+strata:top_hat;Haut-de-forme;1;station;strata:loom;strata:top_hat;5 strata:cloth + 1 strata:leather;oui;15;0;1 strata:dirt + 19 strata:plant_fiber
 strata:torch;Torche;4;fabrication;;strata:torch;1 strata:charcoal (ou 1 autres) + 1 strata:stick;oui;0,83;2,5;0,32 strata:jungle_log
-strata:training_dummy;Mannequin d'entraînement;1;fabrication;;strata:training_dummy;3 strata:cloth + 1 strata:wool + 1 strata:stick;oui;10,75;0;0,12 strata:jungle_log + 13 strata:plant_fiber
+strata:training_dummy;Mannequin d'entraînement;1;fabrication;;strata:training_dummy;3 strata:cloth + 1 strata:wool + 1 strata:stick;oui;10,75;0;0,12 strata:jungle_log + 15 strata:plant_fiber
 strata:verdigris_rock;Roche vert-de-gris;1;fabrication;;strata:verdigris_rock_from_verdigris_rock_slab;2 strata:verdigris_rock_slab;non;2,67;0;1 strata:verdigris_rock
 strata:verdigris_rock_bricks;Briques de roche vert-de-gris;1;fabrication;;strata:verdigris_rock_bricks_from_verdigris_rock_bricks_slab;2 strata:verdigris_rock_bricks_slab;non;3,67;0;1 strata:verdigris_rock
 strata:verdigris_rock_bricks;Briques de roche vert-de-gris;1;taille;;strata:verdigris_rock_bricks_from_polished_verdigris_rock;1 strata:polished_verdigris_rock;non;2,5;0;1 strata:verdigris_rock
@@ -881,17 +884,17 @@ strata:verdigris_rock_stairs;Escalier de roche vert-de-gris;1;taille;;strata:ver
 strata:verdigris_rock_stairs;Escalier de roche vert-de-gris;4;fabrication;;strata:verdigris_rock_stairs;6 strata:verdigris_rock;oui;0,5;0;1,5 strata:verdigris_rock
 strata:verdigris_rock_wall;Muret de roche vert-de-gris;1;taille;;strata:verdigris_rock_wall_from_verdigris_rock;1 strata:verdigris_rock;non;2;0;1 strata:verdigris_rock
 strata:verdigris_rock_wall;Muret de roche vert-de-gris;6;fabrication;;strata:verdigris_rock_wall;6 strata:verdigris_rock;oui;0,33;0;1 strata:verdigris_rock
-strata:vial_belt;Ceinture à fioles;1;station;strata:jeweller;strata:vial_belt;3 strata:leather + 1 strata:iron_ingot;oui;11,52;2;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 6 strata:plant_fiber
+strata:vial_belt;Ceinture à fioles;1;station;strata:jeweller;strata:vial_belt;3 strata:leather + 1 strata:iron_ingot;oui;11,52;2;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 12 strata:plant_fiber
 strata:void_upgrade;Amélioration de destruction;1;fabrication;;strata:void_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:obsidian;oui;6,07;8;3,2 strata:iron_ore + 1,93 strata:jungle_log + 1 strata:obsidian
 strata:waistcoat;Gilet;1;station;strata:loom;strata:waistcoat;5 strata:cloth + 2 strata:plant_fiber;oui;12;0;17 strata:plant_fiber
 strata:water_bottle;Bouteille d'eau;1;cuisson;;strata:water_bottle;1 strata:salt_water_bottle;non;3,83;20;0,33 strata:jungle_log + 1 strata:sand
 strata:water_bottle;Bouteille d'eau;1;remplissage;;strata:water_bottle;1 strata:glass_bottle;oui;3,25;10;0,17 strata:jungle_log + 1 strata:sand
 strata:water_bucket;Seau d'eau;1;remplissage;;strata:water_bucket;1 strata:bucket;oui;5,55;6;2,4 strata:iron_ore + 0,7 strata:jungle_log
-strata:waterskin;Gourde en cuir;1;fabrication;;strata:waterskin;1 strata:plant_fiber + 3 strata:leather;oui;11;0;3 strata:dirt + 7 strata:plant_fiber
-strata:waterskin_of_salt_water;Gourde d'eau salée;1;remplissage;;strata:waterskin_of_salt_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 7 strata:plant_fiber
-strata:waterskin_of_water;Gourde d'eau;1;remplissage;;strata:waterskin_of_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 7 strata:plant_fiber
-strata:white_banner;Bannière blanche;1;fabrication;;strata:white_banner;6 strata:white_wool + 1 strata:stick;oui;17,75;0;0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:white_carpet;Tapis blanc;3;fabrication;;strata:white_carpet;2 strata:white_wool;oui;2,33;0;2,67 strata:plant_fiber
+strata:waterskin;Gourde en cuir;1;fabrication;;strata:waterskin;1 strata:plant_fiber + 3 strata:leather;oui;11;0;3 strata:dirt + 13 strata:plant_fiber
+strata:waterskin_of_salt_water;Gourde d'eau salée;1;remplissage;;strata:waterskin_of_salt_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 13 strata:plant_fiber
+strata:waterskin_of_water;Gourde d'eau;1;remplissage;;strata:waterskin_of_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 13 strata:plant_fiber
+strata:white_banner;Bannière blanche;1;fabrication;;strata:white_banner;6 strata:white_wool + 1 strata:stick;oui;17,75;0;0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:white_carpet;Tapis blanc;3;fabrication;;strata:white_carpet;2 strata:white_wool;oui;2,33;0;4 strata:plant_fiber
 strata:white_concrete;Béton blanc;1;au contact de l'eau;;strata:white_concrete;1 strata:white_concrete_powder;oui;2,5;0;0,12 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
 strata:white_concrete;Béton blanc;1;fabrication;;strata:white_concrete_from_white_concrete_slab;2 strata:white_concrete_slab;non;5,17;0;0,12 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
 strata:white_concrete_powder;Poudre de béton blanc;8;fabrication;;strata:dyed_white_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:white_dye;oui;0,5;0;0,12 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand
@@ -911,20 +914,21 @@ strata:white_terracotta_stairs;Escalier de terre cuite blanche;1;taille;;strata:
 strata:white_terracotta_stairs;Escalier de terre cuite blanche;4;fabrication;;strata:white_terracotta_stairs;6 strata:white_terracotta;oui;0,5;0;1,5 strata:white_terracotta
 strata:white_terracotta_wall;Muret de terre cuite blanche;1;taille;;strata:white_terracotta_wall_from_white_terracotta;1 strata:white_terracotta;non;2;0;1 strata:white_terracotta
 strata:white_terracotta_wall;Muret de terre cuite blanche;6;fabrication;;strata:white_terracotta_wall;6 strata:white_terracotta;oui;0,33;0;1 strata:white_terracotta
-strata:white_wool;Laine blanche;4;fabrication;;strata:white_wool;4 strata:wool;oui;2,5;0;4 strata:plant_fiber
-strata:white_wool;Laine blanche;8;fabrication;;strata:dyed_white_wool;8 strata:black_wool (ou 15 autres) + 1 strata:white_dye;non;3;0;0,12 strata:daisy + 4 strata:plant_fiber
+strata:white_wool;Laine blanche;4;fabrication;;strata:white_wool;4 strata:wool;oui;2,5;0;6 strata:plant_fiber
+strata:white_wool;Laine blanche;8;fabrication;;strata:dyed_white_wool;8 strata:black_wool (ou 15 autres) + 1 strata:white_dye;non;3;0;0,12 strata:daisy + 6 strata:plant_fiber
 strata:wooden_axe;Hache en bois;1;fabrication;;strata:wooden_axe;3 strata:acacia_planks (ou 4 autres) + 2 strata:stick;oui;5;0;1 strata:jungle_log
 strata:wooden_hoe;Houe en bois;1;fabrication;;strata:wooden_hoe;2 strata:acacia_planks (ou 4 autres) + 2 strata:stick;oui;4,5;0;0,75 strata:jungle_log
 strata:wooden_pickaxe;Pioche en bois;1;fabrication;;strata:wooden_pickaxe;3 strata:acacia_planks (ou 4 autres) + 2 strata:stick;oui;5;0;1 strata:jungle_log
 strata:wooden_shovel;Pelle en bois;1;fabrication;;strata:wooden_shovel;1 strata:acacia_planks (ou 4 autres) + 2 strata:stick;oui;4;0;0,5 strata:jungle_log
 strata:wooden_sword;Épée en bois;1;fabrication;;strata:wooden_sword;2 strata:acacia_planks (ou 4 autres) + 1 strata:stick;oui;3,75;0;0,62 strata:jungle_log
-strata:wool;Laine;1;station;strata:loom;strata:wool;4 strata:plant_fiber;oui;2;0;4 strata:plant_fiber
-strata:wool_cloak;Cape de laine;1;station;strata:loom;strata:wool_cloak;4 strata:wool + 2 strata:plant_fiber;oui;10;0;18 strata:plant_fiber
-strata:wool_sweater;Pull en laine;1;station;strata:loom;strata:wool_sweater;6 strata:wool;oui;14;0;24 strata:plant_fiber
-strata:writable_book;Livre et plume;1;fabrication;;strata:writable_book;1 strata:book + 1 strata:stick + 1 strata:charcoal (ou 1 autres);oui;10,33;10;1 strata:dirt + 1,29 strata:jungle_log + 5 strata:plant_fiber
-strata:written_book;Livre écrit;1;signature;;strata:written_book;1 strata:writable_book;oui;12,33;10;1 strata:dirt + 1,29 strata:jungle_log + 5 strata:plant_fiber
-strata:yellow_banner;Bannière jaune;1;fabrication;;strata:yellow_banner;6 strata:yellow_wool + 1 strata:stick;oui;20,75;0;0,75 strata:dandelion + 0,12 strata:jungle_log + 24 strata:plant_fiber
-strata:yellow_carpet;Tapis jaune;3;fabrication;;strata:yellow_carpet;2 strata:yellow_wool;oui;2,67;0;0,08 strata:dandelion + 2,67 strata:plant_fiber
+strata:wool;Laine;1;station;strata:loom;strata:wool;6 strata:plant_fiber;oui;2;0;6 strata:plant_fiber
+strata:wool;Laine;1;station;strata:loom;strata:wool_from_fleece;1 strata:black_wool (ou 15 autres);non;4,5;0;6 strata:plant_fiber
+strata:wool_cloak;Cape de laine;1;station;strata:loom;strata:wool_cloak;4 strata:wool + 2 strata:plant_fiber;oui;10;0;26 strata:plant_fiber
+strata:wool_sweater;Pull en laine;1;station;strata:loom;strata:wool_sweater;6 strata:wool;oui;14;0;36 strata:plant_fiber
+strata:writable_book;Livre et plume;1;fabrication;;strata:writable_book;1 strata:book + 1 strata:stick + 1 strata:charcoal (ou 1 autres);oui;10,33;10;1 strata:dirt + 1,29 strata:jungle_log + 7 strata:plant_fiber
+strata:written_book;Livre écrit;1;signature;;strata:written_book;1 strata:writable_book;oui;12,33;10;1 strata:dirt + 1,29 strata:jungle_log + 7 strata:plant_fiber
+strata:yellow_banner;Bannière jaune;1;fabrication;;strata:yellow_banner;6 strata:yellow_wool + 1 strata:stick;oui;20,75;0;0,75 strata:dandelion + 0,12 strata:jungle_log + 36 strata:plant_fiber
+strata:yellow_carpet;Tapis jaune;3;fabrication;;strata:yellow_carpet;2 strata:yellow_wool;oui;2,67;0;0,08 strata:dandelion + 4 strata:plant_fiber
 strata:yellow_concrete;Béton jaune;1;au contact de l'eau;;strata:yellow_concrete;1 strata:yellow_concrete_powder;oui;2,5;0;0,12 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:yellow_concrete;Béton jaune;1;fabrication;;strata:yellow_concrete_from_yellow_concrete_slab;2 strata:yellow_concrete_slab;non;5,17;0;0,12 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
 strata:yellow_concrete_powder;Poudre de béton jaune;8;fabrication;;strata:dyed_yellow_concrete_powder;4 strata:red_sand (ou 1 autres) + 4 strata:gravel + 1 strata:yellow_dye;oui;0,5;0;0,12 strata:dandelion + 0,5 strata:gravel + 0,5 strata:sand
@@ -944,4 +948,4 @@ strata:yellow_terracotta_stairs;Escalier de terre cuite jaune;1;taille;;strata:y
 strata:yellow_terracotta_stairs;Escalier de terre cuite jaune;4;fabrication;;strata:yellow_terracotta_stairs;6 strata:yellow_terracotta;oui;0,5;0;1,5 strata:yellow_terracotta
 strata:yellow_terracotta_wall;Muret de terre cuite jaune;1;taille;;strata:yellow_terracotta_wall_from_yellow_terracotta;1 strata:yellow_terracotta;non;2;0;1 strata:yellow_terracotta
 strata:yellow_terracotta_wall;Muret de terre cuite jaune;6;fabrication;;strata:yellow_terracotta_wall;6 strata:yellow_terracotta;oui;0,33;0;1 strata:yellow_terracotta
-strata:yellow_wool;Laine jaune;8;fabrication;;strata:dyed_yellow_wool;8 strata:black_wool (ou 15 autres) + 1 strata:yellow_dye;oui;3;0;0,12 strata:dandelion + 4 strata:plant_fiber
+strata:yellow_wool;Laine jaune;8;fabrication;;strata:dyed_yellow_wool;8 strata:black_wool (ou 15 autres) + 1 strata:yellow_dye;oui;3;0;0,12 strata:dandelion + 6 strata:plant_fiber

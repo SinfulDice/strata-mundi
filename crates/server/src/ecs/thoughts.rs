@@ -14,6 +14,8 @@ pub struct Thoughts {
     pub paused: Vec<u64>,
     pub known: Vec<Known>,
     pub offence: Option<Offence>,
+    /// Its kin ran from someone: it runs from farther away until then.
+    pub alarmed_until: u64,
     /// Where it strolls around.
     pub home: Option<DVec3>,
     /// Tick of its last thought.

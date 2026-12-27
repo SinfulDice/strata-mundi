@@ -1,0 +1,8 @@
+// Its fleece comes with it, unless it was shorn.
+LootTable(pools: [
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:mutton", count: (1, 2), conditions: [Not(OnFire)]),
+        Item(item: "strata:cooked_mutton", count: (1, 2), conditions: [OnFire]),
+    ]),
+    Pool(conditions: [Not(Young)], entries: [Coat()]),
+])

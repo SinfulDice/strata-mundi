@@ -1,0 +1,51 @@
+//! Entities as the clients know them.
+
+use crate::Posture;
+use serde::{Deserialize, Serialize};
+use strata_core::content::{EntityTypeId, ItemId};
+
+/// An entity as the network names it: stable while it lives, never reused by another.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+pub struct NetEntity(pub u64);
+
+/// What a client needs to draw an entity other than its own player.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct EntityState {
+    pub id: NetEntity,
+    pub kind: EntityTypeId,
+    /// Bottom centre.
+    pub position: [f64; 3],
+    /// Radians, 0 = north (-Z).
+    pub yaw: f32,
+    /// What a dropped item shows.
+    pub item: Option<ItemId>,
+    pub posture: Posture,
+    /// Its size over that of its type (young ones are smaller).
+    pub scale: f32,
+    pub looks: Looks,
+}
+
+impl EntityState {
+    /// An entity of its usual size, on the ground.
+    pub fn new(id: NetEntity, kind: EntityTypeId, position: [f64; 3], yaw: f32) -> Self {
+        Self {
+            id,
+            kind,
+            position,
+            yaw,
+            item: None,
+            posture: Posture::Standing,
+            scale: 1.0,
+            looks: Looks::default(),
+        }
+    }
+}
+
+/// How one of a species looks beside its size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Looks {
+    /// Drawn with the model of its young.
+    pub young: bool,
+    /// The colour of its coat (index in `Coat::colors`), unless shorn.
+    pub coat: Option<u8>,
+}

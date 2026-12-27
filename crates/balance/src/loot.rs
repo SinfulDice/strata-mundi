@@ -35,7 +35,8 @@ fn pool_items(
             let item = match entry.drop {
                 LootDrop::Item(item) => item,
                 LootDrop::Itself => itself?,
-                LootDrop::Nothing => return None,
+                // Blocks have no coat.
+                LootDrop::Coat | LootDrop::Nothing => return None,
             };
             let count = f64::from(entry.count.0 + entry.count.1) / 2.0;
             let expected = rolls * weight / total * count;
@@ -54,5 +55,6 @@ fn holds(condition: &LootCondition, tool: Option<&ToolDef>) -> f64 {
         LootCondition::Tool(kind) => f64::from(u8::from(tool.is_some_and(|t| t.is(kind)))),
         LootCondition::Not(inner) => 1.0 - holds(inner, tool),
         LootCondition::Chance(chance) => f64::from(*chance),
+        LootCondition::Young | LootCondition::OnFire => 0.0,
     }
 }

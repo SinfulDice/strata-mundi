@@ -1,0 +1,41 @@
+// A sheep without its wool: pale down, a tawny face.
+Skin(
+    size: (64, 64),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'n': ("sheep_skin", 0),
+        's': ("sheep_skin", 1),
+        'p': ("pig_skin", 2),
+        'o': ("hoof", 0),
+        'h': ("hoof", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 7, 14), ramp: "sheep_face", pattern: Noise(cells: (6, 5), octaves: 2), edge: 0.12),
+        Cube(uv: (0, 21), size: (6, 6, 7), ramp: "sheep_face", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (7, 28), rows: [
+            "......",
+            "......",
+            "ke..ek",
+            "kk..kk",
+            "......",
+            "......",
+        ]),
+        Cube(uv: (44, 0), size: (4, 3, 2), ramp: "sheep_skin", pattern: Noise(cells: (3, 3), octaves: 1), edge: 0.1),
+        Drawing(at: (46, 2), rows: [
+            "....",
+            ".nn.",
+            "n..n",
+        ]),
+        Cube(uv: (26, 21), size: (3, 2, 1), ramp: "sheep_face", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (27, 22), rows: [
+            ".pp",
+        ]),
+        Cube(uv: (34, 21), size: (2, 4, 1), ramp: "sheep_face", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Cube(uv: (44, 8), size: (3, 12, 3), ramp: "sheep_face", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (44, 21), rows: [
+            "ohohohohohoh",
+            "ohohohohohoh",
+        ]),
+    ],
+)

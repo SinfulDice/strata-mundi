@@ -1,0 +1,10 @@
+// A pig eats nearly anything; meat is left out.
+Tag(items: [
+    "strata:apple",
+    "strata:baked_apple",
+    "strata:berries",
+    "strata:bread",
+    "strata:brown_mushroom",
+    "strata:red_mushroom",
+    "strata:roasted_mushroom",
+])

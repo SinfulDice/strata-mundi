@@ -116,6 +116,9 @@ pub struct CreatureSpawnDef {
     /// Farthest from the first one, in blocks.
     #[serde(default)]
     pub spread: u16,
+    /// Share of young ones, never the first of a group.
+    #[serde(default)]
+    pub young: f32,
     /// Nearest and farthest from the player, in blocks. New land only minds the nearest.
     pub distance: (f64, f64),
 }

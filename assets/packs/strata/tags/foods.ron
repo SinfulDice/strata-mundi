@@ -2,8 +2,14 @@
 Tag(items: [
     "strata:apple",
     "strata:baked_apple",
+    "strata:beef",
     "strata:berries",
     "strata:bread",
+    "strata:cooked_beef",
+    "strata:cooked_mutton",
+    "strata:cooked_porkchop",
     "strata:mushroom_stew",
+    "strata:mutton",
+    "strata:porkchop",
     "strata:roasted_mushroom",
 ])

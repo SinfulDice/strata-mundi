@@ -90,6 +90,8 @@ fn mistake_in_rule(def: &CreatureSpawnDef) -> Option<String> {
         )
     } else if def.group.0 == 0 || def.group.0 > def.group.1 || def.group.1 > MAX_GROUP {
         format!("group must go from the fewest to the most, 1 to {MAX_GROUP}")
+    } else if !(0.0..=1.0).contains(&def.young) {
+        "young must be a share from 0 to 1".to_owned()
     } else if def.spread > MAX_SPREAD || (def.group.1 > 1 && def.spread == 0) {
         format!("spread must be from 1 to {MAX_SPREAD} blocks for a group")
     } else if !(8.0..far).contains(&near) || !(8.0..=MAX_AWAY).contains(&far) {

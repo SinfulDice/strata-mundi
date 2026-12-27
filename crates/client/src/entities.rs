@@ -9,7 +9,7 @@ use glam::DVec3;
 use std::collections::HashMap;
 use strata_core::content::{Content, EntityTypeId, ItemId, RigId};
 use strata_core::physics::TICK;
-use strata_protocol::{EntityState, NetEntity};
+use strata_protocol::{EntityState, Looks, NetEntity};
 
 mod creatures;
 
@@ -46,6 +46,8 @@ struct Creature {
     rig: RigId,
     puppet: Puppet,
     outfit: Outfit,
+    /// Young or grown up, and its coat.
+    looks: Looks,
 }
 
 impl Creature {
@@ -54,6 +56,7 @@ impl Creature {
             rig,
             puppet: Puppet::new(id),
             outfit: Outfit::default(),
+            looks: Looks::default(),
         }
     }
 }
@@ -130,6 +133,7 @@ impl ClientEntities {
             entity.creature = rig.map(|rig| Creature::new(state.id, rig));
         }
         self.posed(state.id, state.posture, state.scale);
+        self.appears(state.id, state.looks, content);
     }
 
     fn spawn_as(&mut self, state: EntityState, glows: bool) {

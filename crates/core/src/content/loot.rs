@@ -1,18 +1,11 @@
-//! Loot tables (`loot_tables/<name>.ron`): what a broken block gives. A block without a
-//! table gives its own item.
+//! Loot tables (`loot_tables/<name>.ron`): what a broken block or a dead creature gives. A
+//! block without a table gives its own item; a creature, nothing.
 
-use super::registry::{ItemId, Registry};
-use super::{Item, ToolDef};
+use super::ToolDef;
+use super::registry::ItemId;
 use crate::id::Identifier;
-use crate::pack::{PackError, PackSet, Sourced};
 use crate::rng::Rng;
 use serde::Deserialize;
-use std::collections::BTreeMap;
-use std::path::Path;
-
-const MAX_ROLLS: u8 = 16;
-const MAX_COUNT: u16 = 1024;
-const MAX_XP: u32 = 10_000;
 
 /// A table as written in the pack: its pools are rolled one after the other.
 #[derive(Debug, Clone, Deserialize)]
@@ -67,6 +60,15 @@ pub enum EntryDef {
         #[serde(default)]
         conditions: Vec<LootCondition>,
     },
+    /// What the coat of the creature gives, in its colour; nothing once shorn.
+    Coat {
+        #[serde(default = "one_weight")]
+        weight: u32,
+        #[serde(default = "single")]
+        count: (u16, u16),
+        #[serde(default)]
+        conditions: Vec<LootCondition>,
+    },
     /// Nothing at all: its weight is the chance of an empty roll.
     Nothing {
         #[serde(default = "one_weight")]
@@ -83,6 +85,10 @@ pub enum LootCondition {
     Not(Box<LootCondition>),
     /// Holds with this probability, from 0 to 1.
     Chance(f32),
+    /// The creature was not grown up.
+    Young,
+    /// The creature was burning (its meat is cooked).
+    OnFire,
 }
 
 fn one_roll() -> u8 {
@@ -101,6 +107,7 @@ fn single() -> (u16, u16) {
 pub enum LootDrop {
     Item(ItemId),
     Itself,
+    Coat,
     Nothing,
 }
 
@@ -125,12 +132,16 @@ pub struct LootTable {
     pub experience: Option<LootXp>,
 }
 
-/// What the roll knows about the break.
-#[derive(Debug, Clone, Copy)]
+/// What the roll knows about the break, or the death.
+#[derive(Debug, Clone, Copy, Default)]
 pub struct LootContext<'a> {
     pub tool: Option<&'a ToolDef>,
     /// The broken block's item, for `Itself`.
     pub itself: Option<ItemId>,
+    /// What the creature's coat gives, for `Coat`.
+    pub coat: Option<ItemId>,
+    pub young: bool,
+    pub on_fire: bool,
 }
 
 impl LootCondition {
@@ -139,6 +150,8 @@ impl LootCondition {
             Self::Tool(kind) => context.tool.is_some_and(|tool| tool.is(kind)),
             Self::Not(inner) => !inner.holds(context, rng),
             Self::Chance(chance) => rng.unit() < *chance,
+            Self::Young => context.young,
+            Self::OnFire => context.on_fire,
         }
     }
 }
@@ -218,7 +231,7 @@ impl LootTable {
             .filter_map(|entry| match entry.drop {
                 LootDrop::Item(item) => Some(item),
                 LootDrop::Itself => itself,
-                LootDrop::Nothing => None,
+                LootDrop::Coat | LootDrop::Nothing => None,
             })
             .collect();
         items.sort();
@@ -248,139 +261,13 @@ impl LootPool {
         let item = match entry.drop {
             LootDrop::Item(item) => item,
             LootDrop::Itself => context.itself?,
+            LootDrop::Coat => context.coat?,
             LootDrop::Nothing => return None,
         };
         let (low, high) = entry.count;
         let span = u64::from(high - low) + 1;
         let count = low + (rng.next_u64() % span) as u16;
         (count > 0).then_some((item, count))
-    }
-}
-
-pub(super) fn load_loot_tables(
-    packs: &PackSet,
-    items: &Registry<ItemId, Item>,
-    errors: &mut Vec<PackError>,
-) -> BTreeMap<Identifier, LootTable> {
-    packs
-        .layered::<LootTableDef>("loot_tables", errors)
-        .into_iter()
-        .map(|(id, Sourced { value, source })| {
-            let pools = value
-                .pools
-                .into_iter()
-                .map(|pool| resolve_pool(pool, items, &source, errors))
-                .collect();
-            let experience = value.experience.filter(|xp| {
-                check_conditions(&xp.conditions, &source, errors);
-                let valid = xp.points.0 <= xp.points.1 && xp.points.1 <= MAX_XP;
-                if !valid {
-                    let message = format!("`points` must be (min, max) with min ≤ max ≤ {MAX_XP}");
-                    errors.push(PackError::invalid(&source, message));
-                }
-                valid
-            });
-            (id, LootTable { pools, experience })
-        })
-        .collect()
-}
-
-fn resolve_pool(
-    pool: PoolDef,
-    items: &Registry<ItemId, Item>,
-    source: &Path,
-    errors: &mut Vec<PackError>,
-) -> LootPool {
-    if pool.rolls > MAX_ROLLS {
-        errors.push(PackError::invalid(
-            source,
-            format!("`rolls` is {}, the maximum is {MAX_ROLLS}", pool.rolls),
-        ));
-    }
-    check_conditions(&pool.conditions, source, errors);
-    let entries = pool
-        .entries
-        .into_iter()
-        .filter_map(|entry| resolve_entry(entry, items, source, errors))
-        .collect();
-    LootPool {
-        rolls: pool.rolls.min(MAX_ROLLS),
-        conditions: pool.conditions,
-        entries,
-    }
-}
-
-fn resolve_entry(
-    entry: EntryDef,
-    items: &Registry<ItemId, Item>,
-    source: &Path,
-    errors: &mut Vec<PackError>,
-) -> Option<LootEntry> {
-    let (drop, weight, count, conditions) = match entry {
-        EntryDef::Item {
-            item,
-            weight,
-            count,
-            conditions,
-        } => {
-            let Some(key) = items.key(&item) else {
-                errors.push(PackError::invalid(source, format!("unknown item `{item}`")));
-                return None;
-            };
-            (LootDrop::Item(key), weight, count, conditions)
-        }
-        EntryDef::Itself {
-            weight,
-            count,
-            conditions,
-        } => (LootDrop::Itself, weight, count, conditions),
-        EntryDef::Nothing { weight } => (LootDrop::Nothing, weight, (0, 0), Vec::new()),
-    };
-    check_conditions(&conditions, source, errors);
-    let (low, high) = count;
-    if low > high || high > MAX_COUNT {
-        errors.push(PackError::invalid(
-            source,
-            format!("`count` must be (min, max) with min ≤ max ≤ {MAX_COUNT}"),
-        ));
-    }
-    let high = high.min(MAX_COUNT);
-    Some(LootEntry {
-        drop,
-        weight,
-        count: (low.min(high), high),
-        conditions,
-    })
-}
-
-fn check_conditions(conditions: &[LootCondition], source: &Path, errors: &mut Vec<PackError>) {
-    for condition in conditions {
-        match condition {
-            LootCondition::Chance(chance) if !(0.0..=1.0).contains(chance) => {
-                errors.push(PackError::invalid(
-                    source,
-                    "`Chance` must be between 0 and 1",
-                ));
-            }
-            LootCondition::Not(inner) => {
-                check_conditions(std::slice::from_ref(inner), source, errors);
-            }
-            _ => {}
-        }
-    }
-}
-
-/// Blocks naming a table no pack defines.
-pub(super) fn check_loot_names(
-    references: &[(Identifier, std::path::PathBuf)],
-    tables: &BTreeMap<Identifier, LootTable>,
-    errors: &mut Vec<PackError>,
-) {
-    for (table, source) in references {
-        if !tables.contains_key(table) {
-            let message = format!("unknown loot table `{table}`");
-            errors.push(PackError::invalid(source, message));
-        }
     }
 }
 

@@ -1,6 +1,10 @@
 entity-strata-cow = MOO COW
+entity-strata-sheep = FLOOF COW
+entity-strata-pig = OINKER
 entity-strata-zombie = BRAINZ GUY
 entity-strata-arrow = POINTY STIK
+
+creature-crowded = 2 MANY OF DEM HEER: NEEDZ MOAR ROOM.
 
 option-creature-distance = HOW FAR U SEE CRITTERZ
 option-creature-distance-help = HOW FAR (BLOKZ) U SEE AMINALS AN MONSTRZ. SHORTR = LESS WERK 4 COMPUTR.

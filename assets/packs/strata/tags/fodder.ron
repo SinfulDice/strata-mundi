@@ -1,0 +1,11 @@
+// What grazers come for: long grass, ferns and flowers. Hay and wheat will join them with
+// farming.
+Tag(items: [
+    "strata:tall_grass",
+    "strata:fern",
+    "strata:poppy",
+    "strata:dandelion",
+    "strata:cornflower",
+    "strata:lavender",
+    "strata:daisy",
+])

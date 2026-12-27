@@ -1,0 +1,8 @@
+// Times in seconds: a calf is grown up in twenty minutes, a day of play.
+Livestock(
+    species: "strata:cow",
+    eats: [Tag("strata:fodder")],
+    young: Some((rig: Some("strata:calf"), scale: (0.5, 0.7), grows: 1200, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 300, within: 10, most: 24, around: 24, xp: (1, 7))),
+    milk: Some((takes: "strata:bucket", gives: "strata:milk_bucket", every: 300)),
+)

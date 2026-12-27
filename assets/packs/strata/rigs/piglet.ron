@@ -1,0 +1,45 @@
+// A piglet, round. Drawn at half the size of a pig, hence the density.
+Rig(
+    skin: "strata:piglet",
+    texture_size: (64, 32),
+    animation: "strata:short_quadruped",
+    density: 8,
+    bones: [
+        (name: "root", pivot: (2.4, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 5, 0), cubes: [
+            (from: (-2.5, 3, -3), size: (5, 4, 6), uv: (0, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 6, -3), roles: ["head"], cubes: [
+            (from: (-2.5, 3.5, -7), size: (5, 5, 4), uv: (22, 0)),
+            (from: (-1.5, 4, -8), size: (3, 2, 1), uv: (40, 0)),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (2, 8, -5.5), rotation: (0, 0, -12), roles: ["ear"], cubes: [
+            (from: (1, 8, -6), size: (2, 2, 1), uv: (48, 0)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-2, 8, -5.5), rotation: (0, 0, 12), roles: ["ear"], mirror: true, phase: 0.2, cubes: [
+            (from: (-3, 8, -6), size: (2, 2, 1), uv: (48, 0), mirror: true),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 6, 3), rotation: (0, 0, 0), roles: ["tail"], cubes: [
+            (from: (-0.5, 5, 3), size: (1, 2, 1), uv: (54, 0)),
+        ]),
+        (name: "front_right_leg", parent: "root", pivot: (1.4, 3, -2.0), roles: ["leg", "front_leg"], cubes: [
+            (from: (0.4, 0, -3), size: (2, 3, 2), uv: (0, 10)),
+        ]),
+        (name: "front_left_leg", parent: "root", pivot: (-1.4, 3, -2.0), roles: ["leg", "front_leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-2.4, 0, -3), size: (2, 3, 2), uv: (0, 10), mirror: true),
+        ]),
+        (name: "back_right_leg", parent: "root", pivot: (1.4, 3, 2.0), roles: ["leg", "back_leg"], phase: 0.5, cubes: [
+            (from: (0.4, 0, 1), size: (2, 3, 2), uv: (0, 10)),
+        ]),
+        (name: "back_left_leg", parent: "root", pivot: (-1.4, 3, 2.0), roles: ["leg", "back_leg"], mirror: true, cubes: [
+            (from: (-2.4, 0, 1), size: (2, 3, 2), uv: (0, 10), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 8.5, -5)),
+        (point: Neck, bone: "head", at: (0, 5, -3)),
+        (point: Mouth, bone: "head", at: (0, 4, -8)),
+        (point: Back, bone: "body", at: (0, 7, 0)),
+        (point: Seat, bone: "body", at: (0, 7, 0)),
+    ],
+)

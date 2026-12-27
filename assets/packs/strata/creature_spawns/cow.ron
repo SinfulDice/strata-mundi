@@ -15,5 +15,6 @@ CreatureSpawn(
     hours: Day,
     group: (3, 5),
     spread: 6,
+    young: 0.15,
     distance: (24, 80),
 )

@@ -1,0 +1,14 @@
+// Two or three grunts through the nose.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-pig",
+    volume: 0.4,
+    pitch: (0.9, 1.1),
+    variants: 3,
+    duration: 0.55,
+    range: 20.0,
+    layers: [
+        Grains(count: (18, 28), spread: 0.35, length: (0.012, 0.03), color: Pink, filter: BandPass((hz: (190, 280), q: 5.0))),
+        Grains(count: (10, 16), spread: 0.35, length: (0.01, 0.02), color: Pink, filter: BandPass((hz: (700, 950), q: 3.0)), gain: 0.4),
+    ],
+)

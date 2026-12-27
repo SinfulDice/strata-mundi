@@ -1,0 +1,25 @@
+Sprite(
+    colors: {
+        'O': ("heart", 1),
+        'R': ("heart", 2),
+        'H': ("heart", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "..OOO....OOO....",
+        ".ORRRO..ORRRO...",
+        "ORHHRROORRRRRO..",
+        "ORHHRRRRRRRRRO..",
+        "ORRRRRRRRRRRRO..",
+        "ORRRRRRRRRRRRO..",
+        ".ORRRRRRRRRRO...",
+        "..ORRRRRRRRO....",
+        "...ORRRRRRO.....",
+        "....ORRRRO......",
+        ".....ORRO.......",
+        "......OO........",
+        "................",
+        "................",
+    ],
+)

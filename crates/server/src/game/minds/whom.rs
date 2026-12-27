@@ -60,7 +60,7 @@ impl Game {
         ranks.iter().position(|&rank| rank).unwrap_or(ranks.len()) as u8
     }
 
-    fn is_one(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
+    fn is_one(&self, me: &Me, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
         let bonds = self.bonds(mind, entity);
         match who {
             Who::Player => self.ecs.controls.get(entity).is_some(),
@@ -68,6 +68,11 @@ impl Game {
             Who::Prey => bonds.prey,
             Who::Fears => bonds.fear,
             Who::Kin => bonds.kin,
+            Who::Feeder => {
+                let held = (self.ecs.inventories.get(entity)).and_then(|i| i.selected_stack());
+                (self.livestock_of(me.entity).zip(held))
+                    .is_some_and(|(kind, held)| kind.eats.contains(&held.item))
+            }
             Who::Offender => self.resents(mind, thoughts, entity),
         }
     }
@@ -81,7 +86,7 @@ impl Game {
         whom: &[Who],
     ) -> Option<&'a Known> {
         self.pick(me, thoughts, |known| {
-            (whom.iter()).any(|&who| self.is_one(mind, thoughts, known.entity, who))
+            (whom.iter()).any(|&who| self.is_one(me, mind, thoughts, known.entity, who))
         })
     }
 
@@ -95,7 +100,7 @@ impl Game {
     ) -> Option<&'a Known> {
         self.pick(me, thoughts, |known| {
             self.may_attack(known.entity, self.resents(mind, thoughts, known.entity))
-                && (whom.iter()).any(|&who| self.is_one(mind, thoughts, known.entity, who))
+                && (whom.iter()).any(|&who| self.is_one(me, mind, thoughts, known.entity, who))
         })
     }
 

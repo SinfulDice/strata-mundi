@@ -1,0 +1,7 @@
+// Grass spreads again over the dirt that grazing or a shovel left bare, in a few minutes.
+Regrowth(
+    on: "strata:dirt",
+    becomes: "strata:grass_block",
+    beside: ["strata:grass_block"],
+    chance: 0.25,
+)

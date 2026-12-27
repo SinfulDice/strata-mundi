@@ -1,13 +1,14 @@
 //! Running from someone, or from what burns or drowns.
 
 use super::{Game, Me};
-use crate::ecs::{Aim, Known, MoveIntent, Peril, Plan, Travel};
+use crate::ecs::{Aim, Known, MoveIntent, Peril, Plan, Thoughts, Travel};
 use crate::game::terrain::WorldTerrain;
 use crate::loader::ColumnLoader;
 use glam::{DVec2, DVec3};
 use std::collections::{HashMap, VecDeque};
 use strata_core::content::{Breathes, Movement};
 use strata_core::coords::BlockPos;
+use strata_core::mind::{Brick, Mind, Who};
 use strata_core::path::Grid;
 
 /// How far around it a safe place is looked for, in blocks, and how often, in ticks.
@@ -22,7 +23,43 @@ const SIDES: [(i32, i32, i32); 4] = [(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1
 /// Without one, it runs this far from where it is.
 const ANYWHERE: f64 = 8.0;
 
+/// Kin warned run from farther away, this long, in ticks.
+const ALARM: u64 = 60;
+
 impl Game {
+    /// One that begins to run from who it fears warns its kin nearby, who may not have seen
+    /// anything yet.
+    pub(super) fn alarm(
+        &mut self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        chosen: Option<usize>,
+    ) {
+        let begun = chosen.and_then(|index| mind.behaviors.get(index));
+        let Some(Brick::Flee { whom, .. }) = begun.map(|(_, behavior)| &behavior.does) else {
+            return;
+        };
+        let feared = (whom.contains(&Who::Fears))
+            .then(|| self.nearest(me, mind, thoughts, &[Who::Fears]))
+            .flatten();
+        if let Some(&feared) = feared {
+            self.call_kin(me, thoughts, feared, mind.rally);
+            let near = |at: DVec3| me.away_from(at) <= mind.rally;
+            for &kin in &thoughts.kin {
+                let warned = self.ecs.bodies.get(kin).is_some_and(|b| near(b.position));
+                if let Some(theirs) = self.ecs.thoughts.get_mut(kin).filter(|_| warned) {
+                    theirs.alarmed_until = self.tick + ALARM;
+                    theirs.asleep = None;
+                }
+            }
+        }
+    }
+
+    pub(super) fn is_alarmed(&self, thoughts: &Thoughts) -> bool {
+        self.tick < thoughts.alarmed_until
+    }
+
     pub(super) fn flee(
         &mut self,
         me: &Me,

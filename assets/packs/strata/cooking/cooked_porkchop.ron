@@ -1,0 +1,1 @@
+Cooking(ingredient: Item("strata:porkchop"), result: Result(item: "strata:cooked_porkchop"), experience: 0.35, kind: "strata:food")

@@ -1,8 +1,8 @@
-// Provisional (v0.3): leather will be tanned from hides of animals in v0.4.
+// For who raises no cow: more work than a hide (provisional count, to balance).
 BenchRecipe(
     bench: "strata:tannery",
     ingredients: [
-        (Item("strata:plant_fiber"), 2),
+        (Item("strata:plant_fiber"), 4),
         (Item("strata:mud"), 1),
     ],
     result: Result(item: "strata:leather"),

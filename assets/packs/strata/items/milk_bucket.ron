@@ -1,0 +1,1 @@
+Item(texture: "strata:milk_bucket", max_stack: 1, category: Some("strata:food"), remainder: Some("strata:bucket"))

@@ -1,0 +1,282 @@
+//! Reading `livestock/`. A part that names nothing real is left out; the others stay.
+
+use super::{Breeding, Coat, CoatColor, Herds, Livestock, Milk, Young};
+use crate::content::{Dyes, EntityType, EntityTypeId, ItemId, Registry, RigId};
+use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
+use crate::id::Identifier;
+use crate::pack::{PackError, PackSet, Ranked};
+use crate::physics::TICK;
+use crate::rig::Rig;
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::path::Path;
+
+/// Times in seconds, as in every pack.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Livestock", deny_unknown_fields)]
+struct LivestockDef {
+    species: Identifier,
+    #[serde(default)]
+    eats: Vec<IngredientDef>,
+    #[serde(default)]
+    young: Option<YoungDef>,
+    #[serde(default)]
+    breeding: Option<BreedingDef>,
+    #[serde(default)]
+    coat: Option<CoatDef>,
+    #[serde(default)]
+    milk: Option<MilkDef>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Young", deny_unknown_fields)]
+struct YoungDef {
+    #[serde(default)]
+    rig: Option<Identifier>,
+    scale: (f32, f32),
+    grows: f32,
+    #[serde(default)]
+    meal: f32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Breeding", deny_unknown_fields)]
+struct BreedingDef {
+    ready: f32,
+    rests: f32,
+    within: f64,
+    most: u32,
+    around: f64,
+    #[serde(default)]
+    xp: (u32, u32),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Coat", deny_unknown_fields)]
+struct CoatDef {
+    rig: Identifier,
+    #[serde(default)]
+    young_rig: Option<Identifier>,
+    /// By dye.
+    colors: BTreeMap<Identifier, CoatColorDef>,
+    tool: Identifier,
+    count: (u16, u16),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Color", deny_unknown_fields)]
+struct CoatColorDef {
+    gives: Identifier,
+    #[serde(default)]
+    natural: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Milk", deny_unknown_fields)]
+struct MilkDef {
+    takes: Identifier,
+    gives: Identifier,
+    every: f32,
+}
+
+/// What livestock names.
+pub(crate) struct LivestockSources<'a> {
+    pub entities: &'a Registry<EntityTypeId, EntityType>,
+    pub rigs: &'a Registry<RigId, Rig>,
+    pub names: &'a Names<'a>,
+    pub dyes: &'a Dyes,
+    pub recipes: &'a Recipes,
+}
+
+pub(crate) fn load_livestock(
+    packs: &PackSet,
+    sources: &LivestockSources<'_>,
+    errors: &mut Vec<PackError>,
+) -> Herds {
+    let mut herds = Herds::new();
+    let check = |_: &Identifier, def: &LivestockDef| mistake(def).map_or(Ok(()), Err);
+    for Ranked { entry, .. } in packs.ranked_checked("livestock", check, errors) {
+        let kind = sources.entities.key(&entry.value.species);
+        let species = kind.and_then(|kind| Some((kind, sources.entities.get(kind)?)));
+        match species {
+            Some((kind, species)) if species.mob.is_some() => {
+                let livestock = resolve(entry.value, sources, (&entry.source, errors));
+                herds.insert(kind, livestock);
+            }
+            _ => {
+                let message = format!("`{}` is no creature", entry.value.species);
+                errors.push(PackError::invalid(&entry.source, message));
+            }
+        }
+    }
+    herds
+}
+
+fn mistake(def: &LivestockDef) -> Option<String> {
+    let lasting = |seconds: f32| (1.0..=86_400.0).contains(&seconds);
+    let size = |scale: f32| (0.1..=1.0).contains(&scale);
+    let away = |blocks: f64| (1.0..=64.0).contains(&blocks);
+    let young = |young: &YoungDef| {
+        let (born, grown) = young.scale;
+        let sizes = size(born) && size(grown) && born <= grown;
+        sizes && lasting(young.grows) && (0.0..=1.0).contains(&young.meal)
+    };
+    let breeding = |breeding: &BreedingDef| {
+        let times = lasting(breeding.ready) && lasting(breeding.rests);
+        times && away(breeding.within) && away(breeding.around) && breeding.xp.0 <= breeding.xp.1
+    };
+    let rules = [
+        (
+            def.young.as_ref().is_none_or(young),
+            "young: scale from the smallest to the largest, 0.1 to 1, grows from 1 to 86400 \
+             seconds, meal from 0 to 1",
+        ),
+        (
+            def.breeding.as_ref().is_none_or(breeding),
+            "breeding: ready and rests from 1 to 86400 seconds, within and around from 1 to 64 \
+             blocks, xp from the least to the most",
+        ),
+        (
+            def.breeding.is_none() || def.young.is_some() && !def.eats.is_empty(),
+            "breeding: what it `eats` and its `young` must be said",
+        ),
+        (
+            (def.coat.as_ref()).is_none_or(|coat| {
+                let natural = coat.colors.values().any(|color| color.natural > 0);
+                natural && coat.count.0 >= 1 && coat.count.0 <= coat.count.1 && coat.count.1 <= 64
+            }),
+            "coat: some `natural` colour, count from the least to the most, 1 to 64",
+        ),
+        (
+            def.milk.as_ref().is_none_or(|milk| lasting(milk.every)),
+            "milk: every from 1 to 86400 seconds",
+        ),
+    ];
+    let wrong = rules.into_iter().find(|(right, _)| !right);
+    wrong.map(|(_, rule)| rule.to_owned())
+}
+
+fn ticks(seconds: f32) -> u32 {
+    (f64::from(seconds) / TICK).round() as u32
+}
+
+fn resolve(
+    def: LivestockDef,
+    sources: &LivestockSources<'_>,
+    (source, errors): (&Path, &mut Vec<PackError>),
+) -> Livestock {
+    let foods = (def.eats.into_iter())
+        .filter_map(|food| ingredient(food, sources.names, source, errors))
+        .flat_map(|food| food.items().to_vec())
+        .collect();
+    let mut told = |message: String| errors.push(PackError::invalid(source, message));
+    let milk = def.milk.and_then(|milk| {
+        Some(Milk {
+            takes: item(&milk.takes, sources, &mut told)?,
+            gives: item(&milk.gives, sources, &mut told)?,
+            every: ticks(milk.every),
+        })
+    });
+    Livestock {
+        eats: foods,
+        young: def.young.map(|young| Young {
+            rig: (young.rig).and_then(|rig| {
+                let found = sources.rigs.key(&rig);
+                if found.is_none() {
+                    told(format!("unknown rig `{rig}`"));
+                }
+                found
+            }),
+            scale: young.scale,
+            grows: ticks(young.grows),
+            meal: young.meal,
+        }),
+        breeding: def.breeding.map(|breeding| Breeding {
+            ready: ticks(breeding.ready),
+            rests: ticks(breeding.rests),
+            within: breeding.within,
+            most: breeding.most,
+            around: breeding.around,
+            xp: breeding.xp,
+        }),
+        coat: def.coat.and_then(|def| coat(def, sources, &mut told)),
+        milk,
+    }
+}
+
+fn item(
+    id: &Identifier,
+    sources: &LivestockSources<'_>,
+    told: &mut impl FnMut(String),
+) -> Option<ItemId> {
+    let found = sources.names.items.key(id);
+    if found.is_none() {
+        told(format!("unknown item `{id}`"));
+    }
+    found
+}
+
+fn coat(
+    def: CoatDef,
+    sources: &LivestockSources<'_>,
+    told: &mut impl FnMut(String),
+) -> Option<Coat> {
+    for rig in [Some(&def.rig), def.young_rig.as_ref()]
+        .into_iter()
+        .flatten()
+    {
+        if sources.rigs.key(rig).is_none() {
+            told(format!("unknown rig `{rig}`"));
+        }
+    }
+    for dye in def
+        .colors
+        .keys()
+        .filter(|dye| sources.dyes.get(dye).is_none())
+    {
+        told(format!("unknown dye `{dye}`"));
+    }
+    let colors: Vec<CoatColor> = (sources.dyes.iter())
+        .filter_map(|dye| {
+            let color = def.colors.get(&dye.id)?;
+            let [red, green, blue, _] = dye.color.0;
+            Some(CoatColor {
+                dye: dye.id.clone(),
+                dye_item: sources.names.items.key(&dye.item)?,
+                color: [red, green, blue],
+                gives: item(&color.gives, sources, told)?,
+                natural: color.natural,
+            })
+        })
+        .collect();
+    let mut coat = Coat {
+        rig: def.rig,
+        young_rig: def.young_rig,
+        colors,
+        tool: def.tool,
+        count: def.count,
+        mixes: BTreeMap::new(),
+    };
+    coat.mixes = mixes(&coat, sources.recipes);
+    (!coat.colors.is_empty()).then_some(coat)
+}
+
+/// The recipes of two dyes that make a third.
+fn mixes(coat: &Coat, recipes: &Recipes) -> BTreeMap<(u8, u8), u8> {
+    let dye = |ingredient: &Ingredient| match ingredient.items() {
+        &[item] => coat.dyed_by(item),
+        _ => None,
+    };
+    (recipes.iter())
+        .filter_map(|(_, _, recipe)| {
+            let RecipeShape::Shapeless(both) = &recipe.shape else {
+                return None;
+            };
+            let [a, b] = both.as_slice() else {
+                return None;
+            };
+            let (a, b) = (dye(a)?, dye(b)?);
+            Some(((a.min(b), a.max(b)), coat.dyed_by(recipe.result)?))
+        })
+        .collect()
+}

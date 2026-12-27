@@ -49,7 +49,10 @@
     locked: false,
     commands_used: true,
     away_death: Drop,
+    creature_spawning: true,
     monsters: true,
+    wild_danger: 100,
+    creatures_change_blocks: true,
     item_lifetime: None,
     discovery: (
         stats: true,

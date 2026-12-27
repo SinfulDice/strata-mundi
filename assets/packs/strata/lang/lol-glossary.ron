@@ -257,4 +257,13 @@
     "Chiseled": "FANCY",
     "Cracked": "BROKED",
     "Mossy": "FUZZY GREEN",
+    "Cow": "MOO COW",
+    "Sheep": "FLOOF COW",
+    "Pig": "OINKER",
+    "Beef": "MOO",
+    "Mutton": "FLOOF COW",
+    "Porkchop": "OINK",
+    "Milk": "MILKZ",
+    "Raw": "NOT COOKD",
+    "Cooked": "COOKD",
 }

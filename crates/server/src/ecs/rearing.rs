@@ -1,0 +1,28 @@
+use super::Entity;
+
+/// What raising a creature changes in it. Times are ages of the creature: they stand still
+/// while it sleeps in the save.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct Rearing {
+    /// Young until then; nothing once grown up.
+    pub grown_at: Option<u32>,
+    pub rests_until: u32,
+    /// Fed, it looks for a mate until then.
+    pub loves_until: u32,
+    pub milked_until: u32,
+    /// Index of its colour (`Coat::colors`).
+    pub coat: Option<u8>,
+    pub shorn: bool,
+    /// The player fed it: the young to come is their doing.
+    pub by_hand: bool,
+    /// Another that looks for a mate, near enough.
+    pub mate: Option<Entity>,
+    /// A meal would be of some use, when last looked at.
+    pub hungry: bool,
+}
+
+impl Rearing {
+    pub fn is_young(&self) -> bool {
+        self.grown_at.is_some()
+    }
+}

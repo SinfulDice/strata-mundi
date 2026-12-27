@@ -1,0 +1,15 @@
+// The blades close twice through the wool.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-shear",
+    volume: 0.4,
+    pitch: (0.9, 1.1),
+    variants: 2,
+    duration: 0.5,
+    range: 16.0,
+    layers: [
+        Modes(modes: [(hz: (2300, 2700), decay: (0.03, 0.05), gain: 0.5), (hz: (3900, 4500), decay: (0.02, 0.04), gain: 0.35)]),
+        Modes(modes: [(hz: (2100, 2500), decay: (0.03, 0.05), gain: 0.5)], delay: (0.18, 0.22)),
+        Noise(color: Pink, filter: BandPass((hz: (1800, 2600))), envelope: (attack: 0.03, hold: (0.12, 0.18), decay: (0.1, 0.14)), gain: 0.5),
+    ],
+)

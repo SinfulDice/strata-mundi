@@ -1,0 +1,2 @@
+// Fresh from the cow: it feeds a little and quenches the thirst.
+Consume(food: 2.0, saturation: 1.2, thirst: 6.0, leaves: Some("strata:bucket"), sound: Some("strata:drink"))

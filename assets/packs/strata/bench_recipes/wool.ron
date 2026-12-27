@@ -1,8 +1,8 @@
-// Provisional until sheep come (v0.4), like leather.
+// For who has no sheep: longer than shearing (provisional count, to balance).
 BenchRecipe(
     bench: "strata:loom",
     ingredients: [
-        (Item("strata:plant_fiber"), 4),
+        (Item("strata:plant_fiber"), 6),
     ],
     result: Result(item: "strata:wool"),
 )

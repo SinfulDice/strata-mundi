@@ -1,9 +1,11 @@
+use super::Rearing;
 use crate::game::Detail;
-use crate::save::SavedData;
+use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
 use strata_core::id::Identifier;
-use strata_protocol::Posture;
+use strata_core::survival::engine;
+use strata_protocol::{Looks, Posture};
 
 /// A living creature: its species and what is its own. Where it is and what it withstands
 /// are in the `Body`, `Health` and `StatusEffects` of the same entity.
@@ -33,6 +35,7 @@ pub struct Mob {
     pub struck: Option<u64>,
     /// Kept with it in the save, whoever reads it: its owner, its name…
     pub data: SavedData,
+    pub rearing: Rearing,
     pub detail: Detail,
     /// Where it was and how fast when it last came to rest: as long as nothing stirs it,
     /// its body needs no physics.
@@ -57,6 +60,10 @@ impl Mob {
         };
         self.data.0.keys().any(kept)
     }
+
+    pub fn keep(&mut self) {
+        (self.data.0).insert(engine("persistent"), SavedValue::Int(1));
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +83,7 @@ pub struct Shown {
     pub look: Option<[f32; 2]>,
     pub posture: Posture,
     pub scale: f32,
+    pub looks: Looks,
 }
 
 /// What a creature wants for the ticks to come, until its mind changes it. The physics

@@ -1,0 +1,16 @@
+// A cow lowing: a deep hum that opens, then falls.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-cow",
+    volume: 0.4,
+    pitch: (0.9, 1.1),
+    variants: 3,
+    duration: 1.4,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (118, 136), q: 14.0, sweep: 0.82)), envelope: (attack: 0.18, hold: (0.5, 0.8), decay: (0.5, 0.7)), gain: 1.0),
+        Noise(color: Pink, filter: BandPass((hz: (236, 272), q: 14.0, sweep: 0.82)), envelope: (attack: 0.22, hold: (0.5, 0.8), decay: (0.4, 0.6)), gain: 0.8),
+        Noise(color: Pink, filter: BandPass((hz: (354, 408), q: 12.0, sweep: 0.82)), envelope: (attack: 0.25, hold: (0.4, 0.7), decay: (0.3, 0.5)), gain: 0.5),
+        Noise(color: Pink, filter: BandPass((hz: (560, 660), q: 4.0, sweep: 0.8)), envelope: (attack: 0.3, hold: (0.3, 0.5), decay: (0.3, 0.4)), gain: 0.2),
+    ],
+)

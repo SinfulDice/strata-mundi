@@ -3,24 +3,31 @@
 //! what changed is told to the client. They sleep in the save with their column
 //! (`keeping`).
 
+mod births;
+mod care;
 mod crowd;
 mod debug;
 mod detail;
 mod keeping;
 mod life;
 mod motion;
+mod pasture;
 mod paths;
+mod rearing;
+mod remains;
 mod reports;
 mod travel;
 mod trip;
 
+pub(in crate::game) use births::Meal;
 pub use debug::Watch;
 pub use detail::Detail;
 pub use motion::mob_movement;
+pub use pasture::Pasture;
 pub use paths::Paths;
 
 use super::Game;
-use crate::ecs::{Entity, Mob, MoveIntent, Thoughts};
+use crate::ecs::{Entity, Mob, MoveIntent, Rearing, Thoughts};
 use crate::loader::{ColumnLoader, Zone};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
@@ -49,6 +56,8 @@ impl Game {
         let species = self.rules.entity(kind)?;
         let (def, stature) = (species.mob?, species.stature()?);
         let entity = self.ecs.entities.spawn();
+        let coat = (self.rules.husbandry.livestock(kind)).and_then(|kind| kind.coat.as_ref());
+        let coat = coat.map(|coat| coat.natural(&mut self.chance(entity, 14)));
         let mob = Mob {
             kind,
             yaw,
@@ -63,6 +72,10 @@ impl Game {
             posture: Posture::Standing,
             struck: None,
             data: Default::default(),
+            rearing: Rearing {
+                coat,
+                ..Rearing::default()
+            },
             detail: Detail::Full,
             rest: None,
             dormant: false,
@@ -120,6 +133,7 @@ impl Game {
         self.minds_tick(loader);
         let mut changes = self.travel_tick(loader);
         self.bites_tick(loader, &mut changes);
+        self.pasture_tick(loader, &mut changes);
         let terrain = super::terrain::WorldTerrain::new(loader, &self.rules, self.border);
         let loaded = |space: &Aabb| terrain.loaded_around(space);
         let since = std::mem::replace(&mut self.stirred, loader.changes.count());
@@ -130,6 +144,7 @@ impl Game {
         self.mob_noises();
         self.part_crowds();
         self.mobs_life(loader);
+        self.rearing_tick();
         self.report_mobs(loader);
         self.report_watched();
         changes
@@ -148,3 +163,10 @@ fn zone_around(space: &Aabb) -> Zone {
         max: corner(space.max + 1.0),
     }
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod land_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod raise_tests;

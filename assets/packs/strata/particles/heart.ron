@@ -1,0 +1,10 @@
+// Over a creature that looks for a mate, and at a birth.
+Particle(
+    texture: Some("strata:heart"),
+    lifetime: (0.8, 1.4),
+    size: (0.16, 0.26),
+    gravity: -1.2,
+    speed: 0.7,
+    drag: 0.2,
+    collides: false,
+)

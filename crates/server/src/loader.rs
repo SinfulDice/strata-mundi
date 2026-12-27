@@ -195,6 +195,14 @@ impl ColumnLoader {
         self.modified.contains(&pos) || self.store.has(pos)
     }
 
+    /// The loaded columns where something was changed, in the same order in the same world.
+    pub fn changed_columns(&mut self) -> Vec<ColumnPos> {
+        let mut changed: Vec<ColumnPos> = self.columns.keys().copied().collect();
+        changed.retain(|&pos| self.is_changed(pos));
+        changed.sort_unstable_by_key(|pos| (pos.x, pos.z));
+        changed
+    }
+
     /// The columns loaded (generated or read) since the last call.
     pub fn take_arrived(&mut self) -> Vec<ColumnPos> {
         std::mem::take(&mut self.arrived)

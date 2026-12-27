@@ -1,0 +1,36 @@
+// A piglet, pink all over.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'n': ("pig_snout", 0),
+        's': ("pig_snout", 1),
+        'o': ("hoof", 1),
+        'h': ("hoof", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (5, 4, 6), ramp: "pig_skin", pattern: Noise(cells: (5, 6), octaves: 2), edge: 0.12),
+        Cube(uv: (22, 0), size: (5, 5, 4), ramp: "pig_skin", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (26, 4), rows: [
+            ".....",
+            ".....",
+            "ke.ek",
+            "kk.kk",
+            ".....",
+        ]),
+        Cube(uv: (40, 0), size: (3, 2, 1), ramp: "pig_snout", pattern: Noise(cells: (3, 3), octaves: 1), edge: 0.1),
+        Drawing(at: (41, 1), rows: [
+            "n.n",
+        ]),
+        Cube(uv: (48, 0), size: (2, 2, 1), ramp: "pig_skin", pattern: Noise(cells: (4, 4), octaves: 1), edge: 0.15),
+        Drawing(at: (49, 1), rows: [
+            "s",
+        ]),
+        Cube(uv: (54, 0), size: (1, 2, 1), ramp: "pig_snout", pattern: Noise(cells: (3, 3), octaves: 1), edge: 0.1),
+        Cube(uv: (0, 10), size: (2, 3, 2), ramp: "pig_skin", pattern: Noise(cells: (4, 4), octaves: 1), edge: 0.12),
+        Drawing(at: (0, 14), rows: [
+            "ohohohoh",
+        ]),
+    ],
+)

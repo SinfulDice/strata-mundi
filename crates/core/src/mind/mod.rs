@@ -116,7 +116,9 @@ impl Mind {
 
     /// Whether it looks for the player at all.
     pub fn notices_player(&self) -> bool {
-        self.is_about(Who::Player) || self.is_about_bonds(&self.player)
+        self.is_about(Who::Player)
+            || self.is_about(Who::Feeder)
+            || self.is_about_bonds(&self.player)
     }
 
     /// Whether it looks for a creature of species `kind`.
@@ -131,7 +133,8 @@ impl Mind {
 
     /// Whether some behaviour is among its kin.
     pub fn is_social(&self) -> bool {
-        (self.behaviors.iter()).any(|(_, behavior)| behavior.does.is_social())
+        let warns = self.rally > 0.0 && self.is_about(Who::Fears);
+        warns || (self.behaviors.iter()).any(|(_, behavior)| behavior.does.is_social())
     }
 
     fn is_about_bonds(&self, bonds: &Bonds) -> bool {

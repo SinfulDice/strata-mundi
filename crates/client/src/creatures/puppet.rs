@@ -152,6 +152,14 @@ impl Puppet {
                 }
                 self.flash = FLASH;
             }
+            // Seen by their sounds and particles only.
+            EntityAction::Eat
+            | EntityAction::Love
+            | EntityAction::Born
+            | EntityAction::Shear
+            | EntityAction::Milk
+            | EntityAction::Dye
+            | EntityAction::Murmur => {}
             EntityAction::Die if self.is_dying() => {}
             EntityAction::Die => {
                 self.flash = FLASH;

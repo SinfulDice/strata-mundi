@@ -1,0 +1,45 @@
+// A calf: a big head on long legs. Drawn at half the size of a cow, hence the density.
+Rig(
+    skin: "strata:calf",
+    texture_size: (64, 32),
+    animation: "strata:quadruped",
+    density: 8,
+    bones: [
+        (name: "root", pivot: (2.8, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 9, 0), cubes: [
+            (from: (-3, 6, -4), size: (6, 5, 8), uv: (0, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 10, -4), roles: ["head"], cubes: [
+            (from: (-3, 8, -8), size: (6, 5, 4), uv: (28, 0)),
+            (from: (-2, 8, -9), size: (4, 3, 1), uv: (48, 0)),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (3, 11.5, -5.5), rotation: (0, 0, -10), roles: ["ear"], cubes: [
+            (from: (3, 11, -6), size: (2, 1, 1), uv: (48, 4)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-3, 11.5, -5.5), rotation: (0, 0, 10), roles: ["ear"], mirror: true, phase: 0.2, cubes: [
+            (from: (-5, 11, -6), size: (2, 1, 1), uv: (48, 4), mirror: true),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 11, 4), rotation: (-8, 0, 0), roles: ["tail"], cubes: [
+            (from: (-0.5, 6, 4), size: (1, 5, 1), uv: (54, 4)),
+        ]),
+        (name: "front_right_leg", parent: "root", pivot: (1.8, 6, -3.0), roles: ["leg", "front_leg"], cubes: [
+            (from: (0.8, 0, -4), size: (2, 6, 2), uv: (0, 13)),
+        ]),
+        (name: "front_left_leg", parent: "root", pivot: (-1.8, 6, -3.0), roles: ["leg", "front_leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-2.8, 0, -4), size: (2, 6, 2), uv: (0, 13), mirror: true),
+        ]),
+        (name: "back_right_leg", parent: "root", pivot: (1.8, 6, 3.0), roles: ["leg", "back_leg"], phase: 0.5, cubes: [
+            (from: (0.8, 0, 2), size: (2, 6, 2), uv: (0, 13)),
+        ]),
+        (name: "back_left_leg", parent: "root", pivot: (-1.8, 6, 3.0), roles: ["leg", "back_leg"], mirror: true, cubes: [
+            (from: (-2.8, 0, 2), size: (2, 6, 2), uv: (0, 13), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 13, -6)),
+        (point: Neck, bone: "head", at: (0, 9, -4)),
+        (point: Mouth, bone: "head", at: (0, 8, -9)),
+        (point: Back, bone: "body", at: (0, 11, 0)),
+        (point: Seat, bone: "body", at: (0, 11, 0)),
+    ],
+)

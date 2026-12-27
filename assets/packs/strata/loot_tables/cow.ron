@@ -1,0 +1,10 @@
+// The young leave nothing; the meat of a burning one is cooked.
+LootTable(pools: [
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:beef", count: (1, 3), conditions: [Not(OnFire)]),
+        Item(item: "strata:cooked_beef", count: (1, 3), conditions: [OnFire]),
+    ]),
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:leather", count: (1, 2)),
+    ]),
+])

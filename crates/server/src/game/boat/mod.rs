@@ -63,9 +63,13 @@ impl Game {
         self.spawn_boat(kind, body)
     }
 
-    /// Right click on an entity: gets into a free boat within reach.
+    /// Right click on an entity: gets into a free boat within reach, or tends a
+    /// creature.
     pub fn interact_entity(&mut self, id: NetEntity) -> bool {
         let entity = Entity::from_bits(id.0);
+        if self.ecs.mobs.get(entity).is_some() {
+            return self.tend_mob(entity);
+        }
         let free = self
             .ecs
             .boats
@@ -212,7 +216,7 @@ impl Game {
     }
 
     /// Whether the closest point of `target` is within reach of the eyes.
-    fn reaches(&self, target: &Aabb) -> bool {
+    pub(super) fn reaches(&self, target: &Aabb) -> bool {
         self.player_body().is_some_and(|body| {
             let eyes = body.eyes();
             eyes.clamp(target.min, target.max).distance(eyes) <= MAX_REACH

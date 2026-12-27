@@ -25,7 +25,10 @@ fn table(entries: Vec<LootEntry>) -> LootTable {
 }
 
 fn bare(itself: Option<ItemId>) -> LootContext<'static> {
-    LootContext { tool: None, itself }
+    LootContext {
+        itself,
+        ..LootContext::default()
+    }
 }
 
 fn total(drops: &[(ItemId, u16)], item: ItemId) -> u32 {
@@ -92,6 +95,7 @@ fn tool_conditions_choose_the_entry() {
     let sheared = LootContext {
         tool: Some(&shears),
         itself: Some(ItemId(8)),
+        ..LootContext::default()
     };
     for _ in 0..50 {
         assert_eq!(loot.roll(&sheared, &mut rng), vec![(ItemId(8), 1)]);
@@ -185,4 +189,55 @@ fn experience_rolls_within_its_range_and_its_conditions() {
         0,
         "condition fails"
     );
+}
+
+#[test]
+fn a_creature_gives_by_what_it_was() {
+    let table = LootTable {
+        pools: vec![
+            LootPool {
+                rolls: 1,
+                conditions: vec![LootCondition::Not(Box::new(LootCondition::Young))],
+                entries: [(ItemId(1), false), (ItemId(2), true)]
+                    .map(|(item, cooked)| LootEntry {
+                        drop: LootDrop::Item(item),
+                        weight: 1,
+                        count: (2, 2),
+                        conditions: vec![match cooked {
+                            true => LootCondition::OnFire,
+                            false => LootCondition::Not(Box::new(LootCondition::OnFire)),
+                        }],
+                    })
+                    .into(),
+            },
+            LootPool {
+                rolls: 1,
+                conditions: Vec::new(),
+                entries: vec![LootEntry {
+                    drop: LootDrop::Coat,
+                    weight: 1,
+                    count: (1, 1),
+                    conditions: Vec::new(),
+                }],
+            },
+        ],
+        experience: None,
+    };
+    let coat = Some(ItemId(7));
+    let roll = |context: LootContext<'_>| table.roll(&context, &mut Rng::new(3));
+    let grown = LootContext {
+        coat,
+        ..LootContext::default()
+    };
+    assert_eq!(roll(grown), [(ItemId(1), 2), (ItemId(7), 1)]);
+    let burnt = LootContext {
+        on_fire: true,
+        ..LootContext::default()
+    };
+    assert_eq!(roll(burnt), [(ItemId(2), 2)], "shorn: no wool");
+    let young = LootContext {
+        young: true,
+        ..LootContext::default()
+    };
+    assert!(roll(young).is_empty());
 }

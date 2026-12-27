@@ -1,0 +1,10 @@
+// Bits of what a creature chews.
+Particle(
+    texture: Some("strata:tuft"),
+    color: "#7d9a4a",
+    lifetime: (0.3, 0.6),
+    size: (0.05, 0.09),
+    gravity: 12.0,
+    speed: 1.4,
+    drag: 0.6,
+)

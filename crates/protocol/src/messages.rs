@@ -1,12 +1,13 @@
 use crate::GameMode;
 use crate::Posture;
 use crate::commands::Feedback;
+use crate::entity::{EntityState, Looks, NetEntity};
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
 use crate::{MindView, PathView};
 use serde::{Deserialize, Serialize};
 use strata_core::banner::BannerLayers;
 use strata_core::chunk::{BiomeMap, Column};
-use strata_core::content::{BiomeTints, BlockId, EntityTypeId, Face, ItemId, RecipeId};
+use strata_core::content::{BiomeTints, BlockId, EntityAction, Face, ItemId, RecipeId};
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
@@ -125,55 +126,11 @@ pub enum WorldAction {
     Fill { item: ItemId, pos: BlockPos },
     /// Sneaking with an empty hand, drinks a sip at the liquid source at `pos`.
     Drink { pos: BlockPos },
-    /// Right click on an entity (get into a boat).
+    /// Right click on an entity (get into a boat, feed, shear, milk or dye a creature).
     Interact(NetEntity),
     /// Left click on an entity: a blow (creative: takes a boat or a dummy away; sneaking:
     /// takes a dummy down).
     Attack(NetEntity),
-}
-
-/// An entity as the network names it: stable while it lives, never reused by another.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-pub struct NetEntity(pub u64);
-
-/// What a client needs to draw an entity other than its own player.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub struct EntityState {
-    pub id: NetEntity,
-    pub kind: EntityTypeId,
-    /// Bottom centre.
-    pub position: [f64; 3],
-    /// Radians, 0 = north (-Z).
-    pub yaw: f32,
-    /// What a dropped item shows.
-    pub item: Option<ItemId>,
-    pub posture: Posture,
-    /// Its size over that of its type (young ones are smaller).
-    pub scale: f32,
-}
-
-impl EntityState {
-    /// An entity of its usual size, on the ground.
-    pub fn new(id: NetEntity, kind: EntityTypeId, position: [f64; 3], yaw: f32) -> Self {
-        Self {
-            id,
-            kind,
-            position,
-            yaw,
-            item: None,
-            posture: Posture::Standing,
-            scale: 1.0,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum EntityAction {
-    Attack,
-    Hurt,
-    /// Dead: the client shows its end, then forgets it. `EntityRemoved` may follow at
-    /// once, without cutting it short.
-    Die,
 }
 
 /// The day of the player's dimension, given on arrival so the first image of the world
@@ -297,6 +254,11 @@ pub enum ServerMessage {
         id: NetEntity,
         posture: Posture,
         scale: f32,
+    },
+    /// Its coat was shorn, grew again or was dyed; it grew up.
+    EntityLooks {
+        id: NetEntity,
+        looks: Looks,
     },
     /// Something an entity did, to show; its effects come in their own messages.
     EntityActed {

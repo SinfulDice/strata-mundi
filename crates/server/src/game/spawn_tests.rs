@@ -25,13 +25,17 @@ fn rule_of<'a>(content: &'a mut Content, name: &str) -> &'a mut SpawnRule {
 }
 
 /// Flat `ground` in the plains (top at y = 64) by night, the player in its middle, looking
-/// at the sky; monsters are looked for at every tick, and nobody settles.
+/// at the sky; monsters are looked for at every tick, and nobody settles. Cows are the only
+/// animals, so that a herd is known by its species.
 fn land_of(ground: &str, edit: impl FnOnce(&mut Content)) -> World {
     let mut w = world_with(|content| {
         for (_, category) in &mut content.spawning.categories {
             category.settles = 0.0;
             category.every = if category.monsters { 0.05 } else { 0.0 };
         }
+        let ours = ["strata:cow", "strata:zombie"];
+        let rules = &mut content.spawning.rules;
+        rules.retain(|rule| ours.contains(&rule.def.creature.to_string().as_str()));
         edit(content);
     });
     let ground = block(&w.content, ground);

@@ -11,13 +11,17 @@ use strata_worldgen::{Generator, Seed};
 
 /// Items of the base pack nothing gives in survival, on purpose, and why. A name missing
 /// here is a hole in the game: give it a source, or its reason.
-const WITHOUT_SOURCE: [(&str, &str); 15] = [
+const WITHOUT_SOURCE: [(&str, &str); 22] = [
     ("bedrock", "holds up the world: unbreakable"),
+    ("beef", "from cows: animals are not in the model yet"),
     (
         "brown_mushroom_block",
         "gives its mushrooms; silk touch later (v0.9)",
     ),
     ("coal_ore", "gives its coal; silk touch later"),
+    ("cooked_beef", "as beef"),
+    ("cooked_mutton", "as mutton"),
+    ("cooked_porkchop", "as porkchop"),
     ("deep_coal_ore", "gives its coal; silk touch later"),
     ("deep_diamond_ore", "gives its diamond; silk touch later"),
     ("diamond_ore", "gives its diamond; silk touch later"),
@@ -28,8 +32,11 @@ const WITHOUT_SOURCE: [(&str, &str); 15] = [
     ),
     ("grass_block", "gives dirt; silk touch later"),
     ("ice", "melts away; silk touch later"),
+    ("milk_bucket", "from cows: animals are not in the model yet"),
+    ("mutton", "from sheep: animals are not in the model yet"),
     ("mycelium", "gives dirt; silk touch later"),
     ("podzol", "gives dirt; silk touch later"),
+    ("porkchop", "from pigs: animals are not in the model yet"),
     ("portal", "a test block, replaced by real portals (v0.10)"),
     (
         "red_mushroom_block",

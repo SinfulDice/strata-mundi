@@ -31,7 +31,7 @@ impl Game {
             flying: body.flying,
             breathless: mob.breathless,
             effects: self.ecs.effects.get(entity).cloned().unwrap_or_default(),
-            data: mob.data.clone(),
+            data: self.rearing_data(mob),
         };
         Some((column_of(body.position), saved))
     }
@@ -93,6 +93,10 @@ impl Game {
             mob.age = saved.age;
             mob.breathless = saved.breathless;
             mob.data = saved.data.clone();
+        }
+        let rearing = (self.ecs.mobs.get(entity)).map(|mob| self.rearing_from(mob, mob.rearing));
+        if let Some((mob, rearing)) = self.ecs.mobs.get_mut(entity).zip(rearing) {
+            mob.rearing = rearing;
         }
         self.ecs.effects.insert(entity, saved.effects.clone());
         Some(entity)

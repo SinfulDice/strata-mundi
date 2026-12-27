@@ -232,8 +232,8 @@ pub struct Game {
     settled_from: u64,
     /// World option: creatures may change blocks (grazing).
     creatures_change_blocks: bool,
-    /// Blocks eaten in this tick.
-    bites: Vec<minds::Bite>,
+    /// What creatures eat and what grows again.
+    pasture: mobs::Pasture,
     searches: minds::Searches,
     noises: minds::Noises,
     glimpses: minds::Glimpses,

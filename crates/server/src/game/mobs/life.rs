@@ -67,15 +67,18 @@ impl Game {
         if around.is_harmed() {
             return Some(Peril::Burnt);
         }
-        let defs = &self.rules.survival.effects;
-        let burning = self.ecs.effects.get(entity).is_some_and(|effects| {
-            (defs.iter()).any(|(id, def)| def.ends_in_water && effects.has(id))
-        });
-        if burning {
+        if self.is_burning(entity) {
             return Some(Peril::OnFire);
         }
         let breathless = self.ecs.mobs.get(entity)?.breathless;
         (breathless > def.breath_ticks() / 2).then_some(Peril::Breathless)
+    }
+
+    pub(super) fn is_burning(&self, entity: Entity) -> bool {
+        let defs = &self.rules.survival.effects;
+        self.ecs.effects.get(entity).is_some_and(|effects| {
+            (defs.iter()).any(|(id, def)| def.ends_in_water && effects.has(id))
+        })
     }
 
     /// Its death, if it has no health left.
@@ -116,7 +119,8 @@ impl Game {
         }
     }
 
-    /// Its end is shown, then it is gone; the player who killed it gains experience.
+    /// Its end is shown, then it is gone but for what it leaves; the player who killed it
+    /// gains experience.
     fn mob_dies(&mut self, entity: Entity, def: &MobDef) {
         let (Some(mob), Some(body)) = (self.ecs.mobs.get(entity), self.ecs.bodies.get(entity))
         else {
@@ -124,8 +128,10 @@ impl Game {
         };
         let (kind, struck) = (mob.kind, mob.struck);
         let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
+        let remains = self.remains_of(entity);
         self.mob_acted(entity, EntityAction::Die);
         self.remove_mob(entity);
+        self.spill(remains, middle);
         if struck.is_none_or(|tick| self.tick.saturating_sub(tick) > CREDIT) {
             return;
         }

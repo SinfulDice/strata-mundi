@@ -3,6 +3,7 @@
 
 pub mod commands;
 mod death;
+mod entity;
 pub mod gamerules;
 mod inventory;
 mod local;
@@ -15,19 +16,20 @@ mod vitals;
 mod worlds;
 
 pub use death::DeathView;
+pub use entity::{EntityState, Looks, NetEntity};
 pub use inventory::{
     CraftingView, FurnaceView, InventoryRequest, OpenedContainer, StudyView, TankView,
 };
 pub use local::{ClientConnection, Disconnected, ServerConnection, local_pair};
 pub use messages::{
     ActionId, BiomeInfo, BlockDisplay, COMPASS_TARGETS, ClientMessage, DAY_TIME_PERIOD, DayState,
-    EntityAction, EntityState, Landmark, MAX_PENDING_ACTIONS, NetEntity, ServerMessage,
-    WorldAction,
+    Landmark, MAX_PENDING_ACTIONS, ServerMessage, WorldAction,
 };
 pub use mind_view::MindView;
 pub use path_view::{PathView, TravelView};
 pub use player_view::{PlayerView, Posture, SeenWorn, Task};
 pub use progress::ProgressView;
+pub use strata_core::content::EntityAction;
 pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};
 

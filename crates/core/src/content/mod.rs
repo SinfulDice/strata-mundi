@@ -7,6 +7,7 @@ mod block;
 mod block_load;
 mod block_queries;
 mod block_textures;
+mod catalogue;
 mod container;
 mod cracks;
 mod describe;
@@ -26,6 +27,7 @@ mod item;
 mod keys;
 mod liquid;
 mod loot;
+mod loot_load;
 mod mob;
 mod mob_path;
 mod particle;
@@ -34,6 +36,7 @@ mod png_file;
 mod projectile;
 mod queries;
 mod registry;
+mod sign;
 mod skin_maker;
 mod skins;
 mod tags;
@@ -53,6 +56,7 @@ pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, MAX_OVERHANG, Orientation, Placement,
     RenderKind,
 };
+pub use catalogue::Content;
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};
 pub(crate) use dye::MAX_LISTED;
@@ -89,10 +93,12 @@ pub use particle::{
 };
 pub use png_file::{ACCEPTED_SIZES, decode_png, missing_texture, png_size};
 pub use projectile::ProjectileDef;
+pub use queries::air_id;
 pub use registry::{
     BlockId, EntityTypeId, ItemId, ParticleId, RecipeId, Registry, RegistryId, RigId, SkinId,
     SoundId, TextureId,
 };
+pub use sign::{EntityAction, Sign, SignDef, Signs};
 pub use skin_maker::{
     PLAYER_SKIN_SIZE, SkinArea, SkinColorDef, SkinDesign, SkinMaker, SkinPart, SkinPartDef,
     SkinPartKind,
@@ -123,102 +129,6 @@ use crate::worn::{Worn, bound_worn_effects, load_worn};
 use block_load::{BlockRefs, Presented, load_blocks};
 use std::collections::BTreeMap;
 
-/// Everything the game knows about, built once from the active packs.
-#[derive(Debug)]
-pub struct Content {
-    pub blocks: Registry<BlockId, Block>,
-    pub items: Registry<ItemId, Item>,
-    pub entities: Registry<EntityTypeId, EntityType>,
-    /// Liquids by source block.
-    pub fluids: BTreeMap<BlockId, Fluid>,
-    pub textures: TextureLibrary,
-    /// Textures of the articulated models, each of its own size (`skins/`).
-    pub skins: Registry<SkinId, RgbaImage>,
-    /// What the skin editor offers (`skin_parts/`, `skin_colors/`).
-    pub skin_maker: SkinMaker,
-    /// Articulated models and how they move (`rigs/`, `animations/`).
-    pub rigs: Registry<RigId, Rig>,
-    /// How things are held (`grips/`).
-    pub grips: Grips,
-    /// What worn items look like (`worn_looks/`).
-    pub worn_looks: WornLooks,
-    /// The equipment that takes a dye, and what of its icon does (`dyeing/`).
-    pub dyed_icons: DyedIcons,
-    pub translations: Translations,
-    pub cinematics: BTreeMap<Identifier, Cinematic>,
-    /// Day cycles and skies by dimension.
-    pub days: BTreeMap<Identifier, DayCycle>,
-    pub skies: BTreeMap<Identifier, Sky>,
-    pub particles: Registry<ParticleId, Particle>,
-    pub sounds: Sounds,
-    /// What broken blocks give, by table identifier.
-    pub loot_tables: BTreeMap<Identifier, LootTable>,
-    /// Texture of each crack stage over a block being broken (`cracks.ron`).
-    pub crack_stages: Vec<TextureId>,
-    /// Named groups of items (« any planks »).
-    pub tags: ItemTags,
-    pub recipes: Recipes,
-    /// Furnaces (fuels, cooking recipes, tiers) and the stonecutter.
-    pub cooking: Cooking,
-    /// Tool tiers and armour weights.
-    pub gear: Gear,
-    /// Upgrades put in items at the anvil, and the repair rules.
-    pub upgrades: Upgrades,
-    /// Sets and the movement abilities equipment gives.
-    pub worn: Worn,
-    /// Chest and barrel tiers, compression recipes.
-    pub storage: Storage,
-    /// Backpacks and pouches.
-    pub bags: crate::bag::Bags,
-    /// Recipes of the benches (jeweller…).
-    pub benches: Benches,
-    /// Health, needs, damage, status effects, food and drinks.
-    pub survival: crate::survival::Survival,
-    /// What every creature sees and hears (`perception.ron`).
-    pub perception: crate::mind::Perception,
-    /// Which creatures appear, where and how many (`creature_spawns/`).
-    pub spawning: crate::spawning::Spawning,
-    /// The level curve and the orbs of experience (`experience.ron`).
-    pub experience: crate::experience::ExperienceRules,
-    /// Item tooltips by language, see `item_tooltip`.
-    pub tooltips: describe::TooltipCache,
-    /// The two halves of each bed (`beds/`).
-    pub beds: Beds,
-    /// The statistics shown (`statistics/`).
-    pub statistics: crate::stats::StatisticDefs,
-    /// Uses before an item is understood, recipe pages, what study destroys.
-    pub knowledge: crate::knowledge::KnowledgeRules,
-    /// Signers and the messages found in notes and the journal.
-    pub messages: crate::messages::Messages,
-    /// The camp new survival worlds start in (`start_camp.ron`).
-    pub camp: Option<crate::camp::StartCamp>,
-    /// What a player of each stage carries (`loadouts/`).
-    pub loadouts: BTreeMap<Identifier, crate::loadout::Loadout>,
-    /// The progress tree (`advancements/`, `advancement_tabs/`).
-    pub advancements: crate::advancement::Advancements,
-    /// Every dye, and the one each item is.
-    pub dyes: Dyes,
-    pub dye_items: BTreeMap<ItemId, Identifier>,
-    pub banners: crate::banner::Banners,
-    /// What building blocks are made of (`block_families/`).
-    pub families: crate::families::Families,
-}
-
-/// The benches blocks open.
-fn bench_stations(blocks: &Registry<BlockId, Block>) -> std::collections::BTreeSet<Identifier> {
-    (blocks.iter())
-        .filter_map(|(_, _, block)| match &block.station {
-            Some(StationDef::Bench(bench)) => Some(bench.clone()),
-            _ => None,
-        })
-        .collect()
-}
-
-/// Identifier of the empty block, always `BlockId::AIR`.
-pub fn air_id() -> Identifier {
-    Identifier::builtin("strata", "air")
-}
-
 impl Content {
     /// `packs` define content; `resource_packs` may only restyle it (textures, palette,
     /// translations). Errors are collected, never fatal: broken entries are skipped or
@@ -245,7 +155,13 @@ impl Content {
         let (mut skins, skin_sources) = skins::load_skins(&presentation, &palette, &mut errors);
         let skin_maker = SkinMaker::load(&presentation, &palette, &mut errors);
         let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
-        let entities = entity::load_entities(packs, &textures, &rigs, &blocks, &mut errors);
+        let entities = entity::load_entities(
+            packs,
+            &presented,
+            (&rigs, &blocks),
+            &mut refs.loot,
+            &mut errors,
+        );
         let gear = Gear::load(packs, &mut errors);
         let known = item::Known {
             blocks: &blocks,
@@ -272,7 +188,7 @@ impl Content {
         let dyed_icons =
             dyeing::load_dyeing(packs, &pictures, (&mut skins, &mut worn_looks), &mut errors);
         let dye_items = dyes.by_item(&items, &mut errors);
-        let loot_tables = loot::load_loot_tables(packs, &items, &mut errors);
+        let loot_tables = loot_load::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
         let names = crafting::Names {
             items: &items,
@@ -280,7 +196,21 @@ impl Content {
         };
         let made = std::mem::take(&mut generated.recipes);
         let recipes = Recipes::new(crafting::load_recipes(packs, &names, made, &mut errors));
-        let benches = crafting::load_benches(packs, &names, &bench_stations(&blocks), &mut errors);
+        let livestock_sources = crate::livestock::LivestockSources {
+            entities: &entities,
+            rigs: &rigs,
+            names: &names,
+            dyes: &dyes,
+            recipes: &recipes,
+        };
+        let livestock = crate::livestock::load_livestock(packs, &livestock_sources, &mut errors);
+        let regrowths = crate::regrowth::load_regrowths(packs, &blocks, &mut errors);
+        let benches = crafting::load_benches(
+            packs,
+            &names,
+            &queries::bench_stations(&blocks),
+            &mut errors,
+        );
         let cooking = {
             let made = (generated.cookings, generated.cuttings);
             cooking::load_cooking(packs, &names, &blocks, made, &mut errors)
@@ -336,7 +266,7 @@ impl Content {
         };
         let advancements =
             crate::advancement::load_advancements(packs, &advancement_sources, &mut errors);
-        loot::check_loot_names(&refs.loot, &loot_tables, &mut errors);
+        loot_load::check_loot_names(&refs.loot, &loot_tables, &mut errors);
         hardening::resolve(&mut blocks, refs.hardens, &mut errors);
         worked::resolve_worked(&mut blocks, refs.worked, &items, &mut errors);
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
@@ -379,6 +309,8 @@ impl Content {
             survival,
             perception,
             spawning,
+            livestock,
+            regrowths,
             experience,
             tooltips: Default::default(),
             beds,

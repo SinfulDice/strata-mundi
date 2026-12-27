@@ -1,12 +1,13 @@
 //! Entity types (`entities/<name>.ron`).
 
 use super::block::Block;
+use super::block_load::Presented;
 pub use super::entity_model::ModelBox;
 use super::entity_model::load_models;
 use super::mob::MobDef;
 use super::projectile::ProjectileDef;
 use super::registry::{BlockId, EntityTypeId, Registry, RigId, TextureId};
-use super::textures::TextureLibrary;
+use super::sign::{EntityAction, SignDef, Signs, resolve_signs};
 use crate::id::Identifier;
 use crate::mind::{Kinds, Mind, check_names, load_minds, mind_of};
 use crate::pack::{PackError, PackSet, Sourced};
@@ -53,6 +54,11 @@ pub struct EntityDef {
     /// Makes it something thrown.
     #[serde(default)]
     pub projectile: Option<ProjectileDef>,
+    /// What it leaves when it dies (`loot_tables/`).
+    #[serde(default)]
+    pub loot: Option<Identifier>,
+    #[serde(default)]
+    pub signs: BTreeMap<EntityAction, SignDef>,
 }
 
 /// A training dummy: put down like a boat, it takes hits, tells the damage dealt and
@@ -151,6 +157,8 @@ pub struct EntityType {
     pub mob: Option<MobDef>,
     pub mind: Option<Arc<Mind>>,
     pub projectile: Option<ProjectileDef>,
+    pub loot: Option<Identifier>,
+    pub signs: Signs,
 }
 
 impl EntityType {
@@ -163,19 +171,20 @@ impl EntityType {
 
 pub(super) fn load_entities(
     packs: &PackSet,
-    textures: &TextureLibrary,
-    rigs: &Registry<RigId, Rig>,
-    blocks: &Registry<BlockId, Block>,
+    presented: &Presented<'_>,
+    (rigs, blocks): (&Registry<RigId, Rig>, &Registry<BlockId, Block>),
+    loots: &mut Vec<(Identifier, PathBuf)>,
     errors: &mut Vec<PackError>,
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
     let (mut entities, mut minded) = (Registry::default(), Vec::new());
     for (id, Sourced { value, source }) in packs.layered::<EntityDef>("entities", errors) {
         let mind = value.mind.clone();
+        loots.extend((value.loot.clone()).map(|loot| (loot, source.clone())));
         if mind.is_some() && value.mob.is_none() {
             errors.push(PackError::invalid(&source, "only a `mob` has a `mind`"));
         }
-        let Some(entity) = entity_type(value, &models, (textures, rigs), &source, errors) else {
+        let Some(entity) = entity_type(value, &models, (presented, rigs), &source, errors) else {
             continue;
         };
         match entities.insert(id, entity) {
@@ -227,7 +236,7 @@ fn give_minds(
 fn entity_type(
     def: EntityDef,
     models: &BTreeMap<Identifier, Vec<ModelBox>>,
-    (textures, rigs): (&TextureLibrary, &Registry<RigId, Rig>),
+    (presented, rigs): (&Presented<'_>, &Registry<RigId, Rig>),
     source: &Path,
     errors: &mut Vec<PackError>,
 ) -> Option<EntityType> {
@@ -248,7 +257,7 @@ fn entity_type(
                 errors.push(PackError::invalid(source, message));
                 return None;
             };
-            let layer = textures.layer(texture);
+            let layer = presented.textures.layer(texture);
             if layer.is_none() {
                 let message = format!("unknown texture `{texture}`");
                 errors.push(PackError::invalid(source, message));
@@ -287,6 +296,8 @@ fn entity_type(
         }),
         mob: (def.mob).and_then(|mob| mob.checked(height, source, errors)),
         mind: None,
+        loot: def.loot,
+        signs: resolve_signs(def.signs, presented, source, errors),
         projectile: (def.projectile).filter(|projectile| projectile.is_right(source, errors)),
         xp_orb: def.xp_orb.filter(|orb| valid_orb(orb, source, errors)),
         dummy: def.dummy.filter(|dummy| {

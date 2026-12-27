@@ -27,7 +27,8 @@ impl Game {
                 nearest(whom).is_some_and(|known| me.way_from(known.at) > limit)
             }
             Brick::Flee { whom, distance, .. } => {
-                let limit = distance * if goes_on { 1.0 } else { 0.6 };
+                let alarmed = goes_on || self.is_alarmed(thoughts);
+                let limit = distance * if alarmed { 1.0 } else { 0.6 };
                 nearest(whom).is_some_and(|known| me.away_from(known.at) < limit)
             }
             Brick::Escape => me.peril.is_some(),
@@ -49,6 +50,8 @@ impl Game {
                 thoughts.exposed.is_some_and(|sky| sky.open) && thoughts.search.found.is_some()
             }
             Brick::Eat { .. } => me.body.on_ground,
+            Brick::Forage { range } => self.food_for(me, *range).is_some(),
+            Brick::Court => self.rearing(me.entity).is_some_and(|r| r.mate.is_some()),
             Brick::Strike(strike) => {
                 swings()
                     || (self.quarry(me, mind, thoughts, &strike.whom))
@@ -139,6 +142,8 @@ impl Game {
             Brick::Sleep(sleep) => self.sleep(me, thoughts, plan, sleep, loader),
             Brick::Shelter { run, .. } => self.take_shelter(me, thoughts, *run),
             Brick::Eat { menu, lasts, .. } => self.graze(me, plan, (menu, *lasts), loader),
+            Brick::Forage { range } => self.forage(me, plan, *range),
+            Brick::Court => self.go_to_mate(me),
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
                 self.strike_with(me, (thoughts, plan), quarry, strike, loader);

@@ -5,6 +5,7 @@
 mod entity;
 mod mob;
 mod projectile;
+mod rearing;
 mod storage;
 mod thoughts;
 mod trip;
@@ -12,6 +13,7 @@ mod trip;
 pub use entity::{Entities, Entity};
 pub use mob::{Mob, MoveIntent, Peril, Shown};
 pub use projectile::Projectile;
+pub use rearing::Rearing;
 pub use storage::Storage;
 pub use thoughts::{Doing, Known, Offence, Plan, Search, Sky, Thoughts};
 pub use trip::{Aim, Ticket, Travel, Trip};

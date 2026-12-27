@@ -1,5 +1,6 @@
 // Peaceful: grazes and strolls with its herd, sleeps at night, and the whole herd runs from
-// who strikes one of them, then comes together again.
+// who strikes one of them, then comes together again. They follow who holds what they eat, and
+// calves stay close to the others.
 Mind(
     groups: ["strata:cattle"],
     senses: (sight: 14, cone: 220, dark: 0.4, hearing: 1.0, memory: 5),
@@ -7,7 +8,11 @@ Mind(
     rally: 12,
     behaviors: {
         "escape": (does: Escape, weight: 90),
-        "flee": (does: Flee(whom: [Offender], distance: 14), weight: 80),
+        "flee": (does: Flee(whom: [Offender, Fears], distance: 14), weight: 80),
+        "court": (does: Court, weight: 60),
+        "forage": (does: Forage(range: 12), weight: 50, pause: (2, 5)),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 45),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
         "gather": (does: Gather(near: 5, far: 10), weight: 40),
         "sleep": (
             does: Sleep((wary: [Player], within: 5, senses: 0.35)),

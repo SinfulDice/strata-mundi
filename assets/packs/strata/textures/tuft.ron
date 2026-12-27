@@ -1,0 +1,26 @@
+// A pinch of wool.
+Sprite(
+    colors: {
+        'o': ("wool", 0),
+        'w': ("wool", 2),
+        'W': ("wool", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "................",
+        ".....oooo.......",
+        "...oowwWwoo.....",
+        "..owWWwwWWwo....",
+        "..owWwWWwWWwoo..",
+        ".owwWWwWWwwWWwo.",
+        ".owWwwWWwWWwWwo.",
+        ".owwWWwwWWwWwwo.",
+        "..oowwWWwwWwoo..",
+        "....oowwwwoo....",
+        "......oooo......",
+        "................",
+        "................",
+        "................",
+    ],
+)

@@ -1,0 +1,27 @@
+Sprite(
+    colors: {
+        'O': ("roast", 0),
+        'r': ("roast", 1),
+        'R': ("roast", 2),
+        'H': ("roast", 3),
+        'f': ("roast", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "....OOOOOO......",
+        "...OffffffOO....",
+        "..OfRRRRRRffO...",
+        "..OfRRHHRRRRfO..",
+        ".OfRRHHRRRRRRfO.",
+        ".OfRRRRRrrRRRfO.",
+        ".OfRRRRrffrRRfO.",
+        ".OfRRRRrffrRRfO.",
+        "..OfRRRRrrRRfO..",
+        "..OfRRRRRRRfO...",
+        "...OffRRRffO....",
+        "....OOfffOO.....",
+        "......OOO.......",
+        "................",
+    ],
+)

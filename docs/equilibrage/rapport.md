@@ -2,14 +2,14 @@
 
 Fichier généré : ne pas le modifier à la main. Les tableaux complets sont dans les fichiers `.csv` de ce dossier ; le mode d'emploi est dans `docs/explications/outils-equilibrage.md`.
 
-Empreinte des packs : `37416d4ef7def4bc`. Si elle change, relancer `cargo run --release -p balance -- export`.
+Empreinte des packs : `54b3ded9db10a7c6`. Si elle change, relancer `cargo run --release -p balance -- export`.
 
 ## En bref
 
 - Palier `iron`, cible 1 h : équipement complet en **0,86 h**, dans la cible ; première pioche en **0,17 h**, **HORS CIBLE : trop court**.
 - Palier `diamond`, cible 5 h : équipement complet en **4,22 h**, dans la cible ; première pioche en **1,3 h**, **HORS CIBLE : trop court**.
 - `equilibrage.md` ne dit pas si un palier est atteint à la première pioche ou à l'équipement complet. Cet outil retient l'**équipement complet** ; le verdict dépend de ce choix, que l'utilisateur peut trancher autrement.
-- **15 objets** n'ont aucune source en survie (liste en fin de rapport).
+- **22 objets** n'ont aucune source en survie (liste en fin de rapport).
 - Monstres, boss et sorts n'existent pas encore (v0.4, v0.6, v0.9) : ni tableau ni simulation. La cible « voie mécanique 1,5 fois plus longue que la magie » ne se mesure pas non plus avant ces versions.
 
 ## Du premier arbre au diamant
@@ -138,3 +138,10 @@ Ni trouvés dans le monde, ni fabriqués, ni dans le camp de départ :
 - `strata:portal` (Portail d'essai)
 - `strata:red_mushroom_block` (Bloc de champignon rouge)
 - `strata:snowy_grass_block` (Bloc d'herbe enneigé)
+- `strata:beef` (Bœuf cru)
+- `strata:cooked_beef` (Bœuf grillé)
+- `strata:cooked_mutton` (Mouton grillé)
+- `strata:cooked_porkchop` (Côtelette de porc grillée)
+- `strata:milk_bucket` (Seau de lait)
+- `strata:mutton` (Mouton cru)
+- `strata:porkchop` (Côtelette de porc crue)

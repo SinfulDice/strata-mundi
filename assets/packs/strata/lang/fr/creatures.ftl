@@ -1,6 +1,10 @@
 entity-strata-cow = Vache
+entity-strata-sheep = Mouton
+entity-strata-pig = Cochon
 entity-strata-zombie = Zombie
 entity-strata-arrow = Flèche
+
+creature-crowded = Il y a trop de ses semblables ici : il lui faut plus de place.
 
 option-creature-distance = Distance des créatures
 option-creature-distance-help = Distance, en blocs, jusqu'à laquelle les animaux et les monstres sont dessinés. Plus court = moins de calcul.

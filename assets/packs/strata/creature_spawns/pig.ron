@@ -1,0 +1,18 @@
+CreatureSpawn(
+    creature: "strata:pig",
+    category: "strata:animals",
+    weight: 10,
+    biomes: [
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:swamp",
+        "strata:jungle",
+    ],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (2, 4),
+    spread: 6,
+    young: 0.15,
+    distance: (24, 80),
+)

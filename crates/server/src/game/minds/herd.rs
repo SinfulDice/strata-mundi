@@ -182,7 +182,7 @@ impl Game {
     }
 
     /// Its kin nearby know where the quarry is, unless they see it themselves.
-    fn call_kin(&mut self, me: &Me, thoughts: &Thoughts, quarry: Known, call: f64) {
+    pub(super) fn call_kin(&mut self, me: &Me, thoughts: &Thoughts, quarry: Known, call: f64) {
         for &kin in &thoughts.kin {
             if (self.place_of(kin)).is_none_or(|at| me.away_from(at) > call) {
                 continue;

@@ -97,7 +97,7 @@ impl Game {
             arriving: true,
             settled_from: 0,
             creatures_change_blocks: true,
-            bites: Vec::new(),
+            pasture: Default::default(),
             searches: Default::default(),
             noises: Default::default(),
             glimpses: Default::default(),

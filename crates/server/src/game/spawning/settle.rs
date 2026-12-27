@@ -121,7 +121,7 @@ impl Game {
         room: u32,
         (loader, rng, budget): super::place::Means<'_, '_>,
     ) -> Result<Option<Group>, No> {
-        let Some(top) = loader.column(pos).map(top_of) else {
+        let Some(top) = loader.column(pos).map(|column| column.top()) else {
             return Err(No::NotNow);
         };
         let spawning = &self.rules.spawning;
@@ -147,8 +147,7 @@ impl Game {
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, rng, budget)) {
                 Ok(places) => {
-                    let kind = rule.kind;
-                    return Ok(Some(Group { kind, places }));
+                    return Ok(Some(Group::new(rule, places)));
                 }
                 Err(No::Never) => {}
                 Err(no) => return Err(no),
@@ -160,13 +159,6 @@ impl Game {
 
 fn corner(pos: ColumnPos) -> BlockPos {
     BlockPos::new(pos.x * SECTION_SIZE, 0, pos.z * SECTION_SIZE)
-}
-
-/// Just above the highest section with blocks.
-fn top_of(column: &strata_core::chunk::Column) -> i32 {
-    let sections = column.sections();
-    let highest = sections.iter().rposition(|section| !section.is_empty());
-    highest.map_or(0, |index| (index as i32 + 1) * SECTION_SIZE)
 }
 
 fn salt(pos: ColumnPos) -> u64 {

@@ -1,0 +1,10 @@
+// Curls of wool, in grey: the dye gives the colour.
+Skin(
+    size: (64, 64),
+    layers: [
+        Cube(uv: (0, 0), size: (8, 7, 14), ramp: "fleece", pattern: Noise(cells: (9, 9), octaves: 2), edge: 0.1),
+        Cube(uv: (0, 21), size: (6, 5, 4), ramp: "fleece", pattern: Noise(cells: (9, 9), octaves: 2), edge: 0.1),
+        Cube(uv: (20, 21), size: (3, 6, 3), ramp: "fleece", pattern: Noise(cells: (9, 9), octaves: 2), edge: 0.1),
+        Cube(uv: (32, 21), size: (2, 4, 1), ramp: "fleece", pattern: Noise(cells: (9, 9), octaves: 2), edge: 0.1),
+    ],
+)

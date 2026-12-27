@@ -3,6 +3,16 @@ Entity(
     rig: "strata:cow",
     mind: "strata:cow",
     size: (0.9, 1.4),
+    loot: Some("strata:cow"),
+    signs: {
+        Murmur: (sound: Some("strata:cow")),
+        Hurt: (sound: Some("strata:cow_hurt")),
+        Die: (sound: Some("strata:cow_hurt")),
+        Eat: (sound: Some("strata:graze"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:cow"), particle: Some("strata:heart"), count: 8),
+        Milk: (sound: Some("strata:milking")),
+    },
     mob: Some(Mob(
         health: 10,
         eyes: 1.25,

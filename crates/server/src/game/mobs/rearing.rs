@@ -1,0 +1,140 @@
+//! Growing up, and what is remembered of how a creature is raised (`Rearing`). Its species
+//! says what it may do (`strata_core::livestock`).
+
+use super::Game;
+use crate::ecs::{Entity, Mob, Rearing};
+use crate::save::{SavedData, SavedValue};
+use strata_core::id::Identifier;
+use strata_core::livestock::Livestock;
+use strata_core::survival::engine;
+
+/// Ticks between two looks at one.
+const EVERY: u64 = 20;
+
+impl Game {
+    pub(in crate::game) fn livestock_of(&self, entity: Entity) -> Option<&Livestock> {
+        let kind = self.ecs.mobs.get(entity)?.kind;
+        self.rules.husbandry.livestock(kind)
+    }
+
+    pub(in crate::game) fn rearing(&self, entity: Entity) -> Option<Rearing> {
+        self.ecs.mobs.get(entity).map(|mob| mob.rearing)
+    }
+
+    pub(super) fn rearing_mut(&mut self, entity: Entity) -> Option<&mut Rearing> {
+        self.ecs.mobs.get_mut(entity).map(|mob| &mut mob.rearing)
+    }
+
+    pub(super) fn rearing_tick(&mut self) {
+        let due: Vec<Entity> = (self.ecs.mobs.iter())
+            .filter(|(entity, mob)| {
+                let turn = self.tick.wrapping_add(entity.index() as u64);
+                mob.awake
+                    && turn.is_multiple_of(EVERY)
+                    && self.rules.husbandry.livestock(mob.kind).is_some()
+            })
+            .map(|(entity, _)| entity)
+            .collect();
+        for entity in due {
+            self.grow(entity);
+            self.court(entity);
+            let hungry = self.wants_food(entity);
+            if let Some(rearing) = self.rearing_mut(entity) {
+                rearing.hungry = hungry;
+            }
+        }
+    }
+
+    /// Makes it a young one, just born, unless its species has none.
+    pub(in crate::game) fn make_young(&mut self, entity: Entity) -> bool {
+        let young = self.livestock_of(entity).and_then(|kind| kind.young);
+        let (Some(young), Some(mob)) = (young, self.ecs.mobs.get_mut(entity)) else {
+            return false;
+        };
+        mob.rearing.grown_at = Some(mob.age.saturating_add(young.grows));
+        self.set_scale(entity, young.scale.0);
+        true
+    }
+
+    /// Takes the size of its age.
+    pub(super) fn grow(&mut self, entity: Entity) {
+        let young = self.livestock_of(entity).and_then(|kind| kind.young);
+        let Some(mob) = self.ecs.mobs.get_mut(entity) else {
+            return;
+        };
+        let Some(grown_at) = mob.rearing.grown_at else {
+            return;
+        };
+        let left = grown_at.saturating_sub(mob.age);
+        let scale = match young.filter(|_| left > 0) {
+            Some(young) => young.scale_with(left),
+            None => {
+                mob.rearing.grown_at = None;
+                1.0
+            }
+        };
+        if mob.growing.unwrap_or(mob.scale) != scale {
+            self.resize_mob(entity, scale);
+        }
+    }
+
+    /// `Mob::data` with what raising it changed; what this version does not know stays.
+    pub(super) fn rearing_data(&self, mob: &Mob) -> SavedData {
+        let mut data = mob.data.clone();
+        let Some(kind) = self.rules.husbandry.livestock(mob.kind) else {
+            return data;
+        };
+        let rearing = &mob.rearing;
+        let later = |age: u32| (age > mob.age).then_some(age);
+        let ages = [
+            ("grown_at", rearing.grown_at),
+            ("rests_until", later(rearing.rests_until)),
+            ("loves_until", later(rearing.loves_until)),
+            ("milked_until", later(rearing.milked_until)),
+            ("shorn", rearing.shorn.then_some(1)),
+        ];
+        for (key, value) in ages {
+            match value {
+                Some(value) => data.0.insert(engine(key), SavedValue::Int(value.into())),
+                None => data.0.remove(&engine(key)),
+            };
+        }
+        let color = (kind.coat.as_ref())
+            .zip(rearing.coat)
+            .and_then(|(coat, color)| coat.get(color));
+        if let Some(color) = color {
+            (data.0).insert(engine("coat"), SavedValue::Id(color.dye.clone()));
+        }
+        data
+    }
+
+    /// The reverse; `drawn` are the looks it has without a word in the save.
+    pub(super) fn rearing_from(&self, mob: &Mob, drawn: Rearing) -> Rearing {
+        let Some(kind) = self.rules.husbandry.livestock(mob.kind) else {
+            return Rearing::default();
+        };
+        let int = |key: &'static str| match mob.data.0.get(&engine(key)) {
+            Some(SavedValue::Int(value)) => u32::try_from(*value).ok(),
+            _ => None,
+        };
+        let dye: Option<&Identifier> = match mob.data.0.get(&engine("coat")) {
+            Some(SavedValue::Id(dye)) => Some(dye),
+            _ => None,
+        };
+        let coat = kind.coat.as_ref();
+        Rearing {
+            grown_at: int("grown_at"),
+            rests_until: int("rests_until").unwrap_or(0),
+            loves_until: int("loves_until").unwrap_or(0),
+            milked_until: int("milked_until").unwrap_or(0),
+            shorn: int("shorn").is_some() && coat.is_some(),
+            // One whose colour is gone with its pack is seen without a coat, and gets it
+            // back with the pack.
+            coat: match dye {
+                Some(dye) => coat.and_then(|coat| coat.color_of(dye)),
+                None => drawn.coat,
+            },
+            ..Rearing::default()
+        }
+    }
+}

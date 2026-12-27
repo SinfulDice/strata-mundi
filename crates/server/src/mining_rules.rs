@@ -93,7 +93,11 @@ impl MiningRules {
         let Some(def) = self.blocks.get(index).filter(|b| b.harvests(tool)) else {
             return Vec::new();
         };
-        let context = LootContext { tool, itself };
+        let context = LootContext {
+            tool,
+            itself,
+            ..LootContext::default()
+        };
         // A double slab gives what its two halves would.
         let times = def.form.map_or(1, |form| form.items());
         let rolls = (self.loot.get(index).into_iter()).flat_map(|table| {
@@ -110,7 +114,10 @@ impl MiningRules {
         let harvested = self.blocks.get(index).is_some_and(|b| b.harvests(tool));
         match (harvested, self.loot.get(index)) {
             (true, Some(table)) => {
-                let context = LootContext { tool, itself: None };
+                let context = LootContext {
+                    tool,
+                    ..LootContext::default()
+                };
                 table.roll_experience(&context, rng)
             }
             _ => 0,

@@ -1,0 +1,72 @@
+// A calf: the coat of a cow, still soft, with a star on its brow.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'c': ("cow_patch", 2),
+        'l': ("cow_patch", 3),
+        'b': ("cow_patch", 0),
+        'n': ("cow_skin", 0),
+        'p': ("cow_skin", 2),
+        'o': ("hoof", 0),
+        'h': ("hoof", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (6, 5, 8), ramp: "cow_hide", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (8, 1), rows: [
+            "...cc.",
+            "..clcc",
+            "...cc.",
+            ".",
+            "cc....",
+            "lcc...",
+            ".c....",
+        ]),
+        Drawing(at: (1, 9), rows: [
+            "cc......",
+            "lcc...c.",
+            ".cc..cc.",
+            ".....cbb",
+        ]),
+        Drawing(at: (14, 8), rows: [
+            "cc....cc",
+            "lcc...cl",
+            ".c......",
+        ]),
+        Cube(uv: (28, 0), size: (6, 5, 4), ramp: "cow_hide", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.15),
+        Drawing(at: (32, 0), rows: [
+            "..cc..",
+            "..lc..",
+            "..cc..",
+            "..lc..",
+        ]),
+        Drawing(at: (32, 4), rows: [
+            "..cl..",
+            "..cc..",
+            "ke.cek",
+            "kk..kk",
+            "......",
+        ]),
+        Cube(uv: (48, 0), size: (4, 3, 1), ramp: "cow_skin", pattern: Noise(cells: (3, 3), octaves: 1), edge: 0.1),
+        Drawing(at: (49, 1), rows: [
+            "....",
+            "n..n",
+            "....",
+        ]),
+        Cube(uv: (48, 4), size: (2, 1, 1), ramp: "cow_hide", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Cube(uv: (54, 4), size: (1, 5, 1), ramp: "cow_hide", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (54, 8), rows: [
+            "cblc",
+            "bcbb",
+        ]),
+        Cube(uv: (0, 13), size: (2, 6, 2), ramp: "cow_hide", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (0, 19), rows: [
+            ".c.c.c..",
+            "clcbclcb",
+        ]),
+        Drawing(at: (0, 20), rows: [
+            "ohohohoh",
+        ]),
+    ],
+)

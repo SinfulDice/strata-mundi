@@ -15,6 +15,7 @@ mod graze;
 mod herd;
 mod light;
 mod noises;
+mod nurture;
 mod perceive;
 mod searches;
 mod shelter;
@@ -197,6 +198,7 @@ impl Game {
         let chosen = choose(scores, going);
         if chosen != going.map(|going| going.index) {
             self.leave(me, mind, thoughts, channel);
+            self.alarm(me, mind, thoughts, chosen);
             *thoughts.doing(channel) = chosen.map(|index| Doing {
                 index,
                 since: now,
@@ -254,6 +256,7 @@ impl Game {
             Condition::HealthBelow(share) => me.health < share,
             Condition::HealthAbove(share) => me.health > share,
             Condition::Struck => self.is_wronged(mind, thoughts),
+            Condition::Young => self.rearing(me.entity).is_some_and(|r| r.is_young()),
         })
     }
 
@@ -263,7 +266,7 @@ impl Game {
     }
 
     /// Chance, the same for the same world: `salt` tells apart the draws of a tick.
-    fn chance(&self, entity: Entity, salt: u64) -> Rng {
+    pub(in crate::game) fn chance(&self, entity: Entity, salt: u64) -> Rng {
         let turn = self.tick.wrapping_mul(0x9E37_79B9_7F4A_7C15);
         let mut rng = Rng::new(self.loot_seed ^ turn ^ entity.to_bits() ^ (salt << 56));
         Rng::new(rng.next_u64())

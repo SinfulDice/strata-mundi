@@ -124,8 +124,8 @@ fn base_pack_blocks_have_tools_and_loot() {
     let mut rng = Rng::new(1);
     let dirt = content.items.key(&id("strata:dirt")).unwrap();
     let context = LootContext {
-        tool: None,
         itself: content.items.key(&id("strata:grass_block")),
+        ..LootContext::default()
     };
     let grass = content.block_loot(block("strata:grass_block")).unwrap();
     assert_eq!(grass.roll(&context, &mut rng), vec![(dirt, 1)]);

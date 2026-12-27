@@ -130,6 +130,9 @@ impl Gameplay {
             ServerMessage::EntityPosed { id, posture, scale } => {
                 self.view.world.entities.posed(id, posture, scale);
             }
+            ServerMessage::EntityLooks { id, looks } => {
+                (self.view.world.entities).appears(id, looks, &self.info.content);
+            }
             ServerMessage::EntityActed { id, action } => {
                 (self.view.world.entities).acted(id, action, &self.info.content);
             }

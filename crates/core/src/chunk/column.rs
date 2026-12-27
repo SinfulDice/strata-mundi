@@ -25,6 +25,15 @@ impl Column {
         &self.sections
     }
 
+    /// Just above the highest section with blocks.
+    pub fn top(&self) -> i32 {
+        let highest = self
+            .sections
+            .iter()
+            .rposition(|section| !section.is_empty());
+        highest.map_or(0, |index| (index as i32 + 1) * SECTION_SIZE)
+    }
+
     /// Local x/z in `0..16`, y in `0..512`; anything outside reads air.
     pub fn get(&self, x: u32, y: i32, z: u32) -> BlockId {
         let Some((section, local_y)) = split_y(y).filter(|_| x < 16 && z < 16) else {

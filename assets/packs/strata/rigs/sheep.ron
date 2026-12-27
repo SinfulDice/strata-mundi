@@ -1,0 +1,44 @@
+// A slim sheep, as shorn; its fleece is a model over it (`fleece`).
+Rig(
+    skin: "strata:sheep",
+    texture_size: (64, 64),
+    animation: "strata:quadruped",
+    bones: [
+        (name: "root", pivot: (4.2, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 16, 0), cubes: [
+            (from: (-4, 12, -7), size: (8, 7, 14), uv: (0, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 18, -7), roles: ["head"], cubes: [
+            (from: (-3, 16, -13), size: (6, 6, 7), uv: (0, 21)),
+            (from: (-2, 15.5, -14.5), size: (4, 3, 2), uv: (44, 0)),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (3, 20, -9.5), rotation: (0, 0, -14), roles: ["ear"], cubes: [
+            (from: (3, 18.5, -10), size: (3, 2, 1), uv: (26, 21)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-3, 20, -9.5), rotation: (0, 0, 14), roles: ["ear"], mirror: true, phase: 0.2, cubes: [
+            (from: (-6, 18.5, -10), size: (3, 2, 1), uv: (26, 21), mirror: true),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 18, 7), rotation: (-8, 0, 0), roles: ["tail"], cubes: [
+            (from: (-1, 14, 7), size: (2, 4, 1), uv: (34, 21)),
+        ]),
+        (name: "front_right_leg", parent: "root", pivot: (2.7, 12, -4.5), roles: ["leg", "front_leg"], cubes: [
+            (from: (1.2, 0, -6), size: (3, 12, 3), uv: (44, 8)),
+        ]),
+        (name: "front_left_leg", parent: "root", pivot: (-2.7, 12, -4.5), roles: ["leg", "front_leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-4.2, 0, -6), size: (3, 12, 3), uv: (44, 8), mirror: true),
+        ]),
+        (name: "back_right_leg", parent: "root", pivot: (2.7, 12, 4.5), roles: ["leg", "back_leg"], phase: 0.5, cubes: [
+            (from: (1.2, 0, 3), size: (3, 12, 3), uv: (44, 8)),
+        ]),
+        (name: "back_left_leg", parent: "root", pivot: (-2.7, 12, 4.5), roles: ["leg", "back_leg"], mirror: true, cubes: [
+            (from: (-4.2, 0, 3), size: (3, 12, 3), uv: (44, 8), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 22, -10)),
+        (point: Neck, bone: "head", at: (0, 17, -7)),
+        (point: Mouth, bone: "head", at: (0, 16, -14)),
+        (point: Back, bone: "body", at: (0, 19, 0)),
+        (point: Seat, bone: "body", at: (0, 19, 0)),
+    ],
+)

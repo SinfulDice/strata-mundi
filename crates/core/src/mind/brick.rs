@@ -25,6 +25,8 @@ pub enum Who {
     Offender,
     /// Its own species and groups.
     Kin,
+    /// A player with something it eats in hand.
+    Feeder,
 }
 
 /// A behaviour as a mind lists it.
@@ -51,6 +53,8 @@ pub enum Condition {
     HealthAbove(f32),
     /// Someone struck it, or one of its own, lately.
     Struck,
+    /// Not grown up yet.
+    Young,
 }
 
 /// A blow.
@@ -209,6 +213,12 @@ pub enum Brick {
         #[serde(skip)]
         menu: BTreeMap<BlockId, BlockId>,
     },
+    /// Goes to something it eats lying within `range`, if a meal is of any use to it.
+    Forage {
+        range: f64,
+    },
+    /// Fed, it goes to its mate and stays there until a young is born.
+    Court,
     Strike(Strike),
     Shoot(Shot),
 }
@@ -294,9 +304,10 @@ impl Brick {
         let right = match self {
             Self::Rest { lasts, within, .. } => is_span(lasts) && blocks(*within),
             Self::Wander { range, home, .. } => some(*range) && some(*home),
+            Self::Forage { range } => some(*range) && *range <= MAX_SEARCH,
             Self::Follow { near, far, .. } => blocks(*near) && blocks(*far) && near < far,
             Self::Flee { distance, .. } => some(*distance),
-            Self::Escape => true,
+            Self::Escape | Self::Court => true,
             Self::Hunt { near, search, .. } => blocks(*near) && lasting(*search),
             Self::KeepAway { least, most, .. } => blocks(*least) && some(*most) && least < most,
             Self::Gather { near, far, .. } => some(*near) && blocks(*far) && near < far,
@@ -334,7 +345,8 @@ impl Brick {
             (_, false) => Some(
                 "distances from 0 to 64 blocks (the least below the most), times from 0 to \
                  600 seconds, `every` from 0.1 and no shorter than `windup`, speed from 1 to \
-                 100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter within 32 blocks, \
+                 100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter and forage \
+                 within 32 blocks, \
                  something to eat, senses from 0 to 1, light from 0 to 15",
             ),
             _ => None,
@@ -352,7 +364,7 @@ impl Behavior {
             Condition::HealthBelow(share) | Condition::HealthAbove(share) => {
                 (0.0..=1.0).contains(share)
             }
-            Condition::Day | Condition::Night | Condition::Struck => true,
+            Condition::Day | Condition::Night | Condition::Struck | Condition::Young => true,
         };
         if !(self.weight > 0.0 && self.weight <= 100.0) {
             Some("weight above 0, up to 100")

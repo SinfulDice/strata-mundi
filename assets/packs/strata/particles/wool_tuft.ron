@@ -1,0 +1,9 @@
+// Flies off a sheep being shorn.
+Particle(
+    texture: Some("strata:tuft"),
+    lifetime: (0.6, 1.2),
+    size: (0.1, 0.2),
+    gravity: 5.0,
+    speed: 2.2,
+    drag: 0.3,
+)

@@ -1,2 +1,2 @@
-// Wool. Until sheep come (v0.4), spun from plant fibres (provisional recipe).
+// A skein, carded from the wool of sheep or spun from plant fibres.
 Item(texture: "strata:wool", category: Some("strata:materials"))

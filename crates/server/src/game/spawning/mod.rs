@@ -101,7 +101,19 @@ impl Population {
 /// A group about to appear: its species, and where each stands.
 struct Group {
     kind: EntityTypeId,
+    /// Share of young ones.
+    young: f32,
     places: Vec<DVec3>,
+}
+
+impl Group {
+    fn new(rule: &SpawnRule, places: Vec<DVec3>) -> Self {
+        Self {
+            kind: rule.kind,
+            young: rule.def.young,
+            places,
+        }
+    }
 }
 
 impl Game {
@@ -113,6 +125,10 @@ impl Game {
     /// The most creatures that appear by themselves (setting).
     pub fn set_creature_limit(&mut self, most: u32) {
         self.population.most = most.min(MAX_CREATURE_LIMIT);
+    }
+
+    pub(in crate::game) fn creature_limit(&self) -> u32 {
+        self.population.most
     }
 
     pub(crate) fn spawning_tick(&mut self, loader: &mut ColumnLoader) {
@@ -217,8 +233,7 @@ impl Game {
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget)) {
                 Ok(places) => {
-                    let kind = rule.kind;
-                    return Some(Group { kind, places });
+                    return Some(Group::new(rule, places));
                 }
                 Err(No::Spent | No::Refuge) => return None,
                 Err(No::Never | No::NotNow) => {}
@@ -252,16 +267,21 @@ impl Game {
 
     fn appear(&mut self, group: &Group, salt: u64) -> Vec<Entity> {
         let mut rng = self.lot(self.tick, salt ^ 0xFACE);
-        (group.places.iter())
-            .filter_map(|&at| {
+        (group.places.iter().enumerate())
+            .filter_map(|(index, &at)| {
                 let yaw = rng.unit() * std::f32::consts::TAU;
-                self.spawn_mob(group.kind, at, yaw)
+                let young = rng.unit() < group.young && index > 0;
+                let mob = self.spawn_mob(group.kind, at, yaw)?;
+                if young {
+                    self.make_young(mob);
+                }
+                Some(mob)
             })
             .collect()
     }
 
     /// Chance, the same for the same world.
-    fn lot(&self, what: u64, salt: u64) -> Rng {
+    pub(in crate::game) fn lot(&self, what: u64, salt: u64) -> Rng {
         let mut rng = Rng::new(self.loot_seed ^ what.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         Rng::new(rng.next_u64() ^ salt.wrapping_mul(0xD6E8_FEB8_6659_FD93))
     }

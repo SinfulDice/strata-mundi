@@ -1,0 +1,24 @@
+// The wool of a sheep, thick on the back, down to the knees.
+Rig(skin: "strata:fleece", texture_size: (64, 64), over: "strata:sheep", bones: [
+    (name: "body", cubes: [
+        (from: (-4, 12, -7), size: (8, 7, 14), uv: (0, 0), inflate: 1.9),
+    ]),
+    (name: "head", cubes: [
+        (from: (-3, 17, -10), size: (6, 5, 4), uv: (0, 21), inflate: 0.7),
+    ]),
+    (name: "front_right_leg", cubes: [
+        (from: (1.2, 6, -6), size: (3, 6, 3), uv: (20, 21), inflate: 0.6),
+    ]),
+    (name: "front_left_leg", cubes: [
+        (from: (-4.2, 6, -6), size: (3, 6, 3), uv: (20, 21), inflate: 0.6, mirror: true),
+    ]),
+    (name: "back_right_leg", cubes: [
+        (from: (1.2, 6, 3), size: (3, 6, 3), uv: (20, 21), inflate: 0.6),
+    ]),
+    (name: "back_left_leg", cubes: [
+        (from: (-4.2, 6, 3), size: (3, 6, 3), uv: (20, 21), inflate: 0.6, mirror: true),
+    ]),
+    (name: "tail", cubes: [
+        (from: (-1, 14, 7), size: (2, 4, 1), uv: (32, 21), inflate: 0.6),
+    ]),
+])

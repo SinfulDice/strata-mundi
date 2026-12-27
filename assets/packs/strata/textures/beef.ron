@@ -1,0 +1,27 @@
+Sprite(
+    colors: {
+        'O': ("beef", 0),
+        'r': ("beef", 1),
+        'R': ("beef", 2),
+        'H': ("beef", 3),
+        'f': ("meat_fat", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "....OOOOOO......",
+        "...OffffffOO....",
+        "..OfRRRRRRffO...",
+        "..OfRRHHRRRRfO..",
+        ".OfRRHHRRRRRRfO.",
+        ".OfRRRRRrrRRRfO.",
+        ".OfRRRRrffrRRfO.",
+        ".OfRRRRrffrRRfO.",
+        "..OfRRRRrrRRfO..",
+        "..OfRRRRRRRfO...",
+        "...OffRRRffO....",
+        "....OOfffOO.....",
+        "......OOO.......",
+        "................",
+    ],
+)

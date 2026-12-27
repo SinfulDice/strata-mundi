@@ -4,9 +4,37 @@ use super::{ClientEntities, Creature};
 use crate::avatar::stance_of;
 use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, Worn};
 use glam::DVec3;
-use strata_core::content::Content;
+use strata_core::content::{Content, EntityTypeId, RigId};
 use strata_core::light::PackedLight;
-use strata_protocol::{EntityAction, NetEntity, Posture};
+use strata_protocol::{EntityAction, Looks, NetEntity, Posture};
+
+/// The young of some species have a model of their own.
+fn model_of(kind: EntityTypeId, looks: Looks, content: &Content) -> Option<RigId> {
+    let young = (content.livestock.get(&kind).filter(|_| looks.young))
+        .and_then(|livestock| livestock.young?.rig);
+    young.or_else(|| content.entities.get(kind)?.rig)
+}
+
+impl Creature {
+    /// A species with a coat wears nothing else.
+    fn put_coat_on(&mut self, kind: EntityTypeId, content: &Content) {
+        let livestock = content.livestock.get(&kind);
+        let Some(coat) = livestock.and_then(|livestock| livestock.coat.as_ref()) else {
+            return;
+        };
+        let rig = match self.looks.young {
+            true => coat.young_rig.as_ref(),
+            false => Some(&coat.rig),
+        };
+        let color = self.looks.coat.and_then(|color| coat.get(color));
+        let worn = rig.zip(color).map(|(rig, color)| Worn {
+            rig: rig.clone(),
+            skin: None,
+            tint: Some(color.color),
+        });
+        (self.outfit).wear(worn.into_iter().collect(), 0.0, content, self.rig);
+    }
+}
 
 impl ClientEntities {
     /// Other packs are in use: the creatures take their models of the same species and go
@@ -15,17 +43,37 @@ impl ClientEntities {
     pub fn use_content(&mut self, content: &Content) {
         self.entities.retain(|&id, entity| {
             let dying = entity.is_dying();
-            let rig = content.entities.get(entity.kind).and_then(|e| e.rig);
+            let looks = entity.creature.as_ref().map(|creature| creature.looks);
+            let rig = model_of(entity.kind, looks.unwrap_or_default(), content);
             let before = entity.creature.take();
             entity.creature = rig.map(|rig| {
                 let mut creature = before.unwrap_or_else(|| Creature::new(id, rig));
                 creature.rig = rig;
                 creature.puppet.drop_pose();
                 creature.outfit.fit(content, rig);
+                creature.put_coat_on(entity.kind, content);
                 creature
             });
             entity.creature.is_some() || !dying
         });
+    }
+
+    /// Its model and its coat.
+    pub fn appears(&mut self, id: NetEntity, looks: Looks, content: &Content) {
+        let Some(entity) = self.entities.get_mut(&id) else {
+            return;
+        };
+        let rig = model_of(entity.kind, looks, content);
+        if let (Some(creature), Some(rig)) = (&mut entity.creature, rig)
+            && creature.looks != looks
+        {
+            creature.looks = looks;
+            if creature.rig != rig {
+                creature.rig = rig;
+                creature.puppet.drop_pose();
+            }
+            creature.put_coat_on(entity.kind, content);
+        }
     }
 
     pub fn looked(&mut self, id: NetEntity, yaw: f32, pitch: f32) {

@@ -1,0 +1,39 @@
+// Roots about: it digs mushrooms, ferns and turf up with its snout, and smells food on the
+// ground from farther away than the others.
+Mind(
+    groups: ["strata:pigs"],
+    senses: (sight: 11, cone: 200, dark: 0.4, hearing: 1.4, memory: 5),
+    grudge: 6,
+    rally: 12,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "flee": (does: Flee(whom: [Offender, Fears], distance: 14), weight: 80),
+        "court": (does: Court, weight: 60),
+        "forage": (does: Forage(range: 16), weight: 50, pause: (2, 5)),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 45),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "gather": (does: Gather(near: 6, far: 12), weight: 40),
+        "sleep": (
+            does: Sleep((wary: [Player], within: 5, senses: 0.35)),
+            weight: 35,
+            when: [Night],
+            pause: (8, 20),
+        ),
+        "spread": (does: Spread(apart: 2), weight: 30, pause: (4, 10)),
+        "graze": (
+            does: Eat(
+                blocks: {
+                    "strata:brown_mushroom": "strata:air",
+                    "strata:red_mushroom": "strata:air",
+                    "strata:fern": "strata:air",
+                    "strata:grass_block": "strata:dirt",
+                },
+                lasts: 3,
+            ),
+            weight: 25,
+            pause: (50, 150),
+        ),
+        "stroll": (does: Wander(range: 8, home: 20), weight: 20, pause: (6, 18)),
+        "rest": (does: Rest(lasts: (4, 9), watches: [Player], within: 6), weight: 10),
+    },
+)

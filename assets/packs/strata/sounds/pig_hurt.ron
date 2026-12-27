@@ -1,0 +1,14 @@
+// A pig squealing.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-pig-hurt",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 2,
+    duration: 0.6,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (620, 760), q: 10.0, sweep: 1.35)), envelope: (attack: 0.02, hold: (0.15, 0.25), decay: (0.15, 0.25)), gain: 0.9, wobble: Some((rate: 14.0, depth: 0.4))),
+        Noise(color: Pink, filter: BandPass((hz: (1240, 1520), q: 8.0, sweep: 1.35)), envelope: (attack: 0.02, hold: (0.15, 0.25), decay: (0.12, 0.2)), gain: 0.7, wobble: Some((rate: 14.0, depth: 0.4))),
+    ],
+)
