@@ -1826,3 +1826,7 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 - **Chute** : la monture la subit, pas le cavalier. **Sauvegarde** : la créature garde la marque « montée » ; au chargement le joueur se retrouve en selle s'il est à portée.
 - **Clic droit sur un animal** : geste utile (nourrir, traire, laisse), puis reprendre la laisse, monter, s'asseoir. `sits` devient une option de `taming`.
 - Une créature sauvage ne porte personne si son espèce s'apprivoise ; un petit jamais. La jauge du saut est sous le viseur ; la vie de la monture, sous celles du joueur (survie).
+
+## D208 — Sons gardés sur 16 bits (v0.4, jalon 6c)
+
+La banque garde ses échantillons sur 16 bits (`audio/samples.rs`) au lieu de 32 : environ 12 Mo au lieu de 24. Le mélange se fait toujours en flottant ; le bruit ajouté est à 90 dB sous le son le plus fort, donc inaudible. Le test de taille descend à 16 Mo.

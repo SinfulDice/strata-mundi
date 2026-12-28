@@ -12,9 +12,9 @@ fn no_sound_is_missing_after_loading() {
     let mut bank = SoundBank::new(content().sounds.clone());
     bank.prepare_all();
     bank.wait_ready();
-    let megabytes = bank.cached_samples() as f32 * 4.0 / 1e6;
+    let megabytes = bank.megabytes();
     assert!(bank.is_complete());
-    assert!(megabytes < 24.0, "{megabytes} MB");
+    assert!(megabytes < 16.0, "{megabytes} MB");
     let mut rng = Rng::new(5);
     for (id, _, sound) in content().sounds.registry.iter() {
         for _ in 0..sound.def.variants * 4 {

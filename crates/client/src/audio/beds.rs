@@ -2,8 +2,8 @@
 //! the game asks (the game does the slow cross-fades, the mixer smooths each block).
 
 use super::mixer::Volumes;
+use super::samples::Samples;
 use super::trash::Trash;
-use std::sync::Arc;
 use strata_core::audio::SoundCategory;
 use strata_core::content::SoundId;
 
@@ -16,7 +16,7 @@ pub(super) const BED_SLOTS: usize = 2 * MAX_BEDS;
 #[derive(Debug, Clone)]
 pub struct BedVolume {
     pub sound: SoundId,
-    pub buffer: Arc<[f32]>,
+    pub buffer: Samples,
     pub category: SoundCategory,
     pub gain: f32,
 }
@@ -92,8 +92,7 @@ impl Bed {
             let index = (self.cursor as usize).min(len - 1);
             let fraction = (self.cursor - index as f64) as f32;
             let after = if index + 1 < len { index + 1 } else { 0 };
-            let (a, b) = (buffer[index], buffer[after]);
-            let sample = (a + (b - a) * fraction) * (start + (target - start) * ramp);
+            let sample = buffer.between(index, after, fraction) * (start + (target - start) * ramp);
             out[frame * 2] += sample;
             out[frame * 2 + 1] += sample;
             self.cursor += step;

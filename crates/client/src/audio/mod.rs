@@ -24,6 +24,7 @@ mod output;
 #[cfg(test)]
 mod place_tests;
 mod reverb;
+mod samples;
 mod space;
 mod spatial;
 mod stream;

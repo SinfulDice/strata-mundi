@@ -3,8 +3,8 @@
 //! own (the game does not wait); else each one the first time it is asked.
 
 use super::decode::decode;
+use super::samples::Samples;
 use crossbeam_channel::{Receiver, Sender};
-use std::sync::Arc;
 use strata_core::audio::{self, Sound, Sounds};
 use strata_core::content::{RegistryId, SoundId};
 use strata_core::rng::Rng;
@@ -12,7 +12,7 @@ use strata_core::rng::Rng;
 /// One play of a sound: which buffer and how fast.
 #[derive(Debug, Clone)]
 pub struct Pick {
-    pub buffer: Arc<[f32]>,
+    pub buffer: Samples,
     pub pitch: f32,
 }
 
@@ -24,7 +24,7 @@ enum Slot {
     Asked {
         hurried: bool,
     },
-    Ready(Arc<[f32]>),
+    Ready(Samples),
     /// The recording could not be decoded: the recipe is used.
     Failed,
 }
@@ -49,7 +49,7 @@ struct Job {
     sound: Sound,
 }
 
-type Made = (SoundId, Part, Option<Arc<[f32]>>);
+type Made = (SoundId, Part, Option<Samples>);
 
 /// The sound thread: buffers asked by a play go before those made in advance.
 struct Worker {
@@ -191,7 +191,7 @@ impl SoundBank {
         let Slot::Ready(buffer) = slot else {
             return None;
         };
-        let buffer = Arc::clone(buffer);
+        let buffer = buffer.clone();
         if let Some(entry) = self.entries.get_mut(id.index()) {
             entry.last_variant = Some(index);
         }
@@ -205,7 +205,7 @@ impl SoundBank {
 
     /// The buffer of a looping bed (its first variant, or its recording); not hurried,
     /// it is asked again each frame until made.
-    pub fn bed(&mut self, id: SoundId) -> Option<Arc<[f32]>> {
+    pub fn bed(&mut self, id: SoundId) -> Option<Samples> {
         self.buffer(id, 0, false)
     }
 
@@ -221,7 +221,7 @@ impl SoundBank {
             && self.is_complete()
         {
             self.preparing_since = None;
-            let megabytes = self.cached_samples() as f32 * 4.0 / 1e6;
+            let megabytes = self.megabytes();
             let seconds = since.elapsed().as_secs_f32();
             tracing::info!(seconds, megabytes, "every sound made");
         }
@@ -238,10 +238,10 @@ impl SoundBank {
     }
 
     /// The buffer if made; else asks it (`hurried`: before those made in advance).
-    fn buffer(&mut self, id: SoundId, index: usize, hurried: bool) -> Option<Arc<[f32]>> {
+    fn buffer(&mut self, id: SoundId, index: usize, hurried: bool) -> Option<Samples> {
         let (part, slot) = self.part(id, index)?;
         match slot {
-            Slot::Ready(buffer) => Some(Arc::clone(buffer)),
+            Slot::Ready(buffer) => Some(buffer.clone()),
             Slot::Failed | Slot::Asked { hurried: true } => None,
             Slot::Asked { hurried: false } if !hurried => None,
             Slot::Missing | Slot::Asked { .. } => {
@@ -282,7 +282,7 @@ impl SoundBank {
         self.store(id, part, buffer);
     }
 
-    fn store(&mut self, id: SoundId, part: Part, buffer: Option<Arc<[f32]>>) {
+    fn store(&mut self, id: SoundId, part: Part, buffer: Option<Samples>) {
         if matches!(self.slot(id, part), Some(Slot::Ready(_))) {
             return;
         }
@@ -321,8 +321,12 @@ impl SoundBank {
         }
     }
 
-    /// Samples kept in memory.
-    pub fn cached_samples(&self) -> usize {
+    /// Megabytes of samples kept in memory.
+    pub fn megabytes(&self) -> f32 {
+        (self.cached_samples() * Samples::SIZE) as f32 / 1e6
+    }
+
+    pub(super) fn cached_samples(&self) -> usize {
         self.entries
             .iter()
             .flat_map(|entry| {

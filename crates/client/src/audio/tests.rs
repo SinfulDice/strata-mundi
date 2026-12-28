@@ -4,7 +4,7 @@ use super::bank::SoundBank;
 use super::decode::{Resampler, resample};
 use super::*;
 use glam::DVec3;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 use strata_core::audio::{SAMPLE_RATE, SoundCategory};
 use strata_core::content::SoundId;
 use strata_core::id::Identifier;
@@ -215,7 +215,7 @@ fn two_plays_differ_and_buffers_are_cached() {
     }
     let a = bank.pick(step, &mut rng).unwrap();
     let b = bank.pick(step, &mut rng).unwrap();
-    assert!(!Arc::ptr_eq(&a.buffer, &b.buffer), "another variant");
+    assert!(!a.buffer.is(&b.buffer), "another variant");
     assert_ne!(a.pitch, b.pitch);
     let variants = usize::from(bank.sound(step).unwrap().def.variants);
     let cached = bank.cached_samples();

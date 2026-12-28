@@ -2,16 +2,16 @@
 //! the allocator and must not happen while the device waits for samples. Without a
 //! trash (tests, a full one), things are freed in place.
 
+use super::samples::Samples;
 use super::stream::Stream;
 use crossbeam_channel::{Receiver, Sender};
-use std::sync::Arc;
 
 /// Things let go between two emptyings by the game (a few per block at most).
 const CAPACITY: usize = 1024;
 
 /// Only held, to be dropped by the game.
 pub(super) enum Garbage {
-    Buffer { _held: Arc<[f32]> },
+    Buffer { _held: Samples },
     Chunk { _held: Vec<f32> },
     Music { _held: Stream },
 }
@@ -32,7 +32,7 @@ impl Trash {
         }
     }
 
-    pub(super) fn buffer(&self, buffer: Arc<[f32]>) {
+    pub(super) fn buffer(&self, buffer: Samples) {
         self.throw(Garbage::Buffer { _held: buffer });
     }
 }

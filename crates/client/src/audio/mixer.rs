@@ -6,12 +6,12 @@
 
 use super::beds::{BED_SLOTS, Bed, BedVolume};
 use super::reverb::{Reverb, Room};
+use super::samples::Samples;
 use super::spatial::{Listener, stereo_gains};
 use super::stream::{MusicCommand, Stream};
 use super::trash::Trash;
 use crate::settings::SoundSettings;
 use glam::DVec3;
-use std::sync::Arc;
 use strata_core::audio::{SAMPLE_RATE, SoundCategory};
 
 /// Most sounds heard at once; a new one replaces the quietest if it is louder.
@@ -24,7 +24,7 @@ const MAX_BLOCK_FRAMES: usize = 8192;
 pub struct Voice {
     /// Given by the game, to muffle it later as the listener moves.
     pub id: u32,
-    pub buffer: Arc<[f32]>,
+    pub buffer: Samples,
     pub category: SoundCategory,
     /// Loudness of this play, before distance and volumes.
     pub gain: f32,
@@ -294,7 +294,7 @@ impl Mix<'_> {
                 break;
             }
             let fraction = (position - index as f64) as f32;
-            let mut sample = buffer[index] + (buffer[index + 1] - buffer[index]) * fraction;
+            let mut sample = buffer.between(index, index + 1, fraction);
             let ramp = (frame + 1) as f32 / frames as f32;
             if filtered {
                 playing.low += (sample - playing.low) * coefficient;

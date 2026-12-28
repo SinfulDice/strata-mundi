@@ -1,13 +1,13 @@
 //! Recordings of the packs, made mono at `SAMPLE_RATE`.
 
-use std::sync::Arc;
+use super::samples::Samples;
 use strata_core::audio::{MAX_SECONDS, SAMPLE_RATE};
 
 /// Longest recording kept (memory bound for packs that ship long files).
 const MAX_RECORDING_SECONDS: f32 = 6.0 * MAX_SECONDS;
 
 /// Mono at `SAMPLE_RATE`; `None` (and a warning) if the file cannot be read.
-pub fn decode(path: &std::path::Path) -> Option<Arc<[f32]>> {
+pub fn decode(path: &std::path::Path) -> Option<Samples> {
     let read = || -> Result<Vec<f32>, String> {
         let file = strata_core::vfs::open(path).map_err(|e| e.to_string())?;
         let decoder = rodio::Decoder::new(file).map_err(|e| e.to_string())?;
