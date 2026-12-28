@@ -44,6 +44,10 @@
   - [ ] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
   - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
   - [ ] J6d — Corrections des revues de J6
+    - Revue de J6a (lignes de `bea4151`), aucun point bloquant, **à corriger** :
+      1. `game/mobs/pasture.rs:77-86` : `next` avance de `wanted` et non du nombre traité (16 au plus) ; au-delà de 64 colonnes modifiées, l'herbe de certaines ne repousse jamais. Test à 100 colonnes ; revoir les durées annoncées (`equilibrage.md`, wiki).
+      2. `mobs/care.rs:108-111`, `spawning/mod.rs:156-159` et `180-187` : traire, tondre ou teindre « garde » l'animal, qui ne compte plus ; des vagues en ramènent jusqu'à 1024. Borner aussi le total de la catégorie, gardés compris ; test.
+      - Mineurs : `client/src/interaction/entity.rs:62-75` impossible de manger devant un animal qui refuse le repas ; `pasture.rs:41-47` seules les 64 premières piles au sol comptent ; `core/src/livestock/load.rs:252-259` outil de tonte inconnu non signalé ; tonte, traite et teinture suggérées nulle part en jeu (infobulle) ; wiki : seconde borne des naissances absente ; wiki lol : noms différents du jeu ; `land_tests.rs:209-211` ne prouve ni la traite ni la reproduction après rechargement ; tests manquants : inventaire plein, joueur mort, mode aventure.
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
