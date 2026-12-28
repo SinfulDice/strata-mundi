@@ -1,0 +1,7 @@
+// Grows and breeds faster than any other.
+Livestock(
+    species: "strata:rabbit",
+    eats: [Tag("strata:poultry_feed")],
+    young: Some((scale: (0.45, 0.7), grows: 700, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 180, within: 8, most: 24, around: 24, xp: (1, 7))),
+)

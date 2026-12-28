@@ -14,6 +14,8 @@ const LASTS: u64 = 40;
 #[derive(Debug, Default)]
 pub struct Glimpses {
     places: HashMap<BlockPos, (u64, f64)>,
+    /// The first creature refused a look or a search, on even then odd ticks.
+    pub(super) unseeing: [Option<Entity>; 2],
 }
 
 impl Game {

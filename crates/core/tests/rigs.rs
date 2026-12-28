@@ -234,3 +234,28 @@ fn the_player_fits_their_body_and_shares_their_skin_with_their_hands() {
     assert!(body.cubes.iter().all(|cube| places.insert(cube.uv)));
     assert!(hands.cubes.iter().all(|cube| places.contains(&cube.uv)));
 }
+
+#[test]
+fn a_hen_in_the_air_beats_its_wings_away_from_its_body() {
+    let content = game();
+    let hen = rig(&content, "strata:chicken");
+    let falling = AnimationInput {
+        stance: strata_core::rig::Stance::Air,
+        ..Default::default()
+    };
+    let mut state = AnimationState::new(0);
+    for (name, side) in [("right_wing", 1.0), ("left_wing", -1.0)] {
+        let wing = hen.bones.iter().position(|bone| bone.name == name).unwrap();
+        let tip = glam::Vec3::new(side * 3.0, 6.0, 0.0) / 16.0;
+        let mut widest = 0.0_f32;
+        for _ in 0..100 {
+            state.advance(&hen.motion, &falling, 0.02);
+            let mut pose = Vec::new();
+            hen.pose(&state, 1.0, &mut pose);
+            let out = pose[wing].transform_point3(tip).x * side * 16.0;
+            assert!(out > 2.9, "{name} goes into the body: {out}");
+            widest = widest.max(out);
+        }
+        assert!(widest > 6.0, "{name}: {widest}");
+    }
+}

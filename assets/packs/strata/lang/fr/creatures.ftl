@@ -2,6 +2,11 @@ entity-strata-cow = Vache
 entity-strata-sheep = Mouton
 entity-strata-pig = Cochon
 entity-strata-zombie = Zombie
+entity-strata-chicken = Poule
+entity-strata-rabbit = Lapin
+entity-strata-wolf = Loup
+entity-strata-trout = Truite
+entity-strata-sardine = Sardine
 entity-strata-arrow = Flèche
 
 creature-crowded = Il y a trop de ses semblables ici : il lui faut plus de place.

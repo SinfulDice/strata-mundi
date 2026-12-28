@@ -13,6 +13,7 @@ mod life;
 mod motion;
 mod pasture;
 mod paths;
+mod pets;
 mod rearing;
 mod remains;
 mod reports;
@@ -25,8 +26,10 @@ pub use detail::Detail;
 pub use motion::mob_movement;
 pub use pasture::Pasture;
 pub use paths::Paths;
+pub use pets::Pets;
 
 use super::Game;
+use super::minds::ticks;
 use crate::ecs::{Entity, Mob, MoveIntent, Rearing, Thoughts};
 use crate::loader::{ColumnLoader, Zone};
 use glam::DVec3;
@@ -58,7 +61,11 @@ impl Game {
         let entity = self.ecs.entities.spawn();
         let coat = (self.rules.husbandry.livestock(kind)).and_then(|kind| kind.coat.as_ref());
         let coat = coat.map(|coat| coat.natural(&mut self.chance(entity, 14)));
+        let sated = species.mind.as_ref().map_or(0.0, |mind| mind.sated);
+        // A pack that just came is not hungry all at once.
+        let sated = self.chance(entity, 15).range((0.0, sated));
         let mob = Mob {
+            sated_until: ticks(sated) as u32,
             kind,
             yaw,
             scale: 1.0,
@@ -169,7 +176,13 @@ fn zone_around(space: &Aabb) -> Zone {
 mod land_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod pet_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod raise_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tend_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod wild_tests;

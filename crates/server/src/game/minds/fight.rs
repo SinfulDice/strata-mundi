@@ -153,7 +153,9 @@ impl Game {
             mob.struck = Some(tick);
         }
         self.offend(blow.target, blow.by);
-        self.settle_mob(blow.target);
+        if !self.devour(blow.target, blow.by) {
+            self.settle_mob(blow.target);
+        }
         dealt
     }
 }

@@ -12,6 +12,7 @@ use crate::loader::{ColumnLoader, Viewer};
 use crate::rules::BlockRules;
 use crate::save::{BlockNames, RegionStore};
 use glam::DVec3;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 use strata_core::content::{Content, EntityTypeId};
@@ -163,6 +164,17 @@ impl Wilds {
         for entity in monsters {
             self.game.remove_mob(entity);
         }
+    }
+
+    /// How many of each species there are.
+    pub fn kinds(&self, content: &Content) -> BTreeMap<String, usize> {
+        let mut kinds = BTreeMap::new();
+        for (_, mob) in self.game.ecs.mobs.iter() {
+            if let Some(id) = content.entities.identifier(mob.kind) {
+                *kinds.entry(id.to_string()).or_default() += 1;
+            }
+        }
+        kinds
     }
 
     pub fn census(&self) -> Census {

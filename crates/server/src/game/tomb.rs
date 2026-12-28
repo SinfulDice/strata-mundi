@@ -18,7 +18,7 @@ use strata_protocol::commands::Feedback;
 
 /// Who a gravestone belongs to. One local player for now; multiplayer (v1.0) names its
 /// players.
-const LOCAL_PLAYER: &str = "local";
+pub(super) const LOCAL_PLAYER: &str = "local";
 /// Slots saved in gravestones from before they told how many the player had.
 const OLD_SLOTS: i64 = 47;
 /// How far around the place of death a free cell is looked for, in blocks.

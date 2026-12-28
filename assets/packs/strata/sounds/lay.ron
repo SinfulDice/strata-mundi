@@ -1,0 +1,14 @@
+// A hen proud of her egg.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-lay",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.45,
+    range: 16.0,
+    layers: [
+        Bubbles(count: (4, 6), spread: 0.35, hz: (560, 700), rise: 0.6, decay: (0.03, 0.05)),
+        Noise(color: Pink, filter: BandPass((hz: (820, 980), q: 9.0, sweep: 1.5)), envelope: (attack: 0.25, hold: (0.12, 0.18), decay: (0.12, 0.18)), gain: 0.8, wobble: Some((rate: 20.0, depth: 0.4))),
+    ],
+)

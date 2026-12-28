@@ -1,0 +1,8 @@
+// Hunters of animals: few, away from the player's home, and slow to come back.
+SpawnCategory(
+    limit: 4,
+    settles: 0.006,
+    every: 60,
+    refill: Some(2),
+    wild: Some((near: 0.02, even: 0.3)),
+)

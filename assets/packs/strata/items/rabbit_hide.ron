@@ -1,0 +1,2 @@
+// A few of them make leather.
+Item(texture: "strata:rabbit_hide", category: Some("strata:materials"))

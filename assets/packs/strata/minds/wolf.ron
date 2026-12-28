@@ -1,0 +1,26 @@
+// Hunts in a pack, but only once hungry: one catch feeds them all for a day. It minds its
+// own business unless struck. With an owner, it follows them and bites who fights them.
+Mind(
+    groups: ["strata:pack"],
+    senses: (sight: 22, cone: 200, dark: 0.8, hearing: 1.5, memory: 8),
+    prey: [Species("strata:sheep"), Species("strata:rabbit"), Species("strata:chicken")],
+    grudge: 20,
+    rally: 16,
+    sated: 1200,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "sit": (does: Sit, weight: 85, when: [Tame]),
+        "defend": (does: Strike((whom: [Offender, Foe], damage: 4, reach: 0.7, every: 1, windup: 0.2)), weight: 70),
+        "attack": (does: Surround((whom: [Offender, Foe], radius: 3, search: 5, call: 16)), weight: 70),
+        "court": (does: Court, weight: 60),
+        "bite": (does: Strike((whom: [Prey], damage: 3, reach: 0.7, every: 1, windup: 0.15)), weight: 55, when: [Hungry, Wild]),
+        "hunt": (does: Surround((whom: [Prey], radius: 4, search: 6, call: 24)), weight: 55, when: [Hungry, Wild]),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 50),
+        "heel": (does: Follow(whom: [Owner], near: 2.5, far: 6, run: true), weight: 46, when: [Tame]),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "gather": (does: Gather(near: 5, far: 10), weight: 40, when: [Wild]),
+        "sleep": (does: Sleep((wary: [Player], within: 7, senses: 0.5)), weight: 22, when: [Day, Wild], pause: (30, 120)),
+        "stroll": (does: Wander(range: 12, home: 32), weight: 20, pause: (5, 15)),
+        "rest": (does: Rest(lasts: (4, 9), watches: [Owner, Player], within: 8), weight: 10),
+    },
+)

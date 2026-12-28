@@ -1,0 +1,14 @@
+// A growl, then teeth.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-growl",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.45,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (110, 160), q: 3.0, sweep: 1.1)), envelope: (attack: 0.04, hold: (0.2, 0.28), decay: (0.1, 0.16)), gain: 1.0, wobble: Some((rate: 20.0, depth: 0.8))),
+        Noise(color: Pink, filter: BandPass((hz: (420, 560), q: 4.0, sweep: 1.1)), envelope: (attack: 0.04, hold: (0.16, 0.24), decay: (0.1, 0.14)), gain: 0.4, wobble: Some((rate: 20.0, depth: 0.8))),
+    ],
+)

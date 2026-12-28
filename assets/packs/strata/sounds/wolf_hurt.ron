@@ -1,0 +1,14 @@
+// A yelp.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-wolf-hurt",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.3,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (760, 940), q: 14.0, sweep: 1.5)), envelope: (attack: 0.01, hold: (0.06, 0.1), decay: (0.12, 0.18)), gain: 1.0),
+        Noise(color: Pink, filter: BandPass((hz: (1500, 1850), q: 10.0, sweep: 1.5)), envelope: (attack: 0.01, hold: (0.05, 0.08), decay: (0.1, 0.14)), gain: 0.5),
+    ],
+)

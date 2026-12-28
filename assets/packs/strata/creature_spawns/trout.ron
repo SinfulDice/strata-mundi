@@ -1,0 +1,18 @@
+// Fresh water.
+CreatureSpawn(
+    creature: "strata:trout",
+    category: "strata:fish",
+    weight: 10,
+    biomes: [
+        "strata:river",
+        "strata:swamp",
+        "strata:mountains",
+        "strata:forest",
+        "strata:taiga",
+        "strata:plains",
+    ],
+    group: (2, 4),
+    spread: 6,
+    habitat: Water,
+    distance: (16, 56),
+)

@@ -50,4 +50,6 @@ pub struct Looks {
     pub coat: Option<u8>,
     /// It would take a meal from the hand now, or say why not.
     pub hungry: bool,
+    /// It has an owner.
+    pub tame: bool,
 }

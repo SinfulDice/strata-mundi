@@ -1,0 +1,9 @@
+LootTable(pools: [
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:rabbit", count: (1, 1), conditions: [Not(OnFire)]),
+        Item(item: "strata:cooked_rabbit", count: (1, 1), conditions: [OnFire]),
+    ]),
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:rabbit_hide", count: (0, 1)),
+    ]),
+])

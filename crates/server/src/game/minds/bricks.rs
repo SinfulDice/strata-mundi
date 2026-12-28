@@ -4,6 +4,7 @@ use super::{Game, Me};
 use crate::ecs::{Doing, Known, Thoughts};
 use crate::loader::ColumnLoader;
 use strata_core::mind::{Brick, Mind, Who};
+use strata_protocol::Posture;
 
 impl Game {
     /// Whether a brick has something to do now. Those going on are held a little longer
@@ -52,6 +53,7 @@ impl Game {
             Brick::Eat { .. } => me.body.on_ground,
             Brick::Forage { range } => self.food_for(me, *range).is_some(),
             Brick::Court => self.rearing(me.entity).is_some_and(|r| r.mate.is_some()),
+            Brick::Sit => self.rearing(me.entity).is_some_and(|r| r.sits),
             Brick::Strike(strike) => {
                 swings()
                     || (self.quarry(me, mind, thoughts, &strike.whom))
@@ -144,6 +146,10 @@ impl Game {
             Brick::Eat { menu, lasts, .. } => self.graze(me, plan, (menu, *lasts), loader),
             Brick::Forage { range } => self.forage(me, plan, *range),
             Brick::Court => self.go_to_mate(me),
+            Brick::Sit => {
+                self.lie(me.entity, Some(Posture::Sitting));
+                false
+            }
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
                 self.strike_with(me, (thoughts, plan), quarry, strike, loader);

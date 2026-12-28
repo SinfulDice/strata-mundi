@@ -1,0 +1,11 @@
+// A red collar, its buckle in front.
+Skin(
+    size: (32, 16),
+    colors: {
+        'g': ("gold", 2),
+        'G': ("gold", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (6, 6, 1), ramp: "collar", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+    ],
+)

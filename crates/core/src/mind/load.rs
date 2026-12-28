@@ -191,6 +191,7 @@ pub(crate) fn mind_of(
         grudge: def.grudge,
         rally: def.rally,
         feuds: def.feuds,
+        sated: def.sated.clamp(0.0, 86_400.0),
         behaviors: Vec::new(),
         player: Bonds::default(),
         others: BTreeMap::new(),

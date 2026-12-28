@@ -1,0 +1,18 @@
+// A yellow chick.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (4, 4, 5), ramp: "chick", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Cube(uv: (18, 0), size: (4, 4, 3), ramp: "chick", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (18, 4), rows: [
+            "..k....k",
+        ]),
+        Cube(uv: (32, 0), size: (2, 1, 1), ramp: "beak", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+        Cube(uv: (38, 0), size: (1, 2, 3), ramp: "chick", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.25),
+        Cube(uv: (46, 0), size: (1, 2, 1), ramp: "beak", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+    ],
+)

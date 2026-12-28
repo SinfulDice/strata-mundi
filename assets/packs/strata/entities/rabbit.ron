@@ -1,0 +1,25 @@
+// Quicker than who chases it, but for a wolf.
+Entity(
+    rig: "strata:rabbit",
+    mind: "strata:rabbit",
+    size: (0.4, 0.5),
+    loot: Some("strata:rabbit"),
+    signs: {
+        Hurt: (sound: Some("strata:squeak")),
+        Die: (sound: Some("strata:squeak")),
+        Eat: (sound: Some("strata:graze"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (particle: Some("strata:heart"), count: 8),
+    },
+    mob: Some(Mob(
+        health: 3,
+        eyes: 0.4,
+        walk: 1.6,
+        run: 5.2,
+        swim: 1.8,
+        turn: 24,
+        hops: 0.35,
+        xp: (1, 3),
+        path: (water: 6),
+    )),
+)

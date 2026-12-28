@@ -36,6 +36,8 @@ pub struct Mob {
     /// Kept with it in the save, whoever reads it: its owner, its name…
     pub data: SavedData,
     pub rearing: Rearing,
+    /// It leaves its prey alone until this age.
+    pub sated_until: u32,
     pub detail: Detail,
     /// Where it was and how fast when it last came to rest: as long as nothing stirs it,
     /// its body needs no physics.
@@ -59,6 +61,14 @@ impl Mob {
                 .any(|by| by.split_once(':') == Some((key.namespace(), key.name())))
         };
         self.data.0.keys().any(kept)
+    }
+
+    /// The name its owner has in the save.
+    pub fn owner(&self) -> Option<&str> {
+        match self.data.0.get(&engine("owner")) {
+            Some(SavedValue::Text(name)) => Some(name),
+            _ => None,
+        }
     }
 
     pub fn keep(&mut self) {

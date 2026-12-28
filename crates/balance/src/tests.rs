@@ -11,21 +11,29 @@ use strata_worldgen::{Generator, Seed};
 
 /// Items of the base pack nothing gives in survival, on purpose, and why. A name missing
 /// here is a hole in the game: give it a source, or its reason.
-const WITHOUT_SOURCE: [(&str, &str); 22] = [
+const WITHOUT_SOURCE: [(&str, &str); 34] = [
     ("bedrock", "holds up the world: unbreakable"),
     ("beef", "from cows: animals are not in the model yet"),
     (
         "brown_mushroom_block",
         "gives its mushrooms; silk touch later (v0.9)",
     ),
+    ("chicken", "from hens: animals are not in the model yet"),
     ("coal_ore", "gives its coal; silk touch later"),
     ("cooked_beef", "as beef"),
+    ("cooked_chicken", "as chicken"),
     ("cooked_mutton", "as mutton"),
     ("cooked_porkchop", "as porkchop"),
+    ("cooked_rabbit", "as rabbit"),
+    ("cooked_sardine", "as sardine"),
+    ("cooked_trout", "as trout"),
     ("deep_coal_ore", "gives its coal; silk touch later"),
     ("deep_diamond_ore", "gives its diamond; silk touch later"),
     ("diamond_ore", "gives its diamond; silk touch later"),
+    ("egg", "as chicken"),
     ("farmland", "made on the spot with a hoe, gives dirt"),
+    ("feather", "as chicken"),
+    ("fried_egg", "as chicken"),
     (
         "glowstone",
         "waits for the Infernum, its home (v0.10); the lantern shines as much",
@@ -38,11 +46,15 @@ const WITHOUT_SOURCE: [(&str, &str); 22] = [
     ("podzol", "gives dirt; silk touch later"),
     ("porkchop", "from pigs: animals are not in the model yet"),
     ("portal", "a test block, replaced by real portals (v0.10)"),
+    ("rabbit", "from rabbits: animals are not in the model yet"),
+    ("rabbit_hide", "as rabbit"),
     (
         "red_mushroom_block",
         "gives its mushrooms; silk touch later",
     ),
+    ("sardine", "fish are not in the model yet"),
     ("snowy_grass_block", "gives dirt; silk touch later"),
+    ("trout", "fish are not in the model yet"),
 ];
 
 fn root() -> PathBuf {

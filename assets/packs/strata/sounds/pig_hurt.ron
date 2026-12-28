@@ -4,7 +4,7 @@ Sound(
     subtitle: "subtitle-pig-hurt",
     volume: 0.35,
     pitch: (0.9, 1.1),
-    variants: 2,
+    variants: 1,
     duration: 0.6,
     range: 20.0,
     layers: [

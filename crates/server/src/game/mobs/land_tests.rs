@@ -244,3 +244,29 @@ fn a_colour_whose_pack_is_gone_is_kept_for_its_return() {
     let saved = w.game.saved_mobs();
     assert_eq!(saved[0].1.data.0.get(&engine("coat")), Some(&dye));
 }
+
+#[test]
+fn an_owner_an_order_hunger_and_an_egg_to_come_are_saved() {
+    let mut w = farm();
+    let wolf = spawn(&mut w, "strata:wolf", [8.5, 64.0, 6.5]);
+    w.game.give_owner(wolf);
+    w.game.sate(wolf);
+    let mob = w.game.ecs.mobs.get_mut(wolf).unwrap();
+    (mob.rearing.sits, mob.rearing.lays_at) = (true, Some(4000));
+    let sated = mob.sated_until;
+    assert!(sated >= 1200 * 20);
+    let back = reloaded(&mut w);
+    let kept = rearing(&w, back);
+    assert!(kept.tame && kept.sits && w.game.is_tame(back));
+    assert_eq!(kept.lays_at, Some(4000));
+    let mob = state(&w, back);
+    assert_eq!((mob.sated_until, mob.is_kept()), (sated, true));
+    w.game.ecs.mobs.get_mut(back).unwrap().rearing = Rearing {
+        trust_left: Some(2),
+        ..Rearing::default()
+    };
+    w.game.ecs.mobs.get_mut(back).unwrap().data.0.clear();
+    let back = reloaded(&mut w);
+    assert_eq!(rearing(&w, back).trust_left, Some(2));
+    assert!(!w.game.is_tame(back));
+}

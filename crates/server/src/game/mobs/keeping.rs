@@ -4,10 +4,11 @@
 use super::{Game, SCALES};
 use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
-use crate::save::SavedMob;
+use crate::save::{SavedMob, SavedValue};
 use glam::DVec3;
 use strata_core::coords::{BlockPos, ColumnPos, WORLD_HEIGHT};
 use strata_core::physics::bounded;
+use strata_core::survival::engine;
 
 impl Game {
     /// The creatures awake, by column, as they would be saved.
@@ -93,6 +94,10 @@ impl Game {
             mob.age = saved.age;
             mob.breathless = saved.breathless;
             mob.data = saved.data.clone();
+            mob.sated_until = match saved.data.0.get(&engine("sated_until")) {
+                Some(SavedValue::Int(age)) => u32::try_from(*age).unwrap_or(0),
+                _ => 0,
+            };
         }
         let rearing = (self.ecs.mobs.get(entity)).map(|mob| self.rearing_from(mob, mob.rearing));
         if let Some((mob, rearing)) = self.ecs.mobs.get_mut(entity).zip(rearing) {

@@ -1,0 +1,8 @@
+// Eggs come by themselves, wherever it stands.
+Livestock(
+    species: "strata:chicken",
+    eats: [Tag("strata:poultry_feed")],
+    young: Some((rig: Some("strata:chick"), scale: (0.5, 0.7), grows: 900, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 240, within: 8, most: 24, around: 24, xp: (1, 7))),
+    lays: Some((item: "strata:egg", every: (300, 600))),
+)

@@ -159,8 +159,12 @@ strata:cobblestone_wall;Muret de pierre taillée;6;fabrication;;strata:cobblesto
 strata:compass;Boussole;1;fabrication;;strata:compass;4 strata:copper_ingot + 1 strata:iron_nugget;oui;4,35;8,22;3,2 strata:copper_ore + 0,09 strata:iron_ore + 0,96 strata:jungle_log
 strata:compression_upgrade;Amélioration de compression;1;fabrication;;strata:compression_upgrade;4 strata:acacia_planks (ou 4 autres) + 4 strata:iron_ingot + 1 strata:gold_ingot;oui;6,58;10;0,8 strata:gold_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
 strata:cooked_beef;Bœuf grillé;1;cuisson;;strata:cooked_beef;1 strata:beef;non;;;
+strata:cooked_chicken;Poulet rôti;1;cuisson;;strata:cooked_chicken;1 strata:chicken;non;;;
 strata:cooked_mutton;Mouton grillé;1;cuisson;;strata:cooked_mutton;1 strata:mutton;non;;;
 strata:cooked_porkchop;Côtelette de porc grillée;1;cuisson;;strata:cooked_porkchop;1 strata:porkchop;non;;;
+strata:cooked_rabbit;Lapin rôti;1;cuisson;;strata:cooked_rabbit;1 strata:rabbit;non;;;
+strata:cooked_sardine;Sardine grillée;1;cuisson;;strata:cooked_sardine;1 strata:sardine;non;;;
+strata:cooked_trout;Truite grillée;1;cuisson;;strata:cooked_trout;1 strata:trout;non;;;
 strata:copper_block;Bloc de cuivre;1;fabrication;;strata:copper_block;9 strata:copper_ingot;oui;6,65;18;7,2 strata:copper_ore + 2,1 strata:jungle_log
 strata:copper_ingot;Lingot de cuivre;1;cuisson;;strata:copper_ingot;1 strata:copper_ore (ou 1 autres);non;0,58;10;1 strata:copper_ore + 0,17 strata:jungle_log
 strata:copper_ingot;Lingot de cuivre;1;fabrication;;strata:copper_ingot_from_nuggets;9 strata:copper_nugget;non;4,52;2;0,8 strata:copper_ore + 0,23 strata:jungle_log
@@ -322,6 +326,7 @@ strata:flower_crown;Couronne de fleurs;1;fabrication;;strata:flower_crown;3 stra
 strata:flower_pot;Pot de fleurs;3;fabrication;;strata:flower_pot;3 strata:terracotta;oui;0,67;0;1 strata:terracotta
 strata:folding_ladder;Échelle pliante;1;fabrication;;strata:folding_ladder;6 strata:stick + 1 strata:rope;oui;7;0;0,75 strata:jungle_log + 0,75 strata:plant_fiber
 strata:forge;Forge;1;fabrication;;strata:forge;3 strata:iron_ingot + 5 strata:cobblestone + 1 strata:furnace;oui;5,55;6;13 strata:cobblestone + 2,4 strata:iron_ore + 0,7 strata:jungle_log
+strata:fried_egg;Œuf au plat;1;cuisson;;strata:fried_egg;1 strata:egg;non;;;
 strata:fuel_module;Module d'économie;1;fabrication;;strata:fuel_module;4 strata:iron_ingot + 4 strata:charcoal (ou 1 autres) + 1 strata:lava_bucket;oui;8,4;48;3,2 strata:iron_ore + 5,6 strata:jungle_log
 strata:furnace;Four;1;fabrication;;strata:furnace;8 strata:cobblestone;oui;2;0;8 strata:cobblestone
 strata:glass;Verre;1;cuisson;;strata:glass;1 strata:red_sand (ou 1 autres);oui;0,58;10;0,17 strata:jungle_log + 1 strata:sand
@@ -462,6 +467,7 @@ strata:lantern;Lanterne;1;fabrication;;strata:lantern;8 strata:iron_nugget + 1 s
 strata:lava_bucket;Seau de lave;1;remplissage;;strata:lava_bucket;1 strata:bucket;oui;5,55;6;2,4 strata:iron_ore + 0,7 strata:jungle_log
 strata:leaping_boots;Bottes de saut;1;station;strata:forge;strata:leaping_boots;1 strata:leather_boots + 2 strata:gold_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
 strata:leather;Cuir;1;station;strata:tannery;strata:leather;4 strata:plant_fiber + 1 strata:mud;oui;3;0;1 strata:dirt + 4 strata:plant_fiber
+strata:leather;Cuir;1;station;strata:tannery;strata:leather_from_rabbit;4 strata:rabbit_hide;non;;;
 strata:leather_backpack;Sac à dos en cuir;1;fabrication;;strata:leather_backpack;7 strata:leather + 1 strata:wool + 1 strata:chest;oui;31;0;7 strata:dirt + 2 strata:jungle_log + 34 strata:plant_fiber
 strata:leather_boots;Bottes en cuir;1;station;strata:tannery;strata:leather_boots;4 strata:leather;oui;14;0;4 strata:dirt + 16 strata:plant_fiber
 strata:leather_cap;Chapeau en cuir;1;station;strata:tannery;strata:leather_cap;5 strata:leather;oui;17;0;5 strata:dirt + 20 strata:plant_fiber

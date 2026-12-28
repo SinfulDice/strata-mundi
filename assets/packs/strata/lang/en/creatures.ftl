@@ -2,6 +2,11 @@ entity-strata-cow = Cow
 entity-strata-sheep = Sheep
 entity-strata-pig = Pig
 entity-strata-zombie = Zombie
+entity-strata-chicken = Chicken
+entity-strata-rabbit = Rabbit
+entity-strata-wolf = Wolf
+entity-strata-trout = Trout
+entity-strata-sardine = Sardine
 entity-strata-arrow = Arrow
 
 creature-crowded = There are too many of its kind here: it needs more room.

@@ -9,7 +9,7 @@ use std::f32::consts::{PI, TAU};
 use strata_core::content::{Climbs, MobDef, Movement};
 use strata_core::physics::{
     Aabb, Body, Gait, Mobility, MoveInput, MovementSettings, Stature, Terrain, WATERLINE,
-    free_body, is_under, on_climbable, step_with,
+    free_body, is_under, jump_speed, on_climbable, step_with,
 };
 use strata_protocol::Posture;
 
@@ -80,6 +80,9 @@ pub fn mob_movement(
             ..MovementSettings::default()
         };
         step_with(body, &input, &settings, &gait, terrain);
+        if let Some(most) = def.glides.filter(|_| !body.on_ground) {
+            body.velocity.y = body.velocity.y.max(-most);
+        }
         let swims = wet(body, SWIMS, terrain);
         let cushioned = swims || body.flying || wet(body, 0.0, terrain);
         mob.fallen = (ecs.healths.get_mut(entity)).map_or(0.0, |health| {
@@ -190,10 +193,15 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, sunk: f64) -> (MoveInpu
         gait.lift *= f64::from(rise.abs());
     }
     let length = intent.heading.length();
+    // Before a step, it takes its real jump.
+    let hops = (def.hops).filter(|_| length > STILL && !afloat && !stopped(body, intent));
+    if let Some(height) = hops.filter(|_| !intent.jump) {
+        gait.jump = jump_speed(height, gait.gravity);
+    }
     let input = MoveInput {
         wish: [0.0, if length > STILL { length as f32 } else { 0.0 }],
         yaw: yaw_of(intent.heading),
-        jump: intent.jump || (steers && rise > 0.0),
+        jump: intent.jump || hops.is_some() || (steers && rise > 0.0),
         sneak: steers && rise < 0.0,
         sprint: intent.run,
         toggle_flight: def.movement == Movement::Air && !body.flying && rise > 0.0,

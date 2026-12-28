@@ -1,0 +1,28 @@
+Sprite(
+    colors: {
+        'O': ("poultry", 0),
+        'r': ("poultry", 1),
+        'R': ("poultry", 2),
+        'H': ("poultry", 3),
+        'b': ("bone", 0),
+        'B': ("bone", 1),
+    },
+    rows: [
+        "................",
+        "................",
+        "......OOOOO.....",
+        "....OOHHHRROO...",
+        "...OHHHRRRRRrO..",
+        "..OHHRRRRRRRrO..",
+        "..OHRRRRRRRRrO..",
+        ".OHRRRRRRRRrrO..",
+        ".OHRRRRRRRRrO...",
+        ".OrRRRRRRRrrO...",
+        "..OrRRRRrrOO....",
+        "..OOrrrrOO......",
+        ".bBOOOOO........",
+        "bBBb............",
+        ".bBb............",
+        "................",
+    ],
+)

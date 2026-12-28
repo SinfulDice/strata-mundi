@@ -1,0 +1,4 @@
+// Worn by a wolf that has an owner.
+Rig(skin: "strata:collar", texture_size: (32, 16), over: "strata:wolf", bones: [
+    (name: "head", cubes: [(from: (-3, 9, -8), size: (6, 6, 1), uv: (0, 0), inflate: 0.8)]),
+])

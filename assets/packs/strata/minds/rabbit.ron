@@ -1,0 +1,21 @@
+// Shy: it keeps away from anyone who holds nothing it likes, and runs from wolves.
+Mind(
+    groups: ["strata:rabbits"],
+    senses: (sight: 14, cone: 320, dark: 0.6, hearing: 1.5, memory: 6),
+    fears: [Species("strata:wolf")],
+    grudge: 8,
+    rally: 8,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "flee": (does: Flee(whom: [Offender, Fears], distance: 14), weight: 80),
+        "court": (does: Court, weight: 60),
+        "forage": (does: Forage(range: 12), weight: 50, pause: (2, 5)),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 45),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "wary": (does: Flee(whom: [Player], distance: 6), weight: 44),
+        "gather": (does: Gather(near: 6, far: 12), weight: 40),
+        "sleep": (does: Sleep((wary: [Player], within: 5, senses: 0.35)), weight: 35, when: [Night], pause: (8, 20)),
+        "stroll": (does: Wander(range: 7, home: 18), weight: 20, pause: (5, 15)),
+        "rest": (does: Rest(lasts: (3, 8), watches: [Player], within: 6), weight: 10),
+    },
+)

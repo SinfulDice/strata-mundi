@@ -1,0 +1,5 @@
+BenchRecipe(
+    bench: "strata:tannery",
+    ingredients: [(Item("strata:rabbit_hide"), 4)],
+    result: Result(item: "strata:leather"),
+)

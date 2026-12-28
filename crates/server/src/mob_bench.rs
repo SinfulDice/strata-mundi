@@ -33,17 +33,17 @@ pub struct Herd {
 impl Herd {
     /// `count` cows and zombies walking in circles; `None` without the packs of the game.
     pub fn new(packs: &PackSet, count: usize) -> Option<Self> {
-        Self::on(packs, count, 1, ["strata:cow", "strata:zombie"])
+        Self::on(packs, count, 1, &["strata:cow", "strata:zombie"])
     }
 
     /// `count` cows, by themselves: herds.
     pub fn cows(packs: &PackSet, count: usize) -> Option<Self> {
-        Self::on(packs, count, 1, ["strata:cow"; 2])
+        Self::on(packs, count, 1, &["strata:cow"])
     }
 
     /// `count` cows and sheep raised on grass, whose food is thrown among them (`feed`).
     pub fn farm(packs: &PackSet, count: usize) -> Option<Self> {
-        let mut herd = Self::on(packs, count, 1, ["strata:cow", "strata:sheep"])?;
+        let mut herd = Self::on(packs, count, 1, &["strata:cow", "strata:sheep"])?;
         let grass = "strata:grass_block".parse().ok()?;
         let grass = Content::load(packs, &PackSet::default())
             .0
@@ -58,6 +58,22 @@ impl Herd {
             herd.loader.set_block(at(top), grass);
         }
         Some(herd)
+    }
+
+    /// `count` animals of the land, wolves among them.
+    pub fn wildlife(packs: &PackSet, count: usize) -> Option<Self> {
+        let kinds = [
+            "strata:cow",
+            "strata:chicken",
+            "strata:rabbit",
+            "strata:sheep",
+            "strata:pig",
+            "strata:chicken",
+            "strata:rabbit",
+            "strata:sheep",
+            "strata:wolf",
+        ];
+        Self::on(packs, count, 1, &kinds)
     }
 
     /// Sixteen ferns fall here and there.
@@ -79,7 +95,7 @@ impl Herd {
         self.game.set_daylight(if night { 0.0 } else { 1.0 });
     }
 
-    fn on(packs: &PackSet, count: usize, threads: usize, kinds: [&str; 2]) -> Option<Self> {
+    fn on(packs: &PackSet, count: usize, threads: usize, kinds: &[&str]) -> Option<Self> {
         let content = Content::load(packs, &PackSet::default()).0;
         let terra = "strata:terra".parse().ok()?;
         let worldgen = WorldgenContent::load(packs, &content.blocks, &terra, &mut Vec::new())?;
@@ -96,16 +112,17 @@ impl Herd {
         game.set_view_distance(REACH as u32);
         game.thinking = false;
         game.population.still = true;
-        let kinds = kinds.map(|name| {
+        let kinds = kinds.iter().map(|name| {
             let id = name.parse().ok()?;
             content.entities.key(&id)
         });
+        let kinds: Vec<_> = kinds.collect::<Option<_>>()?;
         let row = (count as f64).sqrt().ceil() as usize;
         let mut mobs = Vec::new();
         for index in 0..count {
             let place = |cell: usize| (cell as f64 / row as f64 - 0.5) * 80.0;
             let at = DVec3::new(place(index % row), 66.0, place(index / row));
-            mobs.push(game.spawn_mob(kinds[index % 2]?, at, 0.0)?);
+            mobs.push(game.spawn_mob(kinds[index % kinds.len()], at, 0.0)?);
         }
         Some(Self {
             game,
@@ -118,7 +135,7 @@ impl Herd {
     /// How long the columns around the player take to come, on two threads, while `count`
     /// creatures are after someone out of reach who keeps moving.
     pub fn siege(packs: &PackSet, count: usize) -> Option<Duration> {
-        let mut herd = Self::on(packs, count, 2, ["strata:cow", "strata:zombie"])?;
+        let mut herd = Self::on(packs, count, 2, &["strata:cow", "strata:zombie"])?;
         let player = herd.game.player;
         let viewer = Viewer {
             x: 0.0,

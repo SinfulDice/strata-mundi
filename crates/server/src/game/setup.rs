@@ -101,7 +101,7 @@ impl Game {
             searches: Default::default(),
             noises: Default::default(),
             glimpses: Default::default(),
-            unseeing: [None; 2],
+            pets: Default::default(),
         };
         game.fresh_vitals();
         game

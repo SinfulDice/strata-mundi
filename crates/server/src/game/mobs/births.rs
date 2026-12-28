@@ -28,7 +28,7 @@ impl Game {
     pub(super) fn wants_food(&self, entity: Entity) -> bool {
         let digests =
             (self.ecs.mobs.get(entity)).is_none_or(|mob| mob.rearing.rests_until > mob.age);
-        !digests && self.would_eat(entity) == Meal::Eaten
+        !digests && !self.may_be_tamed(entity) && self.would_eat(entity) == Meal::Eaten
     }
 
     pub(super) fn would_eat(&self, entity: Entity) -> Meal {
@@ -36,6 +36,12 @@ impl Game {
             return Meal::Refused;
         };
         let rearing = &mob.rearing;
+        if self.may_be_tamed(entity) {
+            return match self.is_wronged_by(entity, self.player) {
+                true => Meal::Refused,
+                false => Meal::Eaten,
+            };
+        }
         if rearing.is_young() {
             let grows = kind.young.is_some_and(|young| young.meal > 0.0);
             return if grows { Meal::Eaten } else { Meal::Refused };
@@ -51,6 +57,9 @@ impl Game {
 
     /// It eats one `item` of what is given to it.
     pub(in crate::game) fn feed(&mut self, entity: Entity, item: ItemId, by_hand: bool) -> Meal {
+        if self.may_be_tamed(entity) {
+            return self.win_over(entity, item, by_hand);
+        }
         let Some(kind) = (self.livestock_of(entity)).filter(|kind| kind.eats.contains(&item))
         else {
             return Meal::Refused;
@@ -178,6 +187,9 @@ impl Game {
             rearing.coat = coat;
         }
         self.keep(born);
+        if self.is_tame(one) && self.is_tame(other) {
+            self.give_owner(born);
+        }
         self.mob_acted(one, EntityAction::Born);
         Some(born)
     }

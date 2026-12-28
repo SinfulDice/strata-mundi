@@ -1,0 +1,19 @@
+// A small pack, where the woods and the cold are.
+CreatureSpawn(
+    creature: "strata:wolf",
+    category: "strata:predators",
+    weight: 10,
+    biomes: [
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:taiga",
+        "strata:snowy_tundra",
+        "strata:mountains",
+    ],
+    group: (2, 3),
+    spread: 6,
+    light: (9, 15),
+    hours: Day,
+    young: 0.1,
+    distance: (40, 90),
+)

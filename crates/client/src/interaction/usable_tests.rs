@@ -107,10 +107,13 @@ fn a_press_that_opened_something_does_nothing_more_until_let_go() {
     }
 }
 
+/// No item has this name.
+const NOTHING: &str = "test:nothing";
+
 /// What using `held` on a creature two blocks ahead sends, with a key or a button.
 fn tended(
     info: &BlockInfo,
-    (species, hungry): (&str, bool),
+    (species, hungry, tame): (&str, bool, bool),
     held: &str,
     binding: Binding,
 ) -> Option<WorldAction> {
@@ -118,12 +121,12 @@ fn tended(
     let kind = content.entities.key(&species.parse().unwrap()).unwrap();
     let mut world = ClientWorld::default();
     let mut state = EntityState::new(NetEntity(7), kind, [8.5, 64.0, 6.5], 0.0);
-    state.looks.hungry = hungry;
+    (state.looks.hungry, state.looks.tame) = (hungry, tame);
     world.entities.spawn_from(state, content);
     let mut hotbar = ClientInventory::default();
     hotbar.creative = true;
     let item = content.items.key(&held.parse().unwrap());
-    assert!(item.is_some(), "{held}");
+    assert!(item.is_some() || held == NOTHING, "{held}");
     hotbar.set(hotbar.selected_index(), item, &content.items);
     let camera = Camera::new(DVec3::new(8.5, 64.8, 8.5), 0.0, 0.0, 70.0);
     let mut input = InputState::new(Bindings::default());
@@ -147,14 +150,18 @@ fn a_creature_is_tended_only_with_what_concerns_it() {
             ("strata:pig", "strata:bread", true),
             ("strata:pig, fed", "strata:bread", false),
             ("strata:cow, fed", "strata:fern", true),
+            ("strata:wolf", "strata:beef", true),
+            ("strata:wolf", NOTHING, false),
+            ("strata:wolf", "strata:iron_sword", false),
+            ("strata:wolf, tame", NOTHING, true),
+            ("strata:wolf, tame", "strata:iron_sword", true),
+            ("strata:wolf, tame", "strata:bread", false),
             ("strata:zombie", "strata:bread", false),
             ("strata:zombie", "strata:flint_and_steel", false),
         ] {
-            let (kind, hungry) = match species.strip_suffix(", fed") {
-                Some(kind) => (kind, false),
-                None => (species, true),
-            };
-            let sent = tended(&info, (kind, hungry), held, binding);
+            let (kind, state) = species.split_once(", ").unwrap_or((species, ""));
+            let creature = (kind, state != "fed", state == "tame");
+            let sent = tended(&info, creature, held, binding);
             let wanted = concerned.then_some(WorldAction::Interact(NetEntity(7)));
             assert_eq!(sent, wanted, "{held} on {species}");
         }

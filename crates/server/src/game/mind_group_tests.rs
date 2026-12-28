@@ -10,7 +10,7 @@ use super::vitals_tests::place_body;
 use super::*;
 use strata_core::mind::Noise;
 
-/// A hunter in a pack: no species of the game is one yet.
+/// A hunter in a pack, always hungry.
 const PACK: [&str; 3] = [
     "(does: Flee(whom: [Offender, Enemies], distance: 20), weight: 80, when: [HealthBelow(0.3)])",
     "(does: Surround((whom: [Enemies], radius: 3, search: 4, call: 16)), weight: 60)",

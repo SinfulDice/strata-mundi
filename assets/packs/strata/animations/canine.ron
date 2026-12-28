@@ -1,0 +1,58 @@
+// A wolf: as `quadruped`, lighter on its feet. Seated, its chest is up and its hind legs folded.
+Animation(
+    walk_speed: 1.5,
+    run_speed: 5.5,
+    look: [(role: "head", max_pitch: 45, max_yaw: 65)],
+    idle: (length: 4.0, tracks: [
+        (role: "head", channel: Pitch, amplitude: 2),
+        (role: "tail", channel: Roll, amplitude: 8, frequency: 2, fine: true),
+        (role: "ear", channel: Roll, amplitude: 6, frequency: 3, fine: true),
+    ]),
+    walk: (length: 1.3, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 28),
+        (role: "root", channel: Y, amplitude: -0.8, wave: Bounce),
+        (role: "tail", channel: Roll, amplitude: 12, fine: true),
+    ]),
+    run: (length: 2.6, tracks: [
+        (role: "front_leg", channel: Pitch, amplitude: 48),
+        (role: "back_leg", channel: Pitch, amplitude: 48),
+        (role: "root", channel: Y, amplitude: -1, wave: Bounce),
+        (role: "root", channel: Pitch, amplitude: 4, frequency: 2, fine: true),
+        (role: "tail", channel: Pitch, center: -35, amplitude: 8, frequency: 2, fine: true),
+    ]),
+    air: (length: 0.8, tracks: [
+        (role: "front_leg", channel: Pitch, center: 35),
+        (role: "back_leg", channel: Pitch, center: -35),
+    ]),
+    rest: (length: 3.0, tracks: [
+        (role: "root", channel: Y, center: -6),
+        (role: "body", channel: Pitch, center: 30),
+        (role: "front_leg", channel: Y, center: 6),
+        (role: "front_leg", channel: Pitch, center: 4),
+        (role: "back_leg", channel: Pitch, center: 82),
+        (role: "back_leg", channel: X, center: 0.8),
+        (role: "head", channel: Pitch, center: -24, amplitude: 3),
+        (role: "tail", channel: Pitch, center: -45),
+        (role: "tail", channel: Yaw, amplitude: 22, frequency: 3),
+    ]),
+    lie: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -6),
+        (role: "front_leg", channel: Pitch, center: 84),
+        (role: "back_leg", channel: Pitch, center: 84),
+        (role: "back_leg", channel: X, center: 0.8),
+        (role: "head", channel: Pitch, center: -14, amplitude: 1.5),
+    ]),
+    attack: (length: 0.45, tracks: [
+        (role: "head", channel: Pitch, center: 22),
+        (role: "root", channel: Z, center: -5),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 7),
+        (role: "head", channel: Pitch, center: 18),
+    ]),
+    death: (length: 0.9, tracks: [
+        (role: "root", channel: Roll, center: 90),
+        (role: "head", channel: Pitch, center: -12),
+        (role: "leg", channel: Pitch, center: 8),
+    ]),
+)

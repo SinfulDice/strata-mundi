@@ -30,14 +30,32 @@ impl Game {
         }
     }
 
-    pub(super) fn bonds(&self, mind: &Mind, entity: Entity) -> Bonds {
+    /// What `me`, whose mind this is, feels about someone. A tame one is feared and hunted by
+    /// nobody, and its wild kin are strangers.
+    pub(super) fn bonds(&self, mind: &Mind, me: Entity, entity: Entity) -> Bonds {
         if self.ecs.controls.get(entity).is_some() {
-            return mind.player;
+            return match self.owner_of(me) == Some(entity) {
+                true => Bonds::default(),
+                false => mind.player,
+            };
         }
+        let mob = self.ecs.mobs.get(entity);
+        let bonds = mob.and_then(|mob| mind.others.get(&mob.kind));
+        let bonds = bonds.copied().unwrap_or_default();
+        let tame = self.is_tame(entity);
+        Bonds {
+            prey: bonds.prey && !tame,
+            fear: bonds.fear && !tame,
+            kin: bonds.kin && tame == self.is_tame(me),
+            ..bonds
+        }
+    }
+
+    pub(in crate::game) fn is_wronged_by(&self, entity: Entity, by: Entity) -> bool {
         let kind = self.ecs.mobs.get(entity).map(|mob| mob.kind);
-        (kind.and_then(|kind| mind.others.get(&kind)))
-            .copied()
-            .unwrap_or_default()
+        let mind = kind.and_then(|kind| self.rules.entity(kind)?.mind.as_ref());
+        (mind.zip(self.ecs.thoughts.get(entity)))
+            .is_some_and(|(mind, thoughts)| self.resents(mind, thoughts, by))
     }
 
     pub(super) fn resents(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity) -> bool {
@@ -47,10 +65,17 @@ impl Game {
     }
 
     /// Who it had better not forget: 0 for who struck it, and so on.
-    pub(super) fn importance(&self, mind: &Mind, thoughts: &Thoughts, entity: Entity) -> u8 {
-        let bonds = self.bonds(mind, entity);
+    pub(super) fn importance(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        entity: Entity,
+    ) -> u8 {
+        let bonds = self.bonds(mind, me.entity, entity);
+        let foe = self.is_tame(me.entity) && self.is_foe(entity);
         let ranks = [
-            self.resents(mind, thoughts, entity),
+            foe || self.resents(mind, thoughts, entity),
             bonds.enemy,
             bonds.prey,
             bonds.fear,
@@ -61,17 +86,22 @@ impl Game {
     }
 
     fn is_one(&self, me: &Me, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
-        let bonds = self.bonds(mind, entity);
+        let bonds = self.bonds(mind, me.entity, entity);
         match who {
             Who::Player => self.ecs.controls.get(entity).is_some(),
             Who::Enemies => bonds.enemy,
             Who::Prey => bonds.prey,
             Who::Fears => bonds.fear,
             Who::Kin => bonds.kin,
+            Who::Owner => self.owner_of(me.entity) == Some(entity),
+            Who::Foe => self.is_tame(me.entity) && self.is_foe(entity),
             Who::Feeder => {
                 let held = (self.ecs.inventories.get(entity)).and_then(|i| i.selected_stack());
-                (self.livestock_of(me.entity).zip(held))
-                    .is_some_and(|(kind, held)| kind.eats.contains(&held.item))
+                (self.livestock_of(me.entity).zip(held)).is_some_and(|(kind, held)| {
+                    let wins = (kind.taming.as_ref())
+                        .is_some_and(|taming| taming.eats.contains(&held.item));
+                    kind.eats.contains(&held.item) || wins
+                })
             }
             Who::Offender => self.resents(mind, thoughts, entity),
         }
@@ -128,23 +158,26 @@ impl Game {
     /// `victim` was struck by `by`: it knows by whom, and so do its kin nearby. A blow
     /// among kin is no offence, unless their mind says so.
     pub(in crate::game) fn offend(&mut self, victim: Entity, by: Entity) {
-        let kind = self.ecs.mobs.get(victim).map(|mob| mob.kind);
+        self.note_foe(victim, by);
+        if self.owner_of(victim) == Some(by) {
+            return;
+        }
         let place = self.ecs.bodies.get(victim).map(|body| body.position);
-        let (Some(kind), Some(place)) = (kind, place) else {
+        let Some(place) = place.filter(|_| self.ecs.mobs.get(victim).is_some()) else {
             return;
         };
-        let forgives = |mind: &Mind| !mind.feuds && self.bonds(mind, by).kin;
+        let forgives = |mind: &Mind, me| !mind.feuds && self.bonds(mind, me, by).kin;
         let rallied: Vec<Entity> = (self.ecs.mobs.iter())
             .filter(|&(entity, mob)| {
                 let mind = self.rules.entity(mob.kind).and_then(|s| s.mind.as_ref());
                 let near = (self.ecs.bodies.get(entity))
                     .zip(mind)
                     .is_some_and(|(body, mind)| {
-                        let kin = mind.others.get(&kind).is_some_and(|bonds| bonds.kin);
-                        kin && body.position.distance(place) < mind.rally
+                        self.bonds(mind, entity, victim).kin
+                            && body.position.distance(place) < mind.rally
                     });
                 (entity == victim || near && entity != by)
-                    && !mind.is_none_or(|mind| forgives(mind))
+                    && !mind.is_none_or(|mind| forgives(mind, entity))
             })
             .map(|(entity, _)| entity)
             .collect();
@@ -166,7 +199,7 @@ impl Game {
     }
 
     /// Someone as they are, seen.
-    pub(super) fn known_now(&self, entity: Entity) -> Option<Known> {
+    pub(in crate::game) fn known_now(&self, entity: Entity) -> Option<Known> {
         let body = self.ecs.bodies.get(entity)?;
         Some(Known {
             entity,

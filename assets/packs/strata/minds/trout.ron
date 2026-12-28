@@ -1,0 +1,15 @@
+// Keeps to its stretch of water, in twos and threes.
+Mind(
+    groups: ["strata:trout_shoal"],
+    senses: (sight: 9, cone: 300, dark: 0.7, hearing: 0.8, memory: 3),
+    grudge: 6,
+    rally: 8,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "flee": (does: Flee(whom: [Offender], distance: 12), weight: 80),
+        "wary": (does: Flee(whom: [Player], distance: 4), weight: 60),
+        "gather": (does: Gather(near: 3, far: 6), weight: 40),
+        "swim": (does: Wander(range: 8, home: 24), weight: 20, pause: (0, 2)),
+        "rest": (does: Rest(lasts: (1, 3)), weight: 10),
+    },
+)

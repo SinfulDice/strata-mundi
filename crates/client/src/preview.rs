@@ -57,6 +57,9 @@ struct SceneEntity {
     /// Drawn with the model of its young.
     #[serde(default)]
     young: bool,
+    /// It has an owner.
+    #[serde(default)]
+    tame: bool,
     /// The dye its coat has the colour of; without one, it is shorn.
     #[serde(default)]
     coat: Option<Identifier>,
@@ -133,6 +136,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
             scale: entity.scale,
             looks: Looks {
                 young: entity.young,
+                tame: entity.tame,
                 coat: (entity.coat.as_ref())
                     .and_then(|dye| content.livestock.get(&kind)?.coat.as_ref()?.color_of(dye)),
                 ..Looks::default()

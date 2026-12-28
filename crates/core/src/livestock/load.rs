@@ -1,6 +1,6 @@
 //! Reading `livestock/`. A part that names nothing real is left out; the others stay.
 
-use super::{Breeding, Coat, CoatColor, Herds, Livestock, Milk, Young};
+use super::{Breeding, Coat, CoatColor, Herds, Lays, Livestock, Milk, Taming, Young};
 use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, RigId};
 use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
 use crate::id::Identifier;
@@ -8,7 +8,7 @@ use crate::pack::{PackError, PackSet, Ranked};
 use crate::physics::TICK;
 use crate::rig::Rig;
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// Times in seconds, as in every pack.
@@ -26,6 +26,10 @@ struct LivestockDef {
     coat: Option<CoatDef>,
     #[serde(default)]
     milk: Option<MilkDef>,
+    #[serde(default)]
+    lays: Option<LaysDef>,
+    #[serde(default)]
+    taming: Option<TamingDef>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -77,6 +81,28 @@ struct MilkDef {
     takes: Identifier,
     gives: Identifier,
     every: f32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Lays", deny_unknown_fields)]
+struct LaysDef {
+    item: Identifier,
+    #[serde(default = "single")]
+    count: (u16, u16),
+    every: (f32, f32),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename = "Taming", deny_unknown_fields)]
+struct TamingDef {
+    eats: Vec<IngredientDef>,
+    meals: (u16, u16),
+    #[serde(default)]
+    rig: Option<Identifier>,
+}
+
+fn single() -> (u16, u16) {
+    (1, 1)
 }
 
 /// What livestock names.
@@ -151,6 +177,21 @@ fn mistake(def: &LivestockDef) -> Option<String> {
             def.milk.as_ref().is_none_or(|milk| lasting(milk.every)),
             "milk: every from 1 to 86400 seconds",
         ),
+        (
+            def.lays.as_ref().is_none_or(|lays| {
+                let ((least, most), (soonest, latest)) = (lays.count, lays.every);
+                let counted = least >= 1 && least <= most && most <= 64;
+                counted && lasting(soonest) && lasting(latest) && soonest <= latest
+            }),
+            "lays: count and every from the least to the most, 1 to 64 and 1 to 86400 seconds",
+        ),
+        (
+            def.taming.as_ref().is_none_or(|taming| {
+                let (least, most) = taming.meals;
+                least >= 1 && least <= most && !taming.eats.is_empty()
+            }),
+            "taming: what it `eats`, meals from the least to the most, 1 at least",
+        ),
     ];
     let wrong = rules.into_iter().find(|(right, _)| !right);
     wrong.map(|(_, rule)| rule.to_owned())
@@ -165,10 +206,18 @@ fn resolve(
     sources: &LivestockSources<'_>,
     (source, errors): (&Path, &mut Vec<PackError>),
 ) -> Livestock {
-    let foods = (def.eats.into_iter())
-        .filter_map(|food| ingredient(food, sources.names, source, errors))
-        .flat_map(|food| food.items().to_vec())
-        .collect();
+    let mut foods = |list: Vec<IngredientDef>| -> BTreeSet<ItemId> {
+        (list.into_iter())
+            .filter_map(|food| ingredient(food, sources.names, source, errors))
+            .flat_map(|food| food.items().to_vec())
+            .collect()
+    };
+    let eats = foods(def.eats);
+    let taming = def.taming.map(|taming| Taming {
+        eats: foods(taming.eats),
+        meals: taming.meals,
+        rig: taming.rig,
+    });
     let mut told = |message: String| errors.push(PackError::invalid(source, message));
     let milk = def.milk.and_then(|milk| {
         Some(Milk {
@@ -177,8 +226,22 @@ fn resolve(
             every: ticks(milk.every),
         })
     });
+    if let Some(rig) = taming.as_ref().and_then(|taming| taming.rig.as_ref())
+        && sources.rigs.key(rig).is_none()
+    {
+        told(format!("unknown rig `{rig}`"));
+    }
+    let lays = def.lays.and_then(|lays| {
+        Some(Lays {
+            item: item(&lays.item, sources, &mut told)?,
+            count: lays.count,
+            every: (ticks(lays.every.0), ticks(lays.every.1)),
+        })
+    });
     Livestock {
-        eats: foods,
+        eats,
+        lays,
+        taming,
         young: def.young.map(|young| Young {
             rig: (young.rig).and_then(|rig| {
                 let found = sources.rigs.key(&rig);

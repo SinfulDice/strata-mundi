@@ -1,0 +1,1 @@
+Consume(food: 2.0, saturation: 0.4, sound: Some("strata:eat"))

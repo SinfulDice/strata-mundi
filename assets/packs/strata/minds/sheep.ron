@@ -2,6 +2,7 @@
 Mind(
     groups: ["strata:flock"],
     senses: (sight: 14, cone: 260, dark: 0.4, hearing: 1.0, memory: 5),
+    fears: [Species("strata:wolf")],
     grudge: 6,
     rally: 12,
     behaviors: {

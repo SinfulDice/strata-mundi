@@ -1,0 +1,39 @@
+// A grey wolf, pale under the jaw.
+Skin(
+    size: (64, 64),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'n': "#1d1a1a",
+        'l': ("wolf_belly", 2),
+        'L': ("wolf_belly", 1),
+        'a': "#c98a1e",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (6, 6, 9), ramp: "wolf_fur", pattern: Noise(cells: (5, 7), octaves: 2), edge: 0.15),
+        Cube(uv: (30, 0), size: (8, 7, 6), ramp: "wolf_fur", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (36, 11), rows: [
+            "..LllL..",
+            "...ll...",
+        ]),
+        Cube(uv: (0, 15), size: (6, 6, 4), ramp: "wolf_fur", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (4, 21), rows: [
+            "ka..ak",
+            "......",
+            "l....l",
+            "ll..ll",
+        ]),
+        Cube(uv: (20, 15), size: (3, 3, 4), ramp: "wolf_belly", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (24, 19), rows: [
+            "nnn",
+            "...",
+            "kkk",
+        ]),
+        Cube(uv: (34, 15), size: (2, 2, 1), ramp: "wolf_fur", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Drawing(at: (35, 16), rows: [
+            "LL",
+        ]),
+        Cube(uv: (40, 15), size: (2, 8, 2), ramp: "wolf_fur", pattern: Noise(cells: (3, 5), octaves: 2), edge: 0.2),
+        Cube(uv: (0, 28), size: (2, 7, 2), ramp: "wolf_belly", pattern: Noise(cells: (3, 5), octaves: 2), edge: 0.15),
+    ],
+)

@@ -1,0 +1,9 @@
+// Down that flies off a hen.
+Particle(
+    texture: Some("strata:tuft"),
+    lifetime: (0.8, 1.6),
+    size: (0.05, 0.1),
+    gravity: 1.5,
+    speed: 0.9,
+    drag: 0.25,
+)

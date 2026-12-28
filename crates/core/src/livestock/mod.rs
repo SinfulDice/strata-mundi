@@ -27,6 +27,8 @@ pub struct Livestock {
     pub breeding: Option<Breeding>,
     pub coat: Option<Coat>,
     pub milk: Option<Milk>,
+    pub lays: Option<Lays>,
+    pub taming: Option<Taming>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -85,6 +87,25 @@ pub struct Milk {
     pub takes: ItemId,
     pub gives: ItemId,
     pub every: u32,
+}
+
+/// Left where it stands, by those grown up, from time to time.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Lays {
+    pub item: ItemId,
+    pub count: (u16, u16),
+    pub every: (u32, u32),
+}
+
+/// How a wild one takes an owner.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Taming {
+    /// What wins it over, from the hand.
+    pub eats: BTreeSet<ItemId>,
+    /// How many meals it takes, at least and at most: each creature has its number.
+    pub meals: (u16, u16),
+    /// A model worn once tamed.
+    pub rig: Option<Identifier>,
 }
 
 impl Young {

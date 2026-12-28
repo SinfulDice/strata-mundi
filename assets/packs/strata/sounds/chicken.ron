@@ -1,0 +1,14 @@
+// A few clucks.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-chicken",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 2,
+    duration: 0.45,
+    range: 16.0,
+    layers: [
+        Bubbles(count: (3, 5), spread: 0.4, hz: (520, 760), rise: 0.5, decay: (0.03, 0.05)),
+        Grains(count: (8, 14), spread: 0.4, length: (0.008, 0.02), color: Pink, filter: BandPass((hz: (1100, 1600), q: 4.0)), gain: 0.6),
+    ],
+)

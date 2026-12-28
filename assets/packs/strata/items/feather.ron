@@ -1,0 +1,2 @@
+// From hens. Arrows will need them.
+Item(texture: "strata:feather", category: Some("strata:materials"))

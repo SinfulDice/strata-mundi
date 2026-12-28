@@ -16,16 +16,16 @@ impl Game {
         let near = self
             .mob_box(entity)
             .is_some_and(|space| self.reaches(&space));
-        let Some(item) = self.held_item().filter(|_| alive && near) else {
-            return false;
-        };
-        if !self.take_action() {
+        let held = self.held_item();
+        if !(alive && near) || held.is_none() && !self.is_tame(entity) || !self.take_action() {
             return false;
         }
-        self.dye_coat(entity, item)
-            || self.shear(entity)
-            || self.milk(entity, item)
-            || self.hand_feed(entity, item)
+        held.is_some_and(|item| {
+            self.dye_coat(entity, item)
+                || self.shear(entity)
+                || self.milk(entity, item)
+                || self.hand_feed(entity, item)
+        }) || self.tell_to_sit(entity)
     }
 
     fn dye_coat(&mut self, entity: Entity, item: ItemId) -> bool {

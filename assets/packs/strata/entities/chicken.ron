@@ -1,0 +1,28 @@
+// Beats its wings: no fall hurts it.
+Entity(
+    rig: "strata:chicken",
+    mind: "strata:chicken",
+    size: (0.4, 0.7),
+    loot: Some("strata:chicken"),
+    signs: {
+        Murmur: (sound: Some("strata:chicken")),
+        Hurt: (sound: Some("strata:chicken_hurt")),
+        Die: (sound: Some("strata:chicken_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:chicken"), particle: Some("strata:heart"), count: 8),
+        Lay: (sound: Some("strata:lay"), particle: Some("strata:down"), count: 5),
+    },
+    mob: Some(Mob(
+        health: 4,
+        eyes: 0.65,
+        walk: 1.2,
+        run: 3.8,
+        swim: 1.8,
+        turn: 20,
+        glides: 2.5,
+        fall_damage: 0,
+        xp: (1, 3),
+        path: (water: 6, fall: 8),
+    )),
+)

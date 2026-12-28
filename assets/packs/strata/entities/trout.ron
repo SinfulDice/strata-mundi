@@ -1,0 +1,21 @@
+Entity(
+    rig: "strata:trout",
+    mind: "strata:trout",
+    size: (0.45, 0.35),
+    loot: Some("strata:trout"),
+    signs: {
+        Hurt: (sound: Some("strata:flop")),
+        Die: (sound: Some("strata:flop")),
+    },
+    mob: Some(Mob(
+        health: 3,
+        eyes: 0.18,
+        movement: Water,
+        breathes: Water,
+        walk: 0.4,
+        run: 0.4,
+        swim: 3.4,
+        turn: 20,
+        xp: (1, 2),
+    )),
+)

@@ -6,6 +6,7 @@ use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, 
 use glam::DVec3;
 use strata_core::content::{Content, EntityTypeId, RigId};
 use strata_core::light::PackedLight;
+use strata_core::livestock::Coat;
 use strata_protocol::{EntityAction, Looks, NetEntity, Posture};
 
 /// The young of some species have a model of their own.
@@ -16,23 +17,36 @@ fn model_of(kind: EntityTypeId, looks: Looks, content: &Content) -> Option<RigId
 }
 
 impl Creature {
-    /// A species with a coat wears nothing else.
+    /// Its coat, and the sign that it has an owner. A species without either wears nothing.
     fn put_coat_on(&mut self, kind: EntityTypeId, content: &Content) {
-        let livestock = content.livestock.get(&kind);
-        let Some(coat) = livestock.and_then(|livestock| livestock.coat.as_ref()) else {
+        let Some(livestock) = content.livestock.get(&kind) else {
             return;
         };
+        let collar = livestock
+            .taming
+            .as_ref()
+            .and_then(|taming| taming.rig.as_ref());
+        let collar = collar.filter(|_| self.looks.tame).map(|rig| Worn {
+            rig: rig.clone(),
+            skin: None,
+            tint: None,
+        });
+        let coat = (livestock.coat.as_ref()).and_then(|coat| self.fleece(coat));
+        let worn = coat.into_iter().chain(collar).collect();
+        (self.outfit).wear(worn, 0.0, content, self.rig);
+    }
+
+    fn fleece(&self, coat: &Coat) -> Option<Worn> {
         let rig = match self.looks.young {
             true => coat.young_rig.as_ref(),
             false => Some(&coat.rig),
         };
         let color = self.looks.coat.and_then(|color| coat.get(color));
-        let worn = rig.zip(color).map(|(rig, color)| Worn {
+        rig.zip(color).map(|(rig, color)| Worn {
             rig: rig.clone(),
             skin: None,
             tint: Some(color.color),
-        });
-        (self.outfit).wear(worn.into_iter().collect(), 0.0, content, self.rig);
+        })
     }
 }
 

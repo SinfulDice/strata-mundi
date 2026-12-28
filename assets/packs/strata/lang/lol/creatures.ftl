@@ -2,6 +2,11 @@ entity-strata-cow = MOO COW
 entity-strata-sheep = FLOOF COW
 entity-strata-pig = OINKER
 entity-strata-zombie = BRAINZ GUY
+entity-strata-chicken = CLUCK CLUCK
+entity-strata-rabbit = HOPPER
+entity-strata-wolf = BIG BAD DOGGO
+entity-strata-trout = RIVER FISHY
+entity-strata-sardine = LIL FISHY
 entity-strata-arrow = POINTY STIK
 
 creature-crowded = 2 MANY OF DEM HEER: NEEDZ MOAR ROOM.

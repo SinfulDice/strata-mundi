@@ -1,0 +1,21 @@
+Entity(
+    rig: "strata:sardine",
+    mind: "strata:sardine",
+    size: (0.35, 0.25),
+    loot: Some("strata:sardine"),
+    signs: {
+        Hurt: (sound: Some("strata:flop")),
+        Die: (sound: Some("strata:flop")),
+    },
+    mob: Some(Mob(
+        health: 2,
+        eyes: 0.18,
+        movement: Water,
+        breathes: Water,
+        walk: 0.4,
+        run: 0.4,
+        swim: 3.8,
+        turn: 20,
+        xp: (1, 2),
+    )),
+)

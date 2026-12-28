@@ -1,0 +1,26 @@
+Sprite(
+    colors: {
+        'o': ("rabbit_fur", 0),
+        'h': ("rabbit_fur", 1),
+        'H': ("rabbit_fur", 2),
+        'W': ("rabbit_fur", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        "...oo....oo.....",
+        "...oHooooHo.....",
+        "....oHHHHo......",
+        "...oWHHHHho.....",
+        "..oWHHHHHHho....",
+        "..oHHHhHHHho....",
+        "..oHHHHHHhho....",
+        "...oHHHHHho.....",
+        "...oHhHHHho.....",
+        "..oHHooooHho....",
+        "..ooo....ooo....",
+        "................",
+        "................",
+        "................",
+    ],
+)

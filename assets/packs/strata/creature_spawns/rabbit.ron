@@ -1,0 +1,20 @@
+CreatureSpawn(
+    creature: "strata:rabbit",
+    category: "strata:animals",
+    weight: 7,
+    biomes: [
+        "strata:plains",
+        "strata:flower_meadow",
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:taiga",
+        "strata:desert",
+        "strata:snowy_tundra",
+    ],
+    group: (2, 3),
+    spread: 6,
+    light: (9, 15),
+    hours: Day,
+    young: 0.15,
+    distance: (24, 80),
+)

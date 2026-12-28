@@ -1,0 +1,8 @@
+// What a wolf comes for.
+Tag(items: [
+    "strata:beef",
+    "strata:chicken",
+    "strata:mutton",
+    "strata:porkchop",
+    "strata:rabbit",
+])

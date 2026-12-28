@@ -17,6 +17,7 @@ mod light;
 mod noises;
 mod nurture;
 mod perceive;
+mod prey;
 mod searches;
 mod shelter;
 mod sleep;
@@ -84,7 +85,7 @@ impl Me {
     }
 }
 
-fn ticks(seconds: f32) -> u64 {
+pub(in crate::game) fn ticks(seconds: f32) -> u64 {
     (seconds * TICKS_PER_SECOND as f32).round() as u64
 }
 
@@ -98,7 +99,7 @@ impl Game {
         // Who had no turn to look or to search comes first.
         thinkers.sort_unstable();
         let turn = usize::from(!self.tick.is_multiple_of(2));
-        let first = (self.unseeing[turn].take())
+        let first = (self.glimpses.unseeing[turn].take())
             .and_then(|entity| thinkers.iter().position(|&thinker| thinker >= entity));
         thinkers.rotate_left(first.unwrap_or(0));
         let mut rays = Rays::default();
@@ -106,7 +107,7 @@ impl Game {
         for entity in thinkers {
             self.think(entity, loader, &mut rays);
         }
-        self.unseeing[turn] = rays.refused.or(self.searches.refused());
+        self.glimpses.unseeing[turn] = rays.refused.or(self.searches.refused());
         self.noises.fade(self.tick);
         self.forget_glimpses();
     }
@@ -257,6 +258,9 @@ impl Game {
             Condition::HealthAbove(share) => me.health > share,
             Condition::Struck => self.is_wronged(mind, thoughts),
             Condition::Young => self.rearing(me.entity).is_some_and(|r| r.is_young()),
+            Condition::Hungry => self.is_hungry(me.entity),
+            Condition::Tame => self.is_tame(me.entity),
+            Condition::Wild => !self.is_tame(me.entity),
         })
     }
 

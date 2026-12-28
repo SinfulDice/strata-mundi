@@ -1,0 +1,15 @@
+// The sea, in shoals.
+CreatureSpawn(
+    creature: "strata:sardine",
+    category: "strata:fish",
+    weight: 10,
+    biomes: [
+        "strata:ocean",
+        "strata:deep_ocean",
+        "strata:beach",
+    ],
+    group: (4, 6),
+    spread: 6,
+    habitat: Water,
+    distance: (16, 56),
+)

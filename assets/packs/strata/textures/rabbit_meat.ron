@@ -1,0 +1,28 @@
+Sprite(
+    colors: {
+        'O': ("beef", 0),
+        'r': ("beef", 1),
+        'R': ("beef", 2),
+        'H': ("beef", 3),
+        'b': ("bone", 0),
+        'B': ("bone", 1),
+    },
+    rows: [
+        "................",
+        "....OO....OO....",
+        "...OHRO..OHRO...",
+        "...OHRO..OHRO...",
+        "...OHRrOOrRrO...",
+        "....OHRRRRrO....",
+        "....OHRRRRrO....",
+        "....OHHRRRrO....",
+        ".....OHRRrO.....",
+        "....OHRRRRrO....",
+        "...OHHRRRRRrO...",
+        "...OHRrOOrRrO...",
+        "...OHrO..OHrO...",
+        "...bBb....bBb...",
+        "....b......b....",
+        "................",
+    ],
+)

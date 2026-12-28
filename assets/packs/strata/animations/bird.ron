@@ -1,0 +1,46 @@
+// Two legs and two wings (a hen). It beats its wings as it falls.
+Animation(
+    walk_speed: 0.9,
+    run_speed: 3.8,
+    look: [(role: "head", max_pitch: 45, max_yaw: 80)],
+    idle: (length: 4.0, tracks: [
+        (role: "head", channel: Pitch, amplitude: 4, frequency: 2),
+        (role: "tail", channel: Pitch, amplitude: 4, frequency: 3, fine: true),
+    ]),
+    walk: (length: 0.6, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 32),
+        (role: "head", channel: Z, amplitude: 0.6, frequency: 2),
+        (role: "root", channel: Y, amplitude: -0.3, wave: Bounce),
+    ]),
+    run: (length: 1.1, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 50),
+        (role: "body", channel: Pitch, center: -8),
+        (role: "wing", channel: Roll, center: -25, amplitude: 12, frequency: 2),
+        (role: "root", channel: Y, amplitude: -0.5, wave: Bounce),
+    ]),
+    air: (length: 0.25, tracks: [
+        (role: "wing", channel: Roll, center: -65, amplitude: 40),
+        (role: "leg", channel: Pitch, center: 20, amplitude: 8),
+    ]),
+    rest: (length: 5.0, tracks: [
+        (role: "root", channel: Y, center: -4),
+        (role: "head", channel: Pitch, amplitude: 4),
+    ]),
+    lie: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -4),
+        (role: "head", channel: Pitch, center: -25, amplitude: 1.5),
+        (role: "head", channel: Y, center: -2),
+    ]),
+    attack: (length: 0.4, tracks: [
+        (role: "head", channel: Pitch, center: -45),
+        (role: "body", channel: Pitch, center: -12),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 9),
+        (role: "wing", channel: Roll, center: -50),
+    ]),
+    death: (length: 0.7, tracks: [
+        (role: "root", channel: Roll, center: 90),
+        (role: "leg", channel: Pitch, center: 15),
+    ]),
+)

@@ -26,6 +26,10 @@ pub enum EntityAction {
     Shear,
     Milk,
     Dye,
+    /// It leaves an egg or the like behind.
+    Lay,
+    /// It took an owner.
+    Tame,
     /// Now and then, for nothing; the client's own.
     Murmur,
 }

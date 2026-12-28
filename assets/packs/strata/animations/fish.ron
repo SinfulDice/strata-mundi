@@ -1,0 +1,29 @@
+// Swims from side to side; out of the water, it lies there and thrashes.
+Animation(
+    walk_speed: 1.0,
+    run_speed: 4.0,
+    idle: (length: 0.5, tracks: [
+        (role: "root", channel: Roll, center: 85, amplitude: 12),
+        (role: "body", channel: Yaw, amplitude: 14),
+        (role: "tail", channel: Yaw, amplitude: 35),
+    ]),
+    air: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, center: 60, amplitude: 30),
+        (role: "tail", channel: Yaw, amplitude: 40),
+    ]),
+    swim: (length: 0.9, tracks: [
+        (role: "body", channel: Yaw, amplitude: 6),
+        (role: "head", channel: Yaw, amplitude: -5),
+        (role: "tail", channel: Yaw, amplitude: 26),
+        (role: "fin", channel: Roll, amplitude: 14, fine: true),
+    ]),
+    attack: (length: 0.3, tracks: [
+        (role: "root", channel: Z, center: -2),
+    ]),
+    hurt: (length: 0.3, tracks: [
+        (role: "body", channel: Yaw, amplitude: 30),
+    ]),
+    death: (length: 0.8, tracks: [
+        (role: "root", channel: Roll, center: 90),
+    ]),
+)

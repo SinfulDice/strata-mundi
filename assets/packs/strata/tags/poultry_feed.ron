@@ -1,0 +1,8 @@
+// What hens and rabbits peck and nibble. Seeds will join them with farming.
+Tag(items: [
+    "strata:tall_grass",
+    "strata:fern",
+    "strata:dandelion",
+    "strata:daisy",
+    "strata:berries",
+])

@@ -1,0 +1,13 @@
+// Something swallowed in two bites.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-eats",
+    volume: 0.3,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.3,
+    range: 14.0,
+    layers: [
+        Grains(count: (8, 14), spread: 0.25, length: (0.005, 0.014), color: Pink, filter: BandPass((hz: (1000, 1900))), gain: 0.8, fade: 0.5),
+    ],
+)

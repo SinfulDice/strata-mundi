@@ -53,6 +53,9 @@ pub struct MindDef {
     /// Resents the blows of its own kin too.
     #[serde(default)]
     pub feuds: bool,
+    /// Seconds it and its pack leave their prey alone once one of them caught some.
+    #[serde(default)]
+    pub sated: f32,
     pub behaviors: BTreeMap<String, Behavior>,
 }
 
@@ -101,6 +104,7 @@ pub struct Mind {
     pub grudge: f32,
     pub rally: f64,
     pub feuds: bool,
+    pub sated: f32,
     /// In the order of their names.
     pub behaviors: Vec<(String, Behavior)>,
     pub player: Bonds,

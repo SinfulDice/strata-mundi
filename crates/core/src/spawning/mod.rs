@@ -191,6 +191,25 @@ pub struct Spawning {
 }
 
 impl Spawning {
+    /// Takes the other categories away, with their rules, to simulate part of the game.
+    pub fn retain_categories(&mut self, keep: impl Fn(&Identifier) -> bool) {
+        let mut places = BTreeMap::new();
+        for (index, (id, _)) in self.categories.iter().enumerate() {
+            if keep(id) {
+                places.insert(index, places.len());
+            }
+        }
+        self.categories.retain(|(id, _)| keep(id));
+        self.rules
+            .retain(|rule| places.contains_key(&rule.category));
+        self.species
+            .retain(|_, category| places.contains_key(category));
+        let rules = self.rules.iter_mut().map(|rule| &mut rule.category);
+        for category in rules.chain(self.species.values_mut()) {
+            *category = places[category];
+        }
+    }
+
     /// The category a species is counted in, if some rule makes it appear.
     pub fn category_of(&self, kind: EntityTypeId) -> Option<usize> {
         self.species.get(&kind).copied()

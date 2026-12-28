@@ -1,0 +1,19 @@
+CreatureSpawn(
+    creature: "strata:chicken",
+    category: "strata:animals",
+    weight: 9,
+    biomes: [
+        "strata:plains",
+        "strata:flower_meadow",
+        "strata:forest",
+        "strata:jungle",
+        "strata:savanna",
+    ],
+    group: (2, 4),
+    spread: 6,
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    young: 0.15,
+    distance: (24, 80),
+)

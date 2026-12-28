@@ -1,0 +1,36 @@
+// A chick: a ball of down with a beak. Drawn at half the size of a hen, hence the density.
+Rig(
+    skin: "strata:chick",
+    texture_size: (64, 32),
+    animation: "strata:bird",
+    density: 9,
+    bones: [
+        (name: "root", pivot: (1.4, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 4, 0), roles: ["body"], cubes: [
+            (from: (-2, 2, -2), size: (4, 4, 5), uv: (0, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 5, -1), roles: ["head"], cubes: [
+            (from: (-2, 5, -4), size: (4, 4, 3), uv: (18, 0)),
+            (from: (-1, 6, -5), size: (2, 1, 1), uv: (32, 0)),
+        ]),
+        (name: "right_wing", parent: "body", pivot: (2, 5, 0), roles: ["wing"], cubes: [
+            (from: (2, 3, -1), size: (1, 2, 3), uv: (38, 0)),
+        ]),
+        (name: "left_wing", parent: "body", pivot: (-2, 5, 0), roles: ["wing"], mirror: true, cubes: [
+            (from: (-3, 3, -1), size: (1, 2, 3), uv: (38, 0), mirror: true),
+        ]),
+        (name: "right_leg", parent: "root", pivot: (1, 2, 0), roles: ["leg"], cubes: [
+            (from: (0.5, 0, -0.5), size: (1, 2, 1), uv: (46, 0)),
+        ]),
+        (name: "left_leg", parent: "root", pivot: (-1, 2, 0), roles: ["leg"], mirror: true, phase: 0.5, cubes: [
+            (from: (-1.5, 0, -0.5), size: (1, 2, 1), uv: (46, 0), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 9, -2.5)),
+        (point: Neck, bone: "head", at: (0, 5, -3)),
+        (point: Mouth, bone: "head", at: (0, 6, -5)),
+        (point: Back, bone: "body", at: (0, 6, 0)),
+        (point: Seat, bone: "body", at: (0, 6, 0)),
+    ],
+)

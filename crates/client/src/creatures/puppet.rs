@@ -159,6 +159,8 @@ impl Puppet {
             | EntityAction::Shear
             | EntityAction::Milk
             | EntityAction::Dye
+            | EntityAction::Lay
+            | EntityAction::Tame
             | EntityAction::Murmur => {}
             EntityAction::Die if self.is_dying() => {}
             EntityAction::Die => {

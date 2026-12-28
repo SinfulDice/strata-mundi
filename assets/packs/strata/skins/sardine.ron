@@ -1,0 +1,35 @@
+// Blue on top, silver on its sides.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'b': ("sardine_back", 1),
+        'B': ("sardine_back", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (2, 3, 6), ramp: "sardine", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Drawing(at: (6, 0), rows: [
+            "bB",
+            "bB",
+            "bB",
+            "bB",
+            "bB",
+            "bB",
+        ]),
+        Drawing(at: (0, 6), rows: [
+            "BbBbBbBBbBbBbBBb",
+        ]),
+        Cube(uv: (18, 0), size: (2, 2, 2), ramp: "sardine", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+        Drawing(at: (20, 0), rows: [
+            "bB",
+            "bB",
+        ]),
+        Drawing(at: (18, 3), rows: [
+            ".k..k...",
+        ]),
+        Cube(uv: (28, 0), size: (1, 3, 2), ramp: "sardine_back", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Cube(uv: (36, 0), size: (1, 1, 2), ramp: "sardine_back", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+        Cube(uv: (44, 0), size: (2, 1, 1), ramp: "sardine", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+    ],
+)

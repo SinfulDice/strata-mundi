@@ -58,6 +58,12 @@ pub struct MobDef {
     /// Height of its jumps, in blocks.
     #[serde(default = "jump")]
     pub jump: f64,
+    /// Height of the hops it goes by, in blocks; without it, it walks.
+    #[serde(default)]
+    pub hops: Option<f64>,
+    /// Falls no faster than this, beating its wings.
+    #[serde(default)]
+    pub glides: Option<f64>,
     /// Share of the usual gravity.
     #[serde(default = "one")]
     pub gravity: f64,
@@ -192,6 +198,14 @@ impl MobDef {
             ),
             (within(self.step, 0.0, 2.0), "step between 0 and 2"),
             (within(self.jump, 0.0, 10.0), "jump between 0 and 10"),
+            (
+                self.hops.is_none_or(|hops| within(hops, 0.1, 10.0)),
+                "hops between 0.1 and 10",
+            ),
+            (
+                self.glides.is_none_or(|glides| within(glides, 0.1, 40.0)),
+                "glides between 0.1 and 40",
+            ),
             (
                 within(self.gravity, 0.05, 2.0),
                 "gravity between 0.05 and 2",

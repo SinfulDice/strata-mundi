@@ -62,22 +62,24 @@ fn concerns(
     let kind = world.entities.kind(entity);
     let mob = kind.and_then(|kind| content.entities.get(kind)?.mob.as_ref());
     let raised = kind.and_then(|kind| content.livestock.get(&kind));
+    let looks = world.entities.looks(entity).unwrap_or_default();
     let Some(item) = hotbar.selected().filter(|_| mob.is_some()) else {
-        return mob.is_none();
+        // One's own is told to sit, or to come.
+        return mob.is_none() || looks.tame;
     };
     raised.is_some_and(|raised| {
         let coat = raised.coat.as_ref().is_some_and(|coat| {
             let tool = content.items.get(item).and_then(|item| item.tool.as_ref());
             coat.dyed_by(item).is_some() || tool.is_some_and(|tool| tool.is(&coat.tool))
         });
-        let hungry = world
-            .entities
-            .looks(entity)
-            .is_some_and(|looks| looks.hungry);
         // What the player eats too goes to who has a use for it.
         let mine = content.survival.consumables.contains_key(&item);
-        let meal = raised.eats.contains(&item) && (hungry || !mine);
-        coat || meal || raised.milk.is_some_and(|milk| milk.takes == item)
+        let wins = (raised.taming.as_ref()).is_some_and(|taming| taming.eats.contains(&item));
+        let eats = wins && !looks.tame || raised.eats.contains(&item);
+        let meal = eats && (looks.hungry || !mine);
+        // One's own is told to sit whatever is in hand, short of a snack.
+        let told = looks.tame && !mine;
+        coat || meal || told || raised.milk.is_some_and(|milk| milk.takes == item)
     })
 }
 

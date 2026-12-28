@@ -132,7 +132,7 @@ impl Game {
         }
         if known.len() > KNOWN {
             let rank = |known: &Known| {
-                let matters = self.importance(mind, thoughts, known.entity);
+                let matters = self.importance(me, mind, thoughts, known.entity);
                 (matters, std::cmp::Reverse(known.perceived))
             };
             known.sort_by(|a, b| {
@@ -140,6 +140,16 @@ impl Game {
                 (rank(a).cmp(&rank(b)).then(nearer)).then(a.entity.cmp(&b.entity))
             });
             known.truncate(KNOWN);
+        }
+        // It knows its owner's steps anywhere.
+        if let Some(owner) = (self.owner_of(me.entity)).and_then(|owner| self.known_now(owner))
+            && self.is_there(owner.entity)
+            && !known
+                .iter()
+                .any(|known| known.entity == owner.entity && known.visible)
+        {
+            known.retain(|known| known.entity != owner.entity);
+            known.push(owner);
         }
         thoughts.known = known;
     }
@@ -169,7 +179,7 @@ impl Game {
                 .filter_map(|entity| {
                     let away = me.away_from(self.ecs.bodies.get(entity)?.position);
                     let near = away <= sight && !all.contains(&entity);
-                    near.then(|| (self.importance(mind, thoughts, entity), away, entity))
+                    near.then(|| (self.importance(me, mind, thoughts, entity), away, entity))
                 })
                 .collect();
             others.sort_by(|a, b| (a.0.cmp(&b.0).then(a.1.total_cmp(&b.1))).then(a.2.cmp(&b.2)));

@@ -27,6 +27,10 @@ pub enum Who {
     Kin,
     /// A player with something it eats in hand.
     Feeder,
+    /// Who tamed it; it always knows where they are.
+    Owner,
+    /// Who fights its owner.
+    Foe,
 }
 
 /// A behaviour as a mind lists it.
@@ -55,6 +59,11 @@ pub enum Condition {
     Struck,
     /// Not grown up yet.
     Young,
+    /// It has caught nothing for as long as its mind says (`sated`).
+    Hungry,
+    /// It has an owner.
+    Tame,
+    Wild,
 }
 
 /// A blow.
@@ -219,6 +228,8 @@ pub enum Brick {
     },
     /// Fed, it goes to its mate and stays there until a young is born.
     Court,
+    /// Stays seated where its owner told it to.
+    Sit,
     Strike(Strike),
     Shoot(Shot),
 }
@@ -307,7 +318,7 @@ impl Brick {
             Self::Forage { range } => some(*range) && *range <= MAX_SEARCH,
             Self::Follow { near, far, .. } => blocks(*near) && blocks(*far) && near < far,
             Self::Flee { distance, .. } => some(*distance),
-            Self::Escape | Self::Court => true,
+            Self::Escape | Self::Court | Self::Sit => true,
             Self::Hunt { near, search, .. } => blocks(*near) && lasting(*search),
             Self::KeepAway { least, most, .. } => blocks(*least) && some(*most) && least < most,
             Self::Gather { near, far, .. } => some(*near) && blocks(*far) && near < far,
@@ -364,7 +375,7 @@ impl Behavior {
             Condition::HealthBelow(share) | Condition::HealthAbove(share) => {
                 (0.0..=1.0).contains(share)
             }
-            Condition::Day | Condition::Night | Condition::Struck | Condition::Young => true,
+            _ => true,
         };
         if !(self.weight > 0.0 && self.weight <= 100.0) {
             Some("weight above 0, up to 100")

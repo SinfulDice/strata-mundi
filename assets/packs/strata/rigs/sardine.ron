@@ -1,0 +1,33 @@
+// Small, thin, silver.
+Rig(
+    skin: "strata:sardine",
+    texture_size: (64, 32),
+    animation: "strata:fish",
+    density: 20,
+    bones: [
+        (name: "root", pivot: (0, 2.5, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 2.5, 0), roles: ["body"], cubes: [
+            (from: (-1, 1, -3), size: (2, 3, 6), uv: (0, 0)),
+            (from: (-0.5, 4, -1), size: (1, 1, 2), uv: (36, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 2.5, -3), roles: ["head"], cubes: [
+            (from: (-1, 1.5, -5), size: (2, 2, 2), uv: (18, 0)),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 2.5, 3), roles: ["tail"], cubes: [
+            (from: (-0.5, 1, 3), size: (1, 3, 2), uv: (28, 0)),
+        ]),
+        (name: "right_fin", parent: "body", pivot: (1, 2.0, -2), rotation: (0, 0, -25), roles: ["fin"], cubes: [
+            (from: (1, 1.5, -2), size: (2, 1, 1), uv: (44, 0)),
+        ]),
+        (name: "left_fin", parent: "body", pivot: (-1, 2.0, -2), rotation: (0, 0, 25), roles: ["fin"], mirror: true, cubes: [
+            (from: (-3, 1.5, -2), size: (2, 1, 1), uv: (44, 0), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 3.5, -4)),
+        (point: Neck, bone: "head", at: (0, 2.5, -3)),
+        (point: Mouth, bone: "head", at: (0, 2.5, -5)),
+        (point: Back, bone: "body", at: (0, 4, 0)),
+        (point: Seat, bone: "body", at: (0, 4, 0)),
+    ],
+)

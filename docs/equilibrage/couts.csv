@@ -106,6 +106,7 @@ strata:chain;Chaîne;fabrication;45,19;0,98 strata:iron_ore + 0,29 strata:jungle
 strata:charcoal;Charbon de bois;cuisson;5,99;1,17 strata:jungle_log
 strata:chef_toque;Toque de chef;station;41,66;12 strata:plant_fiber
 strata:chest;Coffre;fabrication;10,99;2 strata:jungle_log
+strata:chicken;Poulet cru;aucune;;
 strata:chiseled_deep_stone_bricks;Briques de roche profonde sculptées;fabrication;3,12;1 strata:deep_stone
 strata:chiseled_ferrous_rock_bricks;Briques de roche ferrugineuse sculptées;fabrication;5,02;1 strata:ferrous_rock
 strata:chiseled_red_sandstone;Grès rouge sculpté;fabrication;6,99;4 strata:red_sand
@@ -127,8 +128,12 @@ strata:cobblestone_wall;Muret de pierre taillée;fabrication;1,24;1 strata:cobbl
 strata:compass;Boussole;fabrication;132,99;3,2 strata:copper_ore + 0,09 strata:iron_ore + 0,96 strata:jungle_log
 strata:compression_upgrade;Amélioration de compression;fabrication;214,78;0,8 strata:gold_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
 strata:cooked_beef;Bœuf grillé;aucune;;
+strata:cooked_chicken;Poulet rôti;aucune;;
 strata:cooked_mutton;Mouton grillé;aucune;;
 strata:cooked_porkchop;Côtelette de porc grillée;aucune;;
+strata:cooked_rabbit;Lapin rôti;aucune;;
+strata:cooked_sardine;Sardine grillée;aucune;;
+strata:cooked_trout;Truite grillée;aucune;;
 strata:copper_block;Bloc de cuivre;fabrication;287,48;7,2 strata:copper_ore + 2,1 strata:jungle_log
 strata:copper_ingot;Lingot de cuivre;station;31,72;0,8 strata:copper_ore + 0,23 strata:jungle_log
 strata:copper_nugget;Pépite de cuivre;fabrication;3,75;0,09 strata:copper_ore + 0,03 strata:jungle_log
@@ -196,7 +201,9 @@ strata:diamond_scales;Écailles de diamant;station;96,38;0,5 strata:diamond
 strata:diamond_smoker;Fumoir en diamant;trousse d'amélioration;1170,21;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 7,07 strata:jungle_log + 3 strata:sand
 strata:diamond_storage_kit;Kit de rangement en diamant;fabrication;586,31;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:dirt;Terre;monde;0,51;1 strata:dirt
+strata:egg;Œuf;aucune;;
 strata:farmland;Terre labourée;aucune;;
+strata:feather;Plume;aucune;;
 strata:feed_upgrade;Amélioration de nourrissage;fabrication;249,41;1 strata:brown_mushroom + 4 strata:dirt + 3,2 strata:iron_ore + 0,93 strata:jungle_log + 16 strata:plant_fiber
 strata:fern;Fougère;monde;5,39;1 strata:fern
 strata:ferrous_rock;Roche ferrugineuse;monde;3,35;1 strata:ferrous_rock
@@ -232,6 +239,7 @@ strata:flower_crown;Couronne de fleurs;fabrication;49,18;3 strata:dandelion + 2 
 strata:flower_pot;Pot de fleurs;fabrication;1,55;1 strata:terracotta
 strata:folding_ladder;Échelle pliante;fabrication;10,85;0,75 strata:jungle_log + 0,75 strata:plant_fiber
 strata:forge;Forge;fabrication;120,65;13 strata:cobblestone + 2,4 strata:iron_ore + 0,7 strata:jungle_log
+strata:fried_egg;Œuf au plat;aucune;;
 strata:fuel_module;Module d'économie;fabrication;167,87;3,2 strata:iron_ore + 5,6 strata:jungle_log
 strata:furnace;Four;fabrication;9,22;8 strata:cobblestone
 strata:glass;Verre;cuisson;4,01;0,17 strata:jungle_log + 1 strata:sand
@@ -510,6 +518,8 @@ strata:purple_terracotta_slab;Dalle de terre cuite violette;fabrication;2,19;0,0
 strata:purple_terracotta_stairs;Escalier de terre cuite violette;taille;5,71;0,06 strata:cornflower + 0,06 strata:poppy + 1 strata:terracotta
 strata:purple_terracotta_wall;Muret de terre cuite violette;fabrication;4,05;0,06 strata:cornflower + 0,06 strata:poppy + 1 strata:terracotta
 strata:purple_wool;Laine violette;fabrication;21,16;0,06 strata:cornflower + 6 strata:plant_fiber + 0,06 strata:poppy
+strata:rabbit;Lapin cru;aucune;;
+strata:rabbit_hide;Peau de lapin;aucune;;
 strata:recipe_page_camping;Page de recettes : bivouac;camp de départ;;
 strata:recipe_page_orientation;Page de recettes : orientation;camp de départ;;
 strata:recipe_page_survival;Page de recettes : survie;camp de départ;;
@@ -548,6 +558,7 @@ strata:sandstone_pillar;Pilier de grès;fabrication;1,72;1 strata:sandstone
 strata:sandstone_slab;Dalle de grès;fabrication;0,69;0,5 strata:sandstone
 strata:sandstone_stairs;Escalier de grès;fabrication;1,58;1,5 strata:sandstone
 strata:sandstone_wall;Muret de grès;fabrication;1,05;1 strata:sandstone
+strata:sardine;Sardine crue;aucune;;
 strata:scribbled_map;Carte griffonnée;camp de départ;;
 strata:seed_pouch;Bourse à graines;fabrication;46,81;3 strata:dirt + 13 strata:plant_fiber
 strata:shears;Cisailles;fabrication;71,95;1,6 strata:iron_ore + 0,47 strata:jungle_log
@@ -581,6 +592,7 @@ strata:terracotta_wall;Muret de terre cuite;fabrication;1,21;1 strata:terracotta
 strata:top_hat;Haut-de-forme;station;65,63;1 strata:dirt + 19 strata:plant_fiber
 strata:torch;Torche;fabrication;2,26;0,32 strata:jungle_log
 strata:training_dummy;Mannequin d'entraînement;fabrication;50,64;0,12 strata:jungle_log + 15 strata:plant_fiber
+strata:trout;Truite crue;aucune;;
 strata:verdigris_rock;Roche vert-de-gris;monde;2,72;1 strata:verdigris_rock
 strata:verdigris_rock_bricks;Briques de roche vert-de-gris;fabrication;3,72;1 strata:verdigris_rock
 strata:verdigris_rock_bricks_slab;Dalle de briques de roche vert-de-gris;fabrication;2,19;0,5 strata:verdigris_rock

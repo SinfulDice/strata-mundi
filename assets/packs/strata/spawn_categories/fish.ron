@@ -1,0 +1,6 @@
+// Fish come and go with the water around the player.
+SpawnCategory(
+    limit: 8,
+    every: 12,
+    vanishes: Some((from: 32, after: 30, beyond: 80)),
+)

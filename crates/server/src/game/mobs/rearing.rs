@@ -5,8 +5,10 @@ use super::{Game, Meal};
 use crate::ecs::{Entity, Mob, Rearing};
 use crate::save::{SavedData, SavedValue};
 use strata_core::id::Identifier;
+use strata_core::inventory::ItemStack;
 use strata_core::livestock::Livestock;
 use strata_core::survival::engine;
+use strata_protocol::EntityAction;
 
 /// Ticks between two looks at one.
 const EVERY: u64 = 20;
@@ -38,6 +40,7 @@ impl Game {
         for entity in due {
             self.grow(entity);
             self.court(entity);
+            self.lay(entity);
             let hungry = self.wants_food(entity);
             let takes_meals = self.would_eat(entity) != Meal::Refused;
             if let Some(rearing) = self.rearing_mut(entity) {
@@ -55,6 +58,32 @@ impl Game {
         mob.rearing.grown_at = Some(mob.age.saturating_add(young.grows));
         self.set_scale(entity, young.scale.0);
         true
+    }
+
+    /// One grown up leaves what its species lays, then waits again.
+    fn lay(&mut self, entity: Entity) {
+        let lays = self.livestock_of(entity).and_then(|kind| kind.lays);
+        let (Some(lays), Some(at)) = (lays, self.middle_of(entity)) else {
+            return;
+        };
+        let mut chance = self.chance(entity, 16);
+        let Some(mob) = (self.ecs.mobs.get_mut(entity)).filter(|mob| !mob.rearing.is_young())
+        else {
+            return;
+        };
+        let (soonest, latest) = lays.every;
+        let wait = (chance.next_u64() % u64::from(latest - soonest + 1)) as u32;
+        let next = mob.age.saturating_add(soonest + wait);
+        let due = mob.rearing.lays_at.is_some_and(|due| mob.age >= due);
+        if !due && mob.rearing.lays_at.is_some() {
+            return;
+        }
+        mob.rearing.lays_at = Some(next);
+        if due {
+            let stack = ItemStack::new(lays.item, chance.count(lays.count), &self.rules);
+            self.spill([stack], at);
+            self.mob_acted(entity, EntityAction::Lay);
+        }
     }
 
     /// Takes the size of its age.
@@ -82,23 +111,24 @@ impl Game {
     /// `Mob::data` with what raising it changed; what this version does not know stays.
     pub(super) fn rearing_data(&self, mob: &Mob) -> SavedData {
         let mut data = mob.data.clone();
+        let later = |age: u32| (age > mob.age).then_some(age);
+        keep_int(&mut data, "sated_until", later(mob.sated_until));
         let Some(kind) = self.rules.husbandry.livestock(mob.kind) else {
             return data;
         };
         let rearing = &mob.rearing;
-        let later = |age: u32| (age > mob.age).then_some(age);
         let ages = [
             ("grown_at", rearing.grown_at),
             ("rests_until", later(rearing.rests_until)),
             ("loves_until", later(rearing.loves_until)),
             ("milked_until", later(rearing.milked_until)),
             ("shorn", rearing.shorn.then_some(1)),
+            ("lays_at", rearing.lays_at),
+            ("trust_left", rearing.trust_left.map(u32::from)),
+            ("sits", rearing.sits.then_some(1)),
         ];
         for (key, value) in ages {
-            match value {
-                Some(value) => data.0.insert(engine(key), SavedValue::Int(value.into())),
-                None => data.0.remove(&engine(key)),
-            };
+            keep_int(&mut data, key, value);
         }
         let color = (kind.coat.as_ref())
             .zip(rearing.coat)
@@ -129,6 +159,10 @@ impl Game {
             loves_until: int("loves_until").unwrap_or(0),
             milked_until: int("milked_until").unwrap_or(0),
             shorn: int("shorn").is_some() && coat.is_some(),
+            lays_at: int("lays_at"),
+            trust_left: int("trust_left").and_then(|left| u16::try_from(left).ok()),
+            tame: mob.owner().is_some(),
+            sits: int("sits").is_some() && mob.owner().is_some(),
             // One whose colour is gone with its pack is seen without a coat, and gets it
             // back with the pack.
             coat: match dye {
@@ -138,4 +172,11 @@ impl Game {
             ..Rearing::default()
         }
     }
+}
+
+fn keep_int(data: &mut SavedData, key: &'static str, value: Option<u32>) {
+    match value {
+        Some(value) => data.0.insert(engine(key), SavedValue::Int(value.into())),
+        None => data.0.remove(&engine(key)),
+    };
 }

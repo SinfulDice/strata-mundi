@@ -1,0 +1,32 @@
+// Green back, dark spots, a rosy flank.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        's': ("trout", 0),
+        'p': ("salmon", 2),
+        'P': ("salmon", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (2, 4, 7), ramp: "trout", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Drawing(at: (0, 8), rows: [
+            ".s...s...s..s..s.",
+            "pPpppPp..pppPppP.",
+        ]),
+        Drawing(at: (7, 1), rows: [
+            "s.",
+            "",
+            ".s",
+            "",
+            "s.",
+        ]),
+        Cube(uv: (18, 0), size: (2, 3, 3), ramp: "trout", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+        Drawing(at: (18, 4), rows: [
+            "..k....k..",
+        ]),
+        Cube(uv: (28, 0), size: (1, 4, 3), ramp: "trout", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.2),
+        Cube(uv: (36, 0), size: (1, 1, 3), ramp: "trout", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+        Cube(uv: (44, 0), size: (2, 1, 2), ramp: "salmon", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.1),
+    ],
+)

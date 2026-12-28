@@ -1,0 +1,6 @@
+LootTable(pools: [
+    Pool(conditions: [Not(Young)], entries: [
+        Item(item: "strata:sardine", count: (1, 1), conditions: [Not(OnFire)]),
+        Item(item: "strata:cooked_sardine", count: (1, 1), conditions: [OnFire]),
+    ]),
+])

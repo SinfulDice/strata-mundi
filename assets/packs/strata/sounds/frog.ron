@@ -4,7 +4,7 @@ Sound(
     subtitle: "subtitle-frog",
     volume: 0.35,
     pitch: (0.85, 1.15),
-    variants: 4,
+    variants: 3,
     duration: 0.6,
     range: 32.0,
     layers: [

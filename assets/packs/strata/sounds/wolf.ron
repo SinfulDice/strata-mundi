@@ -1,0 +1,14 @@
+// A howl, short and far off.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-wolf",
+    volume: 0.4,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 1.0,
+    range: 32.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (380, 460), q: 16.0, sweep: 1.35)), envelope: (attack: 0.25, hold: (0.4, 0.55), decay: (0.35, 0.5)), gain: 1.0, wobble: Some((rate: 5.0, depth: 0.15))),
+        Noise(color: Pink, filter: BandPass((hz: (780, 920), q: 14.0, sweep: 1.35)), envelope: (attack: 0.25, hold: (0.35, 0.5), decay: (0.35, 0.45)), gain: 0.45),
+    ],
+)

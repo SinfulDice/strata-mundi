@@ -237,8 +237,7 @@ pub struct Game {
     searches: minds::Searches,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
-    /// The first creature refused a look or a search, on even then odd ticks.
-    unseeing: [Option<Entity>; 2],
+    pets: mobs::Pets,
 }
 
 impl Game {

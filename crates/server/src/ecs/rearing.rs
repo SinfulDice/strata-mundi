@@ -21,6 +21,14 @@ pub struct Rearing {
     pub hungry: bool,
     /// A meal from the hand would be eaten, or refused for want of room.
     pub takes_meals: bool,
+    /// It lays then.
+    pub lays_at: Option<u32>,
+    /// Meals left before it takes an owner, once fed.
+    pub trust_left: Option<u16>,
+    /// It has an owner (`Mob::owner`).
+    pub tame: bool,
+    /// Its owner told it to stay.
+    pub sits: bool,
 }
 
 impl Rearing {

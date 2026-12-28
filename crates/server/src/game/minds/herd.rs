@@ -57,7 +57,7 @@ impl Game {
         thoughts.count_next = self.tick + COUNTED_EVERY - turn;
         let feet = me.body.position;
         let mut near: Vec<(f64, Entity)> = within(rays.grid(self), (feet - REACH, feet + REACH))
-            .filter(|&entity| entity != me.entity && self.bonds(mind, entity).kin)
+            .filter(|&entity| entity != me.entity && self.bonds(mind, me.entity, entity).kin)
             .filter_map(|entity| Some((self.place_of(entity)?.distance(feet), entity)))
             .filter(|(away, _)| *away <= REACH)
             .collect();

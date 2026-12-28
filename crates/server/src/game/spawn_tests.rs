@@ -36,6 +36,9 @@ fn land_of(ground: &str, edit: impl FnOnce(&mut Content)) -> World {
         let ours = ["strata:cow", "strata:zombie"];
         let rules = &mut content.spawning.rules;
         rules.retain(|rule| ours.contains(&rule.def.creature.to_string().as_str()));
+        // The others would take their share, and change every draw.
+        let kept = ["animals", "monsters"];
+        (content.spawning).retain_categories(|id| kept.contains(&id.name()));
         edit(content);
     });
     let ground = block(&w.content, ground);

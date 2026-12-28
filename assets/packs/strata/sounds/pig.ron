@@ -4,7 +4,7 @@ Sound(
     subtitle: "subtitle-pig",
     volume: 0.4,
     pitch: (0.9, 1.1),
-    variants: 3,
+    variants: 2,
     duration: 0.55,
     range: 20.0,
     layers: [

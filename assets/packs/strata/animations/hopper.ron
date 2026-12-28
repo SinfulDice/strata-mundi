@@ -1,0 +1,46 @@
+// Goes in hops (a rabbit): most of the way in the air, stretched, its hind legs behind.
+Animation(
+    walk_speed: 1.0,
+    run_speed: 5.0,
+    blend: 0.1,
+    look: [(role: "head", max_pitch: 40, max_yaw: 60)],
+    idle: (length: 3.0, tracks: [
+        (role: "ear", channel: Roll, amplitude: 8, frequency: 2, fine: true),
+        (role: "head", channel: Pitch, amplitude: 3, frequency: 3, fine: true),
+    ]),
+    walk: (length: 1.2, tracks: [
+        (role: "front_leg", channel: Pitch, amplitude: 14),
+        (role: "back_leg", channel: Pitch, amplitude: -14),
+    ]),
+    run: (length: 2.0, tracks: [
+        (role: "front_leg", channel: Pitch, amplitude: 20),
+        (role: "back_leg", channel: Pitch, amplitude: -20),
+        (role: "ear", channel: Pitch, center: -35),
+    ]),
+    air: (length: 1.0, tracks: [
+        (role: "front_leg", channel: Pitch, center: 45),
+        (role: "back_leg", channel: Pitch, center: -40),
+        (role: "body", channel: Pitch, center: 8),
+        (role: "ear", channel: Pitch, center: -30, amplitude: 6),
+    ]),
+    rest: (length: 4.0, tracks: [
+        (role: "root", channel: Y, center: -1),
+        (role: "ear", channel: Pitch, center: -40),
+    ]),
+    lie: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -1),
+        (role: "ear", channel: Pitch, center: -65),
+        (role: "head", channel: Pitch, center: -10, amplitude: 1.5),
+    ]),
+    attack: (length: 0.4, tracks: [
+        (role: "head", channel: Pitch, center: -30),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 9),
+        (role: "head", channel: Pitch, center: 18),
+    ]),
+    death: (length: 0.7, tracks: [
+        (role: "root", channel: Roll, center: 90),
+        (role: "leg", channel: Pitch, center: 15),
+    ]),
+)
