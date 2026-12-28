@@ -4,9 +4,12 @@
 //! interpolates between the last two ticks; a small correction fades out instead of
 //! jumping.
 
+use crate::entities::shortest_turn;
 use glam::DVec3;
 use std::collections::VecDeque;
-use strata_core::physics::{Body, EYE_HEIGHT, MoveInput, MovementSettings, TICK, Terrain, step};
+use strata_core::physics::{
+    Body, EYE_HEIGHT, Handling, MoveInput, MovementSettings, Ride, TICK, Terrain, step, step_ride,
+};
 
 /// Two jump presses closer than this toggle flight (creative), like Minecraft.
 const DOUBLE_TAP_SECONDS: f64 = 0.3;
@@ -16,6 +19,13 @@ const MAX_PENDING: usize = 64;
 const SNAP_DISTANCE: f64 = 2.0;
 /// Time constant of the fading (seconds).
 const SMOOTHING_SECONDS: f64 = 0.1;
+
+/// The mount under the player, at the last two ticks.
+struct Mount {
+    handling: Handling,
+    ride: Ride,
+    previous: Ride,
+}
 
 pub struct LocalPlayer {
     pub body: Body,
@@ -30,8 +40,10 @@ pub struct LocalPlayer {
     toggle_pending: bool,
     /// A dash press waiting for the next tick.
     dash_pending: bool,
-    /// Sitting in a boat: the server moves the body, inputs only steer.
+    /// Sitting in a boat or on a chair: the server moves the body, inputs only steer.
     pub riding: bool,
+    /// The creature they ride: foreseen in their place.
+    mount: Option<Mount>,
     /// Drawn offset left by a small correction, fading to zero.
     smoothing: DVec3,
 }
@@ -50,6 +62,7 @@ impl LocalPlayer {
             toggle_pending: false,
             dash_pending: false,
             riding: false,
+            mount: None,
             smoothing: DVec3::ZERO,
         }
     }
@@ -83,7 +96,12 @@ impl LocalPlayer {
             input.toggle_flight = std::mem::take(&mut self.toggle_pending);
             input.dash = std::mem::take(&mut self.dash_pending);
             self.previous = self.body;
-            if !self.riding {
+            if let Some(mount) = &mut self.mount {
+                mount.previous = mount.ride;
+                step_ride(&mut mount.ride, &input, &mount.handling, terrain);
+                self.body.position = mount.ride.seat(&mount.handling);
+                self.body.velocity = mount.ride.body.velocity;
+            } else if !self.riding {
                 step(&mut self.body, &input, &self.movement, terrain);
             }
             self.pending.push_back((self.sequence, input));
@@ -100,7 +118,7 @@ impl LocalPlayer {
     pub fn reconcile<T: Terrain>(
         &mut self,
         sequence: u32,
-        server: Body,
+        (server, ride): (Body, Option<Ride>),
         terrain_at: impl Fn(u32) -> T,
     ) {
         while self
@@ -111,6 +129,17 @@ impl LocalPlayer {
             self.pending.pop_front();
         }
         let mut body = server;
+        if let (Some(mount), Some(mut ride)) = (&mut self.mount, ride) {
+            for (input_sequence, input) in &self.pending {
+                let terrain = terrain_at(*input_sequence);
+                step_ride(&mut ride, input, &mount.handling, &terrain);
+            }
+            body.position = ride.seat(&mount.handling);
+            body.velocity = ride.body.velocity;
+            mount.ride = ride;
+            self.correct(body);
+            return;
+        }
         for (input_sequence, input) in self.pending.iter().filter(|_| !self.riding) {
             step(
                 &mut body,
@@ -120,6 +149,38 @@ impl LocalPlayer {
             );
         }
         self.correct(body);
+    }
+
+    /// Gets on a creature, or off (`None`).
+    pub fn ride(&mut self, mount: Option<(Handling, Ride)>) {
+        self.mount = mount.map(|(handling, ride)| Mount {
+            handling,
+            ride,
+            previous: ride,
+        });
+        if let Some(mount) = &self.mount {
+            self.body.position = mount.ride.seat(&mount.handling);
+            self.previous = self.body;
+        }
+    }
+
+    /// Where the feet of their mount are drawn, and where it faces.
+    pub fn mount_place(&self) -> Option<(DVec3, f32)> {
+        let mount = self.mount.as_ref()?;
+        let (from, to) = (mount.previous.yaw, mount.ride.yaw);
+        let alpha = (self.since_tick / TICK).clamp(0.0, 1.0) as f32;
+        let feet = self.feet() - DVec3::Y * mount.handling.seat;
+        Some((feet, from + shortest_turn(from, to) * alpha))
+    }
+
+    pub fn is_mounted(&self) -> bool {
+        self.mount.is_some()
+    }
+
+    /// How charged the jump of their mount is, 0 to 1, while it is held.
+    pub fn jump_charge(&self) -> Option<f32> {
+        let mount = self.mount.as_ref()?;
+        (mount.ride.charge > 0).then(|| mount.handling.share(mount.ride.charge))
     }
 
     /// Takes the replayed body; a small gap is drawn away gradually, a large one at once.
@@ -152,141 +213,6 @@ impl LocalPlayer {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn floor(_: i32, y: i32, _: i32) -> bool {
-        y < 0
-    }
-
-    fn settings() -> MovementSettings {
-        MovementSettings {
-            can_fly: true,
-            step_up: true,
-            auto_jump: false,
-            speed: 1.0,
-            ..MovementSettings::default()
-        }
-    }
-
-    fn forward() -> MoveInput {
-        MoveInput {
-            wish: [0.0, 1.0],
-            ..MoveInput::default()
-        }
-    }
-
-    #[test]
-    fn prediction_matches_a_server_running_the_same_inputs() {
-        let start = Body::at(DVec3::new(0.5, 0.0, 0.5));
-        let mut client = LocalPlayer::new(start, settings());
-        let mut sent = client.advance(0.25, forward(), &floor);
-        sent.extend(client.advance(0.25, forward(), &floor));
-        assert_eq!(sent.len(), 10);
-        let mut server = start;
-        for (_, input) in &sent[..6] {
-            step(&mut server, input, &settings(), &floor);
-        }
-        let predicted = client.body;
-        client.reconcile(sent[5].0, server, |_| floor);
-        assert!(client.body.position.distance(predicted.position) < 1e-9);
-    }
-
-    #[test]
-    fn server_corrections_win() {
-        let mut client = LocalPlayer::new(Body::at(DVec3::ZERO), settings());
-        let sent = client.advance(0.2, forward(), &floor);
-        let mut forced = Body::at(DVec3::new(100.0, 0.0, 0.0));
-        forced.on_ground = true;
-        client.reconcile(sent.last().unwrap().0, forced, |_| floor);
-        assert_eq!(client.body.position, forced.position);
-    }
-
-    #[test]
-    fn replayed_inputs_see_the_block_before_the_click() {
-        let start = Body::at(DVec3::new(0.5, 0.0, 0.5));
-        let hole = |x: i32, y: i32, z: i32| y < 0 && (x, y, z) != (0, -1, 0);
-        let mut client = LocalPlayer::new(start, settings());
-        let before = client.advance(0.1, MoveInput::default(), &floor);
-        let click = client.last_input();
-        client.advance(0.1, MoveInput::default(), &hole);
-        let predicted = client.body;
-        assert!(predicted.position.y < 0.0, "falls into the hole");
-        let mut server = start;
-        step(&mut server, &before[0].1, &settings(), &floor);
-        let terrain_at = |input: u32| {
-            move |x, y, z| match input <= click {
-                true => floor(x, y, z),
-                false => hole(x, y, z),
-            }
-        };
-        client.reconcile(before[0].0, server, terrain_at);
-        assert!(client.body.position.distance(predicted.position) < 1e-9);
-    }
-
-    #[test]
-    fn small_corrections_fade_out_large_ones_snap() {
-        let mut client = LocalPlayer::new(Body::at(DVec3::ZERO), settings());
-        let sent = client.advance(0.05, MoveInput::default(), &floor);
-        let drawn = client.eyes();
-        let mut server = client.body;
-        server.position.x += 0.5;
-        client.reconcile(sent[0].0, server, |_| floor);
-        assert!(client.eyes().distance(drawn) < 1e-9, "no jump on screen");
-        client.advance(0.5, MoveInput::default(), &floor);
-        assert!(
-            client.eyes().distance(client.body.eyes()) < 0.01,
-            "faded out"
-        );
-        server = client.body;
-        server.position.x += 50.0;
-        client.reconcile(client.last_input(), server, |_| floor);
-        assert_eq!(client.eyes(), server.eyes(), "a teleport is not smoothed");
-    }
-
-    #[test]
-    fn a_rider_follows_the_server_without_walking() {
-        let mut client = LocalPlayer::new(Body::at(DVec3::ZERO), settings());
-        client.riding = true;
-        let sent = client.advance(0.2, forward(), &floor);
-        assert_eq!(client.body.position, DVec3::ZERO, "inputs only steer");
-        let seat = Body::at(DVec3::new(3.0, 1.0, 0.0));
-        client.reconcile(sent[0].0, seat, |_| floor);
-        assert_eq!(
-            client.body.position, seat.position,
-            "no replay while riding"
-        );
-    }
-
-    #[test]
-    fn double_jump_toggles_flight() {
-        let mut client = LocalPlayer::new(Body::at(DVec3::ZERO), settings());
-        let jump = MoveInput {
-            jump: true,
-            ..MoveInput::default()
-        };
-        client.advance(0.05, jump, &floor);
-        client.advance(0.05, MoveInput::default(), &floor);
-        let sent = client.advance(0.05, jump, &floor);
-        assert!(sent.iter().any(|(_, i)| i.toggle_flight));
-        assert!(client.body.flying);
-    }
-
-    #[test]
-    fn double_jump_survives_frames_without_a_tick() {
-        let mut client = LocalPlayer::new(Body::at(DVec3::ZERO), settings());
-        let jump = MoveInput {
-            jump: true,
-            ..MoveInput::default()
-        };
-        let frame = 1.0 / 144.0;
-        let mut sent = Vec::new();
-        for held in [
-            true, true, false, false, true, false, false, false, false, false, false,
-        ] {
-            let input = if held { jump } else { MoveInput::default() };
-            sent.extend(client.advance(frame, input, &floor));
-        }
-        assert!(sent.iter().any(|(_, i)| i.toggle_flight));
-    }
-}
+#[allow(clippy::unwrap_used)]
+#[path = "player_tests.rs"]
+mod tests;

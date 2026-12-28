@@ -10,6 +10,9 @@ use strata_core::coords::{BlockPos, ColumnPos, WORLD_HEIGHT};
 use strata_core::physics::bounded;
 use strata_core::survival::engine;
 
+/// Kept with a creature someone was riding.
+const RIDDEN: &str = "ridden";
+
 impl Game {
     /// The creatures awake, by column, as they would be saved.
     pub fn saved_mobs(&self) -> Vec<(ColumnPos, SavedMob)> {
@@ -20,6 +23,11 @@ impl Game {
 
     fn saved_mob(&self, entity: Entity) -> Option<(ColumnPos, SavedMob)> {
         let (mob, body) = (self.ecs.mobs.get(entity)?, self.ecs.bodies.get(entity)?);
+        let mut data = self.rearing_data(mob);
+        match mob.rider {
+            Some(_) => data.0.insert(engine(RIDDEN), SavedValue::Int(1)),
+            None => data.0.remove(&engine(RIDDEN)),
+        };
         let saved = SavedMob {
             kind: self.rules.entities.identifier(mob.kind)?.clone(),
             position: body.position.to_array(),
@@ -32,7 +40,7 @@ impl Game {
             flying: body.flying,
             breathless: mob.breathless,
             effects: self.ecs.effects.get(entity).cloned().unwrap_or_default(),
-            data: self.rearing_data(mob),
+            data,
         };
         Some((column_of(body.position), saved))
     }
@@ -46,6 +54,7 @@ impl Game {
             })
             .collect();
         for entity in gone {
+            self.throw_rider(entity);
             self.part_with_leash(entity);
             let mob = self.ecs.mobs.get(entity);
             if mob.is_some_and(|mob| self.vanishing(mob).is_none())
@@ -110,6 +119,9 @@ impl Game {
             mob.tether = tether;
         }
         self.ecs.effects.insert(entity, saved.effects.clone());
+        if (saved.data.0).contains_key(&engine(RIDDEN)) {
+            self.ride_again(entity);
+        }
         Some(entity)
     }
 }

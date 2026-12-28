@@ -1,7 +1,7 @@
 use crate::GameMode;
 use crate::Posture;
 use crate::commands::Feedback;
-use crate::entity::{EntityState, Looks, NetEntity};
+use crate::entity::{EntityState, Looks, MountView, NetEntity};
 use crate::inventory::{CraftingView, FurnaceView, InventoryRequest, OpenedContainer, TankView};
 use crate::{MindView, PathView};
 use serde::{Deserialize, Serialize};
@@ -12,7 +12,7 @@ use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::dimension::DimensionId;
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, PlayerInventory};
-use strata_core::physics::{Body, MoveInput, MovementSettings};
+use strata_core::physics::{Body, MoveInput, MovementSettings, Ride};
 use strata_core::sign_text::SignText;
 use strata_core::sky::DayCycleDef;
 
@@ -197,6 +197,8 @@ pub enum ServerMessage {
     PlayerState {
         sequence: u32,
         body: Body,
+        /// The creature under them.
+        ride: Option<Ride>,
     },
     /// A column of blocks entering the player's view distance, with its biomes.
     Column {
@@ -279,8 +281,8 @@ pub enum ServerMessage {
         id: NetEntity,
         path: Option<PathView>,
     },
-    /// The player now rides this entity (a boat), or walks again (`None`).
-    Mounted(Option<NetEntity>),
+    /// The player now rides this entity, or walks again (`None`).
+    Mounted(Option<MountView>),
     /// The game mode changed (`/gamemode`, or a hardcore death watched as a spectator).
     Mode(GameMode),
     /// What is learnt by playing in this world for this player (all known in creative).

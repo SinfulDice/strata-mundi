@@ -185,6 +185,7 @@ impl Gameplay {
         };
         self.ease_sprint_zoom(dt, move_input.sprint && move_input.wish != [0.0; 2]);
         self.advance_player(dt, move_input, connection);
+        self.carry_mount(dt);
         if let Some(eyes) = self.riding_eyes() {
             self.camera.position = eyes;
         }
@@ -319,7 +320,7 @@ impl Gameplay {
         connection.send(ClientMessage::Action { id, action });
     }
 
-    /// Sitting in a boat, the eyes follow the boat as drawn, so both move as one.
+    /// Riding, the eyes follow the mount as drawn, so both move as one.
     fn riding_eyes(&self) -> Option<DVec3> {
         let (feet, _) = self.riding_place()?;
         Some(feet + DVec3::Y * EYE_HEIGHT)
@@ -341,7 +342,7 @@ impl Gameplay {
         self.biomes.get(usize::from(id.0))
     }
 
-    /// The local player's body as predicted, unless sitting in a boat.
+    /// The local player's body as predicted, unless sitting or riding.
     pub fn player_body(&self) -> Option<Body> {
         self.player
             .as_ref()
@@ -349,7 +350,7 @@ impl Gameplay {
             .map(|player| player.body)
     }
 
-    /// Whether the player sits in a boat (the HUD tells how to get off).
+    /// Whether the player rides something (the HUD tells how to get off).
     pub fn is_riding(&self) -> bool {
         self.interaction.mount.is_some()
     }

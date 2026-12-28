@@ -3,12 +3,16 @@
 //! come from its species (`MobDef`).
 
 use super::TICK;
+use serde::{Deserialize, Serialize};
 
 /// A floating creature keeps under water what is below this part of the height of its eyes.
 pub const WATERLINE: f64 = 0.8;
 
+/// Under its waterline, the push up grows with the depth, over this part of its height.
+pub const BUOYANT: f64 = 0.2;
+
 /// Box and eyes of a body, in blocks.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Stature {
     pub width: f64,
     pub height: f64,

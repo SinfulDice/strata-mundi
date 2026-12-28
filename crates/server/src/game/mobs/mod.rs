@@ -82,6 +82,7 @@ impl Game {
             struck: None,
             data: Default::default(),
             tether: None,
+            rider: None,
             rearing: Rearing {
                 coat,
                 ..Rearing::default()
@@ -186,7 +187,7 @@ mod leash_tests;
 mod pet_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
-mod raise_tests;
+pub(super) mod raise_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod strife_tests;

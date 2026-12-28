@@ -38,6 +38,7 @@ mod minds;
 mod mining;
 mod mobs;
 mod modes;
+mod mounts;
 mod notes;
 mod orbs;
 mod paintings;
@@ -342,6 +343,9 @@ mod mob_way_tests;
 mod mobility_tests;
 #[cfg(test)]
 mod modes_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod mount_tests;
 #[cfg(test)]
 mod paintings_tests;
 #[cfg(test)]

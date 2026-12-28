@@ -1,8 +1,11 @@
 //! Systems: functions run once per tick over the ECS storages.
 
+mod steed;
+
 use crate::ecs::{Ecs, Entity, PlayerControl};
 use crate::rules::BlockRules;
 use glam::DVec3;
+use steed::Steed;
 use strata_core::physics::{BoatControls, Body, MoveInput, Terrain, step, step_boat};
 use strata_core::survival::Health;
 use strata_core::updates::BlockChange;
@@ -20,18 +23,17 @@ pub const SLEEP_TICKS: u32 = 20;
 /// Applies each player's queued inputs with the shared physics, at the pace of the clock,
 /// and records the last input sequence applied; a click waiting for the input just applied
 /// stops the tick's inputs there. A player sitting on a chair stays there (jumping or
-/// sneaking asks to get up). A riding player's inputs steer the boat instead; a new sneak
+/// sneaking asks to get up). A riding player's inputs steer their mount instead; a new sneak
 /// press asks to get off, returned for the caller to settle.
 pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
     let mut dismounts = Vec::new();
     for (entity, control) in ecs.controls.iter_mut() {
+        let mount = ecs.mounts.get(entity).copied();
+        let mut steed = Steed::of(mount, &ecs.mobs, &ecs.bodies);
         let Some(body) = ecs.bodies.get_mut(entity) else {
             continue;
         };
-        let mut boat = ecs
-            .mounts
-            .get(entity)
-            .and_then(|&mount| ecs.boats.get_mut(mount));
+        let mut boat = mount.and_then(|mount| ecs.boats.get_mut(mount));
         control.input_budget = (control.input_budget + 1).min(MAX_INPUT_BUDGET);
         let mut applied = false;
         while control.input_budget > 0 {
@@ -40,15 +42,18 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
             };
             let pressed_sneak = input.sneak && !control.sneaking;
             control.sneaking = input.sneak;
+            if let Some(steed) = &mut steed {
+                steed.step(&mut ecs.healths, &input, terrain);
+            }
             let health = ecs.healths.get_mut(entity);
             if let Some(seat) = control.seat.as_mut() {
                 // The body stays where `seats_tick` puts it.
                 seat.leaving |= pressed_sneak || input.jump;
             } else if let Some(boat) = boat.as_deref_mut() {
                 boat.controls = steering(&input);
-                if let Some(health) = health {
-                    health.fall_peak = None;
-                }
+                hold_fall(health);
+            } else if steed.is_some() {
+                hold_fall(health);
             } else {
                 let before = *body;
                 step(body, &input, &control.movement, terrain);
@@ -69,16 +74,23 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
             if control.seat.is_some_and(|seat| seat.leaving) {
                 break;
             }
-            if boat.is_some() && pressed_sneak {
+            if mount.is_some() && pressed_sneak {
                 dismounts.push(entity);
                 break;
             }
         }
         control.idle_ticks = if applied { 0 } else { control.idle_ticks + 1 };
         if control.idle_ticks > IDLE_TICKS && control.seat.is_none() {
-            match boat {
-                Some(boat) => boat.controls = BoatControls::default(),
-                None => {
+            match (boat, &mut steed) {
+                (Some(boat), _) => boat.controls = BoatControls::default(),
+                (None, Some(steed)) => {
+                    let still = MoveInput {
+                        yaw: control.look[0],
+                        ..MoveInput::default()
+                    };
+                    steed.step(&mut ecs.healths, &still, terrain);
+                }
+                (None, None) => {
                     let before = *body;
                     let still = MoveInput::default();
                     step(body, &still, &control.movement, terrain);
@@ -87,8 +99,18 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
                 }
             }
         }
+        if let Some(steed) = steed {
+            steed.settle(entity, &mut ecs.mobs, &mut ecs.bodies);
+        }
     }
     dismounts
+}
+
+/// Riding, the mount falls, not the rider.
+fn hold_fall(health: Option<&mut Health>) {
+    if let Some(health) = health {
+        health.fall_peak = None;
+    }
 }
 
 /// Counts the effort of one move for the needs (sprint, jumps, swimming, dashes) and

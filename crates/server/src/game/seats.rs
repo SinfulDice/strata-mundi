@@ -14,7 +14,7 @@ impl Game {
     pub(super) fn sit_down(&mut self, loader: &ColumnLoader, chair: BlockPos) {
         let taken = (self.ecs.controls.iter())
             .any(|(_, control)| control.seat.is_some_and(|seat| seat.chair == chair));
-        let riding = self.ecs.mounts.get(self.player).is_some();
+        let riding = self.is_riding();
         if taken || riding || !self.is_chair(loader, chair) || !self.take_action() {
             return;
         }

@@ -43,10 +43,14 @@ impl Gameplay {
                 self.player = Some(LocalPlayer::new(*body, *movement));
                 self.set_mode(mode);
             }
-            ServerMessage::PlayerState { sequence, body } => {
+            ServerMessage::PlayerState {
+                sequence,
+                body,
+                ride,
+            } => {
                 let (view, info, border) = (&self.view, &self.info, self.border);
                 if let Some(player) = &mut self.player {
-                    player.reconcile(sequence, body, |input| {
+                    player.reconcile(sequence, (body, ride), |input| {
                         terrain(view, info, border, Some(input))
                     });
                 }
@@ -148,7 +152,7 @@ impl Gameplay {
             }
             ServerMessage::StructuralIntegrity(on) => self.structural_integrity = on,
             ServerMessage::Mounted(mount) => {
-                self.interaction.mount = mount;
+                self.get_on(mount);
                 self.follow_seat();
             }
             ServerMessage::DayTime { time, cycle } => match &mut self.day {

@@ -110,7 +110,7 @@ fn floor_at(cell: DVec3, solid: &impl Solids) -> Option<DVec3> {
     })
 }
 
-fn is_open(start: DVec3, end: DVec3, solid: &impl Solids) -> bool {
+pub(super) fn is_open(start: DVec3, end: DVec3, solid: &impl Solids) -> bool {
     let steps = (start.distance(end) / (PROBE / 2.0)).ceil().max(1.0) as u32;
     (0..=steps).all(|step| {
         let at = start.lerp(end, f64::from(step) / f64::from(steps));

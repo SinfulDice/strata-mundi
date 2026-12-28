@@ -31,6 +31,8 @@ pub struct VitalsView {
     /// Share of the walking speed kept (heavy armour, the cold), for the prediction.
     pub speed: f32,
     pub experience: ExperienceView,
+    /// Health left to the creature they ride, 0 to 1.
+    pub mount: Option<f32>,
 }
 
 /// The experience bar: level, the bar's filling (0 to 1) and all the points.

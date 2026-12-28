@@ -13,6 +13,7 @@ stat-strata-swum = Distance swum
 stat-strata-fallen = Height fallen
 stat-strata-flown = Distance flown
 stat-strata-boated = Distance by boat
+stat-strata-ridden = Distance ridden
 stat-strata-nights_slept = Nights slept
 stat-strata-mined = Blocks mined
 stat-strata-placed = Blocks placed

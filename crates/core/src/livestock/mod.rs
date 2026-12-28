@@ -108,6 +108,8 @@ pub struct Taming {
     pub meals: (u16, u16),
     /// A model worn once tamed.
     pub rig: Option<Identifier>,
+    /// Told with a right click, it stays where it is.
+    pub sits: bool,
 }
 
 impl Young {

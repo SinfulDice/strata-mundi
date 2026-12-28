@@ -72,7 +72,7 @@ impl Game {
         let standing = self.player_alive()
             && control.sleeping.is_none()
             && control.seat.is_none()
-            && self.ecs.mounts.get(self.player).is_none()
+            && !self.is_riding()
             && self.player_body().is_some_and(|body| !body.flying);
         // Less than the creatures: the client foresees its own moves, not these.
         standing.then(|| self.member(self.player, 0.5)).flatten()

@@ -165,7 +165,11 @@ ui-update-available = NEW GAEM { $version } ON GITHUB, KTHX
 ui-settings-unreadable = SETTINGZ BROKEN: SUM R DEFAULT NAO. OLD FILE SAFE IN settings.toml.bad.
 ui-reload-failed = NO RELOAD, CHECK TEH LOG.
 ui-reload-blocks-changed = BLOKZ CHANGED, RESTART PLZ.
-hud-dismount = <key:Sneak>: GIT OFF TEH FLOATEE
+hud-dismount = <key:Sneak>: GIT OFF
+
+# Riding a creature
+mount-wild = NOT UR FREN YET, NO RIDEZ
+mount-no-room = CEILING CAT IZ 2 LOW 4 RIDEZ
 
 world-type-strata-normal = NORMUL
 world-type-strata-flat = FLAT LIEK PANCAEK

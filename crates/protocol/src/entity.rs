@@ -4,6 +4,7 @@ use crate::Posture;
 use serde::{Deserialize, Serialize};
 use strata_core::content::{EntityTypeId, ItemId};
 use strata_core::coords::BlockPos;
+use strata_core::physics::{Handling, Ride};
 
 /// An entity as the network names it: stable while it lives, never reused by another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -40,6 +41,14 @@ impl EntityState {
             looks: Looks::default(),
         }
     }
+}
+
+/// What a player rides.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct MountView {
+    pub entity: NetEntity,
+    /// How a creature goes, for the client to foresee it; the server alone moves a boat.
+    pub ride: Option<(Handling, Ride)>,
 }
 
 /// How one of a species looks beside its size.

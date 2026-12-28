@@ -8,19 +8,15 @@ use glam::DVec2;
 use std::f32::consts::{PI, TAU};
 use strata_core::content::{Climbs, MobDef, Movement};
 use strata_core::physics::{
-    Aabb, Body, Gait, Mobility, MoveInput, MovementSettings, Stature, Terrain, WATERLINE,
-    free_body, is_under, jump_speed, on_climbable, step_with,
+    Aabb, BUOYANT, Body, Gait, Mobility, MoveInput, MovementSettings, Stature, Terrain, WATERLINE,
+    depth, free_body, held_back, is_under, jump_speed, on_climbable, step_with,
 };
 use strata_protocol::Posture;
 
 /// Shorter wishes are standing still.
 const STILL: f64 = 1e-3;
-/// Under its waterline, the push up grows with the depth, over this part of its height.
-const BUOYANT: f64 = 0.2;
 /// Squared change of place or speed under which nothing moves it any more.
 const STEADY: f64 = 1e-12;
-/// Slower than this towards where it goes, it is stopped.
-const STOPPED: f64 = 0.1;
 /// In a liquid deeper than this part of its height, it swims: well below `WATERLINE`,
 /// so that floating is swimming.
 const SWIMS: f64 = 0.15;
@@ -52,6 +48,10 @@ pub fn mob_movement(
         if !mob.awake {
             continue;
         }
+        if mob.rider.is_some() {
+            carry(mob, body, terrain);
+            continue;
+        }
         let intent = (ecs.intents.get(entity)).filter(|_| mob.detail != Detail::Asleep);
         let intent = intent.map_or_else(MoveIntent::default, sound);
         mob.dormant &= is_idle(&intent) && mob.growing.is_none() && !stirred(&body.aabb());
@@ -68,7 +68,11 @@ pub fn mob_movement(
         }
         turn(mob, &intent, def);
         let line = body.stature.eyes * WATERLINE;
-        let line = if stopped(body, &intent) { 0.0 } else { line };
+        let line = if held_back(body.velocity, intent.heading) {
+            0.0
+        } else {
+            line
+        };
         let (input, gait) = drive(def, body, &intent, depth(body, terrain) - line);
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
@@ -99,6 +103,17 @@ pub fn mob_movement(
         mob.dormant = steady && !mob.is_shaken() && is_idle(&intent);
         mob.rest = mob.dormant.then_some((body.position, body.velocity));
     }
+}
+
+/// Ridden, it has already moved (`systems`).
+fn carry(mob: &mut Mob, body: &Body, terrain: &impl Terrain) {
+    (mob.dormant, mob.harmless, mob.rest) = (false, false, None);
+    mob.off_ground = match body.on_ground {
+        true => 0,
+        false => mob.off_ground.saturating_add(1),
+    };
+    let swims = wet(body, SWIMS, terrain);
+    mob.posture = posture(mob, body, &MoveIntent::default(), swims, terrain);
 }
 
 /// At rest: only its head and the way it sits may change.
@@ -194,7 +209,8 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, sunk: f64) -> (MoveInpu
     }
     let length = intent.heading.length();
     // Before a step, it takes its real jump.
-    let hops = (def.hops).filter(|_| length > STILL && !afloat && !stopped(body, intent));
+    let hops = (def.hops)
+        .filter(|_| length > STILL && !afloat && !held_back(body.velocity, intent.heading));
     if let Some(height) = hops.filter(|_| !intent.jump) {
         gait.jump = jump_speed(height, gait.gravity);
     }
@@ -208,27 +224,6 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, sunk: f64) -> (MoveInpu
         ..MoveInput::default()
     };
     (input, gait)
-}
-
-/// Held back by something, a bank perhaps: a swimmer rises to climb on it.
-fn stopped(body: &Body, intent: &MoveIntent) -> bool {
-    let velocity = DVec2::new(body.velocity.x, body.velocity.z);
-    intent.heading.length() > STILL && velocity.dot(intent.heading.normalize()) < STOPPED
-}
-
-/// How far the surface of the liquid it stands in is above its feet.
-fn depth(body: &Body, terrain: &impl Terrain) -> f64 {
-    let feet = body.position;
-    let cell = feet.floor().as_ivec3();
-    let top = (feet.y + body.stature.height).floor() as i32 + 1;
-    let mut surface = feet.y;
-    for y in cell.y..=top {
-        let Some(liquid) = terrain.liquid(cell.x, y, cell.z) else {
-            break;
-        };
-        surface = f64::from(y) + liquid.surface;
-    }
-    (surface - feet.y).max(0.0)
 }
 
 /// Whether the body is in a liquid at this part of its height.

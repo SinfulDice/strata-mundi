@@ -32,7 +32,7 @@ impl Game {
     }
 
     /// Whether a meal wins it over: a wild one of a species that may be tamed.
-    pub(super) fn may_be_tamed(&self, entity: Entity) -> bool {
+    pub(in crate::game) fn may_be_tamed(&self, entity: Entity) -> bool {
         !self.is_tame(entity)
             && (self.livestock_of(entity)).is_some_and(|kind| kind.taming.is_some())
     }
@@ -78,11 +78,13 @@ impl Game {
 
     /// Its owner tells it to stay, or to come again.
     pub(super) fn tell_to_sit(&mut self, entity: Entity) -> bool {
-        let tame = self.is_tame(entity);
-        if let Some(rearing) = self.rearing_mut(entity).filter(|_| tame) {
+        let kind = self.livestock_of(entity);
+        let sits = kind.is_some_and(|kind| kind.taming.as_ref().is_some_and(|t| t.sits));
+        let obeys = sits && self.is_tame(entity);
+        if let Some(rearing) = self.rearing_mut(entity).filter(|_| obeys) {
             rearing.sits = !rearing.sits;
         }
-        tame
+        obeys
     }
 
     /// A blow given or taken by an owner calls their pets. Those someone raises are no foes

@@ -51,6 +51,8 @@ pub struct Bars<'a> {
     pub using: Option<f32>,
     /// The recharge of the next blow, while it is not full.
     pub attack: Option<f32>,
+    /// How charged the jump of their mount is, while it is held.
+    pub jump: Option<f32>,
     /// Show the mana bar, empty, before magic exists (option).
     pub empty_mana: bool,
     /// Where the temperature sits on its scale (none when off).
@@ -70,6 +72,9 @@ impl Bars<'_> {
         if id == "attack" {
             return self.attack;
         }
+        if id == "jump" {
+            return self.jump;
+        }
         let vitals = self.vitals?;
         let fraction = |value: f32, max: f32| value / max.max(1.0);
         match id {
@@ -82,6 +87,7 @@ impl Bars<'_> {
                 .then(|| fraction(f32::from(vitals.breath), f32::from(vitals.max_breath))),
             "temperature" => self.temperature,
             "experience" => Some(vitals.experience.progress),
+            "mount_health" => vitals.mount,
             _ => None,
         }
     }
@@ -265,6 +271,7 @@ pub fn player_bars<'a>(game: &'a Gameplay, content: &Content, empty_mana: bool) 
         using: game.vitals.use_progress(content).filter(|_| survival),
         attack: Some(game.interaction.blow_charge(&game.inventory, content))
             .filter(|&charge| charge < 1.0 && game.controls.attack_indicator),
+        jump: game.jump_charge(),
         empty_mana: empty_mana && survival,
         temperature: super::hud_temperature::temperature_gauge(game, content),
         sample: false,

@@ -17,6 +17,7 @@ impl Game {
         for rider in dismounts {
             self.dismount(loader, rider);
         }
+        self.fords_tick(loader);
         self.seats_tick(loader);
         let terrain = terrain::WorldTerrain::new(loader, &self.rules, border);
         let moved = boat_movement(&mut self.ecs, &self.rules, &terrain);

@@ -13,6 +13,7 @@ stat-strata-swum = SWIMMY DISTANCE
 stat-strata-fallen = FALLY DISTANCE
 stat-strata-flown = FLAPPY DISTANCE
 stat-strata-boated = FLOATEE DISTANCE
+stat-strata-ridden = NEIGH NEIGH DISTANCE
 stat-strata-nights_slept = NAPS
 stat-strata-mined = BLOKZ DIGGD
 stat-strata-placed = BLOKZ PUTTED

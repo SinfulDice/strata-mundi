@@ -11,7 +11,7 @@ use super::sign::{EntityAction, SignDef, Signs, resolve_signs};
 use crate::id::Identifier;
 use crate::mind::{Kinds, Mind, check_names, load_minds, mind_of};
 use crate::pack::{PackError, PackSet, Sourced};
-use crate::physics::{BoatHandling, BoxSize, Stature};
+use crate::physics::{BoatHandling, BoxSize, MountDef, Stature};
 use crate::rig::Rig;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -48,6 +48,9 @@ pub struct EntityDef {
     /// Makes it a living creature.
     #[serde(default)]
     pub mob: Option<MobDef>,
+    /// A creature that may be ridden.
+    #[serde(default)]
+    pub mount: Option<MountDef>,
     /// How the creature decides (`minds/`); without one it stays where it is.
     #[serde(default)]
     pub mind: Option<Identifier>,
@@ -155,6 +158,7 @@ pub struct EntityType {
     pub xp_orb: Option<XpOrbDef>,
     pub dummy: Option<DummyDef>,
     pub mob: Option<MobDef>,
+    pub mount: Option<MountDef>,
     pub mind: Option<Arc<Mind>>,
     pub projectile: Option<ProjectileDef>,
     pub loot: Option<Identifier>,
@@ -274,7 +278,18 @@ fn entity_type(
             return None;
         }
     };
+    let mount = def.mount.filter(|mount| {
+        let mistake = match def.mob {
+            Some(_) => mount.mistake(),
+            None => Some("only a `mob` is ridden"),
+        };
+        if let Some(mistake) = mistake {
+            errors.push(PackError::invalid(source, format!("mount: {mistake}")));
+        }
+        mistake.is_none()
+    });
     Some(EntityType {
+        mount,
         boxes: look.boxes,
         texture: look.texture,
         rig: look.rig,

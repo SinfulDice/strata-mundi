@@ -1,4 +1,4 @@
-//! Aiming, breaking, placing and picking blocks, getting into boats. The client only
+//! Aiming, breaking, placing and picking blocks, using entities. The client only
 //! sends intents; the server decides (block clicks are predicted, see `prediction`).
 
 use crate::camera::Camera;
@@ -41,7 +41,7 @@ pub struct Interaction {
     pub target: Option<RayHit>,
     /// Entity aimed at, closer than any block.
     pub entity: Option<NetEntity>,
-    /// The boat the player sits in: never aimed at.
+    /// What the player rides: never aimed at.
     pub mount: Option<NetEntity>,
     /// Survival breaking in progress, and the cracks to draw.
     pub mining: Mining,

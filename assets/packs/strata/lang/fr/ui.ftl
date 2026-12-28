@@ -165,7 +165,11 @@ ui-update-available = Nouvelle version { $version } disponible sur GitHub
 ui-settings-unreadable = Réglages illisibles en partie : valeurs par défaut reprises, original gardé à côté (settings.toml.bad).
 ui-reload-failed = Ressources non rechargées : voir le journal.
 ui-reload-blocks-changed = Blocs ou objets modifiés : relancez le jeu.
-hud-dismount = <key:Sneak> : descendre du bateau
+hud-dismount = <key:Sneak> : descendre
+
+# Monter une créature
+mount-wild = Pas encore apprivoisé : il ne porte personne
+mount-no-room = Pas la place de monter ici
 
 world-type-strata-normal = Normal
 world-type-strata-flat = Plat

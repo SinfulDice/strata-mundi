@@ -75,11 +75,14 @@ fn the_pilot_steers_the_boat_and_gets_off_onto_the_shore() {
     let mut w = harbour();
     let boat = put_boat(&mut w);
     wait(&mut w, 40);
-    assert!(w.game.interact_entity(net(boat)));
+    assert!(w.game.interact_entity(&w.loader, net(boat)));
     assert!(
         w.game
             .take_messages()
-            .contains(&ServerMessage::Mounted(Some(net(boat))))
+            .contains(&ServerMessage::Mounted(Some(strata_protocol::MountView {
+                entity: net(boat),
+                ride: None,
+            })))
     );
     let start = w.game.ecs.boats.get(boat).unwrap().body.position;
     let north = MoveInput {
@@ -121,11 +124,14 @@ fn a_held_sneak_does_not_throw_the_player_out_and_boats_take_one_rider() {
     };
     drive(&mut w, sneak, 1);
     wait(&mut w, 2);
-    assert!(w.game.interact_entity(net(boat)));
+    assert!(w.game.interact_entity(&w.loader, net(boat)));
     drive(&mut w, sneak, 5);
     assert!(w.game.ecs.mounts.get(w.game.player).is_some());
     wait(&mut w, 2);
-    assert!(!w.game.interact_entity(net(boat)), "already riding");
+    assert!(
+        !w.game.interact_entity(&w.loader, net(boat)),
+        "already riding"
+    );
 }
 
 #[test]
@@ -133,8 +139,8 @@ fn creative_players_take_boats_away_and_forged_ids_find_nothing() {
     let mut w = harbour();
     let boat = put_boat(&mut w);
     wait(&mut w, 2);
-    assert!(!w.game.interact_entity(NetEntity(u64::MAX)));
-    assert!(w.game.interact_entity(net(boat)));
+    assert!(!w.game.interact_entity(&w.loader, NetEntity(u64::MAX)));
+    assert!(w.game.interact_entity(&w.loader, net(boat)));
     wait(&mut w, 2);
     assert!(w.game.attack_entity(&w.loader, net(boat)));
     assert!(w.game.ecs.boats.get(boat).is_none());
@@ -180,7 +186,7 @@ fn an_empty_still_boat_sleeps_until_a_block_beside_it_changes_or_it_is_boarded()
     assert!(!asleep(&w), "the water beside it changed");
     wait(&mut w, 120);
     assert!(asleep(&w), "settled again");
-    assert!(w.game.interact_entity(net(boat)));
+    assert!(w.game.interact_entity(&w.loader, net(boat)));
     wait(&mut w, 1);
     assert!(!asleep(&w), "a pilot keeps it awake");
 }

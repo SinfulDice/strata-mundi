@@ -143,7 +143,8 @@ impl Game {
         let Some(thoughts) = self.ecs.thoughts.get_mut(entity) else {
             return;
         };
-        if thoughts.ordered {
+        let ridden = (self.ecs.mobs.get(entity)).is_some_and(|mob| mob.rider.is_some());
+        if thoughts.ordered || ridden {
             return;
         }
         let mut thoughts = std::mem::take(thoughts);

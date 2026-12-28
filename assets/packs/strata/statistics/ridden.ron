@@ -1,0 +1,2 @@
+// Distance on the back of a creature.
+Statistic(unit: Distance, order: 135)

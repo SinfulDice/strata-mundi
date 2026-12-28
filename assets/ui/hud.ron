@@ -5,7 +5,8 @@
 // colours are in theme.ron. No armour bar: protection shows in the inventory. The
 // temperature is a scale (cold to hot, comfortable in the middle third) with a marker; its
 // label shows away from comfort, its hint for a few seconds when it gets worse. Under the
-// crosshair, the recharge of the next blow while it is not full (option). At the top, the
+// crosshair, the recharge of the next blow while it is not full (option), and the jump of a
+// mount while it is charged; the health of the mount is under the player's own bars. At the top, the
 // heading strip (option) over the aimed block's name; the coordinates (option) in the top
 // right corner; a compass's or a clock's line over the hotbar while one is held. Under
 // the coordinates and the aimed block's name, a toast for a few seconds when an advancement
@@ -15,6 +16,7 @@ Screen(
         Crosshair(id: "crosshair", anchor: Center, at: (0, 0)),
         Gauge(id: "use", anchor: Center, at: (0, 12), size: (32, 4), optional: true),
         Gauge(id: "attack", anchor: Center, at: (0, 10), size: (20, 3), optional: true),
+        Gauge(id: "jump", anchor: Center, at: (0, 16), size: (48, 4), optional: true),
         Heading(id: "heading", anchor: Top, at: (0, 2), size: (160, 17)),
         Label(id: "target", anchor: Top, at: (0, 22), text: "@target", boxed: true),
         Label(id: "coordinates", anchor: TopRight, at: (-4, 4), text: "@coordinates", boxed: true),
@@ -22,7 +24,8 @@ Screen(
         Gauge(id: "health", anchor: TopLeft, at: (4, 4), size: (104, 8), optional: true),
         Gauge(id: "stamina", anchor: TopLeft, at: (4, 14), size: (84, 5), optional: true),
         Gauge(id: "mana", anchor: TopLeft, at: (4, 21), size: (84, 5), optional: true),
-        Label(id: "effects", anchor: TopLeft, at: (4, 29), text: "@effects", boxed: true),
+        Gauge(id: "mount_health", anchor: TopLeft, at: (4, 28), size: (84, 5), optional: true),
+        Label(id: "effects", anchor: TopLeft, at: (4, 36), text: "@effects", boxed: true),
         Slots(id: "hotbar", anchor: Bottom, at: (0, -3), count: 9),
         Gauge(id: "experience", anchor: Bottom, at: (0, -27), size: (182, 4), optional: true),
         Label(id: "level", anchor: Bottom, origin: Some(Right), at: (-94, -29), text: "@level", boxed: true, size: 2, color: Some("level")),

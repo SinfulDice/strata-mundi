@@ -1816,3 +1816,13 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 - **Un clic droit sur une clôture** attache tous les animaux tenus ; un autre les reprend en main. Sur l'animal, main vide, il est lâché et la laisse revient. Un geste utile (nourrir, tondre, traire) passe avant.
 - La corde est faite de dix petits bâtons par animal, dans le rendu des entités : pas de réglage, le coût est celui d'un objet au sol.
 - **Le portillon fait un enclos correct** : fermé, il retient une vache et une poule, même tirée par sa laisse ; ouvert, la vache en sort (test).
+
+## D207 — Monter une créature (v0.4, jalon 6c)
+
+- **`mount` dans `entities/<nom>.ron`** suffit à rendre une créature montable : place du cavalier, trot, pas de côté, durée du saut chargé, marche franchie, conduite en eau profonde (`Swims` ou `Throws`). Vitesse, saut et nage sont ceux de l'espèce. Le vol (v0.9) s'ajoutera au même endroit.
+- **Une seule fonction de déplacement**, `step_ride` dans `core`, pour le serveur et la prédiction du client. Le serveur envoie au cavalier la conduite de sa monture (`Handling`) puis son état à chaque tick ; le client rejoue ses entrées, comme à pied.
+- **Une seule boîte pour les deux** : la monture passe là où son cavalier passe. La caméra n'entre donc jamais dans un bloc, et l'on peut toujours descendre sur place. Sans la place de monter, un message le dit.
+- **Tout ce qui finit une chevauchée passe par `leave_mount`** : mort des deux côtés, lit, téléportation, spectateur, déchargement, effacement. Descendre soi-même cherche un sol sûr sur les côtés, derrière, puis devant ; à défaut, là où se tient la monture.
+- **Chute** : la monture la subit, pas le cavalier. **Sauvegarde** : la créature garde la marque « montée » ; au chargement le joueur se retrouve en selle s'il est à portée.
+- **Clic droit sur un animal** : geste utile (nourrir, traire, laisse), puis reprendre la laisse, monter, s'asseoir. `sits` devient une option de `taming`.
+- Une créature sauvage ne porte personne si son espèce s'apprivoise ; un petit jamais. La jauge du saut est sous le viseur ; la vie de la monture, sous celles du joueur (survie).

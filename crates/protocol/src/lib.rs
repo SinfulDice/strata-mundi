@@ -16,7 +16,7 @@ mod vitals;
 mod worlds;
 
 pub use death::DeathView;
-pub use entity::{EntityState, LeashEnd, LeashView, Looks, NetEntity};
+pub use entity::{EntityState, LeashEnd, LeashView, Looks, MountView, NetEntity};
 pub use inventory::{
     CraftingView, FurnaceView, InventoryRequest, OpenedContainer, StudyView, TankView,
 };

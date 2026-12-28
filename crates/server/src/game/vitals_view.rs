@@ -71,7 +71,14 @@ impl Game {
             temperature: self.temperature_view().filter(|_| survival),
             speed: self.movement_speed(self.player),
             experience: self.experience_view(),
+            mount: self.mount_health(),
         })
+    }
+
+    fn mount_health(&self) -> Option<f32> {
+        let mount = self.ecs.mounts.get(self.player)?;
+        let health = self.ecs.healths.get(*mount)?;
+        Some((health.current / health.max.max(1.0) * 100.0).ceil() / 100.0)
     }
 
     /// The felt temperature in half degrees, its zone, whether still wet.

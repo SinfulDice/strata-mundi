@@ -47,7 +47,7 @@ impl Game {
         let left = self.with_window(loader, |window, rules| window.close(rules));
         self.close_container();
         self.reset_craft();
-        self.leave_boat(self.player);
+        self.leave_mount(self.player);
         self.wake_up();
         self.stop_break();
         if let Some(control) = self.ecs.controls.get_mut(self.player) {

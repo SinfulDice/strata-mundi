@@ -13,6 +13,7 @@ stat-strata-swum = Distance à la nage
 stat-strata-fallen = Hauteur de chute
 stat-strata-flown = Distance en vol
 stat-strata-boated = Distance en bateau
+stat-strata-ridden = Distance en selle
 stat-strata-nights_slept = Nuits dormies
 stat-strata-mined = Blocs minés
 stat-strata-placed = Blocs posés

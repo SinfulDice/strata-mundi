@@ -99,7 +99,10 @@ fn entity_messages_survive_serialization() {
             id,
             action: EntityAction::Die,
         },
-        ServerMessage::Mounted(Some(id)),
+        ServerMessage::Mounted(Some(MountView {
+            entity: id,
+            ride: None,
+        })),
         ServerMessage::Mounted(None),
         ServerMessage::ActionDone(ActionId(u32::MAX)),
         ServerMessage::Cracking {
@@ -274,6 +277,7 @@ fn survival_messages_survive_serialization() {
             progress: 0.42,
             points: 63,
         },
+        mount: Some(0.5),
     }));
     let hurt = ServerMessage::Hurt(crate::HurtView {
         kind: "strata:fall".parse().unwrap(),

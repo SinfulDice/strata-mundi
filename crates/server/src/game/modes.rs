@@ -42,7 +42,7 @@ impl Game {
     /// nothing.
     fn let_go(&mut self) {
         self.close_container();
-        self.leave_boat(self.player);
+        self.leave_mount(self.player);
         self.wake_up();
         self.stop_break();
         if let Some(control) = self.ecs.controls.get_mut(self.player) {

@@ -199,6 +199,10 @@ impl Gameplay {
 
     /// Sitting in a boat, the feet follow it as drawn, so both move as one.
     pub(super) fn riding_place(&self) -> Option<(DVec3, f32)> {
+        let player = self.player.as_ref()?;
+        if let Some((_, yaw)) = player.mount_place() {
+            return Some((player.feet(), shortest_turn(0.0, yaw)));
+        }
         let mount = self.interaction.mount?;
         let entities = &self.view.world.entities;
         let pose = entities.pose(mount)?;

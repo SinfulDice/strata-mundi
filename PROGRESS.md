@@ -48,7 +48,7 @@
   - [x] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
   - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
     - [x] Laisse et enclos (D206)
-    - [ ] Montures génériques décrites en pack
+    - [x] Montures génériques décrites en pack (D207)
     - [ ] Cheval : modèle, apprivoisement, selle, sacoches, armure, statistiques héritées, saut chargé, apparition
   - [ ] J6d — Corrections des revues de J6
     - Revue de J6a : les 10 points sont corrigés (D199).

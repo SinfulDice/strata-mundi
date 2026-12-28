@@ -1,9 +1,10 @@
-use super::Rearing;
+use super::{Entity, Rearing};
 use crate::game::{Detail, Tether};
 use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
 use strata_core::id::Identifier;
+use strata_core::physics::Handling;
 use strata_core::survival::engine;
 use strata_protocol::{Looks, Posture};
 
@@ -37,6 +38,8 @@ pub struct Mob {
     pub data: SavedData,
     pub rearing: Rearing,
     pub tether: Option<Tether>,
+    /// Ridden, it goes by their inputs and not by its mind.
+    pub rider: Option<Rider>,
     /// It leaves its prey alone until this age.
     pub sated_until: u32,
     pub detail: Detail,
@@ -75,6 +78,15 @@ impl Mob {
     pub fn keep(&mut self) {
         (self.data.0).insert(engine("persistent"), SavedValue::Int(1));
     }
+}
+
+/// Who rides a creature, and how it goes under them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rider {
+    pub entity: Entity,
+    pub handling: Handling,
+    /// Ticks they have held the jump.
+    pub charge: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

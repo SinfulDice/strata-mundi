@@ -51,7 +51,7 @@ fn the_dead_tend_nothing_and_adventurers_do() {
     w.game.ecs.healths.get_mut(player).unwrap().current = 0.0;
     wait(&mut w, 2);
     assert!(w.game.is_dead());
-    assert!(!w.game.interact_entity(sheep.net()));
+    assert!(!w.game.interact_entity(&w.loader, sheep.net()));
     assert_eq!(rearing(&w, sheep).loves_until, 0);
 }
 

@@ -47,7 +47,7 @@ impl Game {
         if !feet.iter().all(|c| c.is_finite()) || !self.mode().can_fly() {
             return false;
         }
-        self.leave_boat(self.player);
+        self.leave_mount(self.player);
         let Some(body) = self.ecs.bodies.get_mut(self.player) else {
             return false;
         };

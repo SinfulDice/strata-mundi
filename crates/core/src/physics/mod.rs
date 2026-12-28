@@ -8,6 +8,7 @@ mod body;
 mod climb;
 mod gait;
 mod item;
+mod ride;
 mod swim;
 mod unstick;
 
@@ -20,9 +21,10 @@ pub use body::{
     Body, EYE_HEIGHT, HEIGHT, MoveInput, MovementSettings, TICK, WIDTH, bounded, step, step_with,
 };
 pub use climb::{Climb, on_climbable};
-pub use gait::{GRAVITY, Gait, Stature, WATERLINE, jump_speed};
+pub use gait::{BUOYANT, GRAVITY, Gait, Stature, WATERLINE, jump_speed};
 pub use item::{ItemBody, step_item};
-pub use swim::{LiquidCell, is_under};
+pub use ride::{Ford, Handling, MountDef, Ride, step_ride};
+pub use swim::{LiquidCell, depth, held_back, is_under};
 pub use unstick::free_body;
 
 use crate::coords::{BlockPos, WORLD_HEIGHT};

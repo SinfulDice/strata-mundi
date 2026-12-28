@@ -14,7 +14,10 @@ use strata_protocol::{EntityAction, ServerMessage, WorldAction};
 
 /// The player on the field among creatures that do not think, in survival.
 pub(super) fn farm() -> World {
-    let mut w = field();
+    farm_of(field())
+}
+
+pub(in crate::game) fn farm_of(mut w: World) -> World {
     w.game.set_mode(GameMode::Survival);
     place_body(&mut w, DVec3::new(8.5, 64.0, 8.5));
     w
@@ -33,9 +36,9 @@ pub(super) fn give(w: &mut World, name: &str, count: u16) {
 }
 
 /// Right clicks on it with what is in hand; whether it did anything.
-pub(super) fn tend(w: &mut World, mob: Entity) -> bool {
+pub(in crate::game) fn tend(w: &mut World, mob: Entity) -> bool {
     wait(w, 2);
-    w.game.interact_entity(mob.net())
+    w.game.interact_entity(&w.loader, mob.net())
 }
 
 fn click(w: &mut World, action: WorldAction) {

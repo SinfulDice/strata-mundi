@@ -11,7 +11,7 @@ mod thoughts;
 mod trip;
 
 pub use entity::{Entities, Entity};
-pub use mob::{Mob, MoveIntent, Peril, Shown};
+pub use mob::{Mob, MoveIntent, Peril, Rider, Shown};
 pub use projectile::Projectile;
 pub use rearing::Rearing;
 pub use storage::Storage;
@@ -39,7 +39,7 @@ pub struct Ecs {
     pub controls: Storage<PlayerControl>,
     pub inventories: Storage<PlayerInventory>,
     pub boats: Storage<Boat>,
-    /// What each riding player sits in.
+    /// What each riding player sits in or on.
     pub mounts: Storage<Entity>,
     pub drops: Storage<DroppedItem>,
     /// The container each player has open.

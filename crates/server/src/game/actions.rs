@@ -141,7 +141,7 @@ impl Game {
                 Vec::new()
             }
             WorldAction::Interact(entity) => {
-                self.interact_entity(entity);
+                self.interact_entity(loader, entity);
                 Vec::new()
             }
             WorldAction::Attack(entity) => {

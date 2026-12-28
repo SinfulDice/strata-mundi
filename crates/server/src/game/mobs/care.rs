@@ -4,6 +4,7 @@
 
 use super::{Game, births::Meal};
 use crate::ecs::Entity;
+use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::content::ItemId;
 use strata_core::inventory::ItemStack;
@@ -12,7 +13,7 @@ use strata_protocol::{EntityAction, ServerMessage};
 
 impl Game {
     /// Right click on a creature within reach.
-    pub(in crate::game) fn tend_mob(&mut self, entity: Entity) -> bool {
+    pub(in crate::game) fn tend_mob(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
         let alive = self.is_there(entity);
         let near = self
             .mob_box(entity)
@@ -22,7 +23,7 @@ impl Game {
             return false;
         }
         let Some(item) = held else {
-            return self.unleash(entity) || self.tell_to_sit(entity);
+            return self.handle(loader, entity);
         };
         let served = self.dye_coat(entity, item)
             || self.shear(entity)
@@ -34,13 +35,21 @@ impl Game {
         match self.hand_feed(entity, item) {
             Meal::Eaten => true,
             Meal::Crowded => false,
-            Meal::Refused => self.unleash(entity) || self.tell_to_sit(entity),
+            Meal::Refused => self.handle(loader, entity),
         }
     }
 
     /// Whether an empty hand means something to it.
     fn heeds_hand(&self, entity: Entity) -> bool {
-        self.is_tame(entity) || self.tether(entity).is_some()
+        let mount = (self.ecs.mobs.get(entity))
+            .and_then(|mob| self.rules.entity(mob.kind))
+            .is_some_and(|species| species.mount.is_some());
+        mount || self.is_tame(entity) || self.tether(entity).is_some()
+    }
+
+    /// What a click does when the item in hand is of no use to it.
+    fn handle(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
+        self.unleash(entity) || self.climb_on(loader, entity) || self.tell_to_sit(entity)
     }
 
     fn dye_coat(&mut self, entity: Entity, item: ItemId) -> bool {

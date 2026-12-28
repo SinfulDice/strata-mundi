@@ -101,6 +101,8 @@ struct TamingDef {
     meals: (u16, u16),
     #[serde(default)]
     rig: Option<Identifier>,
+    #[serde(default)]
+    sits: bool,
 }
 
 fn single() -> (u16, u16) {
@@ -219,6 +221,7 @@ fn resolve(
         eats: foods(taming.eats),
         meals: taming.meals,
         rig: taming.rig,
+        sits: taming.sits,
     });
     let mut told = |message: String| errors.push(PackError::invalid(source, message));
     let milk = def.milk.and_then(|milk| {

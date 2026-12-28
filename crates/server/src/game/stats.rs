@@ -44,7 +44,7 @@ impl Game {
     }
 
     /// The time played, the jumps, and the way from `before` to where the player is now,
-    /// by how they went (boat, flight, swimming, sprint, sneaking, walking, falling).
+    /// by how they went (mount, boat, flight, swimming, sprint, sneaking, walking, falling).
     pub(super) fn count_moves(&mut self, before: Option<DVec3>) {
         self.count("play_time", 1);
         if self.is_dead() {
@@ -58,10 +58,12 @@ impl Game {
         };
         let effort = control.exertion;
         let sneaking = control.sneaking;
-        let riding = self.ecs.mounts.get(self.player).is_some();
+        let riding = self.is_riding();
         let delta = body.position - before;
         let across = centimetres(delta.with_y(0.0).length());
-        let stat = if riding {
+        let stat = if self.ridden().is_some() {
+            "ridden"
+        } else if riding {
             "boated"
         } else if body.flying {
             "flown"

@@ -42,6 +42,8 @@ struct ClientEntity {
     /// Seconds since `current` arrived.
     elapsed: f64,
     creature: Option<Creature>,
+    /// Under the player, who foresees where it is: the server is not listened to.
+    carried: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -157,13 +159,14 @@ impl ClientEntities {
             current: pose,
             elapsed: 0.0,
             creature: None,
+            carried: false,
         };
         self.entities.insert(state.id, entity);
     }
 
     /// The entity glides from where it is drawn now to the new pose over one tick.
     pub fn moved(&mut self, id: NetEntity, position: [f64; 3], yaw: f32) {
-        if let Some(entity) = self.entities.get_mut(&id)
+        if let Some(entity) = self.entities.get_mut(&id).filter(|e| !e.carried)
             && let Some(pose) = finite_pose(position, yaw)
         {
             entity.previous = entity.pose();
@@ -174,6 +177,30 @@ impl ClientEntities {
             if jump > TELEPORT {
                 entity.previous = entity.current;
             }
+        }
+    }
+
+    /// Puts the mount of the player where they foresee it, its steps with it.
+    pub fn carry(&mut self, id: NetEntity, (feet, yaw): (DVec3, f32), seconds: f64) {
+        let Some(entity) = self.entities.get_mut(&id) else {
+            return;
+        };
+        let before = entity.pose();
+        let after = ModelPose {
+            position: feet,
+            yaw,
+            pitch: 0.0,
+        };
+        (entity.previous, entity.current, entity.carried) = (after, after, true);
+        if let Some(creature) = &mut entity.creature {
+            creature.puppet.follow(before, after, seconds);
+        }
+    }
+
+    /// Back to where the server says it is.
+    pub fn let_go(&mut self, id: NetEntity) {
+        if let Some(entity) = self.entities.get_mut(&id) {
+            entity.carried = false;
         }
     }
 
@@ -197,7 +224,9 @@ impl ClientEntities {
                     if voice.speaks(seconds) && !puppet.is_down() {
                         speaking.push(id);
                     }
-                    puppet.follow(before, after, seconds);
+                    if !entity.carried {
+                        puppet.follow(before, after, seconds);
+                    }
                     !puppet.is_gone()
                 }
                 _ => true,

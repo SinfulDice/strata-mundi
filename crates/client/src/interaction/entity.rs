@@ -60,14 +60,19 @@ fn concerns(
 ) -> bool {
     let content = &info.content;
     let kind = world.entities.kind(entity);
-    let mob = kind.and_then(|kind| content.entities.get(kind)?.mob.as_ref());
+    let species = kind.and_then(|kind| content.entities.get(kind));
+    let mob = species.and_then(|species| species.mob.as_ref());
     let raised = kind.and_then(|kind| content.livestock.get(&kind));
     let looks = world.entities.looks(entity).unwrap_or_default();
+    let mounts = species.is_some_and(|species| species.mount.is_some()) && !looks.young;
+    let heeds = mounts || looks.tame || looks.leash.is_some();
     let Some(item) = hotbar.selected().filter(|_| mob.is_some()) else {
-        // One's own is told to sit, or to come; one on a leash is let go.
-        return mob.is_none() || looks.tame || looks.leash.is_some();
+        // One gets on it, tells one's own to sit or to come, lets go of one on a leash.
+        return mob.is_none() || heeds;
     };
-    raised.is_some_and(|raised| {
+    // Whatever is in hand, short of a snack.
+    let handled = heeds && !content.survival.consumables.contains_key(&item);
+    let tended = raised.is_some_and(|raised| {
         let coat = raised.coat.as_ref().is_some_and(|coat| {
             let tool = content.items.get(item).and_then(|item| item.tool.as_ref());
             coat.dyed_by(item).is_some() || tool.is_some_and(|tool| tool.is(&coat.tool))
@@ -77,11 +82,10 @@ fn concerns(
         let wins = (raised.taming.as_ref()).is_some_and(|taming| taming.eats.contains(&item));
         let eats = wins && !looks.tame || raised.eats.contains(&item);
         let meal = eats && (looks.hungry || !mine);
-        // One's own is told to sit whatever is in hand, short of a snack.
-        let told = (looks.tame || looks.leash.is_some()) && !mine;
         let leads = raised.leashable && content.leashes.contains_key(&item);
-        coat || meal || told || leads || raised.milk.is_some_and(|milk| milk.takes == item)
-    })
+        coat || meal || leads || raised.milk.is_some_and(|milk| milk.takes == item)
+    });
+    handled || tended
 }
 
 /// The closest entity the view ray crosses within reach, if no block is closer.

@@ -48,6 +48,7 @@ impl Game {
 
     /// Whatever takes it away, its leash is not lost.
     pub(crate) fn remove_mob(&mut self, entity: Entity) {
+        self.throw_rider(entity);
         self.drop_leash(entity);
         if let Some(mob) = self.ecs.mobs.get_mut(entity)
             && mob.shown.is_some()

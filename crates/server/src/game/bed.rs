@@ -92,6 +92,7 @@ impl Game {
     }
 
     fn fall_asleep(&mut self, foot: BlockPos) {
+        self.leave_mount(self.player);
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             control.sleeping = Some((foot, 0));
             self.messages.push(ServerMessage::Sleeping(true));

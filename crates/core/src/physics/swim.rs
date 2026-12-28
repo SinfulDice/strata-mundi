@@ -77,6 +77,30 @@ pub fn drift(body: &Body, motion: LiquidMotion, terrain: &impl Terrain) -> DVec2
     slope.normalize_or_zero() * motion.current
 }
 
+/// How far the surface of the liquid it stands in is above its feet.
+pub fn depth(body: &Body, terrain: &impl Terrain) -> f64 {
+    let feet = body.position;
+    let cell = feet.floor().as_ivec3();
+    let top = (feet.y + body.stature.height).floor() as i32 + 1;
+    let mut surface = feet.y;
+    for y in cell.y..=top {
+        let Some(liquid) = terrain.liquid(cell.x, y, cell.z) else {
+            break;
+        };
+        surface = f64::from(y) + liquid.surface;
+    }
+    (surface - feet.y).max(0.0)
+}
+
+/// Slower than this towards where it goes, a body is stopped.
+const STOPPED: f64 = 0.1;
+
+/// Held back by something, a bank perhaps: a swimmer rises to climb on it.
+pub fn held_back(velocity: DVec3, heading: DVec2) -> bool {
+    let velocity = DVec2::new(velocity.x, velocity.z);
+    (heading.try_normalize()).is_some_and(|heading| velocity.dot(heading) < STOPPED)
+}
+
 /// Whether a point is in a liquid: a liquid under more of it fills its whole cell.
 pub fn is_under(point: DVec3, terrain: &impl Terrain) -> bool {
     let cell = point.floor().as_ivec3();

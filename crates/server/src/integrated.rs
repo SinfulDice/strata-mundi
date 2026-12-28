@@ -207,6 +207,7 @@ impl IntegratedServer {
             self.connection.send(ServerMessage::PlayerState {
                 sequence: self.game.last_sequence(),
                 body: *body,
+                ride: self.game.ridden(),
             });
             let viewer = Viewer {
                 x: body.position.x,

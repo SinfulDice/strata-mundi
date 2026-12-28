@@ -1,20 +1,18 @@
-//! Boats: putting one down, getting in and out, taking it away (creative), and the
-//! messages that tell clients about them.
+//! Boats: putting one down, getting in (`mounts` does the rest), taking it away (creative),
+//! and the messages that tell clients about them.
 
 use super::terrain::WorldTerrain;
 use super::{Game, MAX_REACH};
 use crate::ecs::{Boat, Entity};
 use crate::loader::ColumnLoader;
-use glam::{DVec2, DVec3};
+use glam::DVec3;
 use strata_core::content::{EntityTypeId, Face};
 use strata_core::coords::BlockPos;
-use strata_core::physics::{Aabb, BoatBody, HEIGHT, Terrain, WIDTH};
+use strata_core::physics::{Aabb, BoatBody, Terrain};
 use strata_protocol::{EntityState, NetEntity, ServerMessage};
 
 /// More boats than this in a world is surely a mistake (or a hostile client).
 const MAX_BOATS: usize = 512;
-/// Space kept between the boat and the player getting off beside it.
-const EXIT_GAP: f64 = 0.1;
 
 impl Game {
     /// A new boat of type `kind`; `None` if the type is no boat or there are too many.
@@ -65,10 +63,10 @@ impl Game {
 
     /// Right click on an entity: gets into a free boat within reach, or tends a
     /// creature.
-    pub fn interact_entity(&mut self, id: NetEntity) -> bool {
+    pub fn interact_entity(&mut self, loader: &ColumnLoader, id: NetEntity) -> bool {
         let entity = Entity::from_bits(id.0);
         if self.ecs.mobs.get(entity).is_some() {
-            return self.tend_mob(entity);
+            return self.tend_mob(loader, entity);
         }
         let free = self
             .ecs
@@ -76,11 +74,11 @@ impl Game {
             .get(entity)
             .is_some_and(|boat| boat.pilot.is_none());
         let reachable = self.boat_box(entity).is_some_and(|b| self.reaches(&b));
-        let walking = self.ecs.mounts.get(self.player).is_none();
+        let walking = !self.is_riding();
         if !(free && reachable && walking) || !self.take_action() {
             return false;
         }
-        self.mount(entity);
+        self.board(entity);
         true
     }
 
@@ -97,76 +95,6 @@ impl Game {
         self.messages
             .push(ServerMessage::EntityRemoved(NetEntity(entity.to_bits())));
         true
-    }
-
-    /// Sits the player in `boat` (already checked to be free).
-    pub(super) fn mount(&mut self, boat: Entity) {
-        let player = self.player;
-        self.leave_seat();
-        let Some(seat) = self.ecs.boats.get_mut(boat) else {
-            return;
-        };
-        seat.pilot = Some(player);
-        self.ecs.mounts.insert(player, boat);
-        if let Some(body) = self.ecs.bodies.get_mut(player) {
-            body.flying = false;
-            body.velocity = DVec3::ZERO;
-        }
-        self.messages
-            .push(ServerMessage::Mounted(Some(NetEntity(boat.to_bits()))));
-    }
-
-    /// Unlinks the rider from their boat (or chair), leaving the body where it is.
-    pub(super) fn leave_boat(&mut self, rider: Entity) -> Option<Entity> {
-        if rider == self.player {
-            self.leave_seat();
-        }
-        let boat = self.ecs.mounts.remove(rider)?;
-        if let Some(seat) = self.ecs.boats.get_mut(boat) {
-            seat.pilot = None;
-        }
-        self.messages.push(ServerMessage::Mounted(None));
-        Some(boat)
-    }
-
-    /// Gets off onto firm ground beside the boat if there is some, on top of it otherwise.
-    pub(super) fn dismount(&mut self, loader: &ColumnLoader, rider: Entity) {
-        let Some(boat) = self.leave_boat(rider) else {
-            return;
-        };
-        let Some(spot) = self.exit_spot(loader, boat) else {
-            return;
-        };
-        if let Some(body) = self.ecs.bodies.get_mut(rider) {
-            body.position = spot;
-            body.velocity = DVec3::ZERO;
-        }
-    }
-
-    /// Standing ground beside the boat (at its water line or a block higher), the sides
-    /// first, then behind and in front.
-    fn exit_spot(&self, loader: &ColumnLoader, boat: Entity) -> Option<DVec3> {
-        let seat = self.ecs.boats.get(boat)?;
-        let size = self.rules.entity(seat.kind)?.size;
-        let terrain = self.terrain(loader);
-        let solid = |x, y, z| terrain.shape(x, y, z);
-        let forward = seat.body.forward();
-        let right = DVec2::new(-forward.y, forward.x);
-        let reach = size.width / 2.0 + WIDTH / 2.0 + EXIT_GAP;
-        let sides = [right, -right, -forward, forward].map(|side| side * reach);
-        let ground = seat.body.position.y.floor();
-        let beside = sides.into_iter().flat_map(|side| {
-            [0.0, 1.0].map(|up| {
-                let spot = seat.body.position + DVec3::new(side.x, 0.0, side.y);
-                DVec3::new(spot.x, ground + up, spot.z)
-            })
-        });
-        let on_top = seat.body.position + DVec3::Y * size.height;
-        let standing = |feet: &DVec3| {
-            let player = Aabb::standing(*feet, WIDTH, HEIGHT);
-            !player.collides(&solid) && player.supported(0.6, &solid)
-        };
-        Some(beside.clone().find(standing).unwrap_or(on_top))
     }
 
     /// Boats to save, and which one the player sits in (index in the list).
@@ -193,7 +121,7 @@ impl Game {
             .map(|boat| boat.and_then(|(kind, body)| self.spawn_boat(kind, body)))
             .collect();
         if let Some(boat) = seat.and_then(|index| spawned.get(index).copied().flatten()) {
-            self.mount(boat);
+            self.board(boat);
         }
     }
 
