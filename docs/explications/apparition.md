@@ -39,7 +39,7 @@ Aucune vague pendant le chargement et les secondes qui suivent, pendant le somme
 
 ### Combien
 
-Chaque **catégorie** a sa limite : 50 animaux, 24 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
+Chaque **catégorie** a sa limite : 50 animaux, 24 monstres, 8 poissons, 4 loups. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
 
 ### Loin de tout, ou chez soi
 
@@ -66,7 +66,7 @@ La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstre
 
 ### Disparaître
 
-Une catégorie sans `vanishes` ne disparaît jamais : c'est le cas des animaux. Un monstre s'en va :
+Une catégorie sans `vanishes` ne disparaît jamais : c'est le cas des animaux et des loups. Les poissons s'en vont au-delà de 80 blocs. Un monstre s'en va :
 
 - aussitôt, au-delà de 112 blocs ;
 - au bout de 40 secondes en moyenne, au-delà de 48 blocs et hors de vue ;

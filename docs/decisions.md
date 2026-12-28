@@ -1755,3 +1755,31 @@ Une torche en main rend la vue avec tous les réglages de lumière tenue, même 
 - **Toutes les colonnes modifiées ont leur tour** pour l'herbe. Au-delà de 64, la repousse ralentit en proportion.
 - **Un aliment que le joueur mange aussi** ne va à l'animal que s'il a faim : le client connaît cet état (`Looks::hungry`). Une fougère est toujours proposée, car elle ne sert qu'à cela.
 - **Infobulles** : cisailles, teintures et seau disent à quel animal ils servent. Le savoir ne cache que les statistiques d'équipement : aucun de ces objets n'en a, donc la ligne est toujours visible. Un objet à statistiques cachées la montrerait une fois étudié.
+
+## D200 — Poule, lapin et poissons (v0.4, jalon 6b)
+
+- **Production** : `lays` dans `livestock/` (objet, quantité, délai). L'œuf tombe au sol, donc une machine pourra le ramasser. L'échéance est sauvegardée.
+- **Démarches en pack** : `glides` (chute lente) et `hops` (bonds) dans `mob`. Le lapin garde la physique commune : devant une marche, il fait un vrai saut.
+- **Le lapereau** garde le modèle de l'adulte, en petit : sa tête est déjà grosse.
+- **Le cuir de lapin** passe par la tannerie (4 peaux) : pas de second cuir.
+- **Poissons** : catégorie `fish` à part, qui disparaît au loin. Ils ne prennent ainsi pas la place des animaux.
+- **Pas de réglage `settles` changé** : cinq espèces se partagent les mêmes groupes, le total bouge peu.
+
+## D201 — Le loup chasse sans vider le monde (v0.4, jalon 6b)
+
+- **Faim** : condition `Hungry` et champ `sated` de l'esprit. Une prise rassasie toute la meute un jour. Une meute qui apparaît n'a pas faim tout de suite.
+- **Rien ne tombe d'une proie dévorée** : une meute n'est pas une machine à viande pour le joueur, ni un champ d'objets au sol.
+- **Catégorie `predators`** : 4 au plus, loin des maisons (`wild`), sans disparition.
+- **Neutre** : il n'attaque que qui le frappe, et sa meute avec lui.
+
+## D202 — Apprivoiser : une jauge, un propriétaire, un ordre (v0.4, jalon 6b)
+
+- **Jauge plutôt que chance par repas** : `taming.meals: (3, 6)`, chaque animal a son nombre, tiré au premier repas. Pas de série noire, et chaque repas compte.
+- **Propriétaire** : `strata:owner` dans `Mob::data`, donc sauvegardé et jamais retiré du monde. En solo, il n'y a qu'un nom (`LOCAL_PLAYER`), comme pour les tombes.
+- **Un apprivoisé change de camp** : ni proie, ni menace, ni parent des loups sauvages. Frapper un loup sauvage n'alerte donc pas les siens contre le joueur.
+- **Défense** : `Who::Foe` est qui a frappé le maître, ou qui le maître a frappé, 10 secondes. Jamais un animal soigné.
+- **Assis ou debout** : un clic droit de son maître. Les autres ordres et rôles viennent au J7.
+
+## D203 — Mémoire des sons (v0.4, jalon 6b)
+
+La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont qu'une ou deux variantes, et grenouille, cochon et broutage en ont une de moins. Prochaine place à gagner : garder les échantillons sur 16 bits au lieu de 32, soit la moitié de la mémoire.

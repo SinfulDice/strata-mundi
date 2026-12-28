@@ -12,7 +12,7 @@ Right click to open it. At the top, the four cells in a row like hides on a rack
 
 ## Behaviour
 
-Cows give leather. Without them, four plant fibres and a mud make one. Closing the screen gives the items laid back.
+Cows give leather, and four rabbit hides make one. Without them, four plant fibres and a mud make one. Closing the screen gives the items laid back.
 
 ## Tips
 

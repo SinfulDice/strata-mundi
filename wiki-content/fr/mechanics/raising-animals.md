@@ -1,6 +1,6 @@
 ## Principe
 
-Vaches, moutons et cochons se nourrissent, ont des petits et donnent de quoi manger, s'habiller et boire. Tout se fait avec le bouton **utiliser**, l'objet en main, au clavier comme à la manette.
+Vaches, moutons, cochons, poules et lapins se nourrissent, ont des petits et donnent de quoi manger, s'habiller et boire. Un loup peut devenir un compagnon. Tout se fait avec le bouton **utiliser**, l'objet en main, au clavier comme à la manette.
 
 ## Nourrir
 
@@ -8,12 +8,14 @@ Un animal à qui on montre ce qu'il aime **vient tout seul** et suit la main qui
 
 - **Vache et mouton** : hautes herbes, fougères et fleurs.
 - **Cochon** : pommes, baies, pain et champignons.
+- **Poule et lapin** : hautes herbes, fougères, pissenlits, pâquerettes et baies. Un lapin s'enfuit si on l'approche sans rien.
+- **Loup** : viande crue.
 
 Ils mangent aussi ce qui est posé au sol. Un objet refusé n'est pas dépensé.
 
 ## Faire naître un petit
 
-Deux adultes de la même espèce, nourris tous les deux, se rejoignent : des **cœurs** apparaissent, puis un petit naît. Les parents se reposent ensuite quatre à cinq minutes. Le petit grandit en une vingtaine de minutes ; chaque repas lui en fait gagner un dixième.
+Deux adultes de la même espèce, nourris tous les deux, se rejoignent : des **cœurs** apparaissent, puis un petit naît. Les parents se reposent ensuite trois à dix minutes selon l'espèce. Le petit grandit en douze à vingt minutes ; chaque repas lui en fait gagner un dixième.
 
 Quand ils sont trop nombreux au même endroit (24 de l'espèce à la ronde, ou deux fois plus d'animaux que le monde n'en fait venir), un message le dit et plus rien ne naît : il faut leur donner de la place.
 
@@ -25,13 +27,27 @@ Les **cisailles** prennent la toison d'un mouton adulte : un à trois blocs de l
 
 Un **seau** vide sur une vache adulte donne un seau de lait, une fois toutes les cinq minutes. Le lait nourrit un peu et désaltère.
 
+## Œufs et plumes
+
+Une poule adulte **pond** toute seule, toutes les cinq à dix minutes. L'œuf tombe à ses pieds et se cuit au plat. Elle bat des ailes en tombant : aucune chute ne la blesse. Vaincue, elle laisse parfois des **plumes**.
+
+## Loup
+
+Les loups vivent en petites meutes dans les forêts et le froid. Ils laissent le joueur tranquille, sauf si on frappe l'un d'eux : toute la meute répond. Affamés, ils chassent moutons, lapins et poules, une prise par jour environ pour la meute ; une clôture protège un élevage.
+
+Quelques morceaux de **viande crue** donnés à la main (trois à six) l'apprivoisent : il porte un collier, suit son maître, mord qui le frappe et qui il frappe, et ne disparaît jamais. Le bouton **utiliser** le fait asseoir, puis revenir. Deux loups apprivoisés nourris ont un louveteau apprivoisé.
+
+## Poissons
+
+Les **truites** vivent en eau douce, les **sardines** en mer, en bancs. Hors de l'eau, ils étouffent. Ils laissent un poisson à cuire.
+
 ## Viande et cuir
 
-Un adulte laisse de la **viande** crue, déjà cuite s'il brûlait. La vache laisse aussi du **cuir**, le mouton sa toison s'il n'est pas tondu. Un petit ne laisse rien. La viande cuit au four, au fumoir ou au feu de camp.
+Un adulte laisse de la **viande** crue, déjà cuite s'il brûlait. La vache laisse aussi du **cuir**, le mouton sa toison s'il n'est pas tondu. Quatre **peaux de lapin** font un cuir à la tannerie. Un petit ne laisse rien. La viande cuit au four, au fumoir ou au feu de camp.
 
 ## Herbe et troupeau
 
-L'herbe broutée devient de la terre, puis **repousse** en quelques minutes si de l'herbe la touche, plus lentement dans un monde très transformé. L'option de monde **L'herbe est broutée** arrête les deux ; la laine repousse quand même. Frapper un animal fait fuir tout le troupeau.
+L'herbe broutée devient de la terre, puis **repousse** en quelques minutes si de l'herbe la touche, plus lentement dans un monde très transformé. L'option de monde **L'herbe est broutée** arrête les deux ; la laine repousse quand même. Frapper un animal fait fuir tout le troupeau ; un loup aussi, sans rien faire.
 
 ## Découverte en jeu
 

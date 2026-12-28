@@ -6,6 +6,8 @@ Creatures live in the world without being called. **Animals** settle new land in
 
 Land discovered for the first time sometimes has its herd, which stays: going away does not make it vanish. A herd that was hunted does not come back. When very few animals are left around, some arrive in the end, by day and out of sight.
 
+**Wolves** are few and live away from homes. **Fish** come and go in the water around the player. See [Raising animals](raising-animals.md).
+
 ## Monsters
 
 They appear in small groups, at least 24 blocks away, **never before the eyes** of the player. They need the dark and room to stand. A **torch** keeps them from appearing within about eight blocks: lighting your house and tunnels is enough to keep them out.

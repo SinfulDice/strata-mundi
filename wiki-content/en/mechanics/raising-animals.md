@@ -1,6 +1,6 @@
 ## Principle
 
-Cows, sheep and pigs can be fed, have young, and give food, clothing and drink. Everything is done with the **use** button and the item in hand, on a keyboard or a gamepad alike.
+Cows, sheep, pigs, chickens and rabbits can be fed, have young, and give food, clothing and drink. A wolf can become a companion. Everything is done with the **use** button and the item in hand, on a keyboard or a gamepad alike.
 
 ## Feeding
 
@@ -8,12 +8,14 @@ An animal shown something it likes **comes by itself** and follows the hand that
 
 - **Cow and sheep**: tall grass, ferns and flowers.
 - **Pig**: apples, berries, bread and mushrooms.
+- **Chicken and rabbit**: tall grass, ferns, dandelions, daisies and berries. A rabbit runs from empty hands.
+- **Wolf**: raw meat.
 
 They also eat what lies on the ground. An item they refuse is not used up.
 
 ## Having young
 
-Two adults of the same species, both fed, join each other: **hearts** appear, then a young one is born. The parents then rest for four to five minutes. The young one grows up in about twenty minutes; each meal saves it a tenth of that.
+Two adults of the same species, both fed, join each other: **hearts** appear, then a young one is born. The parents then rest for three to ten minutes, depending on the species. The young one grows up in twelve to twenty minutes; each meal saves it a tenth of that.
 
 When there are too many in one place (24 of the species around, or twice as many animals as the world brings), a message says so and no more are born: give them room.
 
@@ -25,13 +27,27 @@ When there are too many in one place (24 of the species around, or twice as many
 
 An empty **bucket** on an adult cow gives a bucket of milk, once every five minutes. Milk feeds a little and quenches thirst.
 
+## Eggs and feathers
+
+An adult chicken **lays** by itself, every five to ten minutes. The egg drops at its feet and can be fried. It beats its wings as it falls: no fall hurts it. Once killed, it sometimes leaves **feathers**.
+
+## Wolf
+
+Wolves live in small packs, in the woods and the cold. They leave the player alone unless one of them is hit: then the whole pack answers. When hungry they hunt sheep, rabbits and chickens, about one catch a day for the pack; a fence keeps a farm safe.
+
+A few pieces of **raw meat** from the hand (three to six) tame one: it wears a collar, follows its owner, bites whoever hits them and whoever they hit, and never disappears. The **use** button makes it sit, then come again. Two tame wolves that are fed have a tame pup.
+
+## Fish
+
+**Trout** live in fresh water, **sardines** in the sea, in shoals. Out of the water they choke. They leave a fish to cook.
+
 ## Meat and leather
 
-An adult leaves raw **meat**, already cooked if it was burning. A cow also leaves **leather**, and a sheep its fleece unless it was shorn. The young leave nothing. Meat cooks in a furnace, a smoker or on a campfire.
+An adult leaves raw **meat**, already cooked if it was burning. A cow also leaves **leather**, and a sheep its fleece unless it was shorn. Four **rabbit hides** make one leather at the tannery. The young leave nothing. Meat cooks in a furnace, a smoker or on a campfire.
 
 ## Grass and herd
 
-Grazed grass turns to dirt, then **grows back** in a few minutes if grass touches it, more slowly in a much changed world. The world option **The grass gets eaten** stops both; wool grows back all the same. Hitting an animal makes the whole herd run.
+Grazed grass turns to dirt, then **grows back** in a few minutes if grass touches it, more slowly in a much changed world. The world option **The grass gets eaten** stops both; wool grows back all the same. Hitting an animal makes the whole herd run; so does a wolf, without doing anything.
 
 ## Discovery in game
 

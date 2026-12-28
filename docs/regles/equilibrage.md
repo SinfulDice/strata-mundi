@@ -467,6 +467,11 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17).
 | Bœuf, porc crus | 3 | 1,8 | — | 1,6 s | — | vache, cochon |
 | Bœuf, porc cuits | 8 | 12,8 | — | 1,6 s | — | four / fumoir / feu de camp |
 | Mouton cru / cuit | 3 / 6 | 1,8 / 9,6 | — | 1,6 s | — | mouton ; mêmes cuissons |
+| Poulet cru / rôti | 2 / 6 | 1,2 / 7,2 | — | 1,6 s | — | poule ; mêmes cuissons |
+| Lapin cru / rôti | 3 / 5 | 1,8 / 6 | — | 1,6 s | — | lapin ; mêmes cuissons |
+| Truite crue / grillée | 2 / 5 | 0,4 / 6 | — | 1,6 s | — | truite ; mêmes cuissons |
+| Sardine crue / grillée | 1 / 3 | 0,2 / 3,6 | — | 1,6 s | — | sardine ; mêmes cuissons |
+| Œuf au plat | 4 | 4,8 | — | 1,6 s | — | œuf cuit (cru, il ne se mange pas) |
 | Seau de lait | 2 | 1,2 | 6 | 1,6 s | — | seau sur une vache (rend le seau) |
 | Ragoût de champignons | 6 | 7,2 | — | 1,6 s | soin ×0,5, 10 s | bol + champignons brun et rouge (rend le bol) |
 | Bouteille d'eau | — | — | 6 | 1,6 s | — | bouteille remplie (eau douce) ou eau salée bouillie |
@@ -609,6 +614,19 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Repos après une naissance | 5 min | 5 min | 4 min |
 | Autre produit | lait, toutes les 5 min | 1 à 3 blocs de laine par tonte | — |
 
+| Valeur | Poule | Lapin | Loup |
+|---|---|---|---|
+| Aliments | hautes herbes, fougères, pissenlits, pâquerettes, baies | les mêmes | viande crue |
+| Butin d'un adulte | 1 poulet, 0 à 2 plumes | 1 lapin, 0 ou 1 peau (4 peaux → 1 cuir) | expérience seule |
+| Croissance (un repas : −10 %) | 15 min | 11 min 40 s | 20 min |
+| Repos après une naissance | 4 min | 3 min | 10 min (12 à la ronde au plus) |
+| Vie, course | 4, 3,8 blocs/s | 3, 5,2 blocs/s | 16, 5,6 blocs/s |
+| Particularité | un œuf toutes les 5 à 10 min ; tombe à 2,5 blocs/s sans blessure | bonds de 0,35 bloc | morsure 4 (3 sur une proie), une par seconde ; apprivoisé en 3 à 6 repas |
+
+**Faim du loup** : une prise rassasie toute la meute 20 min (un jour). La proie est mangée sur place, sans butin. Simulé avec `cargo run --release -p strata-server --example census 5 8` (8 mondes, 5 jours, joueur immobile) : 15,1 animaux au départ, 14,7 au cinquième jour, avec 2,4 loups. Même toujours affamés, ils n'en prendraient guère plus (13,9 au cinquième jour) : les proies fuient et les meutes sont loin.
+
+Les plumes n'ont pas encore d'usage : elles attendent les flèches.
+
 Bornes : 24 de l'espèce à 24 blocs, et pour toute la catégorie le double de sa part (16 au moins), soignés compris : au-delà, ni naissance ni nouvel arrivant. Expérience d'une naissance : 1 à 7, seulement si on a nourri à la main.
 
 Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe repousse sur la terre voisine en 3,5 à 4 minutes par case, jusqu'à 64 colonnes modifiées autour du joueur ; au-delà, en proportion (100 colonnes : environ 5 min 20 s).
@@ -629,7 +647,17 @@ Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe 
 
 Mesuré sur trois mondes (distance de vue 8, joueur immobile) : la nuit, 23 ou 24 monstres après six minutes, dont 14 à 20 dehors ; le jour, 9 à 13, dont 2 à 4 dehors. Une torche tient les zombies à environ 8 blocs.
 
-Animaux au départ sur 16 graines, au jour, avec les trois espèces :
+| Valeur | Loups (`predators`) | Poissons (`fish`) |
+|---|---|---|
+| Où | forêts, taïga, toundra, montagnes ; loin des maisons (`near` 2 %) | truite : rivières et eaux des terres ; sardine : océans et plages |
+| Groupe | 2 ou 3 | truite 2 à 4, sardine 4 à 6 |
+| Limite | 4 | 8 |
+| Rythme | terres nouvelles : 0,6 % des colonnes ; un essai par minute sous 2 | un essai toutes les 12 s |
+| Disparition | jamais | au-delà de 80 blocs ; 30 s en moyenne au-delà de 32 |
+
+La somme des limites passe de 74 à 86 : avec 40 créatures au plus (DS), 11 monstres au lieu de 13. Mesuré en DS (vue 6, trois jours) : 8,6 monstres, 9,1 animaux, 1,9 loup, 1,7 poisson.
+
+Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une distance de vue de 8, 28,7 et 1,4 à 12. Avant, avec les trois premières :
 
 | `settles` | Vue 8 (moyenne, de … à …) | Vue 12 |
 |---|---|---|

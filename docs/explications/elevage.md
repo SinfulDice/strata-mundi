@@ -17,6 +17,8 @@ Un joueur tend une fougère à deux vaches : des cœurs, un veau, et vingt minut
 | `breeding` | délais, distance du partenaire, bornes, expérience |
 | `coat` | une toison : outil, quantité, couleurs naturelles et teintures |
 | `milk` | un récipient pris, un autre rendu, un délai |
+| `lays` | un objet laissé à ses pieds de temps en temps |
+| `taming` | ce qui l'apprivoise, en combien de repas, un collier |
 
 Une chèvre laitière à toison ne demande donc aucun code.
 
@@ -44,6 +46,24 @@ L'aliment est refusé **avant** d'être dépensé, avec un message. Nourrir depu
 
 `coat` vaut une couleur ou rien (tondu). Tondre donne la laine **et** vide la toison dans le même geste, donc rien n'est doublé. Brouter la rend. L'agneau reçoit la couleur que donnent les deux teintures mélangées, si la recette existe, sinon celle d'un parent.
 
+### Apprivoiser
+
+```mermaid
+graph LR
+    S[Sauvage] -->|3 à 6 repas<br>à la main| M[A un maître]
+    M -->|clic droit| A[Assis]
+    A -->|clic droit| M
+    M --> D[Suit, défend,<br>a des petits apprivoisés]
+```
+
+Le nombre de repas est tiré au premier, puis décompté : une **jauge** ne fait jamais attendre plus que prévu. Le nom du maître est écrit dans les données de la créature, donc sauvegardé. `is_kept` la voit alors comme gardée : elle ne disparaît plus et ne compte plus dans les limites.
+
+Une créature qui a un maître **change de camp**. `bonds` (qui aime, craint ou chasse qui) en tient compte : les moutons ne la fuient plus et les loups sauvages lui sont étrangers.
+
+Quand le maître reçoit ou donne un coup, `note_foe` retient l'adversaire dix secondes et prévient les siens à 32 blocs.
+
+![Poules, lapins, loups et poissons](../../screenshots/wildlife-ultra.png)
+
 ### Le butin
 
 `loot_tables/<nom>.ron`, comme pour les blocs, avec trois conditions de plus : `Young`, `OnFire` et l'entrée `Coat()`. Un autre pack peut remplacer la table.
@@ -63,7 +83,7 @@ Un clic droit ne va à l'animal que si l'objet tenu le concerne. Sinon l'objet s
 ## Où regarder dans le code
 
 - `crates/core/src/livestock/` : format et couleurs. `crates/core/src/regrowth.rs` : repousse.
-- `crates/server/src/rules/husbandry.rs` et `game/mobs/{care,births,rearing,pasture,remains}.rs` : soins, naissances, croissance, herbe, butin.
+- `crates/server/src/rules/husbandry.rs` et `game/mobs/{care,births,rearing,pasture,remains,pets}.rs` : soins, naissances, croissance et ponte, herbe, butin, apprivoisement.
 - `crates/client/src/entities/signs.rs` : sons et particules.
 
 <details><summary>Côté Rust</summary>

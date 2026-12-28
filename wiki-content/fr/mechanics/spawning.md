@@ -6,6 +6,8 @@ Les créatures vivent dans le monde sans qu'on les appelle. Les **animaux** occu
 
 Une terre découverte pour la première fois a parfois son troupeau, qui y reste : s'éloigner ne le fait pas disparaître. Un troupeau chassé ne revient pas. Quand il reste très peu d'animaux autour, quelques-uns finissent par arriver, de jour, hors de vue.
 
+Les **loups** sont rares et vivent loin des maisons. Les **poissons** vont et viennent dans l'eau autour du joueur. Voir [Élever des animaux](raising-animals.md).
+
 ## Monstres
 
 Ils apparaissent par petits groupes, à 24 blocs au moins, **jamais sous les yeux** du joueur. Il leur faut du noir et la place de tenir debout. Une **torche** les empêche d'apparaître à environ huit blocs autour d'elle : éclairer sa maison et ses galeries suffit à les tenir dehors.

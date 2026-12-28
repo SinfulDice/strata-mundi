@@ -131,8 +131,15 @@ MindChange(
 | `Eat` | mange un bloc, qui en devient un autre |
 | `Forage` | va manger un aliment tombé au sol |
 | `Court` | rejoint un partenaire prêt, et un petit naît |
+| `Sit` | reste assise là où son maître l'a laissée |
 | `Strike` | frappe à portée |
 | `Shoot` | tire un projectile |
+
+Un comportement peut avoir des conditions (`when`) : `Day`, `Night`, `Young`, `Struck`, `Hungry`, `Tame`, `Wild`, `HealthBelow`, `HealthAbove`.
+
+### La faim du loup
+
+Sans frein, une meute mangerait tous les moutons du monde. `sated: 1200` dans son esprit donne 20 minutes de repos après une prise, à toute la meute. Les comportements « chasser » et « mordre » demandent `Hungry` : rassasiés, les loups ne font que flâner. Les moutons, eux, fuient tout loup qu'ils voient.
 
 Une erreur dans un comportement est signalée avec le nom du fichier et du comportement ; les autres restent.
 
