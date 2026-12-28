@@ -10,7 +10,7 @@ Land discovered for the first time sometimes has its herd, which stays: going aw
 
 They appear in small groups, at least 24 blocks away, **never before the eyes** of the player. They need the dark and room to stand. A **torch** keeps them from appearing within about eight blocks: lighting your house and tunnels is enough to keep them out.
 
-They are **many in the wild**, and rare around a home. Placed lights, walls, doors, furniture and chests make a home, felt up to some forty blocks away, less with distance. One torch is not enough. Monsters can still walk in: walls and a door are needed too.
+They are **many in the wild**, and rare around a home. Placed lights, furniture and chests make a home, and walls help a little; it is felt up to some forty blocks away, less with distance. One torch is not enough. A large room left **dark and empty**, built far from home, brings monsters instead, above all if the caves nearby are lit. Monsters can still walk in: walls and a door are needed too.
 
 Left far behind, they vanish. In the morning, those still in the open leave little by little; those in caves stay.
 

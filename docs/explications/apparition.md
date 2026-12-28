@@ -19,7 +19,7 @@ graph TD
 ```
 
 - **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (4 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne modifiée avant son tour (camp de départ, construction) n'est pas peuplée.
-- **Vague** : toutes les 8 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
+- **Vague** : toutes les 8 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur, sous les toits aussi. S'il n'en trouve pas pour des monstres, il réessaie chaque seconde. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
 
 ### Un endroit qui convient
 
@@ -39,7 +39,7 @@ Aucune vague pendant le chargement et les secondes qui suivent, pendant le somme
 
 ### Combien
 
-Chaque **catégorie** a sa limite : 50 animaux, 28 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
+Chaque **catégorie** a sa limite : 50 animaux, 24 monstres. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
 
 ### Loin de tout, ou chez soi
 
@@ -54,10 +54,15 @@ graph LR
 ```
 
 - Seules les terres **modifiées** sont lues, et seuls les blocs qui ont un poids comptent : un seau d'eau ou un trou ne font pas un refuge, une torche seule un tout petit peu.
+- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 2 par minute pour 20 × 20 blocs, si les grottes voisines sont éclairées).
 - La catégorie dit quoi en faire : `wild: Some((near: 0.05, even: 0.5))`, soit 5 % de la limite dans un refuge, 100 % loin de tout. `even` sert quand le monde coupe ce danger : 50 % partout.
-- Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, et relus seulement quand un bloc change.
+- Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, placés au milieu de ses blocs, et relus seulement quand un bloc change.
 
 Cette règle ne remplace pas la lumière : un monstre peut toujours venir de loin en marchant. Un vrai refuge a des murs et une porte.
+
+### La surface et les grottes
+
+La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstres, et laisser la surface vide. `apart: Some(0.35)` l'empêche : 35 % de la limite au plus de l'autre côté d'un toit. Si le joueur descend dans une grotte, les rôles s'inversent, et ceux de la surface qui sont de trop s'en vont peu à peu.
 
 ### Disparaître
 
@@ -108,7 +113,7 @@ Couper une option n'enlève pas les créatures déjà là.
 ## Où c'est dans le code
 
 - `crates/core/src/spawning/` : format des règles et des catégories, vérifications au chargement.
-- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `settle.rs` (peuplement), `vanish.rs` (disparition).
+- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `roof.rs` (surface et grottes), `settle.rs` (peuplement), `vanish.rs` (disparition).
 - `crates/server/src/save/mobs.rs` : les colonnes déjà peuplées.
 - `crates/server/examples/nights.rs` : nuits simulées, pour régler le nombre de monstres.
 - `crates/server/benches/spawns.rs` : coût par tick, et nombre de créatures sur trois mondes.

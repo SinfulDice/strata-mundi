@@ -70,7 +70,7 @@ La clarté du ciel est un simple nombre dans l'uniforme de la caméra. Le shader
 
 ### Des nuits sombres loin des lampes
 
-À l'écart de toute lampe, `SkyFrame::darkened` baisse encore ce nombre (jusqu'à moitié) et rapproche le brouillard jusqu'à 64 blocs. Quatre choses l'allègent : une lampe près des yeux ou en main, la lune (40 % de moins quand elle est pleine), la luminosité au-dessus de 50 %, et le réglage « Nuits sombres ». Le plancher d'ambiance reste le même, donc rien ne devient tout noir, et une grotte fermée ne change pas. Code : `crates/client/src/sky/dark_night.rs`.
+À l'écart de toute lampe, `SkyFrame::darkened` baisse encore ce nombre (jusqu'à moitié) et rapproche le brouillard jusqu'à 64 blocs. Quatre choses l'allègent : une lampe près des yeux ou en main (même si le réglage de lumière tenue la réduit), la lune (40 % de moins quand elle est pleine), la luminosité au-dessus de 50 %, et le réglage « Nuits sombres ». Le plancher d'ambiance reste le même, donc rien ne devient tout noir, et une grotte fermée ne change pas. Code : `crates/client/src/sky/dark_night.rs`.
 
 ### Les nuages
 

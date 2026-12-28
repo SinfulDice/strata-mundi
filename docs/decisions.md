@@ -1676,8 +1676,8 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 ## D188 — Refuges et monstres loin de tout (v0.4, jalon 5b)
 
-- **Ce qui fait un refuge** : les lumières posées et les blocs de construction (`refuge.ron`, un poids par catégorie de blocs), seulement sur une terre **modifiée**. Un seau d'eau, un trou, de la terre ou des rondins posés ne comptent pas ; la lave et les lumières naturelles des terres intactes non plus. Limite acceptée : planches ou torches jetées au hasard forment un refuge.
-- **Le calme** (0 à 1) additionne ces poids, de moins en moins avec la distance, jusqu'à 40 blocs. Une torche seule vaut 0,2 au plus : il faut s'installer.
+- **Ce qui fait un refuge** : les lumières posées et les blocs de construction (`refuge.ron`, un poids par catégorie de blocs), seulement sur une terre **modifiée**. Un seau d'eau, un trou, de la terre ou des rondins posés ne comptent pas ; la lave et les lumières naturelles des terres intactes non plus. Limite acceptée : des torches jetées au hasard forment un refuge (pour les murs, voir D196).
+- **Le calme** (0 à 1) additionne ces poids, de moins en moins avec la distance, jusqu'à 40 blocs. Une torche seule ne suffit pas : il faut s'installer. Poids et distances revus par D196.
 - **Deux effets**, réglés par `wild` dans la catégorie : la part de la limite là où est le joueur, et la chance qu'un groupe accepte l'endroit tiré. Un refus termine la recherche : essayer ailleurs ne ferait que déplacer le groupe.
 - **Coût borné** : poids retenus par section de 16 blocs, deux colonnes relues par tick, seulement après un changement ou un chargement.
 - **Option `wild_danger`** (0 à 200 %) : 0 rend le monde partout pareil, plus de 100 accélère les vagues loin de tout sans dépasser la limite ni toucher aux refuges. À la création, elle partage le bouton « Monstres », car la page est pleine.
@@ -1691,9 +1691,21 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 - Réglage « Nuits sombres », gardé par tous les préréglages. La luminosité l'allège à partir de 50 % et l'annule à 100 %. Sans éclairage (« plat »), l'effet est coupé.
 - Seuls deux nombres de l'image changent : rien à recalculer, donc aucun coût attendu sur DS.
 
-## D190 — Nombre de monstres réglé par simulation (v0.4, jalon 5b)
+## D190 — Nombre de monstres réglé par simulation (v0.4, jalons 5b et 5c)
 
-`cargo run --release -p strata-server --example nights` joue des nuits entières avec un joueur très simple : immobile, ou qui frappe à l'épée de fer avec retard et 35 % de coups manqués, sans reculer ni s'abriter. Avec 40 monstres et une vague toutes les 4 s, il survivait 5 nuits sur 8 en armure de fer. Retenu : **28 monstres, une vague toutes les 8 s, 5 % près d'un refuge** (14 nuits sur 16). C'est une simulation : le ressenti reste à juger en jeu.
+`cargo run --release -p strata-server --example nights` joue des nuits entières avec un joueur très simple : immobile, ou qui frappe à l'épée de fer avec retard et 35 % de coups manqués, sans reculer ni s'abriter. La première série partait de grottes vides, sur 8 et 16 nuits différentes : ses conclusions ne valaient rien. Refaite après 6 minutes de jour, sur les 48 mêmes mondes, en nature, avec l'épée :
+
+| Réglage | Sans armure | Avec armure de fer | Dehors / sous un toit (médianes) |
+|---|---|---|---|
+| Ancien : 40 monstres, 4 s | 24/48 | 42/48 | 14 / 25 |
+| J5b : 28, 8 s (deux séries) | 61/96 | 89/96 | 10 / 13 |
+| J5b en DS (40 créatures, deux séries) | 91/96 | 93/96 | 4 / 10 |
+| **Retenu : 24, 8 s, 35 % sous un toit** | 19/48 | 42/48 | 13 / 8 |
+| **Retenu, en DS** | 35/48 | 47/48 | 8 / 4 |
+
+- Les deux premiers réglages ne se distinguent pas avec armure : 40 monstres n'étaient pas « trop ». Le vrai défaut était ailleurs : **les grottes prenaient plus de la moitié de la limite**, et la surface d'une DS restait presque vide.
+- Incertitude à 95 % : 27 à 54 % de nuits survécues sans armure, 75 à 94 % avec ; en DS, 59 à 83 % et 89 à 100 %. Deux séries identiques diffèrent de quelques nuits.
+- C'est une simulation : le ressenti reste à juger en jeu.
 
 ## D191 — Élevage en pack (v0.4, jalon 6a)
 
@@ -1719,3 +1731,20 @@ Le client n'envoie l'interaction que si l'objet tenu concerne la créature ; sin
 ## D195 — Peuplement à 4 % (v0.4, jalon 6a)
 
 Mesuré sur 16 graines avec trois espèces : 15,2 animaux en moyenne à distance de vue 8 (11,0 à 3 %), 30,7 à distance 12 (22,6). Aucune graine vide, limite de 50 jamais atteinte. À revoir avec les espèces de J6b.
+
+## D196 — Murs et refuges (v0.4, jalon 5c) — **à valider par l'utilisateur**
+
+- **Des murs seuls ne font jamais un refuge** : construction, formes, couleurs et menuiserie comptent pour 9 points sur 30 au plus. Lumières, meubles, coffres et stations n'ont pas cette borne. Une ferme à monstres (salle noire et vide) reste donc possible, comme le veut la voie mécanique.
+- **Rythme mesuré par un test** : une salle noire de 20 × 20, à 40 blocs du joueur, de jour, sur un terrain sans grotte, donne environ 2 monstres par minute ; des étages superposés n'ajoutent rien, une salle plus large si. Éclairée, elle ne donne rien. Les grottes voisines non éclairées prennent leur part : pas mesuré.
+- **Poids par bloc** (`named`) quand la catégorie ne suffit pas : lit, établi et bibliothèque comptent comme des meubles, la pierre lumineuse peu, le portail et les terres cuites des badlands pas du tout.
+- **Distance mesurée depuis le milieu des blocs** de chaque section, et non depuis son bord, qui portait à 67 blocs au lieu de 40.
+
+## D197 — Surface et grottes se partagent les monstres (v0.4, jalon 5c)
+
+- `apart: Some(0.35)` : 35 % de la limite au plus de l'autre côté d'un toit par rapport au joueur. Dehors, les grottes ne vident plus la surface ; dans une grotte, c'est l'inverse. Un toit est un bloc opaque au-dessus : un arbre n'en est pas un.
+- Ceux qui sont de trop s'en vont comme les « mal placés », seulement s'ils prennent la place d'un autre. Le total ne dépasse jamais la limite.
+- **Une vague sans place réessaie chaque seconde**, et regarde aussi les étages sous le premier sol. Sans cela, une salle noire ne donnait que 0,2 monstre par minute. L'écart entre deux groupes reste celui de la catégorie.
+
+## D198 — Lumière tenue et nuits sombres (v0.4, jalon 5c)
+
+Une torche en main rend la vue avec tous les réglages de lumière tenue, même réduite (DS) ou coupée : le réglage change le dessin, pas le jeu. En spectateur, les nuits ne sont pas assombries. La brume d'une nuit sombre prend la couleur du ciel d'en haut : les collines lointaines ne brillent plus devant lui.
