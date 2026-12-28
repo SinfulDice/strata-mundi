@@ -44,6 +44,11 @@
   - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
   - [ ] J6d — Corrections des revues de J6
     - Revue de J6a : les 10 points sont corrigés (D199).
+    - Revue de J6b (lignes de `0366d58`), aucun point bloquant, issue de la lecture du code, **à corriger** :
+      1. **Important**, `minds/fight.rs:24-30, 48-50` : morsure à travers une clôture (`is_within` ignore ce qui sépare les corps ; `bite` de `wolf.ron`). Refuser la mêlée si une barrière coupe la ligne entre les corps ; test « loup affamé, mouton dans un enclos ». Le wiki `raising-animals` dit le contraire.
+      2. **Important**, `minds/rabbit.ron:13, 15` : le lapin fuit le joueur qui lui tend à manger (`wary` vise tout `Player`, `beg` s'arrête sous 2 blocs). Par exemple `Who::Stranger` ; test.
+      3. **Important**, `minds/prey.rs:34-48` : `devour` peut retirer l'entité du joueur si un pack met `prey: [Player]`. Sortir si `ecs.mobs.get(prey)` est `None` ; test de pack.
+      - Mineurs : `mobs/care.rs:23-28, 100` un repas refusé (`Crowded`) fait asseoir ou lever le loup ; `mobs/pets.rs:95` un loup sauvage nourri une fois n'est plus un adversaire : n'exclure que `is_tame` quand c'est la créature qui frappe le maître ; `mobs/rearing.rs:44-45` `would_eat` calculé deux fois ; wiki `raising-animals` (fr, en, lol) : le loup ne mange pas au sol ; `lang/fr/bags.ftl:25` « grain et verdure » → « verdure et baies ».
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
