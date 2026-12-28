@@ -19,7 +19,6 @@ use crate::screens::Screens;
 use crate::settings::Settings;
 use crate::sign_ink::SignInk;
 use crate::skins::Wardrobe;
-use crate::sky::wanted_darkness;
 use crate::sleep::SleepWatcher;
 use crate::stage::Stage;
 use crate::world::requested_view_distance;
@@ -336,12 +335,12 @@ impl Session {
         );
         let fog_tint = view.follow_biome_fog(camera, frame_seconds);
         let openness = view.follow_cave_fog(camera, frame_seconds);
-        let lonely = view.follow_lamps(camera, self.renderer.held_light.1, frame_seconds);
+        let lonely = view.follow_lamps(camera, self.renderer.held_light.felt, frame_seconds);
         self.renderer.sky = self
             .sky_frame()
             .with_fog_tint(fog_tint)
             .under_ground(openness)
-            .darkened(wanted_darkness(&self.applied.graphics) * lonely, openness);
+            .darkened(self.wanted_darkness() * lonely, openness);
         if let (Stage::Playing(world), None) = (&mut self.stage, &self.bench) {
             let dt = particle_seconds;
             (world.game).show_player(dt, &self.content, graphics, &mut self.renderer);

@@ -33,6 +33,7 @@ pub use ui_pipeline::UiPipeline;
 
 use crate::camera::Camera;
 use crate::creatures::Layer;
+use crate::held_light::HeldLight;
 use crate::mesher::{SectionKey, SectionMesh};
 use crate::sky::SkyFrame;
 use block_pipeline::{BlockPass, BlockPipeline};
@@ -76,7 +77,7 @@ pub struct Renderer {
     /// Liquid the camera's eyes are in, if any.
     pub immersion: Option<Immersion>,
     /// A light held by the player: its place in the world and its level (0: none).
-    pub held_light: (DVec3, f32),
+    pub held_light: HeldLight,
     /// Seconds since start (wrapped), for animated liquids.
     time: f32,
     /// Seconds wrapped on a full turn: stars twinkle at whole multiples of it, so the
@@ -151,7 +152,7 @@ impl Renderer {
             vertical_distance: u32::MAX,
             options: RenderOptions::default(),
             immersion: None,
-            held_light: (DVec3::ZERO, 0.0),
+            held_light: HeldLight::default(),
             time: 0.0,
             star_time: 0.0,
             sky: SkyFrame::default(),

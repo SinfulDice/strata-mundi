@@ -25,7 +25,7 @@ impl Renderer {
             None => {
                 let end = self.sky.sight(self.options.fog_end);
                 let on = f32::from(u8::from(self.options.fog));
-                ([end * FOG_START, end, on], self.sky.fog, 0.0)
+                ([end * FOG_START, end, on], self.sky.haze(), 0.0)
             }
         };
         CameraUniform {
@@ -50,9 +50,8 @@ impl Renderer {
 
     /// The held light relative to the camera of this frame.
     fn held_uniform(&self, eyes: DVec3) -> [f32; 4] {
-        let (place, level) = self.held_light;
-        let relative = (place - eyes).as_vec3();
-        [relative.x, relative.y, relative.z, level]
+        let relative = (self.held_light.place - eyes).as_vec3();
+        [relative.x, relative.y, relative.z, self.held_light.drawn]
     }
 
     /// The camera of what is before the eyes: its own field of view, no fog.

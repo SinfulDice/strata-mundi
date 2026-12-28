@@ -1,6 +1,7 @@
 use crate::avatar::{PlayerShot, Surroundings};
 use crate::camera::Camera;
 use crate::creatures::CreatureView;
+use crate::held_light::HeldLight;
 pub use crate::menu_shot::{MenuShot, ShownMenu};
 use crate::mesher::{BlockTable, MeshOptions, mesh_section};
 use crate::models::ModelLibrary;
@@ -159,14 +160,18 @@ pub fn render_image(
     let position = camera.position;
     let fog_tint = world.fog_tint_at(position.x, position.z);
     let openness = sky_openness(world.sky_light_at_eyes(position));
-    let in_hand = f32::from(view.graphics.held_light.level(view.held_light));
+    let hand = eyes.position - glam::DVec3::Y * 0.5;
+    renderer.held_light = HeldLight::new(hand, view.held_light, view.graphics.held_light);
     let around = f32::from(world.block_light_at_eyes(position));
-    let lonely = far_from_lamps(around.max(in_hand));
+    let lonely = far_from_lamps(around.max(renderer.held_light.felt));
     renderer.sky = view
         .sky
         .with_fog_tint(fog_tint.unwrap_or(glam::Vec3::ONE))
         .under_ground(openness)
-        .darkened(wanted_darkness(&view.graphics) * lonely, openness);
+        .darkened(
+            wanted_darkness(&view.graphics, strata_protocol::GameMode::Survival) * lonely,
+            openness,
+        );
     renderer.models.library = ModelLibrary::from_content(content);
     renderer.models.entities = world
         .entity_models(position, view.graphics.item_distance)
@@ -203,7 +208,7 @@ pub fn render_image(
             equipment: view.graphics.worn_equipment,
             body: !body_hides(camera, eyes, feet, false),
             light: world.light_at(BlockPos::new(cell.x, cell.y, cell.z)),
-            hand_light: f32::from(view.graphics.held_light.level(view.held_light)),
+            hand_light: renderer.held_light.drawn,
             hands: true,
         };
         avatar.show(&around, &mut renderer);
@@ -228,11 +233,6 @@ pub fn render_image(
     view.particles.run(&mut particles, world, camera);
     particles.write_instances(camera.position, world, &mut renderer.particles.instances);
     renderer.immersion = world.immersion(camera.position, content);
-    let hand = eyes.position - glam::DVec3::Y * 0.5;
-    renderer.held_light = (
-        hand,
-        f32::from(view.graphics.held_light.level(view.held_light)),
-    );
     renderer.overlays.cracks = crack_draws(content, world, &view.cracks, camera.position);
     let target = OffscreenTarget::new(&gpu, size);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());

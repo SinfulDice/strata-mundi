@@ -5,6 +5,8 @@
 use super::SkyFrame;
 use super::biome_fog::ease;
 use crate::settings::{GraphicsSettings, Lighting};
+use glam::Vec3;
+use strata_protocol::GameMode;
 
 /// Share of the night's sky light lost far from everything, under a new moon.
 const DIMMED: f32 = 0.5;
@@ -25,9 +27,10 @@ pub(super) fn darkness(daylight: f32, phase: u8) -> f32 {
 }
 
 /// How much of the darkness the player's settings let through, 0 to 1: none with the option
-/// off, without lighting (no lamp could help), or at full brightness.
-pub fn wanted(graphics: &GraphicsSettings) -> f32 {
-    if !graphics.dark_nights || graphics.lighting == Lighting::Flat {
+/// off, without lighting (no lamp could help), at full
+/// brightness, or for who only watches.
+pub fn wanted(graphics: &GraphicsSettings, mode: GameMode) -> f32 {
+    if mode == GameMode::Spectator || !graphics.dark_nights || graphics.lighting == Lighting::Flat {
         return 0.0;
     }
     let spare = 100.0 - graphics.brightness as f32;
@@ -68,6 +71,12 @@ impl SkyFrame {
             blindness: dark * openness.clamp(0.0, 1.0),
             ..self
         }
+    }
+
+    /// What the fog fades into. In a darkened night it is as dark as the sky overhead: the
+    /// hills it covers must not shine before the sky above the horizon.
+    pub fn haze(&self) -> Vec3 {
+        self.fog.lerp(self.fog.min(self.zenith), self.blindness)
     }
 
     /// Where the fog is complete, for one complete at `end` by day.
@@ -117,6 +126,14 @@ mod tests {
     }
 
     #[test]
+    fn hills_in_the_fog_never_shine_before_the_night_sky() {
+        let mut night = midnight(4);
+        night.fog = night.zenith * 3.0;
+        assert_eq!(night.darkened(1.0, 1.0).haze(), night.zenith);
+        assert_eq!(night.haze(), night.fog, "beside a lamp, as before");
+    }
+
+    #[test]
     fn a_lamp_gives_the_sight_back() {
         assert_eq!(far_from_lamps(0.0), 1.0);
         assert_eq!(far_from_lamps(14.0), 0.0);
@@ -131,6 +148,8 @@ mod tests {
     #[test]
     fn brightness_and_the_option_rule_the_darkness() {
         let mut graphics = GraphicsSettings::default();
+        let wanted = |graphics: &GraphicsSettings| super::wanted(graphics, GameMode::Survival);
+        assert_eq!(super::wanted(&graphics, GameMode::Spectator), 0.0);
         assert_eq!(wanted(&graphics), 1.0, "by default");
         graphics.brightness = 75;
         assert_eq!(wanted(&graphics), 0.5);

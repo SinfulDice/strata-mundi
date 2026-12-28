@@ -10,6 +10,7 @@ use crate::stage::Stage;
 use glam::DVec3;
 use std::time::Instant;
 use strata_core::sky::Moment;
+use strata_protocol::GameMode;
 
 impl Session {
     pub(super) fn camera(&self) -> Camera {
@@ -18,6 +19,15 @@ impl Session {
             Stage::Playing(world) => world.game.seen.camera.clone(),
             Stage::Empty => Camera::new(DVec3::ZERO, 0.0, 0.0, self.applied.graphics.fov as f32),
         }
+    }
+
+    /// How much darker nights may be for this player.
+    pub(super) fn wanted_darkness(&self) -> f32 {
+        let mode = match &self.stage {
+            Stage::Playing(world) => world.game.mode(),
+            _ => GameMode::default(),
+        };
+        crate::sky::wanted_darkness(&self.applied.graphics, mode)
     }
 
     /// The sky of the world being played at its time, or of the title panorama in the
