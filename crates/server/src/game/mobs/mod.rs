@@ -182,6 +182,9 @@ mod pet_tests;
 mod raise_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod strife_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tend_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

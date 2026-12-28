@@ -26,7 +26,7 @@
 - [x] J4 — IA comportementale
   - [x] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
   - [x] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + I) ; corrections de la revue de J4a (D173 à D180)
-- [x] J5 — Apparition
+- [ ] J5 — Apparition
   - [x] J5a — Règles d'apparition en pack, groupes, limites par catégorie, disparition au loin, option « monstres », réglage du nombre de créatures (D181 à D184)
   - [x] J5b — Nuits plus dangereuses : obscurité loin des lumières (réglable), monstres plus nombreux loin des lumières et des constructions, équilibrage, captures (D188 à D190)
   - [x] J5c — Corrections des revues de J4b et J5
@@ -34,17 +34,22 @@
     - Revue de J5a : les 11 points sont corrigés (D187).
     - Revue de J5b : les 14 points sont corrigés (D190 refaite, D196 à D198).
   - [x] J5d — Corrections de la revue de J5c : les 3 points importants et les mineurs sont corrigés (D204)
+  - [ ] J5e — Corrections de la revue de J5d (lignes de `b2114b6`, `server/src/game/spawning/`), aucun point bloquant, à faire après J6c
+    1. **Important**, `mod.rs:282-297, 368-373`, `homes.rs:64-76` : les tours « bâtis » attirent les monstres autour, dessus et dessous des constructions, pas seulement dans les salles noires (muret, pont, cabane) ; la nuit, si `side = Some(false)`, seulement dehors. Exiger `covered: Some(true)` et un sol proche des blocs posés (même section, descente ≤ 16), sauter ces tours si `plan.side == Some(false)` ; test de nuit avec un bâtiment de planches (toit et abords).
+    2. **Important**, `mod.rs:282` : `built` ignore `wild_danger 0`. Comparer à `wild.built * danger.min(1.0)` ; test avec des planches.
+    3. **Important**, `roof.rs:134-177` : `give_way` retire des créatures d'une catégorie sans `vanishes` (pack). Refuser l'échange, ou `apart` sans `vanishes` au chargement.
+    4. Mineur, `place.rs:140` : après `NotNow`, les poissons refont `crowded`, `is_roofed` et lancers de rayon à chaque case d'eau ; s'arrêter pour `Habitat::Water` ou compter dans `Budget`.
+    5. Mineur, `mod.rs:315` : un `Refuge` pendant un tour « bâti » coûte la vague entière ; le traiter comme `Never`.
+    6. Mineur, `place.rs:79-84, 110-112`, `roof.rs:116-130`, `mod.rs:210` : une ferme de jour peut se bloquer avec un groupe min ≥ 2 ; imposer le côté du joueur quand la place restante est sous le plus petit groupe ; `truncate(left)` peut passer sous la taille minimale.
+    7. Mineur, `roof.rs:105, 172` : retirer toujours le plus lointain resserre les monstres autour du joueur ; tirer au hasard parmi les admissibles.
+    8. Mineur : commentaire du champ `apart` (`core/src/spawning/mod.rs`) faux ; lignes « refuge » d'`equilibrage.md` datées de J5c, ajouter une scène de maison avec murs.
 - [ ] J6 — Animaux
   - [x] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
   - [x] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
   - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
   - [ ] J6d — Corrections des revues de J6
     - Revue de J6a : les 10 points sont corrigés (D199).
-    - Revue de J6b (lignes de `0366d58`), aucun point bloquant, issue de la lecture du code, **à corriger** :
-      1. **Important**, `minds/fight.rs:24-30, 48-50` : morsure à travers une clôture (`is_within` ignore ce qui sépare les corps ; `bite` de `wolf.ron`). Refuser la mêlée si une barrière coupe la ligne entre les corps ; test « loup affamé, mouton dans un enclos ». Le wiki `raising-animals` dit le contraire.
-      2. **Important**, `minds/rabbit.ron:13, 15` : le lapin fuit le joueur qui lui tend à manger (`wary` vise tout `Player`, `beg` s'arrête sous 2 blocs). Par exemple `Who::Stranger` ; test.
-      3. **Important**, `minds/prey.rs:34-48` : `devour` peut retirer l'entité du joueur si un pack met `prey: [Player]`. Sortir si `ecs.mobs.get(prey)` est `None` ; test de pack.
-      - Mineurs : `mobs/care.rs:23-28, 100` un repas refusé (`Crowded`) fait asseoir ou lever le loup ; `mobs/pets.rs:95` un loup sauvage nourri une fois n'est plus un adversaire : n'exclure que `is_tame` quand c'est la créature qui frappe le maître ; `mobs/rearing.rs:44-45` `would_eat` calculé deux fois ; wiki `raising-animals` (fr, en, lol) : le loup ne mange pas au sol ; `lang/fr/bags.ftl:25` « grain et verdure » → « verdure et baies ».
+    - Revue de J6b : les 7 points sont corrigés (D205).
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs

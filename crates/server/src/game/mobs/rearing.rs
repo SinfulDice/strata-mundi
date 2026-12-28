@@ -41,8 +41,9 @@ impl Game {
             self.grow(entity);
             self.court(entity);
             self.lay(entity);
-            let hungry = self.wants_food(entity);
-            let takes_meals = self.would_eat(entity) != Meal::Refused;
+            let meal = self.would_eat(entity);
+            let hungry = meal == Meal::Eaten && self.eats_alone(entity);
+            let takes_meals = meal != Meal::Refused;
             if let Some(rearing) = self.rearing_mut(entity) {
                 (rearing.hungry, rearing.takes_meals) = (hungry, takes_meals);
             }

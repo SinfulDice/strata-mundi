@@ -11,7 +11,7 @@ Un animal à qui on montre ce qu'il aime **vient tout seul** et suit la main qui
 - **Poule et lapin** : hautes herbes, fougères, pissenlits, pâquerettes et baies. Un lapin s'enfuit si on l'approche sans rien.
 - **Loup** : viande crue.
 
-Ils mangent aussi ce qui est posé au sol. Un objet refusé n'est pas dépensé.
+Ils mangent aussi ce qui est posé au sol, sauf le loup, qui ne mange que dans la main. Un objet refusé n'est pas dépensé.
 
 ## Faire naître un petit
 

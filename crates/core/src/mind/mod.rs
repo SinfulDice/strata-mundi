@@ -122,6 +122,7 @@ impl Mind {
     pub fn notices_player(&self) -> bool {
         self.is_about(Who::Player)
             || self.is_about(Who::Feeder)
+            || self.is_about(Who::Stranger)
             || self.is_about_bonds(&self.player)
     }
 

@@ -1799,3 +1799,11 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 | DS (40) | 0,22 | 3,0 (2,1 à 5,1) | 0,01 | 0,4 (0 à 1,3) |
 
 - **Nuits simulées**, avant puis après, sur les mêmes 48 mondes avec les créatures de J6b : sans armure 24 puis 21, avec armure 41 puis 43 ; en DS, 36 puis 34, et 47 puis 44. Les écarts tiennent dans l'incertitude (environ 10 points de pourcentage de chaque côté).
+
+## D205 — Ce qui arrête un coup (v0.4, jalon 6d)
+
+- **Ce qui arrête un corps arrête les coups des créatures.** Une ligne part des yeux de l'attaquant vers le milieu ou la tête de la cible. Clôtures et murets comptent sur un bloc et demi, sans jour entre les lisses. Un loup ne mord plus un mouton dans son enclos.
+- Un zombie, dont les yeux passent au-dessus d'une clôture, peut frapper un joueur collé de l'autre côté, mais pas à travers deux clôtures empilées.
+- **Le joueur garde sa règle** : il touche ce que montre son viseur, donc aussi par-dessus une clôture ou entre deux lisses. L'aligner ferait refuser au serveur un coup que l'écran annonce.
+- **`Who::Stranger`** : un joueur qui ne tend rien à manger. Le lapin fuit l'étranger et vient vers qui le nourrit.
+- Une créature soignée qui frappe le maître devient un adversaire pour ses compagnons ; seuls les animaux apprivoisés restent épargnés. Quand c'est le maître qui frappe, les animaux soignés sont épargnés comme avant.

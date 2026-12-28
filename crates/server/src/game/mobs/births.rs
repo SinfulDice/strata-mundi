@@ -24,11 +24,12 @@ pub(in crate::game) enum Meal {
 }
 
 impl Game {
-    /// Whether a meal would be of any use to it, and there is room for a young.
-    pub(super) fn wants_food(&self, entity: Entity) -> bool {
+    /// Whether it goes to food on the ground: not while it digests, nor if a meal from the
+    /// hand would win it over.
+    pub(super) fn eats_alone(&self, entity: Entity) -> bool {
         let digests =
             (self.ecs.mobs.get(entity)).is_none_or(|mob| mob.rearing.rests_until > mob.age);
-        !digests && !self.may_be_tamed(entity) && self.would_eat(entity) == Meal::Eaten
+        !digests && !self.may_be_tamed(entity)
     }
 
     pub(super) fn would_eat(&self, entity: Entity) -> Meal {

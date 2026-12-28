@@ -20,12 +20,17 @@ impl Game {
         if !(alive && near) || held.is_none() && !self.is_tame(entity) || !self.take_action() {
             return false;
         }
-        held.is_some_and(|item| {
-            self.dye_coat(entity, item)
-                || self.shear(entity)
-                || self.milk(entity, item)
-                || self.hand_feed(entity, item)
-        }) || self.tell_to_sit(entity)
+        let Some(item) = held else {
+            return self.tell_to_sit(entity);
+        };
+        if self.dye_coat(entity, item) || self.shear(entity) || self.milk(entity, item) {
+            return true;
+        }
+        match self.hand_feed(entity, item) {
+            Meal::Eaten => true,
+            Meal::Crowded => false,
+            Meal::Refused => self.tell_to_sit(entity),
+        }
     }
 
     fn dye_coat(&mut self, entity: Entity, item: ItemId) -> bool {
@@ -90,19 +95,17 @@ impl Game {
         true
     }
 
-    fn hand_feed(&mut self, entity: Entity, item: ItemId) -> bool {
-        match self.feed(entity, item, true) {
-            Meal::Eaten => {
-                self.consume_held();
-                true
-            }
-            Meal::Refused => false,
+    fn hand_feed(&mut self, entity: Entity, item: ItemId) -> Meal {
+        let meal = self.feed(entity, item, true);
+        match meal {
+            Meal::Eaten => self.consume_held(),
             Meal::Crowded => {
                 let crowded = Feedback::error("creature-crowded", &[]);
                 self.messages.push(ServerMessage::Notice(crowded));
-                false
             }
+            Meal::Refused => {}
         }
+        meal
     }
 
     fn tended(&mut self, entity: Entity, action: EntityAction) {

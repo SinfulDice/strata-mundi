@@ -3,6 +3,8 @@
 
 use crate::content::{Face, HitBox, HitShape};
 use crate::coords::BlockPos;
+use crate::physics::Terrain;
+use crate::shape::Shape;
 use glam::DVec3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,6 +134,31 @@ pub fn ray_box(origin: DVec3, direction: DVec3, min: DVec3, max: DVec3, reach: f
     slab(origin, direction, min, max)
         .map(|(near, _)| near)
         .filter(|&near| near <= reach)
+}
+
+/// Whether something that stops bodies lies between two places. Fences and walls count from
+/// the ground to the top of their barrier: nothing slips between two rails.
+pub fn is_barred(terrain: &impl Terrain, from: DVec3, to: DVec3) -> bool {
+    let line = to - from;
+    let (length, mut barred) = (line.length(), false);
+    let crosses = |pos: BlockPos, shape: Shape| {
+        let corner = DVec3::new(f64::from(pos.x), f64::from(pos.y), f64::from(pos.z));
+        shape.barrier().any(|cuboid| {
+            let (mut min, max) = cuboid.bounds();
+            if shape.overflows() {
+                min[1] = 0.0;
+            }
+            let (min, max) = (corner + DVec3::from(min), corner + DVec3::from(max));
+            slab(from, line / length, min, max).is_some_and(|(near, _)| near <= length)
+        })
+    };
+    raycast(from, line, length, |pos| {
+        let below = BlockPos::new(pos.x, pos.y - 1, pos.z);
+        let [here, under] = [pos, below].map(|pos| terrain.shape(pos.x, pos.y, pos.z));
+        barred |= crosses(pos, here) || under.overflows() && crosses(below, under);
+        barred.then_some(HitBox::FULL)
+    });
+    barred
 }
 
 /// Entry distance and axis of the ray into a box, if ahead.

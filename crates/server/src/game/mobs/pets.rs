@@ -85,14 +85,18 @@ impl Game {
         tame
     }
 
-    /// A blow given or taken by an owner calls their pets. Those someone raises are no foes.
+    /// A blow given or taken by an owner calls their pets. Those someone raises are no foes
+    /// when struck; one that strikes the owner is, unless it has an owner too.
     pub(in crate::game) fn note_foe(&mut self, victim: Entity, by: Entity) {
         let foe = match self.player {
             player if player == victim => by,
             player if player == by => victim,
             _ => return,
         };
-        let fair = (self.ecs.mobs.get(foe)).is_some_and(|mob| !mob.is_kept());
+        let fair = (self.ecs.mobs.get(foe)).is_some_and(|mob| match foe == by {
+            true => !mob.rearing.tame,
+            false => !mob.is_kept(),
+        });
         let (Some(known), Some(at)) = (self.known_now(foe).filter(|_| fair), self.owner_place())
         else {
             return;

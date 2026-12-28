@@ -85,6 +85,16 @@ impl Game {
         ranks.iter().position(|&rank| rank).unwrap_or(ranks.len()) as u8
     }
 
+    /// Whether someone holds what `eater` eats.
+    fn feeds(&self, entity: Entity, eater: Entity) -> bool {
+        let held = (self.ecs.inventories.get(entity)).and_then(|i| i.selected_stack());
+        (self.livestock_of(eater).zip(held)).is_some_and(|(kind, held)| {
+            let wins =
+                (kind.taming.as_ref()).is_some_and(|taming| taming.eats.contains(&held.item));
+            kind.eats.contains(&held.item) || wins
+        })
+    }
+
     fn is_one(&self, me: &Me, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
         let bonds = self.bonds(mind, me.entity, entity);
         match who {
@@ -95,13 +105,9 @@ impl Game {
             Who::Kin => bonds.kin,
             Who::Owner => self.owner_of(me.entity) == Some(entity),
             Who::Foe => self.is_tame(me.entity) && self.is_foe(entity),
-            Who::Feeder => {
-                let held = (self.ecs.inventories.get(entity)).and_then(|i| i.selected_stack());
-                (self.livestock_of(me.entity).zip(held)).is_some_and(|(kind, held)| {
-                    let wins = (kind.taming.as_ref())
-                        .is_some_and(|taming| taming.eats.contains(&held.item));
-                    kind.eats.contains(&held.item) || wins
-                })
+            Who::Feeder => self.feeds(entity, me.entity),
+            Who::Stranger => {
+                self.ecs.controls.get(entity).is_some() && !self.feeds(entity, me.entity)
             }
             Who::Offender => self.resents(mind, thoughts, entity),
         }

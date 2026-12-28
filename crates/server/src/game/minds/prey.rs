@@ -24,7 +24,11 @@ impl Game {
     }
 
     /// Prey caught is eaten on the spot, by the whole pack: nothing is left of it.
+    /// The player, whatever a pack says, dies as from any blow.
     pub(super) fn devour(&mut self, prey: Entity, by: Entity) -> bool {
+        if self.ecs.mobs.get(prey).is_none() {
+            return false;
+        }
         let kind = self.ecs.mobs.get(by).map(|mob| mob.kind);
         let mind = kind.and_then(|kind| self.rules.entity(kind)?.mind.clone());
         let (Some(mind), Some(at)) = (mind, self.ecs.bodies.get(by).map(|body| body.position))

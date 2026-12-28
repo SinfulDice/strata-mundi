@@ -11,7 +11,7 @@ An animal shown something it likes **comes by itself** and follows the hand that
 - **Chicken and rabbit**: tall grass, ferns, dandelions, daisies and berries. A rabbit runs from empty hands.
 - **Wolf**: raw meat.
 
-They also eat what lies on the ground. An item they refuse is not used up.
+They also eat what lies on the ground, except wolves, which only eat from the hand. An item they refuse is not used up.
 
 ## Having young
 

@@ -27,6 +27,8 @@ pub enum Who {
     Kin,
     /// A player with something it eats in hand.
     Feeder,
+    /// A player who has nothing it eats in hand.
+    Stranger,
     /// Who tamed it; it always knows where they are.
     Owner,
     /// Who fights its owner.

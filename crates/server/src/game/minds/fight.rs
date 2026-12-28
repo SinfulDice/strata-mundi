@@ -7,6 +7,7 @@ use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::mind::{Shot, Strike};
 use strata_core::physics::{Aabb, TICK};
+use strata_core::raycast::is_barred;
 use strata_core::survival::{engine, knockback};
 use strata_protocol::EntityAction;
 
@@ -28,6 +29,19 @@ impl Game {
         target.is_some_and(|target| gap(&me.body.aabb(), &target) <= reach)
     }
 
+    /// No fence, no glass, no wall between its eyes and the middle or the head of its
+    /// target: what stops a body stops its blows.
+    fn nothing_stops(&self, me: &Me, target: Entity, loader: &ColumnLoader) -> bool {
+        let Some(body) = self.ecs.bodies.get(target) else {
+            return false;
+        };
+        let terrain = self.terrain(loader);
+        let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
+        [middle, body.eyes()]
+            .into_iter()
+            .any(|aim| !is_barred(&terrain, me.body.eyes(), aim))
+    }
+
     pub(super) fn strike_with(
         &mut self,
         me: &Me,
@@ -36,17 +50,16 @@ impl Game {
         strike: &Strike,
         loader: &ColumnLoader,
     ) {
-        let quarry = quarry.filter(|known| self.can_hit(me, known, strike.reach));
+        let quarry = quarry.filter(|known| {
+            self.can_hit(me, known, strike.reach) && self.nothing_stops(me, known.entity, loader)
+        });
         let Some(target) = self.swings(me, (thoughts, plan), quarry, (strike.every, strike.windup))
         else {
             return;
         };
-        let Some(body) = self.ecs.bodies.get(target).copied() else {
-            return;
-        };
         let hits = self.is_there(target)
             && self.is_within(me, target, strike.reach + LUNGE)
-            && self.shows(loader, me.body.eyes(), &body);
+            && self.nothing_stops(me, target, loader);
         if hits {
             let from = me.body.position;
             self.land_blow(Blow {
