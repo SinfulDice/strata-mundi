@@ -60,6 +60,8 @@ fn mistake_in_category(def: &SpawnCategory) -> Option<String> {
         "monsters do not settle: the player may wake among them"
     } else if def.wild.is_some_and(|wild| !wild.is_right()) {
         "wild: near from 0 to even, even from 0.01 to 1"
+    } else if def.apart.is_some_and(|share| !(0.0..=1.0).contains(&share)) {
+        "apart must be between 0 and 1"
     } else if def.vanishes.is_some() && def.settles > 0.0 {
         "settles is for those who stay, not with vanishes: the land would soon be empty for good"
     } else if (def.vanishes).is_some_and(|v| {

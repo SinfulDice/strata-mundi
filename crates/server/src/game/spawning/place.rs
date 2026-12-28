@@ -29,6 +29,8 @@ pub(super) struct Want<'a> {
     pub unseen: bool,
     /// Drawn for the group: under the share its category has at the place, it comes.
     pub luck: f32,
+    /// Under a roof, or not; either if `None`.
+    pub covered: Option<bool>,
 }
 
 /// Why a place is not right.
@@ -97,7 +99,8 @@ impl Game {
         }
     }
 
-    /// The first right place going down from `cell`.
+    /// The first right place going down from `cell`, floor after floor: under the roof of a
+    /// building or the ground, there may be a dark one.
     fn spot_under(
         &self,
         want: &Want<'_>,
@@ -115,7 +118,10 @@ impl Game {
         for y in (to..=from).rev() {
             let at = BlockPos { y, ..cell };
             if self.holds(want.rule, at, &terrain) {
-                return self.suits(want, at, taken, (loader, budget));
+                match self.suits(want, at, taken, (loader, budget)) {
+                    Err(No::Never) => {}
+                    other => return other,
+                }
             }
         }
         Err(No::Never)
@@ -185,6 +191,9 @@ impl Game {
             taken.iter().any(other) || self.ecs.mobs.iter().any(mob)
         };
         if !is_free(&space, want.rule.def.habitat, &terrain) || crowded() {
+            return Err(No::Never);
+        }
+        if (want.covered).is_some_and(|wanted| self.is_roofed(at, loader) != wanted) {
             return Err(No::Never);
         }
         if want.unseen && self.is_watched(loader, &body) {

@@ -28,7 +28,7 @@ pub struct Wilds {
     monster: EntityTypeId,
 }
 
-/// Monsters around, and those near the height of the player: outside, not in caves.
+/// Monsters around, and those under the open sky: the others are in caves or shelters.
 #[derive(Debug, Clone, Copy)]
 pub struct Census {
     pub monsters: usize,
@@ -39,7 +39,16 @@ pub struct Census {
 impl Wilds {
     /// `None` without the packs of the game.
     pub fn new(packs: &PackSet, seed: u64, view_distance: u32) -> Option<Self> {
-        let content = Content::load(packs, &PackSet::default()).0;
+        Self::of(
+            packs,
+            &Content::load(packs, &PackSet::default()).0,
+            seed,
+            view_distance,
+        )
+    }
+
+    /// With the content of the packs, changed to compare settings.
+    pub fn of(packs: &PackSet, content: &Content, seed: u64, view_distance: u32) -> Option<Self> {
         let terra: strata_core::id::Identifier = "strata:terra".parse().ok()?;
         let worldgen = WorldgenContent::load(packs, &content.blocks, &terra, &mut Vec::new())?;
         let generator = Arc::new(Generator::new(Seed(seed), Arc::new(worldgen)));
@@ -54,7 +63,7 @@ impl Wilds {
         let store = RegionStore::in_memory(Arc::new(BlockNames::new(&content.blocks)));
         let workers = GenerationWorkers::spawn(2, generator).ok()?;
         let mut loader = ColumnLoader::new(workers, store);
-        let rules = BlockRules::new(&content);
+        let rules = BlockRules::new(content);
         let mut game = Game::new(rules, 5_000, Body::at(feet), GameMode::Survival);
         game.set_world_seed(seed, &DimensionId(terra));
         game.set_biomes(biomes);
@@ -162,15 +171,14 @@ impl Wilds {
             outside: 0,
             animals: 0,
         };
-        let level = self.game.player_body().map_or(0.0, |body| body.position.y);
         for (entity, mob) in self.game.ecs.mobs.iter() {
             if mob.kind != self.monster {
                 census.animals += 1;
                 continue;
             }
             census.monsters += 1;
-            let body = self.game.ecs.bodies.get(entity);
-            census.outside += usize::from(body.is_some_and(|body| body.position.y > level - 12.0));
+            let open = |at| !self.game.is_roofed(at, &self.loader);
+            census.outside += usize::from(self.place(entity).is_some_and(open));
         }
         census
     }

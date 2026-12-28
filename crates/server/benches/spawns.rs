@@ -6,8 +6,8 @@ use std::path::Path;
 use strata_core::pack::PackSet;
 use strata_server::spawn_bench::Wilds;
 
-/// Between two searches of a place for monsters, as the packs say.
-const WAVE: u64 = 80;
+/// Longer than between two groups of monsters.
+const WAVE: u64 = 160;
 const MINUTE: u32 = 1200;
 
 /// How long monsters stand still at the longest in half a minute.

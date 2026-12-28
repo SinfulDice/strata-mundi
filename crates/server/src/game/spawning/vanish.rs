@@ -54,7 +54,8 @@ impl Game {
                 let left = away > vanishing.from && due(vanishing.after);
                 let lost = || {
                     (vanishing.misplaced).is_some_and(due)
-                        && self.is_misplaced(entity, away, loader)
+                        && (self.is_misplaced(entity, away, loader)
+                            || self.is_surplus(entity, away, loader))
                 };
                 away > vanishing.beyond || (left || lost()) && !self.is_watched(loader, body)
             })

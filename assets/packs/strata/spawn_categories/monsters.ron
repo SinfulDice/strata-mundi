@@ -1,9 +1,11 @@
 // What comes out of the dark, all the time, and goes away once left behind, or once light
 // comes where it is.
 SpawnCategory(
-    limit: 28,
+    limit: 24,
     monsters: true,
     every: 8,
     wild: Some((near: 0.05, even: 0.5)),
+    // The caves under the player leave most of them to the surface at night.
+    apart: Some(0.35),
     vanishes: Some((from: 48, after: 40, beyond: 112, misplaced: Some(30))),
 )

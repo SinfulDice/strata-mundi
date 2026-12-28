@@ -8,6 +8,7 @@
 
 mod homes;
 mod place;
+mod roof;
 mod settle;
 mod vanish;
 
@@ -17,7 +18,7 @@ use crate::ecs::{Entity, Mob};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use place::{No, Want};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 use strata_core::content::EntityTypeId;
 use strata_core::coords::{BlockPos, ColumnPos};
 use strata_core::rng::Rng;
@@ -67,6 +68,10 @@ pub struct Population {
     /// packs say).
     danger: f32,
     homes: homes::Homes,
+    /// Categories whose last wave found no place: they try again every second.
+    due: BTreeSet<usize>,
+    /// How many of each category are too many across a roof from the player.
+    surplus: Vec<u32>,
     /// New land that may get its group, looked at in turn, and the tick each came.
     unsettled: VecDeque<ColumnPos>,
     came: HashMap<ColumnPos, u64>,
@@ -82,6 +87,8 @@ impl Default for Population {
             most: MAX_CREATURE_LIMIT,
             danger: 1.0,
             homes: homes::Homes::default(),
+            due: BTreeSet::new(),
+            surplus: Vec::new(),
             unsettled: VecDeque::new(),
             came: HashMap::new(),
             #[cfg(any(test, feature = "bench"))]
@@ -137,6 +144,7 @@ impl Game {
             return;
         }
         self.homes_tick(loader);
+        self.roof_tick(loader);
         self.vanish_tick(loader);
         self.settle_tick(loader);
         if !self.population.allowed {
@@ -150,17 +158,34 @@ impl Game {
             let period = (every * TICKS_PER_SECOND as f32).round() as u64;
             // Each category has its own tick.
             let turn = self.tick.wrapping_add(index as u64 * 7);
-            if period == 0 || !turn.is_multiple_of(period) || !self.may_appear(index) {
+            let again = turn.is_multiple_of(TICKS_PER_SECOND.into())
+                && self.population.due.contains(&index);
+            if period == 0 || !(again || turn.is_multiple_of(period)) {
+                continue;
+            }
+            self.population.due.remove(&index);
+            if !self.may_appear(index) {
                 continue;
             }
             let ceiling = category.refill.unwrap_or(u32::MAX);
             let room = self
                 .room_for(index)
                 .min(ceiling.saturating_sub(self.count_of(index)));
-            if room > 0
-                && let Some(group) = self.wave(index, room, loader, &mut budget)
-            {
-                self.appear(&group, index as u64);
+            if room == 0 {
+                continue;
+            }
+            match self.wave(index, room, loader, &mut budget) {
+                Ok(group) => {
+                    self.appear(&group, index as u64);
+                }
+                // Lights and buildings kept them away: that was their turn.
+                Err(No::Refuge) => {}
+                // The rare dark places of a day, among them those built for it, are found
+                // in the end.
+                Err(_) if category.monsters => {
+                    self.population.due.insert(index);
+                }
+                Err(_) => {}
             }
         }
     }
@@ -189,12 +214,17 @@ impl Game {
     /// Its own share, less of it where the player is among lights and buildings: too many of
     /// the others take nothing from it.
     fn room_for(&self, category: usize) -> u32 {
+        self.share_here(category)
+            .saturating_sub(self.count_of(category))
+    }
+
+    /// How many of a category there may be where the player is.
+    fn share_here(&self, category: usize) -> u32 {
         let spawning = &self.rules.spawning;
         let share = spawning.limit(category, self.population.most);
         let here = self.player_body().map_or(DVec3::ZERO, |body| body.position);
         let wild = self.wild_share(category, here).min(1.0);
-        let share = (f64::from(share) * f64::from(wild)).round() as u32;
-        share.saturating_sub(self.count_of(category))
+        (f64::from(share) * f64::from(wild)).round() as u32
     }
 
     /// Looks for a place around the player: the draw of the tick, whatever came before.
@@ -204,9 +234,10 @@ impl Game {
         room: u32,
         loader: &ColumnLoader,
         budget: &mut Budget,
-    ) -> Option<Group> {
-        let player = self.player_body()?.position;
+    ) -> Result<Group, No> {
+        let player = self.player_body().ok_or(No::Never)?.position;
         let mut rng = self.lot(self.tick, category as u64);
+        let same_side = self.side_wanted(category, loader);
         let day = self.is_day();
         let spawning = &self.rules.spawning;
         let rules: Vec<&SpawnRule> = (spawning.rules.iter())
@@ -229,17 +260,16 @@ impl Game {
                 far: rule.def.distance.1,
                 daylight: self.daylight,
                 unseen: true,
+                covered: same_side,
                 luck: rng.unit() * self.wildest_share(category).max(1.0),
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget)) {
-                Ok(places) => {
-                    return Some(Group::new(rule, places));
-                }
-                Err(No::Spent | No::Refuge) => return None,
+                Ok(places) => return Ok(Group::new(rule, places)),
+                Err(no @ (No::Spent | No::Refuge)) => return Err(no),
                 Err(No::Never | No::NotNow) => {}
             }
         }
-        None
+        Err(No::Never)
     }
 
     /// One of the rules that hold in the dimension and the biome of a place, by weight.

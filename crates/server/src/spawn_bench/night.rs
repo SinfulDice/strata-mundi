@@ -3,6 +3,7 @@
 
 use super::Wilds;
 use crate::ecs::Entity;
+use crate::game::Game;
 use glam::DVec3;
 use strata_core::content::{Content, ItemId};
 use strata_core::coords::BlockPos;
@@ -43,6 +44,8 @@ const SEEN: f64 = 100.0;
 const GLANCE: u64 = 40;
 /// What is eaten when hungry enough to stop healing: some bread.
 const MEAL: (f32, f32) = (18.0, 20.0);
+/// Lived before the night, unhurt.
+const DAY: u64 = 7200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Scene {
@@ -62,8 +65,11 @@ pub struct Outcome {
     /// Health lost, in points.
     pub taken: f32,
     pub kills: u64,
-    /// The most monsters outside at once.
+    /// The most monsters under the open sky at once, and how many on average there and
+    /// under cover.
     pub most: usize,
+    pub outside: f32,
+    pub covered: f32,
 }
 
 /// What the player is doing with its sword.
@@ -76,7 +82,8 @@ struct Hands {
 }
 
 impl Wilds {
-    /// From sunset to sunrise.
+    /// The end of a day, `DAY` ticks of it, then from sunset to sunrise: by then the caves
+    /// have the monsters of the day.
     pub fn night(&mut self, content: &Content, scene: Scene) -> Outcome {
         self.game.set_wild_danger(scene.danger);
         // A place like any other, neither the spawn point nor a camp.
@@ -89,12 +96,21 @@ impl Wilds {
         let cycle = terra.map_or_else(|_| DayCycle::default(), |terra| content.day_cycle(&terra));
         let start = cycle.moment(Moment::Night);
         let end = cycle.next(start, Moment::Day);
+        for time in start.saturating_sub(DAY)..start {
+            self.game.set_daylight(cycle.daylight(time as f64));
+            self.live();
+        }
+        let told = |game: &Game, stat| game.statistics().get(&engine(stat));
+        let before = ["damage_taken", "mob_kills"].map(|stat| told(&self.game, stat));
+        let mut seconds = 0.0;
         let mut outcome = Outcome {
             died: None,
             lowest: f32::MAX,
             taken: 0.0,
             kills: 0,
             most: 0,
+            outside: 0.0,
+            covered: 0.0,
         };
         let mut hands = Hands {
             target: None,
@@ -114,17 +130,22 @@ impl Wilds {
             let health = (self.game.ecs.healths.get(player)).map_or(0.0, |health| health.current);
             outcome.lowest = outcome.lowest.min(health);
             if time % 20 == 0 {
-                outcome.most = outcome.most.max(self.census().outside);
+                let census = self.census();
+                outcome.most = outcome.most.max(census.outside);
+                outcome.outside += census.outside as f32;
+                outcome.covered += (census.monsters - census.outside) as f32;
+                seconds += 1.0;
             }
             if self.game.is_dead() || health <= 0.0 {
                 outcome.died = Some((time - start) as f32 / 1200.0);
                 break;
             }
         }
-        let told = |stat| self.game.statistics().get(&engine(stat));
         // Kept in tenths of a point.
-        outcome.taken = told("damage_taken") as f32 / 10.0;
-        outcome.kills = told("mob_kills");
+        outcome.taken = (told(&self.game, "damage_taken") - before[0]) as f32 / 10.0;
+        outcome.kills = told(&self.game, "mob_kills") - before[1];
+        outcome.outside /= f32::max(seconds, 1.0);
+        outcome.covered /= f32::max(seconds, 1.0);
         outcome
     }
 

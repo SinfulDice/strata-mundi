@@ -142,6 +142,7 @@ fn wrong_categories_are_told() {
         ("limit: 2000", "limit"),
         ("limit: 10, every: 0.01", "every"),
         ("limit: 10, settles: 1.5", "settles"),
+        ("limit: 10, apart: Some(1.5)", "apart"),
         ("limit: 10, wild: Some((near: 0.6, even: 0.5))", "wild"),
         ("limit: 10, monsters: true, settles: 0.1", "settle"),
         (
@@ -182,6 +183,7 @@ fn categories_share_what_the_setting_allows() {
         settles: 0.0,
         vanishes: None,
         wild: None,
+        apart: None,
     };
     let named = |name: &str, limit| (name.parse().unwrap(), category(limit));
     let spawning = Spawning {
