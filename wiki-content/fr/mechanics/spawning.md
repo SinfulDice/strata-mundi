@@ -12,9 +12,9 @@ Les **loups** sont rares et vivent loin des maisons. Les **poissons** vont et vi
 
 Ils apparaissent par petits groupes, à 24 blocs au moins, **jamais sous les yeux** du joueur. Il leur faut du noir et la place de tenir debout. Une **torche** les empêche d'apparaître à environ huit blocs autour d'elle : éclairer sa maison et ses galeries suffit à les tenir dehors.
 
-Ils sont **nombreux loin de tout**, rares autour d'un refuge. Lumières posées, meubles et coffres font un refuge, les murs y aident un peu ; son effet porte à une quarantaine de blocs et faiblit avec la distance. Une torche seule n'y suffit pas. Une grande salle **noire et vide**, bâtie loin de chez soi, attire au contraire des monstres, surtout si les grottes voisines sont éclairées. Les monstres peuvent toujours venir à pied : il faut aussi des murs et une porte.
+Ils sont **nombreux loin de tout**, rares autour d'un refuge. Lumières posées, meubles et coffres font un refuge, les murs y aident un peu ; son effet porte à une quarantaine de blocs et faiblit avec la distance. Une torche seule n'y suffit pas. Une grande salle **noire et vide**, bâtie loin de chez soi, attire au contraire des monstres : quelques-uns par minute le jour, moins la nuit si l'on reste dehors. Les monstres peuvent toujours venir à pied : il faut aussi des murs et une porte.
 
-Laissés loin derrière, ils disparaissent. Au matin, ceux restés à découvert s'en vont peu à peu ; ceux des grottes restent.
+Laissés loin derrière, ils disparaissent. Au matin, ceux restés à découvert s'en vont peu à peu ; ceux des grottes restent plus longtemps, et les plus lointains y laissent peu à peu la place à d'autres. Passer un court moment sous terre ne vide pas la surface.
 
 Rien ne surgit pendant l'arrivée dans le monde ou le sommeil, ni tout près du premier réveil.
 

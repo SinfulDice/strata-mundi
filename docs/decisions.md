@@ -1639,7 +1639,7 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 
 - **Seules les catégories avec `vanishes` disparaissent.** Exceptions : les clés `strata:name`, `strata:owner`, `strata:persistent` de `Mob::data` (`Mob::is_kept`), que le J7 remplira.
 - **`misplaced`** : un monstre dont l'endroit est devenu trop clair s'en va, hors de vue et à plus de 24 blocs. Sans cela, la surface gardait environ 30 zombies toute la journée ; il en reste 1 à 5.
-- **40 monstres, un essai toutes les 4 s** au lieu de 50 et 2 s : la nuit se remplit en 3 à 4 minutes au lieu d'une à deux.
+- **40 monstres, un essai toutes les 4 s** (revu par D190) au lieu de 50 et 2 s : la nuit se remplit en 3 à 4 minutes au lieu d'une à deux.
 - Limite connue : un monstre du matin resté à moins de 24 blocs ne disparaît pas. Le J8 décidera s'il brûle.
 
 ## D184 — Options et réglage des créatures (v0.4, jalon 5a)
@@ -1735,14 +1735,14 @@ Mesuré sur 16 graines avec trois espèces : 15,2 animaux en moyenne à distance
 ## D196 — Murs et refuges (v0.4, jalon 5c) — **à valider par l'utilisateur**
 
 - **Des murs seuls ne font jamais un refuge** : construction, formes, couleurs et menuiserie comptent pour 9 points sur 30 au plus. Lumières, meubles, coffres et stations n'ont pas cette borne. Une ferme à monstres (salle noire et vide) reste donc possible, comme le veut la voie mécanique.
-- **Rythme mesuré par un test** : une salle noire de 20 × 20, à 40 blocs du joueur, de jour, sur un terrain sans grotte, donne environ 2 monstres par minute ; des étages superposés n'ajoutent rien, une salle plus large si. Éclairée, elle ne donne rien. Les grottes voisines non éclairées prennent leur part : pas mesuré.
+- **Rythme mesuré par un test** : une salle noire de 20 × 20, à 40 blocs du joueur, de jour, sur un terrain sans grotte, donnait environ 2 monstres par minute. Éclairée, elle ne donne rien. Avec de vraies grottes autour, elle n'en donnait que 0,3 : corrigé par D204.
 - **Poids par bloc** (`named`) quand la catégorie ne suffit pas : lit, établi et bibliothèque comptent comme des meubles, la pierre lumineuse peu, le portail et les terres cuites des badlands pas du tout.
 - **Distance mesurée depuis le milieu des blocs** de chaque section, et non depuis son bord, qui portait à 67 blocs au lieu de 40.
 
 ## D197 — Surface et grottes se partagent les monstres (v0.4, jalon 5c)
 
 - `apart: Some(0.35)` : 35 % de la limite au plus de l'autre côté d'un toit par rapport au joueur. Dehors, les grottes ne vident plus la surface ; dans une grotte, c'est l'inverse. Un toit est un bloc opaque au-dessus : un arbre n'en est pas un.
-- Ceux qui sont de trop s'en vont comme les « mal placés », seulement s'ils prennent la place d'un autre. Le total ne dépasse jamais la limite.
+- Le total ne dépasse jamais la limite. Qui s'en va, et quand : revu par D204.
 - **Une vague sans place réessaie chaque seconde**, et regarde aussi les étages sous le premier sol. Sans cela, une salle noire ne donnait que 0,2 monstre par minute. L'écart entre deux groupes reste celui de la catégorie.
 
 ## D198 — Lumière tenue et nuits sombres (v0.4, jalon 5c)
@@ -1783,3 +1783,19 @@ Une torche en main rend la vue avec tous les réglages de lumière tenue, même 
 ## D203 — Mémoire des sons (v0.4, jalon 6b)
 
 La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont qu'une ou deux variantes, et grenouille, cochon et broutage en ont une de moins. Prochaine place à gagner : garder les échantillons sur 16 bits au lieu de 32, soit la moitié de la mémoire.
+
+## D204 — Passer sous un toit, et fermes à monstres (v0.4, jalon 5d)
+
+- **Changer de côté prend 30 secondes** : traverser un tunnel ne renvoie personne. Avant, les monstres de la surface partaient en une quinzaine de secondes.
+- **Une place n'est prise qu'au profit d'un groupe qui en a trouvé une** du côté du joueur : le plus lointain, hors de vue, s'en va au moment où l'autre arrive.
+- **La borne de 35 % ne vaut que si le côté du joueur peut recevoir quelqu'un.** Après cinq recherches vaines (de jour, dehors), les grottes et les salles noires peuvent prendre toute la limite. La nuit, les grottes rendent la place à mesure que la surface en trouve.
+- **Une fois tout le monde là**, les plus lointains de l'autre côté du toit cèdent encore leur place, hors de vue. Du côté du joueur, personne ne tourne.
+- **`built: 0.35`** : un groupe sur trois cherche d'abord dans ce que quelqu'un a bâti. Une salle est minuscule à côté des grottes ; au hasard, elle ne recevait presque rien. Conséquence acceptée : une maison laissée noire et vide attire des monstres.
+- **Rendement mesuré** (`--example farms`, salle noire de 20 × 20 à 30 blocs, 12 mondes avec leurs grottes, 10 minutes après 6 minutes d'attente), en monstres par minute :
+
+| | Avant, jour | Après, jour | Avant, nuit | Après, nuit |
+|---|---|---|---|---|
+| 200 créatures au plus | 0,33 | 3,6 (2,4 à 5,1) | 0,01 | 0,8 (0 à 2,3) |
+| DS (40) | 0,22 | 3,0 (2,1 à 5,1) | 0,01 | 0,4 (0 à 1,3) |
+
+- **Nuits simulées**, avant puis après, sur les mêmes 48 mondes avec les créatures de J6b : sans armure 24 puis 21, avec armure 41 puis 43 ; en DS, 36 puis 34, et 47 puis 44. Les écarts tiennent dans l'incertitude (environ 10 points de pourcentage de chaque côté).

@@ -643,9 +643,9 @@ Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe 
 | Distance au joueur | 24 à 80 blocs | 24 à 72 blocs |
 | Limite de la catégorie | 50 | 24 loin de tout, 1 dans un refuge (`near` 5 %), 12 partout si `wild_danger` vaut 0 (`even` 50 %) ; 35 % au plus de l'autre côté d'un toit (`apart`) |
 | Rythme | terres nouvelles : 4 % des colonnes ; ensuite un essai toutes les 30 s, sous 8 animaux | un groupe toutes les 8 s au plus, cherché chaque seconde s'il n'a pas de place |
-| Disparition | jamais | au-delà de 112 blocs ; 40 s en moyenne au-delà de 48 ; 30 s en moyenne si l'endroit est devenu trop clair |
+| Disparition | jamais | au-delà de 112 blocs ; 40 s en moyenne au-delà de 48 ; 30 s en moyenne si l'endroit est devenu trop clair ; de l'autre côté d'un toit, le plus lointain cède sa place à un nouveau groupe |
 
-Mesuré sur trois mondes (distance de vue 8, joueur immobile) : la nuit, 23 ou 24 monstres après six minutes, dont 14 à 20 dehors ; le jour, 9 à 13, dont 2 à 4 dehors. Une torche tient les zombies à environ 8 blocs.
+Mesuré sur trois mondes (distance de vue 8, joueur immobile) : la nuit, 21 à 23 monstres après six minutes, dont 14 à 16 dehors ; le jour, 24, presque tous sous terre (0 à 7 dehors, à l'ombre). Une torche tient les zombies à environ 8 blocs.
 
 | Valeur | Loups (`predators`) | Poissons (`fish`) |
 |---|---|---|
@@ -668,15 +668,15 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 
 **Refuge** (`refuge.ron`) : portée 40 blocs, calme complet à 30 points. Lumière d'au moins 10 : 8 points (pierre lumineuse : 2) ; meuble, rangement, station, lit, établi : 5 ; menuiserie : 1 ; bloc de construction, forme ou bloc coloré : 0,5, l'ensemble des murs étant plafonné à 9.
 
-**Ferme à monstres** : une salle noire et vide de 20 × 20, à 40 blocs du joueur et loin de sa maison, donne environ 2 monstres par minute de jour (test sur 30 minutes, terrain sans grotte).
+**Ferme à monstres** : une salle noire et vide de 20 × 20, à 30 blocs du joueur qui reste dehors, loin de sa maison et parmi de vraies grottes, donne en moyenne 3,6 monstres par minute de jour et 0,8 la nuit (DS : 3,0 et 0,4). Mesure : `cargo run --release -p strata-server --example farms 12 10`, détail en D204.
 
-**Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le refuge est un camp ouvert de quatre torches, un coffre et un établi, sans mur. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190.
+**Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le refuge est un camp ouvert de quatre torches, un coffre et un établi, sans mur. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190. Les lignes « nature, 100 % » où le joueur se défend ont été remesurées après D204 et J6b, les autres datent de J5c.
 
 | Lieu | `wild_danger` | Joueur | Armure de fer | Nuits survécues (95 %) | Mort (médiane) | Vie perdue | Tués | Dehors | Dehors au plus | Sous un toit |
 |---|---|---|---|---|---|---|---|---|---|---|
 | nature | 100 % | immobile | oui | 6/48 (6 à 25 %) | 3,1 min | 25 | 0 | 12 | 16 | 8 |
-| nature | 100 % | se défend | non | 19/48 (27 à 54 %) | 7,6 min | 34 | 3 | 13 | 17 | 8 |
-| nature | 100 % | se défend | oui | 42/48 (75 à 94 %) | 8,0 min | 22 | 3 | 13 | 18 | 8 |
+| nature | 100 % | se défend | non | 21/48 (31 à 58 %) | 7,6 min | 36 | 3 | 13 | 17 | 10 |
+| nature | 100 % | se défend | oui | 43/48 (78 à 95 %) | 6,2 min | 25 | 4 | 13 | 18 | 9 |
 | refuge | 100 % | immobile | oui | 46/48 (86 à 99 %) | 8,8 min | 0 | 0 | 0 | 0 | 1 |
 | refuge | 100 % | se défend | non | 48/48 (93 à 100 %) | — | 0 | 0 | 0 | 0 | 1 |
 | refuge | 100 % | se défend | oui | 48/48 (93 à 100 %) | — | 0 | 0 | 0 | 1 | 1 |
@@ -686,8 +686,8 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 | nature | 200 % | immobile | oui | 5/48 (5 à 22 %) | 3,8 min | 25 | 0 | 14 | 17 | 8 |
 | nature | 200 % | se défend | non | 19/48 (27 à 54 %) | 6,3 min | 40 | 3 | 14 | 17 | 8 |
 | nature | 200 % | se défend | oui | 45/48 (83 à 98 %) | 3,7 min | 23 | 4 | 14 | 18 | 8 |
-| nature, DS | 100 % | se défend | non | 35/48 (59 à 83 %) | 7,1 min | 26 | 2 | 8 | 10 | 4 |
-| nature, DS | 100 % | se défend | oui | 47/48 (89 à 100 %) | 1,8 min | 11 | 2 | 8 | 10 | 4 |
+| nature, DS | 100 % | se défend | non | 34/48 (57 à 82 %) | 8,9 min | 24 | 2 | 8 | 11 | 3 |
+| nature, DS | 100 % | se défend | oui | 44/48 (80 à 97 %) | 7,9 min | 11 | 2 | 7 | 10 | 3 |
 
 À retenir : avec épée et armure, une nuit dans la nature se survit près de neuf fois sur dix ; sans armure, moins d'une fois sur deux. Rester immobile dehors est mortel. Un camp éclairé et meublé suffit presque toujours, même sans mur. L'option à 200 % ne change presque rien à la survie : à revoir en jeu.
 

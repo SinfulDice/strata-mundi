@@ -54,7 +54,7 @@ graph LR
 ```
 
 - Seules les terres **modifiées** sont lues, et seuls les blocs qui ont un poids comptent : un seau d'eau ou un trou ne font pas un refuge, une torche seule un tout petit peu.
-- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 2 par minute pour 20 × 20 blocs, si les grottes voisines sont éclairées).
+- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 3 par minute de jour pour 20 × 20 blocs, moins d'un la nuit quand on reste dehors). `built: 0.35` y aide : un groupe sur trois cherche d'abord dans ce que quelqu'un a bâti.
 - La catégorie dit quoi en faire : `wild: Some((near: 0.05, even: 0.5))`, soit 5 % de la limite dans un refuge, 100 % loin de tout. `even` sert quand le monde coupe ce danger : 50 % partout.
 - Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, placés au milieu de ses blocs, et relus seulement quand un bloc change.
 
@@ -62,7 +62,9 @@ Cette règle ne remplace pas la lumière : un monstre peut toujours venir de loi
 
 ### La surface et les grottes
 
-La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstres, et laisser la surface vide. `apart: Some(0.35)` l'empêche : 35 % de la limite au plus de l'autre côté d'un toit. Si le joueur descend dans une grotte, les rôles s'inversent, et ceux de la surface qui sont de trop s'en vont peu à peu.
+La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstres, et laisser la surface vide. `apart: Some(0.35)` l'empêche : 35 % de la limite au plus de l'autre côté d'un toit. Si le joueur reste plus de 30 secondes dans une grotte, les rôles s'inversent ; traverser un tunnel ne change rien. Personne ne part pour laisser un vide : le plus lointain, hors de vue, cède sa place quand un groupe en a trouvé une du côté du joueur.
+
+De jour, la surface n'a pas de place pour eux. Après cinq recherches vaines, les grottes et les salles noires peuvent donc recevoir tout le monde. Et quand la limite est atteinte, les plus lointains de l'autre côté du toit continuent de céder leur place, pour qu'une ferme à monstres ne s'arrête pas.
 
 ### Disparaître
 
@@ -70,6 +72,7 @@ Une catégorie sans `vanishes` ne disparaît jamais : c'est le cas des animaux e
 
 - aussitôt, au-delà de 112 blocs ;
 - au bout de 40 secondes en moyenne, au-delà de 48 blocs et hors de vue ;
+- pour céder sa place à un groupe, de l'autre côté d'un toit (voir plus haut), hors de vue et à plus de 24 blocs ;
 - au bout de 30 secondes en moyenne s'il ne pourrait plus apparaître là où il est (le jour s'est levé), hors de vue et à plus de 24 blocs.
 
 Une créature **nommée, apprivoisée ou marquée persistante** reste toujours, et ne compte pas dans les limites.
@@ -115,6 +118,7 @@ Couper une option n'enlève pas les créatures déjà là.
 - `crates/core/src/spawning/` : format des règles et des catégories, vérifications au chargement.
 - `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `roof.rs` (surface et grottes), `settle.rs` (peuplement), `vanish.rs` (disparition).
 - `crates/server/src/save/mobs.rs` : les colonnes déjà peuplées.
+- `crates/server/examples/farms.rs` : rendement d'une salle noire parmi de vraies grottes.
 - `crates/server/examples/nights.rs` : nuits simulées, pour régler le nombre de monstres.
 - `crates/server/benches/spawns.rs` : coût par tick, et nombre de créatures sur trois mondes.
 
