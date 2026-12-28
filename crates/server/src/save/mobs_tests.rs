@@ -125,6 +125,20 @@ fn saving_a_herd() {
 }
 
 #[test]
+fn a_damaged_file_is_replaced_once_and_no_more() {
+    let dir = folder("damaged-once");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("r.0.-1.ron"), "Mobs(form").unwrap();
+    for opened in ["damaged", "replaced"] {
+        let mut store = MobStore::on_disk(dir.clone());
+        assert!(store.is_settled(HERE));
+        assert_eq!(store.dirty.is_empty(), opened == "replaced", "{opened}");
+        store.flush(Vec::new()).unwrap();
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn land_settled_stays_so_even_when_nobody_lives_there() {
     let dir = folder("settled");
     let mut store = MobStore::on_disk(dir.clone());

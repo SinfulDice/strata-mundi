@@ -214,14 +214,27 @@ fn monsters_follow_the_calm_as_much_as_the_world_wants() {
     let refuge = Refuge {
         reach: 40.0,
         enough: 40.0,
+        walls_at_most: 10.0,
         ..Refuge::default()
     };
-    let calm = |signs: &[(f32, f32)]| refuge.calm(signs.iter().copied());
+    let calm = |signs: &[(f32, f32)]| {
+        let sign = |&(weight, away)| {
+            let wall = false;
+            (Sign { weight, wall }, away)
+        };
+        refuge.calm(signs.iter().map(sign))
+    };
     assert_eq!(calm(&[]), 0.0);
     assert_eq!(calm(&[(8.0, 0.0)]), 0.2, "one torch is no home");
     assert_eq!(calm(&[(20.0, 20.0)]), 0.25);
     assert_eq!(calm(&[(100.0, 40.0), (100.0, 90.0)]), 0.0);
     assert_eq!(calm(&[(100.0, 0.0), (100.0, 0.0)]), 1.0);
+    let walls = |weight| {
+        let wall = true;
+        (Sign { weight, wall }, 0.0)
+    };
+    let built = [walls(8.0), walls(500.0)].into_iter();
+    assert_eq!(refuge.calm(built), 0.25, "walls alone are no home");
 }
 
 #[test]
@@ -229,7 +242,7 @@ fn lights_and_buildings_are_signs_of_a_home_and_wrong_ones_are_told() {
     let (content, _) = packed("refuge", &[]);
     let weight = |name: &str| {
         let block = content.blocks.key(&name.parse().unwrap()).unwrap();
-        content.spawning.refuge.weight(block)
+        content.spawning.refuge.sign(block).weight
     };
     for name in [
         "torch",
@@ -239,6 +252,10 @@ fn lights_and_buildings_are_signs_of_a_home_and_wrong_ones_are_told() {
         "oak_door",
         "oak_planks",
         "red_bed",
+        "blue_wool",
+        "gray_concrete",
+        "red_glass",
+        "blue_terracotta",
     ] {
         assert!(weight(&format!("strata:{name}")) > 0.0, "{name}");
     }
@@ -249,17 +266,20 @@ fn lights_and_buildings_are_signs_of_a_home_and_wrong_ones_are_told() {
         "fire",
         "stone",
         "oak_log",
+        "portal",
+        "terracotta",
+        "orange_terracotta",
         "grass_block",
     ] {
         assert_eq!(weight(&format!("strata:{name}")), 0.0, "{name}");
     }
     for (text, says) in [
         (
-            "reach: 2, enough: 10, light: 1, bright: 9, blocks: {}",
+            "reach: 2, enough: 10, light: 1, bright: 9, blocks: {}, walls: {}, walls_at_most: 1",
             "reach",
         ),
         (
-            "reach: 20, enough: 10, light: 1, bright: 9, blocks: {\"x:y\": 1}",
+            "reach: 20, enough: 10, light: 1, bright: 9, blocks: {\"x:y\": 1}, walls: {}, walls_at_most: 1",
             "x:y",
         ),
     ] {

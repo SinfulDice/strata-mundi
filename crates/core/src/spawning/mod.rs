@@ -6,7 +6,7 @@ mod refuge;
 #[cfg(test)]
 mod tests;
 
-pub use refuge::{Refuge, Wild};
+pub use refuge::{Refuge, Sign, Wild};
 
 pub(crate) use load::{SpawnSources, load_spawning};
 

@@ -16,11 +16,11 @@ fn wild(content: &mut Content) {
     }
 }
 
-/// `count` blocks of `name` in a row on the ground, from the player on.
+/// `count` blocks of `name` on the ground, in rows beside the player.
 fn build(w: &mut World, name: &str, count: i32) {
     let id = block(&w.content, name);
     for step in 0..count {
-        let pos = BlockPos::new(4 + step % 10, 64 + step / 100, 4 + step / 10 % 10);
+        let pos = BlockPos::new(4 + step % 10, 64 + step / 100, 10 + step / 10 % 10);
         w.loader.set_block(pos, id);
     }
     wait(w, 20);
@@ -31,6 +31,7 @@ fn crowd(edit: &dyn Fn(&mut World)) -> usize {
     let mut w = land(wild);
     edit(&mut w);
     wait(&mut w, 2000);
+    assert!(!w.game.is_dead());
     places(&w, "strata:zombie").len()
 }
 
@@ -44,12 +45,14 @@ fn monsters_are_many_in_the_wild_and_rare_around_a_home() {
         monsters.unwrap().1.limit as usize
     };
     assert_eq!(far, limit);
-    // Lamps alone, buildings alone.
     let lit = crowd(&|w| build(w, "strata:lantern", 5));
-    let built = crowd(&|w| build(w, "strata:oak_planks", 90));
-    for home in [lit, built] {
+    let furnished = crowd(&|w| build(w, "strata:chest", 9));
+    for home in [lit, furnished] {
         assert!(home * 5 <= far, "{home} instead of {far}");
     }
+    // Walls alone help a little, however many.
+    let built = crowd(&|w| build(w, "strata:oak_planks", 400));
+    assert!(built < far && built * 2 > far, "{built} instead of {far}");
     let torch = crowd(&|w| build(w, "strata:torch", 1));
     assert!(
         torch > usize::midpoint(far, lit),
@@ -74,7 +77,7 @@ fn a_home_far_away_or_pulled_down_calms_nothing() {
     assert_eq!(away, far);
     let gone = crowd(&|w| {
         build(w, "strata:lantern", 5);
-        assert!(w.game.calm_here() > 0.9);
+        assert!(w.game.calm_here() > 0.8);
         build(w, "strata:air", 5);
         assert_eq!(w.game.calm_here(), 0.0);
     });
@@ -169,4 +172,18 @@ fn a_pack_without_refuge_has_the_same_monsters_everywhere() {
     });
     build(&mut w, "strata:lantern", 5);
     assert_eq!(w.game.calm_here(), 0.0);
+}
+
+#[test]
+fn a_home_is_felt_from_its_own_place_and_not_from_the_edge_of_its_section() {
+    let mut w = land(wild);
+    for x in 0..5 {
+        let lantern = block(&w.content, "strata:lantern");
+        w.loader.set_block(BlockPos::new(x, 64, 0), lantern);
+    }
+    wait(&mut w, 20);
+    let calm = |x: f64| w.game.calm_at(DVec3::new(x, 64.5, 0.5));
+    assert!(calm(38.0) > 0.0);
+    assert_eq!(calm(45.0), 0.0, "43 blocks away");
+    assert_eq!(calm(-38.0), 0.0);
 }

@@ -3,9 +3,20 @@
 use super::{ACTION_TICKS, Game, MAX_QUEUED_INPUTS, MAX_REACH};
 use glam::DVec3;
 use strata_core::coords::{BlockPos, WORLD_HEIGHT};
-use strata_core::physics::MoveInput;
+use strata_core::physics::{MoveInput, MovementSettings};
 
 impl Game {
+    pub fn movement(&self) -> Option<MovementSettings> {
+        self.ecs.controls.get(self.player).map(|c| c.movement)
+    }
+
+    pub fn last_sequence(&self) -> u32 {
+        self.ecs
+            .controls
+            .get(self.player)
+            .map_or(0, |c| c.last_sequence)
+    }
+
     pub fn queue_input(&mut self, sequence: u32, mut input: MoveInput) {
         let valid = input.yaw.is_finite()
             && input.pitch.is_finite()

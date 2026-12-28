@@ -4,6 +4,7 @@ use super::terrain::WorldTerrain;
 use super::tests::{World, wait, world};
 use super::*;
 use strata_core::inventory::{ACCESSORIES, ARMOR, ItemStack};
+use strata_core::physics::MovementSettings;
 use strata_core::physics::{MoveInput, step};
 use strata_core::worn::inventory_worn_stats;
 

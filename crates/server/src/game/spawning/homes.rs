@@ -6,12 +6,12 @@
 
 use super::Game;
 use crate::loader::ColumnLoader;
-use glam::DVec3;
+use glam::{DVec3, IVec3, UVec3};
 use std::collections::{BTreeSet, HashMap};
 use std::ops::Bound::{Excluded, Unbounded};
 use strata_core::chunk::Column;
 use strata_core::coords::{ColumnPos, SECTION_SIZE};
-use strata_core::spawning::Refuge;
+use strata_core::spawning::{Refuge, Sign};
 
 /// Columns read in a tick.
 const PER_TICK: usize = 2;
@@ -20,8 +20,8 @@ const KEPT: usize = 1024;
 
 #[derive(Debug, Default)]
 pub(super) struct Homes {
-    /// The weight of the signs in each section that has some, by its height.
-    signs: HashMap<ColumnPos, Vec<(i32, f32)>>,
+    /// The signs of each section that has some.
+    signs: HashMap<ColumnPos, Vec<(DVec3, Sign)>>,
     /// To read, by x and z, and the last one read: each has its turn, in the same order in
     /// the same world.
     stale: BTreeSet<(i32, i32)>,
@@ -71,35 +71,48 @@ impl Homes {
             column(from - reach)..=column(from + reach)
         };
         let columns = along(at.x).flat_map(|x| along(at.z).map(move |z| ColumnPos { x, z }));
-        let signs = columns.filter_map(|pos| Some((pos, self.signs.get(&pos)?)));
-        refuge.calm(signs.flat_map(|(pos, sections)| {
-            sections.iter().map(move |&(y, weight)| {
-                let low = DVec3::new(pos.x.into(), y.into(), pos.z.into()) * side;
-                let away = at.distance(at.clamp(low, low + DVec3::splat(side)));
-                (weight, away as f32)
-            })
+        let signs = columns.filter_map(|pos| self.signs.get(&pos));
+        refuge.calm(signs.flat_map(|sections| {
+            sections
+                .iter()
+                .map(move |&(middle, sign)| (sign, at.distance(middle) as f32))
         }))
     }
 }
 
-fn signs_of(column: &Column, refuge: &Refuge) -> Vec<(i32, f32)> {
+/// The signs of a section, as one of its walls and one of the life inside: each at its
+/// middle, with all their weight.
+fn signs_of(column: &Column, refuge: &Refuge) -> Vec<(DVec3, Sign)> {
     let mut signs = Vec::new();
     for (y, section) in column.sections().iter().enumerate() {
-        let any = |&block: &_| refuge.weight(block) > 0.0;
+        let any = |&block: &_| refuge.sign(block).weight > 0.0;
         if section.is_empty() || !section.palette().iter().any(any) {
             continue;
         }
-        let side = 0..SECTION_SIZE as u32;
-        let cells = side.clone().flat_map(|x| {
-            let side = side.clone();
-            (side.clone()).flat_map(move |y| side.clone().map(move |z| (x, y, z)))
-        });
-        let weight: f32 = cells
-            .map(|(x, y, z)| refuge.weight(section.get(x, y, z)))
-            .sum();
-        if weight > 0.0 {
-            // More would not make it calmer, nor reach farther.
-            signs.push((y as i32, weight.min(refuge.enough)));
+        let low = IVec3::new(column.pos.x, y as i32, column.pos.z) * SECTION_SIZE;
+        let mut sums = [(DVec3::ZERO, 0.0); 2];
+        for cell in 0..SECTION_SIZE.pow(3) as u32 {
+            let side = SECTION_SIZE as u32;
+            let at = UVec3::new(cell % side, cell / side % side, cell / side / side);
+            let sign = refuge.sign(section.get(at.x, at.y, at.z));
+            let (places, weight) = &mut sums[usize::from(sign.wall)];
+            *places += (at.as_dvec3() + 0.5) * f64::from(sign.weight);
+            *weight += sign.weight;
+        }
+        let [life, walls] = sums;
+        let all = [
+            (life, refuge.enough, false),
+            (walls, refuge.walls_at_most, true),
+        ];
+        for ((places, weight), most, wall) in all {
+            if weight > 0.0 {
+                // More would not make it calmer, nor reach farther.
+                let sign = Sign {
+                    weight: weight.min(most),
+                    wall,
+                };
+                signs.push((low.as_dvec3() + places / f64::from(weight), sign));
+            }
         }
     }
     signs
@@ -140,8 +153,11 @@ impl Game {
 #[cfg(test)]
 impl Game {
     pub(crate) fn calm_here(&self) -> f32 {
-        let here = self.player_body().map_or(DVec3::ZERO, |body| body.position);
-        (self.population.homes).calm(here, &self.rules.spawning.refuge)
+        self.calm_at(self.player_body().map_or(DVec3::ZERO, |body| body.position))
+    }
+
+    pub(crate) fn calm_at(&self, place: DVec3) -> f32 {
+        (self.population.homes).calm(place, &self.rules.spawning.refuge)
     }
 
     pub(crate) fn forget_homes(&mut self) {

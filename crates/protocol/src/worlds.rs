@@ -102,9 +102,9 @@ pub struct NewWorld {
     pub creature_spawning: bool,
     /// Monsters appear, and attack first.
     pub monsters: bool,
-    /// Creatures may change blocks (cows eat the grass).
     /// How much more dangerous it is far from lights and buildings, in percent.
     pub wild_danger: u16,
+    /// Creatures may change blocks (cows eat the grass).
     pub creatures_change_blocks: bool,
     /// Seconds items stay on the ground (`None`: as the packs say, 0: forever).
     pub item_lifetime: Option<u32>,

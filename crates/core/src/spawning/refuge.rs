@@ -19,8 +19,24 @@ pub struct RefugeDef {
     /// What a block shining with at least `bright` counts for (no liquid, no fire).
     pub light: f32,
     pub bright: u8,
-    /// What a block counts for, by its category.
+    /// What a block of the life inside (furniture, chests) counts for, by its category.
     pub blocks: BTreeMap<Identifier, f32>,
+    /// What a block of the walls counts for, by its category.
+    pub walls: BTreeMap<Identifier, f32>,
+    /// All the walls around together count for this at most: a dark and empty building is
+    /// no home, and may be built to bring monsters.
+    pub walls_at_most: f32,
+    /// Blocks counted for so much, whatever their category and their light.
+    #[serde(default)]
+    pub named: BTreeMap<Identifier, f32>,
+}
+
+/// What a block tells of who lives there.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Sign {
+    pub weight: f32,
+    /// Of a wall: they count up to `walls_at_most` together.
+    pub wall: bool,
 }
 
 impl RefugeDef {
@@ -28,42 +44,61 @@ impl RefugeDef {
         (8.0..=64.0).contains(&self.reach)
             && (0.1..=10_000.0).contains(&self.enough)
             && (1..=15).contains(&self.bright)
-            && (self.blocks.values().chain([&self.light])).all(|w| (0.0..=1000.0).contains(w))
+            && (self.blocks.values())
+                .chain(self.walls.values())
+                .chain(self.named.values())
+                .chain([&self.light, &self.walls_at_most])
+                .all(|weight| (0.0..=1000.0).contains(weight))
     }
 
-    fn weight(&self, block: &Block) -> f32 {
-        let named = block.category.as_ref();
-        let own = named.and_then(|category| self.blocks.get(category));
+    fn sign(&self, id: &Identifier, block: &Block) -> Sign {
+        let of = |weights: &BTreeMap<Identifier, f32>| {
+            let category = block.category.as_ref();
+            category.and_then(|category| weights.get(category)).copied()
+        };
+        let life = |weight| Sign {
+            weight,
+            wall: false,
+        };
         let shines =
             block.light_emission >= self.bright && block.fluid.is_none() && block.fire.is_none();
-        own.copied()
-            .unwrap_or(0.0)
-            .max(if shines { self.light } else { 0.0 })
+        let wall = || Sign {
+            weight: of(&self.walls).unwrap_or(0.0),
+            wall: true,
+        };
+        (self.named.get(id).copied().map(life))
+            .or_else(|| shines.then(|| life(self.light)))
+            .or_else(|| of(&self.blocks).map(life))
+            .unwrap_or_else(wall)
     }
 }
 
-/// `refuge.ron` with the weight of every block; the default knows no home.
+/// `refuge.ron` with the sign of every block; the default knows no home.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Refuge {
     pub reach: f32,
     pub enough: f32,
-    pub(super) weights: Vec<f32>,
+    pub walls_at_most: f32,
+    pub(super) signs: Vec<Sign>,
 }
 
 impl Refuge {
-    pub fn weight(&self, block: BlockId) -> f32 {
-        (self.weights.get(usize::from(block.0)))
-            .copied()
-            .unwrap_or(0.0)
+    pub fn sign(&self, block: BlockId) -> Sign {
+        let sign = self.signs.get(usize::from(block.0));
+        sign.copied().unwrap_or_default()
     }
 
     /// How calm signs make a place, 0 to 1: each its weight and how far it is.
-    pub fn calm(&self, signs: impl Iterator<Item = (f32, f32)>) -> f32 {
+    pub fn calm(&self, signs: impl Iterator<Item = (Sign, f32)>) -> f32 {
         if self.enough <= 0.0 {
             return 0.0;
         }
-        let felt = signs.map(|(weight, away)| weight * (1.0 - away / self.reach).max(0.0));
-        (felt.sum::<f32>() / self.enough).min(1.0)
+        let (mut life, mut walls) = (0.0, 0.0);
+        for (sign, away) in signs {
+            let sum = if sign.wall { &mut walls } else { &mut life };
+            *sum += sign.weight * (1.0 - away / self.reach).max(0.0);
+        }
+        ((life + walls.min(self.walls_at_most)) / self.enough).min(1.0)
     }
 }
 
@@ -113,15 +148,21 @@ pub(super) fn load_refuge(
     let known = |category: &Identifier| {
         (blocks.iter()).any(|(_, _, block)| block.category.as_ref() == Some(category))
     };
-    for category in def.blocks.keys().filter(|category| !known(category)) {
+    let named = def.named.keys().filter(|name| blocks.key(name).is_none());
+    for name in named {
+        errors.push(PackError::invalid(&path, format!("no block `{name}`")));
+    }
+    let categories = def.blocks.keys().chain(def.walls.keys());
+    for category in categories.filter(|category| !known(category)) {
         let message = format!("no block of category `{category}`");
         errors.push(PackError::invalid(&path, message));
     }
     Refuge {
         reach: def.reach,
         enough: def.enough,
-        weights: (blocks.iter())
-            .map(|(_, _, block)| def.weight(block))
+        walls_at_most: def.walls_at_most,
+        signs: (blocks.iter())
+            .map(|(_, id, block)| def.sign(id, block))
             .collect(),
     }
 }

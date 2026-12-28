@@ -91,7 +91,7 @@ use strata_core::content::BlockId;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::DurabilityMode;
-use strata_core::physics::{Body, MovementSettings};
+use strata_core::physics::Body;
 pub use strata_core::updates::BlockChange;
 use strata_core::updates::BlockUpdates;
 #[cfg(test)]
@@ -249,17 +249,6 @@ impl Game {
 
     pub fn player_body(&self) -> Option<&Body> {
         self.ecs.bodies.get(self.player)
-    }
-
-    pub fn movement(&self) -> Option<MovementSettings> {
-        self.ecs.controls.get(self.player).map(|c| c.movement)
-    }
-
-    pub fn last_sequence(&self) -> u32 {
-        self.ecs
-            .controls
-            .get(self.player)
-            .map_or(0, |c| c.last_sequence)
     }
 }
 

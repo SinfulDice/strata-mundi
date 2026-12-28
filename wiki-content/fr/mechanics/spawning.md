@@ -18,7 +18,7 @@ Rien ne surgit pendant l'arrivée dans le monde ou le sommeil, ni tout près du 
 
 ## Réglages
 
-À la création du monde, on peut couper les **monstres** ou toute **apparition de créatures** ; Le bouton **Monstres** règle aussi le danger loin de tout : partout pareil, nuits rudes ou nuits terribles (`/gamerule wild_danger`, de 0 à 200 %). `/gamerule` change tout cela ensuite. Dans les options graphiques, **Créatures au plus** limite leur nombre, pour les machines modestes.
+À la création du monde, on peut couper les **monstres** ou toute **apparition de créatures**. Le bouton **Monstres** règle aussi le danger loin de tout : partout pareil, nuits rudes ou nuits terribles (`/gamerule wild_danger`, de 0 à 200 %). `/gamerule` change tout cela ensuite. Dans les options graphiques, **Créatures au plus** limite leur nombre, pour les machines modestes.
 
 ## Découverte en jeu
 

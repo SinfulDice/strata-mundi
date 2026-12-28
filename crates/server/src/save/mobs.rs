@@ -103,6 +103,8 @@ impl Settled {
 struct Area {
     columns: Columns,
     settled: Settled,
+    /// Its file was damaged and set aside: this must be written in its place.
+    damaged: bool,
 }
 
 /// The creatures of the columns not loaded, written region by region on `flush`. Without
@@ -207,6 +209,7 @@ impl MobStore {
         let Area {
             mut columns,
             settled,
+            ..
         } = self.region(region).clone();
         if self.unreadable.contains(&region) {
             let message = "unreadable creatures file kept untouched";
@@ -244,8 +247,7 @@ impl MobStore {
                 self.unreadable.insert(region);
                 Area::default()
             });
-            if area.settled == Settled::everywhere() {
-                // It may come from no file any more.
+            if area.damaged {
                 self.dirty.insert(region);
             }
             self.regions.insert(region, area);
@@ -281,6 +283,7 @@ fn read(dir: &Path, region: Region) -> Result<Area, SaveError> {
         set_aside(&path);
         return Ok(Area {
             settled: Settled::everywhere(),
+            damaged: true,
             ..Area::default()
         });
     };
@@ -300,7 +303,11 @@ fn read(dir: &Path, region: Region) -> Result<Area, SaveError> {
         );
         copy_aside(&path)?;
     }
-    Ok(Area { columns, settled })
+    Ok(Area {
+        columns,
+        settled,
+        damaged: false,
+    })
 }
 
 #[cfg(test)]

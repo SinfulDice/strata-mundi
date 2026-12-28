@@ -1,20 +1,41 @@
-// What keeps monsters away: lights and what people build, only on land someone changed.
-// A place is as calm as can be once the signs around weigh `enough` together, each for
-// less as it is farther, for nothing from `reach` blocks. How much rarer monsters are then
-// is in `spawn_categories/` (`wild`).
+// What keeps monsters away: lights, and what people live among, only on land someone
+// changed. A place is as calm as can be once the signs around weigh `enough` together, each
+// for less as it is farther, for nothing from `reach` blocks. How much rarer monsters are
+// then is in `spawn_categories/` (`wild`).
 Refuge(
     reach: 40,
-    enough: 40,
+    enough: 30,
     // Blocks shining with at least `bright`: torches, lanterns, campfires…
     light: 8,
     bright: 10,
-    // By category of blocks. Walls count little each, as there are many.
+    // The life inside, by category of blocks.
     blocks: {
-        "strata:building": 0.5,
-        "strata:shapes": 0.5,
-        "strata:joinery": 3,
         "strata:furniture": 5,
         "strata:storage": 5,
         "strata:stations": 5,
+    },
+    // The walls. They never make a home alone: a dark and empty room far from home still
+    // brings monsters, so a farm of them can be built.
+    walls: {
+        "strata:building": 0.5,
+        "strata:shapes": 0.5,
+        "strata:colours": 0.5,
+        "strata:joinery": 1,
+    },
+    walls_at_most: 9,
+    named: {
+        // Life inside, among the building blocks.
+        "strata:red_bed": 5,
+        "strata:crafting_table": 5,
+        "strata:bookshelf": 5,
+        // Often a mere building block, for its colour.
+        "strata:glowstone": 2,
+        // Of a place one goes through.
+        "strata:portal": 0,
+        // The ground of the badlands.
+        "strata:white_terracotta": 0,
+        "strata:orange_terracotta": 0,
+        "strata:yellow_terracotta": 0,
+        "strata:red_terracotta": 0,
     },
 )
