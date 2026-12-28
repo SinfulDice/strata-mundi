@@ -56,6 +56,7 @@ impl SlotsModel<'_> {
             "storage_side" => {
                 chest && (!self.upgrade_slots().is_empty() || self.storage_rows() > CHEST_ROWS)
             }
+            "mount_sheet" => self.container.is_some_and(|open| open.mount.is_some()),
             "storage_filter" => chest && !self.filtering_slots().is_empty(),
             "filter_choices" => self.filtering_slots().len() > 1,
             _ => return None,

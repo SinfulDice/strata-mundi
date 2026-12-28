@@ -1,0 +1,77 @@
+// A bay horse: dark mane and legs, a blaze down the face. Other robes recolour it.
+Skin(
+    size: (128, 64),
+    colors: {
+        'k': "#14100f",
+        'e': "#e9e4dc",
+        's': ("horse_sock", 1),
+        'S': ("horse_sock", 2),
+        'n': ("horse_nose", 0),
+        'N': ("horse_nose", 2),
+        'm': ("horse_bay_mane", 1),
+        'M': ("horse_bay_mane", 2),
+        'd': ("horse_bay", 0),
+        'o': ("hoof", 0),
+        'h': ("hoof", 1),
+    },
+    layers: [
+        // Body, neck, mane.
+        Cube(uv: (0, 0), size: (10, 10, 22), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.18),
+        Cube(uv: (64, 0), size: (4, 14, 7), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.18),
+        Cube(uv: (92, 0), size: (2, 15, 3), ramp: "horse_bay_mane", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        // Head: eyes on the sides, a blaze in front.
+        Cube(uv: (64, 21), size: (6, 6, 8), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.18),
+        Drawing(at: (66, 29), rows: [
+            "......",
+            "....kk",
+            "....ke",
+            "......",
+        ]),
+        Drawing(at: (78, 29), rows: [
+            "........",
+            ".kk.....",
+            ".ek.....",
+            "........",
+        ]),
+        Drawing(at: (72, 24), rows: [
+            "..SS..",
+            "..SS..",
+            "..SS..",
+            "..SS..",
+            "..Ss..",
+        ]),
+        Drawing(at: (72, 29), rows: [
+            "..SS..",
+            "..SS..",
+            "..SS..",
+        ]),
+        // Muzzle and nostrils.
+        Cube(uv: (92, 32), size: (4, 5, 6), ramp: "horse_nose", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (98, 32), rows: [
+            ".SS.",
+            ".SS.",
+            ".SS.",
+        ]),
+        Drawing(at: (98, 38), rows: [
+            "....",
+            "k..k",
+            "....",
+            "nnnn",
+        ]),
+        // Tail, legs with their hooves, ears.
+        Cube(uv: (110, 0), size: (3, 14, 4), ramp: "horse_bay_mane", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.12),
+        Cube(uv: (0, 32), size: (4, 12, 4), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.18),
+        Drawing(at: (0, 42), rows: [
+            "m..m.m..m..m.m..",
+            "mmMmmMmmMmmmMmmM",
+            "mmmmmMmmmMmmmmmM",
+            "sSssSssSsSssSsss",
+            "ohohhohohohhohoh",
+            "ohhhohhhohhhohhh",
+        ]),
+        Cube(uv: (16, 32), size: (2, 3, 1), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.2),
+        Drawing(at: (17, 33), rows: [
+            "kk",
+        ]),
+    ],
+)

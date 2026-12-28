@@ -172,6 +172,7 @@ impl Gameplay {
             false => self.seen.off_ground + dt,
         };
         let posture = match seat {
+            Some(_) if player.is_mounted() => Posture::Riding,
             Some(_) => Posture::Sitting,
             None => posture_of(&player.body, self.seen.off_ground, &terrain),
         };

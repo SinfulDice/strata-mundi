@@ -14,6 +14,14 @@ impl Gameplay {
         }
     }
 
+    /// Whether what they ride has a screen of its own.
+    pub fn rides_harnessed(&self) -> bool {
+        let kind = (self.interaction.mount).and_then(|id| self.view.world.entities.kind(id));
+        let species = kind.and_then(|kind| self.info.content.entities.get(kind));
+        let mount = species.and_then(|species| species.mount.as_ref());
+        self.mode.interacts() && mount.is_some_and(|mount| !mount.places.is_empty())
+    }
+
     /// How charged the jump of their mount is, while it is held.
     pub fn jump_charge(&self) -> Option<f32> {
         self.player.as_ref()?.jump_charge()

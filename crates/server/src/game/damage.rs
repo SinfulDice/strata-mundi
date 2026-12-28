@@ -20,9 +20,10 @@ impl Game {
         let survival = Arc::clone(&self.rules.survival);
         let def = survival.damage.get(kind);
         let equipment = self.worn_by(entity);
+        let harness = self.tack_protection(entity);
         let effects = self.ecs.effects.get(entity).cloned();
         let defences = Defences {
-            protection: equipment.as_ref().map_or(0, |e| e.stats.protection),
+            protection: (equipment.as_ref()).map_or(harness, |e| e.stats.protection),
             worn: equipment.as_ref().map(|e| &e.stats.values),
             effects: effects.as_ref(),
         };

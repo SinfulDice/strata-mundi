@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use strata_core::content::{Content, EntityTypeId, ItemId, LootTable};
+use strata_core::harness::Harnesses;
 use strata_core::leash::Leashes;
 use strata_core::livestock::{Herds, Livestock};
 use strata_core::regrowth::Regrowths;
@@ -15,6 +16,7 @@ pub struct Husbandry {
     pub foods: BTreeSet<ItemId>,
     pub regrowths: Regrowths,
     pub leashes: Arc<Leashes>,
+    pub harnesses: Arc<Harnesses>,
 }
 
 impl Husbandry {
@@ -29,6 +31,7 @@ impl Husbandry {
                 .filter_map(|(kind, _, _)| Some((kind, content.entity_loot(kind)?.clone())))
                 .collect(),
             leashes: Arc::new(content.leashes.clone()),
+            harnesses: Arc::new(content.harnesses.clone()),
             regrowths: content.regrowths.clone(),
             herds,
         }

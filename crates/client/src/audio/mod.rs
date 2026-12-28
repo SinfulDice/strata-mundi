@@ -42,6 +42,7 @@ pub use late::MAX_LATE;
 pub use mixer::{Command, MAX_VOICES, Mixer, Voice, Volumes};
 pub use music::{MusicMoment, MusicPlace, MusicPlayer, MusicSchedule, TITLE_WAIT};
 pub use reverb::{Reverb, Room, Rooms};
+pub use samples::Samples;
 pub use space::{REACH, Space, SpaceProbe};
 pub use spatial::{Direction, Listener, attenuation, stereo_gains};
 pub use stream::{MUSIC_FADE, MusicCommand, MusicFeed};

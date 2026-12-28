@@ -1,0 +1,14 @@
+// Small herds, on open ground only.
+CreatureSpawn(
+    creature: "strata:horse",
+    category: "strata:animals",
+    weight: 4,
+    biomes: ["strata:plains", "strata:flower_meadow", "strata:savanna"],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (2, 4),
+    spread: 6,
+    young: 0.15,
+    distance: (24, 80),
+)

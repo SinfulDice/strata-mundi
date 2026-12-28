@@ -43,7 +43,7 @@ impl Game {
             self.lay(entity);
             let meal = self.would_eat(entity);
             let hungry = meal == Meal::Eaten && self.eats_alone(entity);
-            let takes_meals = meal != Meal::Refused;
+            let takes_meals = meal != Meal::Refused || self.is_hurt(entity);
             if let Some(rearing) = self.rearing_mut(entity) {
                 (rearing.hungry, rearing.takes_meals) = (hungry, takes_meals);
             }
@@ -115,6 +115,8 @@ impl Game {
         let later = |age: u32| (age > mob.age).then_some(age);
         keep_int(&mut data, "sated_until", later(mob.sated_until));
         self.save_tether(mob, &mut data);
+        self.save_tack(&mob.tack, &mut data);
+        self.save_strain(mob, &mut data);
         let Some(kind) = self.rules.husbandry.livestock(mob.kind) else {
             return data;
         };
@@ -171,7 +173,7 @@ impl Game {
                 Some(dye) => coat.and_then(|coat| coat.color_of(dye)),
                 None => drawn.coat,
             },
-            ..Rearing::default()
+            ..self.strain_from(mob, drawn)
         }
     }
 }

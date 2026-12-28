@@ -6,6 +6,7 @@ use super::gait::{BUOYANT, Gait, Stature, WATERLINE, jump_speed};
 use super::swim::{depth, held_back};
 use super::{Body, HEIGHT, MoveInput, MovementSettings, TICK, Terrain, step_with};
 use crate::content::MobDef;
+use crate::id::Identifier;
 use glam::{DVec2, DVec3};
 use serde::{Deserialize, Serialize};
 use std::f32::consts::{PI, TAU};
@@ -19,7 +20,13 @@ const TAP: f64 = 0.3;
 pub struct MountDef {
     /// Height of the rider's feet above its own, as if they stood there.
     pub seat: f64,
-    /// Share of its full speed (`run`) without sprinting.
+    /// Its full speed under a rider, in blocks per second; `run` without it.
+    #[serde(default)]
+    pub speed: Option<f64>,
+    /// Height of its best jump, in blocks.
+    #[serde(default = "jump")]
+    pub jump: f64,
+    /// Share of its full speed without sprinting.
     #[serde(default = "trot")]
     pub trot: f64,
     /// Share of its speed sideways and backwards.
@@ -33,6 +40,12 @@ pub struct MountDef {
     pub step: f64,
     #[serde(default)]
     pub water: Ford,
+    /// Where it wears something (`harnesses/`), in the order of its screen.
+    #[serde(default)]
+    pub places: Vec<Identifier>,
+    /// Nobody rides it without something there.
+    #[serde(default)]
+    pub needs: Option<Identifier>,
 }
 
 /// What it does with its rider in deep water.
@@ -42,6 +55,10 @@ pub enum Ford {
     Swims,
     /// The rider gets off once the water is up to them.
     Throws,
+}
+
+fn jump() -> f64 {
+    1.25
 }
 
 fn trot() -> f64 {
@@ -61,6 +78,9 @@ fn step() -> f64 {
 }
 
 impl MountDef {
+    /// Most places it may have.
+    pub const PLACES: usize = 4;
+
     pub(crate) fn mistake(&self) -> Option<&'static str> {
         let share = |value: f64| (0.0..=1.0).contains(&value);
         let rules = [
@@ -76,7 +96,17 @@ impl MountDef {
                 (0.05..=5.0).contains(&self.charge),
                 "charge from 0.05 to 5 seconds",
             ),
+            (
+                (0.0..=10.0).contains(&self.jump)
+                    && self.speed.is_none_or(|s| (0.0..=40.0).contains(&s)),
+                "jump from 0 to 10 blocks, speed from 0 to 40 blocks per second",
+            ),
             ((0.0..=2.0).contains(&self.step), "step from 0 to 2 blocks"),
+            (
+                (self.needs.iter()).all(|place| self.places.contains(place)),
+                "needs: one of its `places`",
+            ),
+            (self.places.len() <= Self::PLACES, "4 places at most"),
         ];
         (rules.into_iter()).find_map(|(right, rule)| (!right).then_some(rule))
     }
@@ -111,11 +141,11 @@ impl Handling {
         Self {
             stature,
             seat: mount.seat,
-            speed: mob.run,
+            speed: mount.speed.unwrap_or(mob.run),
             trot: mount.trot,
             aside: mount.aside,
             swim: mob.swim,
-            jump: mob.jump,
+            jump: mount.jump,
             charge: (f64::from(mount.charge) / TICK).round().clamp(1.0, 255.0) as u8,
             step: mount.step,
             turn: mob.turn.to_radians(),

@@ -36,6 +36,7 @@ pub enum PlayerPose {
     Climbing,
     Sitting,
     Lying,
+    Riding,
     Mining,
     Eating,
     Attacking,
@@ -44,7 +45,7 @@ pub enum PlayerPose {
 }
 
 impl PlayerPose {
-    pub const ALL: [(&'static str, PlayerPose); 14] = [
+    pub const ALL: [(&'static str, PlayerPose); 15] = [
         ("standing", Self::Standing),
         ("walking", Self::Walking),
         ("running", Self::Running),
@@ -54,6 +55,7 @@ impl PlayerPose {
         ("climbing", Self::Climbing),
         ("sitting", Self::Sitting),
         ("lying", Self::Lying),
+        ("riding", Self::Riding),
         ("mining", Self::Mining),
         ("eating", Self::Eating),
         ("attacking", Self::Attacking),
@@ -80,6 +82,7 @@ impl PlayerPose {
             Self::Climbing => Posture::Climbing,
             Self::Sitting => Posture::Sitting,
             Self::Lying => Posture::Lying,
+            Self::Riding => Posture::Riding,
             _ => Posture::Standing,
         }
     }

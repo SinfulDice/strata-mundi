@@ -21,6 +21,7 @@ pub mod files;
 pub mod font;
 pub mod gear;
 pub mod generation;
+pub mod harness;
 pub mod hash;
 pub mod id;
 pub mod inventory;

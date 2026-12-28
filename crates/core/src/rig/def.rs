@@ -140,6 +140,9 @@ pub struct AnimationDef {
     /// Asleep; `length`: seconds per cycle; plays `rest` if left out.
     #[serde(default)]
     pub lie: Option<ClipDef>,
+    /// Astride a mount; `length`: seconds per cycle; plays `rest` if left out.
+    #[serde(default)]
+    pub ride: Option<ClipDef>,
     /// These three play over the others for as long as they last (`length`: seconds per
     /// cycle): crouching, hitting the same thing again and again, eating or drinking.
     #[serde(default)]

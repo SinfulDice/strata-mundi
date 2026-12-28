@@ -264,9 +264,10 @@ Screen(
                 size: (92, 238),
                 children: [
                     Group(id: "storage_upgrades", children: [
-                        Label(id: "upgrades_label", anchor: TopLeft, at: (8, 4), text: "ui-storage-upgrades"),
+                        Label(id: "upgrades_label", anchor: TopLeft, at: (8, 4), text: "@upgrades_label"),
                         SlotGrid(id: "chest_upgrades", anchor: TopLeft, at: (10, 16), columns: 4, rows: 2),
                     ]),
+                    Label(id: "mount_sheet", anchor: TopLeft, at: (8, 58), text: "@mount_sheet", wrap: Some(80)),
                     Group(id: "storage_filter", children: [
                         Label(id: "filter_title", anchor: TopLeft, at: (8, 58), text: "@filter_title", wrap: Some(76)),
                         Group(id: "filter_choices", children: [

@@ -4,7 +4,6 @@
 use super::{Game, MAX_MOBS};
 use crate::ecs::Entity;
 use strata_core::content::ItemId;
-use strata_core::rng::Rng;
 use strata_protocol::EntityAction;
 
 /// Between the bodies of two mates, in blocks.
@@ -60,6 +59,9 @@ impl Game {
     pub(in crate::game) fn feed(&mut self, entity: Entity, item: ItemId, by_hand: bool) -> Meal {
         if self.may_be_tamed(entity) {
             return self.win_over(entity, item, by_hand);
+        }
+        if by_hand && self.mend(entity, item) {
+            return Meal::Eaten;
         }
         let Some(kind) = (self.livestock_of(entity)).filter(|kind| kind.eats.contains(&item))
         else {
@@ -174,19 +176,13 @@ impl Game {
     fn give_birth(&mut self, one: Entity, other: Entity) -> Option<Entity> {
         let (kind, yaw) = (self.ecs.mobs.get(one)).map(|mob| (mob.kind, mob.yaw))?;
         let at = self.ecs.bodies.get(one)?.position;
-        let parents = self.rearing(one)?.coat.zip(self.rearing(other)?.coat);
+        let parents = (self.rearing(one)?, self.rearing(other)?);
         let born = self.spawn_mob(kind, at, yaw)?;
         if !self.make_young(born) {
             self.remove_mob(born);
             return None;
         }
-        let mut rng: Rng = self.chance(born, 11);
-        let coat = (self.livestock_of(born).and_then(|kind| kind.coat.as_ref()))
-            .zip(parents)
-            .map(|(coat, parents)| coat.inherited(parents, &mut rng));
-        if let Some(rearing) = self.rearing_mut(born) {
-            rearing.coat = coat;
-        }
+        self.inherit(born, parents);
         self.keep(born);
         if self.is_tame(one) && self.is_tame(other) {
             self.give_owner(born);

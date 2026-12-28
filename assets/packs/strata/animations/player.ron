@@ -62,6 +62,13 @@ Animation(
         // Sitting, the lower part folds between the seat and the legs.
         (role: "cape_end", channel: Pitch, center: 90),
     ]),
+    // Astride: the legs down each side of the mount, the hands on the reins.
+    ride: (length: 3, tracks: [
+        (role: "leg", channel: Pitch, center: 38),
+        (role: "leg", channel: Roll, center: -26),
+        (role: "arm", channel: Pitch, center: 42, amplitude: 1.5, fine: true),
+        (role: "cape", channel: Pitch, center: -8, amplitude: 1, fine: true),
+    ]),
     // On the back, arms along the body.
     lie: (length: 5, tracks: [
         (role: "root", channel: Pitch, center: 90),

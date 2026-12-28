@@ -266,6 +266,7 @@ strata:diamond_furnace;Four en diamant;1;trousse d'amélioration;;strata:diamond
 strata:diamond_furnace_kit;Kit de four en diamant;1;fabrication;;strata:diamond_furnace_kit;3 strata:glass + 3 strata:diamond;oui;3,75;30;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:diamond_hammer;Marteau de mineur en diamant;1;fabrication;;strata:diamond_hammer;5 strata:diamond + 2 strata:stick;oui;3,5;0;5 strata:diamond + 0,25 strata:jungle_log
 strata:diamond_hoe;Houe en diamant;1;fabrication;;strata:diamond_hoe;2 strata:diamond + 2 strata:stick;oui;3,5;0;2 strata:diamond + 0,25 strata:jungle_log
+strata:diamond_horse_armor;Caparaçon de diamant;1;station;strata:forge;strata:diamond_horse_armor;10 strata:diamond + 2 strata:leather + 1 strata:charcoal (ou 1 autres);oui;8,58;10;10 strata:diamond + 2 strata:dirt + 1,17 strata:jungle_log + 8 strata:plant_fiber
 strata:diamond_pickaxe;Pioche en diamant;1;fabrication;;strata:diamond_pickaxe;3 strata:diamond + 2 strata:stick;oui;3,5;0;3 strata:diamond + 0,25 strata:jungle_log
 strata:diamond_plate_boots;Bottes de plates en diamant;1;station;strata:forge;strata:diamond_plate_boots;4 strata:diamond + 1 strata:charcoal (ou 1 autres);oui;2,58;10;4 strata:diamond + 1,17 strata:jungle_log
 strata:diamond_plate_chestplate;Plastron de plates en diamant;1;station;strata:forge;strata:diamond_plate_chestplate;8 strata:diamond + 1 strata:charcoal (ou 1 autres);oui;2,58;10;8 strata:diamond + 1,17 strata:jungle_log
@@ -343,6 +344,7 @@ strata:gold_chest;Coffre cerclé d'or;1;trousse d'amélioration;;strata:gold_sto
 strata:gold_furnace;Four en or;1;fabrication;;strata:gold_furnace;8 strata:gold_ingot + 1 strata:iron_furnace;non;14,72;26;9 strata:cobblestone + 6,4 strata:gold_ore + 4 strata:iron_ore + 3,03 strata:jungle_log
 strata:gold_furnace;Four en or;1;trousse d'amélioration;;strata:gold_furnace_kit;1 strata:iron_furnace + 1 strata:gold_furnace_kit;oui;15,68;22;9 strata:cobblestone + 4 strata:gold_ore + 4,8 strata:iron_ore + 2,57 strata:jungle_log
 strata:gold_furnace_kit;Kit de four en or;1;fabrication;;strata:gold_furnace_kit;5 strata:gold_ingot + 1 strata:iron_ingot;oui;5,1;12;4 strata:gold_ore + 0,8 strata:iron_ore + 1,4 strata:jungle_log
+strata:gold_horse_armor;Caparaçon d'or;1;station;strata:forge;strata:gold_horse_armor;10 strata:gold_ingot + 2 strata:leather + 1 strata:charcoal (ou 1 autres);oui;13,75;30;2 strata:dirt + 8 strata:gold_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
 strata:gold_ingot;Lingot d'or;1;cuisson;;strata:gold_ingot;1 strata:deep_gold_ore (ou 1 autres);non;0,58;10;1 strata:gold_ore + 0,17 strata:jungle_log
 strata:gold_ingot;Lingot d'or;1;fabrication;;strata:gold_ingot_from_nuggets;9 strata:gold_nugget;non;4,52;2;0,8 strata:gold_ore + 0,23 strata:jungle_log
 strata:gold_ingot;Lingot d'or;5;station;strata:forge;strata:gold_ingot;4 strata:deep_gold_ore (ou 1 autres) + 1 strata:charcoal (ou 1 autres);oui;0,52;2;0,8 strata:gold_ore + 0,23 strata:jungle_log
@@ -426,6 +428,7 @@ strata:iron_furnace;Four en fer;1;trousse d'amélioration;;strata:iron_furnace_k
 strata:iron_furnace_kit;Kit de four en fer;1;fabrication;;strata:iron_furnace_kit;5 strata:iron_ingot + 1 strata:cobblestone;oui;4,58;10;1 strata:cobblestone + 4 strata:iron_ore + 1,17 strata:jungle_log
 strata:iron_hammer;Marteau de mineur en fer;1;fabrication;;strata:iron_hammer;5 strata:iron_ingot + 2 strata:stick;oui;6,08;10;4 strata:iron_ore + 1,42 strata:jungle_log
 strata:iron_hoe;Houe en fer;1;fabrication;;strata:iron_hoe;2 strata:iron_ingot + 2 strata:stick;oui;4,53;4;1,6 strata:iron_ore + 0,72 strata:jungle_log
+strata:iron_horse_armor;Caparaçon de fer;1;station;strata:forge;strata:iron_horse_armor;10 strata:iron_ingot + 2 strata:leather + 1 strata:charcoal (ou 1 autres);oui;13,75;30;2 strata:dirt + 8 strata:iron_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
 strata:iron_ingot;Lingot de fer;1;cuisson;;strata:iron_ingot;1 strata:deep_iron_ore (ou 1 autres);non;0,58;10;1 strata:iron_ore + 0,17 strata:jungle_log
 strata:iron_ingot;Lingot de fer;1;fabrication;;strata:iron_ingot_from_nuggets;9 strata:iron_nugget;non;4,52;2;0,8 strata:iron_ore + 0,23 strata:jungle_log
 strata:iron_ingot;Lingot de fer;5;station;strata:forge;strata:iron_ingot;4 strata:deep_iron_ore (ou 1 autres) + 1 strata:charcoal (ou 1 autres);oui;0,52;2;0,8 strata:iron_ore + 0,23 strata:jungle_log
@@ -803,6 +806,8 @@ strata:red_wool;Laine rouge;8;fabrication;;strata:dyed_red_wool;8 strata:black_w
 strata:ring_of_vitality;Anneau de vitalité;1;station;strata:jeweller;strata:ring_of_vitality;1 strata:gold_ingot + 2 strata:copper_ingot;oui;3,55;6;1,6 strata:copper_ore + 0,8 strata:gold_ore + 0,7 strata:jungle_log
 strata:roasted_mushroom;Champignon grillé;1;cuisson;;strata:roasted_mushroom;1 strata:brown_mushroom;oui;0,58;10;1 strata:brown_mushroom + 0,17 strata:jungle_log
 strata:rope;Corde;4;fabrication;;strata:rope;3 strata:plant_fiber;oui;0,5;0;0,75 strata:plant_fiber
+strata:saddle;Selle;1;fabrication;;strata:saddle;3 strata:leather + 2 strata:rope + 1 strata:wool + 2 strata:iron_ingot;oui;15,03;4;3 strata:dirt + 1,6 strata:iron_ore + 0,47 strata:jungle_log + 19,5 strata:plant_fiber
+strata:saddlebags;Sacoches;1;fabrication;;strata:saddlebags;6 strata:leather + 1 strata:rope + 2 strata:chest;oui;32,5;0;6 strata:dirt + 4 strata:jungle_log + 24,75 strata:plant_fiber
 strata:salt_water_bottle;Bouteille d'eau salée;1;remplissage;;strata:salt_water_bottle;1 strata:glass_bottle;oui;3,25;10;0,17 strata:jungle_log + 1 strata:sand
 strata:sandstone;Grès;1;fabrication;;strata:sandstone;4 strata:sand;non;2;0;4 strata:sand
 strata:sandstone;Grès;1;fabrication;;strata:sandstone_from_sandstone_slab;2 strata:sandstone_slab;non;2,67;0;1 strata:sandstone

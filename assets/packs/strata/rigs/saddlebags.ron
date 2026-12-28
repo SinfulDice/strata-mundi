@@ -1,0 +1,8 @@
+// Worn by a horse, behind the saddle.
+Rig(skin: "strata:saddlebags", texture_size: (64, 32), over: "strata:horse", bones: [
+    (name: "body", cubes: [
+        (from: (5.3, 11, 5), size: (3, 8, 6), uv: (0, 0)),
+        (from: (-8.3, 11, 5), size: (3, 8, 6), uv: (0, 0), mirror: true),
+        (from: (-5, 20, 6), size: (10, 1, 4), uv: (20, 0), inflate: 1.0),
+    ]),
+])

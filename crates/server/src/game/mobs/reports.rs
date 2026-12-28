@@ -46,10 +46,11 @@ impl Game {
         }
     }
 
-    /// Whatever takes it away, its leash is not lost.
+    /// Whatever takes it away, its leash and its harness are not lost.
     pub(crate) fn remove_mob(&mut self, entity: Entity) {
         self.throw_rider(entity);
         self.drop_leash(entity);
+        self.drop_tack(entity);
         if let Some(mob) = self.ecs.mobs.get_mut(entity)
             && mob.shown.is_some()
         {
@@ -83,6 +84,8 @@ fn looks_of(mob: &Mob) -> Looks {
         hungry: mob.rearing.takes_meals,
         tame: mob.rearing.tame,
         leash: mob.tether.map(|tether| tether.view()),
+        hide: mob.rearing.hide,
+        harness: mob.tack.looks(),
     }
 }
 

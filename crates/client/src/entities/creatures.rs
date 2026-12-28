@@ -4,9 +4,10 @@ use super::{ClientEntities, Creature};
 use crate::avatar::stance_of;
 use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, Worn};
 use glam::DVec3;
-use strata_core::content::{Content, EntityTypeId, RigId};
+use strata_core::content::{Content, EntityTypeId, RigId, SkinId};
 use strata_core::light::PackedLight;
 use strata_core::livestock::Coat;
+use strata_core::rig::Rig;
 use strata_protocol::{EntityAction, Looks, NetEntity, Posture};
 
 /// The young of some species have a model of their own.
@@ -20,8 +21,16 @@ impl Creature {
     /// Its coat, and the sign that it has an owner. A species without either wears nothing.
     fn put_coat_on(&mut self, kind: EntityTypeId, content: &Content) {
         let Some(livestock) = content.livestock.get(&kind) else {
+            self.skin = None;
             return;
         };
+        self.skin = (livestock.hides.as_ref())
+            .and_then(|hides| hides.get(self.looks.hide?))
+            .and_then(|hide| match self.looks.young {
+                true => hide.young_skin.as_ref(),
+                false => Some(&hide.skin),
+            })
+            .and_then(|skin| content.skins.key(skin));
         let collar = livestock
             .taming
             .as_ref()
@@ -32,8 +41,37 @@ impl Creature {
             tint: None,
         });
         let coat = (livestock.coat.as_ref()).and_then(|coat| self.fleece(coat));
-        let worn = coat.into_iter().chain(collar).collect();
+        let worn = (coat.into_iter().chain(collar))
+            .chain(self.harness(content))
+            .collect();
         (self.outfit).wear(worn, 0.0, content, self.rig);
+    }
+
+    /// Of each piece it wears, the model made for its own.
+    fn harness(&self, content: &Content) -> Vec<Worn> {
+        let made_for_it = |rig| {
+            let rig = content.rigs.by_identifier(rig);
+            rig.is_some_and(|rig| rig.over == Some(self.rig))
+        };
+        (self.looks.harness.iter().flatten())
+            .filter_map(|piece| content.harnesses.get(piece))
+            .flat_map(|harness| &harness.worn)
+            .filter(|look| made_for_it(&look.rig))
+            .map(|look| Worn {
+                rig: look.rig.clone(),
+                skin: look.skin.clone(),
+                tint: None,
+            })
+            .collect()
+    }
+
+    /// Its skin, if it is made for its model.
+    fn skin_on(&self, rig: &Rig, content: &Content) -> SkinId {
+        let fits = |skin: &SkinId| {
+            let picture = content.skins.get(*skin);
+            picture.is_some_and(|picture| rig.skin_factor(picture).is_some())
+        };
+        self.skin.filter(fits).unwrap_or(rig.skin)
     }
 
     fn fleece(&self, coat: &Coat) -> Option<Worn> {
@@ -182,12 +220,13 @@ impl ClientEntities {
             if let Some(creature) = &mut entity.creature
                 && let Some(rig) = view.content.rigs.get(creature.rig)
             {
+                let skin = creature.skin_on(rig, view.content);
                 let puppet = &mut creature.puppet;
                 let apparent = distance / (puppet.scale() * magnification);
                 puppet.refresh(rig, view.quality.refresh(apparent), pose.yaw, self.clock);
                 let drawn = Drawn {
                     rig: creature.rig,
-                    skin: rig.skin,
+                    skin,
                     over: view.layers(&creature.outfit),
                     pose: puppet.pose(),
                     position: view.camera.relative(pose.position),

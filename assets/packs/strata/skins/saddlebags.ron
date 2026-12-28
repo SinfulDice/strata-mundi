@@ -1,0 +1,30 @@
+// Two leather bags with a buckled flap, joined over the back.
+Skin(
+    size: (64, 32),
+    colors: {
+        'd': ("armor_leather", 0),
+        'h': ("armor_leather", 3),
+        'i': ("armor_iron", 3),
+        'r': ("rope", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (3, 8, 6), ramp: "armor_leather", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.22),
+        Drawing(at: (0, 6), rows: [
+            "hhhhhhhhhhhhhhhhhh",
+            "..................",
+            "dddddddddddddddddd",
+            "..dd.......dd.....",
+            "..ii.......ii.....",
+            "",
+            "rrrrrrrrrrrrrrrrrr",
+            "dddddddddddddddddd",
+        ]),
+        Fill(at: (24, 0), size: (10, 4), ramp: "armor_leather", pattern: Noise(cells: (4, 5), octaves: 2)),
+        Drawing(at: (24, 0), rows: [
+            "dddddddddd",
+            "..........",
+            "..........",
+            "dddddddddd",
+        ]),
+    ],
+)

@@ -1,7 +1,7 @@
 //! Creatures and the columns: one whose column unloads goes to the save (`MobStore`) and
 //! comes back with it.
 
-use super::{Game, SCALES};
+use super::{Game, SCALES, Tack};
 use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use crate::save::{SavedMob, SavedValue};
@@ -63,6 +63,7 @@ impl Game {
                 loader.mobs.put(column, saved);
                 if let Some(mob) = self.ecs.mobs.get_mut(entity) {
                     mob.tether = None;
+                    mob.tack = Tack::default();
                 }
             }
             self.remove_mob(entity);
@@ -100,9 +101,6 @@ impl Game {
             body.velocity = bounded(DVec3::from_array(saved.velocity));
             body.flying = saved.flying;
         }
-        if let Some(health) = self.ecs.healths.get_mut(entity) {
-            health.current = saved.health.clamp(0.0, health.max);
-        }
         if let Some(mob) = self.ecs.mobs.get_mut(entity) {
             mob.age = saved.age;
             mob.breathless = saved.breathless;
@@ -113,10 +111,16 @@ impl Game {
             };
         }
         let tether = self.tether_from(&saved.data);
+        let tack = self.tack_from(&saved.data);
         let rearing = (self.ecs.mobs.get(entity)).map(|mob| self.rearing_from(mob, mob.rearing));
         if let Some((mob, rearing)) = self.ecs.mobs.get_mut(entity).zip(rearing) {
             mob.rearing = rearing;
             mob.tether = tether;
+            mob.tack = tack;
+        }
+        self.fit_health(entity);
+        if let Some(health) = self.ecs.healths.get_mut(entity) {
+            health.current = saved.health.clamp(0.0, health.max);
         }
         self.ecs.effects.insert(entity, saved.effects.clone());
         if (saved.data.0).contains_key(&engine(RIDDEN)) {

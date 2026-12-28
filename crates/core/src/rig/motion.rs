@@ -23,6 +23,7 @@ pub enum Clip {
     Climb,
     Rest,
     Lie,
+    Ride,
     Sneak,
     Work,
     Consume,
@@ -32,9 +33,9 @@ pub enum Clip {
     Death,
 }
 
-pub(super) const CLIPS: usize = 15;
+pub(super) const CLIPS: usize = 16;
 /// Their weights add up to 1, with `DOWN`.
-const LASTING: [Clip; 7] = [
+const LASTING: [Clip; 8] = [
     Clip::Idle,
     Clip::Walk,
     Clip::Run,
@@ -42,6 +43,7 @@ const LASTING: [Clip; 7] = [
     Clip::Swim,
     Clip::Climb,
     Clip::Rest,
+    Clip::Ride,
 ];
 /// Those of a creature on the ground.
 const DOWN: [Clip; 2] = [Clip::Lie, Clip::Death];
@@ -97,6 +99,7 @@ impl AnimationDef {
             ("climb", self.climb.as_ref().unwrap_or(&self.walk)),
             ("rest", &self.rest),
             ("lie", self.lie.as_ref().unwrap_or(&self.rest)),
+            ("ride", self.ride.as_ref().unwrap_or(&self.rest)),
             ("sneak", &self.sneak),
             ("work", &self.work),
             ("consume", &self.consume),

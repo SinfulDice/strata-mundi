@@ -12,6 +12,7 @@ use crate::gameplay::Gameplay;
 use crate::input::{Action, Binding, InputDevice, InputState};
 use crate::ui::{Direction, Hit, HitKind, ScreenModel, navigate};
 use strata_core::content::Content;
+use strata_protocol::InventoryRequest;
 
 /// Result of one frame of menu input.
 pub struct Handled {
@@ -67,6 +68,16 @@ impl Screens {
         if self.in_world && self.stack.is_empty() {
             if let Some(game) = game.as_deref_mut().filter(|g| g.cinematic.is_some()) {
                 return skip_cinematic(input, game);
+            }
+            // The server opens the screen of a mount, if it has one.
+            if input.just_pressed(Action::Inventory)
+                && let Some(game) = game.as_deref_mut().filter(|g| g.rides_harnessed())
+            {
+                game.inventory.request(InventoryRequest::OpenMount);
+                return Handled {
+                    used: true,
+                    actions: Vec::new(),
+                };
             }
             let menu = if input.just_pressed(Action::Pause) {
                 Menu::Pause

@@ -95,11 +95,11 @@ pub struct Args {
     pub skin_menu: Option<SkinTab>,
 
     /// Screenshot: draws the inventory with `--wear` and `--appear` over the capture, or the
-    /// banner loom with `--lay` in its cells.
+    /// banner loom or the harness of a mount with `--lay` in its cells.
     #[arg(long, value_name = "SCREEN", conflicts_with = "skin_menu")]
     pub slots_menu: Option<SlotsMenu>,
 
-    /// Screenshot, with `--slots-menu loom`: what lies in its cells, as `--wear`.
+    /// Screenshot, with `--slots-menu loom` or `mount`: what lies in its cells, as `--wear`.
     #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
     pub lay: Vec<Piece>,
 
@@ -201,6 +201,7 @@ pub enum SlotsMenu {
     Inventory,
     Looks,
     Loom,
+    Mount,
 }
 
 /// An item and its dyes.

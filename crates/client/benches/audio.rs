@@ -5,17 +5,20 @@
 use criterion::{Criterion, criterion_group, criterion_main};
 use glam::DVec3;
 use std::hint::black_box;
-use strata_client::audio::{BedVolume, Command, MAX_VOICES, Mixer, Room, Voice};
+use strata_client::audio::{BedVolume, Command, MAX_VOICES, Mixer, Room, Samples, Voice};
 use strata_core::audio::{SAMPLE_RATE, SoundCategory};
 use strata_core::content::SoundId;
 use strata_core::rng::Rng;
 
 const BLOCK_FRAMES: usize = 512;
 
-fn noise(seconds: f32, seed: u64) -> std::sync::Arc<[f32]> {
+fn noise(seconds: f32, seed: u64) -> Samples {
     let mut rng = Rng::new(seed);
     let len = (seconds * SAMPLE_RATE as f32) as usize;
-    (0..len).map(|_| rng.signed() * 0.3).collect()
+    (0..len)
+        .map(|_| rng.signed() * 0.3)
+        .collect::<Vec<f32>>()
+        .into()
 }
 
 /// A mixer with every voice taken by a long sound (none ends during the bench).

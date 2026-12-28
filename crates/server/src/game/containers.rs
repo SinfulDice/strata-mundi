@@ -2,6 +2,7 @@
 //! position beside the blocks; a double chest is two chests opened as one.
 
 use super::{Game, MAX_REACH};
+use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::content::{BlockId, Face, ItemId};
@@ -28,8 +29,8 @@ pub struct BlockEntity {
     pub furnace: Option<FurnaceState>,
 }
 
-/// The container a player has open: one block, both halves of a double chest, or a bag
-/// they carry.
+/// The container a player has open: one block, both halves of a double chest, a bag they
+/// carry or the harness of a mount.
 #[derive(Debug, Clone, PartialEq)]
 pub struct OpenWindow {
     /// For a carried bag, the block it becomes when put down (or air).
@@ -40,6 +41,8 @@ pub struct OpenWindow {
     pub bag: Option<ItemId>,
     /// The player slot of the carried bag opened.
     pub carried: Option<usize>,
+    /// The mount whose harness is shown.
+    pub mount: Option<Entity>,
 }
 
 impl Game {
@@ -71,6 +74,7 @@ impl Game {
             halves,
             bag: self.rules.bags.of_block(block),
             carried: None,
+            mount: None,
         };
         let contents = self.window_contents(&window);
         let tank = self.tank_view(&window);
@@ -89,6 +93,7 @@ impl Game {
                 furnace,
                 bag: window.bag,
                 tank,
+                mount: None,
             })));
         self.sync_bag_crafting(&window);
         true
@@ -168,6 +173,9 @@ impl Game {
                 .map(|c| c.window())
                 .unwrap_or_default();
         }
+        if let Some(mount) = window.mount {
+            return self.mount_contents(mount);
+        }
         let layout = self.rules.layout(window.block).cloned();
         let (storage, upgrades) = layout.map_or((0, 0), |l| (l.storage, l.upgrades));
         let mut contents = Container::default();
@@ -217,6 +225,9 @@ impl Game {
         if let Some(slot) = window.carried {
             return self.bag_at(slot).map(|(item, _)| item) == window.bag;
         }
+        if let Some(mount) = window.mount {
+            return self.mount_is_open(mount);
+        }
         window.halves.iter().all(|&half| {
             loader.block(half) == Some(window.block) && self.within(half, MAX_REACH + 1.0)
         })
@@ -226,6 +237,10 @@ impl Game {
     pub(super) fn put_back_open_container(&mut self, (window, contents): (OpenWindow, Container)) {
         if window.carried.is_some() {
             self.put_back_carried(&window, contents);
+            return;
+        }
+        if let Some(mount) = window.mount {
+            self.put_back_mount(mount, contents);
             return;
         }
         let storage: usize = window

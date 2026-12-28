@@ -1,0 +1,17 @@
+// Horses (v0.4, milestone 6): the five robes, a foal, and one in full harness.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (-10, 5, -11), to: (10, 5, -11), block: "strata:oak_fence__ew"),
+    ],
+    entities: [
+        (kind: "strata:horse", position: (-5.6, 5.0, -7.6), yaw: 2.3, hide: Some("strata:chestnut")),
+        (kind: "strata:horse", position: (-2.6, 5.0, -8.4), yaw: 2.2, hide: Some("strata:black")),
+        (kind: "strata:horse", position: (0.8, 5.0, -8.6), yaw: 4.0, hide: Some("strata:grey")),
+        (kind: "strata:horse", position: (4.2, 5.0, -8.0), yaw: 4.1, hide: Some("strata:palomino")),
+        (kind: "strata:horse", position: (-2.0, 5.0, -4.2), yaw: 1.9, hide: Some("strata:bay"), tame: true, harness: ["strata:saddle", "strata:iron_horse_armor", "strata:saddlebags"]),
+        (kind: "strata:horse", position: (3.0, 5.0, -4.4), yaw: 4.4, hide: Some("strata:bay"), tame: true, harness: ["strata:saddle", "strata:saddlebags"]),
+        (kind: "strata:horse", position: (0.6, 5.0, -4.0), yaw: 3.6, hide: Some("strata:bay"), young: true, scale: 0.55),
+    ],
+)

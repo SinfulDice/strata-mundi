@@ -4,6 +4,9 @@ use crate::ecs::{Entity, Mob, Storage};
 use strata_core::physics::{Body, Handling, MoveInput, Ride, Terrain, depth, step_ride};
 use strata_core::survival::Health;
 
+/// Share of its full speed that counts as a gallop.
+const AT_SPEED: f64 = 0.95;
+
 pub(super) struct Steed {
     entity: Entity,
     ride: Ride,
@@ -51,10 +54,18 @@ impl Steed {
     /// Back in the storages, its rider on it.
     pub(super) fn settle(self, rider: Entity, mobs: &mut Storage<Mob>, bodies: &mut Storage<Body>) {
         let Ride { body, yaw, charge } = self.ride;
+        let velocity = body.velocity.with_y(0.0).length();
         if let Some(mob) = mobs.get_mut(self.entity) {
             mob.yaw = yaw;
             mob.fallen = mob.fallen.max(self.fallen);
             if let Some(borne) = &mut mob.rider {
+                let galloping = velocity >= borne.handling.speed * AT_SPEED;
+                borne.gallop = match galloping {
+                    true => borne.gallop.saturating_add(1),
+                    false => 0,
+                };
+                let full = borne.charge >= borne.handling.charge;
+                borne.leapt |= full && charge == 0 && body.velocity.y > 0.0;
                 borne.charge = charge;
             }
         }

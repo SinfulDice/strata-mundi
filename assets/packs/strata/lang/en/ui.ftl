@@ -170,6 +170,17 @@ hud-dismount = <key:Sneak>: get off
 # Riding a creature
 mount-wild = Not tamed yet: it carries nobody
 mount-no-room = No room to get on here
+mount-bare = Nothing to sit on: it needs a saddle
+mount-knows-speed = You now know how fast it goes
+mount-knows-jump = You now know how high it jumps
+ui-mount-harness = Harness
+ui-mount-unknown = ?
+ui-mount-speed = Speed: { $value } blocks/s
+ui-mount-jump = Jump: { $value } blocks
+ui-mount-health = Health: { $value }
+harness-place-strata-saddle = The saddle goes here
+harness-place-strata-barding = Horse armour goes here
+harness-place-strata-saddlebags = Saddlebags go here
 
 world-type-strata-normal = Normal
 world-type-strata-flat = Flat

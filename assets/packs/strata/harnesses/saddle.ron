@@ -1,0 +1,6 @@
+// Where it goes (`place`) is one of the `places` of the mounts in `entities/`.
+Harness(
+    item: "strata:saddle",
+    place: "strata:saddle",
+    worn: [Look(rig: "strata:saddle")],
+)

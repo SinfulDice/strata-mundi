@@ -1,0 +1,9 @@
+// In the saddle: Apples or bread win a horse over; a saddle lets one ride it. It teaches the
+// saddlebags.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:leash",
+    icon: "strata:saddle",
+    criteria: [Statistic(stat: "strata:ridden", at_least: 1)],
+    reward: Reward(recipes: ["strata:saddlebags"]),
+)

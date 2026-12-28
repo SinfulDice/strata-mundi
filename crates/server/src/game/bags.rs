@@ -95,6 +95,9 @@ impl Game {
 
     /// Index of the first upgrade slot in the window.
     pub(super) fn window_upgrades_at(&self, window: &OpenWindow) -> u16 {
+        if let Some(mount) = window.mount {
+            return self.load_of(mount);
+        }
         match window.bag.and_then(|bag| self.rules.bags.get(bag)) {
             Some(rules) if window.carried.is_some() => {
                 u16::try_from(rules.layout.storage).unwrap_or(u16::MAX)
@@ -119,6 +122,7 @@ impl Game {
             halves: Vec::new(),
             bag: Some(item),
             carried: Some(slot),
+            mount: None,
         };
         let contents = self.window_contents(&window);
         let tank = self.tank_view(&window);
@@ -132,6 +136,7 @@ impl Game {
             furnace: None,
             bag: Some(item),
             tank,
+            mount: None,
         };
         self.messages
             .push(ServerMessage::ContainerOpened(Box::new(opened)));

@@ -21,6 +21,7 @@ mod inventory;
 mod journal;
 mod keyboard;
 mod menu;
+mod mount_panel;
 mod options;
 mod pause;
 mod pointer;

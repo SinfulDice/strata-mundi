@@ -34,6 +34,7 @@ fn grids_name_the_right_slots_and_clicks_become_requests() {
         upgrades_at: 27,
         furnace: None,
         bag: None,
+        mount: None,
         tank: None,
     };
     let mut state = SlotsState {

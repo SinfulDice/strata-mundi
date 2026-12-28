@@ -1,0 +1,6 @@
+// Leather over wool, held by a rope, with two iron stirrups.
+Shaped(
+    pattern: ["LLL", "RWR", "I I"],
+    key: {'L': Item("strata:leather"), 'R': Item("strata:rope"), 'W': Item("strata:wool"), 'I': Item("strata:iron_ingot")},
+    result: Result(item: "strata:saddle"),
+)

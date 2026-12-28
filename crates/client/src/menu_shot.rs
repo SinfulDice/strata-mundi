@@ -15,11 +15,12 @@ use crate::world::ClientWorld;
 use glam::DVec3;
 use std::path::PathBuf;
 use std::sync::Arc;
-use strata_core::content::{Content, StationDef};
+use strata_core::content::{BlockId, Content, StationDef};
 use strata_core::coords::BlockPos;
 use strata_core::crafting::loom_result;
-use strata_core::inventory::{CraftGrid, ItemStack, PlayerInventory};
+use strata_core::inventory::{Container, CraftGrid, ItemStack, PlayerInventory};
 use strata_core::light::LightTable;
+use strata_protocol::{MountSheet, OpenedContainer};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ShownMenu {
@@ -30,6 +31,8 @@ pub enum ShownMenu {
     },
     /// The banner loom, with this in its cells.
     Loom(Vec<ItemStack>),
+    /// What a mount wears and carries.
+    Mount(Vec<ItemStack>),
 }
 
 pub struct MenuShot {
@@ -62,6 +65,12 @@ impl MenuShot {
         match &self.menu {
             ShownMenu::Skins(tab) => screens.show_skins(*tab, content),
             ShownMenu::Inventory { looks } => screens.show_slots(*looks, content),
+            ShownMenu::Mount(stacks) => {
+                screens.show_slots(false, content);
+                if let Some(game) = &mut game {
+                    game.container = harnessed(stacks, content);
+                }
+            }
             ShownMenu::Loom(cells) => {
                 screens.show_slots(false, content);
                 if let Some(game) = &mut game {
@@ -93,6 +102,41 @@ impl MenuShot {
         game.inventory.restore(self.inventory.clone());
         Some(game)
     }
+}
+
+/// The first species that wears something, with those pieces and the rest in its bags.
+fn harnessed(stacks: &[ItemStack], content: &Content) -> Option<OpenedContainer> {
+    let (kind, species) = content.entities.iter().find_map(|(kind, _, species)| {
+        let mount = species.mount.as_ref()?;
+        (!mount.places.is_empty()).then_some((kind, mount))
+    })?;
+    let piece = |stack: &ItemStack| content.harnesses.get(&stack.item);
+    let (worn, load): (Vec<_>, Vec<_>) =
+        (stacks.iter().cloned()).partition(|stack| piece(stack).is_some());
+    let storage: usize = (worn.iter().filter_map(piece))
+        .map(|piece| usize::from(piece.storage))
+        .sum();
+    let mut slots: Vec<_> = load.into_iter().map(Some).collect();
+    slots.resize(storage, None);
+    slots.extend(species.places.iter().map(|place| {
+        let fits = |stack: &&ItemStack| piece(stack).is_some_and(|piece| piece.place == *place);
+        worn.iter().find(fits).cloned()
+    }));
+    Some(OpenedContainer {
+        block: BlockId::AIR,
+        pos: BlockPos::new(0, 0, 0),
+        contents: Container { slots },
+        upgrades_at: storage as u16,
+        furnace: None,
+        bag: None,
+        tank: None,
+        mount: Some(MountSheet {
+            kind,
+            speed: Some(9.6),
+            jump: None,
+            health: Some(24.0),
+        }),
+    })
 }
 
 fn lay_on_loom(game: &mut Gameplay, cells: &[ItemStack], content: &Content) {

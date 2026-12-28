@@ -41,6 +41,8 @@ pub enum Posture {
     Sitting,
     /// Asleep, on their back.
     Lying,
+    /// Astride a mount.
+    Riding,
 }
 
 /// What the main hand does for as long as it lasts.

@@ -24,6 +24,7 @@ tag-strata-fodder = GRASS NOMZ
 tag-strata-pig_feed = OINKER NOMZ
 tag-strata-poultry_feed = CLUCK NOMZ
 tag-strata-raw_meat = NOT COOKD MEATZ
+tag-strata-horse_treats = NEIGH NEIGH NOMZ
 tag-strata-ores = ROCKZ
 tag-strata-ammo = PEW PEW STUFF
 tag-strata-potions = POSHUNZ

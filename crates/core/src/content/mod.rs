@@ -199,12 +199,15 @@ impl Content {
         let livestock_sources = crate::livestock::LivestockSources {
             entities: &entities,
             rigs: &rigs,
+            skins: &skins,
             names: &names,
             dyes: &dyes,
             recipes: &recipes,
         };
         let livestock = crate::livestock::load_livestock(packs, &livestock_sources, &mut errors);
         let leashes = crate::leash::load_leashes(packs, (&names, &blocks), &textures, &mut errors);
+        let models = (|rig: &_| rigs.key(rig), |skin: &_| skins.key(skin));
+        let harnesses = crate::harness::load_harnesses(packs, &names, models, &mut errors);
         let regrowths = crate::regrowth::load_regrowths(packs, &blocks, &mut errors);
         let benches = crafting::load_benches(
             packs,
@@ -312,6 +315,7 @@ impl Content {
             spawning,
             livestock,
             leashes,
+            harnesses,
             regrowths,
             experience,
             tooltips: Default::default(),

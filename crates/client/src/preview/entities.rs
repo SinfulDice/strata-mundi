@@ -37,6 +37,12 @@ pub(super) struct SceneEntity {
     /// The dye its coat has the colour of; without one, it is shorn.
     #[serde(default)]
     coat: Option<Identifier>,
+    /// Its hide, by name.
+    #[serde(default)]
+    hide: Option<Identifier>,
+    /// The items it wears.
+    #[serde(default)]
+    harness: Vec<Identifier>,
     /// The post its leash is tied to; `Yours` is in the hand of who looks.
     #[serde(default)]
     leash: Option<(Identifier, SceneEnd)>,
@@ -124,6 +130,9 @@ impl SceneEntity {
         Ok(Looks {
             young: self.young,
             tame: self.tame,
+            hide: (self.hide.as_ref())
+                .and_then(|hide| content.livestock.get(&kind)?.hides.as_ref()?.named(hide)),
+            harness: std::array::from_fn(|place| content.items.key(self.harness.get(place)?)),
             coat: (self.coat.as_ref())
                 .and_then(|dye| content.livestock.get(&kind)?.coat.as_ref()?.color_of(dye)),
             leash: leash.transpose()?,

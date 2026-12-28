@@ -1,6 +1,11 @@
 # Orientashun an useful stuffs (v0.3, milestone 12).
 block-strata-rope = CLIMBY STRING
 item-strata-leash = DOGGO STRING
+item-strata-saddle = NEIGH NEIGH SEAT
+item-strata-saddlebags = NEIGH NEIGH BAGZ
+item-strata-iron_horse_armor = IRUN NEIGH NEIGH ARMUR
+item-strata-gold_horse_armor = GOLD NEIGH NEIGH ARMUR
+item-strata-diamond_horse_armor = SHINY NEIGH NEIGH ARMUR
 block-strata-folding_ladder = FOLDY CLIMBR
 block-strata-tent = NAPPY HOUZ
 block-strata-sleeping_bag = SNUGGL SAK

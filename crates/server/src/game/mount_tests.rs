@@ -21,6 +21,10 @@ fn stable(water: Ford) -> World {
                 aside: 0.3,
                 charge: 0.5,
                 step: 1.0,
+                speed: None,
+                jump: 1.25,
+                places: Vec::new(),
+                needs: None,
                 water,
             });
         }

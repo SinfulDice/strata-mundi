@@ -1,0 +1,2 @@
+// A chestnut horse: mane and tail of its colour.
+Recolor(base: "strata:horse_bay", swap: {"horse_bay": "horse_chestnut", "horse_bay_mane": "horse_chestnut_mane"})

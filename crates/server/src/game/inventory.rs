@@ -103,6 +103,7 @@ impl Game {
                 self.set_filter(loader, slot, cell, item);
             }
             InventoryRequest::OpenBag(slot) => self.open_bag(loader, slot),
+            InventoryRequest::OpenMount => self.open_ridden(loader),
             InventoryRequest::Tank => self.tank_click(loader),
             InventoryRequest::TurnCompass { slot, target } => self.turn_compass(slot, target),
             InventoryRequest::ReadPage { slot } => self.read_page(slot),
@@ -275,6 +276,9 @@ impl Game {
         let shown = self.ecs.windows.get(self.player).cloned();
         let upkeep = shown.as_ref().map(|window| self.upkeep_of_window(window));
         let stored_before = shown.as_ref().map(|window| self.storage_of_window(window));
+        let mount = shown.as_ref().and_then(|window| window.mount);
+        let places = mount.map_or_else(Vec::new, |mount| self.places_of(mount));
+        let load = mount.map_or(0, |mount| usize::from(self.load_of(mount)));
         let mut open = self.take_open_container(loader);
         self.check_station(loader);
         let mut craft = self.ecs.crafts.remove(self.player);
@@ -287,6 +291,7 @@ impl Game {
                 &self.rules,
                 window,
                 upkeep.map(|u| u.filters).unwrap_or_default(),
+                (&places, load),
             )
         });
         let mut window = Window {

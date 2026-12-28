@@ -1,0 +1,2 @@
+// Put on a tame horse, they give it a load.
+Item(texture: "strata:saddlebags", category: Some("strata:tools"), max_stack: 1)

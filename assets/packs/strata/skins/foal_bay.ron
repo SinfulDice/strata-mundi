@@ -1,0 +1,36 @@
+// A foal: long legs, a short brush for a mane, a star on its brow.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#14100f",
+        'S': ("horse_sock", 2),
+        'n': ("horse_nose", 0),
+        'm': ("horse_bay_mane", 1),
+        'o': ("hoof", 0),
+        'h': ("hoof", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (5, 5, 10), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.15),
+        Cube(uv: (30, 0), size: (2, 6, 3), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.12),
+        Cube(uv: (42, 0), size: (1, 6, 1), ramp: "horse_bay_mane", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Cube(uv: (0, 15), size: (3, 3, 4), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.12),
+        Drawing(at: (2, 20), rows: [
+            "k.",
+        ]),
+        Drawing(at: (7, 20), rows: [
+            ".k",
+        ]),
+        Drawing(at: (4, 19), rows: [
+            ".S.",
+        ]),
+        Cube(uv: (16, 15), size: (2, 3, 2), ramp: "horse_nose", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Cube(uv: (48, 0), size: (1, 5, 1), ramp: "horse_bay_mane", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+        Cube(uv: (26, 15), size: (2, 7, 2), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.12),
+        Drawing(at: (26, 21), rows: [
+            "mm.m.mm.",
+            "mmmmmmmm",
+            "ohohohoh",
+        ]),
+        Cube(uv: (36, 15), size: (1, 2, 1), ramp: "horse_bay", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.1),
+    ],
+)

@@ -1,0 +1,86 @@
+// A leather saddle on a red blanket, with its stirrups and a bridle.
+Skin(
+    size: (128, 32),
+    colors: {
+        'b': ("pleats", 0),
+        'B': ("pleats", 3),
+        'l': ("armor_leather", 1),
+        'L': ("armor_leather", 3),
+        'd': ("armor_leather", 0),
+        'i': ("armor_iron", 2),
+        'I': ("armor_iron", 3),
+    },
+    layers: [
+        // Blanket: over the back and down each side.
+        Fill(at: (10, 0), size: (10, 10), ramp: "pleats", pattern: Noise(cells: (4, 5), octaves: 2)),
+        Fill(at: (0, 10), size: (10, 6), ramp: "pleats", pattern: Noise(cells: (4, 5), octaves: 2)),
+        Fill(at: (20, 10), size: (10, 6), ramp: "pleats", pattern: Noise(cells: (4, 5), octaves: 2)),
+        Drawing(at: (0, 10), rows: [
+            "",
+            "",
+            "",
+            "",
+            "bBbBbBbBbB",
+            "bbbbbbbbbb",
+        ]),
+        Drawing(at: (20, 10), rows: [
+            "",
+            "",
+            "",
+            "",
+            "BbBbBbBbBb",
+            "bbbbbbbbbb",
+        ]),
+        Drawing(at: (10, 0), rows: [
+            "bbbbbbbbbb",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "bbbbbbbbbb",
+        ]),
+        // Seat, pommel, cantle.
+        Cube(uv: (0, 16), size: (8, 2, 7), ramp: "armor_leather", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.25),
+        Cube(uv: (30, 16), size: (4, 2, 1), ramp: "armor_leather", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.3),
+        Cube(uv: (40, 16), size: (8, 2, 1), ramp: "armor_leather", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.3),
+        Drawing(at: (7, 18), rows: [
+            "..LLLL..",
+            "..LLLL..",
+            "..LLLL..",
+        ]),
+        // Stirrup leathers and irons.
+        Drawing(at: (30, 22), rows: [
+            ".d..d.",
+            ".l..l.",
+            ".l..l.",
+            ".l..l.",
+            ".l..l.",
+            "iIiiIi",
+            "i.ii.i",
+            "IiIIiI",
+        ]),
+        // Bridle: brow, cheeks, noseband with its rings.
+        Drawing(at: (64, 8), rows: [
+            "dddddddddddddddddddddddddddd",
+            "l.............l.............",
+            "l.............l.............",
+            "l.............l.............",
+            "l.............l.............",
+        ]),
+        Drawing(at: (96, 6), rows: [
+            "..l.......l.........",
+            "..l.......l.........",
+            "..I.......I.........",
+            "..l.......l.........",
+        ]),
+        Drawing(at: (102, 0), rows: [
+            "",
+            "",
+            "llll",
+        ]),
+    ],
+)

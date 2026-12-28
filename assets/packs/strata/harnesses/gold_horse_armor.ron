@@ -1,0 +1,7 @@
+// Protection counts as that of a player.
+Harness(
+    item: "strata:gold_horse_armor",
+    place: "strata:barding",
+    protection: 12,
+    worn: [Look(rig: "strata:horse_armor", skin: Some("strata:gold_horse_armor"))],
+)

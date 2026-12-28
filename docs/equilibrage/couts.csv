@@ -196,6 +196,7 @@ strata:diamond_block;Bloc de diamant;fabrication;1718,82;9 strata:diamond
 strata:diamond_chest;Coffre cerclé de diamant;trousse d'amélioration;1160,22;3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 5,32 strata:jungle_log + 3 strata:sand
 strata:diamond_furnace;Four en diamant;trousse d'amélioration;1158,23;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 3,07 strata:jungle_log + 3 strata:sand
 strata:diamond_furnace_kit;Kit de four en diamant;fabrication;586,31;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
+strata:diamond_horse_armor;Caparaçon de diamant;station;1943,69;10 strata:diamond + 2 strata:dirt + 1,17 strata:jungle_log + 8 strata:plant_fiber
 strata:diamond_ore;Minerai de diamant;aucune;;
 strata:diamond_scales;Écailles de diamant;station;96,38;0,5 strata:diamond
 strata:diamond_smoker;Fumoir en diamant;trousse d'amélioration;1170,21;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 7,07 strata:jungle_log + 3 strata:sand
@@ -253,6 +254,7 @@ strata:gold_block;Bloc d'or;fabrication;617,5;7,2 strata:gold_ore + 2,1 strata:j
 strata:gold_chest;Coffre cerclé d'or;trousse d'amélioration;571,9;4 strata:gold_ore + 4,8 strata:iron_ore + 4,82 strata:jungle_log
 strata:gold_furnace;Four en or;trousse d'amélioration;569,91;9 strata:cobblestone + 4 strata:gold_ore + 4,8 strata:iron_ore + 2,57 strata:jungle_log
 strata:gold_furnace_kit;Kit de four en or;fabrication;378,92;4 strata:gold_ore + 0,8 strata:iron_ore + 1,4 strata:jungle_log
+strata:gold_horse_armor;Caparaçon d'or;station;720;2 strata:dirt + 8 strata:gold_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
 strata:gold_ingot;Lingot d'or;station;68,39;0,8 strata:gold_ore + 0,23 strata:jungle_log
 strata:gold_nugget;Pépite d'or;fabrication;7,82;0,09 strata:gold_ore + 0,03 strata:jungle_log
 strata:gold_ore;Minerai d'or;monde;83,49;1 strata:gold_ore
@@ -298,6 +300,7 @@ strata:iron_block;Bloc de fer;fabrication;316,77;7,2 strata:iron_ore + 2,1 strat
 strata:iron_chest;Coffre cerclé de fer;trousse d'amélioration;190,99;4 strata:iron_ore + 3,42 strata:jungle_log
 strata:iron_furnace;Four en fer;trousse d'amélioration;188,99;9 strata:cobblestone + 4 strata:iron_ore + 1,17 strata:jungle_log
 strata:iron_furnace_kit;Kit de four en fer;fabrication;177,77;1 strata:cobblestone + 4 strata:iron_ore + 1,17 strata:jungle_log
+strata:iron_horse_armor;Caparaçon de fer;station;385,86;2 strata:dirt + 8 strata:iron_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
 strata:iron_ingot;Lingot de fer;station;34,97;0,8 strata:iron_ore + 0,23 strata:jungle_log
 strata:iron_nugget;Pépite de fer;fabrication;4,11;0,09 strata:iron_ore + 0,03 strata:jungle_log
 strata:iron_ore;Minerai de fer;monde;41,72;1 strata:iron_ore
@@ -552,6 +555,8 @@ strata:red_wool;Laine rouge;fabrication;20,59;6 strata:plant_fiber + 0,12 strata
 strata:ring_of_vitality;Anneau de vitalité;station;133,83;1,6 strata:copper_ore + 0,8 strata:gold_ore + 0,7 strata:jungle_log
 strata:roasted_mushroom;Champignon grillé;cuisson;54,78;1 strata:brown_mushroom + 0,17 strata:jungle_log
 strata:rope;Corde;fabrication;2,48;0,75 strata:plant_fiber
+strata:saddle;Selle;fabrication;136,91;3 strata:dirt + 1,6 strata:iron_ore + 0,47 strata:jungle_log + 19,5 strata:plant_fiber
+strata:saddlebags;Sacoches;fabrication;110,81;6 strata:dirt + 4 strata:jungle_log + 24,75 strata:plant_fiber
 strata:salt_water_bottle;Bouteille d'eau salée;remplissage;6,68;0,17 strata:jungle_log + 1 strata:sand
 strata:sand;Sable;monde;0,51;1 strata:sand
 strata:sandstone;Grès;monde;0,72;1 strata:sandstone

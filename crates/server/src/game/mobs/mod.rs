@@ -18,6 +18,8 @@ mod pets;
 mod rearing;
 mod remains;
 mod reports;
+mod strain;
+mod tack;
 mod travel;
 mod trip;
 
@@ -29,10 +31,11 @@ pub use motion::mob_movement;
 pub use pasture::Pasture;
 pub use paths::Paths;
 pub use pets::Pets;
+pub use tack::Tack;
 
 use super::Game;
 use super::minds::ticks;
-use crate::ecs::{Entity, Mob, MoveIntent, Rearing, Thoughts};
+use crate::ecs::{Entity, Mob, MoveIntent, Thoughts};
 use crate::loader::{ColumnLoader, Zone};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
@@ -61,8 +64,7 @@ impl Game {
         let species = self.rules.entity(kind)?;
         let (def, stature) = (species.mob?, species.stature()?);
         let entity = self.ecs.entities.spawn();
-        let coat = (self.rules.husbandry.livestock(kind)).and_then(|kind| kind.coat.as_ref());
-        let coat = coat.map(|coat| coat.natural(&mut self.chance(entity, 14)));
+        let rearing = self.born_wild(entity, kind);
         let sated = species.mind.as_ref().map_or(0.0, |mind| mind.sated);
         // A pack that just came is not hungry all at once.
         let sated = self.chance(entity, 15).range((0.0, sated));
@@ -83,10 +85,8 @@ impl Game {
             data: Default::default(),
             tether: None,
             rider: None,
-            rearing: Rearing {
-                coat,
-                ..Rearing::default()
-            },
+            tack: Tack::default(),
+            rearing,
             detail: Detail::Full,
             rest: None,
             dormant: false,
@@ -99,6 +99,7 @@ impl Game {
         self.ecs.effects.insert(entity, Default::default());
         self.ecs.intents.insert(entity, MoveIntent::default());
         self.ecs.thoughts.insert(entity, Thoughts::default());
+        self.fit_health(entity);
         Some(entity)
     }
 
@@ -191,6 +192,9 @@ pub(super) mod raise_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod strife_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tack_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tend_tests;

@@ -4,6 +4,6 @@ Livestock(
     eats: [Tag("strata:raw_meat")],
     young: Some((rig: Some("strata:wolf_pup"), scale: (0.5, 0.7), grows: 1200, meal: 0.1)),
     breeding: Some((ready: 30, rests: 600, within: 10, most: 12, around: 24, xp: (1, 7))),
-    taming: Some((eats: [Tag("strata:raw_meat")], meals: (3, 6), rig: Some("strata:collar"), sits: true)),
+    taming: Some((eats: [Tag("strata:raw_meat")], meals: (3, 6), rig: Some("strata:collar"), sits: true, heals: 4)),
     leashable: true,
 )

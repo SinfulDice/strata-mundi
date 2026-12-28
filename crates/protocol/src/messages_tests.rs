@@ -183,6 +183,7 @@ fn inventory_messages_survive_serialization() {
             upgrades_at: 54,
             furnace: Some(FurnaceView::default()),
             bag: Some(ItemId(5)),
+            mount: None,
             tank: Some(crate::TankView {
                 bucket: Some(ItemId(6)),
                 buckets: 3,

@@ -1,0 +1,6 @@
+// Two chests in leather, joined by a rope.
+Shaped(
+    pattern: ["LRL", "CLC", "LLL"],
+    key: {'L': Item("strata:leather"), 'R': Item("strata:rope"), 'C': Item("strata:chest")},
+    result: Result(item: "strata:saddlebags"),
+)

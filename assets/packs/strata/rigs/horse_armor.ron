@@ -1,0 +1,10 @@
+// Worn by a horse, under the saddle.
+Rig(skin: "strata:iron_horse_armor", texture_size: (128, 64), over: "strata:horse", bones: [
+    (name: "body", cubes: [
+        (from: (-5, 11, -11), size: (10, 10, 22), uv: (0, 0), inflate: 0.5),
+    ]),
+    (name: "head", cubes: [
+        (from: (-2, 14, -11), size: (4, 14, 7), uv: (64, 0), inflate: 0.5),
+        (from: (-3, 25, -13), size: (6, 6, 8), uv: (64, 21), inflate: 0.45),
+    ]),
+])

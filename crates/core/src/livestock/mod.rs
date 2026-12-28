@@ -4,11 +4,13 @@
 
 mod describe;
 mod load;
+mod strain;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests;
 
 pub(crate) use load::{LivestockSources, load_livestock};
+pub use strain::{Gifts, Hide, Hides, Traits};
 
 use crate::content::{EntityTypeId, ItemId, RigId};
 use crate::id::Identifier;
@@ -31,6 +33,8 @@ pub struct Livestock {
     pub taming: Option<Taming>,
     /// It may be led and tied (`leashes/`).
     pub leashable: bool,
+    pub hides: Option<Hides>,
+    pub traits: Option<Traits>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -110,6 +114,8 @@ pub struct Taming {
     pub rig: Option<Identifier>,
     /// Told with a right click, it stays where it is.
     pub sits: bool,
+    /// Health it gets back from a meal, once tamed.
+    pub heals: f32,
 }
 
 impl Young {

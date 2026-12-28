@@ -1,12 +1,15 @@
 //! Reading `livestock/`. A part that names nothing real is left out; the others stay.
 
-use super::{Breeding, Coat, CoatColor, Herds, Lays, Livestock, Milk, Taming, Young};
-use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, RigId};
+use super::{
+    Breeding, Coat, CoatColor, Herds, Hides, Lays, Livestock, Milk, Taming, Traits, Young,
+};
+use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, RigId, SkinId};
 use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Ranked};
 use crate::physics::TICK;
 use crate::rig::Rig;
+use crate::texture::RgbaImage;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -32,6 +35,10 @@ struct LivestockDef {
     taming: Option<TamingDef>,
     #[serde(default)]
     leashable: bool,
+    #[serde(default)]
+    hides: Option<Hides>,
+    #[serde(default)]
+    traits: Option<Traits>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -103,6 +110,8 @@ struct TamingDef {
     rig: Option<Identifier>,
     #[serde(default)]
     sits: bool,
+    #[serde(default)]
+    heals: f32,
 }
 
 fn single() -> (u16, u16) {
@@ -113,6 +122,7 @@ fn single() -> (u16, u16) {
 pub(crate) struct LivestockSources<'a> {
     pub entities: &'a Registry<EntityTypeId, EntityType>,
     pub rigs: &'a Registry<RigId, Rig>,
+    pub skins: &'a Registry<SkinId, RgbaImage>,
     pub names: &'a Names<'a>,
     pub dyes: &'a Dyes,
     pub recipes: &'a Recipes,
@@ -192,13 +202,20 @@ fn mistake(def: &LivestockDef) -> Option<String> {
         (
             def.taming.as_ref().is_none_or(|taming| {
                 let (least, most) = taming.meals;
-                least >= 1 && least <= most && !taming.eats.is_empty()
+                let heals = (0.0..=1000.0).contains(&taming.heals);
+                least >= 1 && least <= most && !taming.eats.is_empty() && heals
             }),
-            "taming: what it `eats`, meals from the least to the most, 1 at least",
+            "taming: what it `eats`, meals from the least to the most, 1 at least, heals \
+             0 or more",
         ),
     ];
+    let strain = [
+        def.hides.as_ref().and_then(Hides::mistake),
+        def.traits.as_ref().and_then(Traits::mistake),
+    ];
     let wrong = rules.into_iter().find(|(right, _)| !right);
-    wrong.map(|(_, rule)| rule.to_owned())
+    let wrong = wrong.map(|(_, rule)| rule);
+    (wrong.into_iter().chain(strain.into_iter().flatten()).next()).map(str::to_owned)
 }
 
 fn ticks(seconds: f32) -> u32 {
@@ -222,6 +239,7 @@ fn resolve(
         meals: taming.meals,
         rig: taming.rig,
         sits: taming.sits,
+        heals: taming.heals,
     });
     let mut told = |message: String| errors.push(PackError::invalid(source, message));
     let milk = def.milk.and_then(|milk| {
@@ -243,8 +261,17 @@ fn resolve(
             every: (ticks(lays.every.0), ticks(lays.every.1)),
         })
     });
+    let hides = def.hides.iter().flat_map(|hides| &hides.kinds);
+    let worn = hides.flat_map(|hide| [Some(&hide.skin), hide.young_skin.as_ref()]);
+    for skin in worn.flatten() {
+        if sources.skins.key(skin).is_none() {
+            told(format!("unknown skin `{skin}`"));
+        }
+    }
     Livestock {
         eats,
+        hides: def.hides,
+        traits: def.traits,
         lays,
         taming,
         leashable: def.leashable,

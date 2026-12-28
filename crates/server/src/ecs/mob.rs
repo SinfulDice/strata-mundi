@@ -1,5 +1,5 @@
 use super::{Entity, Rearing};
-use crate::game::{Detail, Tether};
+use crate::game::{Detail, Tack, Tether};
 use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
@@ -40,6 +40,7 @@ pub struct Mob {
     pub tether: Option<Tether>,
     /// Ridden, it goes by their inputs and not by its mind.
     pub rider: Option<Rider>,
+    pub tack: Tack,
     /// It leaves its prey alone until this age.
     pub sated_until: u32,
     pub detail: Detail,
@@ -87,6 +88,10 @@ pub struct Rider {
     pub handling: Handling,
     /// Ticks they have held the jump.
     pub charge: u8,
+    /// Ticks at full speed in a row.
+    pub gallop: u8,
+    /// It made its highest jump.
+    pub leapt: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

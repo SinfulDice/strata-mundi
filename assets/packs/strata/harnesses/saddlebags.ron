@@ -1,0 +1,6 @@
+Harness(
+    item: "strata:saddlebags",
+    place: "strata:saddlebags",
+    storage: 18,
+    worn: [Look(rig: "strata:saddlebags")],
+)

@@ -1,0 +1,21 @@
+// Won over with apples or bread. No two are the same: a foal takes after both its parents,
+// and never past the best of its kind.
+Livestock(
+    species: "strata:horse",
+    eats: [Tag("strata:fodder"), Tag("strata:horse_treats")],
+    young: Some((rig: Some("strata:foal"), scale: (0.5, 0.7), grows: 1200, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 600, within: 10, most: 12, around: 24, xp: (1, 7))),
+    taming: Some((eats: [Tag("strata:horse_treats")], meals: (3, 7), heals: 4)),
+    leashable: true,
+    hides: Some((
+        odd: 0.1,
+        kinds: [
+            (name: "strata:bay", skin: "strata:horse_bay", young_skin: Some("strata:foal_bay"), natural: 6),
+            (name: "strata:chestnut", skin: "strata:horse_chestnut", young_skin: Some("strata:foal_chestnut"), natural: 5),
+            (name: "strata:black", skin: "strata:horse_black", young_skin: Some("strata:foal_black"), natural: 3),
+            (name: "strata:grey", skin: "strata:horse_grey", young_skin: Some("strata:foal_grey"), natural: 2),
+            (name: "strata:palomino", skin: "strata:horse_palomino", young_skin: Some("strata:foal_palomino"), natural: 1),
+        ],
+    )),
+    traits: Some((speed: (0.7, 1.35), jump: (0.6, 1.35), health: (0.75, 1.5), drift: 0.12)),
+)

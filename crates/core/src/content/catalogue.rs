@@ -61,6 +61,8 @@ pub struct Content {
     pub livestock: crate::livestock::Herds,
     /// By item.
     pub leashes: crate::leash::Leashes,
+    /// What mounts wear (`harnesses/`).
+    pub harnesses: crate::harness::Harnesses,
     pub regrowths: crate::regrowth::Regrowths,
     /// The level curve and the orbs of experience (`experience.ron`).
     pub experience: crate::experience::ExperienceRules,

@@ -1,0 +1,9 @@
+BenchRecipe(
+    bench: "strata:forge",
+    ingredients: [
+        (Item("strata:gold_ingot"), 10),
+        (Item("strata:leather"), 2),
+        (Tag("strata:coals"), 1),
+    ],
+    result: Result(item: "strata:gold_horse_armor"),
+)

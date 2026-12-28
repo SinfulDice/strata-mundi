@@ -54,6 +54,7 @@ mod tests {
                 per_coal: Some(8.0),
             }),
             bag: None,
+            mount: None,
             tank: None,
         };
         let mut clock = FurnaceClock::default();

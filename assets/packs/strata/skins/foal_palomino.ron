@@ -1,0 +1,2 @@
+// The foal of the same robe.
+Recolor(base: "strata:foal_bay", swap: {"horse_bay": "horse_palomino", "horse_bay_mane": "horse_palomino_mane"})

@@ -1,4 +1,5 @@
 use super::Entity;
+use strata_core::livestock::Gifts;
 
 /// What raising a creature changes in it. Times are ages of the creature: they stand still
 /// while it sleeps in the save.
@@ -29,9 +30,18 @@ pub struct Rearing {
     pub tame: bool,
     /// Its owner told it to stay.
     pub sits: bool,
+    /// Index of its skin (`Hides::kinds`).
+    pub hide: Option<u8>,
+    pub gifts: Option<Gifts>,
+    /// What the player found out of them (`SPEED`, `JUMP`, `HEALTH`).
+    pub known: u8,
 }
 
 impl Rearing {
+    pub const SPEED: u8 = 1;
+    pub const JUMP: u8 = 2;
+    pub const HEALTH: u8 = 4;
+
     pub fn is_young(&self) -> bool {
         self.grown_at.is_some()
     }

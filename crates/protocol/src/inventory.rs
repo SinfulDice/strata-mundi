@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use strata_core::book::MAX_PAGES;
-use strata_core::content::{BlockId, EquipSlot, ItemId, RecipeId};
+use strata_core::content::{BlockId, EntityTypeId, EquipSlot, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{Area, Click, Container, ItemStack, SlotRef, SortOrder};
 
@@ -53,6 +53,8 @@ pub enum InventoryRequest {
     /// The anvil: the upgrade to put next (an index in `Upgrades::list`), or none to
     /// repair.
     ChooseUpgrade(Option<u16>),
+    /// The harness and the load of the mount under the player.
+    OpenMount,
     /// The hammer in hand breaks this area of those it unlocked (smallest first).
     ChooseArea(u8),
     /// The filter of the upgrade in slot `slot` of the open container lists `item` in
@@ -146,6 +148,17 @@ pub struct OpenedContainer {
     pub bag: Option<ItemId>,
     /// Its tank, if it has a tank upgrade (`ServerMessage::Tank` keeps it up to date).
     pub tank: Option<TankView>,
+    /// The mount whose load and harness are shown: its places are the upgrade slots.
+    pub mount: Option<MountSheet>,
+}
+
+/// What the player knows of a mount: speed in blocks per second, jump in blocks, health.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct MountSheet {
+    pub kind: EntityTypeId,
+    pub speed: Option<f32>,
+    pub jump: Option<f32>,
+    pub health: Option<f32>,
 }
 
 /// A bag's tank as its screen shows it.

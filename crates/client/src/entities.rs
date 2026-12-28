@@ -7,7 +7,7 @@ use crate::creatures::{Outfit, Puppet};
 use crate::models::{ModelKind, ModelPose};
 use glam::DVec3;
 use std::collections::HashMap;
-use strata_core::content::{Content, EntityTypeId, ItemId, RigId};
+use strata_core::content::{Content, EntityTypeId, ItemId, RigId, SkinId};
 use strata_core::physics::TICK;
 use strata_protocol::{EntityAction, EntityState, Looks, NetEntity};
 
@@ -48,6 +48,8 @@ struct ClientEntity {
 
 #[derive(Debug, Clone)]
 struct Creature {
+    /// That of its hide, instead of its model's.
+    skin: Option<SkinId>,
     /// In the packs in use.
     rig: RigId,
     puppet: Puppet,
@@ -60,6 +62,7 @@ struct Creature {
 impl Creature {
     fn new(id: NetEntity, rig: RigId) -> Self {
         Self {
+            skin: None,
             rig,
             puppet: Puppet::new(id),
             outfit: Outfit::default(),

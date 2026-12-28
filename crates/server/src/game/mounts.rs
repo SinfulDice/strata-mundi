@@ -4,18 +4,17 @@
 
 use super::Game;
 use super::seat_exit::is_open;
-use crate::ecs::{Entity, Rider};
+use crate::ecs::{Entity, Rearing, Rider};
 use crate::loader::ColumnLoader;
 use glam::{DVec2, DVec3};
-use strata_core::content::EntityTypeId;
 use strata_core::coords::BlockPos;
-use strata_core::physics::{
-    Aabb, BoxSize, Ford, HEIGHT, Handling, MountDef, Ride, Terrain, WIDTH, depth,
-};
+use strata_core::physics::{Aabb, BoxSize, Ford, HEIGHT, Handling, Ride, Terrain, WIDTH, depth};
 use strata_protocol::{MountView, ServerMessage};
 
 /// Space kept between the mount and the player getting off beside it.
 const EXIT_GAP: f64 = 0.1;
+/// Ticks at full speed that tell how fast it is.
+const GALLOPED: u8 = 40;
 /// Floors looked for beside it, from its own.
 const FLOORS: [f64; 3] = [0.0, 1.0, -1.0];
 /// Where the way off is looked at, above both ends.
@@ -35,10 +34,6 @@ impl Game {
         self.ecs.mounts.get(self.player).is_some()
     }
 
-    fn mount_def(&self, kind: EntityTypeId) -> Option<&MountDef> {
-        self.rules.entity(kind)?.mount.as_ref()
-    }
-
     /// Sits the player in `boat` (already checked to be free).
     pub(super) fn board(&mut self, boat: Entity) {
         let player = self.player;
@@ -55,7 +50,7 @@ impl Game {
         let Some(mob) = self.ecs.mobs.get(entity) else {
             return false;
         };
-        let rideable = self.mount_def(mob.kind).is_some() && !mob.rearing.is_young();
+        let rideable = self.mount_def_of(entity).is_some() && !mob.rearing.is_young();
         if !rideable || mob.rider.is_some() || self.is_riding() {
             return false;
         }
@@ -67,6 +62,10 @@ impl Game {
         let Some(handling) = self.handling_of(entity) else {
             return false;
         };
+        if !self.is_harnessed(entity) {
+            self.notice("mount-bare");
+            return false;
+        }
         if !self.has_room(loader, entity, &handling) {
             self.notice("mount-no-room");
             return false;
@@ -75,10 +74,14 @@ impl Game {
         true
     }
 
-    fn handling_of(&self, entity: Entity) -> Option<Handling> {
+    pub(super) fn handling_of(&self, entity: Entity) -> Option<Handling> {
         let (mob, body) = (self.ecs.mobs.get(entity)?, self.ecs.bodies.get(entity)?);
-        let (def, mount) = (self.rules.mob(mob.kind)?, self.mount_def(mob.kind)?);
-        Some(Handling::new(mount, def, body.stature))
+        let (def, mount) = (self.rules.mob(mob.kind)?, self.mount_def_of(entity)?);
+        let [speed, jump, _] = self.trait_factors(entity);
+        let mut handling = Handling::new(mount, def, body.stature);
+        handling.speed *= speed;
+        handling.jump *= jump;
+        Some(handling)
     }
 
     fn has_room(&self, loader: &ColumnLoader, entity: Entity, handling: &Handling) -> bool {
@@ -99,6 +102,8 @@ impl Game {
                 entity: player,
                 handling,
                 charge: 0,
+                gallop: 0,
+                leapt: false,
             });
         }
         self.sit_on(entity, Some(handling));
@@ -229,15 +234,33 @@ impl Game {
         })
     }
 
+    /// What riding teaches of a mount; its screen closes once it is gone or away.
+    pub(super) fn mounts_tick(&mut self, loader: &ColumnLoader) {
+        let shown = (self.ecs.windows.get(self.player)).and_then(|window| window.mount);
+        if shown.is_some_and(|mount| !self.mount_is_open(mount)) {
+            self.close_window(loader);
+        }
+        let mount = self.ecs.mounts.get(self.player).copied();
+        let rider = mount.and_then(|mount| Some((mount, self.ecs.mobs.get(mount)?.rider?)));
+        let Some((mount, rider)) = rider else {
+            return;
+        };
+        self.find_out(mount, Rearing::HEALTH);
+        if rider.gallop >= GALLOPED {
+            self.find_out(mount, Rearing::SPEED);
+        }
+        if rider.leapt {
+            self.find_out(mount, Rearing::JUMP);
+        }
+        self.ford(loader, mount);
+    }
+
     /// Those that do not swim with someone on their back leave them at the deep water.
-    pub(super) fn fords_tick(&mut self, loader: &ColumnLoader) {
+    fn ford(&mut self, loader: &ColumnLoader, mount: Entity) {
         let Some(ride) = self.ridden() else {
             return;
         };
-        let mount = self.ecs.mounts.get(self.player).copied();
-        let def = (mount.and_then(|mount| self.ecs.mobs.get(mount)))
-            .and_then(|mob| self.mount_def(mob.kind));
-        let throws = def.is_some_and(|def| {
+        let throws = self.mount_def_of(mount).is_some_and(|def| {
             def.water == Ford::Throws && depth(&ride.body, &self.terrain(loader)) > def.seat
         });
         if throws {

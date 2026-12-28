@@ -24,6 +24,7 @@ tag-strata-fodder = fodder
 tag-strata-pig_feed = pig feed
 tag-strata-poultry_feed = greens and berries
 tag-strata-raw_meat = raw meat
+tag-strata-horse_treats = horse treats
 tag-strata-ores = ores
 tag-strata-ammo = ammunition
 tag-strata-potions = potions

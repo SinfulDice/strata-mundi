@@ -1,0 +1,38 @@
+// A herd that keeps its distance: it leaves whoever walks up empty-handed, and comes to who
+// holds what it eats. Its owner may come as close as they like.
+Mind(
+    groups: ["strata:horses"],
+    senses: (sight: 18, cone: 280, dark: 0.4, hearing: 1.0, memory: 5),
+    grudge: 6,
+    rally: 12,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "flee": (does: Flee(whom: [Offender, Fears], distance: 14), weight: 80),
+        "court": (does: Court, weight: 60),
+        "forage": (does: Forage(range: 12), weight: 50, pause: (2, 5)),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 45),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "gather": (does: Gather(near: 5, far: 10), weight: 40),
+        "sleep": (
+            does: Sleep((wary: [Player], within: 5, senses: 0.35)),
+            weight: 35,
+            when: [Night],
+            pause: (8, 20),
+        ),
+        "spread": (does: Spread(apart: 2), weight: 30, pause: (4, 10)),
+        "graze": (
+            does: Eat(
+                blocks: {
+                    "strata:tall_grass": "strata:air",
+                    "strata:fern": "strata:air",
+                    "strata:grass_block": "strata:dirt",
+                },
+                lasts: 3,
+            ),
+            weight: 25,
+            pause: (60, 180),
+        ),
+        "stroll": (does: Wander(range: 8, home: 20), weight: 20, pause: (6, 18)),
+        "rest": (does: Rest(lasts: (4, 9), watches: [Player], within: 6), weight: 10),
+    },
+)

@@ -1,7 +1,8 @@
-// On a leash: Rope and leather make a leash; the animal follows, and may be tied to a fence.
+// On a leash: Rope and leather make a leash; the animal follows, and may be tied to a fence. It teaches the saddle.
 Advancement(
     tab: "strata:survival",
     parent: "strata:rope",
     icon: "strata:leash",
     criteria: [Obtain(Item("strata:leash"))],
+    reward: Reward(recipes: ["strata:saddle"]),
 )

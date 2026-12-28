@@ -4,6 +4,8 @@
 use super::OpenWindow;
 use crate::rules::BlockRules;
 use strata_core::cooking::FurnaceSlots;
+use strata_core::harness::MountSlots;
+use strata_core::id::Identifier;
 use strata_core::inventory::SlotPolicy;
 use strata_core::storage::{ItemFilter, StorageSlots};
 use strata_core::upgrade::SlotOwner;
@@ -13,6 +15,7 @@ use strata_core::upgrade::SlotOwner;
 pub(super) enum OpenPolicy<'a> {
     Furnace(FurnaceSlots<'a>),
     Storage(StorageSlots<'a>),
+    Mount(MountSlots<'a>),
 }
 
 impl OpenPolicy<'_> {
@@ -20,6 +23,7 @@ impl OpenPolicy<'_> {
         match self {
             Self::Furnace(policy) => policy,
             Self::Storage(policy) => policy,
+            Self::Mount(policy) => policy,
         }
     }
 }
@@ -28,7 +32,15 @@ pub(super) fn policy<'a>(
     rules: &'a BlockRules,
     window: &OpenWindow,
     filters: Vec<ItemFilter>,
+    (places, load): (&'a [Identifier], usize),
 ) -> Option<OpenPolicy<'a>> {
+    if window.mount.is_some() {
+        return Some(OpenPolicy::Mount(MountSlots {
+            harnesses: &rules.husbandry.harnesses,
+            places,
+            load,
+        }));
+    }
     let bag = window.bag.and_then(|item| rules.bags.get(item));
     if let Some(bag) = bag {
         return Some(OpenPolicy::Storage(StorageSlots {

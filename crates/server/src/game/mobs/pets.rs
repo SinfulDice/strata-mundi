@@ -62,6 +62,29 @@ impl Game {
         Meal::Eaten
     }
 
+    /// Whether a meal from its owner would make it better.
+    pub(super) fn is_hurt(&self, entity: Entity) -> bool {
+        let heals = (self.livestock_of(entity))
+            .is_some_and(|kind| (kind.taming.as_ref()).is_some_and(|taming| taming.heals > 0.0));
+        let health = self.ecs.healths.get(entity);
+        heals && self.is_tame(entity) && health.is_some_and(|health| health.current < health.max)
+    }
+
+    pub(super) fn mend(&mut self, entity: Entity, item: ItemId) -> bool {
+        let heals = (self.livestock_of(entity)).and_then(|kind| {
+            let taming = kind.taming.as_ref()?;
+            (kind.eats.contains(&item) || taming.eats.contains(&item)).then_some(taming.heals)
+        });
+        let Some(heals) = heals.filter(|_| self.is_hurt(entity)) else {
+            return false;
+        };
+        if let Some(health) = self.ecs.healths.get_mut(entity) {
+            health.heal(heals);
+        }
+        self.mob_acted(entity, EntityAction::Eat);
+        true
+    }
+
     pub(super) fn give_owner(&mut self, entity: Entity) {
         let Some(mob) = self.ecs.mobs.get_mut(entity) else {
             return;

@@ -1,0 +1,2 @@
+// The iron barding in diamond.
+Recolor(base: "strata:iron_horse_armor", swap: {"armor_iron": "armor_diamond"})

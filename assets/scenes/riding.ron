@@ -1,0 +1,14 @@
+// On the back of a horse in full harness (v0.4, milestone 6): seen from the eyes of the
+// rider (at 0, 7.34, 0) or from behind.
+(
+    fills: [
+        (from: (-24, 0, -40), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -40), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (-9, 5, -14), to: (9, 5, -14), block: "strata:oak_fence__ew"),
+    ],
+    entities: [
+        (kind: "strata:horse", position: (0.0, 5.0, 0.0), yaw: 0.0, hide: Some("strata:bay"), tame: true, harness: ["strata:saddle", "strata:iron_horse_armor", "strata:saddlebags"]),
+        (kind: "strata:horse", position: (-4.0, 5.0, -9.0), yaw: 1.4, hide: Some("strata:grey")),
+        (kind: "strata:horse", position: (3.4, 5.0, -10.0), yaw: 4.4, hide: Some("strata:palomino")),
+    ],
+)

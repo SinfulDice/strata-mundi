@@ -1,7 +1,8 @@
-// Learning the ropes: A rope placed at the top of a cliff unrolls to the bottom.
+// Learning the ropes: A rope placed at the top of a cliff unrolls to the bottom. It teaches the leash.
 Advancement(
     tab: "strata:survival",
     parent: "strata:workbench",
     icon: "strata:rope",
     criteria: [Obtain(Item("strata:rope"))],
+    reward: Reward(recipes: ["strata:leash"]),
 )

@@ -1,6 +1,11 @@
 # Orientation et utilitaires (v0.3, jalon 12).
 block-strata-rope = Corde
 item-strata-leash = Laisse
+item-strata-saddle = Selle
+item-strata-saddlebags = Sacoches
+item-strata-iron_horse_armor = Caparaçon de fer
+item-strata-gold_horse_armor = Caparaçon d'or
+item-strata-diamond_horse_armor = Caparaçon de diamant
 block-strata-folding_ladder = Échelle pliante
 block-strata-tent = Tente
 block-strata-sleeping_bag = Sac de couchage

@@ -4,7 +4,7 @@ use crate::Posture;
 use serde::{Deserialize, Serialize};
 use strata_core::content::{EntityTypeId, ItemId};
 use strata_core::coords::BlockPos;
-use strata_core::physics::{Handling, Ride};
+use strata_core::physics::{Handling, MountDef, Ride};
 
 /// An entity as the network names it: stable while it lives, never reused by another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -63,6 +63,10 @@ pub struct Looks {
     /// It has an owner.
     pub tame: bool,
     pub leash: Option<LeashView>,
+    /// Its skin (index in `Hides::kinds`).
+    pub hide: Option<u8>,
+    /// What it wears, by place.
+    pub harness: [Option<ItemId>; MountDef::PLACES],
 }
 
 /// The leash it is on, and what holds the other end.

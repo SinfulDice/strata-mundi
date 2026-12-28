@@ -28,7 +28,8 @@ impl Game {
         let served = self.dye_coat(entity, item)
             || self.shear(entity)
             || self.milk(entity, item)
-            || self.leash_mob(entity, item);
+            || self.leash_mob(entity, item)
+            || self.harness_up(entity, item);
         if served {
             return true;
         }
@@ -49,6 +50,10 @@ impl Game {
 
     /// What a click does when the item in hand is of no use to it.
     fn handle(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
+        let sneaks = (self.ecs.controls.get(self.player)).is_some_and(|control| control.sneaking);
+        if sneaks && self.open_mount(loader, entity) {
+            return true;
+        }
         self.unleash(entity) || self.climb_on(loader, entity) || self.tell_to_sit(entity)
     }
 
