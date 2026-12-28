@@ -1,0 +1,20 @@
+// Animals led and tied (v0.4, milestone 6): a cow and a lamb in hand, a pig and a sheep
+// tied to the fence of a pen closed by a gate.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (-6, 5, -9), to: (6, 5, -9), block: "strata:oak_fence__ew"),
+        (from: (-6, 5, -5), to: (6, 5, -5), block: "strata:oak_fence__ew"),
+        (from: (-6, 5, -8), to: (-6, 5, -6), block: "strata:oak_fence__ns"),
+        (from: (6, 5, -8), to: (6, 5, -6), block: "strata:oak_fence__ns"),
+        (from: (0, 5, -5), to: (0, 5, -5), block: "strata:oak_fence_gate"),
+    ],
+    entities: [
+        (kind: "strata:cow", position: (-1.6, 5.0, -2.2), yaw: 2.6, leash: Some(("strata:leash", Yours))),
+        (kind: "strata:sheep", position: (1.0, 5.0, -3.0), yaw: 3.6, coat: Some("strata:white"), young: true, scale: 0.6, leash: Some(("strata:leash", Yours))),
+        (kind: "strata:pig", position: (2.4, 5.0, -3.4), yaw: 1.9, leash: Some(("strata:leash", Post((4, 5, -5))))),
+        (kind: "strata:sheep", position: (-4.0, 5.0, -7.2), yaw: 2.4, coat: Some("strata:brown"), leash: Some(("strata:leash", Post((-3, 5, -5))))),
+        (kind: "strata:chicken", position: (2.4, 5.0, -7.0), yaw: 2.4),
+    ],
+)

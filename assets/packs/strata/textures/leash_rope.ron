@@ -1,0 +1,2 @@
+// Twisted strands, for the rope between a leash and who holds it.
+Material(ramp: "rope", pattern: Noise(cells: (8, 8), octaves: 2))

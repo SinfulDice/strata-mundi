@@ -46,11 +46,15 @@ impl Game {
             })
             .collect();
         for entity in gone {
+            self.part_with_leash(entity);
             let mob = self.ecs.mobs.get(entity);
             if mob.is_some_and(|mob| self.vanishing(mob).is_none())
                 && let Some((column, saved)) = self.saved_mob(entity)
             {
                 loader.mobs.put(column, saved);
+                if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+                    mob.tether = None;
+                }
             }
             self.remove_mob(entity);
         }
@@ -99,9 +103,11 @@ impl Game {
                 _ => 0,
             };
         }
+        let tether = self.tether_from(&saved.data);
         let rearing = (self.ecs.mobs.get(entity)).map(|mob| self.rearing_from(mob, mob.rearing));
         if let Some((mob, rearing)) = self.ecs.mobs.get_mut(entity).zip(rearing) {
             mob.rearing = rearing;
+            mob.tether = tether;
         }
         self.ecs.effects.insert(entity, saved.effects.clone());
         Some(entity)

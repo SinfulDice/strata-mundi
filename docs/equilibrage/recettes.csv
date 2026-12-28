@@ -466,6 +466,7 @@ strata:jungle_trapdoor;Trappe en bois de jungle;2;fabrication;;strata:jungle_tra
 strata:lantern;Lanterne;1;fabrication;;strata:lantern;8 strata:iron_nugget + 1 strata:torch;oui;5,07;4,28;0,71 strata:iron_ore + 0,53 strata:jungle_log
 strata:lava_bucket;Seau de lave;1;remplissage;;strata:lava_bucket;1 strata:bucket;oui;5,55;6;2,4 strata:iron_ore + 0,7 strata:jungle_log
 strata:leaping_boots;Bottes de saut;1;station;strata:forge;strata:leaping_boots;1 strata:leather_boots + 2 strata:gold_ingot + 1 strata:charcoal (ou 1 autres);oui;17,62;14;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
+strata:leash;Laisse;2;fabrication;;strata:leash;4 strata:rope + 1 strata:leather;oui;3,5;0;0,5 strata:dirt + 3,5 strata:plant_fiber
 strata:leather;Cuir;1;station;strata:tannery;strata:leather;4 strata:plant_fiber + 1 strata:mud;oui;3;0;1 strata:dirt + 4 strata:plant_fiber
 strata:leather;Cuir;1;station;strata:tannery;strata:leather_from_rabbit;4 strata:rabbit_hide;non;;;
 strata:leather_backpack;Sac à dos en cuir;1;fabrication;;strata:leather_backpack;7 strata:leather + 1 strata:wool + 1 strata:chest;oui;31;0;7 strata:dirt + 2 strata:jungle_log + 34 strata:plant_fiber

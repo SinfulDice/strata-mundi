@@ -59,6 +59,8 @@ pub struct Content {
     pub spawning: crate::spawning::Spawning,
     /// The creatures one raises (`livestock/`), and the blocks that come back (`regrowth/`).
     pub livestock: crate::livestock::Herds,
+    /// By item.
+    pub leashes: crate::leash::Leashes,
     pub regrowths: crate::regrowth::Regrowths,
     /// The level curve and the orbs of experience (`experience.ron`).
     pub experience: crate::experience::ExperienceRules,

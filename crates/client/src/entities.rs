@@ -12,6 +12,7 @@ use strata_core::physics::TICK;
 use strata_protocol::{EntityAction, EntityState, Looks, NetEntity};
 
 mod creatures;
+mod ropes;
 mod signs;
 
 pub use signs::{Shown, show_signs};

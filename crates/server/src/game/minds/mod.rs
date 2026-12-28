@@ -153,6 +153,9 @@ impl Game {
         self.count_kin(&me, &mind, &mut thoughts, rays);
         self.feel_the_sky(&me, &mind, &mut thoughts, loader);
         for channel in Channel::ALL {
+            if channel == Channel::Moves && self.is_led(entity) {
+                continue;
+            }
             let moves = thoughts.moves.as_ref();
             me.after = moves.and_then(|doing| doing.plan.whom);
             self.decide(&me, &mind, &mut thoughts, channel);
@@ -223,6 +226,17 @@ impl Game {
             self.look_at(me.entity, None);
             self.lie(me.entity, None);
             thoughts.asleep = None;
+        }
+    }
+
+    /// Its legs go where they are taken: what it was doing stops there, and it wakes.
+    pub(in crate::game) fn hold_mind(&mut self, entity: Entity) {
+        self.mob_stop(entity);
+        self.steer(entity, MoveIntent::default());
+        self.look_at(entity, None);
+        self.lie(entity, None);
+        if let Some(thoughts) = self.ecs.thoughts.get_mut(entity) {
+            (thoughts.moves, thoughts.asleep) = (None, None);
         }
     }
 

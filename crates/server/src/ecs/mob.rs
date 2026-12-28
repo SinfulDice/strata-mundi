@@ -1,5 +1,5 @@
 use super::Rearing;
-use crate::game::Detail;
+use crate::game::{Detail, Tether};
 use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
 use strata_core::content::EntityTypeId;
@@ -36,6 +36,7 @@ pub struct Mob {
     /// Kept with it in the save, whoever reads it: its owner, its name…
     pub data: SavedData,
     pub rearing: Rearing,
+    pub tether: Option<Tether>,
     /// It leaves its prey alone until this age.
     pub sated_until: u32,
     pub detail: Detail,

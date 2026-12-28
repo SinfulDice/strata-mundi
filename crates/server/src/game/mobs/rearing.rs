@@ -114,6 +114,7 @@ impl Game {
         let mut data = mob.data.clone();
         let later = |age: u32| (age > mob.age).then_some(age);
         keep_int(&mut data, "sated_until", later(mob.sated_until));
+        self.save_tether(mob, &mut data);
         let Some(kind) = self.rules.husbandry.livestock(mob.kind) else {
             return data;
         };

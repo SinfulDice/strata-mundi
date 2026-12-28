@@ -73,9 +73,9 @@ pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
 pub use entity_map::BlockEntities;
 pub use minds::Bite;
-pub use mobs::Detail;
 #[cfg(feature = "bench")]
 pub use mobs::mob_movement;
+pub use mobs::{Detail, Tether};
 pub use start_camp::CampSite;
 #[cfg(feature = "bench")]
 pub use terrain::WorldTerrain;

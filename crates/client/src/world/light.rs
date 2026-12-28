@@ -182,6 +182,16 @@ impl ClientWorld {
                 (kind, pose.into(), PackedLight::new(light.sky(), block))
             })
     }
+
+    /// The ropes of the leashes, held in `hand` or tied.
+    pub fn ropes<'a>(
+        &'a self,
+        hand: DVec3,
+        content: &'a strata_core::content::Content,
+    ) -> impl Iterator<Item = (ModelKind, ModelPlace, PackedLight)> + 'a {
+        (self.entities.ropes(hand, content))
+            .map(|(kind, place)| (kind, place, self.entity_light(place.origin)))
+    }
 }
 
 #[cfg(test)]

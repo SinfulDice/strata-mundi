@@ -45,6 +45,12 @@ impl Camera {
         Vec3::new(cos_pitch * sin_yaw, sin_pitch, -cos_pitch * cos_yaw)
     }
 
+    /// Where the right hand of who looks is, near enough.
+    pub fn hand(&self) -> DVec3 {
+        let side = self.flat_right() * 0.35 + self.flat_forward() * 0.3;
+        self.position + side.as_dvec3() - DVec3::Y * 0.55
+    }
+
     /// Horizontal forward, ignoring pitch (movement stays level when looking down).
     pub fn flat_forward(&self) -> Vec3 {
         let (sin_yaw, cos_yaw) = self.yaw.sin_cos();

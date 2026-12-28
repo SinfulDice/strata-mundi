@@ -1,0 +1,30 @@
+// A coiled rope with a leather collar at its end.
+Sprite(
+    colors: {
+        'o': ("rope", 0),
+        'r': ("rope", 1),
+        'R': ("rope", 2),
+        'W': ("rope", 3),
+        'k': ("leather", 0),
+        'l': ("leather", 1),
+        'L': ("leather", 3),
+    },
+    rows: [
+        "................",
+        ".......oooo.....",
+        "......orWWro....",
+        ".....oRo..oRo...",
+        "....oro....oro..",
+        "....oRo....oRo..",
+        "....oro....oro..",
+        ".....oRo..oRo...",
+        "......orRRoro...",
+        ".......oooorRo..",
+        ".kkkk.....oro...",
+        "kLlllk...oRo....",
+        "kl..lk.oorro....",
+        "kl..llorRro.....",
+        "kllllkoooo......",
+        ".kkkk...........",
+    ],
+)

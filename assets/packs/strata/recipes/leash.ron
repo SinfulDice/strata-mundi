@@ -1,0 +1,6 @@
+// Two ropes and a leather loop.
+Shaped(
+    pattern: [" RR", " LR", "R  "],
+    key: {'R': Item("strata:rope"), 'L': Item("strata:leather")},
+    result: Result(item: "strata:leash", count: 2),
+)

@@ -27,3 +27,4 @@ option-worn-equipment-help = Dessine sur les personnages et les créatures ce qu
 tending-shears-line = Tond : { $species }
 tending-dyes-line = Teint : { $species }
 tending-milks-line = Trait : { $species }
+tending-leads-line = Mène : { $species }

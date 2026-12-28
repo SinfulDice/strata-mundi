@@ -64,8 +64,8 @@ fn concerns(
     let raised = kind.and_then(|kind| content.livestock.get(&kind));
     let looks = world.entities.looks(entity).unwrap_or_default();
     let Some(item) = hotbar.selected().filter(|_| mob.is_some()) else {
-        // One's own is told to sit, or to come.
-        return mob.is_none() || looks.tame;
+        // One's own is told to sit, or to come; one on a leash is let go.
+        return mob.is_none() || looks.tame || looks.leash.is_some();
     };
     raised.is_some_and(|raised| {
         let coat = raised.coat.as_ref().is_some_and(|coat| {
@@ -78,8 +78,9 @@ fn concerns(
         let eats = wins && !looks.tame || raised.eats.contains(&item);
         let meal = eats && (looks.hungry || !mine);
         // One's own is told to sit whatever is in hand, short of a snack.
-        let told = looks.tame && !mine;
-        coat || meal || told || raised.milk.is_some_and(|milk| milk.takes == item)
+        let told = (looks.tame || looks.leash.is_some()) && !mine;
+        let leads = raised.leashable && content.leashes.contains_key(&item);
+        coat || meal || told || leads || raised.milk.is_some_and(|milk| milk.takes == item)
     })
 }
 

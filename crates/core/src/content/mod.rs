@@ -204,6 +204,7 @@ impl Content {
             recipes: &recipes,
         };
         let livestock = crate::livestock::load_livestock(packs, &livestock_sources, &mut errors);
+        let leashes = crate::leash::load_leashes(packs, (&names, &blocks), &textures, &mut errors);
         let regrowths = crate::regrowth::load_regrowths(packs, &blocks, &mut errors);
         let benches = crafting::load_benches(
             packs,
@@ -310,6 +311,7 @@ impl Content {
             perception,
             spawning,
             livestock,
+            leashes,
             regrowths,
             experience,
             tooltips: Default::default(),

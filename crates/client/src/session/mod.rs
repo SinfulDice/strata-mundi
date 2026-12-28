@@ -208,6 +208,7 @@ impl Session {
         if let Some(view) = self.stage.view_mut() {
             (view.world.entities).advance(f64::from(world_seconds));
         }
+        let mut hand = None;
         let (view, eyes, body, biomes, daylight, place) = match &mut self.stage {
             Stage::Empty => return,
             Stage::Title(title) => {
@@ -272,6 +273,7 @@ impl Session {
                     &self.content,
                     self.applied.graphics.held_light,
                 );
+                hand = Some(world.game.camera.hand());
                 let body = world.game.player_body();
                 let daylight = world.game.daylight();
                 let place = MusicPlace::World(world.game.dimension.clone());
@@ -286,6 +288,7 @@ impl Session {
                 )
             }
         };
+        let hand = hand.unwrap_or_else(|| eyes.hand());
         let (camera, yaw) = (eyes.position, eyes.yaw);
         let (size, graphics) = (self.surface.size(), &self.applied.graphics);
         let seen = CreatureView::new(&self.content, &eyes, size, graphics);
@@ -295,6 +298,7 @@ impl Session {
         entities.clear();
         let item_distance = self.applied.graphics.item_distance;
         entities.extend(view.world.entity_models(camera, item_distance));
+        entities.extend(view.world.ropes(hand, &self.content));
         entities.extend((view.world).shown_items(&self.content, camera, item_distance));
         let (sign_distance, sign_count) = (
             self.applied.graphics.sign_distance,

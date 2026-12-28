@@ -3,6 +3,7 @@
 use crate::Posture;
 use serde::{Deserialize, Serialize};
 use strata_core::content::{EntityTypeId, ItemId};
+use strata_core::coords::BlockPos;
 
 /// An entity as the network names it: stable while it lives, never reused by another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -52,4 +53,19 @@ pub struct Looks {
     pub hungry: bool,
     /// It has an owner.
     pub tame: bool,
+    pub leash: Option<LeashView>,
+}
+
+/// The leash it is on, and what holds the other end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LeashView {
+    pub item: ItemId,
+    pub end: LeashEnd,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LeashEnd {
+    /// The player this is told to.
+    Yours,
+    Post(BlockPos),
 }

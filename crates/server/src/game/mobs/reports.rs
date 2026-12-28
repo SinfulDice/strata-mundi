@@ -46,7 +46,9 @@ impl Game {
         }
     }
 
+    /// Whatever takes it away, its leash is not lost.
     pub(crate) fn remove_mob(&mut self, entity: Entity) {
+        self.drop_leash(entity);
         if let Some(mob) = self.ecs.mobs.get_mut(entity)
             && mob.shown.is_some()
         {
@@ -79,6 +81,7 @@ fn looks_of(mob: &Mob) -> Looks {
         coat: mob.rearing.coat.filter(|_| !mob.rearing.shorn),
         hungry: mob.rearing.takes_meals,
         tame: mob.rearing.tame,
+        leash: mob.tether.map(|tether| tether.view()),
     }
 }
 

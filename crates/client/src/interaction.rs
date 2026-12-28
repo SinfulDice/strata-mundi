@@ -232,7 +232,9 @@ impl Interaction {
     ) -> Option<WorldAction> {
         let target = self.target?;
         let id = world.block_at(target.block);
-        let usable = info.is_usable(id) || info.grills(id, held);
+        let usable = info.is_usable(id)
+            || info.grills(id, held)
+            || (world.entities).serves_as_post(target.block, id, &info.content);
         let opens = usable && input.just_pressed(Action::Use) && !input.is_held(Action::Sneak);
         if !opens {
             return None;

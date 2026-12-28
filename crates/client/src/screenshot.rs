@@ -181,6 +181,8 @@ pub fn render_image(
         position,
         view.graphics.item_distance,
     ));
+    let ropes = world.ropes(eyes.hand(), content);
+    renderer.models.entities.extend(ropes);
     renderer.load_creatures(&gpu, content, view.graphics.max_texture_size);
     let skin = view.skin.as_deref();
     renderer.creatures.set_custom_skin(&gpu, skin);

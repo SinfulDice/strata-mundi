@@ -26,6 +26,7 @@ pub mod id;
 pub mod inventory;
 pub mod knowledge;
 pub mod lang;
+pub mod leash;
 pub mod light;
 pub mod livestock;
 pub mod loadout;

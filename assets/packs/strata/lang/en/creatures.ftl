@@ -27,3 +27,4 @@ option-worn-equipment-help = Draws what characters and creatures wear on them: a
 tending-shears-line = Shears: { $species }
 tending-dyes-line = Dyes: { $species }
 tending-milks-line = Milks: { $species }
+tending-leads-line = Leads: { $species }

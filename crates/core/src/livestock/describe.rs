@@ -4,7 +4,7 @@ use super::Livestock;
 use crate::content::{Content, Item, ItemId};
 
 impl Content {
-    /// « Shears: Sheep », and so on for what is dyed or milked with it.
+    /// « Shears: Sheep », and so on for what is dyed, milked or led with it.
     pub(crate) fn tending_lines(&self, item: ItemId, entry: &Item, language: &str) -> Vec<String> {
         let shears = |raised: &Livestock| {
             let tool = entry.tool.as_ref();
@@ -14,10 +14,12 @@ impl Content {
             (raised.coat.as_ref()).is_some_and(|coat| coat.dyed_by(item).is_some())
         };
         let milks = |raised: &Livestock| raised.milk.is_some_and(|milk| milk.takes == item);
+        let leads = |raised: &Livestock| raised.leashable && self.leashes.contains_key(&item);
         [
             ("tending-shears-line", self.those(shears, language)),
             ("tending-dyes-line", self.those(dyes, language)),
             ("tending-milks-line", self.those(milks, language)),
+            ("tending-leads-line", self.those(leads, language)),
         ]
         .into_iter()
         .filter(|(_, species)| !species.is_empty())

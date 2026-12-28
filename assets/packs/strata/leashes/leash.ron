@@ -1,0 +1,9 @@
+// Distances in blocks. Which animals may be led is said in `livestock/`.
+Leash(
+    item: "strata:leash",
+    slack: 3,
+    length: 6,
+    breaks: 12,
+    ties_to: "strata:fences",
+    texture: "strata:leash_rope",
+)

@@ -1807,3 +1807,12 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 - **Le joueur garde sa règle** : il touche ce que montre son viseur, donc aussi par-dessus une clôture ou entre deux lisses. L'aligner ferait refuser au serveur un coup que l'écran annonce.
 - **`Who::Stranger`** : un joueur qui ne tend rien à manger. Le lapin fuit l'étranger et vient vers qui le nourrit.
 - Une créature soignée qui frappe le maître devient un adversaire pour ses compagnons ; seuls les animaux apprivoisés restent épargnés. Quand c'est le maître qui frappe, les animaux soignés sont épargnés comme avant.
+
+## D206 — La laisse (v0.4, jalon 6c)
+
+- **`leashes/<nom>.ron`** décrit la laisse : marche derrière le joueur au-delà de 3 blocs, tendue à 6, elle se détache à 12. `ties_to` est une étiquette d'objets : toute clôture, d'un autre pack aussi, sert de poteau. Les espèces concernées le disent dans `livestock/` (`leashable`).
+- **Un seul endroit rend la laisse** : ce qui retire une créature du monde la fait tomber sur place. Tuée, mangée ou effacée, rien ne se perd ni ne se double. Tenue par le joueur quand la colonne se décharge, elle revient dans son inventaire. Prise à une main en créatif, elle ne laisse rien.
+- **L'animal marche avec la recherche de chemin habituelle** ; au-delà de la longueur, la laisse tire son corps avec la physique du jeu, donc jamais à travers un mur. Mené, il ne pense plus à ses jambes : il se lève, se réveille et ne broute plus.
+- **Un clic droit sur une clôture** attache tous les animaux tenus ; un autre les reprend en main. Sur l'animal, main vide, il est lâché et la laisse revient. Un geste utile (nourrir, tondre, traire) passe avant.
+- La corde est faite de dix petits bâtons par animal, dans le rendu des entités : pas de réglage, le coût est celui d'un objet au sol.
+- **Le portillon fait un enclos correct** : fermé, il retient une vache et une poule, même tirée par sa laisse ; ouvert, la vache en sort (test).

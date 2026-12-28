@@ -1,4 +1,5 @@
-//! What the hand of the player does to a creature: dyeing, shearing, milking, feeding.
+//! What the hand of the player does to a creature: dyeing, shearing, milking, feeding,
+//! leading.
 //! Nothing is used up by what is refused.
 
 use super::{Game, births::Meal};
@@ -17,20 +18,29 @@ impl Game {
             .mob_box(entity)
             .is_some_and(|space| self.reaches(&space));
         let held = self.held_item();
-        if !(alive && near) || held.is_none() && !self.is_tame(entity) || !self.take_action() {
+        if !(alive && near) || held.is_none() && !self.heeds_hand(entity) || !self.take_action() {
             return false;
         }
         let Some(item) = held else {
-            return self.tell_to_sit(entity);
+            return self.unleash(entity) || self.tell_to_sit(entity);
         };
-        if self.dye_coat(entity, item) || self.shear(entity) || self.milk(entity, item) {
+        let served = self.dye_coat(entity, item)
+            || self.shear(entity)
+            || self.milk(entity, item)
+            || self.leash_mob(entity, item);
+        if served {
             return true;
         }
         match self.hand_feed(entity, item) {
             Meal::Eaten => true,
             Meal::Crowded => false,
-            Meal::Refused => self.tell_to_sit(entity),
+            Meal::Refused => self.unleash(entity) || self.tell_to_sit(entity),
         }
+    }
+
+    /// Whether an empty hand means something to it.
+    fn heeds_hand(&self, entity: Entity) -> bool {
+        self.is_tame(entity) || self.tether(entity).is_some()
     }
 
     fn dye_coat(&mut self, entity: Entity, item: ItemId) -> bool {

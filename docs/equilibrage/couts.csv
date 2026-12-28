@@ -327,6 +327,7 @@ strata:lava_bucket;Seau de lave;remplissage;108,92;2,4 strata:iron_ore + 0,7 str
 strata:lavender;Lavande;monde;44,7;1 strata:lavender
 strata:leaf_note;Note à la feuille;camp de départ;;
 strata:leaping_boots;Bottes de saut;station;203;4 strata:dirt + 1,6 strata:gold_ore + 1,63 strata:jungle_log + 16 strata:plant_fiber
+strata:leash;Laisse;fabrication;12,99;0,5 strata:dirt + 3,5 strata:plant_fiber
 strata:leather;Cuir;station;14,06;1 strata:dirt + 4 strata:plant_fiber
 strata:leather_backpack;Sac à dos en cuir;fabrication;129,23;7 strata:dirt + 2 strata:jungle_log + 34 strata:plant_fiber
 strata:leather_boots;Bottes en cuir;station;58,23;4 strata:dirt + 16 strata:plant_fiber

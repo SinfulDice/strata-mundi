@@ -27,3 +27,4 @@ option-worn-equipment-help = SEE WUT EVRY1 IZ WEARIN: ARMUR, BAG, CAPE. NOPE = L
 tending-shears-line = SNIPZ: { $species }
 tending-dyes-line = PAINTZ: { $species }
 tending-milks-line = MILKZ: { $species }
+tending-leads-line = WALKZ: { $species }

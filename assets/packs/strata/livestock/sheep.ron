@@ -28,4 +28,5 @@ Livestock(
             "strata:yellow": (gives: "strata:yellow_wool"),
         },
     )),
+    leashable: true,
 )

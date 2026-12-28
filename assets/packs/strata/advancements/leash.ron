@@ -1,0 +1,7 @@
+// On a leash: Rope and leather make a leash; the animal follows, and may be tied to a fence.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:rope",
+    icon: "strata:leash",
+    criteria: [Obtain(Item("strata:leash"))],
+)

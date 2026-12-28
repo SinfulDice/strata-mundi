@@ -2,6 +2,7 @@
 //! turned and moved around the camera every frame.
 
 mod held;
+mod rope;
 
 use bytemuck::{Pod, Zeroable};
 use glam::{Affine3A, DVec3, Quat, Vec2, Vec3};
@@ -100,6 +101,8 @@ pub enum ModelKind {
     Shown(ItemId),
     Potted(ItemId),
     Held(ItemId),
+    /// A stretch of the rope of a leash, one block long towards -Z.
+    Rope(ItemId),
 }
 
 /// Items on shelves are a little larger than those on the ground.
@@ -116,6 +119,7 @@ pub struct ModelLibrary {
     potted: BTreeMap<ItemId, ModelMesh>,
     /// Those held so far: pictures take a while to cut out.
     held: HashMap<ItemId, ModelMesh>,
+    ropes: BTreeMap<ItemId, ModelMesh>,
 }
 
 impl ModelLibrary {
@@ -147,6 +151,7 @@ impl ModelLibrary {
             items,
             potted,
             held: HashMap::new(),
+            ropes: rope::rope_meshes(content),
         }
     }
 
@@ -163,6 +168,7 @@ impl ModelLibrary {
             ModelKind::Entity(kind) => self.meshes.get(usize::from(kind.0)),
             ModelKind::Potted(item) => self.potted.get(&item),
             ModelKind::Held(item) => self.held.get(&item),
+            ModelKind::Rope(item) => self.ropes.get(&item),
             ModelKind::Item(item) | ModelKind::Shown(item) => self.items.get(usize::from(item.0)),
         }
     }

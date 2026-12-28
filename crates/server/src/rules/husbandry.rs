@@ -1,7 +1,9 @@
 //! What creatures give, eat and become, and the land that grows green again.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use strata_core::content::{Content, EntityTypeId, ItemId, LootTable};
+use strata_core::leash::Leashes;
 use strata_core::livestock::{Herds, Livestock};
 use strata_core::regrowth::Regrowths;
 
@@ -12,6 +14,7 @@ pub struct Husbandry {
     /// What some creature eats.
     pub foods: BTreeSet<ItemId>,
     pub regrowths: Regrowths,
+    pub leashes: Arc<Leashes>,
 }
 
 impl Husbandry {
@@ -25,6 +28,7 @@ impl Husbandry {
             loot: loot
                 .filter_map(|(kind, _, _)| Some((kind, content.entity_loot(kind)?.clone())))
                 .collect(),
+            leashes: Arc::new(content.leashes.clone()),
             regrowths: content.regrowths.clone(),
             herds,
         }

@@ -9,6 +9,7 @@ mod crowd;
 mod debug;
 mod detail;
 mod keeping;
+mod leash;
 mod life;
 mod motion;
 mod pasture;
@@ -23,6 +24,7 @@ mod trip;
 pub(in crate::game) use births::Meal;
 pub use debug::Watch;
 pub use detail::Detail;
+pub use leash::Tether;
 pub use motion::mob_movement;
 pub use pasture::Pasture;
 pub use paths::Paths;
@@ -79,6 +81,7 @@ impl Game {
             posture: Posture::Standing,
             struck: None,
             data: Default::default(),
+            tether: None,
             rearing: Rearing {
                 coat,
                 ..Rearing::default()
@@ -138,6 +141,7 @@ impl Game {
         self.put_mobs_away(loader);
         self.settle_details();
         self.minds_tick(loader);
+        self.leash_tick(loader);
         let mut changes = self.travel_tick(loader);
         self.bites_tick(loader, &mut changes);
         self.pasture_tick(loader, &mut changes);
@@ -174,6 +178,9 @@ fn zone_around(space: &Aabb) -> Zone {
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod land_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod leash_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod pet_tests;

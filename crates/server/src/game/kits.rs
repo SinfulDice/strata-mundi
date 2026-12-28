@@ -25,7 +25,8 @@ impl Game {
         if let Some(changes) = self.use_form(loader, pos, at) {
             return changes;
         }
-        if self.use_bed(loader, pos)
+        if self.use_post(loader, pos)
+            || self.use_bed(loader, pos)
             || self.use_sleeping_spot(loader, pos)
             || self.use_grill(loader, pos)
         {

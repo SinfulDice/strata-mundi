@@ -30,6 +30,8 @@ struct LivestockDef {
     lays: Option<LaysDef>,
     #[serde(default)]
     taming: Option<TamingDef>,
+    #[serde(default)]
+    leashable: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -242,6 +244,7 @@ fn resolve(
         eats,
         lays,
         taming,
+        leashable: def.leashable,
         young: def.young.map(|young| Young {
             rig: (young.rig).and_then(|rig| {
                 let found = sources.rigs.key(&rig);

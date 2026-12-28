@@ -29,6 +29,8 @@ pub struct Livestock {
     pub milk: Option<Milk>,
     pub lays: Option<Lays>,
     pub taming: Option<Taming>,
+    /// It may be led and tied (`leashes/`).
+    pub leashable: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
