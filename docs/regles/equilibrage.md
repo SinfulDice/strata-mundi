@@ -623,6 +623,20 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Vie, course | 4, 3,8 blocs/s | 3, 5,2 blocs/s | 16, 5,6 blocs/s |
 | Particularité | un œuf toutes les 5 à 10 min ; tombe à 2,5 blocs/s sans blessure | bonds de 0,35 bloc | morsure 4 (3 sur une proie), une par seconde ; apprivoisé en 3 à 6 repas |
 
+| Cheval | Valeur |
+|---|---|
+| Apprivoisé | en 3 à 7 pommes, pommes cuites ou pains ; ensuite, chacun rend 4 de vie |
+| Galop (don de 0 à 1) | 7 à 13,5 blocs/s, trot à la moitié (joueur qui court : 5,6) |
+| Saut chargé en 0,9 s | 1,3 à 3 blocs |
+| Vie | 15 à 30 |
+| Hérité | entre les deux parents, à 0,12 près, dans les bornes |
+| Croissance, repos | 20 min, 10 min ; 12 à la ronde au plus |
+| Sacoches | 18 cases |
+| Armure | fer 10, or 12, diamant 16 (comme celle d'un joueur), sans usure |
+| Apparition | troupeaux de 2 à 4, plaines, prairie fleurie, savane |
+
+Mesuré avec le cheval (`census 3 6 40`, 8 mondes, réglage DS) : 10,9 monstres au troisième jour, contre 10,6 sans lui. Sa part reste faible, 0,4 à 0,6 cheval autour d'un joueur immobile : il faut parcourir les plaines.
+
 **Faim du loup** : une prise rassasie toute la meute 20 min (un jour). La proie est mangée sur place, sans butin. Simulé avec `cargo run --release -p strata-server --example census 5 8` (8 mondes, 5 jours, joueur immobile) : 15,1 animaux au départ, 14,7 au cinquième jour, avec 2,4 loups. Même toujours affamés, ils n'en prendraient guère plus (13,9 au cinquième jour) : les proies fuient et les meutes sont loin.
 
 Les plumes n'ont pas encore d'usage : elles attendent les flèches.

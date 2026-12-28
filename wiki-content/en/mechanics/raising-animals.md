@@ -1,6 +1,6 @@
 ## Principle
 
-Cows, sheep, pigs, chickens and rabbits can be fed, have young, and give food, clothing and drink. A wolf can become a companion. Everything is done with the **use** button and the item in hand, on a keyboard or a gamepad alike.
+Cows, sheep, pigs, chickens and rabbits can be fed, have young, and give food, clothing and drink. A wolf can become a companion, a horse a mount. Everything is done with the **use** button and the item in hand, on a keyboard or a gamepad alike.
 
 ## Feeding
 
@@ -36,6 +36,20 @@ An adult chicken **lays** by itself, every five to ten minutes. The egg drops at
 Wolves live in small packs, in the woods and the cold. They leave the player alone unless one of them is hit: then the whole pack answers. When hungry they hunt sheep, rabbits and chickens, about one catch a day for the pack; a fence keeps a farm safe.
 
 A few pieces of **raw meat** from the hand (three to six) tame one: it wears a collar, follows its owner, bites whoever hits them and whoever they hit, and never disappears. The **use** button makes it sit, then come again. Two tame wolves that are fed have a tame pup.
+
+## Horse
+
+Horses live in small herds on plains, flower meadows and savannas. Three to seven **apples** or loaves of **bread** tame one; after that, the same food heals it.
+
+- With a **saddle** in hand, the **use** button puts it on. The same button climbs on, **sneaking** gets off.
+- **Sprinting** starts the gallop. Holding the **jump** button charges a higher jump.
+- **Saddlebags** add 18 slots, **horse armour** protects it. The inventory opened in the saddle shows it all; on foot, sneak and use the horse.
+
+Each horse has its own speed, jump and health: riding it tells them. A foal takes after both its parents. In deep water, the horse swims with its rider. If it dies, it leaves all it wore.
+
+## Leash and pens
+
+A **leash** is made of rope and leather. Used on an animal, it makes it follow; used on a **fence**, it ties it there. Too far away (12 blocks), it comes loose and drops to the ground. A **fence gate** closes the pen.
 
 ## Fish
 

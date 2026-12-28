@@ -1830,3 +1830,13 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 ## D208 — Sons gardés sur 16 bits (v0.4, jalon 6c)
 
 La banque garde ses échantillons sur 16 bits (`audio/samples.rs`) au lieu de 32 : environ 12 Mo au lieu de 24. Le mélange se fait toujours en flottant ; le bruit ajouté est à 90 dB sous le son le plus fort, donc inaudible. Le test de taille descend à 16 Mo.
+
+## D209 — Le cheval (v0.4, jalon 6c)
+
+- **Trois parties de `livestock/`, sans code propre au cheval** : `hides` (robes, avec la peau du petit), `traits` (ce qui varie d'un animal à l'autre) et `heals` dans `taming` (l'aliment d'apprivoisement soigne aussi, loup compris).
+- **Héritage borné** : chaque don vaut de 0 à 1 et choisit un point entre les deux bornes de l'espèce. Un petit tire chaque don entre ceux de ses parents, à 0,12 près, puis dans les bornes. Une lignée progresse, mais ne dépasse jamais le meilleur cheval possible.
+- **Les statistiques se découvrent en montant** : la vie dès la mise en selle, le saut après un saut bien chargé, la vitesse après un moment de galop. L'écran du harnais montre « ? » avant ; tout est connu en créatif. Ce savoir est écrit sur l'animal.
+- **`harnesses/<nom>.ron`** dit où va une pièce, ce qu'elle protège, ce qu'elle contient et ce qu'elle montre. L'espèce dit ses places (quatre au plus) et ce qu'il lui faut pour porter un cavalier (`needs`).
+- **La charge appartient à l'animal, pas aux sacoches** : les retirer rend leur contenu au joueur, ou au sol. Une seule sortie fait tomber harnais et charge quand l'animal meurt ou est effacé ; un déchargement les sauvegarde.
+- **Ouvrir le harnais** : touche d'inventaire en selle, ou accroupi avec un clic droit sur un animal apprivoisé.
+- **La selle demande cuir, corde, laine et deux lingots de fer.** L'armure se fait à la forge ; elle protège comme celle d'un joueur (fer 10, or 12, diamant 16) et ne s'use pas.

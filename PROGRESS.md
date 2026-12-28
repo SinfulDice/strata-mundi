@@ -46,11 +46,12 @@
 - [ ] J6 — Animaux
   - [x] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
   - [x] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
-  - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
+  - [x] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
     - [x] Laisse et enclos (D206)
     - [x] Montures génériques décrites en pack (D207)
-    - [ ] Cheval : modèle, apprivoisement, selle, sacoches, armure, statistiques héritées, saut chargé, apparition
-  - [ ] J6d — Corrections des revues de J6
+    - [x] Cheval : modèle, apprivoisement, selle, sacoches, armure, statistiques héritées, saut chargé, apparition (D209)
+    - [ ] Revue de J6c
+  - [x] J6d — Corrections des revues de J6 (J6a et J6b ; à rouvrir après la revue de J6c)
     - Revue de J6a : les 10 points sont corrigés (D199).
     - Revue de J6b : les 7 points sont corrigés (D205).
 - [ ] J7 — Familiers combattants
@@ -102,9 +103,8 @@ Aucun.
 - **Captures d'apparition (J5a)** : `screenshots/spawn-*`, prises dans une vraie partie (Xvfb, `--bench-scene` avec une scène temporaire, graine 7). Celles en ultra ont une distance de vue de 6 au lieu de 16. À 16, la scène démarre aussi, mais après 6 à 9 minutes de rendu logiciel : aucun blocage, 6 800 sections maillées une à une. La caméra d'attente était sous le monde, donc en profil DS le sol n'était pas maillé avant le début de la mesure : corrigé (D186), les rapports DS d'avant et d'après ne se comparent pas au début de la scène. Les créatures comptent désormais dans les mesures de `--bench-scene`.
 - **Nuits dangereuses (J5b, D188 à D190)** : refuges dans `game/spawning/homes.rs` et `refuge.ron`, obscurité dans `sky/dark_night.rs`. `cargo run --release -p strata-server --example nights [nuits] [limite,secondes,créatures,part]…` simule des nuits et compare des réglages sur les mêmes mondes (20 s par ligne de 48 nuits) : à relancer dès que les monstres, les armes ou l'armure changent (J8, J11). À juger en jeu par l'utilisateur : obscurité sur un vrai écran, danger ressenti. Une nouvelle catégorie de blocs de construction s'ajoute à `refuge.ron`.
 - **Faune (J6b, D200 à D203)** : poule, lapin, loup, truite, sardine. Faim dans `game/minds/prey.rs`, maître et adversaire dans `game/mobs/pets.rs`. Tests : `mobs/{wild,pet}_tests.rs`. `cargo run --release -p strata-server --example census [jours] [vue] [créatures] [satiété]` compte les espèces jour après jour : à relancer après chaque espèce. La version release embarque les packs : recompiler `strata-app` avant une capture.
-- **Pour J6c** : soigner passe par `tend_mob` (`game/mobs/care.rs`) ; y brancher selle et laisse, et compléter `concerns` (`client/src/interaction/entity.rs`), sinon le clic n'est pas envoyé. Les statistiques héritées vont à la naissance, dans `game/mobs/births.rs`. Un animal soigné reçoit `strata:persistent`.
 - **Reporté de J6a** : onglet de progrès « Créatures » (J13) ; créatures vaincues non comptées dans les statistiques ; un petit ne grandit pas dans une colonne déchargée.
-- **Pour J6c (chevaux)** : `taming` sert aussi au cheval (aliment, jauge, `rig` porté), mais un clic droit fait asseoir tout apprivoisé (`tell_to_sit`) : monter devra passer avant, et `sits` devenir une option de `taming`. Un petit apprivoisé n'a pas de collier (`rig` ne va qu'au modèle de l'adulte). Banque de sons pleine à 24 Mo : passer les échantillons en 16 bits avant d'en ajouter (D203).
+- **Laisse, montures, cheval (J6c, D206 à D209)** : modes d'emploi dans `docs/explications/{elevage,montures}.md`. Laisse dans `game/mobs/leash.rs`, monter et descendre dans `game/mounts.rs`, harnais et charge dans `game/mobs/tack.rs`, robes et dons dans `game/mobs/strain.rs`. Toute fin de chevauchée passe par `leave_mount`, toute disparition d'une créature par `remove_mob`. Captures : `--scene horses`, `--scene riding --pose riding`, `--slots-menu mount --lay …`. Pour la v0.8 et la v0.9 : `mount` ne connaît que la marche et la nage, le vol reste à ajouter dans `step_ride`. Un poulain ne porte pas de harnais.
 - **Pour J7** : `Game::owner_of`, `is_tame` et `note_foe` (`game/mobs/pets.rs`), `Who::Owner` et `Who::Foe`, conditions `Tame` et `Wild`, `Rearing::sits` (seul ordre pour l'instant). À faire : autres ordres, rôles, équipement, téléportation d'un compagnon perdu, mort du compagnon. Un apprivoisé laissé loin reste dans sa colonne. En multijoueur, `owner_of` devra lire le nom.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil. Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).

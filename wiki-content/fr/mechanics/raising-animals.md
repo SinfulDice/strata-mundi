@@ -1,6 +1,6 @@
 ## Principe
 
-Vaches, moutons, cochons, poules et lapins se nourrissent, ont des petits et donnent de quoi manger, s'habiller et boire. Un loup peut devenir un compagnon. Tout se fait avec le bouton **utiliser**, l'objet en main, au clavier comme à la manette.
+Vaches, moutons, cochons, poules et lapins se nourrissent, ont des petits et donnent de quoi manger, s'habiller et boire. Un loup peut devenir un compagnon, un cheval une monture. Tout se fait avec le bouton **utiliser**, l'objet en main, au clavier comme à la manette.
 
 ## Nourrir
 
@@ -36,6 +36,20 @@ Une poule adulte **pond** toute seule, toutes les cinq à dix minutes. L'œuf to
 Les loups vivent en petites meutes dans les forêts et le froid. Ils laissent le joueur tranquille, sauf si on frappe l'un d'eux : toute la meute répond. Affamés, ils chassent moutons, lapins et poules, une prise par jour environ pour la meute ; une clôture protège un élevage.
 
 Quelques morceaux de **viande crue** donnés à la main (trois à six) l'apprivoisent : il porte un collier, suit son maître, mord qui le frappe et qui il frappe, et ne disparaît jamais. Le bouton **utiliser** le fait asseoir, puis revenir. Deux loups apprivoisés nourris ont un louveteau apprivoisé.
+
+## Cheval
+
+Les chevaux vivent en petits troupeaux dans les plaines, les prairies fleuries et la savane. Trois à sept **pommes** ou **pains** en apprivoisent un ; ensuite, ces aliments le soignent.
+
+- Une **selle** en main, le bouton **utiliser** la lui met. Le même bouton fait monter, **s'accroupir** fait descendre.
+- **Courir** lance le galop. Garder le bouton de **saut** enfoncé charge un saut plus haut.
+- Les **sacoches** ajoutent 18 cases, l'**armure de cheval** le protège. L'inventaire ouvert en selle montre le tout ; à pied, il faut s'accroupir et utiliser le cheval.
+
+Chaque cheval a sa vitesse, son saut et sa vie : on les découvre en le montant. Un poulain tient de ses deux parents. En eau profonde, le cheval nage avec son cavalier. S'il meurt, il laisse tout ce qu'il portait.
+
+## Laisse et enclos
+
+Une **laisse** se fabrique avec de la corde et du cuir. Utilisée sur un animal, elle le fait suivre ; utilisée sur une **clôture**, elle l'y attache. Trop loin (12 blocs), elle se détache et tombe au sol. Un **portillon** ferme l'enclos.
 
 ## Poissons
 

@@ -18,7 +18,10 @@ Un joueur tend une fougère à deux vaches : des cœurs, un veau, et vingt minut
 | `coat` | une toison : outil, quantité, couleurs naturelles et teintures |
 | `milk` | un récipient pris, un autre rendu, un délai |
 | `lays` | un objet laissé à ses pieds de temps en temps |
-| `taming` | ce qui l'apprivoise, en combien de repas, un collier |
+| `taming` | ce qui l'apprivoise, en combien de repas, un collier, s'il s'assoit (`sits`), ce que l'aliment soigne (`heals`) |
+| `leashable` | elle accepte une laisse |
+| `hides` | ses robes : nom, peau de l'adulte et du petit, fréquence |
+| `traits` | bornes de vitesse, de saut et de vie propres à chaque animal |
 
 Une chèvre laitière à toison ne demande donc aucun code.
 
@@ -64,6 +67,28 @@ Quand le maître reçoit ou donne un coup, `note_foe` retient l'adversaire dix s
 
 ![Poules, lapins, loups et poissons](../../screenshots/wildlife-ultra.png)
 
+### La laisse
+
+`leashes/` décrit la corde. Tenu, l'animal marche derrière le joueur ; un clic droit sur une clôture l'y attache. Au-delà de 6 blocs la corde tire, à 12 elle se détache et tombe au sol. Un animal tiré reste soumis à la physique : il ne traverse jamais un mur.
+
+### Robes et dons du cheval
+
+Chaque cheval naît avec trois **dons** entre 0 et 1. Un don choisit un point entre les bornes de l'espèce : 0 donne le plus lent, 1 le plus rapide.
+
+```mermaid
+graph LR
+    A[Don du père] --> T[Un point au hasard<br>entre les deux]
+    B[Don de la mère] --> T
+    T --> E[Écart d'au plus 0,12]
+    E --> L[Ramené entre 0 et 1]
+```
+
+Croiser les meilleurs fait progresser la lignée, sans jamais dépasser les bornes. La robe vient d'un parent, sauf une fois sur dix où elle est tirée au hasard.
+
+Le joueur ne lit ces valeurs qu'après les avoir essayées en selle.
+
+![Robes, poulain et harnais](../../screenshots/horses-ultra.png)
+
 ### Le butin
 
 `loot_tables/<nom>.ron`, comme pour les blocs, avec trois conditions de plus : `Young`, `OnFire` et l'entrée `Coat()`. Un autre pack peut remplacer la table.
@@ -83,7 +108,7 @@ Un clic droit ne va à l'animal que si l'objet tenu le concerne. Sinon l'objet s
 ## Où regarder dans le code
 
 - `crates/core/src/livestock/` : format et couleurs. `crates/core/src/regrowth.rs` : repousse.
-- `crates/server/src/rules/husbandry.rs` et `game/mobs/{care,births,rearing,pasture,remains,pets}.rs` : soins, naissances, croissance et ponte, herbe, butin, apprivoisement.
+- `crates/server/src/rules/husbandry.rs` et `game/mobs/{care,births,rearing,pasture,remains,pets}.rs` : soins, naissances, croissance et ponte, herbe, butin, apprivoisement. `strain.rs` : robes et dons. `leash.rs` : laisse.
 - `crates/client/src/entities/signs.rs` : sons et particules.
 
 <details><summary>Côté Rust</summary>

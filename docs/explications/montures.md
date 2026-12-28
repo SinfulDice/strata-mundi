@@ -13,6 +13,9 @@ Dans `entities/<nom>.ron`, à côté de `mob` :
 | `aside` | part de la vitesse de côté et en arrière |
 | `charge` | secondes pour charger le saut le plus haut |
 | `step` | hauteur franchie sans sauter |
+| `speed`, `jump` | vitesse au galop et hauteur du saut une fois montée ; sans `speed`, celle de l'espèce |
+| `places` | où va le harnais (quatre au plus) |
+| `needs` | la place à remplir pour porter un cavalier, comme la selle |
 | `water` | `Swims` : elle nage avec son cavalier ; `Throws` : elle le quitte en eau profonde |
 
 ## Qui fait quoi
@@ -28,8 +31,26 @@ Pendant ce temps l'esprit de la créature attend : elle ne broute plus et ne fui
 
 S'accroupir fait descendre. Le serveur cherche un sol libre, sans danger, à droite, à gauche, derrière puis devant, à la même hauteur ou à un bloc près. S'il n'y en a pas, le joueur reste où se tient la monture : la place y est toujours, car les deux partagent une seule boîte de collision.
 
+## Le harnais
+
+`harnesses/<nom>.ron` transforme un objet en pièce de harnais :
+
+| Champ | Sens |
+|---|---|
+| `item`, `place` | l'objet, et la place qu'il prend |
+| `protection` | points d'armure, comptés comme ceux d'un joueur |
+| `storage` | cases ajoutées à la monture |
+| `worn` | modèles posés sur elle |
+
+Un clic droit pose la pièce tenue. L'écran du harnais s'ouvre avec la touche d'inventaire en selle, ou accroupi avec un clic droit. Il montre la charge, les places et ce que l'on sait de l'animal.
+
+La charge est rangée **sur l'animal**. Quand il meurt, tout tombe une seule fois ; quand on retire les sacoches, leur contenu revient au joueur.
+
+![Un cheval harnaché et son cavalier](../../screenshots/riding-behind-ultra.png)
+
 ## Où regarder dans le code
 
 - `crates/core/src/physics/ride.rs` : format, conduite, déplacement.
 - `crates/server/src/game/mounts.rs` : monter, descendre, sauvegarde. `crates/server/src/systems/steed.rs` : déplacement à chaque tick.
+- `crates/core/src/harness.rs` et `crates/server/src/game/mobs/tack.rs` : harnais et charge.
 - `crates/client/src/player.rs` : prédiction. `crates/client/src/gameplay/seat.rs` : ce que l'on chevauche.
