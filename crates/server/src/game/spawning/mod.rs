@@ -16,13 +16,14 @@ use super::Game;
 use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::{Entity, Mob};
 use crate::loader::ColumnLoader;
-use glam::DVec3;
+use glam::{DVec3, IVec3};
 use place::{No, Want};
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use roof::Plan;
+use std::collections::{HashMap, VecDeque};
 use strata_core::content::EntityTypeId;
-use strata_core::coords::{BlockPos, ColumnPos};
+use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_core::rng::Rng;
-use strata_core::spawning::SpawnRule;
+use strata_core::spawning::{SpawnCategory, SpawnRule};
 use strata_protocol::{GameMode, MAX_CREATURE_LIMIT};
 
 /// Spots looked at in a tick, each going down through some blocks, and lights.
@@ -73,10 +74,9 @@ pub struct Population {
     /// packs say).
     danger: f32,
     homes: homes::Homes,
-    /// Categories whose last wave found no place: they try again every second.
-    due: BTreeSet<usize>,
-    /// How many of each category are too many across a roof from the player.
-    surplus: Vec<u32>,
+    /// The tick of the next wave of each category.
+    next: HashMap<usize, u64>,
+    roof: roof::Roof,
     /// New land that may get its group, looked at in turn, and the tick each came.
     unsettled: VecDeque<ColumnPos>,
     came: HashMap<ColumnPos, u64>,
@@ -92,8 +92,8 @@ impl Default for Population {
             most: MAX_CREATURE_LIMIT,
             danger: 1.0,
             homes: homes::Homes::default(),
-            due: BTreeSet::new(),
-            surplus: Vec::new(),
+            next: HashMap::new(),
+            roof: roof::Roof::default(),
             unsettled: VecDeque::new(),
             came: HashMap::new(),
             #[cfg(any(test, feature = "bench"))]
@@ -158,37 +158,59 @@ impl Game {
             let every = category.every / self.wildest_share(index).max(1.0);
             let period = (every * TICKS_PER_SECOND as f32).round() as u64;
             // Each category has its own tick.
-            let turn = self.tick.wrapping_add(index as u64 * 7);
-            let again = turn.is_multiple_of(TICKS_PER_SECOND.into())
-                && self.population.due.contains(&index);
-            if period == 0 || !(again || turn.is_multiple_of(period)) {
+            let first = index as u64 * 7;
+            let next = self.population.next.get(&index).copied().unwrap_or(first);
+            if period == 0 || self.tick < next {
                 continue;
             }
-            self.population.due.remove(&index);
-            if !self.may_appear(index) {
-                continue;
-            }
-            let ceiling = category.refill.unwrap_or(u32::MAX);
-            let room = self
-                .room_for(index)
-                .min(ceiling.saturating_sub(self.count_of(index)));
-            if room == 0 {
-                continue;
-            }
-            match self.wave(index, room, loader, &mut budget) {
-                Ok(group) => {
-                    self.appear(&group, index as u64);
-                }
-                // Lights and buildings kept them away: that was their turn.
-                Err(No::Refuge) => {}
+            let again = match self.call(index, category, loader, &mut budget) {
                 // The rare dark places of a day, among them those built for it, are found
                 // in the end.
-                Err(_) if category.monsters => {
-                    self.population.due.insert(index);
+                Err(No::Never | No::NotNow | No::Spent) if category.monsters => {
+                    period.min(TICKS_PER_SECOND.into())
                 }
-                Err(_) => {}
-            }
+                // Lights and buildings kept them away: that was their turn.
+                Ok(()) | Err(_) => period,
+            };
+            self.population.next.insert(index, self.tick + again);
         }
+    }
+
+    /// The turn of a category: a group comes, if there is room for it and a place.
+    fn call(
+        &mut self,
+        index: usize,
+        category: &SpawnCategory,
+        loader: &ColumnLoader,
+        budget: &mut Budget,
+    ) -> Result<(), No> {
+        if !self.may_appear(index) {
+            return Ok(());
+        }
+        let ceiling = category.refill.unwrap_or(u32::MAX);
+        let room = self
+            .room_for(index)
+            .min(ceiling.saturating_sub(self.count_of(index)));
+        let Some(plan) = self.plan(index, room, loader) else {
+            return Ok(());
+        };
+        let found = self.wave(index, &plan, loader, budget);
+        let side = |group: &Group| group.places.first().map(|&at| self.is_roofed(at, loader));
+        match &found {
+            Ok(group) => {
+                let side = side(group);
+                self.note_search(index, &plan, side);
+            }
+            Err(No::Never) => self.note_search(index, &plan, None),
+            Err(_) => {}
+        }
+        let mut group = found?;
+        if plan.swap {
+            let left = self.give_way(index, group.places.len(), loader);
+            group.places.truncate(left);
+        }
+        self.appear(&group, index as u64);
+        Ok(())
     }
 
     /// Whether creatures of a category may appear now, wherever that is.
@@ -244,25 +266,35 @@ impl Game {
     fn wave(
         &self,
         category: usize,
-        room: u32,
+        plan: &Plan,
         loader: &ColumnLoader,
         budget: &mut Budget,
     ) -> Result<Group, No> {
         let player = self.player_body().ok_or(No::Never)?.position;
         let mut rng = self.lot(self.tick, category as u64);
-        let same_side = self.side_wanted(category, loader);
         let day = self.is_day();
         let spawning = &self.rules.spawning;
         let rules: Vec<&SpawnRule> = (spawning.rules.iter())
             .filter(|rule| rule.category == category && rule.is_its_hour(day))
             .collect();
         let far = (rules.iter().map(|rule| rule.def.distance.1)).fold(0.0, f64::max);
-        for _ in 0..TRIES {
+        let wild = spawning.category(category).and_then(|c| c.wild);
+        let built = match wild.is_some_and(|wild| rng.unit() < wild.built) {
+            true => self.population.homes.built(player, far),
+            false => Vec::new(),
+        };
+        // In what is built first, then anywhere.
+        let anywhere = if built.is_empty() { 0 } else { TRIES };
+        for turn in 0..anywhere + TRIES {
             let angle = f64::from(rng.unit()) * std::f64::consts::TAU;
             let away = f64::from(rng.unit()).sqrt() * far;
             let at = player + DVec3::new(angle.cos(), 0.0, angle.sin()) * away;
             let from = player.y + f64::from(rng.signed() * ABOVE);
             let cell = at.with_y(from).floor().as_ivec3();
+            let cell = match turn < anywhere {
+                true => within(&built, &mut rng).unwrap_or(cell),
+                false => cell,
+            };
             let cell = BlockPos::new(cell.x, cell.y, cell.z);
             let Some(rule) = self.draw_rule(rules.iter().copied(), cell, loader, &mut rng) else {
                 continue;
@@ -273,10 +305,12 @@ impl Game {
                 far: rule.def.distance.1,
                 daylight: self.daylight,
                 unseen: true,
-                covered: same_side,
+                waits: false,
+                covered: plan.side,
+                across: plan.across,
                 luck: rng.unit() * self.wildest_share(category).max(1.0),
             };
-            match self.group_at(&want, (cell, DOWN), room, (loader, &mut rng, budget)) {
+            match self.group_at(&want, (cell, DOWN), plan.room, (loader, &mut rng, budget)) {
                 Ok(places) => return Ok(Group::new(rule, places)),
                 Err(no @ (No::Spent | No::Refuge)) => return Err(no),
                 Err(No::Never | No::NotNow) => {}
@@ -328,4 +362,12 @@ impl Game {
         let mut rng = Rng::new(self.loot_seed ^ what.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         Rng::new(rng.next_u64() ^ salt.wrapping_mul(0xD6E8_FEB8_6659_FD93))
     }
+}
+
+/// Somewhere at the top of one of these sections.
+fn within(sections: &[IVec3], rng: &mut Rng) -> Option<IVec3> {
+    let last = u16::try_from(sections.len().checked_sub(1)?).unwrap_or(u16::MAX);
+    let low = sections.get(usize::from(rng.count((0, last))))?;
+    let mut inside = || i32::from(rng.count((0, SECTION_SIZE as u16 - 1)));
+    Some(*low + IVec3::new(inside(), SECTION_SIZE - 1, inside()))
 }

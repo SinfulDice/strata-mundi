@@ -19,6 +19,7 @@ use strata_core::spawning::{Habitat, SpawnRule};
 const VIEW: f64 = 150.0;
 
 /// What a place is wanted for.
+#[derive(Clone, Copy)]
 pub(super) struct Want<'a> {
     pub rule: &'a SpawnRule,
     /// Nearest and farthest from the player.
@@ -31,6 +32,11 @@ pub(super) struct Want<'a> {
     pub luck: f32,
     /// Under a roof, or not; either if `None`.
     pub covered: Option<bool>,
+    /// How many of the group may be across a roof from the player.
+    pub across: u32,
+    /// A right place in sight is waited for, and not another taken: the same draw must give
+    /// the same herd.
+    pub waits: bool,
 }
 
 /// Why a place is not right.
@@ -67,7 +73,15 @@ impl Game {
         let first = self.spot_under(want, (cell, down), &[], (loader, budget))?;
         let mut places = vec![first];
         let mut short = false;
-        let size = u32::from(rng.count(def.group)).min(room);
+        // They all come on the same side of the roof.
+        let covered = self.is_roofed(first, loader);
+        let across = Some(covered) != self.population.roof.side();
+        let room = room.min(if across { want.across } else { u32::MAX });
+        let want = &Want {
+            covered: want.covered.or((!want.waits).then_some(covered)),
+            ..*want
+        };
+        let size = u32::from(rng.count(def.group)).min(room.max(1));
         let spread = f32::from(def.spread);
         'others: for _ in 1..size {
             for _ in 0..TRIES {
@@ -83,6 +97,7 @@ impl Game {
                         break;
                     }
                     Err(No::Never) => {}
+                    Err(No::NotNow) if !want.waits => {}
                     // Elsewhere would do, but the same draw must give the same herd.
                     Err(no @ (No::NotNow | No::Refuge)) => return Err(no),
                     Err(No::Spent) => {
@@ -115,16 +130,19 @@ impl Game {
         let from = cell.y.min(highest).min(WORLD_HEIGHT - 1);
         let to = (cell.y - down).max(lowest).max(1);
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
+        let mut none = No::Never;
         for y in (to..=from).rev() {
             let at = BlockPos { y, ..cell };
             if self.holds(want.rule, at, &terrain) {
                 match self.suits(want, at, taken, (loader, budget)) {
                     Err(No::Never) => {}
+                    // In sight, but there may be a cave or a room below.
+                    Err(No::NotNow) if !want.waits => none = No::NotNow,
                     other => return other,
                 }
             }
         }
-        Err(No::Never)
+        Err(none)
     }
 
     /// Whether the ground, or the water, is of the kind it wants.
@@ -178,9 +196,6 @@ impl Game {
         if !(want.near..=want.far).contains(&away) || self.is_a_waking_place(at, want.near) {
             return Err(No::Never);
         }
-        if want.luck >= self.wild_share(want.rule.category, at) {
-            return Err(No::Refuge);
-        }
         let space = body.aabb();
         let crowded = || {
             let other = |feet: &DVec3| Body::of(body.stature, *feet).aabb().overlaps(&space);
@@ -196,9 +211,6 @@ impl Game {
         if (want.covered).is_some_and(|wanted| self.is_roofed(at, loader) != wanted) {
             return Err(No::Never);
         }
-        if want.unseen && self.is_watched(loader, &body) {
-            return Err(No::NotNow);
-        }
         if want.rule.def.light != (0, MAX_LIGHT) {
             if !take(&mut budget.lights) {
                 return Err(No::Spent);
@@ -210,6 +222,13 @@ impl Game {
             if !want.rule.likes_light(light) {
                 return Err(No::Never);
             }
+        }
+        // Last: only a place that would do is waited for, or refused by a home around.
+        if want.unseen && self.is_watched(loader, &body) {
+            return Err(No::NotNow);
+        }
+        if want.luck >= self.wild_share(want.rule.category, at) {
+            return Err(No::Refuge);
         }
         Ok(at)
     }

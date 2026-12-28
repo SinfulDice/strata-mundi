@@ -59,6 +59,22 @@ impl Homes {
         }
     }
 
+    /// The lowest corners of the sections within `far` blocks where someone put up walls, in
+    /// the same order in the same world.
+    pub fn built(&self, at: DVec3, far: f64) -> Vec<IVec3> {
+        let side = f64::from(SECTION_SIZE);
+        let along = |from: f64| {
+            let column = |at: f64| (at / side).floor() as i32;
+            column(from - far)..=column(from + far)
+        };
+        let columns = along(at.x).flat_map(|x| along(at.z).map(move |z| ColumnPos { x, z }));
+        let signs = columns.filter_map(|pos| self.signs.get(&pos)).flatten();
+        signs
+            .filter(|(middle, sign)| sign.wall && middle.distance(at) <= far)
+            .map(|(middle, _)| (*middle / side).floor().as_ivec3() * SECTION_SIZE)
+            .collect()
+    }
+
     /// How calm a place is, 0 to 1.
     fn calm(&self, at: DVec3, refuge: &Refuge) -> f32 {
         if self.signs.is_empty() {

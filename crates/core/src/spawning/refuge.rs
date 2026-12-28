@@ -22,9 +22,11 @@ pub struct RefugeDef {
     /// What a block of the life inside (furniture, chests) counts for, by its category.
     pub blocks: BTreeMap<Identifier, f32>,
     /// What a block of the walls counts for, by its category.
+    #[serde(default)]
     pub walls: BTreeMap<Identifier, f32>,
     /// All the walls around together count for this at most: a dark and empty building is
     /// no home, and may be built to bring monsters.
+    #[serde(default)]
     pub walls_at_most: f32,
     /// Blocks counted for so much, whatever their category and their light.
     #[serde(default)]
@@ -111,11 +113,17 @@ pub struct Wild {
     pub near: f32,
     /// Everywhere, in a world where the wild is no more dangerous than the rest.
     pub even: f32,
+    /// Share of the groups that look first in what someone built around the player: a dark
+    /// and empty room brings some, whatever the caves around.
+    #[serde(default)]
+    pub built: f32,
 }
 
 impl Wild {
     pub(super) fn is_right(self) -> bool {
-        (0.0..=self.even).contains(&self.near) && (0.01..=1.0).contains(&self.even)
+        (0.0..=self.even).contains(&self.near)
+            && (0.01..=1.0).contains(&self.even)
+            && (0.0..=1.0).contains(&self.built)
     }
 
     /// The share at a place of this calm. `danger` is the world option: 0 the same

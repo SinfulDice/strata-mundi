@@ -27,8 +27,7 @@ pub(super) fn darkness(daylight: f32, phase: u8) -> f32 {
 }
 
 /// How much of the darkness the player's settings let through, 0 to 1: none with the option
-/// off, without lighting (no lamp could help), at full
-/// brightness, or for who only watches.
+/// off, without lighting (no lamp could help), at full brightness, or for who only watches.
 pub fn wanted(graphics: &GraphicsSettings, mode: GameMode) -> f32 {
     if mode == GameMode::Spectator || !graphics.dark_nights || graphics.lighting == Lighting::Flat {
         return 0.0;

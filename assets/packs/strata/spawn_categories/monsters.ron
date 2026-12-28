@@ -4,7 +4,9 @@ SpawnCategory(
     limit: 24,
     monsters: true,
     every: 8,
-    wild: Some((near: 0.05, even: 0.5)),
+    // Fewer among lights and furniture; one group in three first looks for a dark room
+    // someone built.
+    wild: Some((near: 0.05, even: 0.5, built: 0.35)),
     // The caves under the player leave most of them to the surface at night.
     apart: Some(0.35),
     vanishes: Some((from: 48, after: 40, beyond: 112, misplaced: Some(30))),

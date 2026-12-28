@@ -100,9 +100,15 @@ fn the_world_chooses_how_dangerous_the_wild_is() {
     // More often, not more in all.
     assert_eq!(at(200, false), at(100, false));
     let rate = |danger| {
-        let mut w = land(wild);
+        let mut w = land(|content| {
+            wild(content);
+            for (_, category) in &mut content.spawning.categories {
+                category.limit = 1000;
+            }
+        });
+        w.game.set_creature_limit(200);
         w.game.set_wild_danger(danger);
-        wait(&mut w, 60);
+        wait(&mut w, 300);
         places(&w, "strata:zombie").len()
     };
     assert!(rate(200) > rate(100), "{} {}", rate(200), rate(100));
@@ -121,11 +127,11 @@ fn groups_come_where_nobody_lives_rather_than_at_the_door() {
         }
     });
     w.game.set_creature_limit(200);
-    // The home is 40 blocks east of the player: rows of planks, which light nothing.
-    let planks = block(&w.content, "strata:oak_planks");
-    for cell in 0..200 {
-        let pos = BlockPos::new(48 + cell % 10, 60 + cell / 100, 4 + cell / 10 % 10);
-        w.loader.set_block(pos, planks);
+    // The home is 40 blocks east of the player: rows of chests, which light nothing.
+    let chest = block(&w.content, "strata:chest");
+    for cell in 0..400 {
+        let pos = BlockPos::new(48 + cell % 20, 60, cell / 20);
+        w.loader.set_block(pos, chest);
     }
     wait(&mut w, 2000);
     // Around the home, and as far on the other side.

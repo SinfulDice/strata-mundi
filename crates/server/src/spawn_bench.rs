@@ -1,8 +1,10 @@
 //! Creatures appearing on the terrain of the game, for the `spawns` benchmark: the modules
 //! it needs are private.
 
+mod farm;
 mod night;
 
+pub use farm::Harvest;
 pub use night::{Outcome, Scene};
 
 use crate::ecs::Entity;

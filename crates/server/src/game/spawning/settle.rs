@@ -144,7 +144,9 @@ impl Game {
                 // They come to the screen with their land.
                 unseen: !fresh,
                 luck: 0.0,
+                waits: true,
                 covered: None,
+                across: u32::MAX,
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, rng, budget)) {
                 Ok(places) => {

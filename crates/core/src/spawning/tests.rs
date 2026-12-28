@@ -206,6 +206,7 @@ fn monsters_follow_the_calm_as_much_as_the_world_wants() {
     let wild = Wild {
         near: 0.25,
         even: 0.5,
+        built: 0.0,
     };
     let shares = |danger| [1.0, 0.0].map(|calm| wild.share(calm, danger));
     assert_eq!(shares(0.0), [0.5, 0.5], "the same everywhere");
@@ -289,6 +290,19 @@ fn lights_and_buildings_are_signs_of_a_home_and_wrong_ones_are_told() {
         let (_, errors) = packed("no-refuge", &[("refuge.ron", &text)]);
         assert!(errors.len() == 1 && errors[0].contains(says), "{errors:?}");
     }
+}
+
+#[test]
+fn a_refuge_may_leave_walls_out() {
+    let text = "Refuge(reach: 20, enough: 10, light: 5, bright: 9, blocks: {})";
+    let (content, errors) = packed("no-walls", &[("refuge.ron", text)]);
+    assert!(errors.is_empty(), "{errors:?}");
+    let sign = |name: &str| {
+        let block = content.blocks.key(&name.parse().unwrap()).unwrap();
+        content.spawning.refuge.sign(block).weight
+    };
+    assert_eq!(sign("strata:oak_planks"), 0.0);
+    assert_eq!(sign("strata:torch"), 5.0);
 }
 
 #[test]
