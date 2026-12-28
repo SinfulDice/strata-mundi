@@ -26,22 +26,24 @@
 - [x] J4 — IA comportementale
   - [x] J4a — Architecture décrite en pack, perception (vue, ouïe, mémoire), errer, suivre, fuir, chasser, attaquer
   - [x] J4b — Troupeau et meute, dormir, chercher abri, manger, outil de debug (F3 + I) ; corrections de la revue de J4a (D173 à D180)
-- [x] J5 — Apparition
+- [ ] J5 — Apparition
   - [x] J5a — Règles d'apparition en pack, groupes, limites par catégorie, disparition au loin, option « monstres », réglage du nombre de créatures (D181 à D184)
   - [x] J5b — Nuits plus dangereuses : obscurité loin des lumières (réglable), monstres plus nombreux loin des lumières et des constructions, équilibrage, captures (D188 à D190)
   - [x] J5c — Corrections des revues de J4b et J5
     - Revue de J4b : les 8 points sont corrigés (D185).
     - Revue de J5a : les 11 points sont corrigés (D187).
     - Revue de J5b : les 14 points sont corrigés (D190 refaite, D196 à D198).
+  - [ ] J5d — Corrections de la revue de J5c (lignes de `4b24bda`, dossier `server/src/game/spawning/`), aucun point bloquant, **à faire après J6b**
+    1. **Important**, `roof.rs:24-26, 53-66` : passer sous un toit vide la surface sans délai, et des allers-retours renouvellent les monstres ; contredit D197. Ne changer de côté qu'après environ 30 s, ne libérer une place que si une recherche en a trouvé une du côté du joueur ; test d'allers-retours.
+    2. **Important**, `place.rs:121-124, 199-201` : un étage visible arrête la recherche avant les salles et grottes du dessous. Pour une vague, retenir `NotNow` et continuer ; pour le peuplement, `NotNow` seulement si la lumière convient ; test du joueur face à la ferme.
+    3. **Important**, `roof.rs:46-49` : 9 monstres en grotte bloquent de jour toute ferme quand le joueur est dehors. N'imposer le côté que s'il peut recevoir quelqu'un ; mesurer la ferme avec des grottes, corriger D196, `equilibrage.md:643` et le wiki.
+    - Mineurs : `mod.rs:231-266` groupe qui dépasse les 35 % ; `mod.rs:161-166` écart de 8 s non garanti ; `game/spawn_roof_tests.rs:105-112` test trop lâche et `println!` ; `core/src/spawning/refuge.rs:25-28` champs `walls` sans défaut ; `apparition.md` et `equilibrage.md:629` départs incomplets ; wiki `spawning.md` « ceux des grottes restent » ; D183 « revu par D190 » ; skill `add-mob` : skins absents, zombie mauvais modèle ; `client/src/sky/dark_night.rs:29-31` commentaire coupé.
 - [ ] J6 — Animaux
   - [x] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
   - [ ] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons
   - [ ] J6c — Laisse et enclos ; montures génériques, chevaux (apprivoisement, selle, sacoches, statistiques héritées, armure)
   - [ ] J6d — Corrections des revues de J6
-    - Revue de J6a (lignes de `bea4151`), aucun point bloquant, **à corriger** :
-      1. `game/mobs/pasture.rs:77-86` : `next` avance de `wanted` et non du nombre traité (16 au plus) ; au-delà de 64 colonnes modifiées, l'herbe de certaines ne repousse jamais. Test à 100 colonnes ; revoir les durées annoncées (`equilibrage.md`, wiki).
-      2. `mobs/care.rs:108-111`, `spawning/mod.rs:156-159` et `180-187` : traire, tondre ou teindre « garde » l'animal, qui ne compte plus ; des vagues en ramènent jusqu'à 1024. Borner aussi le total de la catégorie, gardés compris ; test.
-      - Mineurs : `client/src/interaction/entity.rs:62-75` impossible de manger devant un animal qui refuse le repas ; `pasture.rs:41-47` seules les 64 premières piles au sol comptent ; `core/src/livestock/load.rs:252-259` outil de tonte inconnu non signalé ; tonte, traite et teinture suggérées nulle part en jeu (infobulle) ; wiki : seconde borne des naissances absente ; wiki lol : noms différents du jeu ; `land_tests.rs:209-211` ne prouve ni la traite ni la reproduction après rechargement ; tests manquants : inventaire plein, joueur mort, mode aventure.
+    - Revue de J6a : les 10 points sont corrigés (D199).
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
@@ -49,6 +51,7 @@
 - [ ] J11 — Types de dégâts et effets
 - [ ] J12 — Combat
 - [ ] J13 — Clôture
+  - CI « bench » rouge : `light_generated_column` +13,9 %, `particles_frame_2000` +13,7 %, contre un seuil de 10 % : corriger ou justifier.
 
 ## À trancher par l'utilisateur
 

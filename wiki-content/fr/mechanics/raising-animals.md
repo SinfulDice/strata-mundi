@@ -15,7 +15,7 @@ Ils mangent aussi ce qui est posé au sol. Un objet refusé n'est pas dépensé.
 
 Deux adultes de la même espèce, nourris tous les deux, se rejoignent : des **cœurs** apparaissent, puis un petit naît. Les parents se reposent ensuite quatre à cinq minutes. Le petit grandit en une vingtaine de minutes ; chaque repas lui en fait gagner un dixième.
 
-Quand ils sont trop nombreux au même endroit (24 de l'espèce à la ronde), un message le dit et plus rien ne naît : il faut leur donner de la place.
+Quand ils sont trop nombreux au même endroit (24 de l'espèce à la ronde, ou deux fois plus d'animaux que le monde n'en fait venir), un message le dit et plus rien ne naît : il faut leur donner de la place.
 
 ## Laine
 
@@ -31,8 +31,8 @@ Un adulte laisse de la **viande** crue, déjà cuite s'il brûlait. La vache lai
 
 ## Herbe et troupeau
 
-L'herbe broutée devient de la terre, puis **repousse** en quelques minutes si de l'herbe la touche. L'option de monde **L'herbe est broutée** arrête les deux ; la laine repousse quand même. Frapper un animal fait fuir tout le troupeau.
+L'herbe broutée devient de la terre, puis **repousse** en quelques minutes si de l'herbe la touche, plus lentement dans un monde très transformé. L'option de monde **L'herbe est broutée** arrête les deux ; la laine repousse quand même. Frapper un animal fait fuir tout le troupeau.
 
 ## Découverte en jeu
 
-L'animal qui suit la nourriture tenue, les cœurs et les cris montrent quoi faire. Les objets obtenus font découvrir leurs recettes.
+L'animal qui suit la nourriture tenue, les cœurs et les cris montrent quoi faire. L'infobulle des cisailles, des teintures et du seau dit à quel animal ils servent. Les objets obtenus font découvrir leurs recettes.

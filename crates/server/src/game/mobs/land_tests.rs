@@ -206,9 +206,29 @@ fn the_save_keeps_how_it_was_raised() {
     let back = reloaded(&mut w);
     assert_eq!(rearing(&w, back).grown_at, Some(100 + 24_000));
     assert_eq!(state(&w, back).scale, scale);
-    // Reloading does not milk, shear nor breed twice.
     give(&mut w, "strata:shears", 1);
-    assert!(!tend(&mut w, back));
+    assert!(!tend(&mut w, back), "not shorn twice");
+}
+
+#[test]
+fn a_cow_milked_and_at_rest_still_is_after_a_reload() {
+    let mut w = farm();
+    let cow = spawn(&mut w, "strata:cow", [8.5, 64.0, 6.5]);
+    let used = ["strata:bucket", "strata:fern"];
+    let ready = |w: &mut World, cow, ready: bool| {
+        for name in used {
+            give(w, name, 1);
+            assert_eq!(tend(w, cow), ready, "{name}");
+        }
+    };
+    ready(&mut w, cow, true);
+    let rests = state(&w, cow).age + 6000;
+    let mob = w.game.ecs.mobs.get_mut(cow).unwrap();
+    (mob.rearing.loves_until, mob.rearing.rests_until) = (0, rests);
+    let back = reloaded(&mut w);
+    ready(&mut w, back, false);
+    w.game.ecs.mobs.get_mut(back).unwrap().age = rests;
+    ready(&mut w, back, true);
 }
 
 #[test]

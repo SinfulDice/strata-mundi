@@ -3,18 +3,16 @@
 
 use super::Game;
 use crate::ecs::Entity;
-use crate::game::minds::Bite;
+use crate::game::minds::{Bite, MobGrid, by_cell};
 use crate::loader::ColumnLoader;
-use glam::DVec3;
 use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_core::light::MAX_LIGHT;
 use strata_core::rng::Rng;
 use strata_core::updates::BlockChange;
 
-/// Ticks between two looks at the food on the ground, and how much of it is kept in mind.
+/// Ticks between two looks at the food on the ground.
 const FOOD_EVERY: u64 = 10;
-const MOST_FOOD: usize = 64;
 /// Ticks between two lists of the changed land.
 const LAND_EVERY: u64 = 100;
 /// Each changed column has one place looked at in this many ticks, while they are few.
@@ -25,10 +23,29 @@ const PLACES_PER_TICK: usize = 16;
 pub struct Pasture {
     /// Blocks eaten in this tick.
     pub bites: Vec<Bite>,
-    pub food: Vec<(Entity, ItemId, DVec3)>,
+    /// What some creature eats, lying on the ground.
+    pub food: MobGrid,
     /// Changed columns around, and the next one to look at.
     changed: Vec<ColumnPos>,
     next: usize,
+}
+
+impl Pasture {
+    /// The changed columns whose turn it is.
+    fn due(&mut self, tick: u64) -> Vec<ColumnPos> {
+        let columns = self.changed.len();
+        let wanted = match columns {
+            0..TURN => usize::from(tick.is_multiple_of(TURN as u64)) * columns,
+            _ => columns / TURN,
+        };
+        let wanted = wanted.min(PLACES_PER_TICK);
+        let due = (self.changed.iter().cycle().skip(self.next))
+            .take(wanted)
+            .copied()
+            .collect();
+        self.next = (self.next + wanted) % columns.max(1);
+        due
+    }
 }
 
 impl Game {
@@ -39,12 +56,10 @@ impl Game {
     ) {
         if self.tick.is_multiple_of(FOOD_EVERY) {
             let foods = &self.rules.husbandry.foods;
-            let drops =
-                (self.ecs.drops.iter()).filter(|(_, drop)| foods.contains(&drop.stack.item));
-            self.pasture.food = drops
-                .take(MOST_FOOD)
-                .map(|(entity, drop)| (entity, drop.stack.item, drop.body.position))
-                .collect();
+            let drops = (self.ecs.drops.iter())
+                .filter(|(_, drop)| foods.contains(&drop.stack.item))
+                .map(|(entity, drop)| (entity, drop.body.position));
+            self.pasture.food = by_cell(drops);
         }
         self.regrow(loader, changes);
     }
@@ -69,21 +84,13 @@ impl Game {
         if self.tick.is_multiple_of(LAND_EVERY) {
             self.pasture.changed = loader.changed_columns();
         }
-        let columns = self.pasture.changed.len();
-        let wanted = match columns {
-            0..TURN => usize::from(self.tick.is_multiple_of(TURN as u64)) * columns,
-            _ => columns / TURN,
-        };
-        for turn in 0..wanted.min(PLACES_PER_TICK) {
-            let index = (self.pasture.next + turn) % columns;
-            let pos = self.pasture.changed[index];
+        for pos in self.pasture.due(self.tick) {
             let salt = (u64::from(pos.x as u32) << 32) | u64::from(pos.z as u32);
             let mut rng = self.lot(self.tick, salt);
             if let Some((pos, block)) = self.grown_place(loader, pos, &mut rng) {
                 self.set_block(loader, pos, block, changes);
             }
         }
-        self.pasture.next = (self.pasture.next + wanted) % columns.max(1);
     }
 
     /// A place of the column drawn at random, and what it becomes if it does.
@@ -118,5 +125,33 @@ impl Game {
             (loader.block(beside)).is_some_and(|block| growth.beside.contains(&block))
         });
         seeded.then_some((ground, growth.becomes))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn every_changed_column_has_its_turn() {
+        for columns in [1, 3, 4, 40, 64, 100, 257] {
+            let mut pasture = Pasture {
+                changed: (0..columns).map(|x| ColumnPos { x, z: 0 }).collect(),
+                ..Pasture::default()
+            };
+            let mut looks = BTreeMap::new();
+            for tick in 0..400 {
+                let due = pasture.due(tick);
+                assert!(due.len() <= PLACES_PER_TICK);
+                (due.iter()).for_each(|pos| *looks.entry(pos.x).or_insert(0) += 1);
+            }
+            assert_eq!(looks.len(), columns as usize, "all of {columns}");
+            let (least, most) = (looks.values().min(), looks.values().max());
+            assert!(
+                most.zip(least)
+                    .is_some_and(|(most, least)| most - least <= 1)
+            );
+        }
     }
 }

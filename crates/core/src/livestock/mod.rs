@@ -2,6 +2,7 @@
 //! their milk. Any species may have any of these; the server does the rest without
 //! knowing which one it is.
 
+mod describe;
 mod load;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

@@ -17,8 +17,10 @@ pub struct Rearing {
     pub by_hand: bool,
     /// Another that looks for a mate, near enough.
     pub mate: Option<Entity>,
-    /// A meal would be of some use, when last looked at.
+    /// It goes to food on the ground, when last looked at.
     pub hungry: bool,
+    /// A meal from the hand would be eaten, or refused for want of room.
+    pub takes_meals: bool,
 }
 
 impl Rearing {

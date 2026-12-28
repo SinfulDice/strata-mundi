@@ -19,3 +19,6 @@ animation-quality-reduced = LESS
 animation-quality-full = ALL TEH WIGGLE
 option-worn-equipment = SHOW TEH CLOTHEZ
 option-worn-equipment-help = SEE WUT EVRY1 IZ WEARIN: ARMUR, BAG, CAPE. NOPE = LIL LESS WERK 4 COMPUTR.
+tending-shears-line = SNIPZ: { $species }
+tending-dyes-line = PAINTZ: { $species }
+tending-milks-line = MILKZ: { $species }

@@ -26,7 +26,7 @@ pub(in crate::game) use fight::Blow;
 pub use graze::Bite;
 pub use light::Glimpses;
 pub use noises::Noises;
-pub(in crate::game) use perceive::{MobGrid, within};
+pub(in crate::game) use perceive::{MobGrid, by_cell, within};
 pub use searches::Searches;
 
 use super::Game;

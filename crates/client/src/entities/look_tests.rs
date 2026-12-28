@@ -20,6 +20,14 @@ fn sheep(content: &Content) -> ClientEntities {
     entities
 }
 
+fn dressed(young: bool, coat: Option<u8>) -> Looks {
+    Looks {
+        young,
+        coat,
+        ..Looks::default()
+    }
+}
+
 /// The names of its model and of what it wears, and the tint.
 fn model(entities: &ClientEntities, content: &Content) -> (String, Vec<(String, [f32; 3])>) {
     let creature = entities.entities[&ID].creature.as_ref().unwrap();
@@ -36,7 +44,7 @@ fn a_lamb_grows_up_and_a_shorn_sheep_wears_nothing() {
     let (rig, worn) = model(&entities, &content);
     assert_eq!((rig.as_str(), worn.len()), ("strata:sheep", 0));
     let coat = Some(4);
-    entities.appears(ID, Looks { young: true, coat }, &content);
+    entities.appears(ID, dressed(true, coat), &content);
     let (rig, lamb) = model(&entities, &content);
     assert_eq!(
         (rig.as_str(), lamb[0].0.as_str()),
@@ -45,7 +53,7 @@ fn a_lamb_grows_up_and_a_shorn_sheep_wears_nothing() {
     // Packs read again change nothing.
     entities.use_content(&content);
     assert_eq!(model(&entities, &content).1, lamb);
-    entities.appears(ID, Looks { young: false, coat }, &content);
+    entities.appears(ID, dressed(false, coat), &content);
     let (rig, grown) = model(&entities, &content);
     assert_eq!(
         (rig.as_str(), grown[0].0.as_str()),

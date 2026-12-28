@@ -3,16 +3,12 @@
 
 use super::{Game, MAX_MOBS};
 use crate::ecs::Entity;
-use strata_core::content::{EntityTypeId, ItemId};
+use strata_core::content::ItemId;
 use strata_core::rng::Rng;
 use strata_protocol::EntityAction;
 
 /// Between the bodies of two mates, in blocks.
 const TOGETHER: f64 = 1.0;
-/// Creatures of a category raised at most: so many times its share of the setting, and
-/// never fewer than a small farm.
-const FARMED: u32 = 2;
-const SMALL_FARM: u32 = 16;
 /// A young one leaves what lies on the ground alone this long after a meal, in ticks: the
 /// others get some too.
 const DIGESTS: u32 = 1200;
@@ -35,7 +31,7 @@ impl Game {
         !digests && self.would_eat(entity) == Meal::Eaten
     }
 
-    fn would_eat(&self, entity: Entity) -> Meal {
+    pub(super) fn would_eat(&self, entity: Entity) -> Meal {
         let Some((kind, mob)) = self.livestock_of(entity).zip(self.ecs.mobs.get(entity)) else {
             return Meal::Refused;
         };
@@ -77,7 +73,7 @@ impl Game {
             (_, _, Some(breeding)) => {
                 rearing.loves_until = age.saturating_add(breeding.ready);
                 rearing.by_hand = by_hand;
-                rearing.hungry = false;
+                (rearing.hungry, rearing.takes_meals) = (false, false);
             }
             _ => {}
         }
@@ -199,20 +195,10 @@ impl Game {
             (self.ecs.bodies.get(other))
                 .is_some_and(|other| other.position.distance(body.position) <= breeding.around)
         };
-        let (mut kin, mut farmed) = (0, 0);
+        let kin = (self.ecs.mobs.iter())
+            .filter(|&(other, theirs)| theirs.kind == mob.kind && near(other))
+            .count() as u32;
         let category = self.rules.spawning.category_of(mob.kind);
-        for (other, theirs) in self.ecs.mobs.iter() {
-            kin += u32::from(theirs.kind == mob.kind && near(other));
-            farmed += u32::from(self.rules.spawning.category_of(theirs.kind) == category);
-        }
-        kin < breeding.most && farmed < self.most_farmed(mob.kind) && self.ecs.mobs.len() < MAX_MOBS
-    }
-
-    fn most_farmed(&self, kind: EntityTypeId) -> u32 {
-        let spawning = &self.rules.spawning;
-        let share = (spawning.category_of(kind)).map_or(0, |category| {
-            spawning.limit(category, self.creature_limit())
-        });
-        (share * FARMED).max(SMALL_FARM)
+        kin < breeding.most && self.farm_room(category) > 0 && self.ecs.mobs.len() < MAX_MOBS
     }
 }

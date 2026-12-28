@@ -348,3 +348,24 @@ fn it_follows_who_holds_its_food() {
     let game: &Game = &w.game;
     assert!(game.ecs.mobs.get(cow).is_some());
 }
+
+#[test]
+fn food_lying_behind_a_heap_of_other_food_counts_too() {
+    let mut w = ranch(field());
+    let berries = item(&w, "strata:berries");
+    for index in 0..80 {
+        let at = DVec3::new(
+            -14.0 + f64::from(index % 10) * 2.0,
+            64.2,
+            -12.0 + f64::from(index / 10) * 1.5,
+        );
+        let stack = ItemStack::new(berries, 64, &w.game.rules);
+        w.game.spawn_drop(stack, at, DVec3::ZERO);
+    }
+    spawn(&mut w, "strata:cow", [6.5, 64.0, 13.5]);
+    let fern = ItemStack::new(item(&w, "strata:fern"), 1, &w.game.rules);
+    w.game
+        .spawn_drop(fern, DVec3::new(9.5, 64.2, 13.5), DVec3::ZERO);
+    wait(&mut w, 200);
+    assert_eq!(dropped(&w, "strata:fern"), 0);
+}

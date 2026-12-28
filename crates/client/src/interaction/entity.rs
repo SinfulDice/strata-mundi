@@ -70,7 +70,14 @@ fn concerns(
             let tool = content.items.get(item).and_then(|item| item.tool.as_ref());
             coat.dyed_by(item).is_some() || tool.is_some_and(|tool| tool.is(&coat.tool))
         });
-        coat || raised.eats.contains(&item) || raised.milk.is_some_and(|milk| milk.takes == item)
+        let hungry = world
+            .entities
+            .looks(entity)
+            .is_some_and(|looks| looks.hungry);
+        // What the player eats too goes to who has a use for it.
+        let mine = content.survival.consumables.contains_key(&item);
+        let meal = raised.eats.contains(&item) && (hungry || !mine);
+        coat || meal || raised.milk.is_some_and(|milk| milk.takes == item)
     })
 }
 

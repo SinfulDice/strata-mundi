@@ -48,4 +48,6 @@ pub struct Looks {
     pub young: bool,
     /// The colour of its coat (index in `Coat::colors`), unless shorn.
     pub coat: Option<u8>,
+    /// It would take a meal from the hand now, or say why not.
+    pub hungry: bool,
 }

@@ -609,9 +609,9 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Repos après une naissance | 5 min | 5 min | 4 min |
 | Autre produit | lait, toutes les 5 min | 1 à 3 blocs de laine par tonte | — |
 
-Bornes : 24 de l'espèce à 24 blocs, et pour toute la catégorie le double de sa part (16 au moins). Expérience d'une naissance : 1 à 7, seulement si on a nourri à la main.
+Bornes : 24 de l'espèce à 24 blocs, et pour toute la catégorie le double de sa part (16 au moins), soignés compris : au-delà, ni naissance ni nouvel arrivant. Expérience d'une naissance : 1 à 7, seulement si on a nourri à la main.
 
-Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe repousse sur la terre voisine en 3,5 à 4 minutes par case.
+Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe repousse sur la terre voisine en 3,5 à 4 minutes par case, jusqu'à 64 colonnes modifiées autour du joueur ; au-delà, en proportion (100 colonnes : environ 5 min 20 s).
 
 **Laine et cuir de fibres (provisoire)** : 6 fibres par laine et 4 fibres + 1 boue par cuir (4 et 2 avant), pour que l'élevage soit plus rapide sans être obligatoire.
 

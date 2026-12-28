@@ -1,7 +1,7 @@
 //! Reading `livestock/`. A part that names nothing real is left out; the others stay.
 
 use super::{Breeding, Coat, CoatColor, Herds, Livestock, Milk, Young};
-use crate::content::{Dyes, EntityType, EntityTypeId, ItemId, Registry, RigId};
+use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, RigId};
 use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Ranked};
@@ -235,6 +235,11 @@ fn coat(
         .filter(|dye| sources.dyes.get(dye).is_none())
     {
         told(format!("unknown dye `{dye}`"));
+    }
+    let mut tools = sources.names.items.iter();
+    let cuts = |item: &Item| item.tool.as_ref().is_some_and(|tool| tool.is(&def.tool));
+    if !tools.any(|(_, _, item)| cuts(item)) {
+        told(format!("no item is a `{}`", def.tool));
     }
     let colors: Vec<CoatColor> = (sources.dyes.iter())
         .filter_map(|dye| {

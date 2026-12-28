@@ -19,3 +19,6 @@ animation-quality-reduced = Réduite
 animation-quality-full = Complète
 option-worn-equipment = Équipement visible
 option-worn-equipment-help = Dessine sur les personnages et les créatures ce qu'ils portent : armure, sac, cape. Désactivé = un peu moins de calcul.
+tending-shears-line = Tond : { $species }
+tending-dyes-line = Teint : { $species }
+tending-milks-line = Trait : { $species }

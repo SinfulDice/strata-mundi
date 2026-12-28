@@ -135,6 +135,7 @@ pub fn load_preview(path: &Path, content: &Content) -> Result<ClientWorld, PackE
                 young: entity.young,
                 coat: (entity.coat.as_ref())
                     .and_then(|dye| content.livestock.get(&kind)?.coat.as_ref()?.color_of(dye)),
+                ..Looks::default()
             },
             ..EntityState::new(id, kind, place.to_array(), entity.yaw)
         };

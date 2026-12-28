@@ -61,6 +61,7 @@ fn entity_messages_survive_serialization() {
         looks: Looks {
             young: true,
             coat: Some(3),
+            ..Looks::default()
         },
         ..EntityState::new(id, EntityTypeId(2), [12.5, 63.8125, -40.25], 1.5)
     };

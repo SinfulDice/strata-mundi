@@ -77,6 +77,9 @@ impl Content {
                 }
                 (false, true) => {}
             }
+            if stats_known || !entry.has_hidden_stats() {
+                lines.extend(self.tending_lines(item, entry, language));
+            }
             lines.extend(self.page_line(item, language));
             lines.extend(self.use_line(entry, language));
             lines.extend(self.made_at_line(item, language));

@@ -1748,3 +1748,10 @@ Mesuré sur 16 graines avec trois espèces : 15,2 animaux en moyenne à distance
 ## D198 — Lumière tenue et nuits sombres (v0.4, jalon 5c)
 
 Une torche en main rend la vue avec tous les réglages de lumière tenue, même réduite (DS) ou coupée : le réglage change le dessin, pas le jeu. En spectateur, les nuits ne sont pas assombries. La brume d'une nuit sombre prend la couleur du ciel d'en haut : les collines lointaines ne brillent plus devant lui.
+
+## D199 — Corrections de l'élevage (v0.4, jalon 6d)
+
+- **Le total d'une catégorie est borné, soignés compris** : deux fois sa part, 16 au moins. Un animal soigné laisse sa place à un sauvage, mais plus sans fin (un test montait à 1 024 animaux).
+- **Toutes les colonnes modifiées ont leur tour** pour l'herbe. Au-delà de 64, la repousse ralentit en proportion.
+- **Un aliment que le joueur mange aussi** ne va à l'animal que s'il a faim : le client connaît cet état (`Looks::hungry`). Une fougère est toujours proposée, car elle ne sert qu'à cela.
+- **Infobulles** : cisailles, teintures et seau disent à quel animal ils servent. Le savoir ne cache que les statistiques d'équipement : aucun de ces objets n'en a, donc la ligne est toujours visible. Un objet à statistiques cachées la montrerait une fois étudié.

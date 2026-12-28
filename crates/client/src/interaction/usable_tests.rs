@@ -108,11 +108,17 @@ fn a_press_that_opened_something_does_nothing_more_until_let_go() {
 }
 
 /// What using `held` on a creature two blocks ahead sends, with a key or a button.
-fn tended(info: &BlockInfo, species: &str, held: &str, binding: Binding) -> Option<WorldAction> {
+fn tended(
+    info: &BlockInfo,
+    (species, hungry): (&str, bool),
+    held: &str,
+    binding: Binding,
+) -> Option<WorldAction> {
     let content = &info.content;
     let kind = content.entities.key(&species.parse().unwrap()).unwrap();
     let mut world = ClientWorld::default();
-    let state = EntityState::new(NetEntity(7), kind, [8.5, 64.0, 6.5], 0.0);
+    let mut state = EntityState::new(NetEntity(7), kind, [8.5, 64.0, 6.5], 0.0);
+    state.looks.hungry = hungry;
     world.entities.spawn_from(state, content);
     let mut hotbar = ClientInventory::default();
     hotbar.creative = true;
@@ -139,10 +145,16 @@ fn a_creature_is_tended_only_with_what_concerns_it() {
             ("strata:sheep", "strata:lime_dye", true),
             ("strata:sheep", "strata:bread", false),
             ("strata:pig", "strata:bread", true),
+            ("strata:pig, fed", "strata:bread", false),
+            ("strata:cow, fed", "strata:fern", true),
             ("strata:zombie", "strata:bread", false),
             ("strata:zombie", "strata:flint_and_steel", false),
         ] {
-            let sent = tended(&info, species, held, binding);
+            let (kind, hungry) = match species.strip_suffix(", fed") {
+                Some(kind) => (kind, false),
+                None => (species, true),
+            };
+            let sent = tended(&info, (kind, hungry), held, binding);
             let wanted = concerned.then_some(WorldAction::Interact(NetEntity(7)));
             assert_eq!(sent, wanted, "{held} on {species}");
         }

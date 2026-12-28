@@ -83,6 +83,29 @@ fn wild_sheep_are_mostly_white_and_never_blue() {
 }
 
 #[test]
+fn tooltips_tell_what_shears_dyes_and_buckets_do_to_creatures() {
+    let (content, _) = packed("tips", &[]);
+    for (name, line) in [
+        ("strata:shears", "Tond : Mouton"),
+        ("strata:red_dye", "Teint : Mouton"),
+        ("strata:bucket", "Trait : Vache"),
+    ] {
+        let item = content.items.key(&name.parse().unwrap()).unwrap();
+        let tip = content.item_tooltip(item, "fr", false);
+        assert!(tip.lines().any(|l| l == line), "{tip}");
+        for language in crate::lang::LANGUAGES {
+            assert!(
+                !content
+                    .item_tooltip(item, language, true)
+                    .contains("tending-")
+            );
+        }
+    }
+    let bread = content.items.key(&"strata:bread".parse().unwrap()).unwrap();
+    assert!(!content.item_tooltip(bread, "fr", true).contains("Mouton"));
+}
+
+#[test]
 fn the_young_grow_in_a_few_steps() {
     let young = Young {
         rig: None,
@@ -132,6 +155,14 @@ fn a_pack_changes_what_is_raised_and_a_wrong_file_is_told() {
             "the one before"
         );
     }
+    let coat = r#"Livestock(species: "strata:sheep", coat: Some((rig: "strata:fleece",
+        tool: "strata:sheers", count: (1, 2),
+        colors: {"strata:white": (gives: "strata:white_wool", natural: 1)})))"#;
+    let (_, errors) = packed("tool", &[("livestock/strata/sheep.ron", coat)]);
+    assert!(
+        errors.iter().any(|e| e.contains("strata:sheers")),
+        "{errors:#?}"
+    );
     let stone = r#"Livestock(species: "strata:item")"#;
     let (_, errors) = packed("nobody", &[("livestock/a.ron", stone)]);
     assert!(

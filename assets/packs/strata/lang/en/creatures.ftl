@@ -19,3 +19,6 @@ animation-quality-reduced = Reduced
 animation-quality-full = Full
 option-worn-equipment = Visible equipment
 option-worn-equipment-help = Draws what characters and creatures wear on them: armour, backpack, cloak. Off = slightly less work.
+tending-shears-line = Shears: { $species }
+tending-dyes-line = Dyes: { $species }
+tending-milks-line = Milks: { $species }

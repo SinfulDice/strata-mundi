@@ -1,6 +1,6 @@
 //! Going to food lying around, and to a mate.
 
-use super::{Game, Me};
+use super::{Game, Me, within};
 use crate::ecs::{Aim, Entity, Plan, Travel};
 use crate::game::mobs::Meal;
 use glam::DVec3;
@@ -21,12 +21,16 @@ impl Game {
             return None;
         }
         let eats = &self.livestock_of(me.entity)?.eats;
-        (self.pasture.food.iter())
-            .filter(|(food, item, _)| eats.contains(item) && self.ecs.drops.get(*food).is_some())
-            .map(|food| (me.away_from(food.2), food))
-            .filter(|(away, _)| *away <= range)
+        let feet = me.body.position;
+        within(&self.pasture.food, (feet - range, feet + range))
+            .filter_map(|food| {
+                let drop = self.ecs.drops.get(food)?;
+                let (item, at) = (drop.stack.item, drop.body.position);
+                let away = me.away_from(at);
+                (away <= range && eats.contains(&item)).then_some((away, (food, item, at)))
+            })
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.0.cmp(&b.1.0)))
-            .map(|(_, food)| *food)
+            .map(|(_, food)| food)
     }
 
     /// Whether it is over.

@@ -1,7 +1,7 @@
 //! Growing up, and what is remembered of how a creature is raised (`Rearing`). Its species
 //! says what it may do (`strata_core::livestock`).
 
-use super::Game;
+use super::{Game, Meal};
 use crate::ecs::{Entity, Mob, Rearing};
 use crate::save::{SavedData, SavedValue};
 use strata_core::id::Identifier;
@@ -39,8 +39,9 @@ impl Game {
             self.grow(entity);
             self.court(entity);
             let hungry = self.wants_food(entity);
+            let takes_meals = self.would_eat(entity) != Meal::Refused;
             if let Some(rearing) = self.rearing_mut(entity) {
-                rearing.hungry = hungry;
+                (rearing.hungry, rearing.takes_meals) = (hungry, takes_meals);
             }
         }
     }

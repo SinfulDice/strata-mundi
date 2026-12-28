@@ -32,6 +32,14 @@ fn cell_of(at: DVec3) -> [i32; 2] {
     [at.x, at.z].map(|along| (along / CELL).floor() as i32)
 }
 
+pub(in crate::game) fn by_cell(all: impl Iterator<Item = (Entity, DVec3)>) -> MobGrid {
+    let mut grid = MobGrid::new();
+    for (entity, at) in all {
+        grid.entry(cell_of(at)).or_default().push(entity);
+    }
+    grid
+}
+
 /// The creatures of the cells between two corners, and maybe some a little beyond.
 pub(in crate::game) fn within(
     grid: &MobGrid,
@@ -176,13 +184,8 @@ impl Game {
     }
 
     pub(in crate::game) fn creatures_by_cell(&self) -> MobGrid {
-        let mut grid = MobGrid::new();
-        for (entity, _) in self.ecs.mobs.iter() {
-            if let Some(body) = self.ecs.bodies.get(entity) {
-                grid.entry(cell_of(body.position)).or_default().push(entity);
-            }
-        }
-        grid
+        let place = |(entity, _)| Some((entity, self.ecs.bodies.get(entity)?.position));
+        by_cell(self.ecs.mobs.iter().filter_map(place))
     }
 
     /// What was heard since its last thought, of those it minds.

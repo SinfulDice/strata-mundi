@@ -15,7 +15,7 @@ They also eat what lies on the ground. An item they refuse is not used up.
 
 Two adults of the same species, both fed, join each other: **hearts** appear, then a young one is born. The parents then rest for four to five minutes. The young one grows up in about twenty minutes; each meal saves it a tenth of that.
 
-When there are too many in one place (24 of the species around), a message says so and no more are born: give them room.
+When there are too many in one place (24 of the species around, or twice as many animals as the world brings), a message says so and no more are born: give them room.
 
 ## Wool
 
@@ -31,8 +31,8 @@ An adult leaves raw **meat**, already cooked if it was burning. A cow also leave
 
 ## Grass and herd
 
-Grazed grass turns to dirt, then **grows back** in a few minutes if grass touches it. The world option **The grass gets eaten** stops both; wool grows back all the same. Hitting an animal makes the whole herd run.
+Grazed grass turns to dirt, then **grows back** in a few minutes if grass touches it, more slowly in a much changed world. The world option **The grass gets eaten** stops both; wool grows back all the same. Hitting an animal makes the whole herd run.
 
 ## Discovery in game
 
-The animal that follows the food you hold, the hearts and the cries show what to do. The items obtained make their recipes known.
+The animal that follows the food you hold, the hearts and the cries show what to do. The tooltip of shears, dyes and buckets says which animal they are for. The items obtained make their recipes known.

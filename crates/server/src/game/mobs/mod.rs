@@ -170,3 +170,6 @@ mod land_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod raise_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tend_tests;

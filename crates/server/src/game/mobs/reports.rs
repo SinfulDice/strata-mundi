@@ -77,6 +77,7 @@ fn looks_of(mob: &Mob) -> Looks {
     Looks {
         young: mob.rearing.is_young(),
         coat: mob.rearing.coat.filter(|_| !mob.rearing.shorn),
+        hungry: mob.rearing.takes_meals,
     }
 }
 

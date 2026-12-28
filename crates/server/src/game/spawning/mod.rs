@@ -36,6 +36,11 @@ const DOWN: i32 = 32;
 /// The others of a group are looked for so much above and below the first.
 const LEVELS: i32 = 4;
 
+/// Creatures of a category at most, those someone cares about included: so many times its
+/// share of the setting, and never fewer than a small farm.
+const FARMED: u32 = 2;
+const SMALL_FARM: u32 = 16;
+
 /// What is left to look at in this tick, for the waves; new land has its own.
 struct Budget {
     spots: u32,
@@ -134,10 +139,6 @@ impl Game {
         self.population.most = most.min(MAX_CREATURE_LIMIT);
     }
 
-    pub(in crate::game) fn creature_limit(&self) -> u32 {
-        self.population.most
-    }
-
     pub(crate) fn spawning_tick(&mut self, loader: &mut ColumnLoader) {
         #[cfg(any(test, feature = "bench"))]
         if self.population.still {
@@ -216,6 +217,18 @@ impl Game {
     fn room_for(&self, category: usize) -> u32 {
         self.share_here(category)
             .saturating_sub(self.count_of(category))
+            .min(self.farm_room(Some(category)))
+    }
+
+    /// How many more of a category there may be, raised ones included: taking care of those
+    /// that come does not bring others for ever.
+    pub(in crate::game) fn farm_room(&self, category: Option<usize>) -> u32 {
+        let spawning = &self.rules.spawning;
+        let share = category.map_or(0, |index| spawning.limit(index, self.population.most));
+        let all = (self.ecs.mobs.iter())
+            .filter(|(_, mob)| spawning.category_of(mob.kind) == category)
+            .count() as u32;
+        (share * FARMED).max(SMALL_FARM).saturating_sub(all)
     }
 
     /// How many of a category there may be where the player is.

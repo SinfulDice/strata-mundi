@@ -212,6 +212,10 @@ impl ClientEntities {
         self.entities.get(&id).map(ClientEntity::pose)
     }
 
+    pub fn looks(&self, id: NetEntity) -> Option<Looks> {
+        Some(self.entities.get(&id)?.creature.as_ref()?.looks)
+    }
+
     pub fn kind(&self, id: NetEntity) -> Option<EntityTypeId> {
         self.entities.get(&id).map(|entity| entity.kind)
     }
