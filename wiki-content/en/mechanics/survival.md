@@ -14,7 +14,7 @@ When creating the world, hunger, thirst and stamina can each be turned off, and 
 Eat, drink or apply care by **holding the right button** (right trigger on a gamepad) with the item in hand; you do not eat when full. A **bowl** of stew gives the bowl back, a bottle gives the empty bottle back.
 
 - **Water**: a **glass bottle** or a **leather waterskin** fills with a right click on a water source. By the sea (oceans, beaches) the water is **salty**: drinking it makes you even thirstier; boil it in a furnace or a smoker. Sneaking with an empty hand, you can also take a sip straight from a source. A waterskin holds four sips.
-- **Food**: berries (bushes cut without a sickle), apples (oak leaves cut without shears), baked apples and roasted mushrooms (smoker or furnace), mushroom stew. Bread will come with crops, meat with animals.
+- **Food**: berries (bushes cut without a sickle), apples (oak leaves cut without shears), baked apples and roasted mushrooms (smoker or furnace), mushroom stew. Bread will come with crops. **Meat** from [animals](raising-animals.html) feeds little raw and a lot cooked; a bucket of **milk** quenches thirst.
 - **Care**: the **bandage** and the **medical kit** stop bleeding and heal over a few seconds. One effect never stacks: a bandage and a stew together, only the stronger healing counts.
 - A **backpack with the feeding upgrade** feeds you from what it holds by itself, only when nothing would be wasted.
 

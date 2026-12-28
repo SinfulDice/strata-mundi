@@ -4,7 +4,7 @@ Wool in a block, soft, in sixteen colours.
 
 ## Obtaining
 
-In the grid: four **wool** in a square make four blocks. Wool is spun at the **loom**, from plant fibre.
+In the grid: four **wool** in a square make four blocks. With **shears**, a sheep gives one to three blocks of its colour. Wool is also spun at the **loom**, from plant fibre.
 
 ## Usage
 

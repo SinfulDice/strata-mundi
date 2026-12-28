@@ -12,7 +12,7 @@ Clic droit pour l'ouvrir. En haut, les quatre cases alignées comme des peaux su
 
 ## Comportement
 
-Pour l'instant, le cuir se fait avec deux fibres végétales et une boue : les peaux arriveront avec les animaux. En fermant l'écran, les objets posés reviennent dans l'inventaire.
+Les vaches donnent du cuir. Sans elles, quatre fibres végétales et une boue en font un. En fermant l'écran, les objets posés reviennent dans l'inventaire.
 
 ## Conseils
 

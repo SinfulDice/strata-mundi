@@ -1,6 +1,6 @@
 ## Principle
 
-The game counts what you do: time played, deaths, blows landed, damage dealt and taken, jumps, distances (walking, sprinting, sneaking, swimming, falling, flying, by boat), nights slept, and for each block or item: blocks mined, placed, items crafted. Creatures defeated will be counted once they come.
+The game counts what you do: time played, deaths, blows landed, damage dealt and taken, jumps, distances (walking, sprinting, sneaking, swimming, falling, flying, by boat), nights slept, young animals born in your care, and for each block or item: blocks mined, placed, items crafted. Creatures defeated will be counted once they come.
 
 ## Where to see them
 

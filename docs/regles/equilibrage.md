@@ -143,7 +143,7 @@ Seize teintures : blanc, gris clair, gris, noir, marron, rouge, orange, jaune, v
 
 | Objet | Établi |
 |---|---|
-| Bloc de laine blanche | 4 laines → 4 (la laine vient du métier à tisser : 4 fibres) |
+| Bloc de laine blanche | 4 laines → 4 (la laine vient du métier à tisser) |
 | Laine, terre cuite, verre teints | 8 blocs de n'importe quelle couleur + 1 teinture → 8 |
 | Poudre de béton | 4 sables + 4 graviers + 1 teinture → 8 ; durcit au contact de l'eau |
 | Tableau | 7 bâtons + 1 bloc de laine + 1 teinture → 1 |
@@ -264,7 +264,7 @@ Armures : protection par pièce (tête / torse / jambes / pieds), utilisations =
 | Intermédiaire | 0 | 2,5 % | 2,5 % |
 | Lourde | 2,5 % (−10 % pour l'ensemble) | 5 % | 5 % |
 
-Matériaux : fibre végétale (hautes herbes et fougères sans cisailles, 1 chance sur 4), tissu = 3 fibres (métier à tisser), cuir provisoire = 2 fibres + 1 boue (tannerie, jusqu'aux peaux des animaux, v0.4), anneaux = 2 lingots + 1 charbon → 4, écailles de diamant = 1 diamant → 2 (forge).
+Matériaux : fibre végétale (hautes herbes et fougères sans cisailles, 1 chance sur 4), tissu = 3 fibres (métier à tisser), cuir = vache, ou 4 fibres + 1 boue à la tannerie (provisoire), anneaux = 2 lingots + 1 charbon → 4, écailles de diamant = 1 diamant → 2 (forge).
 
 ## Améliorations, enclume et marteau de mineur (v0.3, `upgrades/`, `anvil.ron`)
 
@@ -318,7 +318,7 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17). Un même effe
 | Bottes de saut (pieds, légères, protection 1, 65 utilisations) | +1 saut en l'air | forge : 1 paire de bottes en cuir, 2 lingots d'or, 1 charbon |
 | Bottes à crampons (pieds, légères, protection 1, 65 utilisations) | escalade | forge : 1 paire de bottes en cuir, 2 lingots de fer, 1 charbon |
 | Joaillier | — | à l'établi : 2 lingots de cuivre, 1 lingot de fer, 3 planches |
-| Laine (provisoire jusqu'aux moutons, v0.4) | — | métier à tisser : 4 fibres végétales |
+| Laine | — | métier à tisser : 1 bloc de laine de n'importe quelle couleur, ou 6 fibres végétales (provisoire) |
 
 | Chapeaux et vêtements (v0.4, `strata:clothes`) : ni protection, ni effet, ni usure | Recette |
 |---|---|
@@ -358,8 +358,8 @@ Chaque matériau a sa station ; aucune armure ne se fait à l'établi. Valeurs d
 | Station | Recettes | Coût particulier |
 |---|---|---|
 | Forge (32) | lingots de fer, d'or et de cuivre (4 minerais + 1 charbon → 5, instantané ; le four : 1 → 1 en 10 s, 8 par charbon) ; anneaux de fer et d'or, écailles de diamant ; mailles de fer et d'or, plates de fer, d'or et de diamant, écailles de diamant (4 pièces chacune) ; bottes de saut et à crampons | 1 charbon (ou charbon de bois) par pièce de métal ; pas pour les écailles |
-| Tannerie (5) | cuir (provisoire : 2 fibres + 1 boue), casque, tunique, pantalon, bottes en cuir | — |
-| Métier à tisser (7) | tissu (3 fibres), laine (provisoire : 4 fibres), capuche, tunique, pantalon, chaussures en tissu, cape de laine, chapeaux et vêtements décoratifs | — |
+| Tannerie (5) | cuir (provisoire : 4 fibres + 1 boue), casque, tunique, pantalon, bottes en cuir | — |
+| Métier à tisser (7) | tissu (3 fibres), laine (1 bloc de laine, ou 6 fibres, provisoire), capuche, tunique, pantalon, chaussures en tissu, cape de laine, chapeaux et vêtements décoratifs | — |
 | Joaillier (4) | anneau de vitalité, amulette de respiration courte, ceinture à fioles, ceinture de course | — |
 
 Ce que le charbon ajoute : un ensemble de plates (24 lingots) brûle 4 charbons ; un ensemble de mailles (24 anneaux = 12 lingots) 6 charbons d'anneaux + 4 de pièces.
@@ -464,6 +464,10 @@ Valeurs de départ, à ajuster avec la crate `balance` (jalon 17).
 | Pomme cuite | 5 | 6 | — | 1,6 s | — | fumoir / four / feu de camp |
 | Pain | 5 | 6 | — | 1,6 s | — | coffre du camp de départ (recette avec le blé, v0.4) |
 | Champignon grillé | 4 | 4,8 | — | 1,6 s | — | champignon brun, fumoir / four |
+| Bœuf, porc crus | 3 | 1,8 | — | 1,6 s | — | vache, cochon |
+| Bœuf, porc cuits | 8 | 12,8 | — | 1,6 s | — | four / fumoir / feu de camp |
+| Mouton cru / cuit | 3 / 6 | 1,8 / 9,6 | — | 1,6 s | — | mouton ; mêmes cuissons |
+| Seau de lait | 2 | 1,2 | 6 | 1,6 s | — | seau sur une vache (rend le seau) |
 | Ragoût de champignons | 6 | 7,2 | — | 1,6 s | soin ×0,5, 10 s | bol + champignons brun et rouge (rend le bol) |
 | Bouteille d'eau | — | — | 6 | 1,6 s | — | bouteille remplie (eau douce) ou eau salée bouillie |
 | Bouteille d'eau salée | — | — | −3 | 1,6 s | — | bouteille remplie en océan/plage |
@@ -567,7 +571,7 @@ Budget : 8 192 unités par tick (bloc examiné ou lu dans une colonne ; une gran
 
 Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 
-| Valeur | Vache | Zombie |
+| Valeur | Animaux | Zombie |
 |---|---|---|
 | Vie | 10 | 20 |
 | Marche, course (blocs/s) | 1,6 ; 4,6 | 1,8 ; 3,4 : on lui échappe en marchant |
@@ -592,19 +596,47 @@ Accroupi, on est vu à 60 % de la distance. Lumière de plein jour pour l'œil :
 
 Flèche (`entities/arrow.ron`) : demi-gravité, 10 % de vitesse perdue par seconde, 8 s de vol, 5 s plantée, 60 % du recul. Vitesse et dégâts viennent du tireur ; aucune espèce du jeu ne tire encore.
 
+### Élevage (`livestock/`, `loot_tables/`, `regrowth/`)
+
+Valeurs **provisoires** : aucune n'a été jugée en jeu.
+
+| Valeur | Vache | Mouton | Cochon |
+|---|---|---|---|
+| Aliments | hautes herbes, fougères, fleurs | les mêmes | pommes, baies, pain, champignons |
+| Butin d'un adulte | 1 à 3 bœufs, 1 à 2 cuirs | 1 à 2 moutons, sa toison | 1 à 3 porcs |
+| Croissance (un repas : −10 %) | 20 min | 20 min | 16 min 40 s |
+| Prêt après un repas | 30 s | 30 s | 30 s |
+| Repos après une naissance | 5 min | 5 min | 4 min |
+| Autre produit | lait, toutes les 5 min | 1 à 3 blocs de laine par tonte | — |
+
+Bornes : 24 de l'espèce à 24 blocs, et pour toute la catégorie le double de sa part (16 au moins). Expérience d'une naissance : 1 à 7, seulement si on a nourri à la main.
+
+Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe repousse sur la terre voisine en 3,5 à 4 minutes par case.
+
+**Laine et cuir de fibres (provisoire)** : 6 fibres par laine et 4 fibres + 1 boue par cuir (4 et 2 avant), pour que l'élevage soit plus rapide sans être obligatoire.
+
 ### Apparition (`creature_spawns/`, `spawn_categories/`)
 
-| Valeur | Vache | Zombie |
+| Valeur | Animaux | Zombie |
 |---|---|---|
-| Où | plaines, prairie fleurie, forêts, savane, montagnes, sur l'herbe | partout, sur un bloc plein |
+| Où | sur l'herbe. Vache : plaines, prairie fleurie, forêts, savane, montagnes ; mouton : plaines, prairie fleurie, montagnes, taïga ; cochon : forêts, marais, jungle | partout, sur un bloc plein |
 | Lumière, heure | 9 à 15, le jour | 0 à 5, à toute heure |
-| Groupe, écart | 3 à 5, 6 blocs | 1 à 3, 5 blocs |
+| Groupe, écart | 3 à 5 (cochon 2 à 4), 6 blocs ; 15 % de petits | 1 à 3, 5 blocs |
 | Distance au joueur | 24 à 80 blocs | 24 à 72 blocs |
 | Limite de la catégorie | 50 | 28 loin de tout, 1 dans un refuge (`near` 5 %), 14 partout si `wild_danger` vaut 0 (`even` 50 %) |
-| Rythme | terres nouvelles : 3 % des colonnes ; ensuite un essai toutes les 30 s, sous 8 animaux | un essai toutes les 8 s |
+| Rythme | terres nouvelles : 4 % des colonnes ; ensuite un essai toutes les 30 s, sous 8 animaux | un essai toutes les 8 s |
 | Disparition | jamais | au-delà de 112 blocs ; 40 s en moyenne au-delà de 48 ; 30 s en moyenne si l'endroit est devenu trop clair |
 
-Mesuré sur trois mondes (distance de vue 8, joueur immobile) : 3 à 18 vaches au départ ; la nuit comme le jour, jusqu'à 27 ou 28 monstres après six minutes, la plupart dans les grottes le jour (2 à 5 dehors). Une torche tient les zombies à environ 8 blocs.
+Mesuré sur trois mondes (distance de vue 8, joueur immobile), la nuit comme le jour, jusqu'à 27 ou 28 monstres après six minutes, la plupart dans les grottes le jour (2 à 5 dehors). Une torche tient les zombies à environ 8 blocs.
+
+Animaux au départ sur 16 graines, au jour, avec les trois espèces :
+
+| `settles` | Vue 8 (moyenne, de … à …) | Vue 12 |
+|---|---|---|
+| 3 % | 11,0 (0 à 25) | 22,6 (9 à 36) |
+| **4 %** | **15,2 (8 à 33)** | **30,7 (15 à 49)** |
+
+À 4 %, aucune des 16 graines n'est vide et la limite de 50 n'est pas atteinte.
 
 **Refuge** (`refuge.ron`) : portée 40 blocs, calme complet à 40 points. Lumière d'au moins 10 : 8 points ; meuble, rangement ou station : 5 ; porte et menuiserie : 3 ; bloc de construction : 0,5.
 

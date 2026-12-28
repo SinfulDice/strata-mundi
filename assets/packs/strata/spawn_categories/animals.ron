@@ -2,7 +2,7 @@
 // slowly, out of sight.
 SpawnCategory(
     limit: 50,
-    settles: 0.03,
+    settles: 0.04,
     every: 30,
     refill: Some(8),
 )

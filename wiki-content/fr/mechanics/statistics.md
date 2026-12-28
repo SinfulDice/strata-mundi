@@ -1,6 +1,6 @@
 ## Principe
 
-Le jeu compte ce que vous faites : temps de jeu, morts, coups portés, dégâts infligés et subis, sauts, distances (à pied, en courant, accroupi, à la nage, en chute, en vol, en bateau), nuits dormies, et pour chaque bloc ou objet : blocs minés, posés, objets fabriqués. Les créatures vaincues seront comptées quand elles arriveront.
+Le jeu compte ce que vous faites : temps de jeu, morts, coups portés, dégâts infligés et subis, sauts, distances (à pied, en courant, accroupi, à la nage, en chute, en vol, en bateau), nuits dormies, petits animaux nés chez vous, et pour chaque bloc ou objet : blocs minés, posés, objets fabriqués. Les créatures vaincues seront comptées quand elles arriveront.
 
 ## Où les voir
 

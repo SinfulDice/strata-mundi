@@ -1,5 +1,6 @@
 //! One tick of 100 and 300 creatures walking on uneven ground: all of it, then with the
-//! ways they find and follow, at rest, left to their minds (herds of cows, by day and asleep), and the part of the physics alone.
+//! ways they find and follow, at rest, left to their minds (herds of cows, by day
+//! and asleep; a farm fed from the ground), and the part of the physics alone.
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
@@ -30,6 +31,21 @@ fn mobs(criterion: &mut Criterion) {
         times.sort();
         println!("columns with {count} creatures after someone out of reach: {times:?}");
     }
+    let mut farm = Herd::farm(&packs, 100).expect("the game's own packs");
+    farm.awaken();
+    let mut ticks = 0;
+    criterion.bench_function("mobs_100_farm", |bencher| {
+        bencher.iter_custom(|rounds| {
+            paced(rounds, || {
+                ticks += 1;
+                if ticks % 100 == 1 {
+                    farm.feed();
+                }
+                farm.live()
+            })
+        });
+    });
+    println!("{} animals on the farm after {ticks} ticks", farm.len());
     for count in [100, 300] {
         let herd = || {
             let mut herd = Herd::new(&packs, count).expect("the game's own packs");

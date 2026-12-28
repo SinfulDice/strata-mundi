@@ -62,7 +62,7 @@ Ce qui n'est plus vu reste connu `memory` secondes, à la dernière place. Un ch
 
 Personne ne mène un troupeau. Une vache regarde le milieu de ses 7 voisines les plus proches : à plus de `far` blocs elle les rejoint, à moins de `near` elle s'arrête (`Gather`). Trop serrée contre une autre, elle fait un pas de côté (`Spread`). Les deux distances sont éloignées l'une de l'autre, donc elle n'hésite pas entre les deux. Si une clôture l'empêche de rejoindre les autres, elle y renonce une minute et vit sa vie.
 
-Quand on en frappe une, `rally` prévient les autres : toutes fuient, puis `Gather` les rassemble.
+Quand on en frappe une, `rally` prévient les autres : toutes fuient, puis `Gather` les rassemble. Une **peur** (`fears`) se transmet de même : celle qui voit la menace alerte les siens pendant trois secondes.
 
 Une meute utilise `Surround` : chacun prend un côté différent de la proie et ne se rapproche qu'une fois près de sa place. Dans un couloir, où cette place est dans le mur, il va droit sur la proie.
 
@@ -71,6 +71,7 @@ Une meute utilise `Surround` : chacun prend un côté différent de la proie et 
 - **Dormir** (`Sleep`) : allongée, la créature perçoit moins et pense moins souvent. Elle se réveille si quelqu'un qu'elle surveille approche, si on la frappe, s'il fait clair ou quand la nuit finit.
 - **S'abriter** (`Shelter`) : elle cherche autour d'elle un endroit avec un bloc opaque au-dessus, quelques cases à chaque pensée, tout en continuant ce qu'elle faisait. Elle n'y va qu'une fois l'endroit trouvé. S'il n'y en a pas, elle recommence 20 à 40 secondes plus tard.
 - **Brouter** (`Eat`) : elle mange une plante ou le sol, qui devient un autre bloc. L'option de monde « Les créatures changent les blocs » coupe l'effet sur le monde.
+- **Chercher à manger** (`Forage`) et **rejoindre un partenaire** (`Court`) : voir [Élevage](elevage.md).
 
 ### Coup et projectile
 
@@ -128,6 +129,8 @@ MindChange(
 | `Sleep` | dort, allongée |
 | `Shelter` | va sous un toit ou un arbre |
 | `Eat` | mange un bloc, qui en devient un autre |
+| `Forage` | va manger un aliment tombé au sol |
+| `Court` | rejoint un partenaire prêt, et un petit naît |
 | `Strike` | frappe à portée |
 | `Shoot` | tire un projectile |
 

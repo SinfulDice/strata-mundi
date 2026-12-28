@@ -12,7 +12,7 @@ Clic droit pour l'ouvrir. À gauche, les quatre cases en colonne comme une chaî
 
 ## Comportement
 
-Trois fibres font un tissu ; pour l'instant, quatre fibres font une laine, en attendant les moutons. En fermant l'écran, les objets posés reviennent dans l'inventaire.
+Trois fibres font un tissu ; un bloc de laine de mouton redonne une laine, et six fibres en font une sans mouton. En fermant l'écran, les objets posés reviennent dans l'inventaire.
 
 ## Conseils
 

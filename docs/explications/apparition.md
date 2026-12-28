@@ -18,7 +18,7 @@ graph TD
     R -->|non| X[Rien, on réessaiera]
 ```
 
-- **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (3 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne modifiée avant son tour (camp de départ, construction) n'est pas peuplée.
+- **Peuplement** : à son premier chargement, chaque colonne de terrain tire au sort si elle reçoit un troupeau (4 % pour les animaux). C'est fait **une fois pour toutes**, et noté dans la sauvegarde : tuer un troupeau ne le fait pas revenir au rechargement. Une colonne modifiée avant son tour (camp de départ, construction) n'est pas peuplée.
 - **Vague** : toutes les 8 secondes pour les monstres, 30 pour les animaux, le serveur cherche une place pour un groupe autour du joueur. Les animaux ne reviennent ainsi que s'il en reste moins de 8 (`refill`).
 
 ### Un endroit qui convient

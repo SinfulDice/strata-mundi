@@ -12,7 +12,7 @@ Right click to open it. At the top, the four cells in a row like hides on a rack
 
 ## Behaviour
 
-For now, leather is made of two plant fibres and a mud: hides will come with animals. Closing the screen gives the items laid back.
+Cows give leather. Without them, four plant fibres and a mud make one. Closing the screen gives the items laid back.
 
 ## Tips
 

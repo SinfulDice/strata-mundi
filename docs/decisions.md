@@ -1694,3 +1694,28 @@ Une entrée courte par décision : contexte, choix, alternatives écartées. Les
 ## D190 — Nombre de monstres réglé par simulation (v0.4, jalon 5b)
 
 `cargo run --release -p strata-server --example nights` joue des nuits entières avec un joueur très simple : immobile, ou qui frappe à l'épée de fer avec retard et 35 % de coups manqués, sans reculer ni s'abriter. Avec 40 monstres et une vague toutes les 4 s, il survivait 5 nuits sur 8 en armure de fer. Retenu : **28 monstres, une vague toutes les 8 s, 5 % près d'un refuge** (14 nuits sur 16). C'est une simulation : le ressenti reste à juger en jeu.
+
+## D191 — Élevage en pack (v0.4, jalon 6a)
+
+- **`livestock/` est séparé de `entities/`** : un pack rend une espèce élevable sans recopier sa définition. Aliments, petit, reproduction, toison et lait sont indépendants.
+- **Les bornes refusent avant de dépenser** : 24 de l'espèce à 24 blocs, et le double de la part de la catégorie. Un élevage peut donc dépasser la limite d'apparition, sans excès.
+- **Manger au sol suffit pour se reproduire**, sans expérience : la voie mécanique pourra automatiser (v0.8). Un petit digère 60 s entre deux repas au sol.
+- **Pas de rareté aléatoire** : seule la quantité de viande, de cuir ou de laine varie.
+
+## D192 — Laine, cuir et fibres (v0.4, jalon 6a)
+
+- Un mouton donne des **blocs** de laine, qui existaient déjà. Au métier, un bloc redonne une laine, et quatre laines font quatre blocs : l'échange est neutre, dans les deux sens.
+- Les recettes de fibres restent, plus chères (6 par laine, 4 par cuir) : un monde sans animaux reste finissable. Provisoire.
+- Les animaux ne sont pas dans le modèle de coûts de `balance` : leurs objets y sont déclarés sans source.
+
+## D193 — Herbe qui repousse (v0.4, jalon 6a)
+
+Seules les colonnes modifiées sont regardées, 16 cases par tick au plus. Conséquence acceptée : la terre laissée par une pelle reverdit aussi à côté de l'herbe. L'option `creatures_change_blocks` arrête broutage et repousse ensemble.
+
+## D194 — Clic droit sur une créature (v0.4, jalon 6a)
+
+Le client n'envoie l'interaction que si l'objet tenu concerne la créature ; sinon l'objet sert normalement. Avant, viser une créature empêchait de manger. Le serveur reste seul juge.
+
+## D195 — Peuplement à 4 % (v0.4, jalon 6a)
+
+Mesuré sur 16 graines avec trois espèces : 15,2 animaux en moyenne à distance de vue 8 (11,0 à 3 %), 30,7 à distance 12 (22,6). Aucune graine vide, limite de 50 jamais atteinte. À revoir avec les espèces de J6b.

@@ -12,7 +12,7 @@ Right click to open it. On the left, the four cells in a column like a warp; in 
 
 ## Behaviour
 
-Three fibres make cloth; for now, four fibres make wool, until sheep come. Closing the screen gives the items laid back.
+Three fibres make cloth; a block of sheep's wool gives back one wool, and six fibres make one without a sheep. Closing the screen gives the items laid back.
 
 ## Tips
 

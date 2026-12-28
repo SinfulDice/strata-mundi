@@ -14,7 +14,7 @@ En survie, le joueur a une **vie** (20 points, 2 par cœur ; l'anneau de vitalit
 On mange, boit ou applique un soin en **maintenant le clic droit** (gâchette de droite à la manette) avec l'objet en main ; on n'avale rien quand on n'a plus faim. Un **bol** de ragoût rend le bol, une bouteille rend la bouteille vide.
 
 - **Eau** : une **bouteille en verre** ou une **gourde en cuir** se remplit d'un clic droit sur une source d'eau. Au bord de la mer (océans, plages), l'eau est **salée** : la boire donne encore plus soif ; il faut la faire bouillir au four ou au fumoir. Accroupi, la main vide, on peut aussi boire une gorgée directement à une source. La gourde contient quatre gorgées.
-- **Nourriture** : baies (buissons coupés sans faucille), pommes (feuilles de chêne coupées sans cisailles), pommes cuites et champignons grillés (fumoir ou four), ragoût de champignons. Le pain viendra avec les cultures, la viande avec les animaux.
+- **Nourriture** : baies (buissons coupés sans faucille), pommes (feuilles de chêne coupées sans cisailles), pommes cuites et champignons grillés (fumoir ou four), ragoût de champignons. Le pain viendra avec les cultures. La **viande** des [animaux](raising-animals.html) nourrit peu crue et beaucoup cuite ; un seau de **lait** désaltère.
 - **Soins** : le **bandage** et la **trousse de soin** arrêtent les saignements et soignent pendant quelques secondes. Un même effet ne se cumule jamais : un bandage et un ragoût ensemble, seul le soin le plus fort compte.
 - Un **sac à dos avec l'amélioration de nourrissage** vous nourrit tout seul de ce qu'il contient, seulement quand rien ne serait gâché.
 

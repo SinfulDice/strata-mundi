@@ -4,7 +4,7 @@ De la laine en bloc, moelleuse, dans seize couleurs.
 
 ## Obtention
 
-À la grille : quatre **laines** en carré donnent quatre blocs. La laine se file au **métier à tisser**, avec des fibres végétales.
+À la grille : quatre **laines** en carré donnent quatre blocs. Aux **cisailles**, un mouton en donne un à trois blocs de sa couleur. La laine se file aussi au **métier à tisser**, avec des fibres végétales.
 
 ## Utilisations
 

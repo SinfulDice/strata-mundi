@@ -11,7 +11,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use strata_core::chunk::Column;
 use strata_core::content::{BlockId, Content};
-use strata_core::coords::ColumnPos;
+use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
+use strata_core::inventory::ItemStack;
 use strata_core::pack::PackSet;
 use strata_core::physics::Body;
 use strata_protocol::GameMode;
@@ -38,6 +39,39 @@ impl Herd {
     /// `count` cows, by themselves: herds.
     pub fn cows(packs: &PackSet, count: usize) -> Option<Self> {
         Self::on(packs, count, 1, ["strata:cow"; 2])
+    }
+
+    /// `count` cows and sheep raised on grass, whose food is thrown among them (`feed`).
+    pub fn farm(packs: &PackSet, count: usize) -> Option<Self> {
+        let mut herd = Self::on(packs, count, 1, ["strata:cow", "strata:sheep"])?;
+        let grass = "strata:grass_block".parse().ok()?;
+        let grass = Content::load(packs, &PackSet::default())
+            .0
+            .blocks
+            .key(&grass)?;
+        let side = REACH * SECTION_SIZE;
+        for (x, z) in (-side..side).flat_map(|x| (-side..side).map(move |z| (x, z))) {
+            let at = |y| BlockPos::new(x, y, z);
+            let top = (62..66)
+                .rev()
+                .find(|&y| herd.loader.block(at(y)) != Some(BlockId::AIR))?;
+            herd.loader.set_block(at(top), grass);
+        }
+        Some(herd)
+    }
+
+    /// Sixteen ferns fall here and there.
+    pub fn feed(&mut self) {
+        let rules = &self.game.rules;
+        let fern = ("strata:fern".parse().ok()).and_then(|id| rules.items().key(&id));
+        let Some(fern) = fern.map(|fern| ItemStack::new(fern, 1, rules)) else {
+            return;
+        };
+        for index in 0..16 {
+            let place = |cell: i32| f64::from(cell) * 20.0 - 30.0;
+            let at = DVec3::new(place(index % 4), 67.0, place(index / 4));
+            self.game.spawn_drop(fern.clone(), at, DVec3::ZERO);
+        }
     }
 
     /// Night falls, or day breaks.
