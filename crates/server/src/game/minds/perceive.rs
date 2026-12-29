@@ -22,6 +22,9 @@ const LOOKS_EVERY: u64 = 6;
 const KNOWN: usize = 6;
 const CONSIDERED: usize = 8;
 
+/// So near, nobody goes unseen, in blocks.
+const TOUCH: f64 = 1.5;
+
 /// Side of the cells creatures are sorted in, in blocks.
 const CELL: f64 = 16.0;
 
@@ -260,10 +263,16 @@ impl Game {
             rays.spend(LIGHT_COSTS);
         }
         let crouched = (self.ecs.controls.get(target)).is_some_and(|control| control.sneaking);
-        if away > self.rules.perception.sight(senses, light, crouched) {
+        let sight = self.rules.perception.sight(senses, light, crouched);
+        if away > TOUCH && away > sight * self.noticed(target) {
             return Some(false);
         }
         Some(self.shows(loader, eyes, &body))
+    }
+
+    /// The share of the usual distance from which someone is seen and heard.
+    pub(super) fn noticed(&self, entity: Entity) -> f64 {
+        self.mob_def(entity).map_or(1.0, |def| def.noticed)
     }
 
     /// Whether the head or the middle of a body shows from a place.

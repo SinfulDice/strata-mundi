@@ -51,6 +51,14 @@
 - [ ] J7 — Familiers combattants
   - [x] J7a — Socle : rôles décrits en pack, ordres (suivre, attendre, attaquer ma cible, défendre, en retrait), roue d'ordres clavier et manette, limite d'actifs, rangement (sifflet ou niche), compagnon perdu, mort du compagnon ; loup et chien
   - [ ] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
+    - [x] Clic sur le museau
+    - [x] Chat sauvage
+    - [ ] Perroquet
+    - [ ] Tortue géante
+    - [ ] Furet
+    - [ ] Luciole géante
+    - [ ] Équipe de trois mesurée, coût par tick, valeurs réglées
+    - [ ] Explications, décisions, wiki, captures
   - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
   - [ ] J7d — Corrections des revues de J7
     - Revue de J7a (lignes de 9b0ecef) :

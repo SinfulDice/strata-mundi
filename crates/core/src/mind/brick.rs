@@ -1,6 +1,7 @@
 //! The bricks behaviours are made of. Distances in blocks, times in seconds.
 
 use super::aid::{Bless, Fetch, Taunt};
+use super::blow::{Pounce, Shot, Strike};
 use crate::companion::Order;
 use crate::content::BlockId;
 use crate::id::Identifier;
@@ -10,11 +11,10 @@ use std::collections::BTreeMap;
 /// Seconds, at least and at most: drawn each time.
 pub type Seconds = (f32, f32);
 
-const MAX_DISTANCE: f64 = 64.0;
+pub(super) const MAX_DISTANCE: f64 = 64.0;
 /// A shelter is looked for no farther.
 pub(super) const MAX_SEARCH: f64 = 32.0;
 pub(super) const MAX_SECONDS: f32 = 600.0;
-const MAX_DAMAGE: f32 = 10_000.0;
 
 /// Who a behaviour is about, among those it knows of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -72,24 +72,6 @@ pub enum Condition {
     Told(Order),
 }
 
-/// A blow.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Strike {
-    pub whom: Vec<Who>,
-    pub damage: f32,
-    /// Between the two bodies.
-    pub reach: f64,
-    /// From a blow to the next.
-    pub every: f32,
-    /// From the start of the move to the blow: time to step aside.
-    #[serde(default)]
-    pub windup: f32,
-    /// Share of the push of a player's full blow.
-    #[serde(default = "one")]
-    pub knockback: f32,
-}
-
 /// Going after someone among one's own, from every side.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -124,25 +106,6 @@ pub struct Sleep {
     /// It does not sleep in more light than this (0 to 15).
     #[serde(default)]
     pub light: Option<f64>,
-}
-
-/// Something thrown.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Shot {
-    pub whom: Vec<Who>,
-    /// An entity with a `projectile`.
-    pub projectile: Identifier,
-    pub damage: f32,
-    /// Blocks per second.
-    pub speed: f64,
-    /// How far off it may go, in degrees.
-    #[serde(default)]
-    pub spread: f32,
-    pub range: (f64, f64),
-    pub every: f32,
-    #[serde(default)]
-    pub windup: f32,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -237,14 +200,11 @@ pub enum Brick {
     /// Stays seated where its owner told it to.
     Sit,
     Strike(Strike),
+    Pounce(Pounce),
     Shoot(Shot),
     Bless(Bless),
     Taunt(Taunt),
     Fetch(Fetch),
-}
-
-fn one() -> f32 {
-    1.0
 }
 
 fn yes() -> bool {
@@ -277,7 +237,11 @@ impl Channel {
 impl Brick {
     pub fn channel(&self) -> Channel {
         match self {
-            Self::Strike(_) | Self::Shoot(_) | Self::Bless(_) | Self::Taunt(_) => Channel::Acts,
+            Self::Strike(_)
+            | Self::Pounce(_)
+            | Self::Shoot(_)
+            | Self::Bless(_)
+            | Self::Taunt(_) => Channel::Acts,
             _ => Channel::Moves,
         }
     }
@@ -292,6 +256,7 @@ impl Brick {
             | Self::Surround(Surround { whom, .. })
             | Self::Sleep(Sleep { wary: whom, .. })
             | Self::Strike(Strike { whom, .. })
+            | Self::Pounce(Pounce { whom, .. })
             | Self::Shoot(Shot { whom, .. })
             | Self::Bless(Bless { whom, .. })
             | Self::Taunt(Taunt { whom, .. }) => whom,
@@ -307,24 +272,28 @@ impl Brick {
         )
     }
 
+    /// Without anyone named, it makes no sense.
+    fn is_about_someone(&self) -> bool {
+        matches!(
+            self,
+            Self::Follow { .. }
+                | Self::Flee { .. }
+                | Self::Hunt { .. }
+                | Self::KeepAway { .. }
+                | Self::Surround(_)
+                | Self::Strike(_)
+                | Self::Pounce(_)
+                | Self::Shoot(_)
+                | Self::Bless(_)
+                | Self::Taunt(_)
+        )
+    }
+
     fn mistake(&self) -> Option<&'static str> {
         let blocks = |value: f64| (0.0..=MAX_DISTANCE).contains(&value);
         let some = |value: f64| value >= 1.0 && blocks(value);
         let lasting = |value: f32| (0.0..=MAX_SECONDS).contains(&value);
-        let every = |value: f32| value >= 0.1 && lasting(value);
-        let harm = |value: f32| (0.0..=MAX_DAMAGE).contains(&value);
-        let nobody = match self {
-            Self::Follow { whom, .. }
-            | Self::Flee { whom, .. }
-            | Self::Hunt { whom, .. }
-            | Self::KeepAway { whom, .. }
-            | Self::Surround(Surround { whom, .. })
-            | Self::Strike(Strike { whom, .. })
-            | Self::Shoot(Shot { whom, .. })
-            | Self::Bless(Bless { whom, .. })
-            | Self::Taunt(Taunt { whom, .. }) => whom.is_empty(),
-            _ => false,
-        };
+        let nobody = self.is_about_someone() && self.whom().is_empty();
         let right = match self {
             Self::Rest { lasts, within, .. } => is_span(lasts) && blocks(*within),
             Self::Wander { range, home, .. } => some(*range) && some(*home),
@@ -349,30 +318,16 @@ impl Brick {
             Self::Fetch(fetch) => fetch.is_right(),
             Self::Shelter { range, .. } => some(*range) && *range <= MAX_SEARCH,
             Self::Eat { blocks, lasts, .. } => !blocks.is_empty() && lasting(*lasts),
-            Self::Strike(strike) => {
-                harm(strike.damage)
-                    && blocks(strike.reach)
-                    && every(strike.every)
-                    && (0.0..=strike.every).contains(&strike.windup)
-                    && (0.0..=10.0).contains(&strike.knockback)
-            }
-            Self::Shoot(shot) => {
-                harm(shot.damage)
-                    && (1.0..=100.0).contains(&shot.speed)
-                    && (0.0..=90.0).contains(&shot.spread)
-                    && blocks(shot.range.0)
-                    && some(shot.range.1)
-                    && shot.range.0 < shot.range.1
-                    && every(shot.every)
-                    && (0.0..=shot.every).contains(&shot.windup)
-            }
+            Self::Strike(strike) => strike.is_right(),
+            Self::Pounce(pounce) => pounce.is_right(),
+            Self::Shoot(shot) => shot.is_right(),
         };
         match (nobody, right) {
             (true, _) => Some("`whom` names nobody"),
             (_, false) => Some(
                 "distances from 0 to 64 blocks (the least below the most), times from 0 to \
                  600 seconds, `every` from 0.1 and no shorter than `windup`, speed from 1 to \
-                 100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter and forage \
+                 100 (30 for a leap), spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter and forage \
                  within 32 blocks, \
                  something to eat, senses from 0 to 1, light from 0 to 15, blessings, taunts \
                  and fetching within 32 blocks",

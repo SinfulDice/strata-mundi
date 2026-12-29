@@ -81,6 +81,9 @@ pub struct MobDef {
     /// Share of the pushes it ignores (blows, crowds), 0 to 1.
     #[serde(default)]
     pub knockback_resistance: f64,
+    /// Share of the usual distance from which others see and hear it, 0 to 1.
+    #[serde(default = "one")]
+    pub noticed: f64,
     /// Experience left to who killed it: least and most points.
     #[serde(default)]
     pub xp: (u32, u32),
@@ -223,6 +226,7 @@ impl MobDef {
                 within(self.knockback_resistance, 0.0, 1.0),
                 "knockback_resistance between 0 and 1",
             ),
+            (within(self.noticed, 0.0, 1.0), "noticed between 0 and 1"),
             (
                 self.xp.0 <= self.xp.1 && self.xp.1 <= MAX_XP,
                 "xp from the least to the most, up to 100000",

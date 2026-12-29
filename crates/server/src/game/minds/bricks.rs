@@ -65,6 +65,16 @@ impl Game {
                     || (self.quarry(me, mind, thoughts, &strike.whom))
                         .is_some_and(|known| self.can_hit(me, known, strike.reach))
             }
+            Brick::Pounce(pounce) => {
+                let leaps = goes_on
+                    && (thoughts.acts.as_ref()).is_some_and(|doing| doing.plan.until.is_some());
+                let ready = me.body.on_ground && self.tick >= thoughts.next_blow;
+                leaps
+                    || swings()
+                    || ready
+                        && (self.quarry(me, mind, thoughts, &pounce.whom))
+                            .is_some_and(|known| self.may_pounce(me, known, pounce))
+            }
             Brick::Shoot(shot) => {
                 swings()
                     || (self.quarry(me, mind, thoughts, &shot.whom)).is_some_and(|known| {
@@ -163,6 +173,10 @@ impl Game {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
                 self.strike_with(me, (thoughts, plan), quarry, strike, loader);
                 false
+            }
+            Brick::Pounce(pounce) => {
+                let quarry = self.quarry(me, mind, thoughts, &pounce.whom).copied();
+                self.pounce(me, (thoughts, plan), quarry, pounce, loader)
             }
             Brick::Shoot(shot) => {
                 let quarry = self.quarry(me, mind, thoughts, &shot.whom).copied();

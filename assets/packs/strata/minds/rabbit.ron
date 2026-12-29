@@ -1,8 +1,8 @@
-// Shy: it keeps away from anyone who holds nothing it likes, and runs from wolves.
+// Shy: it keeps away from anyone who holds nothing it likes, and runs from who hunts it.
 Mind(
     groups: ["strata:rabbits"],
     senses: (sight: 14, cone: 320, dark: 0.6, hearing: 1.5, memory: 6),
-    fears: [Species("strata:wolf")],
+    fears: [Species("strata:wolf"), Species("strata:wildcat")],
     grudge: 8,
     rally: 8,
     behaviors: {

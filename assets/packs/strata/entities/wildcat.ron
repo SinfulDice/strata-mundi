@@ -1,0 +1,29 @@
+// Quiet and quick, and frail. No fall hurts it.
+Entity(
+    rig: "strata:wildcat",
+    mind: "strata:wildcat",
+    size: (0.5, 0.65),
+    signs: {
+        Murmur: (sound: Some("strata:wildcat")),
+        Attack: (sound: Some("strata:hiss")),
+        Hurt: (sound: Some("strata:wildcat_hurt")),
+        Die: (sound: Some("strata:wildcat_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:wildcat"), particle: Some("strata:heart"), count: 8),
+        Tame: (sound: Some("strata:purr"), particle: Some("strata:heart"), count: 10),
+    },
+    mob: Some(Mob(
+        health: 12,
+        eyes: 0.55,
+        walk: 1.6,
+        run: 6.4,
+        swim: 2.2,
+        turn: 26,
+        jump: 1.6,
+        fall_damage: 0,
+        noticed: 0.4,
+        xp: (1, 3),
+        path: (water: 8, fall: 12),
+    )),
+)

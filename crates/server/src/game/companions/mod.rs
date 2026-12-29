@@ -133,3 +133,6 @@ mod away_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod order_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod species_tests;

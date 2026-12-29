@@ -1,0 +1,17 @@
+// Alone, where trees or tall grass hide it. It shares the place of the wolves, and lives
+// where they do not too.
+CreatureSpawn(
+    creature: "strata:wildcat",
+    category: "strata:predators",
+    weight: 6,
+    biomes: [
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:jungle",
+        "strata:savanna",
+        "strata:swamp",
+        "strata:warm_mountains",
+    ],
+    light: (4, 15),
+    distance: (32, 90),
+)

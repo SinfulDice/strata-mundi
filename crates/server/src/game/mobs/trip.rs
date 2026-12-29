@@ -14,6 +14,8 @@ use strata_core::physics::Body;
 const NEAR: f64 = 0.3;
 /// Near an entity, how much farther it gets before being followed again.
 pub(super) const SLACK: f64 = 0.7;
+/// The same, as a share of how near it goes: who comes to strike stays within reach.
+const LOOSE: f64 = 0.3;
 /// What it goes to moved: a new search past this share of the distance, within bounds.
 const MOVED: f64 = 0.2;
 const MOVED_BOUNDS: (f64, f64) = (1.0, 6.0);
@@ -210,6 +212,7 @@ fn is_there(goal: &Goal, feet: DVec3, goer: &Goer, rested: bool) -> bool {
     let slack = if rested { SLACK } else { 0.0 };
     match *goal {
         Goal::Reach { at, within } => {
+            let slack = slack.min(within * LOOSE);
             let offset = feet - at;
             let flat = DVec2::new(offset.x, offset.z).length();
             let (away, level) = match goer.walker.is_free() {

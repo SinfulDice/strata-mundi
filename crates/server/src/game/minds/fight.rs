@@ -24,14 +24,14 @@ impl Game {
         known.visible && self.is_within(me, known.entity, reach)
     }
 
-    fn is_within(&self, me: &Me, target: Entity, reach: f64) -> bool {
+    pub(super) fn is_within(&self, me: &Me, target: Entity, reach: f64) -> bool {
         let target = self.ecs.bodies.get(target).map(|body| body.aabb());
         target.is_some_and(|target| gap(&me.body.aabb(), &target) <= reach)
     }
 
     /// No fence, no glass, no wall between its eyes and the middle or the head of its
     /// target: what stops a body stops its blows.
-    fn nothing_stops(&self, me: &Me, target: Entity, loader: &ColumnLoader) -> bool {
+    pub(super) fn nothing_stops(&self, me: &Me, target: Entity, loader: &ColumnLoader) -> bool {
         let Some(body) = self.ecs.bodies.get(target) else {
             return false;
         };
@@ -74,7 +74,7 @@ impl Game {
     }
 
     /// Starts a move when it is time; who it is for, once it lands.
-    fn swings(
+    pub(super) fn swings(
         &mut self,
         me: &Me,
         (thoughts, plan): (&mut Thoughts, &mut Plan),

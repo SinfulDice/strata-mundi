@@ -1,0 +1,55 @@
+// A kitten: the coat of its parents, eyes still blue.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#15130f",
+        'y': "#c9d04a",
+        'n': "#a5574c",
+        'd': ("wildcat_dark", 1),
+        'D': ("wildcat_dark", 2),
+        'p': ("wildcat_pale", 2),
+        'P': ("wildcat_pale", 1),
+        'b': "#6fa0c8",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (3, 3, 7), ramp: "wildcat_fur", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.15),
+        Drawing(at: (0, 7), rows: [
+            "d.d.d.d",
+            ".d.d.d.",
+            ".......",
+        ]),
+        Drawing(at: (10, 7), rows: [
+            "d.d.d.d",
+            ".d.d.d.",
+            ".......",
+        ]),
+        Drawing(at: (8, 0), rows: [
+            "D",
+            "D",
+            ".",
+            "D",
+            "D",
+            ".",
+            "D",
+        ]),
+        Cube(uv: (20, 0), size: (5, 4, 4), ramp: "wildcat_fur", pattern: Noise(cells: (6, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (24, 4), rows: [
+            "d.d.d",
+            "kb.bk",
+            "P...P",
+            "PPPPP",
+        ]),
+        Drawing(at: (24, 0), rows: [
+            "d.d.d",
+            ".d.d.",
+        ]),
+        Cube(uv: (38, 0), size: (2, 2, 1), ramp: "wildcat_pale", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Drawing(at: (39, 1), rows: [
+            "nn",
+            "pp",
+        ]),
+        Cube(uv: (44, 0), size: (2, 2, 1), ramp: "wildcat_dark", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Cube(uv: (50, 0), size: (1, 1, 5), ramp: "wildcat_dark", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Cube(uv: (0, 10), size: (2, 3, 2), ramp: "wildcat_fur", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.15),
+    ],
+)

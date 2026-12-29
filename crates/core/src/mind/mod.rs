@@ -4,13 +4,15 @@
 //! the world is in `senses`; the server carries the behaviours out.
 
 mod aid;
+mod blow;
 mod brick;
 mod choice;
 mod load;
 mod senses;
 
 pub use aid::{Bless, Fetch, Taunt};
-pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Shot, Sleep, Strike, Surround, Who};
+pub use blow::{Pounce, Shot, Strike};
+pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Sleep, Surround, Who};
 pub use choice::{Going, choose};
 pub(crate) use load::{Kinds, check_names, load_minds, load_perception, mind_of};
 pub use senses::{Loudness, Noise, Perception, Senses, in_cone, look_angles};
@@ -123,8 +125,9 @@ impl Mind {
     /// Whether it fights for its owner.
     pub fn fights(&self) -> bool {
         (self.behaviors.iter()).any(|(_, behavior)| {
-            matches!(behavior.does, Brick::Strike(_) | Brick::Shoot(_))
-                && behavior.does.whom().contains(&Who::Foe)
+            let blow = (behavior.does.channel() == Channel::Acts)
+                && !matches!(behavior.does, Brick::Bless(_) | Brick::Taunt(_));
+            blow && behavior.does.whom().contains(&Who::Foe)
         })
     }
 

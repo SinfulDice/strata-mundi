@@ -1,0 +1,13 @@
+// Air through teeth.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-hiss",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.4,
+    range: 16.0,
+    layers: [
+        Noise(color: White, filter: BandPass((hz: (3800, 4600), q: 1.5, sweep: 0.8)), envelope: (attack: 0.02, hold: (0.12, 0.18), decay: (0.14, 0.2)), gain: 0.7),
+    ],
+)

@@ -1,8 +1,8 @@
-// Pecks about near the others, and minds little but wolves.
+// Pecks about near the others, and minds little but who hunts it.
 Mind(
     groups: ["strata:poultry"],
     senses: (sight: 11, cone: 280, dark: 0.3, hearing: 1.0, memory: 5),
-    fears: [Species("strata:wolf")],
+    fears: [Species("strata:wolf"), Species("strata:wildcat")],
     grudge: 6,
     rally: 8,
     behaviors: {

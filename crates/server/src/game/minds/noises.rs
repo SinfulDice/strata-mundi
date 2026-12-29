@@ -56,7 +56,7 @@ impl Game {
         if self.is_invulnerable_entity(by) {
             return;
         }
-        let reach = self.rules.perception.loudness(noise);
+        let reach = self.rules.perception.loudness(noise) * self.noticed(by);
         let tick = self.tick;
         let room = if by == self.player { 0 } else { PLAYER_ROOM };
         let heard = Heard {

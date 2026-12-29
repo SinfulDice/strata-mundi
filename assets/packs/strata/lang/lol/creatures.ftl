@@ -6,6 +6,7 @@ entity-strata-chicken = CLUCK CLUCK
 entity-strata-rabbit = HOPPER
 entity-strata-wolf = BIG BAD DOGGO
 entity-strata-dog = WOOFER
+entity-strata-wildcat = OUTSIDE KITTEH
 entity-strata-horse = NEIGH NEIGH
 entity-strata-trout = RIVER FISHY
 entity-strata-sardine = LIL FISHY

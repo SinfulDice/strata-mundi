@@ -6,6 +6,7 @@ entity-strata-chicken = Poule
 entity-strata-rabbit = Lapin
 entity-strata-wolf = Loup
 entity-strata-dog = Chien
+entity-strata-wildcat = Chat sauvage
 entity-strata-horse = Cheval
 entity-strata-trout = Truite
 entity-strata-sardine = Sardine

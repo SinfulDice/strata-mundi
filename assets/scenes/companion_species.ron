@@ -1,0 +1,14 @@
+// The companions of milestone 7 that are neither dogs nor wolves (v0.4): wild ones, tamed
+// ones with their collar, seated ones, young ones.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+    ],
+    entities: [
+        (kind: "strata:wildcat", position: (-2.0, 5.0, -3.0), yaw: 2.2),
+        (kind: "strata:wildcat", position: (-0.6, 5.0, -2.8), yaw: 2.9, tame: true, posture: Sitting),
+        (kind: "strata:wildcat", position: (0.6, 5.0, -2.4), yaw: 3.4, young: true, scale: 0.55),
+        (kind: "strata:wildcat", position: (1.8, 5.0, -3.2), yaw: 4.5, speed: 6.0),
+    ],
+)

@@ -1,0 +1,29 @@
+// Alone and shy: it keeps away from who brings it nothing. It creeps up on its prey, then
+// leaps on it. With an owner, it leaps on who fights them, claws, and leaps again.
+Mind(
+    groups: ["strata:cats"],
+    senses: (sight: 20, cone: 220, dark: 1.0, hearing: 2, memory: 8),
+    prey: [Species("strata:rabbit"), Species("strata:chicken")],
+    grudge: 8,
+    rally: 6,
+    sated: 1200,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "sit": (does: Sit, weight: 85, when: [Tame]),
+        "run_away": (does: Flee(whom: [Offender], distance: 16), weight: 80, when: [Wild]),
+        "stand_back": (does: Flee(whom: [Offender, Foe], distance: 8), weight: 72, when: [Told(StandBack)]),
+        "pounce": (does: Pounce((whom: [Offender, Foe], damage: 5, range: (1.6, 5), speed: 9, every: 0.8, windup: 0.3)), weight: 74, when: [Tame], pause: (3, 4)),
+        "defend": (does: Strike((whom: [Offender, Foe], damage: 2, reach: 0.7, every: 0.7, windup: 0.1, knockback: 0.4)), weight: 70, when: [Tame]),
+        "attack": (does: Surround((whom: [Offender, Foe], radius: 3, search: 5, call: 12)), weight: 70, when: [Tame]),
+        "court": (does: Court, weight: 60),
+        "seize": (does: Pounce((whom: [Prey], damage: 5, range: (0.8, 4), speed: 9, every: 1, windup: 0.3)), weight: 58, when: [Hungry, Wild], pause: (2, 3)),
+        "stalk": (does: Hunt(whom: [Prey], run: false, search: 6), weight: 55, when: [Hungry, Wild]),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 50),
+        "wary": (does: Flee(whom: [Stranger], distance: 8), weight: 48, when: [Wild]),
+        "heel": (does: Follow(whom: [Owner], near: 2.5, far: 6, run: true), weight: 46, when: [Tame]),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "sleep": (does: Sleep((wary: [Player], within: 8, senses: 0.6)), weight: 22, when: [Day, Wild], pause: (30, 120)),
+        "stroll": (does: Wander(range: 12, home: 32), weight: 20, pause: (5, 15)),
+        "rest": (does: Rest(lasts: (4, 10), watches: [Owner, Player], within: 10), weight: 10),
+    },
+)

@@ -1,0 +1,9 @@
+// It only comes to a fish held out to it.
+Livestock(
+    species: "strata:wildcat",
+    eats: [Tag("strata:raw_fish")],
+    young: Some((rig: Some("strata:kitten"), scale: (0.5, 0.7), grows: 1200, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 600, within: 10, most: 12, around: 24, xp: (1, 7))),
+    taming: Some((eats: [Tag("strata:raw_fish")], meals: (2, 4), rig: Some("strata:wildcat_collar"), sits: true, heals: 4, companion: Some((role: Attacker)))),
+    leashable: true,
+)
