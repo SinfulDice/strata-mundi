@@ -85,6 +85,7 @@ fn write_one(game: &Game, def: &TestWorld, out: &Path) -> anyhow::Result<()> {
         studies: studied(game, def),
         journal: Vec::new(),
         marks: Vec::new(),
+        companions: Vec::new(),
         progress: Default::default(),
     };
     folder.write_player(&player)?;
@@ -145,6 +146,8 @@ fn options(def: &TestWorld) -> NewWorld {
         wild_danger: 100,
         creature_spawning: true,
         creatures_change_blocks: true,
+        companion_limit: None,
+        companion_death: Default::default(),
         item_lifetime: None,
         discovery: Default::default(),
         commands: true,

@@ -140,6 +140,7 @@ impl Gameplay {
             ServerMessage::EntityActed { id, action } => {
                 (self.view.world.entities).acted(id, action, &self.info.content);
             }
+            ServerMessage::Companions(view) => self.companions = *view,
             ServerMessage::Mode(mode) => self.set_mode(mode),
             ServerMessage::Discovery(discovery) => {
                 self.knowledge.all = !discovery.stats;

@@ -1,4 +1,5 @@
 use super::Entity;
+use strata_core::companion::Order;
 use strata_core::livestock::Gifts;
 
 /// What raising a creature changes in it. Times are ages of the creature: they stand still
@@ -28,8 +29,12 @@ pub struct Rearing {
     pub trust_left: Option<u16>,
     /// It has an owner (`Mob::owner`).
     pub tame: bool,
-    /// Its owner told it to stay.
-    pub sits: bool,
+    /// What its owner told it.
+    pub order: Order,
+    /// Who its owner sent it after; its order holds again once done.
+    pub target: Option<Entity>,
+    /// Seconds in a row it has been apart from its owner, near as they are.
+    pub apart: u8,
     /// Index of its skin (`Hides::kinds`).
     pub hide: Option<u8>,
     pub gifts: Option<Gifts>,

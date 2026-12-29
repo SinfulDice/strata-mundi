@@ -2,6 +2,7 @@
 //! so that multiplayer (v2.0) only has to plug a network transport.
 
 pub mod commands;
+mod companion;
 mod death;
 mod entity;
 pub mod gamerules;
@@ -15,6 +16,7 @@ mod progress;
 mod vitals;
 mod worlds;
 
+pub use companion::{CompanionKey, CompanionRequest, CompanionView, CompanionsView, Whereabouts};
 pub use death::DeathView;
 pub use entity::{EntityState, LeashEnd, LeashView, Looks, MountView, NetEntity};
 pub use inventory::{
@@ -55,4 +57,4 @@ pub fn in_view_disc(dx: i32, dz: i32, view_distance: u32) -> bool {
 }
 
 /// Bumped whenever a message changes in an incompatible way.
-pub const PROTOCOL_VERSION: u32 = 27;
+pub const PROTOCOL_VERSION: u32 = 28;

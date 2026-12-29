@@ -48,6 +48,10 @@ ui-new-world-creature-spawning = CRITTERZ: { $on ->
         [on] DEY COME
        *[off] NONE
     }
+ui-new-world-companions = BEATEN FREN: { $rests ->
+        [on] NAPZ
+       *[off] DIEZ :(
+    }
 ui-new-world-monsters = MONSTRZ: { $monsters ->
         [off] NOPE
         [even] SAEM EVRYWER

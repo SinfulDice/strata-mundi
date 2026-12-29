@@ -77,7 +77,7 @@ impl ConsoleLog {
 /// `ui-mode-creative`), shown translated.
 fn translated_arg(name: &str, value: &str, content: &Content, language: &str) -> String {
     match name {
-        "usage" | "mode" | "place" => content.translations.text(language, value),
+        "usage" | "mode" | "place" | "species" => content.translations.text(language, value),
         "names" => named(value, content, language),
         _ => value.to_owned(),
     }

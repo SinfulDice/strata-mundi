@@ -12,6 +12,7 @@ mod tests;
 pub(crate) use load::{LivestockSources, load_livestock};
 pub use strain::{Gifts, Hide, Hides, Traits};
 
+use crate::companion::CompanionDef;
 use crate::content::{EntityTypeId, ItemId, RigId};
 use crate::id::Identifier;
 use crate::rng::Rng;
@@ -116,6 +117,8 @@ pub struct Taming {
     pub sits: bool,
     /// Health it gets back from a meal, once tamed.
     pub heals: f32,
+    /// Tamed, it goes along with its owner and takes orders.
+    pub companion: Option<CompanionDef>,
 }
 
 impl Young {

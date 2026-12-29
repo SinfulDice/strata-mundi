@@ -251,6 +251,8 @@ pub fn create(
         wild_danger: new.wild_danger,
         creature_spawning: new.creature_spawning,
         creatures_change_blocks: new.creatures_change_blocks,
+        companion_limit: new.companion_limit,
+        companion_death: new.companion_death,
         item_lifetime: new.item_lifetime,
         discovery: new.discovery,
         structure: strata_core::structure::StructureSettings {

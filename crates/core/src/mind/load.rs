@@ -22,6 +22,7 @@ pub(crate) struct Kinds<'a> {
     pub minds: BTreeMap<EntityTypeId, &'a Identifier>,
     pub projectiles: BTreeSet<&'a Identifier>,
     pub blocks: &'a Registry<BlockId, Block>,
+    pub effects: BTreeSet<Identifier>,
 }
 
 pub(crate) fn load_perception(packs: &PackSet, errors: &mut Vec<PackError>) -> Perception {
@@ -158,6 +159,9 @@ fn unknown_in(brick: &Brick, kinds: &Kinds<'_>) -> Option<String> {
     match brick {
         Brick::Shoot(shot) if !kinds.projectiles.contains(&shot.projectile) => {
             Some(format!("unknown projectile `{}`", shot.projectile))
+        }
+        Brick::Bless(bless) if !kinds.effects.contains(&bless.effect) => {
+            Some(format!("unknown status effect `{}`", bless.effect))
         }
         Brick::Eat { blocks, .. } => (blocks.iter())
             .flat_map(|(eaten, left)| [eaten, left])

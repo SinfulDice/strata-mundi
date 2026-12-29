@@ -2,6 +2,7 @@
 stat-strata-play_time = Time played
 stat-strata-deaths = Deaths
 stat-strata-mob_kills = Creatures defeated
+stat-strata-tamed = Creatures tamed
 stat-strata-damage_dealt = Damage dealt
 stat-strata-damage_taken = Damage taken
 stat-strata-blows = Blows landed

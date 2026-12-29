@@ -205,3 +205,35 @@ fn settled_land_is_the_same_after_a_save_and_never_settled_twice() {
     assert!(empty.mobs().is_empty());
     std::fs::remove_dir_all(saves).unwrap();
 }
+
+#[test]
+fn companions_away_and_things_thrown_come_back_from_the_save() {
+    use strata_core::inventory::ItemStack;
+    let content = content();
+    let (_dir, folder, meta) = new_world("companions");
+    let mut visit = open(&folder, meta.clone(), &content);
+    let wolf = content.entities.key(&"strata:wolf".parse().unwrap());
+    let at = DVec3::new(8.5, 64.0, 8.5);
+    let pet = visit.game.spawn_mob(wolf.unwrap(), at, 0.0).unwrap();
+    visit.game.give_owner(pet);
+    visit
+        .game
+        .hurt(pet, &"strata:attack".parse().unwrap(), 100.0);
+    visit.game.tick(&mut visit.loader);
+    let away = visit.game.saved_companions();
+    assert_eq!((away.len(), visit.mobs().len()), (1, 0));
+    let stick = content.items.key(&"strata:stick".parse().unwrap()).unwrap();
+    let stack = ItemStack::new(stick, 1, &content.items);
+    visit.game.throw_all([stack]);
+    visit.save();
+
+    let mut back = open(&folder, meta, &content);
+    let start = back.persistence.player_start(&terra(), || at);
+    assert_eq!(start.companions, away);
+    back.game.restore_companions(start.companions);
+    assert_eq!(back.game.saved_companions(), away);
+    assert!(back.mobs().is_empty(), "nowhere twice");
+    let drops = back.persistence.drops(&terra());
+    assert_eq!(drops.len(), 1);
+    assert!(drops[0].3, "still known as thrown");
+}

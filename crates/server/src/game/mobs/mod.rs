@@ -30,7 +30,6 @@ pub use leash::Tether;
 pub use motion::mob_movement;
 pub use pasture::Pasture;
 pub use paths::Paths;
-pub use pets::Pets;
 pub use tack::Tack;
 
 use super::Game;

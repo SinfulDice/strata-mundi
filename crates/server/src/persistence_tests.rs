@@ -117,6 +117,8 @@ fn world_in(name: &str, mode: GameMode) -> SavedWorld {
         wild_danger: 100,
         creature_spawning: true,
         creatures_change_blocks: true,
+        companion_limit: None,
+        companion_death: Default::default(),
         item_lifetime: None,
         discovery: Default::default(),
         commands: true,
@@ -161,6 +163,7 @@ fn a_world_from_before_inventories_keeps_its_hotbar() {
         studies: Default::default(),
         journal: Vec::new(),
         marks: Vec::new(),
+        companions: Vec::new(),
         progress: Default::default(),
     };
     folder.write_player(&old).unwrap();

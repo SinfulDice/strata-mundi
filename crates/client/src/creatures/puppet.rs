@@ -161,6 +161,8 @@ impl Puppet {
             | EntityAction::Dye
             | EntityAction::Lay
             | EntityAction::Tame
+            | EntityAction::Help
+            | EntityAction::Taunt
             | EntityAction::Murmur => {}
             EntityAction::Die if self.is_dying() => {}
             EntityAction::Die => {

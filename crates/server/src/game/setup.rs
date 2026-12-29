@@ -101,7 +101,7 @@ impl Game {
             searches: Default::default(),
             noises: Default::default(),
             glimpses: Default::default(),
-            pets: Default::default(),
+            companions: Default::default(),
         };
         game.fresh_vitals();
         game

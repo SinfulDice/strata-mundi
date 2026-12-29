@@ -28,6 +28,7 @@ impl Game {
         self.orbs_tick(loader);
         self.dummies_tick(loader);
         self.spawning_tick(loader);
+        self.companions_tick(loader);
         let mut changes = self.mobs_tick(loader);
         self.projectiles_tick(loader);
         self.magnets_tick(loader);

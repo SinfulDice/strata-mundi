@@ -235,6 +235,7 @@ impl Content {
         let survival = crate::survival::load_survival(packs, &survival_known, &mut errors);
         let experience = crate::experience::load_experience(packs, &mut errors);
         let perception = crate::mind::load_perception(packs, &mut errors);
+        let companions = crate::companion::load_companions(packs, &mut errors);
         let spawn_sources = crate::spawning::SpawnSources {
             blocks: &blocks,
             entities: &entities,
@@ -315,6 +316,7 @@ impl Content {
             perception,
             spawning,
             livestock,
+            companions,
             leashes,
             harnesses,
             regrowths,

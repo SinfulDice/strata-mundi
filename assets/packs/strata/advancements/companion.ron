@@ -1,0 +1,8 @@
+// Friend for life: Raw meat wins a wolf over, a few bites at a time. It teaches the whistle.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:workbench",
+    icon: "strata:whistle",
+    criteria: [Statistic(stat: "strata:tamed", at_least: 1)],
+    reward: Reward(recipes: ["strata:whistle"]),
+)

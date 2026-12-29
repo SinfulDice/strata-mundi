@@ -5,7 +5,7 @@
 use super::Game;
 use super::terrain::WorldTerrain;
 use crate::clock::TICKS_PER_SECOND;
-use crate::ecs::{DroppedItem, Entity};
+use crate::ecs::{DroppedItem, Entity, Storage};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use glam::IVec3;
@@ -24,12 +24,15 @@ pub(super) const NEIGHBOURS: [IVec3; 27] = {
 use strata_core::content::ItemId;
 use strata_core::coords::{BlockPos, WORLD_HEIGHT};
 use strata_core::inventory::ItemStack;
-use strata_core::physics::{ItemBody, step_item};
+use strata_core::physics::{Body, ItemBody, step_item};
 use strata_protocol::{EntityState, NetEntity, ServerMessage};
 
 const THROW_SPEED: f64 = 0.3;
 /// Half-width of a dropped item's box, in blocks.
 pub(super) const DROP_SIZE: f64 = 0.25;
+
+/// A stack on the ground, its age, and whether a player threw it.
+pub type SavedLoot = (ItemStack, ItemBody, u32, bool);
 
 impl Game {
     /// Puts `stack` on the ground at `position`; nothing happens without a pack entity
@@ -62,6 +65,8 @@ impl Game {
                 body,
                 age,
                 pickup_delay: pickup_delay.unwrap_or(0).min(def.pickup_delay),
+                thrown: false,
+                carrier: None,
                 sent: body.position,
             },
         );
@@ -91,7 +96,10 @@ impl Game {
             .map(|(_, def)| def.pickup_delay);
         for stack in stacks {
             let thrown = ItemBody::at(start, direction * THROW_SPEED);
-            self.spawn_drop_aged(stack, thrown, 0, delay);
+            let drop = self.spawn_drop_aged(stack, thrown, 0, delay);
+            if let Some(drop) = drop.and_then(|drop| self.ecs.drops.get_mut(drop)) {
+                drop.thrown = true;
+            }
         }
     }
 
@@ -114,6 +122,12 @@ impl Game {
                 expired.push(entity);
                 continue;
             }
+            if let Some(mouth) = (drop.carrier).and_then(|one| mouth_of(&self.ecs.bodies, one)) {
+                (drop.body.position, drop.body.velocity) = (mouth, DVec3::ZERO);
+                moved.push(entity);
+                continue;
+            }
+            drop.carrier = None;
             let loaded = column_loaded(&terrain, drop.body.position);
             if loaded && step_item(&mut drop.body, DROP_SIZE, &terrain) {
                 moved.push(entity);
@@ -197,9 +211,13 @@ impl Game {
         if a.body.position.distance(b.body.position) > radius || !a.stack.stacks_with(&b.stack) {
             return false;
         }
-        let mut taken = b.stack.clone();
+        if a.carrier.is_some() || b.carrier.is_some() {
+            return false;
+        }
+        let (mut taken, thrown) = (b.stack.clone(), b.thrown);
         if let Some(target) = self.ecs.drops.get_mut(into) {
             target.stack.absorb(&mut taken, &self.rules);
+            target.thrown |= thrown;
         }
         if let Some(rest) = self.ecs.drops.get_mut(from) {
             rest.stack.count = taken.count;
@@ -247,22 +265,31 @@ impl Game {
             .push(ServerMessage::EntityRemoved(NetEntity(entity.to_bits())));
     }
 
-    /// Items on the ground to save, with their age.
-    pub fn saved_drops(&self) -> Vec<(ItemStack, ItemBody, u32)> {
+    /// Items on the ground to save.
+    pub fn saved_drops(&self) -> Vec<SavedLoot> {
         self.ecs
             .drops
             .iter()
-            .map(|(_, drop)| (drop.stack.clone(), drop.body, drop.age))
+            .map(|(_, drop)| (drop.stack.clone(), drop.body, drop.age, drop.thrown))
             .collect()
     }
 
-    pub fn restore_drops(&mut self, drops: Vec<(ItemStack, ItemBody, u32)>) {
-        for (stack, body, age) in drops {
+    pub fn restore_drops(&mut self, drops: Vec<SavedLoot>) {
+        for (stack, body, age, thrown) in drops {
             if stack.is_valid(&self.rules) {
-                self.spawn_drop_aged(stack, body, age, None);
+                let drop = self.spawn_drop_aged(stack, body, age, None);
+                if let Some(drop) = drop.and_then(|drop| self.ecs.drops.get_mut(drop)) {
+                    drop.thrown = thrown;
+                }
             }
         }
     }
+}
+
+/// Where a creature holds what it carries.
+fn mouth_of(bodies: &Storage<Body>, one: Entity) -> Option<DVec3> {
+    let body = bodies.get(one)?;
+    Some(body.position + DVec3::Y * (body.stature.eyes * 0.7))
 }
 
 /// A bag holding something never expires nor makes room: its contents would go with it.

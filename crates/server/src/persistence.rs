@@ -61,6 +61,7 @@ pub struct PlayerStart {
     pub journal: Vec<Identifier>,
     pub marks: Vec<crate::save::SavedPlace>,
     pub progress: strata_core::advancement::SavedProgress,
+    pub companions: Vec<(crate::save::SavedMob, crate::game::Absence)>,
 }
 
 pub struct Persistence {
@@ -148,6 +149,7 @@ impl Persistence {
                 journal: player.journal,
                 marks: player.marks,
                 progress: player.progress,
+                companions: player.companions,
             },
             None => PlayerStart {
                 body: Body::at(spawn()),
@@ -167,6 +169,7 @@ impl Persistence {
                 journal: Vec::new(),
                 marks: Vec::new(),
                 progress: Default::default(),
+                companions: Vec::new(),
             },
         }
     }
@@ -297,6 +300,7 @@ impl Persistence {
             journal: game.journal().to_vec(),
             marks: game.saved_marks(),
             progress: game.saved_progress(),
+            companions: game.saved_companions(),
         })
     }
 

@@ -48,6 +48,10 @@ ui-new-world-creature-spawning = Créatures : { $on ->
         [on] apparaissent
        *[off] aucune
     }
+ui-new-world-companions = Compagnon battu : { $rests ->
+        [on] repos
+       *[off] mort
+    }
 ui-new-world-monsters = Monstres : { $monsters ->
         [off] aucun
         [even] partout pareils

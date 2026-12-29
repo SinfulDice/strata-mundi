@@ -2,6 +2,7 @@
 stat-strata-play_time = TIEM PLAYD
 stat-strata-deaths = DEDZ
 stat-strata-mob_kills = CRITTERZ BONKD
+stat-strata-tamed = KRITTERS MADE FRENZ
 stat-strata-damage_dealt = OUCHIEZ GIVEN
 stat-strata-damage_taken = OUCHIEZ GOTTED
 stat-strata-blows = BONKZ

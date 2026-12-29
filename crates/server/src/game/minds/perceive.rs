@@ -103,7 +103,10 @@ impl Game {
         let mut known = std::mem::take(&mut thoughts.known);
         known.retain(|known| {
             let fresh = now.saturating_sub(known.perceived) <= ticks(mind.senses.memory);
-            self.is_there(known.entity) && (fresh || self.resents(mind, thoughts, known.entity))
+            self.is_there(known.entity)
+                && (fresh
+                    || self.resents(mind, thoughts, known.entity)
+                    || thoughts.provoker(now) == Some(known.entity))
         });
         self.listen(me, mind, thoughts, &mut known);
         for entity in self.around(me, mind, (thoughts, &known), rays) {

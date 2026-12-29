@@ -2,6 +2,7 @@
 stat-strata-play_time = Temps de jeu
 stat-strata-deaths = Morts
 stat-strata-mob_kills = Créatures vaincues
+stat-strata-tamed = Créatures apprivoisées
 stat-strata-damage_dealt = Dégâts infligés
 stat-strata-damage_taken = Dégâts subis
 stat-strata-blows = Coups portés

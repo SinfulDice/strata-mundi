@@ -3,11 +3,13 @@
 //! and the best one goes on until another is clearly better. What a creature perceives of
 //! the world is in `senses`; the server carries the behaviours out.
 
+mod aid;
 mod brick;
 mod choice;
 mod load;
 mod senses;
 
+pub use aid::{Bless, Fetch, Taunt};
 pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Shot, Sleep, Strike, Surround, Who};
 pub use choice::{Going, choose};
 pub(crate) use load::{Kinds, check_names, load_minds, load_perception, mind_of};
@@ -116,6 +118,14 @@ impl Mind {
     /// Whether some behaviour is about `who`.
     fn is_about(&self, who: Who) -> bool {
         (self.behaviors.iter()).any(|(_, behavior)| behavior.does.whom().contains(&who))
+    }
+
+    /// Whether it fights for its owner.
+    pub fn fights(&self) -> bool {
+        (self.behaviors.iter()).any(|(_, behavior)| {
+            matches!(behavior.does, Brick::Strike(_) | Brick::Shoot(_))
+                && behavior.does.whom().contains(&Who::Foe)
+        })
     }
 
     /// Whether it looks for the player at all.

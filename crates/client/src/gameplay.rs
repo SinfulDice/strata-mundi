@@ -119,6 +119,8 @@ pub struct Gameplay {
     pub progress: strata_protocol::ProgressView,
     /// Debugging: what the creatures nearby do, while it is shown.
     pub creature_watch: Option<CreatureWatch>,
+    /// The companions, as the server last told them.
+    pub companions: strata_protocol::CompanionsView,
     /// Advancements just made, told in turn.
     pub toasts: toasts::Toasts,
 }

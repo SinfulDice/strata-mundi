@@ -4,6 +4,7 @@
 use super::{CreateForm, Page};
 use crate::screens::menu::Shared;
 use crate::ui::ScreenModel;
+use strata_core::companion::CompanionDeath;
 use strata_core::inventory::DurabilityMode;
 use strata_core::survival::SurvivalOptions;
 
@@ -128,6 +129,10 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "gear_mobility" => {
                 self.toggle("ui-new-world-gear-mobility", "allowed", form.gear_mobility)
             }
+            "companion_death" => {
+                let rests = form.companion_death == CompanionDeath::Rest;
+                self.toggle("ui-new-world-companions", "rests", rests)
+            }
             "storage_magnets" => {
                 self.toggle("ui-new-world-magnets", "allowed", form.storage_magnets)
             }
@@ -170,6 +175,12 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 form.durability = match form.durability {
                     DurabilityMode::Break => DurabilityMode::KeepBroken,
                     DurabilityMode::KeepBroken => DurabilityMode::Break,
+                };
+            }
+            "companion_death" => {
+                form.companion_death = match form.companion_death {
+                    CompanionDeath::Rest => CompanionDeath::Die,
+                    CompanionDeath::Die => CompanionDeath::Rest,
                 };
             }
             "done" => form.open_page(Page::Main, self.shared.effects),

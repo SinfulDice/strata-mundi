@@ -1,0 +1,3 @@
+// Calls every companion (a right click in the air); carried, it also sends one home or calls
+// it back from the wheel of orders.
+Item(texture: "strata:whistle", max_stack: 1, category: Some("strata:tools"), utility: (instrument: Some(Whistle)))

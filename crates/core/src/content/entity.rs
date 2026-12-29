@@ -50,6 +50,9 @@ pub struct EntityDef {
     /// Makes it a living creature.
     #[serde(default)]
     pub mob: Option<MobDef>,
+    /// The light it gives around it, 0 to 15.
+    #[serde(default)]
+    pub glow: u8,
     /// A creature that may be ridden.
     #[serde(default)]
     pub mount: Option<MountDef>,
@@ -93,6 +96,7 @@ pub struct EntityType {
     pub xp_orb: Option<XpOrbDef>,
     pub dummy: Option<DummyDef>,
     pub mob: Option<MobDef>,
+    pub glow: u8,
     pub mount: Option<MountDef>,
     pub mind: Option<Arc<Mind>>,
     pub projectile: Option<ProjectileDef>,
@@ -152,6 +156,7 @@ fn give_minds(
         }
     }
     let kinds = Kinds {
+        effects: crate::advancement::pack_names(packs, "status_effects"),
         blocks,
         species: (entities.iter())
             .filter(|(_, _, entity)| entity.mob.is_some())
@@ -244,6 +249,7 @@ fn entity_type(
             }
             valid
         }),
+        glow: def.glow.min(15),
         mob: (def.mob).and_then(|mob| mob.checked(height, source, errors)),
         mind: None,
         loot: def.loot,

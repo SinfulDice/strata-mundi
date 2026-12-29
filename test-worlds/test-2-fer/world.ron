@@ -53,6 +53,8 @@
     monsters: true,
     wild_danger: 100,
     creatures_change_blocks: true,
+    companion_limit: None,
+    companion_death: Rest,
     item_lifetime: None,
     discovery: (
         stats: true,

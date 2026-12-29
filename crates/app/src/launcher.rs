@@ -77,6 +77,8 @@ impl GameLauncher {
             wild_danger: 100,
             creature_spawning: true,
             creatures_change_blocks: true,
+            companion_limit: None,
+            companion_death: Default::default(),
             item_lifetime: None,
             discovery: Default::default(),
             structure: Default::default(),

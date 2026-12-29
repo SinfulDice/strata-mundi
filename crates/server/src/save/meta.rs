@@ -99,6 +99,12 @@ pub struct WorldMeta {
     /// World option: creatures may change blocks (cows eat the grass).
     #[serde(default = "yes")]
     pub creatures_change_blocks: bool,
+    /// World options: companions that go along at once (`None`: the packs'), and what
+    /// becomes of one beaten.
+    #[serde(default)]
+    pub companion_limit: Option<u32>,
+    #[serde(default)]
+    pub companion_death: strata_core::companion::CompanionDeath,
     /// World option: seconds items stay on the ground (`None`: the packs', 0: forever).
     #[serde(default)]
     pub item_lifetime: Option<u32>,
@@ -224,6 +230,9 @@ pub struct PlayerData {
     /// with none, and what the player holds or has counted is made at the first check.
     #[serde(default)]
     pub progress: strata_core::advancement::SavedProgress,
+    /// Companions put away, lost on the way or at rest (v0.4).
+    #[serde(default)]
+    pub companions: Vec<(super::SavedMob, crate::game::Absence)>,
 }
 
 /// A player's studies by item identifier; items of a pack gone are kept as they are.

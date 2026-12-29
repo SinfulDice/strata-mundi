@@ -1,6 +1,6 @@
 //! Who may hurt whom, and what a hand that holds food changes.
 
-use super::raise_tests::{give, ranch, rearing, tend};
+use super::raise_tests::{give, ranch, tend};
 use crate::ecs::Entity;
 use crate::game::GameMode;
 use crate::game::mind_tests::doing;
@@ -9,6 +9,7 @@ use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::place_body;
 use glam::DVec3;
 use std::sync::Arc;
+use strata_core::companion::Order;
 use strata_core::content::Content;
 use strata_core::mind::Mind;
 
@@ -136,12 +137,12 @@ fn a_meal_refused_for_want_of_room_gives_no_order() {
     }
     give(&mut w, "strata:mutton", 3);
     assert!(!tend(&mut w, wolf));
-    assert!(!rearing(&w, wolf).sits);
+    assert_eq!(w.game.order_of(wolf), Order::Follow);
     assert_eq!(w.game.held_stack_count(), Some(3));
     w.game
         .with_inventory(|inventory, _| *inventory.selected_slot_mut() = None);
     assert!(tend(&mut w, wolf));
-    assert!(rearing(&w, wolf).sits);
+    assert_eq!(w.game.order_of(wolf), Order::Stay);
 }
 
 #[test]
@@ -149,15 +150,20 @@ fn a_wolf_fed_once_is_still_a_foe_when_it_bites_but_no_game() {
     let mut w = ranch(field());
     w.game.set_mode(GameMode::Creative);
     let player = w.game.player;
+    let pet = spawn(&mut w, "strata:wolf", [10.5, 64.0, 6.5]);
+    w.game.give_owner(pet);
     let fed = spawn(&mut w, "strata:wolf", [8.5, 64.0, 6.5]);
     w.game.ecs.mobs.get_mut(fed).unwrap().keep();
     assert!(state(&w, fed).is_kept());
     w.game.note_foe(fed, player);
-    assert!(!w.game.is_foe(fed), "the owner struck one that is raised");
+    assert!(
+        !w.game.is_foe_of(pet, fed),
+        "the owner struck one that is raised"
+    );
     w.game.note_foe(player, fed);
-    assert!(w.game.is_foe(fed));
+    assert!(w.game.is_foe_of(pet, fed));
     let own = spawn(&mut w, "strata:wolf", [6.5, 64.0, 6.5]);
     w.game.give_owner(own);
     w.game.note_foe(player, own);
-    assert!(!w.game.is_foe(own));
+    assert!(!w.game.is_foe_of(pet, own));
 }

@@ -120,6 +120,10 @@ pub struct DroppedItem {
     pub age: u32,
     /// Ticks left before it can be picked up (just thrown).
     pub pickup_delay: u32,
+    /// Thrown by a player: no creature brings it back to them.
+    pub thrown: bool,
+    /// Who holds it in its mouth; it goes where they go.
+    pub carrier: Option<Entity>,
     /// Position last sent to clients.
     pub sent: glam::DVec3,
 }

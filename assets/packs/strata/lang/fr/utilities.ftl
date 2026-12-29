@@ -1,6 +1,7 @@
 # Orientation et utilitaires (v0.3, jalon 12).
 block-strata-rope = Corde
 item-strata-leash = Laisse
+item-strata-whistle = Sifflet
 item-strata-saddle = Selle
 item-strata-saddlebags = Sacoches
 item-strata-iron_horse_armor = Caparaçon de fer

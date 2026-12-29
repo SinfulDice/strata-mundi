@@ -53,7 +53,7 @@ pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
 /// Options saved with the world but without effect yet (`away_death`, the
 /// discovery of spells and creatures) are left out until their content exists.
-pub const GAME_RULES: [RuleSpec; 26] = [
+pub const GAME_RULES: [RuleSpec; 28] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -111,6 +111,16 @@ pub const GAME_RULES: [RuleSpec; 26] = [
         read_only: false,
     },
     flag("creatures_change_blocks"),
+    RuleSpec {
+        name: "companion_limit",
+        kind: RuleKind::Number {
+            min: 0,
+            max: strata_core::companion::MAX_ACTIVE,
+            word: Some("default"),
+        },
+        read_only: false,
+    },
+    choice("companion_death", &["rest", "die"]),
     flag("advancements"),
 ];
 

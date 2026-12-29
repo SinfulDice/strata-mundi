@@ -19,6 +19,7 @@ use crate::settings::MapPreview;
 use crate::ui::ScreenModel;
 use std::hash::{BuildHasher, RandomState};
 use std::sync::Arc;
+use strata_core::companion::CompanionDeath;
 use strata_core::content::{Content, ItemKind};
 use strata_core::coords::DEFAULT_WORLD_BORDER;
 use strata_core::discovery::Discovery;
@@ -87,6 +88,7 @@ pub struct CreateForm {
     pub creatures_change_blocks: bool,
     pub survival: SurvivalOptions,
     pub on_death: DeathItems,
+    pub companion_death: CompanionDeath,
     pub hardcore: bool,
     /// Seconds items stay on the ground; `None`: as the packs say.
     pub item_lifetime: Option<u32>,
@@ -132,6 +134,7 @@ impl CreateForm {
             creatures_change_blocks: true,
             survival: SurvivalOptions::default(),
             on_death: DeathItems::default(),
+            companion_death: CompanionDeath::default(),
             hardcore: false,
             item_lifetime: None,
             discovery: Discovery::default(),
@@ -193,6 +196,8 @@ impl CreateForm {
             monsters: self.monsters,
             wild_danger: self.wild_danger,
             creatures_change_blocks: self.creatures_change_blocks,
+            companion_limit: None,
+            companion_death: self.companion_death,
             item_lifetime: self.item_lifetime,
             discovery: self.discovery,
             commands: self.commands,

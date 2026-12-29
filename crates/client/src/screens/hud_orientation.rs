@@ -59,6 +59,7 @@ pub fn instrument_line(game: &Gameplay, content: &Content, language: &str) -> Op
     Some(match instrument {
         Instrument::Compass => compass_text(game, stack, content, language)?,
         Instrument::Clock => clock_text(game, content, language)?,
+        Instrument::Whistle => return None,
     })
 }
 

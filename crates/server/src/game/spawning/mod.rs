@@ -17,6 +17,7 @@ use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::{Entity, Mob};
 use crate::loader::ColumnLoader;
 use glam::{DVec3, IVec3};
+pub(super) use place::is_free;
 use place::{No, Want};
 use roof::Plan;
 use std::collections::{HashMap, VecDeque};

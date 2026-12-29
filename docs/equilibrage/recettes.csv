@@ -905,6 +905,7 @@ strata:water_bucket;Seau d'eau;1;remplissage;;strata:water_bucket;1 strata:bucke
 strata:waterskin;Gourde en cuir;1;fabrication;;strata:waterskin;1 strata:plant_fiber + 3 strata:leather;oui;11;0;3 strata:dirt + 13 strata:plant_fiber
 strata:waterskin_of_salt_water;Gourde d'eau salée;1;remplissage;;strata:waterskin_of_salt_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 13 strata:plant_fiber
 strata:waterskin_of_water;Gourde d'eau;1;remplissage;;strata:waterskin_of_water;1 strata:waterskin;oui;13;0;3 strata:dirt + 13 strata:plant_fiber
+strata:whistle;Sifflet;1;fabrication;;strata:whistle;1 strata:stick + 1 strata:plant_fiber;oui;2,75;0;0,12 strata:jungle_log + 1 strata:plant_fiber
 strata:white_banner;Bannière blanche;1;fabrication;;strata:white_banner;6 strata:white_wool + 1 strata:stick;oui;17,75;0;0,12 strata:jungle_log + 36 strata:plant_fiber
 strata:white_carpet;Tapis blanc;3;fabrication;;strata:white_carpet;2 strata:white_wool;oui;2,33;0;4 strata:plant_fiber
 strata:white_concrete;Béton blanc;1;au contact de l'eau;;strata:white_concrete;1 strata:white_concrete_powder;oui;2,5;0;0,12 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand

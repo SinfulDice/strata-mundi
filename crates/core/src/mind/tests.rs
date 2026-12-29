@@ -145,6 +145,18 @@ fn mistakes_are_told_and_cost_no_more_than_themselves() {
             r#""a": (does: Shoot((whom: [Player], projectile: "strata:cow", damage: 1, speed: 9, range: (1, 9), every: 1)), weight: 1)"#,
             "unknown projectile `strata:cow`",
         ),
+        (
+            r#""a": (does: Bless((whom: [Owner], effect: "strata:joy", seconds: 4, within: 8)), weight: 1, pause: (1, 2))"#,
+            "unknown status effect `strata:joy`",
+        ),
+        (
+            r#""a": (does: Taunt((whom: [Foe], within: 8, seconds: 4)), weight: 1)"#,
+            "has a pause",
+        ),
+        (
+            r#""a": (does: Fetch((range: 40)), weight: 1)"#,
+            "within 32 blocks",
+        ),
     ] {
         let (content, errors) = packed("mistakes", &[("minds/strata/cow.ron", &mind(behavior))]);
         assert_eq!(errors.len(), 1, "{errors:?}");

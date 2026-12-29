@@ -50,6 +50,9 @@ pub struct SavedDrop {
     pub position: [f64; 3],
     #[serde(default)]
     pub age: u32,
+    /// Thrown by a player.
+    #[serde(default)]
+    pub thrown: bool,
 }
 
 /// A boat by type identifier, so a world survives packs being added or reordered.

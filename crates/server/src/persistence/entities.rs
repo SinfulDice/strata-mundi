@@ -2,12 +2,11 @@
 //! training dummies.
 
 use super::Persistence;
-use crate::game::Game;
+use crate::game::{Game, SavedLoot};
 use crate::save::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
 use strata_core::dimension::DimensionId;
-use strata_core::inventory::ItemStack;
 use strata_core::physics::{BoatBody, ItemBody};
 
 impl Persistence {
@@ -27,7 +26,7 @@ impl Persistence {
     }
 
     /// Items on the ground saved in `dimension`; unknown items are dropped.
-    pub fn drops(&self, dimension: &DimensionId) -> Vec<(ItemStack, ItemBody, u32)> {
+    pub fn drops(&self, dimension: &DimensionId) -> Vec<SavedLoot> {
         let items = &self.content.items;
         self.entities_data(dimension)
             .items
@@ -35,7 +34,12 @@ impl Persistence {
             .filter_map(|drop| {
                 let position = DVec3::from_array(drop.position);
                 let stack = drop.stack.to_stack(items)?;
-                Some((stack, ItemBody::at(position, DVec3::ZERO), drop.age))
+                Some((
+                    stack,
+                    ItemBody::at(position, DVec3::ZERO),
+                    drop.age,
+                    drop.thrown,
+                ))
             })
             .collect()
     }
@@ -88,11 +92,12 @@ impl Persistence {
         let drops = game
             .saved_drops()
             .into_iter()
-            .filter_map(|(stack, body, age)| {
+            .filter_map(|(stack, body, age, thrown)| {
                 Some(SavedDrop {
                     stack: crate::save::SavedStack::from_stack(&stack, items)?,
                     position: body.position.to_array(),
                     age,
+                    thrown,
                 })
             })
             .collect();

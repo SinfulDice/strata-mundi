@@ -1,0 +1,15 @@
+// Tamed creatures that go along with their owner (`companion` in `livestock/`).
+Companions(
+    // How many go along at once; the world option « companion_limit » may say otherwise.
+    active: 3,
+    // Farther than this, or where nothing is loaded, one comes back beside its owner, once
+    // nobody has fought for `calm` seconds.
+    lost: 24,
+    calm: 5,
+    // None runs after someone farther than this from its owner.
+    chase: 24,
+    // Those told to defend go for dangers this near their owner.
+    guard: 8,
+    // Seconds one beaten rests at home before it comes back.
+    rest: 600,
+)

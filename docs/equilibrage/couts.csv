@@ -617,6 +617,7 @@ strata:water_bucket;Seau d'eau;remplissage;108,92;2,4 strata:iron_ore + 0,7 stra
 strata:waterskin;Gourde en cuir;fabrication;46,81;3 strata:dirt + 13 strata:plant_fiber
 strata:waterskin_of_salt_water;Gourde d'eau salée;remplissage;48,81;3 strata:dirt + 13 strata:plant_fiber
 strata:waterskin_of_water;Gourde d'eau;remplissage;48,81;3 strata:dirt + 13 strata:plant_fiber
+strata:whistle;Sifflet;fabrication;5,7;0,12 strata:jungle_log + 1 strata:plant_fiber
 strata:white_banner;Bannière blanche;fabrication;113,04;0,12 strata:jungle_log + 36 strata:plant_fiber
 strata:white_carpet;Tapis blanc;fabrication;12,89;4 strata:plant_fiber
 strata:white_concrete;Béton blanc;au contact de l'eau;5,94;0,12 strata:daisy + 0,5 strata:gravel + 0,5 strata:sand

@@ -39,6 +39,7 @@ pub struct BlockRules {
     pub husbandry: Arc<husbandry::Husbandry>,
     /// Which creatures appear, where and how many.
     pub spawning: Arc<strata_core::spawning::Spawning>,
+    pub companions: strata_core::companion::CompanionRules,
     placeable: Vec<bool>,
     breakable: Vec<bool>,
     replaceable: Vec<bool>,
@@ -112,6 +113,7 @@ impl BlockRules {
             perception: content.perception,
             husbandry: Arc::new(husbandry::Husbandry::new(content)),
             spawning: Arc::new(content.spawning.clone()),
+            companions: content.companions,
             forms: content.blocks.iter().map(|(_, _, b)| b.form).collect(),
             placeable: content
                 .blocks

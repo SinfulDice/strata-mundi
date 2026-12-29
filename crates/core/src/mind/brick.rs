@@ -1,5 +1,7 @@
 //! The bricks behaviours are made of. Distances in blocks, times in seconds.
 
+use super::aid::{Bless, Fetch, Taunt};
+use crate::companion::Order;
 use crate::content::BlockId;
 use crate::id::Identifier;
 use serde::Deserialize;
@@ -10,8 +12,8 @@ pub type Seconds = (f32, f32);
 
 const MAX_DISTANCE: f64 = 64.0;
 /// A shelter is looked for no farther.
-const MAX_SEARCH: f64 = 32.0;
-const MAX_SECONDS: f32 = 600.0;
+pub(super) const MAX_SEARCH: f64 = 32.0;
+pub(super) const MAX_SECONDS: f32 = 600.0;
 const MAX_DAMAGE: f32 = 10_000.0;
 
 /// Who a behaviour is about, among those it knows of.
@@ -66,6 +68,8 @@ pub enum Condition {
     /// It has an owner.
     Tame,
     Wild,
+    /// It has an owner who gave it this order.
+    Told(Order),
 }
 
 /// A blow.
@@ -234,6 +238,9 @@ pub enum Brick {
     Sit,
     Strike(Strike),
     Shoot(Shot),
+    Bless(Bless),
+    Taunt(Taunt),
+    Fetch(Fetch),
 }
 
 fn one() -> f32 {
@@ -270,7 +277,7 @@ impl Channel {
 impl Brick {
     pub fn channel(&self) -> Channel {
         match self {
-            Self::Strike(_) | Self::Shoot(_) => Channel::Acts,
+            Self::Strike(_) | Self::Shoot(_) | Self::Bless(_) | Self::Taunt(_) => Channel::Acts,
             _ => Channel::Moves,
         }
     }
@@ -285,7 +292,9 @@ impl Brick {
             | Self::Surround(Surround { whom, .. })
             | Self::Sleep(Sleep { wary: whom, .. })
             | Self::Strike(Strike { whom, .. })
-            | Self::Shoot(Shot { whom, .. }) => whom,
+            | Self::Shoot(Shot { whom, .. })
+            | Self::Bless(Bless { whom, .. })
+            | Self::Taunt(Taunt { whom, .. }) => whom,
             _ => &[],
         }
     }
@@ -311,7 +320,9 @@ impl Brick {
             | Self::KeepAway { whom, .. }
             | Self::Surround(Surround { whom, .. })
             | Self::Strike(Strike { whom, .. })
-            | Self::Shoot(Shot { whom, .. }) => whom.is_empty(),
+            | Self::Shoot(Shot { whom, .. })
+            | Self::Bless(Bless { whom, .. })
+            | Self::Taunt(Taunt { whom, .. }) => whom.is_empty(),
             _ => false,
         };
         let right = match self {
@@ -333,6 +344,9 @@ impl Brick {
                     && (0.0..=1.0).contains(&sleep.senses)
                     && (sleep.light).is_none_or(|light| (0.0..=15.0).contains(&light))
             }
+            Self::Bless(bless) => bless.is_right(),
+            Self::Taunt(taunt) => taunt.is_right(),
+            Self::Fetch(fetch) => fetch.is_right(),
             Self::Shelter { range, .. } => some(*range) && *range <= MAX_SEARCH,
             Self::Eat { blocks, lasts, .. } => !blocks.is_empty() && lasting(*lasts),
             Self::Strike(strike) => {
@@ -360,7 +374,8 @@ impl Brick {
                  600 seconds, `every` from 0.1 and no shorter than `windup`, speed from 1 to \
                  100, spread from 0 to 90 degrees, knockback from 0 to 10, damage not below 0, shelter and forage \
                  within 32 blocks, \
-                 something to eat, senses from 0 to 1, light from 0 to 15",
+                 something to eat, senses from 0 to 1, light from 0 to 15, blessings, taunts \
+                 and fetching within 32 blocks",
             ),
             _ => None,
         }
@@ -383,6 +398,8 @@ impl Behavior {
             Some("weight above 0, up to 100")
         } else if !is_span(&self.pause) {
             Some("pause from the least to the most, up to 600 seconds")
+        } else if matches!(self.does, Brick::Bless(_) | Brick::Taunt(_)) && self.pause.0 < 0.5 {
+            Some("a blessing or a taunt has a pause, half a second at least")
         } else if !self.when.iter().all(share) {
             Some("a share of health between 0 and 1")
         } else {

@@ -21,7 +21,7 @@ impl Game {
             .collect()
     }
 
-    fn saved_mob(&self, entity: Entity) -> Option<(ColumnPos, SavedMob)> {
+    pub(in crate::game) fn saved_mob(&self, entity: Entity) -> Option<(ColumnPos, SavedMob)> {
         let (mob, body) = (self.ecs.mobs.get(entity)?, self.ecs.bodies.get(entity)?);
         let mut data = self.rearing_data(mob);
         match mob.rider {
@@ -56,6 +56,9 @@ impl Game {
         for entity in gone {
             self.throw_rider(entity);
             self.part_with_leash(entity);
+            if self.leave_for_owner(entity) {
+                continue;
+            }
             let mob = self.ecs.mobs.get(entity);
             if mob.is_some_and(|mob| self.vanishing(mob).is_none())
                 && let Some((column, saved)) = self.saved_mob(entity)
@@ -84,7 +87,7 @@ impl Game {
         }
     }
 
-    fn wake_mob(&mut self, saved: &SavedMob) -> Option<Entity> {
+    pub(in crate::game) fn wake_mob(&mut self, saved: &SavedMob) -> Option<Entity> {
         let kind = self.rules.entities.key(&saved.kind)?;
         // A flyer may have left by the top.
         let [x, y, z] = saved.position;

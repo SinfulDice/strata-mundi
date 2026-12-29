@@ -90,6 +90,7 @@ impl IntegratedServer {
         game.restore_journal(start.journal, start.marks);
         game.set_statistics(start.statistics);
         game.restore_progress(start.progress);
+        game.restore_companions(start.companions);
         if let Some(death) = start.death {
             game.restore_death(death);
         }

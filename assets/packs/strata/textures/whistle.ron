@@ -1,0 +1,28 @@
+// A wooden whistle on its string.
+Sprite(
+    colors: {
+        'o': ("leather", 0),
+        'l': ("leather", 1),
+        'L': ("leather", 3),
+        'r': ("rope", 1),
+        'R': ("rope", 3),
+    },
+    rows: [
+        "................",
+        "...rRrr.........",
+        "..r....r........",
+        ".r......r.......",
+        ".R......R.......",
+        ".r......r.......",
+        "..r....oooo.....",
+        "...rRroLLLlo....",
+        ".....oLLLLLlo...",
+        ".....oLLooLlooo.",
+        ".....oLLooLLLLlo",
+        ".....olLLLLLLllo",
+        "......ollLlooooo",
+        ".......oooo.....",
+        "................",
+        "................",
+    ],
+)

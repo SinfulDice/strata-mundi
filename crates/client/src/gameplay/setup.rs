@@ -57,6 +57,7 @@ impl Gameplay {
             seat: None,
             progress: Default::default(),
             creature_watch: None,
+            companions: Default::default(),
             toasts: Default::default(),
         }
     }

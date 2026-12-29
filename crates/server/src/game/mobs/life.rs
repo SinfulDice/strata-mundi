@@ -122,6 +122,9 @@ impl Game {
     /// Its end is shown, then it is gone but for what it leaves; the player who killed it
     /// gains experience.
     fn mob_dies(&mut self, entity: Entity, def: &MobDef) {
+        if self.faints(entity) {
+            return;
+        }
         let (Some(mob), Some(body)) = (self.ecs.mobs.get(entity), self.ecs.bodies.get(entity))
         else {
             return;

@@ -102,14 +102,25 @@ impl Game {
     /// The nearest place above or below `at` where such a creature may be at ease.
     pub(super) fn place_near(&self, me: &Me, at: DVec3, loader: &ColumnLoader) -> Option<DVec3> {
         let movement = self.mob_def(me.entity)?.movement;
+        let at = match movement {
+            Movement::Land => at.with_y(me.body.position.y),
+            _ => at,
+        };
+        self.standing_place(movement, me.body.stature.height, at, loader)
+    }
+
+    /// The nearest place above or below `at` for a body of this height, however wide.
+    pub(in crate::game) fn standing_place(
+        &self,
+        movement: Movement,
+        height: f64,
+        at: DVec3,
+        loader: &ColumnLoader,
+    ) -> Option<DVec3> {
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let (x, z) = (at.x.floor() as i32, at.z.floor() as i32);
-        let floor = match movement {
-            Movement::Land => me.body.position.y,
-            _ => at.y,
-        };
-        let floor = floor.floor() as i32;
-        let head = (me.body.stature.height.ceil() as i32).max(1);
+        let floor = at.y.floor() as i32;
+        let head = (height.ceil() as i32).max(1);
         let free = |y: i32| {
             let block = terrain.block(x, y, z);
             block.shape.is_empty() && !block.harm

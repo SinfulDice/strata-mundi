@@ -150,16 +150,18 @@ impl Content {
         lines
     }
 
-    /// How a note is read, or what a grill (campfire) does.
+    /// How a note is read, what a whistle or a grill (campfire) does.
     fn use_line(&self, entry: &super::Item, language: &str) -> Option<String> {
         let grill = match entry.kind {
             ItemKind::Block(id) => self.cooking.grill(id).is_some(),
             ItemKind::Flat(_) => false,
         };
-        let key = match (entry.utility.note, grill) {
-            (true, _) => "note-line",
-            (false, true) => "grill-line",
-            (false, false) => return None,
+        let calls = entry.utility.instrument == Some(super::Instrument::Whistle);
+        let key = match (entry.utility.note, calls, grill) {
+            (true, ..) => "note-line",
+            (_, true, _) => "whistle-line",
+            (.., true) => "grill-line",
+            _ => return None,
         };
         Some(self.translations.text(language, key))
     }

@@ -73,9 +73,9 @@ impl Game {
         entity: Entity,
     ) -> u8 {
         let bonds = self.bonds(mind, me.entity, entity);
-        let foe = self.is_tame(me.entity) && self.is_foe(entity);
+        let provokes = thoughts.provoker(self.tick) == Some(entity);
         let ranks = [
-            foe || self.resents(mind, thoughts, entity),
+            provokes || self.is_foe_of(me.entity, entity) || self.resents(mind, thoughts, entity),
             bonds.enemy,
             bonds.prey,
             bonds.fear,
@@ -95,7 +95,14 @@ impl Game {
         })
     }
 
-    fn is_one(&self, me: &Me, mind: &Mind, thoughts: &Thoughts, entity: Entity, who: Who) -> bool {
+    pub(super) fn is_one(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        entity: Entity,
+        who: Who,
+    ) -> bool {
         let bonds = self.bonds(mind, me.entity, entity);
         match who {
             Who::Player => self.ecs.controls.get(entity).is_some(),
@@ -104,7 +111,7 @@ impl Game {
             Who::Fears => bonds.fear,
             Who::Kin => bonds.kin,
             Who::Owner => self.owner_of(me.entity) == Some(entity),
-            Who::Foe => self.is_tame(me.entity) && self.is_foe(entity),
+            Who::Foe => self.is_foe_of(me.entity, entity),
             Who::Feeder => self.feeds(entity, me.entity),
             Who::Stranger => {
                 self.ecs.controls.get(entity).is_some()
@@ -136,8 +143,19 @@ impl Game {
         thoughts: &'a Thoughts,
         whom: &[Who],
     ) -> Option<&'a Known> {
+        let provoker = (thoughts.provoker(self.tick)).and_then(|by| thoughts.of(by));
+        if provoker.is_some_and(|known| self.is_there(known.entity)) {
+            return provoker;
+        }
         self.pick(me, thoughts, |known| {
-            self.may_attack(known.entity, self.resents(mind, thoughts, known.entity))
+            !self.holds_back(
+                me.entity,
+                known.entity,
+                (
+                    self.resents(mind, thoughts, known.entity),
+                    me.after == Some(known.entity),
+                ),
+            ) && self.may_attack(known.entity, self.resents(mind, thoughts, known.entity))
                 && (whom.iter()).any(|&who| self.is_one(me, mind, thoughts, known.entity, who))
         })
     }

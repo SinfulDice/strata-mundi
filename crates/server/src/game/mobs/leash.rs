@@ -221,7 +221,7 @@ impl Game {
     }
 
     /// Its column goes away. In the hand of the player, the leash stays with them.
-    pub(super) fn part_with_leash(&mut self, entity: Entity) {
+    pub(in crate::game) fn part_with_leash(&mut self, entity: Entity) {
         if self.tether(entity).is_some_and(|t| t.post.is_none()) {
             self.unleash(entity);
         }

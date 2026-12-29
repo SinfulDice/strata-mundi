@@ -3,6 +3,7 @@
 use super::{
     Breeding, Coat, CoatColor, Herds, Hides, Lays, Livestock, Milk, Taming, Traits, Young,
 };
+use crate::companion::CompanionDef;
 use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, RigId, SkinId};
 use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
 use crate::id::Identifier;
@@ -112,6 +113,8 @@ struct TamingDef {
     sits: bool,
     #[serde(default)]
     heals: f32,
+    #[serde(default)]
+    companion: Option<CompanionDef>,
 }
 
 fn single() -> (u16, u16) {
@@ -203,10 +206,11 @@ fn mistake(def: &LivestockDef) -> Option<String> {
             def.taming.as_ref().is_none_or(|taming| {
                 let (least, most) = taming.meals;
                 let heals = (0.0..=1000.0).contains(&taming.heals);
-                least >= 1 && least <= most && !taming.eats.is_empty() && heals
+                let told = taming.companion.is_none() || taming.sits;
+                least >= 1 && least <= most && !taming.eats.is_empty() && heals && told
             }),
             "taming: what it `eats`, meals from the least to the most, 1 at least, heals \
-             0 or more",
+             0 or more, a companion that `sits`",
         ),
     ];
     let strain = [
@@ -240,6 +244,7 @@ fn resolve(
         rig: taming.rig,
         sits: taming.sits,
         heals: taming.heals,
+        companion: taming.companion,
     });
     let mut told = |message: String| errors.push(PackError::invalid(source, message));
     let milk = def.milk.and_then(|milk| {

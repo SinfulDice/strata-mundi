@@ -66,7 +66,7 @@ fn meals_from_the_hand_win_a_wolf_over_within_the_bounds_of_its_species() {
 #[test]
 fn it_follows_its_owner_and_stays_where_told() {
     let (mut w, wolf) = tamed();
-    walk_to(&mut w, [28.5, 64.0, 28.5]);
+    walk_to(&mut w, [22.5, 64.0, 22.5]);
     wait(&mut w, 240);
     assert!(apart(&w, wolf) < 8.0, "{}", apart(&w, wolf));
     let near = body(&w, wolf).position;
@@ -132,7 +132,7 @@ fn striking_a_wild_wolf_does_not_turn_the_tame_ones_against_their_owner() {
     w.game.offend(wild, player);
     assert!(w.game.is_wronged_by(wild, player));
     assert!(!w.game.is_wronged_by(pet, player));
-    assert!(w.game.is_foe(wild));
+    assert!(w.game.is_foe_of(pet, wild));
 }
 
 #[test]

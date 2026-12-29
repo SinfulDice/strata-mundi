@@ -270,7 +270,7 @@ impl Game {
 }
 
 /// Room for the whole box: no block, nothing that harms, and water or none as it lives.
-fn is_free(space: &Aabb, habitat: Habitat, terrain: &WorldTerrain<'_>) -> bool {
+pub(in crate::game) fn is_free(space: &Aabb, habitat: Habitat, terrain: &WorldTerrain<'_>) -> bool {
     if space.collides(&|x, y, z| terrain.shape(x, y, z)) {
         return false;
     }

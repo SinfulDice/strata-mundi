@@ -30,6 +30,10 @@ pub enum EntityAction {
     Lay,
     /// It took an owner.
     Tame,
+    /// It did good to someone.
+    Help,
+    /// It draws foes on itself.
+    Taunt,
     /// Now and then, for nothing; the client's own.
     Murmur,
 }

@@ -4,6 +4,7 @@
 use super::{Game, Meal};
 use crate::ecs::{Entity, Mob, Rearing};
 use crate::save::{SavedData, SavedValue};
+use strata_core::companion::Order;
 use strata_core::id::Identifier;
 use strata_core::inventory::ItemStack;
 use strata_core::livestock::Livestock;
@@ -23,7 +24,7 @@ impl Game {
         self.ecs.mobs.get(entity).map(|mob| mob.rearing)
     }
 
-    pub(super) fn rearing_mut(&mut self, entity: Entity) -> Option<&mut Rearing> {
+    pub(in crate::game) fn rearing_mut(&mut self, entity: Entity) -> Option<&mut Rearing> {
         self.ecs.mobs.get_mut(entity).map(|mob| &mut mob.rearing)
     }
 
@@ -129,11 +130,16 @@ impl Game {
             ("shorn", rearing.shorn.then_some(1)),
             ("lays_at", rearing.lays_at),
             ("trust_left", rearing.trust_left.map(u32::from)),
-            ("sits", rearing.sits.then_some(1)),
         ];
         for (key, value) in ages {
             keep_int(&mut data, key, value);
         }
+        // Worlds of the first v0.4 only knew « sits ».
+        keep_int(&mut data, "sits", None);
+        match rearing.order {
+            Order::Follow => data.0.remove(&engine("order")),
+            order => (data.0).insert(engine("order"), SavedValue::Text(order.name().to_owned())),
+        };
         let color = (kind.coat.as_ref())
             .zip(rearing.coat)
             .and_then(|(coat, color)| coat.get(color));
@@ -166,7 +172,12 @@ impl Game {
             lays_at: int("lays_at"),
             trust_left: int("trust_left").and_then(|left| u16::try_from(left).ok()),
             tame: mob.owner().is_some(),
-            sits: int("sits").is_some() && mob.owner().is_some(),
+            order: match mob.data.0.get(&engine("order")) {
+                _ if mob.owner().is_none() => Order::Follow,
+                Some(SavedValue::Text(name)) => Order::from_name(name).unwrap_or_default(),
+                _ if int("sits").is_some() => Order::Stay,
+                _ => Order::Follow,
+            },
             // One whose colour is gone with its pack is seen without a coat, and gets it
             // back with the pack.
             coat: match dye {

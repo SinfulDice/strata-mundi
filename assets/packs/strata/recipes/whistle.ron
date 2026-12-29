@@ -1,0 +1,6 @@
+// A hollowed stick on a bit of string.
+Shaped(
+    pattern: ["S", "F"],
+    key: {'S': Item("strata:stick"), 'F': Item("strata:plant_fiber")},
+    result: Result(item: "strata:whistle"),
+)

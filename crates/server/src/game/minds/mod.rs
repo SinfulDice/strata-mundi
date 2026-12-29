@@ -6,6 +6,7 @@
 //! A new brick: a variant of `Brick` with what is wrong in it, then in `bricks` when it
 //! makes sense and what it does.
 
+mod aid;
 mod bricks;
 mod calm;
 mod chase;
@@ -222,6 +223,7 @@ impl Game {
             *paused = until;
         }
         if channel == Channel::Moves {
+            self.drop_load(me.entity);
             self.mob_stop(me.entity);
             self.steer(me.entity, MoveIntent::default());
             self.look_at(me.entity, None);
@@ -276,6 +278,7 @@ impl Game {
             Condition::Hungry => self.is_hungry(me.entity),
             Condition::Tame => self.is_tame(me.entity),
             Condition::Wild => !self.is_tame(me.entity),
+            Condition::Told(order) => self.is_tame(me.entity) && self.order_of(me.entity) == order,
         })
     }
 

@@ -812,6 +812,7 @@
         "strata:verdigris_rock_wall",
         "strata:void_upgrade",
         "strata:waterskin",
+        "strata:whistle",
         "strata:white_banner",
         "strata:white_carpet",
         "strata:white_concrete_from_white_concrete_slab",
@@ -931,4 +932,5 @@
         met: {},
         biomes: [],
     ),
+    companions: [],
 )

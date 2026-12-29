@@ -14,6 +14,8 @@ pub struct Thoughts {
     pub paused: Vec<u64>,
     pub known: Vec<Known>,
     pub offence: Option<Offence>,
+    /// Who drew it on themselves, and until when: it attacks nobody else.
+    pub provoked: Option<(Entity, u64)>,
     /// Its kin ran from someone: it runs from farther away until then.
     pub alarmed_until: u64,
     /// Where it strolls around.
@@ -106,6 +108,11 @@ impl Thoughts {
             Channel::Moves => &mut self.moves,
             Channel::Acts => &mut self.acts,
         }
+    }
+
+    /// Who it is drawn to for now.
+    pub fn provoker(&self, now: u64) -> Option<Entity> {
+        (self.provoked).and_then(|(by, until)| (now < until).then_some(by))
     }
 
     pub fn of(&self, entity: Entity) -> Option<&Known> {

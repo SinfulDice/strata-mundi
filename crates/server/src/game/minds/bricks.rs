@@ -3,6 +3,7 @@
 use super::{Game, Me};
 use crate::ecs::{Doing, Known, Thoughts};
 use crate::loader::ColumnLoader;
+use strata_core::companion::Order;
 use strata_core::mind::{Brick, Mind, Who};
 use strata_protocol::Posture;
 
@@ -53,7 +54,12 @@ impl Game {
             Brick::Eat { .. } => me.body.on_ground,
             Brick::Forage { range } => self.food_for(me, *range).is_some(),
             Brick::Court => self.rearing(me.entity).is_some_and(|r| r.mate.is_some()),
-            Brick::Sit => self.rearing(me.entity).is_some_and(|r| r.sits),
+            Brick::Sit => self
+                .rearing(me.entity)
+                .is_some_and(|r| r.order == Order::Stay),
+            Brick::Bless(bless) => self.in_need(me, mind, thoughts, bless).is_some(),
+            Brick::Taunt(taunt) => !self.unprovoked(me, mind, thoughts, taunt).is_empty(),
+            Brick::Fetch(fetch) => self.may_fetch(me, fetch, goes_on),
             Brick::Strike(strike) => {
                 swings()
                     || (self.quarry(me, mind, thoughts, &strike.whom))
@@ -150,6 +156,9 @@ impl Game {
                 self.lie(me.entity, Some(Posture::Sitting));
                 false
             }
+            Brick::Bless(bless) => self.bless(me, mind, thoughts, bless),
+            Brick::Taunt(taunt) => self.taunt(me, mind, thoughts, taunt),
+            Brick::Fetch(fetch) => self.fetch(me, plan, fetch),
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
                 self.strike_with(me, (thoughts, plan), quarry, strike, loader);

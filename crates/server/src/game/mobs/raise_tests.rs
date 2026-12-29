@@ -23,11 +23,11 @@ pub(in crate::game) fn farm_of(mut w: World) -> World {
     w
 }
 
-pub(super) fn item(w: &World, name: &str) -> ItemId {
+pub(in crate::game) fn item(w: &World, name: &str) -> ItemId {
     w.content.items.key(&name.parse().unwrap()).unwrap()
 }
 
-pub(super) fn give(w: &mut World, name: &str, count: u16) {
+pub(in crate::game) fn give(w: &mut World, name: &str, count: u16) {
     let id = item(w, name);
     hold(w, Some(id));
     w.game.with_inventory(|inventory, rules| {
@@ -59,7 +59,7 @@ fn edit(w: &mut World, mob: Entity, change: impl FnOnce(&mut Rearing)) {
     change(&mut w.game.ecs.mobs.get_mut(mob).unwrap().rearing);
 }
 
-pub(super) fn dropped(w: &World, name: &str) -> u16 {
+pub(in crate::game) fn dropped(w: &World, name: &str) -> u16 {
     let id = item(w, name);
     let drops = w.game.ecs.drops.iter();
     drops
@@ -315,7 +315,7 @@ fn the_client_is_told_how_it_looks() {
 }
 
 /// Creatures left to themselves, the player far away.
-pub(super) fn ranch(mut w: World) -> World {
+pub(in crate::game) fn ranch(mut w: World) -> World {
     w = awaken(w, [-14.5, 64.0, -14.5]);
     w.game.daylight = 1.0;
     w

@@ -91,6 +91,8 @@ pub enum Instrument {
     Compass,
     /// Tells the time of day.
     Clock,
+    /// Calls the companions of its player.
+    Whistle,
 }
 
 #[derive(Debug, Clone, Deserialize)]

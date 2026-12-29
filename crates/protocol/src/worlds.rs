@@ -1,6 +1,7 @@
 //! Worlds as the menus see them: listing, creating, opening.
 
 use serde::{Deserialize, Serialize};
+use strata_core::companion::CompanionDeath;
 use strata_core::discovery::Discovery;
 use strata_core::generation::WorldgenSettings;
 use strata_core::inventory::DurabilityMode;
@@ -106,6 +107,9 @@ pub struct NewWorld {
     pub wild_danger: u16,
     /// Creatures may change blocks (cows eat the grass).
     pub creatures_change_blocks: bool,
+    /// Companions that go along at once (`None`: as the packs say).
+    pub companion_limit: Option<u32>,
+    pub companion_death: CompanionDeath,
     /// Seconds items stay on the ground (`None`: as the packs say, 0: forever).
     pub item_lifetime: Option<u32>,
     /// What is learnt by playing besides recipes.

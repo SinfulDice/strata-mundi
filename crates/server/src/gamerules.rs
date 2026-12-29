@@ -4,6 +4,7 @@
 
 use crate::game::Game;
 use crate::save::WorldMeta;
+use strata_core::companion::CompanionDeath;
 use strata_core::inventory::DurabilityMode;
 use strata_core::survival::DeathItems;
 use strata_protocol::gamerules::{GAME_RULES, RuleSpec};
@@ -76,10 +77,29 @@ impl RuleValue for DurabilityMode {
     }
 }
 
+impl RuleValue for CompanionDeath {
+    fn show(&self) -> String {
+        match self {
+            Self::Rest => "rest",
+            Self::Die => "die",
+        }
+        .to_owned()
+    }
+
+    fn set(&mut self, text: &str) -> bool {
+        *self = match text {
+            "rest" => Self::Rest,
+            "die" => Self::Die,
+            _ => return false,
+        };
+        true
+    }
+}
+
 type Field = fn(&mut WorldMeta) -> &mut dyn RuleValue;
 
 /// The field of each rule, by name (same names as `GAME_RULES`).
-const FIELDS: [(&str, Field); 26] = [
+const FIELDS: [(&str, Field); 28] = [
     ("hunger", |m| &mut m.survival.hunger),
     ("thirst", |m| &mut m.survival.thirst),
     ("stamina", |m| &mut m.survival.stamina),
@@ -107,6 +127,8 @@ const FIELDS: [(&str, Field); 26] = [
     ("creatures_change_blocks", |m| {
         &mut m.creatures_change_blocks
     }),
+    ("companion_limit", |m| &mut m.companion_limit),
+    ("companion_death", |m| &mut m.companion_death),
     ("advancements", |m| &mut m.advancements),
 ];
 
@@ -151,6 +173,8 @@ pub fn apply(game: &mut Game, meta: &WorldMeta) {
     game.set_commands_allowed(meta.may_cheat());
     game.set_monsters(meta.monsters);
     game.set_wild_danger(meta.wild_danger);
+    game.set_companion_limit(meta.companion_limit);
+    game.set_companions_rest(meta.companion_death == CompanionDeath::Rest);
     game.set_creature_spawning(meta.creature_spawning);
     game.set_creatures_change_blocks(meta.creatures_change_blocks);
     game.set_advancements(meta.advancements);

@@ -59,6 +59,8 @@ pub struct Content {
     pub spawning: crate::spawning::Spawning,
     /// The creatures one raises (`livestock/`), and the blocks that come back (`regrowth/`).
     pub livestock: crate::livestock::Herds,
+    /// What every tamed creature that goes along follows (`companions.ron`).
+    pub companions: crate::companion::CompanionRules,
     /// By item.
     pub leashes: crate::leash::Leashes,
     /// What mounts wear (`harnesses/`).

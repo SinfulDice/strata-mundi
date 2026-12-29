@@ -1,6 +1,7 @@
 # Orientashun an useful stuffs (v0.3, milestone 12).
 block-strata-rope = CLIMBY STRING
 item-strata-leash = DOGGO STRING
+item-strata-whistle = TWEET TWEET
 item-strata-saddle = NEIGH NEIGH SEAT
 item-strata-saddlebags = NEIGH NEIGH BAGZ
 item-strata-iron_horse_armor = IRUN NEIGH NEIGH ARMUR

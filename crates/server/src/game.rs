@@ -13,6 +13,7 @@ mod boat;
 mod bucket;
 mod camp;
 mod combat;
+mod companions;
 mod consume;
 mod containers;
 mod crafting;
@@ -70,8 +71,10 @@ mod vitals_view;
 mod work;
 mod world_settings;
 
+pub use companions::Absence;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;
+pub use drops::SavedLoot;
 pub use entity_map::BlockEntities;
 pub use minds::Bite;
 #[cfg(feature = "bench")]
@@ -238,7 +241,7 @@ pub struct Game {
     searches: minds::Searches,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
-    pets: mobs::Pets,
+    pub(crate) companions: companions::Companions,
 }
 
 impl Game {

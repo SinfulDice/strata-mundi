@@ -1,6 +1,7 @@
 # Orientation and utilities (v0.3, milestone 12).
 block-strata-rope = Rope
 item-strata-leash = Leash
+item-strata-whistle = Whistle
 item-strata-saddle = Saddle
 item-strata-saddlebags = Saddlebags
 item-strata-iron_horse_armor = Iron Horse Armour

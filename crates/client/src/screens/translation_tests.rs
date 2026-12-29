@@ -31,6 +31,7 @@ const CODE_KEYS: &[&str] = &[
     "camp-tent-missing",
     "ui-new-world-start-camp",
     "note-line",
+    "whistle-line",
     "grill-line",
     "ui-journal-place-here",
     "ui-journal-place-distance",

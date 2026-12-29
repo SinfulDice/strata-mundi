@@ -112,6 +112,7 @@ impl IntegratedServer {
                 let names = |item, language: &str| content.item_name(item, language);
                 self.game.inventory_request(&self.loader, request, &names);
             }
+            ClientMessage::Companions(request) => self.game.companion_request(request),
             ClientMessage::Pause(paused) => self.paused = paused,
             ClientMessage::PlayerName(name) => self.game.set_player_name(&name),
             ClientMessage::Save { icon } => {

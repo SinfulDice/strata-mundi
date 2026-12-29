@@ -1,0 +1,225 @@
+//! What creatures do for others: healing them and the like, drawing foes on themselves,
+//! bringing back what lies around.
+
+use super::{Game, Me, ticks};
+use crate::ecs::{Aim, Entity, Known, Plan, Thoughts, Travel};
+use glam::DVec3;
+use strata_core::companion::Order;
+use strata_core::inventory::{HOTBAR, ItemRules, ItemStack, MAIN};
+use strata_core::mind::{Bless, Fetch, Mind, Taunt, Who, look_angles};
+use strata_protocol::EntityAction;
+
+/// Ticks between two looks around for things to bring back.
+const LOOKS_EVERY: u64 = 10;
+/// From here it takes a thing up, in blocks beyond its own half-width, or gives it.
+const PICKS: f64 = 0.8;
+const GIVES: f64 = 2.0;
+/// Seconds after which it gives up a thing, or carrying it.
+const LONGEST: f32 = 15.0;
+
+impl Game {
+    fn those_near<'a>(
+        &'a self,
+        me: &'a Me,
+        mind: &'a Mind,
+        thoughts: &'a Thoughts,
+        (whom, within): (&'a [Who], f64),
+    ) -> impl Iterator<Item = &'a Known> {
+        (thoughts.known.iter()).filter(move |known| {
+            known.visible
+                && me.away_from(known.at) <= within
+                && (whom.iter()).any(|&who| self.is_one(me, mind, thoughts, known.entity, who))
+        })
+    }
+
+    /// Someone it would do good to: hurt, and without that effect as strong already.
+    pub(super) fn in_need(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        bless: &Bless,
+    ) -> Option<Entity> {
+        let around = (bless.whom.as_slice(), bless.within);
+        let mut near = self.those_near(me, mind, thoughts, around);
+        near.find(|known| {
+            let hurt = (self.ecs.healths.get(known.entity))
+                .is_some_and(|health| health.current / health.max.max(1.0) < bless.below);
+            let served = self.ecs.effects.get(known.entity).is_some_and(|effects| {
+                let same = |one: &&_| {
+                    let one: &strata_core::survival::ActiveEffect = one;
+                    one.effect == bless.effect && one.strength >= bless.strength
+                };
+                effects.0.iter().find(same).is_some()
+            });
+            hurt && !served
+        })
+        .map(|known| known.entity)
+    }
+
+    pub(super) fn bless(
+        &mut self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        bless: &Bless,
+    ) -> bool {
+        if let Some(whom) = self.in_need(me, mind, thoughts, bless)
+            && let Some(effects) = self.ecs.effects.get_mut(whom)
+        {
+            effects.give(&bless.grant());
+            self.mob_acted(me.entity, EntityAction::Help);
+        }
+        true
+    }
+
+    /// Those near that nobody draws on themselves yet.
+    pub(super) fn unprovoked(
+        &self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        taunt: &Taunt,
+    ) -> Vec<Entity> {
+        let around = (taunt.whom.as_slice(), taunt.within);
+        self.those_near(me, mind, thoughts, around)
+            .map(|known| known.entity)
+            .filter(|&foe| {
+                (self.ecs.thoughts.get(foe)).is_some_and(|t| t.provoker(self.tick).is_none())
+            })
+            .collect()
+    }
+
+    pub(super) fn taunt(
+        &mut self,
+        me: &Me,
+        mind: &Mind,
+        thoughts: &Thoughts,
+        taunt: &Taunt,
+    ) -> bool {
+        let foes = self.unprovoked(me, mind, thoughts, taunt);
+        let Some(here) = self.known_now(me.entity).filter(|_| !foes.is_empty()) else {
+            return true;
+        };
+        let until = self.tick + ticks(taunt.seconds);
+        for foe in foes {
+            if let Some(thoughts) = self.ecs.thoughts.get_mut(foe) {
+                thoughts.provoked = Some((me.entity, until));
+                thoughts.known.retain(|known| known.entity != me.entity);
+                thoughts.known.push(here);
+            }
+        }
+        self.mob_acted(me.entity, EntityAction::Taunt);
+        true
+    }
+
+    fn carried_by(&self, one: Entity) -> Option<Entity> {
+        let mut drops = self.ecs.drops.iter();
+        drops.find_map(|(entity, drop)| (drop.carrier == Some(one)).then_some(entity))
+    }
+
+    pub(super) fn may_fetch(&self, me: &Me, fetch: &Fetch, goes_on: bool) -> bool {
+        let turn = self.tick.wrapping_add(me.entity.index() as u64);
+        goes_on || turn % LOOKS_EVERY < 2 && self.find_loot(me, fetch).is_some()
+    }
+
+    /// The nearest thing its owner did not throw away and has room for.
+    fn find_loot(&self, me: &Me, fetch: &Fetch) -> Option<Entity> {
+        let owner = self
+            .owner_of(me.entity)
+            .filter(|&owner| self.is_there(owner))?;
+        let place = self.ecs.bodies.get(owner)?.position;
+        let goes = matches!(self.order_of(me.entity), Order::Follow | Order::Defend);
+        if !goes || !self.is_companion(me.entity) || !self.is_calm() {
+            return None;
+        }
+        (self.ecs.drops.iter())
+            .filter(|(_, drop)| !drop.thrown && drop.carrier.is_none() && drop.pickup_delay == 0)
+            .filter_map(|(entity, drop)| {
+                let at = drop.body.position;
+                let away = me.away_from(at);
+                let near = away <= fetch.range && place.distance(at) <= fetch.range;
+                (near && self.has_room_for(owner, &drop.stack)).then_some((away, entity))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
+            .map(|(_, entity)| entity)
+    }
+
+    fn has_room_for(&self, player: Entity, stack: &ItemStack) -> bool {
+        self.ecs.inventories.get(player).is_some_and(|inventory| {
+            HOTBAR
+                .chain(MAIN)
+                .any(|slot| match inventory.slots.get(slot) {
+                    None => true,
+                    Some(there) => {
+                        there.stacks_with(stack) && there.count < self.rules.max_stack(there.item)
+                    }
+                })
+        })
+    }
+
+    /// One thing at a time: it goes to it, takes it up, and gives it to its owner. What it
+    /// carries stays an item of the world: nothing is lost or made twice, whatever happens
+    /// to either. Whether it is over.
+    pub(super) fn fetch(&mut self, me: &Me, plan: &mut Plan, fetch: &Fetch) -> bool {
+        let until = *plan.until.get_or_insert(self.tick + ticks(LONGEST));
+        if self.tick >= until {
+            return true;
+        }
+        if let Some(thing) = self.carried_by(me.entity) {
+            return self.give_to_owner(me, thing, fetch.run);
+        }
+        let thing = plan.whom.filter(|&thing| {
+            (self.ecs.drops.get(thing)).is_some_and(|drop| drop.carrier.is_none())
+        });
+        let Some(thing) = thing.or_else(|| self.find_loot(me, fetch)) else {
+            return true;
+        };
+        plan.whom = Some(thing);
+        let Some(drop) = self.ecs.drops.get_mut(thing) else {
+            return true;
+        };
+        let at = drop.body.position;
+        let reach = me.body.stature.width / 2.0 + PICKS;
+        if me.away_from(at) <= reach {
+            drop.carrier = Some(me.entity);
+            plan.until = Some(self.tick + ticks(LONGEST));
+            return false;
+        }
+        self.look_at(me.entity, Some(look_angles(at - me.body.eyes())));
+        self.go_to(me, at, (reach * 0.8, fetch.run))
+    }
+
+    /// Whether it cannot get there.
+    fn go_to(&mut self, me: &Me, at: DVec3, (within, run): (f64, bool)) -> bool {
+        self.mob_go(me.entity, Aim::Place { at, within }, run);
+        let travel = self.mob_travel(me.entity);
+        matches!(travel, Travel::Partial | Travel::Blocked)
+    }
+
+    fn give_to_owner(&mut self, me: &Me, thing: Entity, run: bool) -> bool {
+        let owner = self
+            .owner_of(me.entity)
+            .filter(|&owner| self.is_there(owner));
+        let place = owner
+            .and_then(|owner| self.ecs.bodies.get(owner))
+            .map(|body| body.position);
+        let Some(place) = place else {
+            return true;
+        };
+        if me.away_from(place) > GIVES {
+            return self.go_to(me, place, (GIVES * 0.8, run));
+        }
+        self.collect_drop(thing);
+        true
+    }
+
+    /// What it carries falls where it is.
+    pub(super) fn drop_load(&mut self, one: Entity) {
+        if let Some(thing) = self.carried_by(one)
+            && let Some(drop) = self.ecs.drops.get_mut(thing)
+        {
+            drop.carrier = None;
+        }
+    }
+}

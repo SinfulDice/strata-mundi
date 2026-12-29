@@ -47,6 +47,8 @@ pub enum ClientMessage {
     Action { id: ActionId, action: WorldAction },
     /// A click in an inventory screen, the hand's slot, sorting, locking…
     Inventory(InventoryRequest),
+    /// An order to companions, or a call.
+    Companions(crate::CompanionRequest),
     /// Stop or resume the world (pause menu; any menu if the player asked for it).
     Pause(bool),
     /// Save now, with a capture of the screen for the world list.
@@ -283,6 +285,8 @@ pub enum ServerMessage {
     },
     /// The player now rides this entity, or walks again (`None`).
     Mounted(Option<MountView>),
+    /// The player's companions, when something changes.
+    Companions(Box<crate::CompanionsView>),
     /// The game mode changed (`/gamemode`, or a hardcore death watched as a spectator).
     Mode(GameMode),
     /// What is learnt by playing in this world for this player (all known in creative).

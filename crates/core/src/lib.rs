@@ -8,6 +8,7 @@ pub mod book;
 pub mod camp;
 pub mod chunk;
 pub mod cinematic;
+pub mod companion;
 pub mod content;
 pub mod cooking;
 pub mod coords;
