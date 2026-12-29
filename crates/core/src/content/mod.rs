@@ -14,6 +14,7 @@ mod describe;
 mod dye;
 mod dyeing;
 mod entity;
+mod entity_head;
 mod entity_loose;
 mod entity_model;
 mod equip_slot;

@@ -9,7 +9,6 @@ use crate::inventory::ClientInventory;
 use crate::world::ClientWorld;
 use glam::DVec3;
 use strata_core::content::Content;
-use strata_core::physics::Aabb;
 use strata_core::raycast::{RayHit, ray_box};
 use strata_protocol::{NetEntity, WorldAction};
 
@@ -140,10 +139,10 @@ pub(super) fn aim_entity(
             if entity.dropped_item.is_some() || entity.xp_orb.is_some() {
                 return None;
             }
-            let (size, scale) = (entity.size, f64::from(world.entities.scale(id)));
-            let (width, height) = (size.width * scale, size.height * scale);
-            let aabb = Aabb::standing(pose.position, width, height);
-            let distance = ray_box(origin, direction, aabb.min, aabb.max, reach)?;
+            let scale = f64::from(world.entities.scale(id));
+            let distance = (entity.aimed_boxes(pose.position, pose.yaw, scale))
+                .filter_map(|aabb| ray_box(origin, direction, aabb.min, aabb.max, reach))
+                .min_by(f64::total_cmp)?;
             (distance < block_distance).then_some((distance, id))
         })
         .min_by(|a, b| a.0.total_cmp(&b.0))

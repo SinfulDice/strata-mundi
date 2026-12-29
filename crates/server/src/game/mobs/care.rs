@@ -16,8 +16,9 @@ impl Game {
     pub(in crate::game) fn tend_mob(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
         let alive = self.is_there(entity);
         let near = self
-            .mob_box(entity)
-            .is_some_and(|space| self.reaches(&space));
+            .aimed_boxes(entity)
+            .iter()
+            .any(|space| self.reaches(space));
         let held = self.held_item();
         if !(alive && near) || held.is_none() && !self.heeds_hand(entity) || !self.take_action() {
             return false;

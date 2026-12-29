@@ -2,6 +2,7 @@
 
 use super::block::Block;
 use super::block_load::Presented;
+use super::entity_head::HeadBox;
 use super::entity_loose::valid_orb;
 pub use super::entity_loose::{DroppedItemDef, XpOrbDef};
 pub use super::entity_model::ModelBox;
@@ -90,6 +91,8 @@ pub struct EntityType {
     pub texture: TextureId,
     /// Drawn instead of the boxes.
     pub rig: Option<RigId>,
+    /// That of its model, when it has one.
+    pub head: Option<HeadBox>,
     pub size: BoxSize,
     pub boat: Option<BoatHandling>,
     pub dropped_item: Option<DroppedItemDef>,
@@ -233,6 +236,7 @@ fn entity_type(
         boxes: look.boxes,
         texture: look.texture,
         rig: look.rig,
+        head: (look.rig.and_then(|rig| rigs.get(rig))).and_then(HeadBox::of),
         size: BoxSize { width, height },
         boat: def
             .boat

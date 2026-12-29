@@ -156,7 +156,7 @@ impl Game {
         let ridden = self.ecs.mounts.get(self.player) == Some(&entity);
         ridden
             || self.is_there(entity)
-                && (self.mob_box(entity)).is_some_and(|space| self.reaches(&space))
+                && (self.aimed_boxes(entity).iter()).any(|space| self.reaches(space))
     }
 
     /// The screen of what a mount wears and carries.

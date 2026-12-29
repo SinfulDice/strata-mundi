@@ -167,3 +167,43 @@ fn a_creature_is_tended_only_with_what_concerns_it() {
         }
     }
 }
+
+/// Who a player with eyes at `from` aims at, looking north, when it stands at (8.5, 64, 6.5)
+/// and faces `yaw`.
+fn aims_at(info: &BlockInfo, species: &str, (from, yaw): (DVec3, f32)) -> bool {
+    let content = &info.content;
+    let kind = content.entities.key(&species.parse().unwrap()).unwrap();
+    let mut world = ClientWorld::default();
+    let state = EntityState::new(NetEntity(7), kind, [8.5, 64.0, 6.5], yaw);
+    world.entities.spawn_from(state, content);
+    let camera = Camera::new(from, 0.0, 0.0, 70.0);
+    super::aim_entity(&camera, &world, info, (None, 5.0), |_| false).is_some()
+}
+
+#[test]
+fn a_click_on_the_muzzle_is_a_click_on_the_creature() {
+    use std::f32::consts::FRAC_PI_2;
+    let info = info();
+    // Heights in blocks, and how far ahead of its middle the tip of its muzzle is.
+    for (species, height, muzzle) in [
+        ("strata:dog", 0.62, 0.85),
+        ("strata:wolf", 0.62, 0.8),
+        ("strata:horse", 1.6, 1.0),
+    ] {
+        // It faces east: its muzzle is to the right.
+        let at = |aside: f64| DVec3::new(8.5 + aside, 64.0 + height, 9.5);
+        assert!(
+            aims_at(&info, species, (at(muzzle), FRAC_PI_2)),
+            "{species}"
+        );
+        assert!(
+            !aims_at(&info, species, (at(-muzzle), FRAC_PI_2)),
+            "{species}"
+        );
+        assert!(
+            !aims_at(&info, species, (at(muzzle), -FRAC_PI_2)),
+            "{species}"
+        );
+        assert!(aims_at(&info, species, (at(0.0), FRAC_PI_2)), "{species}");
+    }
+}

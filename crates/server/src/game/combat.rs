@@ -35,8 +35,9 @@ impl Game {
         }
         let sneaking = (self.ecs.controls.get(self.player)).is_some_and(|c| c.sneaking);
         let reachable = self
-            .target_box(entity)
-            .is_some_and(|b| self.can_strike(loader, &b));
+            .aimed_boxes(entity)
+            .iter()
+            .any(|space| self.can_strike(loader, space));
         if !reachable || !self.take_action() {
             return false;
         }
@@ -60,6 +61,18 @@ impl Game {
             body.position.z.floor() as i32,
         );
         (min.y.floor() as i32..=max.y.floor() as i32).any(|y| terrain.liquid(x, y, z).is_some())
+    }
+
+    /// All of a living entity the player may aim at: its head may stick out of its box.
+    pub(super) fn aimed_boxes(&self, entity: Entity) -> Vec<Aabb> {
+        let mob = self.ecs.mobs.get(entity);
+        let species = mob.and_then(|mob| Some((mob, self.rules.entity(mob.kind)?)));
+        match species.zip(self.ecs.bodies.get(entity)) {
+            Some(((mob, species), body)) => species
+                .aimed_boxes(body.position, mob.yaw, f64::from(mob.scale))
+                .collect(),
+            None => self.target_box(entity).into_iter().collect(),
+        }
     }
 
     /// The box of a living entity that can be struck.
