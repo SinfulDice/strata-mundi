@@ -635,7 +635,7 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Armure | fer 10, or 12, diamant 16 (comme celle d'un joueur), sans usure |
 | Apparition | troupeaux de 2 à 4, plaines, prairie fleurie, savane |
 
-Mesuré avec le cheval (`census 3 6 40`, 8 mondes, réglage DS) : 10,9 monstres au troisième jour, contre 10,6 sans lui. Sa part reste faible, 0,4 à 0,6 cheval autour d'un joueur immobile : il faut parcourir les plaines.
+Mesuré avec le cheval (`census 3 6 40`, 8 mondes, réglage DS) : 10,8 monstres au troisième jour, contre 10,6 sans lui. Sa part reste faible, 0,4 cheval autour d'un joueur immobile : il faut parcourir les plaines.
 
 **Faim du loup** : une prise rassasie toute la meute 20 min (un jour). La proie est mangée sur place, sans butin. Simulé avec `cargo run --release -p strata-server --example census 5 8` (8 mondes, 5 jours, joueur immobile) : 15,1 animaux au départ, 14,7 au cinquième jour, avec 2,4 loups. Même toujours affamés, ils n'en prendraient guère plus (13,9 au cinquième jour) : les proies fuient et les meutes sont loin.
 
