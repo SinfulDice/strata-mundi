@@ -48,6 +48,10 @@
     - Revue de J6b : les 7 points sont corrigés (D205).
     - Revue de J6c : les 11 points sont corrigés (D206, D207, D209).
 - [ ] J7 — Familiers combattants
+  - [ ] J7a — Socle : rôles décrits en pack, ordres (suivre, attendre, attaquer ma cible, défendre, en retrait), roue d'ordres clavier et manette, limite d'actifs, rangement (sifflet ou niche), compagnon perdu, mort du compagnon ; loup et chien
+  - [ ] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
+  - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
+  - [ ] J7d — Corrections des revues de J7
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
