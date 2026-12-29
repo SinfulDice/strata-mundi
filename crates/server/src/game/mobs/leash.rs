@@ -51,6 +51,12 @@ impl Game {
         self.tether(entity).is_some_and(|tether| tether.led)
     }
 
+    /// Whether `holder` has the other end of the leash of `entity` in hand.
+    pub(in crate::game) fn leads(&self, holder: Entity, entity: Entity) -> bool {
+        let held = |tether: Tether| tether.post.is_none();
+        holder == self.player && self.tether(entity).is_some_and(held)
+    }
+
     pub(super) fn is_leash(&self, item: ItemId) -> bool {
         self.rules.husbandry.leashes.contains_key(&item)
     }

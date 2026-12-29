@@ -47,8 +47,9 @@ pub(super) enum No {
     Never,
     /// It would be, once the player looks elsewhere or something is loaded.
     NotNow,
-    /// It would, but lights and buildings keep the group away this time. Another place
-    /// must not be tried instead: that would only move them.
+    /// It would, but lights and buildings keep the group away this time: this counts as the
+    /// turn of the category. From a room, the land around is still tried, once, by a draw of
+    /// its own; from anywhere else nothing is, for that would only move them.
     Refuge,
     /// Nobody knows: the budget ran out first.
     Spent,

@@ -137,6 +137,51 @@ fn a_furnished_house_does_not_keep_them_from_the_rest_of_the_land() {
     assert!(10 * with > 9 * without, "{with} instead of {without}");
 }
 
+/// A dark building that fills whole sections, so that every look in it finds a place.
+const WIDE: (DVec3, DVec3) = (DVec3::new(32.0, 64.0, 0.0), DVec3::new(64.0, 69.0, 32.0));
+
+fn wide_house(furnished: bool, change: impl Fn(&mut Wild)) -> World {
+    let mut w = land(|content| monsters(content, change));
+    fill(&mut w, "strata:oak_planks", WIDE);
+    fill(&mut w, "strata:air", (WIDE.0 + 1.0, WIDE.1 - 1.0));
+    if furnished {
+        let middle = DVec3::new(47.0, 64.0, 1.0);
+        let chests = (middle, middle + DVec3::new(2.0, 3.0, 30.0));
+        fill(&mut w, "strata:chest", chests);
+    }
+    w
+}
+
+#[test]
+fn looking_again_in_a_home_does_not_wear_down_its_refuge() {
+    let inside = |furnished| {
+        let mut w = wide_house(furnished, |wild| (wild.near, wild.built) = (0.05, 1.0));
+        between(&came(&mut w, 3000), WIDE.0 + 1.0, WIDE.1 - 1.0)
+    };
+    let (home, empty) = (inside(true), inside(false));
+    assert!(empty > 2000, "{empty} in an empty one");
+    assert!(100 * home < 9 * empty, "{home} instead of {empty}");
+}
+
+#[test]
+fn kept_away_by_a_home_they_wait_for_their_next_turn() {
+    let mut w = wide_house(true, |wild| (wild.near, wild.built) = (0.0, 1.0));
+    // By day there is no other place for them.
+    w.game.daylight = 1.0;
+    wait(&mut w, 40);
+    let spawning = std::sync::Arc::make_mut(&mut w.game.rules.spawning);
+    for (_, category) in &mut spawning.categories {
+        category.every = 8.0;
+    }
+    let mut waves = std::collections::BTreeSet::new();
+    for _ in 0..1600 {
+        wait(&mut w, 1);
+        waves.extend(w.game.population.coming());
+    }
+    // Two categories, ten turns each.
+    assert!(waves.len() <= 22, "{} turns", waves.len());
+}
+
 #[test]
 fn groups_of_two_fill_the_caves_by_day() {
     let mut w = land(|content| {

@@ -245,3 +245,33 @@ fn what_is_no_livestock_takes_no_leash() {
     let held = w.game.inventory().selected_stack().cloned();
     assert_eq!(held, Some(ItemStack::new(id, 1, &w.game.rules)));
 }
+
+#[test]
+fn a_shy_one_stops_running_from_who_leads_it() {
+    let mut w = farm();
+    w.game.thinking = true;
+    let runs = |w: &World, mob| crate::game::mind_tests::doing(w, mob) == "wary";
+    for name in ["strata:rabbit", "strata:horse"] {
+        let shy = spawn(&mut w, name, [8.5, 64.0, 6.5]);
+        place_body(&mut w, DVec3::new(8.5, 64.0, 8.5));
+        empty_hand(&mut w);
+        let mut ran = false;
+        for _ in 0..200 {
+            wait(&mut w, 1);
+            ran |= runs(&w, shy);
+        }
+        assert!(ran, "{name} from a stranger");
+        let near = body(&w, shy).position + DVec3::Z;
+        place_body(&mut w, near);
+        give(&mut w, "strata:leash", 1);
+        assert!(tend(&mut w, shy), "{name}");
+        empty_hand(&mut w);
+        for _ in 0..100 {
+            wait(&mut w, 1);
+            let begun = w.game.ecs.thoughts.get(shy).unwrap().moves.as_ref();
+            let fresh = begun.is_none_or(|doing| doing.since + 5 > w.game.tick);
+            assert!(fresh || !runs(&w, shy), "{name} from who leads it");
+        }
+        w.game.remove_mob(shy);
+    }
+}

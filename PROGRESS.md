@@ -35,6 +35,7 @@
     - Revue de J5b : les 14 points sont corrigés (D190 refaite, D196 à D198).
   - [x] J5d — Corrections de la revue de J5c : les 3 points importants et les mineurs sont corrigés (D204)
   - [x] J5e — Corrections de la revue de J5d : les 8 points sont corrigés (D210)
+  - [x] J5f — Corrections de la revue de J5e : une seule chance par vague pour toutes les pièces bâties, et un refuge rencontré compte comme le tour de la catégorie ; un animal sauvage ne fuit plus qui tient sa laisse
 - [x] J6 — Animaux
   - [x] J6a — Socle de l'élevage : butin en pack, nourrir, reproduction, petits qui grandissent, peur transmise au troupeau, herbe qui repousse ; vache complète, mouton (laine, couleurs), cochon
   - [x] J6b — Poule (œufs), lapin, loup sauvage en meute et apprivoisement, poissons

@@ -107,7 +107,9 @@ impl Game {
             Who::Foe => self.is_tame(me.entity) && self.is_foe(entity),
             Who::Feeder => self.feeds(entity, me.entity),
             Who::Stranger => {
-                self.ecs.controls.get(entity).is_some() && !self.feeds(entity, me.entity)
+                self.ecs.controls.get(entity).is_some()
+                    && !self.feeds(entity, me.entity)
+                    && !self.leads(entity, me.entity)
             }
             Who::Offender => self.resents(mind, thoughts, entity),
         }

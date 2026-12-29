@@ -108,6 +108,11 @@ impl Population {
     pub(crate) fn waiting(&self) -> Vec<ColumnPos> {
         self.unsettled.iter().copied().collect()
     }
+
+    /// The tick of the next wave of each category.
+    pub(crate) fn coming(&self) -> Vec<u64> {
+        self.next.values().copied().collect()
+    }
 }
 
 /// A group about to appear: its species, and where each stands.
@@ -285,6 +290,11 @@ impl Game {
             false => Vec::new(),
         };
         let rooms = if built.is_empty() { 0 } else { TRIES };
+        let wildest = self.wildest_share(category).max(1.0);
+        // One draw for all the rooms: trying again must not wear down what a refuge gives.
+        // Elsewhere, the first refuge met ends the wave.
+        let room_luck = self.lot(self.tick, category as u64 ^ 0x5AFE).unit() * wildest;
+        let mut kept_away = false;
         for turn in 0..rooms + TRIES {
             let in_room = turn < rooms;
             let angle = f64::from(rng.unit()) * std::f64::consts::TAU;
@@ -310,17 +320,20 @@ impl Game {
                 covered: plan.side,
                 in_room,
                 across: plan.across,
-                luck: rng.unit() * self.wildest_share(category).max(1.0),
+                luck: match in_room {
+                    true => room_luck,
+                    false => rng.unit() * wildest,
+                },
             };
             let down = if in_room { SECTION_SIZE } else { DOWN };
             match self.group_at(&want, (cell, down), plan.room, (loader, &mut rng, budget)) {
                 Ok(places) => return Ok(Group::new(rule, places)),
-                Err(No::Refuge) if in_room => {}
+                Err(No::Refuge) if in_room => kept_away = true,
                 Err(no @ (No::Spent | No::Refuge)) => return Err(no),
                 Err(No::Never | No::NotNow) => {}
             }
         }
-        Err(No::Never)
+        Err(if kept_away { No::Refuge } else { No::Never })
     }
 
     /// One of the rules that hold in the dimension and the biome of a place, by weight.
