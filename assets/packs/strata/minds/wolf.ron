@@ -12,6 +12,7 @@ Mind(
         "sit": (does: Sit, weight: 85, when: [Tame]),
         "defend": (does: Strike((whom: [Offender, Foe], damage: 4, reach: 0.7, every: 1, windup: 0.2)), weight: 70),
         "attack": (does: Surround((whom: [Offender, Foe], radius: 3, search: 5, call: 16)), weight: 70),
+        "stand_back": (does: Flee(whom: [Offender, Foe], distance: 8), weight: 72, when: [Told(StandBack)]),
         "court": (does: Court, weight: 60),
         "bite": (does: Strike((whom: [Prey], damage: 3, reach: 0.7, every: 1, windup: 0.15)), weight: 55, when: [Hungry, Wild]),
         "hunt": (does: Surround((whom: [Prey], radius: 4, search: 6, call: 24)), weight: 55, when: [Hungry, Wild]),
