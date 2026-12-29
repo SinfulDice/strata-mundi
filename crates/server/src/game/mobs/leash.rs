@@ -100,7 +100,7 @@ impl Game {
     }
 
     /// The leash falls where the animal is.
-    pub(super) fn drop_leash(&mut self, entity: Entity) {
+    pub(in crate::game) fn drop_leash(&mut self, entity: Entity) {
         let at = self.middle_of(entity);
         let stack = (self.take_tether(entity)).and_then(|tether| self.leash_stack(tether));
         if let Some(at) = at {

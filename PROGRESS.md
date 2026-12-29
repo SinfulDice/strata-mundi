@@ -53,6 +53,16 @@
   - [ ] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
   - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
   - [ ] J7d — Corrections des revues de J7
+    - Revue de J7a (lignes de 9b0ecef) :
+      - [x] 1. (bloquant) Laisse dupliquée quand un familier attaché est rangé ou battu, et harnais par le même chemin (`companions/away.rs`)
+      - [ ] 2. « Attaquer » ne finit pas sur une cible visible mais inaccessible (`companions/orders.rs`)
+      - [ ] 3. Apprivoiser un petit : ni message, ni statistique, ni recette du sifflet (`companions/orders.rs`)
+      - [ ] 4. À la manette, recentrer la souris ferait perdre le focus dans les menus : à vérifier (`client/src/session/mod.rs`)
+      - [ ] 5. `hold_mind` ne lâche pas l'objet porté (`minds/mod.rs`)
+      - [ ] 6. Un butin inaccessible bloque les autres (`minds/aid.rs`)
+      - [ ] 7. Limite de familiers absente de l'écran de création (`client/src/screens/creation/mod.rs`)
+      - [ ] 8. Liste des familiers coupée à 16 (`companions/view.rs`)
+      - [ ] 9. Fichiers de plus de 400 lignes : `client/src/gameplay.rs`, `core/src/mind/brick.rs`, `client/src/session/mod.rs`
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal

@@ -43,9 +43,14 @@ impl Game {
     fn send_away(&mut self, entity: Entity, absence: Absence) -> bool {
         self.throw_rider(entity);
         self.part_with_leash(entity);
+        self.drop_leash(entity);
         let Some((_, mob)) = self.saved_mob(entity) else {
             return false;
         };
+        // It leaves with its harness: nothing of it falls.
+        if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+            mob.tack = Default::default();
+        }
         self.add_away(mob, absence);
         self.remove_mob(entity);
         true

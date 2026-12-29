@@ -5,11 +5,13 @@ use super::Absence;
 use super::order_tests::{ask, camp, health, notices, pet};
 use crate::ecs::Entity;
 use crate::game::mob_tests::{body, fill, spawn};
-use crate::game::mobs::raise_tests::give;
+use crate::game::mobs::raise_tests::{dropped, give, item, tend};
 use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::place_body;
 use glam::DVec3;
 use strata_core::companion::Order;
+use strata_core::coords::BlockPos;
+use strata_core::inventory::ItemStack;
 use strata_core::survival::engine;
 use strata_protocol::{CompanionKey, CompanionRequest, GameMode};
 
@@ -199,4 +201,53 @@ fn the_whistle_calls_as_many_as_may_come() {
     whistle(&mut w);
     wait(&mut w, 60);
     assert_eq!(count(&w), (4, 1), "one more, called from home");
+}
+
+/// Those in the hands of the player, on the ground, and on tame ones here or away.
+fn all_of(w: &World, name: &str) -> u32 {
+    let id = item(w, name);
+    let on = |one: &Entity| {
+        let mob = w.game.ecs.mobs.get(*one).unwrap();
+        let worn = mob.tack.worn.slots.iter().flatten();
+        worn.filter(|stack| stack.item == id).count() as u32
+            + u32::from(mob.tether.is_some_and(|tether| tether.item == id))
+    };
+    w.game.inventory().slots.count(id)
+        + u32::from(dropped(w, name))
+        + tame_ones(w).iter().map(on).sum::<u32>()
+}
+
+#[test]
+fn tied_and_harnessed_it_goes_and_comes_back_without_doubling_a_thing() {
+    const SADDLE: &str = "strata:saddle";
+    for beaten in [false, true] {
+        let mut w = camp();
+        let wolf = pet(&mut w, 8.5);
+        give(&mut w, "strata:leash", 1);
+        assert!(tend(&mut w, wolf));
+        fill(&mut w, [8, 64, 5], [8, 64, 5], "strata:oak_fence");
+        wait(&mut w, 3);
+        assert!(w.game.use_post(&w.loader, BlockPos::new(8, 64, 5)));
+        let saddle = ItemStack::new(item(&w, SADDLE), 1, &w.game.rules);
+        let tack = &mut w.game.ecs.mobs.get_mut(wolf).unwrap().tack;
+        tack.worn.slots.resize(1, None);
+        tack.worn.slots[0] = Some(saddle);
+        assert_eq!((all_of(&w, "strata:leash"), all_of(&w, SADDLE)), (1, 1));
+        give(&mut w, "strata:whistle", 1);
+        match beaten {
+            true => drop(w.game.hurt(wolf, &engine("attack"), 100.0)),
+            false => {
+                let key = CompanionKey::Here(wolf.net());
+                w.game.companion_request(CompanionRequest::PutAway(key));
+            }
+        }
+        wait(&mut w, 2);
+        assert_eq!(count(&w), (0, 1), "beaten: {beaten}");
+        assert_eq!((dropped(&w, "strata:leash"), dropped(&w, SADDLE)), (1, 0));
+        w.game.companions.away[0].absence = Absence::Lost;
+        stand(&mut w, [8.5, 64.0, 8.5]);
+        wait(&mut w, 145);
+        assert_eq!(count(&w), (1, 0), "beaten: {beaten}");
+        assert_eq!((all_of(&w, "strata:leash"), all_of(&w, SADDLE)), (1, 1));
+    }
 }
