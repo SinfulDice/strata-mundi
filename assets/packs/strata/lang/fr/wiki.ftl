@@ -236,3 +236,4 @@ wiki-mechanic-colours = Couleurs : teintures, blocs teints, bannières, tableaux
 wiki-mechanic-appearance = Apparence : éditeur, images PNG, modèle à peindre
 wiki-mechanic-spawning = Apparition des créatures
 wiki-mechanic-raising-animals = Élevage : nourrir, faire naître, tondre, traire
+wiki-mechanic-companions = Compagnons : ordres, sifflet, repos

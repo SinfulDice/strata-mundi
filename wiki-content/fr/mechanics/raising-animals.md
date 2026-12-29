@@ -9,9 +9,9 @@ Un animal à qui on montre ce qu'il aime **vient tout seul** et suit la main qui
 - **Vache et mouton** : hautes herbes, fougères et fleurs.
 - **Cochon** : pommes, baies, pain et champignons.
 - **Poule et lapin** : hautes herbes, fougères, pissenlits, pâquerettes et baies. Un lapin s'enfuit si on l'approche sans rien.
-- **Loup** : viande crue.
+- **Loup** : viande crue. **Chien** : viande crue ou cuite.
 
-Ils mangent aussi ce qui est posé au sol, sauf le loup, qui ne mange que dans la main. Un objet refusé n'est pas dépensé.
+Ils mangent aussi ce qui est posé au sol, sauf le loup et le chien, qui ne mangent que dans la main. Un objet refusé n'est pas dépensé.
 
 ## Faire naître un petit
 
@@ -35,7 +35,7 @@ Une poule adulte **pond** toute seule, toutes les cinq à dix minutes. L'œuf to
 
 Les loups vivent en petites meutes dans les forêts et le froid. Ils laissent le joueur tranquille, sauf si on frappe l'un d'eux : toute la meute répond. Affamés, ils chassent moutons, lapins et poules, une prise par jour environ pour la meute ; une clôture protège un élevage.
 
-Quelques morceaux de **viande crue** donnés à la main (trois à six) l'apprivoisent : il porte un collier, suit son maître, mord qui le frappe et qui il frappe, et ne disparaît jamais. Le bouton **utiliser** le fait asseoir, puis revenir. Deux loups apprivoisés nourris ont un louveteau apprivoisé.
+Quelques morceaux de **viande crue** donnés à la main (trois à six) l'apprivoisent : il porte un collier, suit son maître, mord qui le frappe et qui il frappe, et ne disparaît jamais. Le bouton **utiliser** le fait asseoir, puis revenir ; les autres ordres sont à la page [Compagnons](companions.html). Deux loups apprivoisés nourris ont un louveteau apprivoisé.
 
 ## Cheval
 

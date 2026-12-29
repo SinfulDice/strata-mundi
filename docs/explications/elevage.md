@@ -18,7 +18,7 @@ Un joueur tend une fougère à deux vaches : des cœurs, un veau, et vingt minut
 | `coat` | une toison : outil, quantité, couleurs naturelles et teintures |
 | `milk` | un récipient pris, un autre rendu, un délai |
 | `lays` | un objet laissé à ses pieds de temps en temps |
-| `taming` | ce qui l'apprivoise, en combien de repas, un collier, s'il s'assoit (`sits`), ce que l'aliment soigne (`heals`) |
+| `taming` | ce qui l'apprivoise, en combien de repas, un collier, s'il s'assoit (`sits`), son rôle de familier (`companion`), ce que l'aliment soigne (`heals`) |
 | `leashable` | elle accepte une laisse |
 | `hides` | ses robes : nom, peau de l'adulte et du petit, fréquence |
 | `traits` | bornes de vitesse, de saut et de vie propres à chaque animal |
@@ -53,7 +53,7 @@ L'aliment est refusé **avant** d'être dépensé, avec un message. Nourrir depu
 
 ```mermaid
 graph LR
-    S[Sauvage] -->|3 à 6 repas<br>à la main| M[A un maître]
+    S[Sauvage] -->|quelques repas<br>à la main| M[A un maître]
     M -->|clic droit| A[Assis]
     A -->|clic droit| M
     M --> D[Suit, défend,<br>a des petits apprivoisés]
@@ -63,7 +63,7 @@ Le nombre de repas est tiré au premier, puis décompté : une **jauge** ne fait
 
 Une créature qui a un maître **change de camp**. `bonds` (qui aime, craint ou chasse qui) en tient compte : les moutons ne la fuient plus et les loups sauvages lui sont étrangers.
 
-Quand le maître reçoit ou donne un coup, `note_foe` retient l'adversaire dix secondes et prévient les siens à 32 blocs.
+Quand le maître reçoit ou donne un coup, `note_foe` retient l'adversaire dix secondes et prévient les siens à 32 blocs. La suite est dans [Familiers](familiers.md).
 
 ![Poules, lapins, loups et poissons](../../screenshots/wildlife-ultra.png)
 

@@ -19,6 +19,8 @@ Yes/no rules take `true` or `false` (`on` and `off` work too). `on_death` takes 
 - `/gamerule wild_danger 0`: as many monsters everywhere, even far from homes (100: normal, 200 at most).
 - `/gamerule creature_spawning false`: no creature appears by itself any more.
 - `/gamerule creatures_change_blocks false`: animals graze without harming the grass.
+- `/gamerule companion_limit 5`: five companions at once (0 to 8, or `default`).
+- `/gamerule companion_death die`: a beaten companion dies (`rest`: it rests).
 - `/gamerule discover_recipes false`: every recipe is known.
 
 ## Behaviour

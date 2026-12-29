@@ -132,10 +132,13 @@ MindChange(
 | `Forage` | va manger un aliment tombé au sol |
 | `Court` | rejoint un partenaire prêt, et un petit naît |
 | `Sit` | reste assise là où son maître l'a laissée |
+| `Bless` | donne un effet à quelqu'un, comme un soin |
+| `Taunt` | attire sur elle les ennemis proches |
+| `Fetch` | rapporte à son maître ce qui traîne |
 | `Strike` | frappe à portée |
 | `Shoot` | tire un projectile |
 
-Un comportement peut avoir des conditions (`when`) : `Day`, `Night`, `Young`, `Struck`, `Hungry`, `Tame`, `Wild`, `HealthBelow`, `HealthAbove`.
+Un comportement peut avoir des conditions (`when`) : `Day`, `Night`, `Young`, `Struck`, `Hungry`, `Tame`, `Wild`, `HealthBelow`, `HealthAbove`, `Told(ordre)` pour un familier.
 
 ### La faim du loup
 

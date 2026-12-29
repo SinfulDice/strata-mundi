@@ -236,3 +236,4 @@ wiki-mechanic-colours = COLORZ: DUST, FLAGZ, WALL PIKCHURZ
 wiki-mechanic-appearance = MAI LOOKZ: MAEKR, PNG PIKCHURZ, FING 2 PAINT ON
 wiki-mechanic-spawning = KRITTERS COMIN
 wiki-mechanic-raising-animals = MOO MOOZ AN FLUFFZ: FEED, BABIEZ, SNIP, MILKIEZ
+wiki-mechanic-companions = FRENZ: ORDERZ, TWEET TWEET, NAPZ

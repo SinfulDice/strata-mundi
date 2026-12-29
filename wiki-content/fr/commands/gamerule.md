@@ -19,6 +19,8 @@ Les règles oui/non prennent `true` ou `false` (`on` et `off` marchent aussi). `
 - `/gamerule wild_danger 0` : autant de monstres partout, même loin des maisons (100 : normal, 200 au plus).
 - `/gamerule creature_spawning false` : plus aucune créature n'apparaît d'elle-même.
 - `/gamerule creatures_change_blocks false` : les animaux broutent sans abîmer l'herbe.
+- `/gamerule companion_limit 5` : cinq compagnons à la fois (0 à 8, ou `default`).
+- `/gamerule companion_death die` : un compagnon battu meurt (`rest` : il se repose).
 - `/gamerule discover_recipes false` : toutes les recettes sont connues.
 
 ## Comportement

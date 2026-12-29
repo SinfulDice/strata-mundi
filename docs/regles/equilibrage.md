@@ -623,6 +623,14 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Vie, course | 4, 3,8 blocs/s | 3, 5,2 blocs/s | 16, 5,6 blocs/s |
 | Particularité | un œuf toutes les 5 à 10 min ; tombe à 2,5 blocs/s sans blessure | bonds de 0,35 bloc | morsure 4 (3 sur une proie), une par seconde ; apprivoisé en 3 à 6 repas |
 
+| Familiers | Valeur |
+|---|---|
+| Actifs à la fois | 3 (option de monde : 0 à 8) |
+| Chien | 20 de vie, morsure 3 toutes les 0,9 s, course 5,4 blocs/s, apprivoisé en 1 à 3 viandes crues ou cuites |
+| Battu | se repose 10 min de jeu (option : meurt) |
+| Perdu | au-delà de 24 blocs, ou 10 s à plus de 10 blocs ; revient après 5 s sans combat |
+| Poursuite | jusqu'à 24 blocs du maître ; « défendre » : monstres à 8 blocs |
+
 | Cheval | Valeur |
 |---|---|
 | Apprivoisé | en 3 à 7 pommes, pommes cuites ou pains ; ensuite, chacun rend 4 de vie |

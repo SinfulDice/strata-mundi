@@ -1859,3 +1859,35 @@ La banque garde ses échantillons sur 16 bits (`audio/samples.rs`) au lieu de 32
 |---|---|---|---|---|
 | 200 créatures au plus | 3,6 | 3,6 (1,7 à 5,9) | 0,8 | 2,0 (1,0 à 3,9) |
 | DS (40) | 3,0 | 3,3 (1,6 à 5,7) | 0,4 | 1,2 (0 à 2,3) |
+
+## D211 — Rôles et ordres des familiers (v0.4, jalon 7a)
+
+- **Le rôle est un mot, les briques font le travail** : `companion: (role: …)` dans `livestock/` sert à l'affichage et dit qui obéit. Ce que fait l'animal vient de son esprit, avec trois briques générales de plus : `Bless` (effet donné), `Taunt` (provoquer), `Fetch` (rapporter). La lumière est un champ `glow` de l'espèce. Les familiers magiques de la v0.9 s'en serviront tels quels.
+- **« Attendre » est l'ancien « assis »** : le clic droit et la roue écrivent le même ordre. Les vieilles sauvegardes sont relues.
+- **« Attaquer » finit tout seul** : cible morte, trop loin ou intouchable, l'animal se remet à suivre.
+- **Pas de limite aux dégâts d'un familier sur un monstre, mais aucun sur les animaux gardés** : un coup donné par erreur à sa vache n'envoie pas le loup sur elle.
+- **Le soin passe par un effet de statut**, donc deux soigneurs ne s'additionnent pas. **Provoquer** change la cible des ennemis, sans leur faire oublier les autres.
+- **Repérer les pièges est reporté** : il n'y a pas de piège en v0.4.
+
+## D212 — Trois familiers actifs, un sifflet, pas de niche (v0.4, jalon 7a)
+
+- **Limite de 3** (`companions.ron`), option de monde de 0 à 8. Au-delà, un nouvel apprivoisé s'assoit : il n'est ni perdu ni refusé. Un assis ne compte pas.
+- **Le sifflet seul** : un clic droit appelle tout le monde ; le porter permet de ranger et de rappeler depuis la roue. Une niche demanderait un bloc, son modèle et sa sauvegarde pour le même résultat. Recette : un bâton et une fibre, apprise au premier apprivoisement.
+- **Un absent est rangé dans la sauvegarde du joueur**, pas dans la colonne : une seule copie existe à la fois, le test de sauvegarde le vérifie.
+
+## D213 — Retrouver un compagnon et sa défaite (v0.4, jalon 7a)
+
+- **Perdu** : à plus de 24 blocs, à plus de 10 blocs pendant 10 secondes, ou dans une colonne qu'on décharge. Il revient à 2 à 4 blocs, au calme depuis 5 secondes, le maître au sol. Se téléporter en plein combat serait une triche, dans un sens comme dans l'autre.
+- **Un compagnon battu ne meurt pas** : il rentre se reposer 10 minutes de jeu, puis revient guéri. La perte se sent (un allié en moins pendant le combat et après), sans punir l'attachement : l'ambiance voulue est chaleureuse. L'option de monde « Compagnon battu » le fait mourir pour qui préfère.
+- Le repos ne compte que pendant qu'on joue.
+
+## D214 — La roue d'ordres (v0.4, jalon 7a)
+
+- **G, ou croix gauche** : maintenir, pointer, relâcher ; ou un appui bref, puis choisir. La souris et les sticks comptent par leur **direction** depuis le centre. Six ordres fixes, toujours au même endroit, plus vite retenus qu'une liste. Molette, L1 et R1 changent à qui l'on parle ; 1 à 6 choisissent directement.
+- **C'est un écran comme un autre** (`assets/ui/orders.ron`) : le joueur ne marche pas pendant ce temps, et l'option de pause dans les menus s'y applique.
+- **Pour tous les menus** : la souris y part du centre, et le clic ou le bouton qui ferme un menu ne fait plus rien en jeu. Avant, il pouvait donner un coup.
+- Une touche déjà prise par le joueur le reste.
+
+## D215 — Le chien (v0.4, jalon 7a)
+
+Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts claires : les villages n'existent pas avant la v0.7. Ils suivent un moment les passants et s'apprivoisent en 1 à 3 morceaux de viande, crue ou cuite. Plus résistants que le loup (20 de vie contre 16), ils mordent moins fort (3 contre 4). Quatre robes, un chiot. Mesuré avec `census 0` (16 mondes, vue 8) : 1,4 chien autour du point de départ.
