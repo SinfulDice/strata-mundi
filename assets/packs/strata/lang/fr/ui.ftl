@@ -170,7 +170,7 @@ hud-dismount = <key:Sneak> : descendre
 # Monter une créature
 mount-wild = Pas encore apprivoisé : il ne porte personne
 mount-no-room = Pas la place de monter ici
-mount-bare = Rien pour s'asseoir : il lui faut une selle
+mount-bare = Rien pour s'asseoir : il lui faut { $place }
 mount-knows-speed = Tu sais maintenant à quelle vitesse il va
 mount-knows-jump = Tu sais maintenant à quelle hauteur il saute
 ui-mount-harness = Harnais
@@ -181,6 +181,9 @@ ui-mount-health = Vie : { $value }
 harness-place-strata-saddle = Place de la selle
 harness-place-strata-barding = Place du caparaçon
 harness-place-strata-saddlebags = Place des sacoches
+harness-need-strata-saddle = une selle
+harness-need-strata-barding = un caparaçon
+harness-need-strata-saddlebags = des sacoches
 
 world-type-strata-normal = Normal
 world-type-strata-flat = Plat

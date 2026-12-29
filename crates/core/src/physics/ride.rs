@@ -169,6 +169,7 @@ impl Handling {
             sprint: self.speed,
             swim: self.swim,
             careful: false,
+            climbs: false,
             grip: self.grip,
             gravity: self.gravity,
             step: self.step,

@@ -170,7 +170,7 @@ hud-dismount = <key:Sneak>: GIT OFF
 # Riding a creature
 mount-wild = NOT UR FREN YET, NO RIDEZ
 mount-no-room = CEILING CAT IZ 2 LOW 4 RIDEZ
-mount-bare = NO SEAT 4 UR BUTT: NEEDZ SEAT
+mount-bare = NO SEAT 4 UR BUTT: NEEDZ { $place }
 mount-knows-speed = NAO U KNOE HOW FAST IT GOEZ
 mount-knows-jump = NAO U KNOE HOW HIGH IT JUMPZ
 ui-mount-harness = NEIGH NEIGH STUFFZ
@@ -181,6 +181,9 @@ ui-mount-health = HELTH: { $value }
 harness-place-strata-saddle = SEAT GOEZ HEER
 harness-place-strata-barding = ARMUR GOEZ HEER
 harness-place-strata-saddlebags = BAGZ GO HEER
+harness-need-strata-saddle = SEAT
+harness-need-strata-barding = ARMUR
+harness-need-strata-saddlebags = BAGZ
 
 world-type-strata-normal = NORMUL
 world-type-strata-flat = FLAT LIEK PANCAEK

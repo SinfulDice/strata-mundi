@@ -12,6 +12,7 @@ Mind(
         "forage": (does: Forage(range: 12), weight: 50, pause: (2, 5)),
         "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 45),
         "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "wary": (does: Flee(whom: [Stranger], distance: 5), weight: 44, when: [Wild]),
         "gather": (does: Gather(near: 5, far: 10), weight: 40),
         "sleep": (
             does: Sleep((wary: [Player], within: 5, senses: 0.35)),

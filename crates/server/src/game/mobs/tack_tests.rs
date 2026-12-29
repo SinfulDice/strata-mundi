@@ -2,6 +2,7 @@
 
 use super::raise_tests::{dropped, farm, give, item, tend};
 use crate::ecs::Entity;
+use crate::game::mind_tests::minded;
 use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::walk;
 use crate::game::*;
@@ -264,4 +265,56 @@ fn a_foal_takes_after_its_parents() {
     let species = w.game.rules.mob(mob.kind).unwrap().health;
     let most = w.game.ecs.healths.get(foal).unwrap().max;
     assert!(most > species, "its own health: {most}");
+}
+
+#[test]
+fn nobody_stays_on_a_horse_whose_saddle_is_gone() {
+    let mut w = farm();
+    let horse = horse(&mut w);
+    put_on(&mut w, horse, SADDLE);
+    assert!(tend(&mut w, horse) && w.game.is_riding());
+    let ridden = w.game.saved_mobs().remove(0);
+    request(&mut w, InventoryRequest::OpenMount);
+    click(&mut w, 0, Click::Transfer);
+    wait(&mut w, 1);
+    assert!(!w.game.is_riding());
+    assert_eq!(count(&w, SADDLE), 1);
+    // A save that says « ridden » of a bare one.
+    w.game.remove_mob(horse);
+    let (column, mut saved) = ridden;
+    let worn = engine("worn");
+    assert!(saved.data.0.remove(&worn).is_some());
+    w.loader.mobs.put(column, saved);
+    w.game.wake_column_mobs(&mut w.loader, column);
+    assert_eq!(w.game.ecs.mobs.iter().count(), 1);
+    assert!(!w.game.is_riding());
+}
+
+#[test]
+fn a_wild_horse_keeps_away_but_comes_to_an_apple() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    w.game.daylight = 1.0;
+    let horse = mob_tests::spawn(&mut w, "strata:horse", [8.5, 64.0, 5.5]);
+    let away = |w: &World| {
+        let player = w.game.player_body().unwrap().position;
+        player.distance(mob_tests::body(w, horse).position)
+    };
+    let start = away(&w);
+    let furthest = (0..300).fold(0.0_f64, |most, _| {
+        wait(&mut w, 1);
+        most.max(away(&w))
+    });
+    assert!(furthest > start + 2.0, "{start} {furthest}");
+    give(&mut w, "strata:apple", 20);
+    let nearest = (0..400).fold(f64::MAX, |least, _| {
+        wait(&mut w, 1);
+        least.min(away(&w))
+    });
+    assert!(nearest < 3.5, "{nearest}");
+    let won = (0..8).any(|_| {
+        tend(&mut w, horse);
+        wait(&mut w, 40);
+        w.game.is_tame(horse)
+    });
+    assert!(won);
 }

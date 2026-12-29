@@ -9,6 +9,7 @@ use crate::loader::ColumnLoader;
 use glam::{DVec2, DVec3};
 use strata_core::coords::BlockPos;
 use strata_core::physics::{Aabb, BoxSize, Ford, HEIGHT, Handling, Ride, Terrain, WIDTH, depth};
+use strata_protocol::commands::Feedback;
 use strata_protocol::{MountView, ServerMessage};
 
 /// Space kept between the mount and the player getting off beside it.
@@ -63,7 +64,7 @@ impl Game {
             return false;
         };
         if !self.is_harnessed(entity) {
-            self.notice("mount-bare");
+            self.tell_what_it_lacks(entity);
             return false;
         }
         if !self.has_room(loader, entity, &handling) {
@@ -72,6 +73,15 @@ impl Game {
         }
         self.ride(entity, handling);
         true
+    }
+
+    fn tell_what_it_lacks(&mut self, entity: Entity) {
+        let needed = self.mount_def_of(entity).and_then(|def| def.needs.as_ref());
+        let Some(place) = needed.map(|place| place.translation_key("harness-need")) else {
+            return;
+        };
+        let told = Feedback::ok("mount-bare", &[("place", place)]);
+        self.messages.push(ServerMessage::Notice(told));
     }
 
     pub(super) fn handling_of(&self, entity: Entity) -> Option<Handling> {
@@ -245,6 +255,10 @@ impl Game {
         let Some((mount, rider)) = rider else {
             return;
         };
+        if !self.is_harnessed(mount) {
+            self.dismount(loader, self.player);
+            return;
+        }
         self.find_out(mount, Rearing::HEALTH);
         if rider.gallop >= GALLOPED {
             self.find_out(mount, Rearing::SPEED);
@@ -272,7 +286,8 @@ impl Game {
     pub(super) fn ride_again(&mut self, entity: Entity) {
         let near = (self.ecs.bodies.get(entity).zip(self.player_body()))
             .is_some_and(|(mount, own)| mount.position.distance(own.position) <= super::MAX_REACH);
-        let free = near && !self.is_riding() && !self.is_dead() && self.mode().interacts();
+        let ready = near && self.is_harnessed(entity);
+        let free = ready && !self.is_riding() && !self.is_dead() && self.mode().interacts();
         if let Some(handling) = self.handling_of(entity).filter(|_| free) {
             self.ride(entity, handling);
         }

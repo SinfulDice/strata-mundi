@@ -112,7 +112,7 @@ impl Game {
         wall.is_none()
     }
 
-    fn strike(&mut self, target: Entity, swimming: bool) -> bool {
+    pub(super) fn strike(&mut self, target: Entity, swimming: bool) -> bool {
         let rules = self.rules.survival.rules.combat.clone();
         let weapon = self.held_weapon(&rules);
         let tick = self.tick;
@@ -128,7 +128,9 @@ impl Game {
         let Some(body) = self.player_body().copied() else {
             return false;
         };
-        let falling = !body.on_ground && !body.flying && !swimming && body.velocity.y < 0.0;
+        // In the saddle the fall is that of the mount: it gives nothing.
+        let own_legs = !body.on_ground && !body.flying && !self.is_riding();
+        let falling = own_legs && !swimming && body.velocity.y < 0.0;
         let critical = is_critical(charge, falling, &rules);
         let amount = blow_damage(weapon.damage, charge, critical, &rules);
         let dealt = self.hurt(target, &engine("attack"), amount);

@@ -36,6 +36,8 @@ impl Game {
         match self.hand_feed(entity, item) {
             Meal::Eaten => true,
             Meal::Crowded => false,
+            // The leash that has just been put on is not taken off by one click too many.
+            Meal::Refused if self.is_leash(item) && self.tether(entity).is_some() => false,
             Meal::Refused => self.handle(loader, entity),
         }
     }

@@ -66,6 +66,45 @@ fn sneak(w: &mut World) {
 }
 
 #[test]
+fn a_blow_from_the_saddle_is_never_critical() {
+    let mut w = stable(Ford::Swims);
+    let cow = mounted(&mut w);
+    let other = spawn(&mut w, "strata:zombie", [10.5, 64.0, 6.5]);
+    walk(&mut w, MoveInput::default(), 2);
+    let leap = |w: &mut World| {
+        w.game.ecs.bodies.get_mut(cow).unwrap().velocity.y = 6.0;
+        walk(w, MoveInput::default(), 8);
+        w.game.player_body().unwrap().velocity.y < 0.0
+    };
+    for in_the_air in [false, true] {
+        assert_eq!(in_the_air, in_the_air && leap(&mut w));
+        wait(&mut w, 20 * u32::from(!in_the_air));
+        w.game.take_messages();
+        assert!(w.game.is_riding());
+        w.game.strike(other, false);
+        let blow = w.game.take_messages().into_iter().find_map(|m| match m {
+            ServerMessage::Struck(blow) => Some(blow),
+            _ => None,
+        });
+        assert!(!blow.unwrap().critical, "in the air: {in_the_air}");
+    }
+}
+
+#[test]
+fn a_crowd_moves_a_ridden_one_no_more_than_a_player() {
+    let mut w = stable(Ford::Swims);
+    let cow = mounted(&mut w);
+    for side in [-0.4, -0.2, 0.2, 0.4] {
+        spawn(&mut w, "strata:cow", [8.0, 64.0, 6.5 + side]);
+    }
+    wait(&mut w, 1);
+    w.game.ecs.bodies.get_mut(cow).unwrap().velocity = DVec3::ZERO;
+    w.game.part_crowds();
+    let pushed = body(&w, cow).velocity.length();
+    assert!(pushed > 0.0 && pushed <= 0.5 + 1e-9, "{pushed}");
+}
+
+#[test]
 fn the_rider_drives_and_gets_off_beside() {
     let mut w = stable(Ford::Swims);
     let cow = mounted(&mut w);

@@ -108,6 +108,22 @@ fn a_tied_one_is_taken_back_in_hand_and_let_go() {
 }
 
 #[test]
+fn another_leash_in_hand_does_not_let_it_go() {
+    let mut w = farm();
+    fill(&mut w, [8, 64, 5], [8, 64, 5], "strata:oak_fence");
+    let cow = led(&mut w);
+    wait(&mut w, 5);
+    assert!(!tend(&mut w, cow));
+    assert!(tether(&w, cow).is_some(), "held");
+    wait(&mut w, 5);
+    assert!(w.game.use_post(&w.loader, POST));
+    wait(&mut w, 5);
+    assert!(!tend(&mut w, cow));
+    assert_eq!(tether(&w, cow).unwrap().post, Some(POST), "tied");
+    assert_eq!(leashes(&w), 1);
+}
+
+#[test]
 fn no_end_of_an_animal_loses_or_doubles_the_leash() {
     let mut w = farm();
     let cow = led(&mut w);
@@ -168,7 +184,8 @@ fn the_save_keeps_the_leash_and_its_post() {
         assert!(tether(&w, back).is_some());
         assert_eq!(leashes(&w), 1);
         // Taken off, the save forgets it.
-        assert!(tend(&mut w, back) || tend(&mut w, back));
+        empty_hand(&mut w);
+        assert!(tend(&mut w, back));
         let (_, saved) = w.game.saved_mobs().remove(0);
         assert!(
             !saved

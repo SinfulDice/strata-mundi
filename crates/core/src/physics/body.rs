@@ -200,7 +200,9 @@ pub fn step_with(
             after_dry_move(body, input, (settings, gait), wish, blocked, &solid);
             if walking && !body.flying {
                 abilities::climb(body, input, &settings.mobility, wish, &solid);
-                climb::climb(body, input, wish, terrain, &solid);
+                if gait.climbs {
+                    climb::climb(body, input, wish, terrain, &solid);
+                }
             }
         }
         Some(_) if gait.aquatic => {}

@@ -51,9 +51,13 @@ impl Game {
         self.tether(entity).is_some_and(|tether| tether.led)
     }
 
+    pub(super) fn is_leash(&self, item: ItemId) -> bool {
+        self.rules.husbandry.leashes.contains_key(&item)
+    }
+
     /// Puts the leash in hand on it.
     pub(super) fn leash_mob(&mut self, entity: Entity, item: ItemId) -> bool {
-        let leads = self.rules.husbandry.leashes.contains_key(&item)
+        let leads = self.is_leash(item)
             && self.livestock_of(entity).is_some_and(|kind| kind.leashable)
             && self.tether(entity).is_none();
         let free = self.is_creative();

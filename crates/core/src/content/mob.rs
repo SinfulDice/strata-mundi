@@ -158,6 +158,7 @@ impl MobDef {
             buoyancy: 1.0,
             // Its `sneak` only ever goes down.
             careful: false,
+            climbs: true,
             grip: self.acceleration,
             gravity,
             jump: jump_speed(self.jump, gravity),

@@ -183,14 +183,18 @@ impl ClientWorld {
             })
     }
 
-    /// The ropes of the leashes, held in `hand` or tied.
+    /// The ropes of the leashes, held in `hand` or tied, within `item_distance` blocks of
+    /// `camera`.
     pub fn ropes<'a>(
         &'a self,
+        (camera, item_distance): (DVec3, u32),
         hand: DVec3,
         content: &'a strata_core::content::Content,
     ) -> impl Iterator<Item = (ModelKind, ModelPlace, PackedLight)> + 'a {
-        (self.entities.ropes(hand, content))
-            .map(|(kind, place)| (kind, place, self.entity_light(place.origin)))
+        (self
+            .entities
+            .ropes((camera, f64::from(item_distance)), hand, content))
+        .map(|(kind, place)| (kind, place, self.entity_light(place.origin)))
     }
 }
 

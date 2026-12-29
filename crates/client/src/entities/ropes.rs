@@ -17,13 +17,16 @@ const NECK: (f64, f64) = (0.75, 0.45);
 const SAG: (f64, f64) = (0.25, 0.8);
 
 impl ClientEntities {
+    /// Those within `reach` blocks of the `eyes`.
     pub fn ropes<'a>(
         &'a self,
+        (eyes, reach): (DVec3, f64),
         hand: DVec3,
         content: &'a Content,
     ) -> impl Iterator<Item = (ModelKind, ModelPlace)> + 'a {
         (self.entities.values()).flat_map(move |entity| {
-            let leash = entity.leash();
+            let near = entity.pose().position.distance_squared(eyes) <= reach * reach;
+            let leash = entity.leash().filter(|_| near);
             let rope = leash.and_then(|leash| entity.rope(leash, hand, content));
             rope.into_iter().flatten()
         })

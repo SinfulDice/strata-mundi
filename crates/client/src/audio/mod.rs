@@ -9,6 +9,7 @@ mod ambience_tests;
 mod bank;
 #[cfg(test)]
 mod bank_tests;
+mod bank_worker;
 mod beds;
 mod controls;
 mod decode;

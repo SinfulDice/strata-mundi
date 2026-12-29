@@ -2,10 +2,9 @@
 //! kept. With a device they are all made at loading, shortest first, on a thread of its
 //! own (the game does not wait); else each one the first time it is asked.
 
-use super::decode::decode;
+use super::bank_worker::{Job, Part, Worker, make, spawn_worker};
 use super::samples::Samples;
-use crossbeam_channel::{Receiver, Sender};
-use strata_core::audio::{self, Sound, Sounds};
+use strata_core::audio::{Sound, Sounds};
 use strata_core::content::{RegistryId, SoundId};
 use strata_core::rng::Rng;
 
@@ -34,28 +33,6 @@ struct Entry {
     variants: Vec<Slot>,
     recording: Slot,
     last_variant: Option<usize>,
-}
-
-/// Which buffer of a sound: a variant of the recipe, or the recording.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Part {
-    Variant(usize),
-    Recording,
-}
-
-struct Job {
-    id: SoundId,
-    part: Part,
-    sound: Sound,
-}
-
-type Made = (SoundId, Part, Option<Samples>);
-
-/// The sound thread: buffers asked by a play go before those made in advance.
-struct Worker {
-    urgent: Sender<Job>,
-    background: Sender<Job>,
-    made: Receiver<Made>,
 }
 
 #[derive(Default)]
@@ -340,64 +317,5 @@ impl SoundBank {
                 _ => 0,
             })
             .sum()
-    }
-}
-
-fn make(job: Job) -> Made {
-    let buffer = match job.part {
-        Part::Recording => job.sound.ogg.as_deref().and_then(decode),
-        Part::Variant(index) => {
-            let seed = audio::variant_seed(&job.sound, index as u8);
-            Some(audio::render(&job.sound.def, seed).into())
-        }
-    };
-    (job.id, job.part, buffer)
-}
-
-impl Worker {
-    fn queue(&self, hurried: bool) -> &Sender<Job> {
-        if hurried {
-            &self.urgent
-        } else {
-            &self.background
-        }
-    }
-}
-
-/// The next job, an urgent one if there is any; `None` once the bank is gone.
-fn next_job(urgent: &Receiver<Job>, background: &Receiver<Job>) -> Option<Job> {
-    if let Ok(job) = urgent.try_recv() {
-        return Some(job);
-    }
-    crossbeam_channel::select! {
-        recv(urgent) -> job => job.ok(),
-        recv(background) -> job => job.ok(),
-    }
-}
-
-/// The thread that makes the buffers; `None` (and the work done in place) without one.
-fn spawn_worker() -> Option<Worker> {
-    let (urgent, urgent_jobs) = crossbeam_channel::unbounded::<Job>();
-    let (background, background_jobs) = crossbeam_channel::unbounded::<Job>();
-    let (made_sender, made) = crossbeam_channel::unbounded();
-    let spawned = std::thread::Builder::new()
-        .name("sound-bank".to_owned())
-        .spawn(move || {
-            while let Some(job) = next_job(&urgent_jobs, &background_jobs) {
-                if made_sender.send(make(job)).is_err() {
-                    break;
-                }
-            }
-        });
-    match spawned {
-        Ok(_) => Some(Worker {
-            urgent,
-            background,
-            made,
-        }),
-        Err(error) => {
-            tracing::warn!(%error, "no sound thread: sounds are made on first play");
-            None
-        }
     }
 }

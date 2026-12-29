@@ -77,9 +77,9 @@ Chaque cheval naît avec trois **dons** entre 0 et 1. Un don choisit un point en
 
 ```mermaid
 graph LR
-    A[Don du père] --> T[Un point au hasard<br>entre les deux]
+    A[Don du père] --> T[La moyenne<br>des deux]
     B[Don de la mère] --> T
-    T --> E[Écart d'au plus 0,12]
+    T --> E[Écart au hasard<br>d'au plus 0,12]
     E --> L[Ramené entre 0 et 1]
 ```
 

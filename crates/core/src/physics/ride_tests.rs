@@ -1,7 +1,7 @@
 use super::super::TerrainFns;
 use super::*;
 use crate::content::LiquidMotion;
-use crate::physics::LiquidCell;
+use crate::physics::{Climb, LiquidCell};
 
 fn handling() -> Handling {
     Handling {
@@ -54,6 +54,27 @@ fn run(ride: &mut Ride, input: MoveInput, ticks: usize, terrain: &impl Terrain) 
         highest = highest.max(ride.body.position.y);
     }
     highest
+}
+
+/// A rope in the column of the mount, over the floor.
+struct Shaft;
+
+impl Terrain for Shaft {
+    fn solid(&self, x: i32, y: i32, z: i32) -> bool {
+        floor(x, y, z)
+    }
+
+    fn climb(&self, x: i32, y: i32, z: i32) -> Option<Climb> {
+        (x == 0 && z == 0 && y >= 0).then_some(Climb::Rope)
+    }
+}
+
+#[test]
+fn a_mount_climbs_no_rope() {
+    let mut ride = on_floor();
+    ride.body.position.y = 6.0;
+    let high = run(&mut ride, forward(false), 40, &Shaft);
+    assert!(high <= 6.0 && ride.body.position.y < 1e-6);
 }
 
 #[test]

@@ -629,7 +629,7 @@ Valeurs **provisoires** : aucune n'a été jugée en jeu.
 | Galop (don de 0 à 1) | 7 à 13,5 blocs/s, trot à la moitié (joueur qui court : 5,6) |
 | Saut chargé en 0,9 s | 1,3 à 3 blocs |
 | Vie | 15 à 30 |
-| Hérité | entre les deux parents, à 0,12 près, dans les bornes |
+| Hérité | moyenne des deux parents, à 0,12 près, dans les bornes |
 | Croissance, repos | 20 min, 10 min ; 12 à la ronde au plus |
 | Sacoches | 18 cases |
 | Armure | fer 10, or 12, diamant 16 (comme celle d'un joueur), sans usure |

@@ -12,6 +12,8 @@ const PUSHED_BY: u8 = 8;
 /// Speed given per block of overlap, and at most, in blocks per second.
 const PUSH: f64 = 4.0;
 const STRONGEST: f64 = 1.0;
+/// Share taken by the player and their mount: the client foresees their moves, not these.
+const FORESEEN: f64 = 0.5;
 
 /// A body in the crowd.
 struct Member {
@@ -24,12 +26,14 @@ struct Member {
 }
 
 impl Game {
-    pub(super) fn part_crowds(&mut self) {
+    pub(in crate::game) fn part_crowds(&mut self) {
         let mut crowd: Vec<Member> = (self.ecs.mobs.iter())
             .filter(|(_, mob)| mob.awake)
             .filter_map(|(entity, mob)| {
                 let resistance = self.rules.mob(mob.kind)?.knockback_resistance;
-                self.member(entity, 1.0 - resistance)
+                let yields = 1.0 - resistance;
+                let ridden = mob.rider.is_some();
+                self.member(entity, if ridden { yields.min(FORESEEN) } else { yields })
             })
             .collect();
         if crowd.is_empty() {
@@ -44,8 +48,10 @@ impl Game {
             push_apart(&mut crowd, index);
         }
         for member in crowd.iter().filter(|member| member.contacts > 0) {
-            // A whole herd moves the player no more than one creature.
-            let push = match member.entity == self.player {
+            // A whole herd moves the player, or their mount, no more than one creature.
+            let mount = self.ecs.mounts.get(self.player);
+            let foreseen = member.entity == self.player || mount == Some(&member.entity);
+            let push = match foreseen {
                 true => member.push.clamp_length_max(STRONGEST),
                 false => member.push,
             };
@@ -74,8 +80,9 @@ impl Game {
             && control.seat.is_none()
             && !self.is_riding()
             && self.player_body().is_some_and(|body| !body.flying);
-        // Less than the creatures: the client foresees its own moves, not these.
-        standing.then(|| self.member(self.player, 0.5)).flatten()
+        standing
+            .then(|| self.member(self.player, FORESEEN))
+            .flatten()
     }
 }
 

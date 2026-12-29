@@ -61,6 +61,8 @@ pub struct Gait {
     pub buoyancy: f64,
     /// Sneaking on the ground stops at the edges.
     pub careful: bool,
+    /// Goes up ladders and ropes.
+    pub climbs: bool,
     /// Fraction of the gap to the wished velocity closed each tick on the ground.
     pub grip: f64,
     /// Blocks per second².
@@ -85,6 +87,7 @@ impl Gait {
         aquatic: false,
         buoyancy: 1.0,
         careful: true,
+        climbs: true,
         grip: 0.6,
         gravity: GRAVITY,
         jump: 8.4,

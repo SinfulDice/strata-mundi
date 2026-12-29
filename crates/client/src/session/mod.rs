@@ -298,7 +298,10 @@ impl Session {
         entities.clear();
         let item_distance = self.applied.graphics.item_distance;
         entities.extend(view.world.entity_models(camera, item_distance));
-        entities.extend(view.world.ropes(hand, &self.content));
+        entities.extend(
+            view.world
+                .ropes((camera, item_distance), hand, &self.content),
+        );
         entities.extend((view.world).shown_items(&self.content, camera, item_distance));
         let (sign_distance, sign_count) = (
             self.applied.graphics.sign_distance,
