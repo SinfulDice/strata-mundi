@@ -1,7 +1,7 @@
 use crate::audio::{Direction, LIFETIME, Subtitle};
 use crate::gameplay::Gameplay;
 use crate::inventory::{ClientInventory, SLOTS};
-use crate::ui::{LogLine, ScreenModel, SlotMark, Tone};
+use crate::ui::{LogLine, PartyRow, ScreenModel, SlotMark, Tone};
 use strata_core::content::{Content, ItemId, ItemKind};
 
 /// Data shown by the in-game overlay (sample values in the HUD editor).
@@ -41,6 +41,8 @@ pub struct HudModel<'a> {
     pub instrument: Option<String>,
     /// The advancement just made: its icon and translated title (option).
     pub toast: Option<(ItemId, String)>,
+    /// The companions that go along (option).
+    pub companions: Vec<PartyRow>,
 }
 
 /// How full each bar of the HUD is.
@@ -134,6 +136,10 @@ impl ScreenModel for HudModel<'_> {
 
     fn gauge(&self, id: &str) -> Option<f32> {
         self.bars.gauge(id)
+    }
+
+    fn party(&self, _: &str) -> Vec<PartyRow> {
+        self.companions.clone()
     }
 
     fn heading(&self, id: &str) -> Option<Vec<crate::ui::HeadingMark>> {

@@ -1,6 +1,7 @@
 //! Entities under the crosshair, and the recharge of the next blow at them.
 
-use super::{BlockInfo, Interaction, REACH, REPEAT_DELAY};
+use super::aim::aim_within;
+use super::{BlockInfo, Interaction, REPEAT_DELAY};
 use crate::camera::Camera;
 use crate::hammer::held_gear;
 use crate::input::{Action, InputState};
@@ -32,6 +33,21 @@ impl Interaction {
         };
         self.cooldown = REPEAT_DELAY;
         Some(message)
+    }
+
+    /// Who the player looks at within `reach` blocks, farther than the hand goes.
+    pub fn far_target(
+        &self,
+        reach: f64,
+        camera: &Camera,
+        (world, info): (&ClientWorld, &BlockInfo),
+    ) -> Option<NetEntity> {
+        let block = aim_within(reach, camera, world, |block| info.hit_box(block));
+        // Their own beasts between them and it do not hide it.
+        let tame = |id| (world.entities.looks(id)).is_some_and(|looks| looks.tame);
+        aim_entity(camera, world, info, (block, reach), |id| {
+            Some(id) == self.mount || tame(id)
+        })
     }
 
     /// How charged the next blow is, 0 to 1, with the held weapon (or a fist).
@@ -88,13 +104,13 @@ fn concerns(
     handled || tended
 }
 
-/// The closest entity the view ray crosses within reach, if no block is closer.
+/// The closest entity the view ray crosses within `reach`, if no block is closer.
 pub(super) fn aim_entity(
     camera: &Camera,
     world: &ClientWorld,
     info: &BlockInfo,
-    block: Option<RayHit>,
-    mount: Option<NetEntity>,
+    (block, reach): (Option<RayHit>, f64),
+    skips: impl Fn(NetEntity) -> bool,
 ) -> Option<NetEntity> {
     let direction = camera.forward().as_dvec3().try_normalize()?;
     let origin = camera.position;
@@ -110,15 +126,15 @@ pub(super) fn aim_entity(
                 .filter_map(|hit_box| {
                     let min = corner + DVec3::from(hit_box.min);
                     let max = corner + DVec3::from(hit_box.max);
-                    ray_box(origin, direction, min, max, REACH)
+                    ray_box(origin, direction, min, max, reach)
                 })
                 .min_by(f64::total_cmp)
         })
-        .unwrap_or(REACH);
+        .unwrap_or(reach);
     world
         .entities
         .iter()
-        .filter(|(id, _, _)| Some(*id) != mount)
+        .filter(|(id, _, _)| !skips(*id))
         .filter_map(|(id, kind, pose)| {
             let entity = info.content.entities.get(kind)?;
             if entity.dropped_item.is_some() || entity.xp_orb.is_some() {
@@ -127,7 +143,7 @@ pub(super) fn aim_entity(
             let (size, scale) = (entity.size, f64::from(world.entities.scale(id)));
             let (width, height) = (size.width * scale, size.height * scale);
             let aabb = Aabb::standing(pose.position, width, height);
-            let distance = ray_box(origin, direction, aabb.min, aabb.max, REACH)?;
+            let distance = ray_box(origin, direction, aabb.min, aabb.max, reach)?;
             (distance < block_distance).then_some((distance, id))
         })
         .min_by(|a, b| a.0.total_cmp(&b.0))

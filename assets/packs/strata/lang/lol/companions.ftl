@@ -1,5 +1,5 @@
 # FRENZ.
-companion-new = { $species }: NU FREN! RITE CLIK: SIT OR COEM. OTHR ORDERZ IN TEH WEEL.
+companion-new = { $species }: NU FREN! <key:Orders>: BOSS IT AROUND
 companion-waits = ONLY { $limit } FRENZ CAN COEM. OTHRZ SIT AN WAIT.
 companion-limit = U HAZ { $limit } FRENZ ALREDDY. TELL WUN 2 SIT.
 companion-nobody = NO FREN HEERZ U.
@@ -10,6 +10,43 @@ companion-spares = NOPE, WILL NOT BITE DAT. OR IT IZ 2 FAR.
 companion-fighting = NOT WEN FITING. WAIT 4 CALM.
 companion-no-whistle = U NEEDZ TWEET TWEET 4 DAT.
 companion-rests = STILL NAPPIN.
-companion-beaten = { $species }: UR FREN IZ SO TIRED. GOEZ HOEM 2 NAP. WILL BE BAK.
+companion-beaten = { $species } IZ SO TIRED. GOEZ HOEM 2 NAP.
 companion-back = { $species }: UR FREN IZ BAK!
 whistle-line = RITE CLIK: CALLZ FRENZ. IN UR POKITZ: SENDZ WUN HOEM OR BAK (WEEL OF ORDERZ)
+companion-none-yet = NO FREN YET. SUM CREETURZ FOLLOW HOO GIVEZ NOMZ.
+companion-numbered = { $name } { $number }
+companion-line = { $name }: { $doing }
+companion-sample = WOOFER: FOLLOWZ U
+companion-does-follow = FOLLOWZ U
+companion-does-stay = SITZ
+companion-does-attack = BITEZ
+companion-does-defend = GARDZ U
+companion-does-stand_back = HIDEZ
+companion-coming = IZ COMIN
+companion-at-home = AT HOEM
+companion-resting = NAPPIN
+
+# WEEL OF ORDERZ.
+order-follow = COEM WIF ME
+order-attack = BITE IT
+order-defend = GARD ME
+order-stay = SIT
+order-stand_back = STAY SAEF
+orders-put-away = GO HOEM
+orders-call = COEM BAK
+orders-call-all = ALL FRENZ HEER
+orders-all = ALL FRENZ ({ $count } OF { $limit })
+orders-detail = { $role }, { $doing }, { $health }%
+orders-target = DAT WUN: { $species }
+orders-help-keys = MOUSE WEEL: HOO, 1 2 6: WUT
+orders-help-pad = <key:HotbarPrevious> <key:HotbarNext>: HOO, <key:MenuConfirm>: DO IT
+orders-previous = <
+orders-next = >
+role-attacker = BITER
+role-healer = FIXER
+role-protector = GARD
+role-helper = HELPER
+
+action-orders = BOSS FRENZ AROUND
+option-show-companions = FRENZ ON SCREEN
+option-show-companions-help = HOW UR FRENZ DOIN, UNDER UR BARZ.

@@ -1,0 +1,14 @@
+// A clear call of two notes.
+Sound(
+    category: Blocks,
+    subtitle: "subtitle-whistle",
+    volume: 0.35,
+    pitch: (0.98, 1.02),
+    variants: 1,
+    duration: 0.7,
+    range: 32.0,
+    layers: [
+        Noise(color: White, filter: BandPass((hz: (1500, 1520), q: 30.0, sweep: 1.05)), envelope: (attack: 0.02, hold: (0.12, 0.14), decay: (0.05, 0.07)), gain: 1.0),
+        Noise(color: White, filter: BandPass((hz: (2050, 2080), q: 30.0, sweep: 1.1)), envelope: (attack: 0.02, hold: (0.22, 0.26), decay: (0.12, 0.16)), gain: 1.0, delay: (0.2, 0.2)),
+    ],
+)

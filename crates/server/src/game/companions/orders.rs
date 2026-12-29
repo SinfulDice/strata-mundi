@@ -231,7 +231,10 @@ impl Game {
 
     /// Everyone comes, as many as may: first those that wait near, then those away.
     fn whistle(&mut self) {
-        if !self.held_item().is_some_and(|item| self.is_whistle(item)) || !self.take_action() {
+        if !self.carries_whistle() {
+            return self.tell_player(false, "companion-no-whistle", &[]);
+        }
+        if !self.take_action() {
             return;
         }
         let before = self.active_count();

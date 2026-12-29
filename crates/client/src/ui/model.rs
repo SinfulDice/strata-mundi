@@ -47,6 +47,10 @@ pub trait ScreenModel {
     fn log_lines(&self, _id: &str) -> Vec<LogLine> {
         Vec::new()
     }
+    /// The companions of a `Party`.
+    fn party(&self, _id: &str) -> Vec<PartyRow> {
+        Vec::new()
+    }
     /// How full a gauge is, 0 to 1.
     fn gauge(&self, _id: &str) -> Option<f32> {
         None
@@ -183,6 +187,16 @@ pub struct SlotMark {
     pub layers: LayerPlaces,
     /// The colour laid over the part of its icon that takes a dye.
     pub dye: Option<Rgba>,
+}
+
+/// One companion of a `Party` widget.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PartyRow {
+    pub text: String,
+    /// 0 to 1.
+    pub health: f32,
+    /// Not here yet.
+    pub dim: bool,
 }
 
 /// One line of a `Log` widget.

@@ -5,6 +5,7 @@ entity-strata-zombie = Zombie
 entity-strata-chicken = Poule
 entity-strata-rabbit = Lapin
 entity-strata-wolf = Loup
+entity-strata-dog = Chien
 entity-strata-horse = Cheval
 entity-strata-trout = Truite
 entity-strata-sardine = Sardine

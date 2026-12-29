@@ -8,6 +8,7 @@ pub mod bench;
 pub mod camera;
 pub mod catalog;
 mod cinematic;
+mod companions;
 mod crafting;
 mod creature_watch;
 pub mod creatures;

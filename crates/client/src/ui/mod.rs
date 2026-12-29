@@ -17,7 +17,7 @@ pub use atlas::{ICON_SIZE, PORTRAIT_SIZE, UiAtlas, item_icon};
 pub use def::{Node, ScreenDef};
 pub use focus::{Direction, navigate};
 pub use model::{
-    Badge, HeadingMark, Hit, HitKind, ListRow, LogLine, MarkLook, NodeState, OptionRow,
+    Badge, HeadingMark, Hit, HitKind, ListRow, LogLine, MarkLook, NodeState, OptionRow, PartyRow,
     ScreenModel, SlotMark, SlotPress, Tone, TreeNode, TreeView,
 };
 pub use painter::{Painter, UiVertex, auto_scale};
@@ -63,10 +63,11 @@ pub struct ScreenDefs {
     pub sign: ScreenDef,
     pub advancements: ScreenDef,
     pub skin: ScreenDef,
+    pub orders: ScreenDef,
 }
 
 impl ScreenDefs {
-    fn all(&self) -> [&ScreenDef; 23] {
+    fn all(&self) -> [&ScreenDef; 24] {
         [
             &self.hud,
             &self.inventory,
@@ -91,6 +92,7 @@ impl ScreenDefs {
             &self.sign,
             &self.advancements,
             &self.skin,
+            &self.orders,
         ]
     }
 }
@@ -142,6 +144,7 @@ impl UiAssets {
             sign: read("sign")?,
             advancements: read("advancements")?,
             skin: read("skin")?,
+            orders: read("orders")?,
         };
         let theme = read_or_report(&ui_dir.join("theme.ron"), errors);
         let font = FontSource::load(packs, "pixel", errors);

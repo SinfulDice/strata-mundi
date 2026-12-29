@@ -1,0 +1,26 @@
+// Leaves nothing but experience: what it is good for, it does alive.
+Entity(
+    rig: "strata:dog",
+    mind: "strata:dog",
+    size: (0.6, 0.85),
+    signs: {
+        Murmur: (sound: Some("strata:dog")),
+        Attack: (sound: Some("strata:growl")),
+        Hurt: (sound: Some("strata:dog_hurt")),
+        Die: (sound: Some("strata:dog_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:dog"), particle: Some("strata:heart"), count: 8),
+        Tame: (sound: Some("strata:dog"), particle: Some("strata:heart"), count: 10),
+    },
+    mob: Some(Mob(
+        health: 20,
+        eyes: 0.75,
+        walk: 1.8,
+        run: 5.4,
+        swim: 2.8,
+        turn: 18,
+        xp: (1, 3),
+        path: (water: 3),
+    )),
+)

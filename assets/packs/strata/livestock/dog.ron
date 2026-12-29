@@ -1,0 +1,18 @@
+// Easier to win over than a wolf, and tougher; it bites less hard.
+Livestock(
+    species: "strata:dog",
+    eats: [Tag("strata:raw_meat"), Tag("strata:cooked_meat")],
+    young: Some((rig: Some("strata:puppy"), scale: (0.5, 0.7), grows: 1200, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 600, within: 10, most: 12, around: 24, xp: (1, 7))),
+    taming: Some((eats: [Tag("strata:raw_meat"), Tag("strata:cooked_meat")], meals: (1, 3), rig: Some("strata:dog_collar"), sits: true, heals: 4, companion: Some((role: Attacker)))),
+    leashable: true,
+    hides: Some((
+        odd: 0.1,
+        kinds: [
+            (name: "strata:fawn", skin: "strata:dog_fawn", young_skin: Some("strata:puppy_fawn"), natural: 5),
+            (name: "strata:brown", skin: "strata:dog_brown", young_skin: Some("strata:puppy_brown"), natural: 4),
+            (name: "strata:black", skin: "strata:dog_black", young_skin: Some("strata:puppy_black"), natural: 3),
+            (name: "strata:white", skin: "strata:dog_white", young_skin: Some("strata:puppy_white"), natural: 2),
+        ],
+    )),
+)

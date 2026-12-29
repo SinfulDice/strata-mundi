@@ -79,6 +79,16 @@ impl Screens {
                     actions: Vec::new(),
                 };
             }
+            if input.just_pressed(Action::Orders)
+                && let Some(game) = game.as_deref_mut().filter(|g| g.mode().interacts())
+            {
+                self.open_orders(game);
+                self.apply_effects();
+                return Handled {
+                    used: true,
+                    actions: Vec::new(),
+                };
+            }
             let menu = if input.just_pressed(Action::Pause) {
                 Menu::Pause
             } else if input.just_pressed(Action::Inventory)
@@ -137,7 +147,7 @@ impl Screens {
         content: &Content,
         frame_seconds: f32,
     ) {
-        if self.capture_binding(input) {
+        if self.capture_binding(input) || self.handle_orders(input, game.as_deref_mut(), content) {
             return;
         }
         let cursor = self.cursor(input);
@@ -317,7 +327,7 @@ impl Screens {
     /// Moves the focus; at the edge of a list or grid, scrolls it instead (gamepads and
     /// keyboards reach every row, not only the visible ones). `sideways`: whether ← →
     /// move the focus too.
-    fn navigate_or_scroll(
+    pub(super) fn navigate_or_scroll(
         &mut self,
         input: &InputState,
         mut game: Option<&mut Gameplay>,
@@ -369,7 +379,7 @@ impl Screens {
             .map(|(x, y)| ((x / scale) as i32, (y / scale) as i32))
     }
 
-    fn follow_mouse(&mut self, input: &InputState, cursor: Option<(i32, i32)>) {
+    pub(super) fn follow_mouse(&mut self, input: &InputState, cursor: Option<(i32, i32)>) {
         if let Some((x, y)) = cursor.filter(|_| input.cursor_moved()) {
             self.focus = self.hit_at(x, y);
         }

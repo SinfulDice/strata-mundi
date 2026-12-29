@@ -24,6 +24,7 @@ tag-strata-fodder = fourrage
 tag-strata-pig_feed = pâtée à cochon
 tag-strata-poultry_feed = verdure et baies
 tag-strata-raw_meat = viande crue
+tag-strata-cooked_meat = viande cuite
 tag-strata-horse_treats = friandises pour chevaux
 tag-strata-ores = minerais
 tag-strata-ammo = munitions

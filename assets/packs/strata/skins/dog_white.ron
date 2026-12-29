@@ -1,0 +1,45 @@
+// A white dog with fawn ears and a patch over the eye.
+Skin(
+    size: (64, 64),
+    colors: {
+        'k': "#1d1512",
+        'e': "#f4efe6",
+        'n': "#1d1a1a",
+        'l': ("dog_white", 2),
+        'L': ("dog_white", 1),
+        'p': ("dog_fawn", 1),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (5, 5, 8), ramp: "dog_white", pattern: Noise(cells: (5, 6), octaves: 2), edge: 0.15),
+        Cube(uv: (30, 0), size: (6, 6, 6), ramp: "dog_white", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (36, 8), rows: [
+            ".LllL.",
+            ".LllL.",
+            "..ll..",
+        ]),
+        Cube(uv: (0, 15), size: (6, 6, 5), ramp: "dog_white", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (5, 20), rows: [
+            "...ppp",
+            "...ppp",
+        ]),
+        Drawing(at: (5, 21), rows: [
+            "ke..ek",
+            "......",
+            "l....l",
+            "ll..ll",
+        ]),
+        Cube(uv: (24, 15), size: (3, 3, 3), ramp: "dog_white", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (27, 18), rows: [
+            "nnn",
+            ".n.",
+            "...",
+        ]),
+        Cube(uv: (38, 15), size: (1, 4, 3), ramp: "dog_fawn_ear", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.2),
+        Cube(uv: (48, 15), size: (2, 6, 2), ramp: "dog_white", pattern: Noise(cells: (3, 5), octaves: 2), edge: 0.2),
+        Cube(uv: (0, 28), size: (2, 6, 2), ramp: "dog_white", pattern: Noise(cells: (3, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (0, 34), rows: [
+            "LlLlLlLl",
+            "llllllll",
+        ]),
+    ],
+)

@@ -1,0 +1,27 @@
+// A stray that likes company: it comes along for a while behind whoever passes, and hunts
+// rabbits when hungry. With an owner, it follows them and bites who fights them.
+Mind(
+    groups: ["strata:dogs"],
+    senses: (sight: 20, cone: 220, dark: 0.6, hearing: 1.5, memory: 8),
+    prey: [Species("strata:rabbit")],
+    grudge: 10,
+    rally: 12,
+    sated: 1200,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "sit": (does: Sit, weight: 85, when: [Tame]),
+        "stand_back": (does: Flee(whom: [Offender, Foe], distance: 8), weight: 72, when: [Told(StandBack)]),
+        "defend": (does: Strike((whom: [Offender, Foe], damage: 3, reach: 0.7, every: 0.9, windup: 0.2)), weight: 70),
+        "attack": (does: Surround((whom: [Offender, Foe], radius: 3, search: 5, call: 12)), weight: 70),
+        "court": (does: Court, weight: 60),
+        "bite": (does: Strike((whom: [Prey], damage: 3, reach: 0.7, every: 1, windup: 0.15)), weight: 55, when: [Hungry, Wild]),
+        "hunt": (does: Surround((whom: [Prey], radius: 3, search: 6, call: 12)), weight: 55, when: [Hungry, Wild]),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 50),
+        "heel": (does: Follow(whom: [Owner], near: 2.5, far: 6, run: true), weight: 46, when: [Tame]),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "tag_along": (does: Follow(whom: [Player], near: 4, far: 7), weight: 24, when: [Wild], pause: (20, 60)),
+        "sleep": (does: Sleep((wary: [Player], within: 5, senses: 0.5)), weight: 22, when: [Night, Wild], pause: (30, 120)),
+        "stroll": (does: Wander(range: 10, home: 24), weight: 20, pause: (5, 15)),
+        "rest": (does: Rest(lasts: (4, 9), watches: [Owner, Player], within: 10), weight: 10),
+    },
+)

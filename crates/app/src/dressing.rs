@@ -28,6 +28,8 @@ pub fn shown(content: &Content, args: &Args) -> (Option<ShownMenu>, PlayerInvent
     let slots = args.slots_menu.map(|menu| match menu {
         SlotsMenu::Inventory => ShownMenu::Inventory { looks: false },
         SlotsMenu::Looks => ShownMenu::Inventory { looks: true },
+        SlotsMenu::Companions => ShownMenu::Companions { wheel: false },
+        SlotsMenu::Orders => ShownMenu::Companions { wheel: true },
         SlotsMenu::Mount => {
             let laid = args.lay.iter().filter_map(|piece| stack(content, piece));
             ShownMenu::Mount(laid.collect())

@@ -1,0 +1,8 @@
+// Meat that went over a fire: a dog likes it too.
+Tag(items: [
+    "strata:cooked_beef",
+    "strata:cooked_chicken",
+    "strata:cooked_mutton",
+    "strata:cooked_porkchop",
+    "strata:cooked_rabbit",
+])

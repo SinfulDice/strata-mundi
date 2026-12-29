@@ -38,6 +38,7 @@ Theme(
         "attack": "#e8dcc0",
         "jump": "#e0a83c",
         "mount_health": "#c8743c",
+        "companions": "#c8743c",
         // Landmarks on the heading strip, by kind (`landmark_<name>`): the bed red like
         // a blanket, the spawn point gold, the camp the orange of its fire, a place marked
         // by a map sky blue.

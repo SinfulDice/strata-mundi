@@ -94,8 +94,9 @@ pub struct Args {
     #[arg(long, value_name = "TAB", value_parser = parse_skin_tab)]
     pub skin_menu: Option<SkinTab>,
 
-    /// Screenshot: draws the inventory with `--wear` and `--appear` over the capture, or the
-    /// banner loom or the harness of a mount with `--lay` in its cells.
+    /// Screenshot: draws the inventory with `--wear` and `--appear` over the capture, the
+    /// banner loom or the harness of a mount with `--lay` in its cells, or the companions in
+    /// the HUD or in the wheel of orders.
     #[arg(long, value_name = "SCREEN", conflicts_with = "skin_menu")]
     pub slots_menu: Option<SlotsMenu>,
 
@@ -202,6 +203,10 @@ pub enum SlotsMenu {
     Looks,
     Loom,
     Mount,
+    /// The HUD, with companions.
+    Companions,
+    /// The wheel of orders.
+    Orders,
 }
 
 /// An item and its dyes.

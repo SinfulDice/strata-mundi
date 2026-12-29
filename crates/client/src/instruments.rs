@@ -4,7 +4,7 @@
 
 use crate::inventory::ClientInventory;
 use strata_core::book::compass_target;
-use strata_core::content::{Content, Instrument};
+use strata_core::content::{Content, Instrument, ItemId};
 use strata_core::id::Identifier;
 use strata_protocol::{COMPASS_TARGETS, InventoryRequest};
 
@@ -27,6 +27,13 @@ pub fn turn_compass(hotbar: &mut ClientInventory, content: &Content) -> bool {
         target,
     });
     true
+}
+
+/// The whistle in hand: a right click calls the companions.
+pub fn whistle_in_hand(hotbar: &ClientInventory, content: &Content) -> Option<ItemId> {
+    let item = hotbar.selected()?;
+    let instrument = content.items.get(item)?.utility.instrument;
+    (instrument == Some(Instrument::Whistle)).then_some(item)
 }
 
 /// The hotbar slot in hand, if it holds a book (opened by a right click).

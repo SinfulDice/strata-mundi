@@ -39,8 +39,17 @@ pub(super) fn aim(
     world: &ClientWorld,
     hit_box: impl Fn(BlockId) -> Option<HitShape>,
 ) -> Option<RayHit> {
+    aim_within(REACH, camera, world, hit_box)
+}
+
+pub(super) fn aim_within(
+    reach: f64,
+    camera: &Camera,
+    world: &ClientWorld,
+    hit_box: impl Fn(BlockId) -> Option<HitShape>,
+) -> Option<RayHit> {
     let direction = camera.forward().as_dvec3();
-    raycast(camera.position, direction, REACH, |pos| {
+    raycast(camera.position, direction, reach, |pos| {
         hit_box(world.block_at(pos))
     })
 }

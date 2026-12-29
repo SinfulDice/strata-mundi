@@ -1,7 +1,8 @@
 //! A lantern or a torch held in either hand lights the world around the player. Nothing
 //! is meshed again: the renderer passes the light's place and level to the shaders, which
 //! light each pixel by its distance (1 level per block, like block light), so walking
-//! with a lantern costs one uniform per frame. The light goes through walls (no flood
+//! with a lantern costs one uniform per frame. A creature that glows beside the player
+//! takes its place when it lights better. The light goes through walls (no flood
 //! fill); the graphics option shortens it or turns it off.
 
 use crate::inventory::ClientInventory;
@@ -89,7 +90,34 @@ pub fn held_light_at(
     mode: HeldLightMode,
 ) -> HeldLight {
     let hand = game.camera.position - glam::DVec3::Y * HAND_BELOW_EYES;
-    HeldLight::new(hand, held_level(&game.inventory, content), mode)
+    let held = (hand, held_level(&game.inventory, content));
+    let entities = &game.view.world.entities;
+    let glowing = entities.iter().filter_map(|(_, kind, pose)| {
+        let species = content.entities.get(kind).filter(|s| s.glow > 0)?;
+        let middle = glam::DVec3::Y * species.size.height / 2.0;
+        Some((pose.position + middle, species.glow))
+    });
+    brightest(hand, std::iter::once(held).chain(glowing), mode)
+}
+
+/// One light only is drawn: of those held and of the creatures that glow, the one the
+/// player sees best by.
+fn brightest(
+    from: glam::DVec3,
+    lights: impl Iterator<Item = (glam::DVec3, u8)>,
+    mode: HeldLightMode,
+) -> HeldLight {
+    let felt = |place: glam::DVec3, level: u8| {
+        (f64::from(level.min(15)) - place.distance(from)).max(0.0) as f32
+    };
+    lights
+        .max_by(|a, b| felt(a.0, a.1).total_cmp(&felt(b.0, b.1)))
+        .filter(|&(place, level)| felt(place, level) > 0.0)
+        .map(|(place, level)| HeldLight {
+            felt: felt(place, level),
+            ..HeldLight::new(place, level, mode)
+        })
+        .unwrap_or_default()
 }
 
 /// Light from a held light of `level` at `distance` blocks, 0 to 1 (as in the shaders).
@@ -108,6 +136,20 @@ mod tests {
         assert_eq!(light_at(14.0, 14.0), 0.0);
         assert_eq!(light_at(14.0, 30.0), 0.0);
         assert_eq!(light_at(0.0, 0.0), 0.0, "no light held");
+    }
+
+    #[test]
+    fn a_creature_that_glows_lights_the_way_unless_the_hand_does_better() {
+        let from = glam::DVec3::new(100.0, 70.0, 100.0);
+        let beside = from + glam::DVec3::X * 3.0;
+        let seen = |lights: &[(glam::DVec3, u8)]| {
+            brightest(from, lights.iter().copied(), HeldLightMode::Full)
+        };
+        let light = seen(&[(from, 0), (beside, 12)]);
+        assert_eq!((light.place, light.drawn, light.felt), (beside, 12.0, 9.0));
+        assert_eq!(seen(&[(from, 10), (beside, 12)]).place, from);
+        let far = from + glam::DVec3::X * 20.0;
+        assert_eq!(seen(&[(from, 0), (far, 12)]), HeldLight::default());
     }
 
     #[test]

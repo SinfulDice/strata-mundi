@@ -1,0 +1,20 @@
+// Strays, alone or by two, where people could live (villages will have their own later).
+CreatureSpawn(
+    creature: "strata:dog",
+    category: "strata:animals",
+    weight: 4,
+    biomes: [
+        "strata:plains",
+        "strata:flower_meadow",
+        "strata:savanna",
+        "strata:forest",
+        "strata:birch_forest",
+    ],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (1, 2),
+    spread: 4,
+    young: 0.1,
+    distance: (24, 80),
+)

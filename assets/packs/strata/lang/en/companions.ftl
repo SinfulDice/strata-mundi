@@ -1,5 +1,5 @@
 # Companions (v0.4, milestone 7).
-companion-new = { $species }: a new companion! Right click: wait or follow. The wheel of orders does the rest.
+companion-new = { $species }: a new companion! <key:Orders>: give it orders
 companion-waits = At most { $limit } companions follow you at once: the others sit and wait.
 companion-limit = { $limit } companions are with you already: tell one of them to wait.
 companion-nobody = No companion can hear you.
@@ -10,6 +10,43 @@ companion-spares = It will not attack that creature, or it is too far away.
 companion-fighting = Not in the middle of a fight: wait until it is calm.
 companion-no-whistle = You need a whistle on you to send it home or call it.
 companion-rests = It is still resting.
-companion-beaten = { $species }: your companion can take no more and goes home to rest. It will be back.
+companion-beaten = { $species } can take no more and goes home to rest. See you soon!
 companion-back = { $species }: your companion is back.
 whistle-line = Right click: calls your companions. Carried: sends one home or calls it back (wheel of orders)
+companion-none-yet = No companion yet: some creatures follow whoever feeds them.
+companion-numbered = { $name } { $number }
+companion-line = { $name }: { $doing }
+companion-sample = Wolf: follows
+companion-does-follow = follows
+companion-does-stay = waits
+companion-does-attack = attacks
+companion-does-defend = defends you
+companion-does-stand_back = stands back
+companion-coming = coming
+companion-at-home = at home
+companion-resting = resting
+
+# Wheel of orders.
+order-follow = Follow
+order-attack = Attack
+order-defend = Defend
+order-stay = Wait
+order-stand_back = Stand back
+orders-put-away = Send home
+orders-call = Call
+orders-call-all = All to me
+orders-all = All ({ $count } of { $limit })
+orders-detail = { $role }, { $doing }, { $health }%
+orders-target = Target: { $species }
+orders-help-keys = Wheel: to whom, 1 to 6: which order
+orders-help-pad = <key:HotbarPrevious> <key:HotbarNext>: to whom, <key:MenuConfirm>: give the order
+orders-previous = <
+orders-next = >
+role-attacker = Attacker
+role-healer = Healer
+role-protector = Protector
+role-helper = Helper
+
+action-orders = Orders to companions
+option-show-companions = Companions on screen
+option-show-companions-help = Your companions' health and what they do, under your bars.

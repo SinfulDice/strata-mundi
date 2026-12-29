@@ -169,6 +169,12 @@ impl Session {
                 }
                 return Ok(());
             }
+            UiAction::Companions(request) => {
+                if let Stage::Playing(world) = &self.stage {
+                    (world.connection).send(ClientMessage::Companions(request));
+                }
+                return Ok(());
+            }
             UiAction::WriteSign { pos, text } => {
                 if let Stage::Playing(world) = &self.stage {
                     world

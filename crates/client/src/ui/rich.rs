@@ -47,6 +47,17 @@ pub fn parse(text: &str) -> Vec<Span<'_>> {
     spans
 }
 
+/// `text` without markup, its keys named by `key`, for where nothing is drawn richly.
+pub fn plain(text: &str, key: impl Fn(&str) -> String) -> String {
+    let spans = parse(text).into_iter();
+    spans
+        .map(|span| match span {
+            Span::Text { text, .. } => text.to_owned(),
+            Span::Key(action) => key(action),
+        })
+        .collect()
+}
+
 enum Tag<'a> {
     Key(&'a str),
     Ink(Ink),

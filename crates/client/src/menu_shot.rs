@@ -15,12 +15,16 @@ use crate::world::ClientWorld;
 use glam::DVec3;
 use std::path::PathBuf;
 use std::sync::Arc;
+use strata_core::companion::Order;
 use strata_core::content::{BlockId, Content, StationDef};
 use strata_core::coords::BlockPos;
 use strata_core::crafting::loom_result;
 use strata_core::inventory::{Container, CraftGrid, ItemStack, PlayerInventory};
 use strata_core::light::LightTable;
-use strata_protocol::{MountSheet, OpenedContainer};
+use strata_protocol::{
+    CompanionKey, CompanionView, CompanionsView, MountSheet, NetEntity, OpenedContainer,
+    Whereabouts,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ShownMenu {
@@ -31,6 +35,10 @@ pub enum ShownMenu {
     },
     /// The banner loom, with this in its cells.
     Loom(Vec<ItemStack>),
+    /// The companions: in the HUD, or in the wheel of orders.
+    Companions {
+        wheel: bool,
+    },
     /// What a mount wears and carries.
     Mount(Vec<ItemStack>),
 }
@@ -65,6 +73,12 @@ impl MenuShot {
         match &self.menu {
             ShownMenu::Skins(tab) => screens.show_skins(*tab, content),
             ShownMenu::Inventory { looks } => screens.show_slots(*looks, content),
+            ShownMenu::Companions { wheel } => {
+                if let Some(game) = &mut game {
+                    game.companions = some_companions(content);
+                    screens.show_companions(game, *wheel);
+                }
+            }
             ShownMenu::Mount(stacks) => {
                 screens.show_slots(false, content);
                 if let Some(game) = &mut game {
@@ -101,6 +115,32 @@ impl MenuShot {
         let mut game = Gameplay::new(view, camera, info, self.settings.controls.clone());
         game.inventory.restore(self.inventory.clone());
         Some(game)
+    }
+}
+
+/// Three of the species that go along with their owner.
+fn some_companions(content: &Content) -> CompanionsView {
+    let roles = content.livestock.iter().filter_map(|(kind, raised)| {
+        let companion = raised.taming.as_ref()?.companion.as_ref()?;
+        Some((*kind, companion.role))
+    });
+    let mut kinds: Vec<_> = roles.collect();
+    kinds.sort_by_key(|(kind, _)| content.entities.identifier(*kind).cloned());
+    let orders = [Order::Follow, Order::Defend, Order::StandBack];
+    let of = |(index, order): (usize, Order)| {
+        let (kind, role) = *kinds.get(index % kinds.len().max(1))?;
+        Some(CompanionView {
+            key: CompanionKey::Here(NetEntity(index as u64)),
+            kind,
+            role,
+            health: 100 - 30 * index as u8,
+            order,
+            whereabouts: Whereabouts::Here,
+        })
+    };
+    CompanionsView {
+        list: orders.into_iter().enumerate().filter_map(of).collect(),
+        limit: content.companions.active,
     }
 }
 

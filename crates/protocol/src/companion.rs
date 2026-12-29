@@ -63,7 +63,7 @@ pub enum CompanionRequest {
         /// For `Attack`: who the player looks at; without it, who they last struck.
         target: Option<NetEntity>,
     },
-    /// Blows the whistle in hand: all come, as many as may.
+    /// Blows the whistle carried: all come, as many as may.
     Whistle,
     /// Sends one home, or calls it from there; a whistle must be carried.
     PutAway(CompanionKey),

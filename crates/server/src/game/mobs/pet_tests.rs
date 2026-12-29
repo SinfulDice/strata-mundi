@@ -64,6 +64,24 @@ fn meals_from_the_hand_win_a_wolf_over_within_the_bounds_of_its_species() {
 }
 
 #[test]
+fn a_dog_is_won_over_sooner_even_with_cooked_meat_and_bites_who_its_owner_fights() {
+    let (mut w, wolf) = camp();
+    w.game.remove_mob(wolf);
+    let dog = spawn(&mut w, "strata:dog", [8.5, 64.0, 7.0]);
+    give(&mut w, "strata:cooked_mutton", 10);
+    let meals = (1..=3).find(|_| tend(&mut w, dog) && w.game.is_tame(dog));
+    assert!(meals.is_some(), "three meals at most");
+    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 13.5]);
+    let before = w.game.ecs.healths.get(zombie).unwrap().current;
+    let bitten = (0..200).any(|_| {
+        wait(&mut w, 1);
+        let health = w.game.ecs.healths.get(zombie);
+        health.is_none_or(|health| health.current < before)
+    });
+    assert!(bitten);
+}
+
+#[test]
 fn it_follows_its_owner_and_stays_where_told() {
     let (mut w, wolf) = tamed();
     walk_to(&mut w, [22.5, 64.0, 22.5]);

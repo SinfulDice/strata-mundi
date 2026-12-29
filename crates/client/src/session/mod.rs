@@ -181,6 +181,7 @@ impl Session {
             let feedback = std::mem::take(&mut game.feedback);
             self.screens.print_feedback(&feedback, &self.content);
         }
+        let was_open = self.screens.is_menu_open();
         let handled = self
             .screens
             .handle(&self.input, game, &self.content, frame_seconds);
@@ -189,6 +190,9 @@ impl Session {
         }
         self.apply_settings();
         let menu_open = self.screens.is_menu_open();
+        if was_open && !menu_open {
+            self.input.let_go();
+        }
         let playing = matches!(self.stage, Stage::Playing(_));
         self.set_cursor_captured(playing && !menu_open && self.focused);
         if !handled.used {
@@ -364,6 +368,13 @@ impl Session {
                 .set_cursor_grab(CursorGrabMode::Locked)
                 .or_else(|_| window.set_cursor_grab(CursorGrabMode::Confined))
         } else {
+            // A menu starts from the middle, like the wheel of orders. Where the system does
+            // not let the cursor be moved, it stays where it was.
+            let (width, height) = self.surface.size();
+            let middle = winit::dpi::PhysicalPosition::new(width / 2, height / 2);
+            if let Err(error) = window.set_cursor_position(middle) {
+                tracing::debug!(%error, "cursor not centred");
+            }
             window.set_cursor_grab(CursorGrabMode::None)
         };
         if let Err(error) = grab {

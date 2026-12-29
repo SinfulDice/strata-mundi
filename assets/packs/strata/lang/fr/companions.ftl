@@ -1,15 +1,52 @@
 # Compagnons (v0.4, jalon 7).
-companion-new = { $species } : nouveau compagnon ! Clic droit : attendre ou suivre. La roue des ordres dit le reste.
-companion-waits = { $limit } compagnons au plus te suivent à la fois : les autres t'attendent assis.
+companion-new = { $species } : nouveau compagnon ! <key:Orders> : lui donner des ordres
+companion-waits = { $limit } compagnons au plus te suivent : les autres attendent assis.
 companion-limit = Déjà { $limit } compagnons avec toi : dis à l'un d'eux d'attendre.
 companion-nobody = Aucun compagnon ne t'entend.
 companion-all-here = Tous tes compagnons sont déjà là.
 companion-no-fighter = Il ne sait pas se battre.
-companion-no-target = Attaquer qui ? Vise une créature, ou frappe-la d'abord.
+companion-no-target = Attaquer qui ? Vise une créature ou frappe-la d'abord.
 companion-spares = Il refuse d'attaquer cette créature, ou elle est trop loin.
 companion-fighting = Pas en plein combat : attends le calme.
 companion-no-whistle = Il faut un sifflet sur toi pour le ranger ou l'appeler.
 companion-rests = Il se repose encore.
-companion-beaten = { $species } n'en peut plus : ton compagnon rentre se reposer, il reviendra.
+companion-beaten = { $species } n'en peut plus et rentre se reposer. À bientôt !
 companion-back = { $species } : ton compagnon est de retour.
 whistle-line = Clic droit : appelle tes compagnons. Sur toi : en ranger un ou le rappeler (roue des ordres)
+companion-none-yet = Pas encore de compagnon : certaines créatures suivent qui les nourrit.
+companion-numbered = { $name } { $number }
+companion-line = { $name } : { $doing }
+companion-sample = Loup : te suit
+companion-does-follow = te suit
+companion-does-stay = attend
+companion-does-attack = attaque
+companion-does-defend = te défend
+companion-does-stand_back = en retrait
+companion-coming = arrive
+companion-at-home = à la maison
+companion-resting = se repose
+
+# Roue des ordres.
+order-follow = Suivre
+order-attack = Attaquer
+order-defend = Défendre
+order-stay = Attendre
+order-stand_back = Rester en retrait
+orders-put-away = Ranger
+orders-call = Appeler
+orders-call-all = Tous à moi
+orders-all = Tous ({ $count } sur { $limit })
+orders-detail = { $role }, { $doing }, { $health } %
+orders-target = Cible : { $species }
+orders-help-keys = Molette : à qui, 1 à 6 : quel ordre
+orders-help-pad = <key:HotbarPrevious> <key:HotbarNext> : à qui, <key:MenuConfirm> : donner l'ordre
+orders-previous = <
+orders-next = >
+role-attacker = Attaquant
+role-healer = Soigneur
+role-protector = Protecteur
+role-helper = Utilitaire
+
+action-orders = Ordres aux compagnons
+option-show-companions = Compagnons à l'écran
+option-show-companions-help = La vie de tes compagnons et ce qu'ils font, sous tes barres.

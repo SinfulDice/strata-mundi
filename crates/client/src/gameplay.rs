@@ -19,7 +19,7 @@ use crate::sky::DayClock;
 use crate::streaming::WorldView;
 use glam::DVec3;
 use strata_core::cinematic::Cinematic;
-use strata_core::content::HitShape;
+use strata_core::content::{EntityTypeId, HitShape};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput};
@@ -133,6 +133,17 @@ impl Gameplay {
         self.cinematic = Some(PlayingShot::new(shot, origin, &self.camera));
     }
 
+    /// Who the player looks at, as far as their companions may be sent.
+    pub fn far_target(&self) -> Option<(strata_protocol::NetEntity, EntityTypeId)> {
+        let scene = (&self.view.world, &self.info);
+        let id = (self.interaction).far_target(
+            self.info.content.companions.chase,
+            &self.camera,
+            scene,
+        )?;
+        Some((id, self.view.world.entities.kind(id)?))
+    }
+
     /// The player's own eyes, whatever has the camera.
     pub fn eyes(&self) -> Camera {
         let mut eyes = self.camera.clone();
@@ -220,6 +231,15 @@ impl Gameplay {
             .or_else(|| acts.then(|| self.use_consumable(input)).flatten());
         self.seen
             .follow_hand(acts && input.just_pressed(Action::Attack), intent);
+        if let Some(whistle) = self.interaction.whistled.take() {
+            // Its sound has the name of the item.
+            let content = &self.info.content;
+            let sound = content.items.identifier(whistle);
+            let sound = sound.and_then(|name| content.sounds.registry.key(name));
+            self.vitals.hear(sound);
+            let whistle = strata_protocol::CompanionRequest::Whistle;
+            connection.send(strata_protocol::ClientMessage::Companions(whistle));
+        }
         if let Some(action) = intent {
             self.send_action(action, connection);
         }

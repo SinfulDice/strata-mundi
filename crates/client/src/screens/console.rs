@@ -9,6 +9,7 @@ use super::keyboard::Keyboard;
 use super::menu::{Effect, Menu, Shared, UiAction};
 use crate::gameplay::Gameplay;
 use crate::input::{Action, InputDevice, InputState};
+use crate::ui::rich;
 use crate::ui::{LogLine, ScreenModel, Tone};
 use completion::{complete, hint};
 use std::collections::VecDeque;
@@ -51,8 +52,13 @@ impl ConsoleLog {
     }
 
     /// A server answer, in the player's language (one log line per line of text).
-    pub fn feedback(&mut self, feedback: &Feedback, content: &Content, language: &str) {
-        let text = feedback_text(feedback, content, language);
+    pub fn feedback(
+        &mut self,
+        feedback: &Feedback,
+        content: &Content,
+        (language, key): (&str, &dyn Fn(&str) -> String),
+    ) {
+        let text = rich::plain(&feedback_text(feedback, content, language), key);
         let tone = if feedback.error {
             Tone::Error
         } else {

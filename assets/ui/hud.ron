@@ -8,7 +8,8 @@
 // crosshair, the recharge of the next blow while it is not full (option), and the jump of a
 // mount while it is charged; the health of the mount is under the player's own bars. At the top, the
 // heading strip (option) over the aimed block's name; the coordinates (option) in the top
-// right corner; a compass's or a clock's line over the hotbar while one is held. Under
+// right corner; a compass's or a clock's line over the hotbar while one is held. The
+// companions that go along (option) are under the player's own bars. Under
 // the coordinates and the aimed block's name, a toast for a few seconds when an advancement
 // is made (option).
 Screen(
@@ -26,6 +27,7 @@ Screen(
         Gauge(id: "mana", anchor: TopLeft, at: (4, 21), size: (84, 5), optional: true),
         Gauge(id: "mount_health", anchor: TopLeft, at: (4, 28), size: (84, 5), optional: true),
         Label(id: "effects", anchor: TopLeft, at: (4, 36), text: "@effects", boxed: true),
+        Party(id: "companions", anchor: TopLeft, at: (4, 52), size: (70, 126)),
         Slots(id: "hotbar", anchor: Bottom, at: (0, -3), count: 9),
         Gauge(id: "experience", anchor: Bottom, at: (0, -27), size: (182, 4), optional: true),
         Label(id: "level", anchor: Bottom, origin: Some(Right), at: (-94, -29), text: "@level", boxed: true, size: 2, color: Some("level")),

@@ -193,6 +193,12 @@ impl InputState {
         self.typed.clear();
     }
 
+    /// What closed a menu does nothing more in the game: its click is no blow.
+    pub fn let_go(&mut self) {
+        self.just_pressed = [false; Action::COUNT];
+        (self.pressed).retain(|binding| matches!(binding, Binding::Key(_)));
+    }
+
     /// Forgets held inputs, e.g. when the window loses focus and releases would be missed.
     pub fn release_all(&mut self) {
         self.pressed.clear();
@@ -244,6 +250,16 @@ mod tests {
         input.end_frame();
         input.set_binding(Binding::Key(KeyCode::Escape), true);
         assert!(!input.just_pressed(Action::Pause));
+    }
+
+    #[test]
+    fn the_click_that_closes_a_menu_is_no_blow() {
+        let mut input = InputState::new(Bindings::default());
+        input.set_binding(Binding::Key(KeyCode::KeyW), true);
+        input.set_binding(Binding::Mouse(winit::event::MouseButton::Left), true);
+        input.let_go();
+        assert!(!input.just_pressed(Action::Attack) && !input.is_held(Action::Attack));
+        assert!(input.is_held(Action::MoveForward), "still walking");
     }
 
     #[test]

@@ -68,6 +68,8 @@ pub struct InterfaceSettings {
     pub show_coordinates: bool,
     /// A toast tells each advancement made.
     pub advancement_toasts: bool,
+    /// The companions that go along: their health and what they do.
+    pub show_companions: bool,
     /// Stop the world in every menu, not only in the pause menu (off, like Minecraft).
     pub pause_in_menus: bool,
     /// HUD elements moved in the editor: offset from their anchor, by element id.
@@ -92,6 +94,7 @@ impl Default for InterfaceSettings {
             heading_strip: true,
             show_coordinates: false,
             advancement_toasts: true,
+            show_companions: true,
             pause_in_menus: false,
             hud: BTreeMap::new(),
         }

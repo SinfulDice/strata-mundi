@@ -1,0 +1,18 @@
+// Companions (v0.4, milestone 7): dogs of every coat and a puppy, a wolf beside them for the
+// size; collars on those with an owner, two of them sitting.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+    ],
+    entities: [
+        (kind: "strata:dog", position: (-2.2, 5.0, -4.0), yaw: 2.4, hide: Some("strata:fawn"), tame: true),
+        (kind: "strata:dog", position: (-0.7, 5.0, -3.6), yaw: 2.9, hide: Some("strata:brown"), tame: true, posture: Sitting),
+        (kind: "strata:dog", position: (0.8, 5.0, -4.0), yaw: 3.6, hide: Some("strata:white")),
+        (kind: "strata:dog", position: (2.4, 5.0, -4.4), yaw: 4.4, hide: Some("strata:black"), tame: true),
+        (kind: "strata:dog", position: (0.1, 5.0, -2.7), yaw: 3.3, young: true, scale: 0.6, hide: Some("strata:fawn")),
+        (kind: "strata:wolf", position: (-4.0, 5.0, -5.6), yaw: 2.0, tame: true),
+        (kind: "strata:wolf", position: (4.6, 5.0, -5.8), yaw: 3.9, tame: true, posture: Sitting),
+        (kind: "strata:dog", position: (-1.4, 5.0, -9.0), yaw: 1.6, speed: 5.0, hide: Some("strata:white")),
+    ],
+)

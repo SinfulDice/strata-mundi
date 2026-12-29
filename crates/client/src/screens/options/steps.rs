@@ -112,6 +112,7 @@ fn step_choice(setting: Setting, s: &mut Settings, step: i32) {
         Setting::HeadingStrip => i.heading_strip = !i.heading_strip,
         Setting::Coordinates => i.show_coordinates = !i.show_coordinates,
         Setting::AdvancementToasts => i.advancement_toasts = !i.advancement_toasts,
+        Setting::ShowCompanions => i.show_companions = !i.show_companions,
         Setting::PauseInMenus => i.pause_in_menus = !i.pause_in_menus,
         Setting::BlockName => c.show_block_name = !c.show_block_name,
         Setting::AttackIndicator => c.attack_indicator = !c.attack_indicator,

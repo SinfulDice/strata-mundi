@@ -62,6 +62,8 @@ pub enum Action {
     Backpack,
     /// Opens the progress tree.
     Advancements,
+    /// The wheel of orders for the companions.
+    Orders,
     /// First person, from behind, from the front.
     ChangeView,
     /// With `ToggleDebug` held: what the creatures nearby do and perceive.
@@ -69,7 +71,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub const COUNT: usize = 49;
+    pub const COUNT: usize = 50;
     pub const ALL: [Action; Self::COUNT] = [
         Self::MoveForward,
         Self::MoveBackward,
@@ -118,6 +120,7 @@ impl Action {
         Self::Dash,
         Self::Backpack,
         Self::Advancements,
+        Self::Orders,
         Self::ChangeView,
         Self::WatchCreatures,
     ];
@@ -171,6 +174,7 @@ impl Action {
         "Dash",
         "Backpack",
         "Advancements",
+        "Orders",
         "ChangeView",
         "WatchCreatures",
     ];

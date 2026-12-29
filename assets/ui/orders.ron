@@ -1,0 +1,21 @@
+// The wheel of orders for the companions: six orders around the middle, which says to whom
+// (all that go along, or one of them). Pointed at with the mouse or a stick from the middle,
+// or chosen with 1 to 6, clockwise from the top.
+Screen(
+    root: [
+        Panel(id: "window", anchor: Center, at: (0, 0), size: (180, 44), children: [
+            Button(id: "previous", anchor: Left, at: (3, 0), size: (14, 18), text: "orders-previous"),
+            Button(id: "next", anchor: Right, at: (-3, 0), size: (14, 18), text: "orders-next"),
+            Label(id: "whom", anchor: Top, at: (0, 9), text: "@whom", color: Some("level")),
+            Label(id: "detail", anchor: Top, at: (0, 24), text: "@detail", dim: true),
+        ]),
+        Button(id: "follow", anchor: Center, at: (0, -58), size: (112, 24), text: "order-follow"),
+        Button(id: "attack", anchor: Center, at: (128, -36), size: (112, 24), text: "order-attack"),
+        Button(id: "defend", anchor: Center, at: (128, 36), size: (112, 24), text: "order-defend"),
+        Button(id: "stay", anchor: Center, at: (0, 58), size: (112, 24), text: "order-stay"),
+        Button(id: "stand_back", anchor: Center, at: (-128, 36), size: (112, 24), text: "order-stand_back"),
+        Button(id: "home", anchor: Center, at: (-128, -36), size: (112, 24), text: "@home"),
+        Label(id: "target", anchor: Center, at: (0, -84), text: "@target", boxed: true),
+        Label(id: "help", anchor: Center, at: (0, 86), text: "@help", boxed: true),
+    ],
+)

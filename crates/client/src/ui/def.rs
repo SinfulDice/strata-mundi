@@ -189,6 +189,14 @@ pub enum Node {
         #[serde(default)]
         color: Option<String>,
     },
+    /// The companions that go along, each over a gauge of their health; `size` is the
+    /// widest gauge and the room for all of them.
+    Party {
+        id: String,
+        anchor: Anchor,
+        at: (i32, i32),
+        size: (u32, u32),
+    },
     /// Lines of text, newest at the bottom (the console).
     Log {
         id: String,
@@ -240,6 +248,7 @@ impl Node {
             | Self::Heading { at, .. }
             | Self::Swatches { at, .. }
             | Self::Tree { at, .. }
+            | Self::Party { at, .. }
             | Self::Log { at, .. } => Some(*at),
         }
     }
@@ -269,6 +278,7 @@ impl Node {
             | Self::Heading { id, .. }
             | Self::Swatches { id, .. }
             | Self::Tree { id, .. }
+            | Self::Party { id, .. }
             | Self::Log { id, .. } => Some(id),
         }
     }

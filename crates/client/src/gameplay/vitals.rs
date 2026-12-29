@@ -62,6 +62,11 @@ impl ClientVitals {
         }
     }
 
+    /// Sounds the player makes, heard at once.
+    pub fn hear(&mut self, sound: Option<SoundId>) {
+        self.sounds.extend(sound);
+    }
+
     pub fn notice(&mut self, notice: Feedback) {
         self.notice = Some((notice, NOTICE_SECONDS));
     }

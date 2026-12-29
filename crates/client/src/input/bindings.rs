@@ -57,6 +57,7 @@ impl From<ByAction> for Bindings {
         let before = |action| !map.is_empty() && !map.contains_key(&action);
         let (before_backpack, before_views) =
             (before(Action::Backpack), before(Action::ChangeView));
+        let before_orders = before(Action::Orders);
         let mut all = ByAction::from(Bindings::default());
         all.extend(map);
         if before_backpack {
@@ -64,6 +65,9 @@ impl From<ByAction> for Bindings {
         }
         if before_views {
             give_room_to_the_views(&mut all);
+        }
+        if before_orders {
+            keep_free_ones(&mut all, Action::Orders);
         }
         let entries = all
             .into_iter()
@@ -133,6 +137,16 @@ fn hand_over(all: &mut ByAction, change: HandOver) {
         && let Some(to) = all.get_mut(&change.to)
     {
         to.retain(|binding| *binding != change.binding);
+    }
+}
+
+/// A new action leaves the inputs the player gave to others.
+fn keep_free_ones(all: &mut ByAction, action: Action) {
+    let taken: Vec<Binding> = (all.get(&action).into_iter().flatten().copied())
+        .filter(|&input| is_taken(all, input, action))
+        .collect();
+    if let Some(inputs) = all.get_mut(&action) {
+        inputs.retain(|input| !taken.contains(input));
     }
 }
 
@@ -207,6 +221,7 @@ impl Default for Bindings {
                 (Key(KeyCode::KeyF), Dash),
                 (Key(KeyCode::KeyB), Backpack),
                 (Key(KeyCode::KeyL), Advancements),
+                (Key(KeyCode::KeyG), Orders),
                 (Key(KeyCode::Digit1), Hotbar1),
                 (Key(KeyCode::Digit2), Hotbar2),
                 (Key(KeyCode::Digit3), Hotbar3),
@@ -228,6 +243,7 @@ impl Default for Bindings {
                 (Pad(PadButton::DPadUp), Backpack),
                 (Pad(PadButton::DPadDown), Dash),
                 (Pad(PadButton::DPadRight), ChangeView),
+                (Pad(PadButton::DPadLeft), Orders),
                 (Pad(PadButton::South), Jump),
                 (Pad(PadButton::RightStick), HammerArea),
                 (Pad(PadButton::East), Sneak),
@@ -318,6 +334,24 @@ mod tests {
         // Saved since: nothing moves any more.
         let saved = ByAction::from(Bindings::default());
         assert_eq!(Bindings::from(saved), Bindings::default());
+    }
+
+    #[test]
+    fn an_older_file_keeps_its_keys_from_the_wheel_of_orders() {
+        let [g, left] = [
+            Binding::Key(KeyCode::KeyG),
+            Binding::Pad(PadButton::DPadLeft),
+        ];
+        let mut old = ByAction::from(Bindings::default());
+        old.remove(&Action::Orders);
+        let of = |file: &ByAction| -> Vec<Binding> {
+            Bindings::from(file.clone())
+                .bindings_for(Action::Orders)
+                .collect()
+        };
+        assert_eq!(of(&old), [g, left]);
+        old.insert(Action::Drop, vec![g]);
+        assert_eq!(of(&old), [left]);
     }
 
     #[test]

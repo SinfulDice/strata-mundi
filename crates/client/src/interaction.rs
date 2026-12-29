@@ -57,6 +57,8 @@ pub struct Interaction {
     pub adventure: bool,
     /// A book in this hotbar slot was right-clicked: its screen opens.
     pub open_book: Option<usize>,
+    /// The whistle in hand was blown: the companions are called.
+    pub whistled: Option<ItemId>,
 }
 
 impl Interaction {
@@ -70,7 +72,9 @@ impl Interaction {
         hotbar: &mut ClientInventory,
     ) -> Option<WorldAction> {
         self.target = aim(camera, world, |block| info.hit_box(block));
-        self.entity = aim_entity(camera, world, info, self.target, self.mount);
+        self.entity = aim_entity(camera, world, info, (self.target, REACH), |id| {
+            Some(id) == self.mount
+        });
         if self.entity.is_some() {
             self.target = None;
         }
@@ -117,6 +121,14 @@ impl Interaction {
             && (crate::instruments::read_page(hotbar, &info.content)
                 || crate::instruments::read_note(hotbar, &info.content))
         {
+            self.spend_use();
+            return None;
+        }
+        if input.just_pressed(Action::Use)
+            && !aims_usable
+            && let Some(whistle) = crate::instruments::whistle_in_hand(hotbar, &info.content)
+        {
+            self.whistled = Some(whistle);
             self.spend_use();
             return None;
         }

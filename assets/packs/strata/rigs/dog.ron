@@ -1,0 +1,46 @@
+// Shorter and softer than a wolf: ears that hang, a tail up. It turns around its hips when it
+// sits.
+Rig(
+    skin: "strata:dog_fawn",
+    texture_size: (64, 64),
+    animation: "strata:canine",
+    bones: [
+        (name: "root", pivot: (3, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 7.5, 6), roles: ["body"], cubes: [
+            (from: (-2.5, 6.5, -1), size: (5, 5, 8), uv: (0, 0)),
+            (from: (-3, 6, -7), size: (6, 6, 6), uv: (30, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 11, -6), roles: ["head"], cubes: [
+            (from: (-3, 9, -11), size: (6, 6, 5), uv: (0, 15)),
+            (from: (-1.5, 9, -14), size: (3, 3, 3), uv: (24, 15)),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (3, 15, -8.5), roles: ["ear"], cubes: [
+            (from: (3, 11, -10), size: (1, 4, 3), uv: (38, 15)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-3, 15, -8.5), roles: ["ear"], mirror: true, phase: 0.2, cubes: [
+            (from: (-4, 11, -10), size: (1, 4, 3), uv: (38, 15), mirror: true),
+        ]),
+        (name: "tail", parent: "body", pivot: (0, 11, 6.5), rotation: (25, 0, 0), roles: ["tail"], cubes: [
+            (from: (-1, 10.5, 5.5), size: (2, 6, 2), uv: (48, 15)),
+        ]),
+        (name: "right_front_leg", parent: "root", pivot: (1.8, 6, -5), roles: ["leg", "front_leg"], cubes: [
+            (from: (0.8, 0, -6), size: (2, 6, 2), uv: (0, 28)),
+        ]),
+        (name: "left_front_leg", parent: "root", pivot: (-1.8, 6, -5), roles: ["leg", "front_leg"], mirror: true, phase: 0.5, cubes: [
+            (from: (-2.8, 0, -6), size: (2, 6, 2), uv: (0, 28), mirror: true),
+        ]),
+        (name: "right_back_leg", parent: "root", pivot: (1.5, 6, 6), roles: ["leg", "back_leg"], phase: 0.5, cubes: [
+            (from: (0.5, 0, 5), size: (2, 6, 2), uv: (0, 28)),
+        ]),
+        (name: "left_back_leg", parent: "root", pivot: (-1.5, 6, 6), roles: ["leg", "back_leg"], mirror: true, cubes: [
+            (from: (-2.5, 0, 5), size: (2, 6, 2), uv: (0, 28), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "head", at: (0, 15, -9)),
+        (point: Neck, bone: "head", at: (0, 9, -7)),
+        (point: Mouth, bone: "head", at: (0, 10, -14)),
+        (point: Back, bone: "body", at: (0, 12, 0)),
+        (point: Seat, bone: "body", at: (0, 12, 0)),
+    ],
+)

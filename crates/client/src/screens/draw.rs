@@ -11,6 +11,7 @@ use super::hud_temperature::{
 use super::keyboard::KeyboardModel;
 use super::menu::{self, Menu, Shared};
 use super::{MAX_AUTO_SCALE, Screens, UiFrame};
+use crate::companions::lines;
 use crate::gameplay::Gameplay;
 use crate::input::{Action, InputDevice};
 use crate::inventory::ClientInventory;
@@ -48,12 +49,7 @@ impl Screens {
         let language = self.settings.interface.language.clone();
         let labels = &self.key_labels;
         let pad = self.device == InputDevice::Gamepad;
-        let key_label = |name: &str| {
-            Action::from_name(name)
-                .and_then(|action| labels.get(action.index()))
-                .map(|(keys, buttons)| if pad { buttons } else { keys }.clone())
-                .unwrap_or_else(|| name.to_owned())
-        };
+        let key_label = |name: &str| key_label(labels, pad, name);
         let key_labels = |action: Action| labels.get(action.index()).cloned().unwrap_or_default();
         let mut painter = crate::ui::Painter::new(&self.atlas, self.scale);
         let ctx = UiContext {
@@ -121,6 +117,11 @@ impl Screens {
                         &language,
                         self.settings.interface.advancement_toasts,
                     ),
+                    companions: if self.settings.interface.show_companions {
+                        lines::party(&game.companions, content, &language)
+                    } else {
+                        Vec::new()
+                    },
                 },
                 None => HudModel {
                     hotbar: &sample,
@@ -149,6 +150,7 @@ impl Screens {
                     )),
                     instrument: Some(content.translations.text(&language, "clock-sample")),
                     toast: sample_toast(content, &language),
+                    companions: lines::sample(content, &language),
                 },
             };
             if let Some(game) = game.as_deref()
@@ -311,6 +313,14 @@ fn window_rect(def: &ScreenDef, screen: Rect) -> Option<Rect> {
         let bottom = (a.y + a.h as i32).max(b.y + b.h as i32);
         Rect::new(x, y, (right - x) as u32, (bottom - y) as u32)
     })
+}
+
+/// The key or button of the action `name`, or that name.
+pub(super) fn key_label(labels: &[(String, String)], pad: bool, name: &str) -> String {
+    Action::from_name(name)
+        .and_then(|action| labels.get(action.index()))
+        .map(|(keys, buttons)| if pad { buttons } else { keys }.clone())
+        .unwrap_or_else(|| name.to_owned())
 }
 
 /// Rows of the first key grid of the keyboard layout.

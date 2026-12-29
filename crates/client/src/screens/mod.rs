@@ -23,6 +23,7 @@ mod keyboard;
 mod menu;
 mod mount_panel;
 mod options;
+mod orders;
 mod pause;
 mod pointer;
 mod sign;
@@ -248,7 +249,10 @@ impl Screens {
     pub fn print_feedback(&mut self, feedback: &[Feedback], content: &Content) {
         let language = &self.settings.interface.language;
         for answer in feedback {
-            self.console.feedback(answer, content, language);
+            let labels = &self.key_labels;
+            let pad = self.device == InputDevice::Gamepad;
+            let key = |name: &str| draw::key_label(labels, pad, name);
+            self.console.feedback(answer, content, (language, &key));
         }
     }
 

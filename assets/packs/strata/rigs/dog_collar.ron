@@ -1,0 +1,4 @@
+// Worn by a dog that has an owner.
+Rig(skin: "strata:collar", texture_size: (32, 16), over: "strata:dog", bones: [
+    (name: "head", cubes: [(from: (-3, 9, -7), size: (6, 6, 1), uv: (0, 0), inflate: 0.6)]),
+])
