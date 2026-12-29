@@ -50,10 +50,22 @@
     - [x] Laisse et enclos (D206)
     - [x] Montures génériques décrites en pack (D207)
     - [x] Cheval : modèle, apprivoisement, selle, sacoches, armure, statistiques héritées, saut chargé, apparition (D209)
-    - [ ] Revue de J6c
-  - [x] J6d — Corrections des revues de J6 (J6a et J6b ; à rouvrir après la revue de J6c)
+    - [x] Revue de J6c (corrections en J6d)
+  - [ ] J6d — Corrections des revues de J6
     - Revue de J6a : les 10 points sont corrigés (D199).
     - Revue de J6b : les 7 points sont corrigés (D205).
+    - Revue de J6c (lignes de `4aefdd0`, aucun point bloquant) :
+      - [ ] 1. Important, `systems/steed.rs:76-80`, `game/combat.rs:131` : en selle, tout coup chargé est critique.
+      - [ ] 2. `core/physics/ride.rs:241` : une monture grimpe échelles et cordes.
+      - [ ] 3. `mobs/crowd.rs:26-32` : la monture montée est poussée par la foule, sans prédiction.
+      - [ ] 4. `mobs/tack.rs:227-247`, `mounts.rs:272` : selle retirée en selle, on continue à chevaucher ; à contrôler aussi au rechargement.
+      - [ ] 5. `mobs/care.rs:39,57` : une laisse en main détache l'animal qu'on vient d'attacher (et D206).
+      - [ ] 6. `minds/horse.ron:1-3` : le comportement annoncé (méfiance) est absent.
+      - [ ] 7. Hérédité : textes contre code (`livestock/strain.rs:100-102`), garder le code.
+      - [ ] 8. `mount` exige `mob` : à noter pour la v0.8 ; `mount-bare` : nom de la place en variable.
+      - [ ] 9. Recette de la laisse : quatre cordes, pas deux ; texte français du progrès.
+      - [ ] 10. `client/entities/ropes.rs:20-30` : borner les cordes par `item_distance`.
+      - [ ] 11. `audio/bank.rs` et `content/entity.rs` : plus de 400 lignes.
 - [ ] J7 — Familiers combattants
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs

@@ -1,5 +1,6 @@
 // On the back of a horse in full harness (v0.4, milestone 6): seen from the eyes of the
 // rider (at 0, 7.34, 0) or from behind.
+// A scene does not move: the horse only faces as its rider with `--look 0,…`.
 (
     fills: [
         (from: (-24, 0, -40), to: (24, 3, 30), block: "strata:stone"),

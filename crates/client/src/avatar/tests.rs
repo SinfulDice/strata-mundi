@@ -42,6 +42,21 @@ fn walk(avatar: &mut Avatar, content: &Content, mut now: PlayerFrame, velocity: 
 }
 
 #[test]
+fn a_rider_faces_the_way_of_the_mount_wherever_they_look() {
+    let content = content();
+    let mut avatar = Avatar::default();
+    for step in 0..8_u8 {
+        let yaw = f32::from(step) * 0.8;
+        let mut now = frame([None; 2]);
+        now.view.posture = Posture::Riding;
+        now.look = [yaw + 0.5, 0.0];
+        now.seat_yaw = Some(yaw);
+        walk(&mut avatar, &content, now, DVec3::X * 8.0);
+        assert_eq!(avatar.facing, yaw);
+    }
+}
+
+#[test]
 fn the_body_turns_where_it_goes_within_reach_of_the_neck() {
     let content = content();
     for (velocity, expected) in [
