@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
 use strata_protocol::MAX_CREATURE_LIMIT;
-use strata_server::spawn_bench::{Outcome, Scene, Wilds};
+use strata_server::spawn_bench::{Lodging, Outcome, Scene, Wilds};
 
 const VIEW: u32 = 7;
 /// Worlds played at once.
@@ -103,7 +103,11 @@ fn row(scene: Scene, nights: &[Outcome]) {
     };
     println!(
         "| {} | {} % | {} | {} | {survived}/{} ({low:.0} à {high:.0} %) | {died} | {:.0} | {:.0} | {:.0} | {:.0} | {:.0} |",
-        if scene.home { "refuge" } else { "nature" },
+        match scene.lodging {
+            Lodging::Wild => "nature",
+            Lodging::Camp => "camp",
+            Lodging::House => "maison",
+        },
         scene.danger,
         if scene.fights {
             "se défend"
@@ -140,8 +144,14 @@ fn main() {
         false => vec![ours],
     };
     let places: &[_] = match compared {
-        true => &[(false, 100)],
-        false => &[(false, 100), (true, 100), (false, 0), (false, 200)],
+        true => &[(Lodging::Wild, 100)],
+        false => &[
+            (Lodging::Wild, 100),
+            (Lodging::Camp, 100),
+            (Lodging::House, 100),
+            (Lodging::Wild, 0),
+            (Lodging::Wild, 200),
+        ],
     };
     for setting in settings {
         let mut content = Content::load(&packs, &PackSet::default()).0;
@@ -157,12 +167,12 @@ fn main() {
             "| Lieu | Danger | Joueur | Armure de fer | Survit (95 %) | Mort | Vie perdue | Tués | Dehors | Dehors au plus | Sous terre |"
         );
         println!("|---|---|---|---|---|---|---|---|---|---|---|");
-        for &(home, danger) in places {
+        for &(lodging, danger) in places {
             for (fights, armour) in [(false, true), (true, false), (true, true)] {
                 let scene = Scene {
                     armour,
                     fights,
-                    home,
+                    lodging,
                     danger,
                 };
                 if fights || !compared {

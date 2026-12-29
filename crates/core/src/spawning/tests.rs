@@ -143,6 +143,7 @@ fn wrong_categories_are_told() {
         ("limit: 10, every: 0.01", "every"),
         ("limit: 10, settles: 1.5", "settles"),
         ("limit: 10, apart: Some(1.5)", "apart"),
+        ("limit: 10, apart: Some(0.5)", "vanishes"),
         ("limit: 10, wild: Some((near: 0.6, even: 0.5))", "wild"),
         ("limit: 10, monsters: true, settles: 0.1", "settle"),
         (

@@ -1787,10 +1787,10 @@ La banque de sons était presque à sa borne de 24 Mo. Les nouveaux sons n'ont q
 ## D204 — Passer sous un toit, et fermes à monstres (v0.4, jalon 5d)
 
 - **Changer de côté prend 30 secondes** : traverser un tunnel ne renvoie personne. Avant, les monstres de la surface partaient en une quinzaine de secondes.
-- **Une place n'est prise qu'au profit d'un groupe qui en a trouvé une** du côté du joueur : le plus lointain, hors de vue, s'en va au moment où l'autre arrive.
+- **Une place n'est prise qu'au profit d'un groupe qui en a trouvé une** du côté du joueur : un autre, hors de vue, s'en va (le plus lointain d'abord ; tiré au hasard depuis D210) au moment où l'autre arrive.
 - **La borne de 35 % ne vaut que si le côté du joueur peut recevoir quelqu'un.** Après cinq recherches vaines (de jour, dehors), les grottes et les salles noires peuvent prendre toute la limite. La nuit, les grottes rendent la place à mesure que la surface en trouve.
 - **Une fois tout le monde là**, les plus lointains de l'autre côté du toit cèdent encore leur place, hors de vue. Du côté du joueur, personne ne tourne.
-- **`built: 0.35`** : un groupe sur trois cherche d'abord dans ce que quelqu'un a bâti. Une salle est minuscule à côté des grottes ; au hasard, elle ne recevait presque rien. Conséquence acceptée : une maison laissée noire et vide attire des monstres.
+- **`built: 0.35`** (restreint aux salles par D210) : un groupe sur trois cherche d'abord dans ce que quelqu'un a bâti. Une salle est minuscule à côté des grottes ; au hasard, elle ne recevait presque rien. Conséquence acceptée : une maison laissée noire et vide attire des monstres.
 - **Rendement mesuré** (`--example farms`, salle noire de 20 × 20 à 30 blocs, 12 mondes avec leurs grottes, 10 minutes après 6 minutes d'attente), en monstres par minute :
 
 | | Avant, jour | Après, jour | Avant, nuit | Après, nuit |
@@ -1844,3 +1844,18 @@ La banque garde ses échantillons sur 16 bits (`audio/samples.rs`) au lieu de 32
 - **Ouvrir le harnais** : touche d'inventaire en selle, ou accroupi avec un clic droit sur un animal apprivoisé.
 - **La selle demande cuir, corde, laine et deux lingots de fer.** L'armure se fait à la forge ; elle protège comme celle d'un joueur (fer 10, or 12, diamant 16) et ne s'use pas.
 - **Sans sa selle, un cheval ne garde personne** : la retirer fait descendre, et un chargement sans elle laisse le joueur à pied. Un cheval sauvage s'écarte d'un inconnu et vient à qui tient de quoi le nourrir.
+
+## D210 — Les monstres viennent dans les salles, pas autour (v0.4, jalon 5e)
+
+- **Une salle** a un sol et un plafond bâtis (blocs `walls` de `refuge.ron`). Les groupes de `built` ne cherchent que là : avant, ils venaient surtout sur le toit, dans l'herbe autour et près d'un simple muret, et jamais à l'intérieur dans le test de nuit. Une ferme creusée dans la pierre, ou au sol de terre, n'a donc pas ce bonus.
+- **`wild_danger: 0` coupe ce bonus** : les constructions n'attirent plus personne. Entre 0 et 100 %, il est réduit d'autant.
+- **Une maison meublée ne coûte plus sa vague à la nature** : un refuge rencontré dans une salle fait chercher ailleurs.
+- **`apart` exige `vanishes`** au chargement : échanger des places retire des créatures, ce qu'une catégorie sans disparition interdit.
+- **Un échange se fait en entier ou pas du tout**, et une place libre trop petite pour le plus petit groupe compte comme aucune : des groupes de deux restaient bloqués à 8 monstres sur 24.
+- **Qui cède sa place est tiré au hasard** : retirer toujours le plus lointain resserrait les monstres autour du joueur (30 blocs en moyenne après 5 minutes, plus de 40 maintenant). Le prix est mesuré : sans armure, 66 nuits survécues sur 192, contre 85 avec le plus lointain et tout le reste égal ; avec armure, 166 contre 164.
+- **Ferme**, en monstres par minute (12 mondes, 10 minutes, `--example farms`) :
+
+| | D204, jour | Maintenant, jour | D204, nuit | Maintenant, nuit |
+|---|---|---|---|---|
+| 200 créatures au plus | 3,6 | 3,6 (1,7 à 5,9) | 0,8 | 2,0 (1,0 à 3,9) |
+| DS (40) | 3,0 | 3,3 (1,6 à 5,7) | 0,4 | 1,2 (0 à 2,3) |

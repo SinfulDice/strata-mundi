@@ -54,7 +54,7 @@ graph LR
 ```
 
 - Seules les terres **modifiées** sont lues, et seuls les blocs qui ont un poids comptent : un seau d'eau ou un trou ne font pas un refuge, une torche seule un tout petit peu.
-- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 3 par minute de jour pour 20 × 20 blocs, moins d'un la nuit quand on reste dehors). `built: 0.35` y aide : un groupe sur trois cherche d'abord dans ce que quelqu'un a bâti.
+- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 3 par minute de jour pour 20 × 20 blocs, 2 la nuit). `built: 0.35` y aide : un groupe sur trois cherche d'abord dans les salles que quelqu'un a bâties, **sol et plafond** compris. Un muret, un pont ou un toit n'attirent personne, et rien n'attire quand `wild_danger` vaut 0.
 - La catégorie dit quoi en faire : `wild: Some((near: 0.05, even: 0.5))`, soit 5 % de la limite dans un refuge, 100 % loin de tout. `even` sert quand le monde coupe ce danger : 50 % partout.
 - Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, placés au milieu de ses blocs, et relus seulement quand un bloc change.
 
@@ -62,9 +62,9 @@ Cette règle ne remplace pas la lumière : un monstre peut toujours venir de loi
 
 ### La surface et les grottes
 
-La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstres, et laisser la surface vide. `apart: Some(0.35)` l'empêche : 35 % de la limite au plus de l'autre côté d'un toit. Si le joueur reste plus de 30 secondes dans une grotte, les rôles s'inversent ; traverser un tunnel ne change rien. Personne ne part pour laisser un vide : le plus lointain, hors de vue, cède sa place quand un groupe en a trouvé une du côté du joueur.
+La nuit, les grottes sous les pieds du joueur pourraient garder tous les monstres, et laisser la surface vide. `apart: Some(0.35)` l'empêche : 35 % de la limite au plus de l'autre côté d'un toit. Si le joueur reste plus de 30 secondes dans une grotte, les rôles s'inversent ; traverser un tunnel ne change rien. Personne ne part pour laisser un vide : un monstre tiré au hasard, hors de vue et à plus de 24 blocs, cède sa place quand un groupe en a trouvé une du côté du joueur. `apart` demande donc `vanishes`.
 
-De jour, la surface n'a pas de place pour eux. Après cinq recherches vaines, les grottes et les salles noires peuvent donc recevoir tout le monde. Et quand la limite est atteinte, les plus lointains de l'autre côté du toit continuent de céder leur place, pour qu'une ferme à monstres ne s'arrête pas.
+De jour, la surface n'a pas de place pour eux. Après cinq recherches vaines, les grottes et les salles noires peuvent donc recevoir tout le monde. Et quand la limite est atteinte, certains, de l'autre côté du toit, continuent de céder leur place, pour qu'une ferme à monstres ne s'arrête pas.
 
 ### Disparaître
 

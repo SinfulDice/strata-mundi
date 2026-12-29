@@ -204,10 +204,9 @@ impl Game {
             Err(No::Never) => self.note_search(index, &plan, None),
             Err(_) => {}
         }
-        let mut group = found?;
-        if plan.swap {
-            let left = self.give_way(index, group.places.len(), loader);
-            group.places.truncate(left);
+        let group = found?;
+        if plan.swap && !self.give_way(index, group.places.len(), loader) {
+            return Ok(());
         }
         self.appear(&group, index as u64);
         Ok(())
@@ -278,20 +277,22 @@ impl Game {
             .filter(|rule| rule.category == category && rule.is_its_hour(day))
             .collect();
         let far = (rules.iter().map(|rule| rule.def.distance.1)).fold(0.0, f64::max);
+        // In the rooms someone built first, then anywhere.
         let wild = spawning.category(category).and_then(|c| c.wild);
-        let built = match wild.is_some_and(|wild| rng.unit() < wild.built) {
+        let share = wild.map_or(0.0, |wild| wild.built * self.population.danger.min(1.0));
+        let built = match rng.unit() < share && plan.side != Some(false) {
             true => self.population.homes.built(player, far),
             false => Vec::new(),
         };
-        // In what is built first, then anywhere.
-        let anywhere = if built.is_empty() { 0 } else { TRIES };
-        for turn in 0..anywhere + TRIES {
+        let rooms = if built.is_empty() { 0 } else { TRIES };
+        for turn in 0..rooms + TRIES {
+            let in_room = turn < rooms;
             let angle = f64::from(rng.unit()) * std::f64::consts::TAU;
             let away = f64::from(rng.unit()).sqrt() * far;
             let at = player + DVec3::new(angle.cos(), 0.0, angle.sin()) * away;
             let from = player.y + f64::from(rng.signed() * ABOVE);
             let cell = at.with_y(from).floor().as_ivec3();
-            let cell = match turn < anywhere {
+            let cell = match in_room {
                 true => within(&built, &mut rng).unwrap_or(cell),
                 false => cell,
             };
@@ -307,11 +308,14 @@ impl Game {
                 unseen: true,
                 waits: false,
                 covered: plan.side,
+                in_room,
                 across: plan.across,
                 luck: rng.unit() * self.wildest_share(category).max(1.0),
             };
-            match self.group_at(&want, (cell, DOWN), plan.room, (loader, &mut rng, budget)) {
+            let down = if in_room { SECTION_SIZE } else { DOWN };
+            match self.group_at(&want, (cell, down), plan.room, (loader, &mut rng, budget)) {
                 Ok(places) => return Ok(Group::new(rule, places)),
+                Err(No::Refuge) if in_room => {}
                 Err(no @ (No::Spent | No::Refuge)) => return Err(no),
                 Err(No::Never | No::NotNow) => {}
             }

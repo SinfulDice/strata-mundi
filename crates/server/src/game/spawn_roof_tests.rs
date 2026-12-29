@@ -75,7 +75,7 @@ fn outside(w: &World) -> BTreeSet<Entity> {
 }
 
 /// Nobody goes away for being far; only for leaving their place to another.
-fn stay(content: &mut Content) {
+pub(super) fn stay(content: &mut Content) {
     for (_, category) in &mut content.spawning.categories {
         if let Some(vanishes) = &mut category.vanishes {
             (vanishes.from, vanishes.beyond) = (200.0, 200.0);

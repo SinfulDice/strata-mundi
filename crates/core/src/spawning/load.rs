@@ -62,6 +62,8 @@ fn mistake_in_category(def: &SpawnCategory) -> Option<String> {
         "wild: near from 0 to even, even from 0.01 to 1, built from 0 to 1"
     } else if def.apart.is_some_and(|share| !(0.0..=1.0).contains(&share)) {
         "apart must be between 0 and 1"
+    } else if def.apart.is_some() && def.vanishes.is_none() {
+        "apart needs vanishes: the ones too many on a side go away"
     } else if def.vanishes.is_some() && def.settles > 0.0 {
         "settles is for those who stay, not with vanishes: the land would soon be empty for good"
     } else if (def.vanishes).is_some_and(|v| {

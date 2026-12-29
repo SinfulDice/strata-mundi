@@ -374,6 +374,8 @@ mod spawn_refuge_tests;
 #[cfg(test)]
 mod spawn_roof_tests;
 #[cfg(test)]
+mod spawn_room_tests;
+#[cfg(test)]
 mod spawn_tests;
 #[cfg(test)]
 mod spawn_vanish_tests;

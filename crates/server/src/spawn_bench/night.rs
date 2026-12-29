@@ -5,7 +5,7 @@ use super::Wilds;
 use crate::ecs::Entity;
 use crate::game::Game;
 use glam::DVec3;
-use strata_core::content::{Content, ItemId};
+use strata_core::content::{BlockId, Content, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::inventory::{ARMOR, ItemStack};
@@ -30,6 +30,8 @@ const HOME: [(i32, i32, &str); 6] = [
     (3, 0, "strata:chest"),
     (-3, 0, "strata:crafting_table"),
 ];
+/// Half the side of the house around that camp, walls included, and its height.
+const HOUSE: (i32, i32) = (5, 4);
 /// Between two blows, in ticks: the sword is at full strength after 13.
 const CHARGE: u64 = 16;
 /// Ticks to turn to another monster.
@@ -48,11 +50,18 @@ const MEAL: (f32, f32) = (18.0, 20.0);
 const DAY: u64 = 7200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lodging {
+    Wild,
+    Camp,
+    House,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Scene {
     pub armour: bool,
     /// An iron sword, and food; without, the player does nothing at all.
     pub fights: bool,
-    pub home: bool,
+    pub lodging: Lodging,
     /// World option, in percent.
     pub danger: u16,
 }
@@ -89,8 +98,10 @@ impl Wilds {
         // A place like any other, neither the spawn point nor a camp.
         self.game.set_spawn(DVec3::new(4000.0, 100.0, 0.0));
         self.equip(content, scene);
-        if scene.home {
-            self.settle_down(content);
+        match scene.lodging {
+            Lodging::Wild => {}
+            Lodging::Camp => self.settle_down(content),
+            Lodging::House => self.move_in(content),
         }
         let terra = "strata:terra".parse().map(DimensionId);
         let cycle = terra.map_or_else(|_| DayCycle::default(), |terra| content.day_cycle(&terra));
@@ -188,6 +199,28 @@ impl Wilds {
                     .set_block(BlockPos::new(feet.x + x, y, feet.z + z), block);
             }
         }
+    }
+
+    /// The same camp in a closed house of planks.
+    fn move_in(&mut self, content: &Content) {
+        let id = "strata:oak_planks".parse().ok();
+        let planks = id.and_then(|id| content.blocks.key(&id));
+        let feet = self.game.player_body().map(|body| body.position.floor());
+        let (Some(planks), Some(feet)) = (planks, feet) else {
+            return;
+        };
+        let (feet, (side, height)) = (feet.as_ivec3(), HOUSE);
+        for x in -side..=side {
+            for z in -side..=side {
+                for y in -1..=height {
+                    let wall = x.abs() == side || z.abs() == side || y == -1 || y == height;
+                    let at = BlockPos::new(feet.x + x, feet.y + y, feet.z + z);
+                    let block = if wall { planks } else { BlockId::AIR };
+                    self.loader.set_block(at, block);
+                }
+            }
+        }
+        self.settle_down(content);
     }
 
     /// Strikes the nearest monster it has noticed, as someone neither quick nor sure: it

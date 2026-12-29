@@ -45,8 +45,10 @@ pub struct SpawnCategory {
     #[serde(default)]
     pub wild: Option<Wild>,
     /// Share of what may be there that stays, at most, on the other side of a roof from the
-    /// player: those of the caves leave room to those of the surface, and the reverse. The
-    /// ones too many go away as if misplaced. Without it, where they are does not matter.
+    /// player: those of the caves leave room to those of the surface, and the reverse. One
+    /// too many only goes away when another finds a place on the player's side; where there
+    /// is none, the other side may have them all. Needs `vanishes`. Without it, where they
+    /// are does not matter.
     #[serde(default)]
     pub apart: Option<f32>,
     /// How they go away; without it they stay for good, and are saved with their land.

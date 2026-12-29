@@ -5,7 +5,7 @@ mod farm;
 mod night;
 
 pub use farm::Harvest;
-pub use night::{Outcome, Scene};
+pub use night::{Lodging, Outcome, Scene};
 
 use crate::ecs::Entity;
 use crate::game::Game;

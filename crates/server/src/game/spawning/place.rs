@@ -32,6 +32,8 @@ pub(super) struct Want<'a> {
     pub luck: f32,
     /// Under a roof, or not; either if `None`.
     pub covered: Option<bool>,
+    /// Between a floor and a ceiling someone built: not on a roof, nor in the grass around.
+    pub in_room: bool,
     /// How many of the group may be across a roof from the player.
     pub across: u32,
     /// A right place in sight is waited for, and not another taken: the same draw must give
@@ -136,8 +138,10 @@ impl Game {
             if self.holds(want.rule, at, &terrain) {
                 match self.suits(want, at, taken, (loader, budget)) {
                     Err(No::Never) => {}
-                    // In sight, but there may be a cave or a room below.
-                    Err(No::NotNow) if !want.waits => none = No::NotNow,
+                    // In sight, but there may be a cave or a room below; water is all alike.
+                    Err(No::NotNow) if !want.waits && want.rule.def.habitat == Habitat::Ground => {
+                        none = No::NotNow;
+                    }
                     other => return other,
                 }
             }
@@ -209,6 +213,9 @@ impl Game {
             return Err(No::Never);
         }
         if (want.covered).is_some_and(|wanted| self.is_roofed(at, loader) != wanted) {
+            return Err(No::Never);
+        }
+        if want.in_room && !self.is_in_a_room(cell, loader) {
             return Err(No::Never);
         }
         if want.rule.def.light != (0, MAX_LIGHT) {

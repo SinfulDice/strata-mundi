@@ -7,6 +7,7 @@ use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use std::collections::HashMap;
+use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
 use strata_core::light::MAX_LIGHT;
 
@@ -48,11 +49,27 @@ impl Game {
     pub(crate) fn is_roofed(&self, at: DVec3, loader: &ColumnLoader) -> bool {
         let feet = at.floor().as_ivec3();
         let cell = BlockPos::new(feet.x, feet.y, feet.z);
+        self.roof_over(cell, loader).is_some()
+    }
+
+    /// Whether what is underfoot and the first roof above are walls to the packs.
+    pub(super) fn is_in_a_room(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
+        let is_built = |block| {
+            let sign = self.rules.spawning.refuge.sign(block);
+            sign.wall && sign.weight > 0.0
+        };
+        let floor = loader.block(BlockPos {
+            y: cell.y - 1,
+            ..cell
+        });
+        floor.is_some_and(is_built) && self.roof_over(cell, loader).is_some_and(is_built)
+    }
+
+    fn roof_over(&self, cell: BlockPos, loader: &ColumnLoader) -> Option<BlockId> {
         let top = (loader.column(cell.column())).map_or(0, strata_core::chunk::Column::top);
-        (cell.y + 1..top).any(|y| {
-            let above = loader.block(BlockPos { y, ..cell });
-            above.is_some_and(|block| self.rules.lights.opacity(block) == MAX_LIGHT)
-        })
+        (cell.y + 1..top)
+            .filter_map(|y| loader.block(BlockPos { y, ..cell }))
+            .find(|&block| self.rules.lights.opacity(block) == MAX_LIGHT)
     }
 
     /// The side of the player: the one they have been on for a while, not that of a tunnel
@@ -90,32 +107,39 @@ impl Game {
         let there = self.across(category, side, loader).count() as u32;
         let vain = self.population.roof.vain.get(&category).copied();
         let barren = vain.unwrap_or(0) >= BARREN;
-        if room > 0 && barren {
+        // Room for less than the smallest group is no room.
+        let fewest = (self.rules.spawning.rules.iter())
+            .filter(|rule| rule.category == category)
+            .map(|rule| u32::from(rule.def.group.0))
+            .min()
+            .unwrap_or(1);
+        if room >= fewest && barren {
             return Some(anywhere);
         }
-        if room == 0 {
+        if room < fewest {
             // Only for those the player's side lacks: a smaller setting, or a home around,
             // sends nobody away.
             let count = self.count_of(category);
             let lacking = (share.saturating_sub(most)).saturating_sub(count.saturating_sub(there));
             let (room, side) = match there.saturating_sub(most).min(lacking) {
                 _ if count > share => return None,
-                // Everyone is there: across the roof only, out of sight, the farthest still
-                // give way. A dark room is not empty for ever because the caves are full.
-                0 => (there, Some(!side)),
+                // Everyone is there: across the roof only, out of sight, some still give way.
+                // A dark room is not empty for ever because the caves are full.
+                swapped if swapped < fewest => (there, Some(!side)),
                 swapped if barren => (swapped, None),
                 swapped => (swapped, Some(side)),
             };
-            return (room > 0).then_some(Plan {
+            return (room >= fewest).then_some(Plan {
                 room,
                 side,
                 swap: true,
                 ..anywhere
             });
         }
+        let across = most.saturating_sub(there);
         Some(Plan {
-            side: (there >= most).then_some(side),
-            across: most.saturating_sub(there),
+            side: (across < fewest).then_some(side),
+            across,
             ..anywhere
         })
     }
@@ -145,35 +169,39 @@ impl Game {
             .filter(move |&(_, at)| self.is_roofed(at, loader) != side)
     }
 
-    /// Up to `count` of those across the roof give their place, the farthest first; never
-    /// near the player nor before their eyes. How many did.
+    /// As many as come give their place across the roof, whoever they are; never near the
+    /// player nor before their eyes. Whether there were enough of them.
     pub(super) fn give_way(
         &mut self,
         category: usize,
         count: usize,
         loader: &ColumnLoader,
-    ) -> usize {
+    ) -> bool {
         let (Some(player), Some(side)) = (self.player_body(), self.population.roof.side) else {
-            return 0;
+            return false;
         };
         let player = player.position;
         let near = (self.rules.spawning.rules.iter())
             .filter(|rule| rule.category == category)
             .map(|rule| rule.def.distance.0)
             .fold(0.0, f64::max);
-        let mut going: Vec<(Entity, f64)> = self
+        let mut lot = self.lot(self.tick, category as u64 ^ 0x60E5);
+        let mut going: Vec<(u64, Entity)> = self
             .across(category, side, loader)
-            .map(|(entity, at)| (entity, at.distance(player)))
-            .filter(|&(entity, away)| {
+            .filter(|&(entity, at)| {
                 let body = self.ecs.bodies.get(entity);
-                away >= near && body.is_some_and(|body| !self.is_watched(loader, body))
+                at.distance(player) >= near
+                    && body.is_some_and(|body| !self.is_watched(loader, body))
             })
+            .map(|(entity, _)| (lot.next_u64(), entity))
             .collect();
-        going.sort_by(|a, b| b.1.total_cmp(&a.1));
-        going.truncate(count);
-        for &(entity, _) in &going {
+        if going.len() < count {
+            return false;
+        }
+        going.sort_unstable_by_key(|&(drawn, _)| drawn);
+        for &(_, entity) in going.iter().take(count) {
             self.remove_mob(entity);
         }
-        going.len()
+        true
     }
 }

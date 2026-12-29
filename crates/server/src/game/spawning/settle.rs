@@ -146,6 +146,7 @@ impl Game {
                 luck: 0.0,
                 waits: true,
                 covered: None,
+                in_room: false,
                 across: u32::MAX,
             };
             match self.group_at(&want, (cell, DOWN), room, (loader, rng, budget)) {

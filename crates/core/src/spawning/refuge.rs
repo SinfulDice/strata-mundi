@@ -113,8 +113,9 @@ pub struct Wild {
     pub near: f32,
     /// Everywhere, in a world where the wild is no more dangerous than the rest.
     pub even: f32,
-    /// Share of the groups that look first in what someone built around the player: a dark
-    /// and empty room brings some, whatever the caves around.
+    /// Share of the groups that look first in the rooms someone built around the player, with
+    /// a floor and a ceiling: a dark and empty one brings some, whatever the caves around.
+    /// None in a world where the wild is no more dangerous than the rest.
     #[serde(default)]
     pub built: f32,
 }
