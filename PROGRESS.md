@@ -86,6 +86,10 @@
       - [x] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
       - [x] Mesure `--example team` refaite après les points 1 à 3
 - [ ] J8 — Monstres
+  - [ ] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
+  - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
+  - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
+  - [ ] J8d — Corrections des revues de J7c, J7d et J8
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets
