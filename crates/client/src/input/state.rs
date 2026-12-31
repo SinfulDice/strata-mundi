@@ -10,6 +10,9 @@ pub enum InputDevice {
     Touch,
 }
 
+/// Pixels between where the cursor was put and where the system says it went.
+const PLACED: f64 = 1.5;
+
 /// Input collected during one frame, queried by the game through actions.
 pub struct InputState {
     bindings: Bindings,
@@ -23,6 +26,8 @@ pub struct InputState {
     /// Mouse position in window pixels.
     cursor: Option<(f64, f64)>,
     cursor_moved: bool,
+    /// Where the game put it, until the system tells so.
+    placed: Option<(f64, f64)>,
     left_stick: Vec2,
     right_stick: Vec2,
     last_device: InputDevice,
@@ -43,6 +48,7 @@ impl InputState {
             typed: String::new(),
             cursor: None,
             cursor_moved: false,
+            placed: None,
             left_stick: Vec2::ZERO,
             right_stick: Vec2::ZERO,
             last_device: InputDevice::KeyboardMouse,
@@ -78,7 +84,22 @@ impl InputState {
         self.scroll += notches;
     }
 
+    /// Where the game itself puts the cursor. The system then tells it as a move of the
+    /// mouse, which it is not. With a gamepad in hand, it is left alone.
+    pub fn place_cursor(&mut self, position: (f64, f64)) -> bool {
+        let places = self.last_device != InputDevice::Gamepad;
+        self.placed = places.then_some(position);
+        places
+    }
+
     pub fn set_cursor(&mut self, position: (f64, f64)) {
+        let by_itself = self.placed.take().is_some_and(|placed| {
+            (placed.0 - position.0).abs() <= PLACED && (placed.1 - position.1).abs() <= PLACED
+        });
+        if by_itself {
+            self.cursor = Some(position);
+            return;
+        }
         self.note_device(InputDevice::KeyboardMouse);
         self.cursor = Some(position);
         self.cursor_moved = true;
@@ -229,6 +250,21 @@ mod tests {
     use super::*;
     use crate::input::PadButton;
     use winit::keyboard::KeyCode;
+
+    #[test]
+    fn the_cursor_put_in_the_middle_is_no_move_of_the_mouse() {
+        let mut input = InputState::new(Bindings::default());
+        assert!(input.place_cursor((400.0, 240.0)));
+        input.set_binding(Binding::Pad(PadButton::Start), true);
+        input.set_cursor((400.0, 240.0));
+        assert_eq!(input.last_device(), InputDevice::Gamepad);
+        assert!(!input.cursor_moved());
+        assert_eq!(input.cursor(), Some((400.0, 240.0)));
+        assert!(!input.place_cursor((400.0, 240.0)), "a gamepad in hand");
+        input.set_cursor((420.0, 240.0));
+        assert!(input.cursor_moved(), "the mouse itself");
+        assert_eq!(input.last_device(), InputDevice::KeyboardMouse);
+    }
 
     #[test]
     fn keyboard_and_gamepad_drive_the_same_action() {

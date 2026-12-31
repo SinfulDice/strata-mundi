@@ -11,7 +11,7 @@ ui-new-world-section-world = Monde
 ui-new-world-section-discovery = Savoir (à découvrir ou tout connu)
 ui-new-world-fall-damage = Chutes : { $on ->
         [on] blessent
-       *[off] sans dégâts
+       *[off] sans mal
     }
 ui-new-world-items-default = Objets au sol : normal
 ui-new-world-items-forever = Objets au sol : toujours

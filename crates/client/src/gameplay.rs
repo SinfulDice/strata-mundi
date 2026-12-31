@@ -1,25 +1,22 @@
 //! What the player does in the world: moving (predicted), looking, aiming, building,
 //! riding boats.
 
-use crate::audio::Audio;
 use crate::camera::Camera;
 use crate::cinematic::PlayingShot;
 use crate::crafting::ClientCrafting;
 use crate::creature_watch::CreatureWatch;
-use crate::hammer::{held_gear, outline_box};
 use crate::input::{Action, InputState};
 use crate::interaction::{BlockInfo, Interaction};
 use crate::inventory::ClientInventory;
 use crate::look::apply_look;
 use crate::player::LocalPlayer;
 use crate::prediction::predicted_change;
-use crate::render::{Outline, Renderer};
 use crate::settings::ControlSettings;
 use crate::sky::DayClock;
 use crate::streaming::WorldView;
 use glam::DVec3;
 use strata_core::cinematic::Cinematic;
-use strata_core::content::{EntityTypeId, HitShape};
+use strata_core::content::EntityTypeId;
 use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::physics::{Body, EYE_HEIGHT, Mobility, MoveInput};
@@ -32,6 +29,7 @@ use strata_protocol::{
     WorldAction,
 };
 
+mod breaking;
 mod messages;
 mod modes;
 mod seat;
@@ -284,39 +282,6 @@ impl Gameplay {
                 connection.send(ClientMessage::Input { sequence, input });
             }
             self.camera.position = player.eyes();
-        }
-    }
-
-    /// The aimed block's outline, the cracks of the blocks being broken, and the hits of
-    /// this frame (a fragment and a sound each).
-    pub fn show_breaking(&mut self, renderer: &mut Renderer, audio: &mut Audio) {
-        let overlays = &mut renderer.overlays;
-        let world = &self.view.world;
-        let content = &self.info.content;
-        let gear = held_gear(&self.inventory, content);
-        let yaw = self.camera.yaw;
-        overlays.outline = (self.interaction.target).map(|hit| {
-            let (low, high) = outline_box(hit, &gear, yaw, world, content);
-            match self.info.hit_box(world.block_at(hit.block)) {
-                Some(HitShape::Shape(shape)) if low == high => Outline::Shape(low, shape),
-                _ => Outline::Area(low, high),
-            }
-        });
-        let entities = &world.entities;
-        overlays.debug = (self.creature_watch.as_ref())
-            .map_or_else(Vec::new, |watch| watch.lines(entities, &self.seen.camera));
-        let mining = &mut self.interaction.mining;
-        overlays.cracks = mining.draws(world, &self.info, self.seen.camera.position);
-        for (pos, face) in mining.hits.drain(..) {
-            self.view.particles.block_hit(pos, face, world);
-            audio.block_hit(pos, world.block_at(pos));
-        }
-    }
-
-    /// A screen, a menu or another window took over: a break in progress stops.
-    pub fn cancel_breaking(&mut self, connection: &ClientConnection) {
-        if let Some(stop) = self.interaction.mining.cancel() {
-            self.send_action(stop, connection);
         }
     }
 

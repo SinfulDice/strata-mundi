@@ -1,6 +1,7 @@
 //! What the server tells the player's session: welcome, corrections, blocks, inventory.
 
 use super::*;
+use crate::render::Renderer;
 use strata_protocol::ServerMessage;
 
 impl Gameplay {

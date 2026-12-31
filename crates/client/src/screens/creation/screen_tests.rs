@@ -221,6 +221,7 @@ fn every_element_of_the_creation_pages_is_reachable() {
         "hunger",
         "fall_damage",
         "item_lifetime",
+        "companion_limit",
         "lore",
         "advancements",
         "done",

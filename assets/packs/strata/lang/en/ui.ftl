@@ -48,6 +48,11 @@ ui-new-world-creature-spawning = Creatures: { $on ->
         [on] they appear
        *[off] none
     }
+ui-new-world-companion-limit = Companions: { $limit ->
+        [default] 3 (normal)
+        [0] none
+       *[other] { $limit }
+    }
 ui-new-world-companions = Beaten companion: { $rests ->
         [on] rests
        *[off] dies

@@ -19,6 +19,9 @@ const FIRE_STATES: [(bool, bool); 4] = [(true, true), (true, false), (false, tru
 /// the one monsters button, in turn.
 const MONSTER_STATES: [(bool, u16); 4] = [(true, 100), (true, 200), (false, 100), (true, 0)];
 
+/// Companions that go along at once, offered in turn (`None`: as the packs say).
+const COMPANION_LIMITS: [Option<u32>; 6] = [None, Some(0), Some(1), Some(2), Some(5), Some(8)];
+
 pub struct WorldOptionsModel<'a> {
     pub form: &'a mut CreateForm,
     pub shared: Shared<'a>,
@@ -129,6 +132,11 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "gear_mobility" => {
                 self.toggle("ui-new-world-gear-mobility", "allowed", form.gear_mobility)
             }
+            "companion_limit" => {
+                let limit = form.companion_limit;
+                let limit = limit.map_or_else(|| "default".to_owned(), |n| n.to_string());
+                (self.shared).tr_with("ui-new-world-companion-limit", &[("limit", limit)])
+            }
             "companion_death" => {
                 let rests = form.companion_death == CompanionDeath::Rest;
                 self.toggle("ui-new-world-companions", "rests", rests)
@@ -163,6 +171,9 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 form.survival.rate = next(&SurvivalOptions::RATES, form.survival.rate);
             }
             "item_lifetime" => form.item_lifetime = next(&ITEM_LIFETIMES, form.item_lifetime),
+            "companion_limit" => {
+                form.companion_limit = next(&COMPANION_LIMITS, form.companion_limit);
+            }
             "fire" => {
                 let (spread, destroy) = next(&FIRE_STATES, (form.fire_spread, form.fire_destroy));
                 (form.fire_spread, form.fire_destroy) = (spread, destroy);

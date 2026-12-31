@@ -1,4 +1,5 @@
 mod apply;
+mod cursor;
 mod events;
 mod frame;
 mod overlay;
@@ -25,7 +26,7 @@ use crate::world::requested_view_distance;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use strata_core::content::Content;
-use winit::window::{CursorGrabMode, Window};
+use winit::window::Window;
 
 const MAX_FRAME_SECONDS: f32 = 0.1;
 /// Frames per second while the window is in the background (the world goes on).
@@ -356,32 +357,6 @@ impl Session {
             let dt = particle_seconds;
             (world.game).show_player(dt, &self.content, graphics, &mut self.renderer);
         }
-    }
-
-    fn set_cursor_captured(&mut self, captured: bool) {
-        if self.cursor_captured == captured {
-            return;
-        }
-        let window = &self.surface.window;
-        let grab = if captured {
-            window
-                .set_cursor_grab(CursorGrabMode::Locked)
-                .or_else(|_| window.set_cursor_grab(CursorGrabMode::Confined))
-        } else {
-            // A menu starts from the middle, like the wheel of orders. Where the system does
-            // not let the cursor be moved, it stays where it was.
-            let (width, height) = self.surface.size();
-            let middle = winit::dpi::PhysicalPosition::new(width / 2, height / 2);
-            if let Err(error) = window.set_cursor_position(middle) {
-                tracing::debug!(%error, "cursor not centred");
-            }
-            window.set_cursor_grab(CursorGrabMode::None)
-        };
-        if let Err(error) = grab {
-            tracing::warn!(%error, "cursor grab unavailable");
-        }
-        window.set_cursor_visible(!captured);
-        self.cursor_captured = captured;
     }
 }
 
