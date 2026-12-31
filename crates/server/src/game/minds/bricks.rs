@@ -59,7 +59,7 @@ impl Game {
                 .is_some_and(|r| r.order == Order::Stay),
             Brick::Bless(bless) => !self.in_need(me, mind, thoughts, bless).is_empty(),
             Brick::Taunt(taunt) => !self.unprovoked(me, mind, thoughts, taunt).is_empty(),
-            Brick::Fetch(fetch) => self.may_fetch(me, fetch, goes_on),
+            Brick::Fetch(fetch) => self.may_fetch(me, thoughts, fetch, goes_on),
             Brick::Strike(strike) => {
                 swings()
                     || (self.quarry(me, mind, thoughts, &strike.whom))
@@ -173,7 +173,7 @@ impl Game {
             }
             Brick::Bless(bless) => self.bless(me, mind, thoughts, bless),
             Brick::Taunt(taunt) => self.taunt(me, mind, thoughts, taunt),
-            Brick::Fetch(fetch) => self.fetch(me, plan, fetch),
+            Brick::Fetch(fetch) => self.fetch(me, thoughts, plan, fetch),
             Brick::Strike(strike) => {
                 let quarry = self.quarry(me, mind, thoughts, &strike.whom).copied();
                 self.strike_with(me, (thoughts, plan), quarry, strike, loader);

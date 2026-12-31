@@ -236,6 +236,7 @@ impl Game {
 
     /// Its legs go where they are taken: what it was doing stops there, and it wakes.
     pub(in crate::game) fn hold_mind(&mut self, entity: Entity) {
+        self.drop_load(entity);
         self.mob_stop(entity);
         self.steer(entity, MoveIntent::default());
         self.look_at(entity, None);

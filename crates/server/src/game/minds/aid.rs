@@ -16,6 +16,9 @@ const PICKS: f64 = 0.8;
 const GIVES: f64 = 2.0;
 /// Seconds after which it gives up a thing, or carrying it.
 const LONGEST: f32 = 15.0;
+/// Seconds it lets be a thing it could not get to, and how many it remembers.
+const BEYOND: f32 = 30.0;
+const REMEMBERED: usize = 16;
 
 impl Game {
     fn those_near<'a>(
@@ -141,13 +144,19 @@ impl Game {
         drops.find_map(|(entity, drop)| (drop.carrier == Some(one)).then_some(entity))
     }
 
-    pub(super) fn may_fetch(&self, me: &Me, fetch: &Fetch, goes_on: bool) -> bool {
+    pub(super) fn may_fetch(
+        &self,
+        me: &Me,
+        thoughts: &Thoughts,
+        fetch: &Fetch,
+        goes_on: bool,
+    ) -> bool {
         let turn = self.tick.wrapping_add(me.entity.index() as u64);
-        goes_on || turn % LOOKS_EVERY < 2 && self.find_loot(me, fetch).is_some()
+        goes_on || turn % LOOKS_EVERY < 2 && self.find_loot(me, thoughts, fetch).is_some()
     }
 
     /// The nearest thing its owner did not throw away and has room for.
-    fn find_loot(&self, me: &Me, fetch: &Fetch) -> Option<Entity> {
+    fn find_loot(&self, me: &Me, thoughts: &Thoughts, fetch: &Fetch) -> Option<Entity> {
         let owner = self
             .owner_of(me.entity)
             .filter(|&owner| self.is_there(owner))?;
@@ -156,7 +165,12 @@ impl Game {
         if !goes || !self.is_companion(me.entity) || !self.is_calm() {
             return None;
         }
+        let beyond = |thing: Entity| {
+            let mut beyond = thoughts.beyond.iter();
+            beyond.any(|&(one, until)| one == thing && self.tick < until)
+        };
         (self.ecs.drops.iter())
+            .filter(|&(entity, _)| !beyond(entity))
             .filter(|(_, drop)| !drop.thrown && drop.carrier.is_none() && drop.pickup_delay == 0)
             .filter_map(|(entity, drop)| {
                 let at = drop.body.position;
@@ -184,18 +198,22 @@ impl Game {
     /// One thing at a time: it goes to it, takes it up, and gives it to its owner. What it
     /// carries stays an item of the world: nothing is lost or made twice, whatever happens
     /// to either. Whether it is over.
-    pub(super) fn fetch(&mut self, me: &Me, plan: &mut Plan, fetch: &Fetch) -> bool {
+    pub(super) fn fetch(
+        &mut self,
+        me: &Me,
+        thoughts: &mut Thoughts,
+        plan: &mut Plan,
+        fetch: &Fetch,
+    ) -> bool {
         let until = *plan.until.get_or_insert(self.tick + ticks(LONGEST));
-        if self.tick >= until {
-            return true;
-        }
+        let late = self.tick >= until;
         if let Some(thing) = self.carried_by(me.entity) {
-            return self.give_to_owner(me, thing, fetch.run);
+            return late || self.give_to_owner(me, thing, fetch.run);
         }
         let thing = plan.whom.filter(|&thing| {
             (self.ecs.drops.get(thing)).is_some_and(|drop| drop.carrier.is_none())
         });
-        let Some(thing) = thing.or_else(|| self.find_loot(me, fetch)) else {
+        let Some(thing) = thing.or_else(|| self.find_loot(me, thoughts, fetch)) else {
             return true;
         };
         plan.whom = Some(thing);
@@ -210,7 +228,14 @@ impl Game {
             return false;
         }
         self.look_at(me.entity, Some(look_angles(at - me.body.eyes())));
-        self.go_to(me, at, (reach * 0.8, fetch.run))
+        let gives_up = late || self.go_to(me, at, (reach * 0.8, fetch.run));
+        if gives_up {
+            let now = self.tick;
+            thoughts.beyond.retain(|&(_, until)| now < until);
+            thoughts.beyond.truncate(REMEMBERED - 1);
+            thoughts.beyond.push((thing, now + ticks(BEYOND)));
+        }
+        gives_up
     }
 
     /// Whether it cannot get there.

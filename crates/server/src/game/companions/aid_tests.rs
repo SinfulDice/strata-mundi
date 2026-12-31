@@ -3,7 +3,7 @@
 use super::order_tests::{ask, camp_with, health, pet};
 use crate::ecs::Entity;
 use crate::game::mind_tests::give_mind;
-use crate::game::mob_tests::{body, spawn};
+use crate::game::mob_tests::{body, fill, spawn};
 use crate::game::mobs::raise_tests::{dropped, item};
 use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::place_body;
@@ -151,4 +151,28 @@ fn what_it_carries_falls_when_it_is_gone() {
     assert_eq!(dropped(&w, "strata:coal"), 3);
     let drop = w.game.ecs.drops.iter().next().unwrap().1;
     assert!(drop.carrier.is_none() && drop.body.position.distance(at) < 2.0);
+}
+
+#[test]
+fn what_it_carries_falls_when_a_leash_pulls_it() {
+    let mut w = camp_with(with(&[HEEL, FETCH]));
+    let wolf = pet(&mut w, 8.5);
+    put(&mut w, "strata:coal", [18.5, 64.0, 8.5]);
+    picks_up(&mut w);
+    w.game.hold_mind(wolf);
+    let mut drops = w.game.ecs.drops.iter();
+    assert!(drops.all(|(_, drop)| drop.carrier.is_none()));
+}
+
+#[test]
+fn a_thing_out_of_reach_does_not_keep_it_from_the_others() {
+    let mut w = camp_with(with(&[HEEL, FETCH]));
+    pet(&mut w, 8.5);
+    fill(&mut w, [11, 64, 7], [13, 66, 9], "strata:glass");
+    fill(&mut w, [12, 64, 8], [12, 65, 8], "strata:air");
+    put(&mut w, "strata:coal", [12.5, 64.0, 8.5]);
+    put(&mut w, "strata:stick", [2.5, 64.0, 8.5]);
+    wait(&mut w, 400);
+    assert_eq!(carried(&w, "strata:stick"), 3);
+    assert_eq!(dropped(&w, "strata:coal"), 3);
 }

@@ -33,6 +33,8 @@ pub struct Thoughts {
     /// Whether it is under the open sky, while that matters to it.
     pub exposed: Option<Sky>,
     pub search: Search,
+    /// Things it could not get to, and until when it lets them be.
+    pub beyond: Vec<(Entity, u64)>,
     /// Sent somewhere by an order: it decides nothing until let go.
     pub ordered: bool,
 }
