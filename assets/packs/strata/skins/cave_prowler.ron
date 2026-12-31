@@ -1,0 +1,58 @@
+// The colour of wet stone, a wide mouth under smooth skin where the eyes would be.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#1c1518",
+        't': "#d9cfb8",
+        'n': ("prowler", 0),
+        'p': ("prowler_ear", 1),
+        'P': ("prowler_ear", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 10, 5), ramp: "prowler", pattern: Noise(cells: (6, 8), octaves: 2), edge: 0.14),
+        // Ribs.
+        Drawing(at: (5, 6), rows: [
+            ".nn..nn.",
+            "........",
+            ".nn..nn.",
+            "........",
+            "..n..n..",
+        ]),
+        // The spine.
+        Drawing(at: (18, 5), rows: [
+            "...nn...",
+            "........",
+            "...nn...",
+            "........",
+            "...nn...",
+            "........",
+            "...nn...",
+            "........",
+            "...nn...",
+        ]),
+        Cube(uv: (26, 0), size: (7, 6, 7), ramp: "prowler", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.12),
+        Drawing(at: (33, 7), rows: [
+            ".......",
+            ".n...n.",
+            "..k.k..",
+            "ktktktk",
+            "kkkkkkk",
+            ".tktkt.",
+        ]),
+        Cube(uv: (54, 0), size: (4, 6, 1), ramp: "prowler", pattern: Noise(cells: (4, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (55, 1), rows: [
+            ".pp.",
+            "pPPp",
+            "pPPp",
+            "pPPp",
+            ".pPp",
+            "..p.",
+        ]),
+        Cube(uv: (0, 15), size: (3, 14, 3), ramp: "prowler", pattern: Noise(cells: (3, 9), octaves: 2), edge: 0.14),
+        Drawing(at: (0, 30), rows: [
+            "t.tt.tt.tt.t",
+            "k.kk.kk.kk.k",
+        ]),
+        Cube(uv: (12, 15), size: (3, 9, 3), ramp: "prowler", pattern: Noise(cells: (3, 7), octaves: 2), edge: 0.14),
+    ],
+)

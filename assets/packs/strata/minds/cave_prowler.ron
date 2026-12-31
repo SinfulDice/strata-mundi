@@ -1,0 +1,18 @@
+// It runs to the last noise it heard, wherever that was made, searches around for a while,
+// then goes back to its rounds. Sight here is the reach of its hands.
+Mind(
+    groups: ["strata:prowlers"],
+    senses: (sight: 2, cone: 360, dark: 1.0, hearing: 1.8, memory: 7),
+    enemies: [Player],
+    grudge: 8,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "claw": (
+            does: Strike((whom: [Enemies, Offender], damage: 6, reach: 0.8, every: 1.5, windup: 0.45, knockback: 1.3)),
+            weight: 60,
+        ),
+        "hunt": (does: Hunt(whom: [Enemies, Offender], near: 0.6, search: 4), weight: 60),
+        "prowl": (does: Wander(range: 9, home: 26), weight: 20, pause: (2, 5)),
+        "listen": (does: Rest(lasts: (4, 9)), weight: 10),
+    },
+)

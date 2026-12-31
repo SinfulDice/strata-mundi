@@ -45,6 +45,18 @@ Un champignon qui se dandine vers sa proie. À trois blocs, il s'enracine et **g
 
 Elles creusent la terre et la pierre, d'autant moins que le bloc est dur. **Rien n'est perdu** : chaque bloc cassé laisse son objet, et les objets au sol ne craignent rien. Coffres, fours, établis, tombes, lits et tableaux tiennent bon. Un mur protège des dégâts, l'armure les réduit. Désactiver l'option **Cratères**, à la création du monde, les rend inoffensives pour les constructions (`/gamerule explosions_break_blocks`).
 
+## Rôdeur des grottes
+
+Il n'a pas d'yeux. La lumière ne le gêne pas et il ne voit personne, sauf à deux pas ; mais il **entend** presque deux fois mieux que les autres, et court plus vite qu'on ne marche. Il ne vit que dans les grottes naturelles.
+
+- **S'accroupir** pour s'éloigner : ces pas-là ne s'entendent qu'à deux ou trois blocs.
+- **Ne plus bouger** : il va fouiller là où il a entendu le dernier bruit, puis renonce. Mieux vaut ne pas y être resté.
+- **Faire du bruit ailleurs** : un objet jeté ou une flèche plantée l'attire là où ils tombent.
+- Une inspiration brève suivie de deux clics : il vient d'entendre quelque chose. Il gronde avant de griffer, fort.
+- Miner, courir, sauter et ouvrir une porte s'entendent de loin.
+
+Il laisse parfois un ou deux morceaux de charbon.
+
 ## Découverte en jeu
 
 Les gestes et les bruits préviennent : le bras levé du zombie, l'arc qui se tend. Les flèches des monstres ne se ramassent pas.

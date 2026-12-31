@@ -1,0 +1,9 @@
+// Deep in natural caves only: neither outside at night, nor in what someone built.
+CreatureSpawn(
+    creature: "strata:cave_prowler",
+    category: "strata:monsters",
+    weight: 4,
+    light: (0, 3),
+    caves: true,
+    distance: (24, 64),
+)

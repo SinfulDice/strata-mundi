@@ -124,6 +124,9 @@ pub struct CreatureSpawnDef {
     /// Lowest and highest feet, in blocks from the bottom of the world.
     #[serde(default = "any_height")]
     pub heights: (i32, i32),
+    /// In natural caves only: neither under the sky nor in what someone built.
+    #[serde(default)]
+    pub caves: bool,
     /// New land is settled at any hour.
     #[serde(default)]
     pub hours: Hours,

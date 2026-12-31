@@ -14,5 +14,7 @@ Perception(
         place_block: 10,
         door: 12,
         blow: 14,
+        // A thing thrown or an arrow landing: heard there, not where the thrower is.
+        clatter: 12,
     ),
 )

@@ -1,0 +1,14 @@
+// A dry clicking in the dark, to feel the walls with.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-prowler-click",
+    volume: 0.5,
+    pitch: (0.9, 1.1),
+    variants: 4,
+    duration: 0.8,
+    range: 24.0,
+    layers: [
+        Grains(count: (6, 11), spread: 0.6, length: (0.004, 0.01), color: White, filter: BandPass((hz: (1700, 2300), q: 6.0)), gain: 1.0, fade: 0.9),
+        Grains(count: (6, 11), spread: 0.6, length: (0.006, 0.014), color: Pink, filter: BandPass((hz: (600, 800), q: 5.0)), gain: 0.5, fade: 0.9),
+    ],
+)

@@ -4,12 +4,15 @@ use super::{Game, Me, ticks};
 use crate::ecs::{Aim, Known, Plan, Travel};
 use glam::DVec3;
 use strata_core::mind::Seconds;
+use strata_protocol::EntityAction;
 
 /// Seconds between two places looked at around where it lost them, and how far those are.
 const LOOKS_EVERY: Seconds = (1.0, 2.0);
 const AROUND: f64 = 5.0;
 /// How far aside it looks meanwhile, in radians.
 const ASIDE: f32 = 1.4;
+/// A noise this far from the last one is worth a sign, in blocks.
+const ELSEWHERE: f64 = 4.0;
 
 impl Game {
     /// Whether it gives up.
@@ -36,6 +39,9 @@ impl Game {
             return false;
         }
         if plan.place != Some(quarry.at) {
+            if (plan.place).is_none_or(|before| before.distance(quarry.at) > ELSEWHERE) {
+                self.mob_acted(me.entity, EntityAction::Hear);
+            }
             // Seen or heard since.
             (plan.place, plan.until) = (Some(quarry.at), None);
             self.look_at(me.entity, None);

@@ -45,6 +45,18 @@ A mushroom that waddles towards its prey. Three blocks away it takes root and **
 
 They dig earth and stone, the less so the harder the block. **Nothing is lost**: each block broken leaves its item, and items on the ground are safe. Chests, furnaces, crafting tables, tombs, beds and paintings hold. A wall shelters from the harm, armour softens it. Turning off the option **Craters**, when creating a world, makes them harmless to buildings (`/gamerule explosions_break_blocks`).
 
+## Cave Prowler
+
+It has no eyes. Light does not bother it and it sees nobody, but for who stands two steps away; yet it **hears** almost twice as well as the others, and runs faster than one walks. It only lives in natural caves.
+
+- **Crouch** to get away: those steps are only heard two or three blocks around.
+- **Stand still**: it searches where it heard the last noise, then gives up. Better not to have stayed there.
+- **Make noise elsewhere**: a thrown item or an arrow draws it to where they land.
+- A short breath in, then two clicks: it has just heard something. It growls before it claws, hard.
+- Mining, running, jumping down and opening a door are heard from afar.
+
+It sometimes leaves a lump of coal or two.
+
 ## Discovery in game
 
 Their moves and noises are a warning: the raised arm of the zombie, the bow being drawn. The arrows of monsters can not be picked up.

@@ -1,0 +1,40 @@
+// Bent forward, arms down to its knees, two wide ears and no eyes.
+Rig(
+    skin: "strata:cave_prowler",
+    texture_size: (64, 32),
+    animation: "strata:biped",
+    bones: [
+        (name: "root", pivot: (0, 0, 2), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 9, 1), rotation: (-32, 0, 0), roles: ["body"], cubes: [
+            (from: (-4, 9, -1.5), size: (8, 10, 5), uv: (0, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 19, 0), rotation: (32, 0, 0), roles: ["head"], cubes: [
+            (from: (-3.5, 18, -6), size: (7, 6, 7), uv: (26, 0)),
+        ]),
+        (name: "right_ear", parent: "head", pivot: (3.5, 22, -2), rotation: (0, 25, -18), cubes: [
+            (from: (3.5, 20, -2.5), size: (4, 6, 1), uv: (54, 0)),
+        ]),
+        (name: "left_ear", parent: "head", pivot: (-3.5, 22, -2), rotation: (0, -25, 18), mirror: true, cubes: [
+            (from: (-7.5, 20, -2.5), size: (4, 6, 1), uv: (54, 0), mirror: true),
+        ]),
+        (name: "right_arm", parent: "body", pivot: (5, 18, 0.5), rotation: (48, 0, 4), roles: ["arm", "striking_arm"], phase: 0.5, gain: 0.8, cubes: [
+            (from: (4, 5, -1), size: (3, 14, 3), uv: (0, 15)),
+        ]),
+        (name: "left_arm", parent: "body", pivot: (-5, 18, 0.5), rotation: (42, 0, -4), roles: ["arm"], gain: 0.8, mirror: true, cubes: [
+            (from: (-7, 5, -1), size: (3, 14, 3), uv: (0, 15), mirror: true),
+        ]),
+        (name: "right_leg", parent: "root", pivot: (2.2, 9, 1), roles: ["leg"], cubes: [
+            (from: (0.7, 0, -0.5), size: (3, 9, 3), uv: (12, 15)),
+        ]),
+        (name: "left_leg", parent: "root", pivot: (-2.2, 9, 1), roles: ["leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-3.7, 0, -0.5), size: (3, 9, 3), uv: (12, 15), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: MainHand, bone: "right_arm", at: (5.5, 6, 0.5)),
+        (point: OffHand, bone: "left_arm", at: (-5.5, 6, 0.5)),
+        (point: Head, bone: "head", at: (0, 24, -2.5)),
+        (point: Mouth, bone: "head", at: (0, 19, -6)),
+        (point: Back, bone: "body", at: (0, 17, 3.5)),
+    ],
+)

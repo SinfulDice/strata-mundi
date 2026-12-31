@@ -67,3 +67,7 @@ subtitle-puffball-swell = Mushroom swells
 subtitle-puffball-sigh = Air leaks out
 subtitle-puffball-hurt = Mushroom bounces
 subtitle-explosion = Explosion
+subtitle-prowler-click = Clicking in the dark
+subtitle-prowler-hark = Prowler has heard
+subtitle-prowler-growl = Prowler growls
+subtitle-prowler-hurt = Prowler hurts

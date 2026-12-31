@@ -207,6 +207,9 @@ mod leash_tests;
 mod pet_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod prowler_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 pub(super) mod raise_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

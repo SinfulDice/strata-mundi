@@ -100,7 +100,7 @@ CreatureSpawn(
 )
 ```
 
-Autres champs : `dimensions`, `heights`, `habitat`. Les catégories sont dans `spawn_categories/`. Un nom inconnu ou une valeur impossible donne une erreur au chargement, avec le nom du fichier. Un pack peut remplacer ou retirer chaque règle (voir [Packs](packs.md)).
+Autres champs : `dimensions`, `heights`, `habitat`, `caves` (grottes naturelles seulement). Les catégories sont dans `spawn_categories/`. Un nom inconnu ou une valeur impossible donne une erreur au chargement, avec le nom du fichier. Un pack peut remplacer ou retirer chaque règle (voir [Packs](packs.md)).
 
 ## Options et réglages
 

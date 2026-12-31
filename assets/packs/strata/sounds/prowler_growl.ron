@@ -1,0 +1,14 @@
+// Low and wet, just before the claws.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-prowler-growl",
+    volume: 0.7,
+    pitch: (0.9, 1.08),
+    variants: 3,
+    duration: 0.7,
+    range: 24.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (170, 230), q: 2.5, sweep: 1.6)), envelope: (attack: 0.05, hold: (0.25, 0.32), decay: (0.15, 0.22)), gain: 1.0, wobble: Some((rate: 19.0, depth: 0.8))),
+        Noise(color: Pink, filter: BandPass((hz: (520, 700), q: 3.0, sweep: 1.4)), envelope: (attack: 0.06, hold: (0.2, 0.28), decay: (0.12, 0.2)), gain: 0.4, wobble: Some((rate: 19.0, depth: 0.7))),
+    ],
+)

@@ -42,6 +42,8 @@ pub enum EntityAction {
     Batter,
     /// It fills with air before it bursts; again and again while it does.
     Swell,
+    /// A noise it goes after.
+    Hear,
     Burst,
     /// Now and then, for nothing; the client's own.
     Murmur,

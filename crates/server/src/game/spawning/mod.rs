@@ -310,7 +310,10 @@ impl Game {
                 false => cell,
             };
             let cell = BlockPos::new(cell.x, cell.y, cell.z);
-            let Some(rule) = self.draw_rule(rules.iter().copied(), cell, loader, &mut rng) else {
+            let fits =
+                |rule: &&SpawnRule| !(rule.def.caves && (in_room || plan.side == Some(false)));
+            let there = rules.iter().copied().filter(fits);
+            let Some(rule) = self.draw_rule(there, cell, loader, &mut rng) else {
                 continue;
             };
             let want = Want {

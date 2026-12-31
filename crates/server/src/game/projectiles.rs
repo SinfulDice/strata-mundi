@@ -11,6 +11,7 @@ use glam::DVec3;
 use strata_core::content::{EntityTypeId, HitShape};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::ItemStack;
+use strata_core::mind::Noise;
 use strata_core::mind::look_angles;
 use strata_core::physics::{TICK, Terrain};
 use strata_core::raycast::{ray_box, raycast};
@@ -289,9 +290,12 @@ impl Game {
         let Some(flown) = self.ecs.projectiles.get_mut(entity) else {
             return;
         };
-        let velocity = flown.velocity;
+        let (velocity, by) = (flown.velocity, flown.by);
         (flown.at, flown.left, flown.age) = (at, Some(left), 0);
         self.show_flight(entity, at, velocity);
+        if by == self.player {
+            self.make_noise(Noise::Clatter, at, by);
+        }
     }
 
     pub(super) fn remove_projectile(&mut self, entity: Entity) {

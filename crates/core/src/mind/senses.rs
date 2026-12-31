@@ -70,6 +70,8 @@ pub enum Noise {
     Place,
     Door,
     Blow,
+    /// A thing thrown, or an arrow, landing.
+    Clatter,
 }
 
 /// How far each noise is heard, in blocks.
@@ -84,6 +86,7 @@ pub struct Loudness {
     pub place_block: f64,
     pub door: f64,
     pub blow: f64,
+    pub clatter: f64,
 }
 
 impl Default for Loudness {
@@ -97,6 +100,7 @@ impl Default for Loudness {
             place_block: 10.0,
             door: 12.0,
             blow: 14.0,
+            clatter: 12.0,
         }
     }
 }
@@ -133,6 +137,7 @@ impl Perception {
             place_block,
             door,
             blow,
+            clatter,
         } = self.loudness;
         (0.0..=1.0).contains(&self.crouched)
             && (1.0..=f64::from(MAX_LIGHT)).contains(&self.lit)
@@ -145,6 +150,7 @@ impl Perception {
                 place_block,
                 door,
                 blow,
+                clatter,
             ]
             .iter()
             .all(|radius| (0.0..=64.0).contains(radius))
@@ -161,6 +167,7 @@ impl Perception {
             Noise::Place => loudness.place_block,
             Noise::Door => loudness.door,
             Noise::Blow => loudness.blow,
+            Noise::Clatter => loudness.clatter,
         }
     }
 

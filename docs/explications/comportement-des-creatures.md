@@ -50,7 +50,7 @@ Le serveur ne calcule pas la lumière du monde. `light::glimpse` cherche seuleme
 
 ### Entendre
 
-Pas, course, atterrissage, bloc cassé ou posé, porte, coup : chaque bruit porte à une distance écrite dans `perception.ron`, même à travers les murs. Entendre donne un **endroit**, pas une cible : la créature va voir. Accroupi, on ne s'entend presque pas. En créatif, on ne fait aucun bruit. Les créatures s'entendent aussi entre elles : leurs pas et les portes qu'elles ouvrent font du bruit.
+Pas, course, atterrissage, bloc cassé ou posé, porte, coup : chaque bruit porte à une distance écrite dans `perception.ron`, même à travers les murs. Entendre donne un **endroit**, pas une cible : la créature va voir. Accroupi, on ne s'entend presque pas. En créatif, on ne fait aucun bruit. Les créatures s'entendent aussi entre elles : leurs pas et les portes qu'elles ouvrent font du bruit. Un objet jeté qui tombe ou une flèche plantée font du bruit là où ils arrivent : de quoi envoyer ailleurs qui chasse à l'oreille.
 
 ### Se souvenir
 

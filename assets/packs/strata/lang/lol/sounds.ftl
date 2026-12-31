@@ -67,3 +67,7 @@ subtitle-puffball-swell = SHROOM GETS SOOO BIG
 subtitle-puffball-sigh = PFFFFFT
 subtitle-puffball-hurt = SHROOM GOEZ BOING
 subtitle-explosion = KABOOM
+subtitle-prowler-click = CLIK CLIK IN TEH DARK
+subtitle-prowler-hark = NO EYEZ DUDE HEARD DAT
+subtitle-prowler-growl = NO EYEZ DUDE IZ MAD
+subtitle-prowler-hurt = NO EYEZ DUDE OWIE

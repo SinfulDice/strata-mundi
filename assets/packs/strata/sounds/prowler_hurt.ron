@@ -1,0 +1,13 @@
+// A hoarse yelp.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-prowler-hurt",
+    volume: 0.55,
+    pitch: (0.9, 1.12),
+    variants: 3,
+    duration: 0.45,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (420, 560), q: 4.0, sweep: 0.6)), envelope: (attack: 0.01, hold: (0.08, 0.12), decay: (0.15, 0.22)), gain: 1.0, wobble: Some((rate: 16.0, depth: 0.5))),
+    ],
+)

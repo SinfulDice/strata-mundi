@@ -1,0 +1,16 @@
+// The cave prowlers (v0.4, milestone 8): listening, on its rounds, about to strike.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 14, 30), block: "strata:stone"),
+        (from: (-6, 5, -9), to: (6, 9, 8), block: "strata:air"),
+        (from: (-6, 5, -9), to: (-4, 5, -8), block: "strata:gravel"),
+        (from: (5, 5, -8), to: (6, 6, -8), block: "strata:coal_ore"),
+        (from: (4, 5, -2), to: (4, 5, -2), block: "strata:torch"),
+        (from: (-4, 5, -2), to: (-4, 5, -2), block: "strata:torch"),
+    ],
+    entities: [
+        (kind: "strata:cave_prowler", position: (-2.4, 5.0, -4.0), yaw: 2.5),
+        (kind: "strata:cave_prowler", position: (0.2, 5.0, -5.0), yaw: 1.7, speed: 1.5),
+        (kind: "strata:cave_prowler", position: (2.4, 5.0, -3.6), yaw: 3.5, action: Some((Attack, 0.15))),
+    ],
+)

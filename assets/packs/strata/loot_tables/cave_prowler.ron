@@ -1,0 +1,4 @@
+// What it had found in the dark. Provisional, until the monsters are balanced together.
+LootTable(pools: [
+    Pool(entries: [Item(item: "strata:coal", count: (0, 2))]),
+])

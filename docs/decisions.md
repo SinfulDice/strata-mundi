@@ -2033,3 +2033,10 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Option** `explosions_break_blocks`, activée par défaut. Pour les créatures, `creatures_change_blocks` doit l'être aussi.
 - **Familiers** : blessés comme les autres, ils s'évanouissent (D213) et ne sont pas perdus.
 - **Mèche non sauvegardée** : au rechargement, elle est à plat.
+
+## D233 — Le rôdeur des grottes et les bruits qu'on fait exprès (v0.4, jalon 8b)
+
+- **Presque aveugle** : il voit à deux blocs, de tous côtés, quelle que soit la lumière. Tout le reste passe par l'ouïe (× 1,8), avec la chasse et la mémoire des autres monstres : aucun code propre à l'espèce.
+- **Un leurre est un bruit du joueur, ailleurs** : un objet jeté qui touche le sol, ou une flèche du joueur qui se plante, fait le bruit `clatter` à l'endroit de la chute. Tout ce qui écoute s'y laisse prendre, zombies compris.
+- **Un signe pour l'ouïe** (`Hear`) : la créature montre qu'elle part vers un nouveau bruit. Sans lui, on ne pourrait pas apprendre ce qui l'attire.
+- **Seulement en grotte** : champ `caves` des règles d'apparition. Le sol et le plafond doivent être naturels, donc ni surface ni cave construite.

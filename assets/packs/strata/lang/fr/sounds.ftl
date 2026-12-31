@@ -67,3 +67,7 @@ subtitle-puffball-swell = Champignon qui gonfle
 subtitle-puffball-sigh = Air qui s'échappe
 subtitle-puffball-hurt = Champignon qui rebondit
 subtitle-explosion = Explosion
+subtitle-prowler-click = Cliquetis dans le noir
+subtitle-prowler-hark = Rôdeur qui a entendu
+subtitle-prowler-growl = Rôdeur qui gronde
+subtitle-prowler-hurt = Rôdeur blessé

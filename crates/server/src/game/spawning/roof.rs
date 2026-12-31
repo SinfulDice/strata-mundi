@@ -52,12 +52,25 @@ impl Game {
         self.roof_over(cell, loader).is_some()
     }
 
+    /// Under a roof nobody built, on ground nobody laid.
+    pub(super) fn is_in_a_cave(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
+        let below = BlockPos {
+            y: cell.y - 1,
+            ..cell
+        };
+        let is_wild = |block| !self.is_built(block);
+        loader.block(below).is_some_and(is_wild)
+            && self.roof_over(cell, loader).is_some_and(is_wild)
+    }
+
+    fn is_built(&self, block: BlockId) -> bool {
+        let sign = self.rules.spawning.refuge.sign(block);
+        sign.wall && sign.weight > 0.0
+    }
+
     /// Whether what is underfoot and the first roof above are walls to the packs.
     pub(super) fn is_in_a_room(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
-        let is_built = |block| {
-            let sign = self.rules.spawning.refuge.sign(block);
-            sign.wall && sign.weight > 0.0
-        };
+        let is_built = |block| self.is_built(block);
         let floor = loader.block(BlockPos {
             y: cell.y - 1,
             ..cell

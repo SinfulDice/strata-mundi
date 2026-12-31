@@ -216,7 +216,9 @@ impl Game {
         if (want.covered).is_some_and(|wanted| self.is_roofed(at, loader) != wanted) {
             return Err(No::Never);
         }
-        if want.in_room && !self.is_in_a_room(cell, loader) {
+        if want.in_room && !self.is_in_a_room(cell, loader)
+            || want.rule.def.caves && !self.is_in_a_cave(cell, loader)
+        {
             return Err(No::Never);
         }
         if want.rule.def.light != (0, MAX_LIGHT) {

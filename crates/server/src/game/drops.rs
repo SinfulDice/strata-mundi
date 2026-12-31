@@ -24,6 +24,7 @@ pub(super) const NEIGHBOURS: [IVec3; 27] = {
 use strata_core::content::ItemId;
 use strata_core::coords::{BlockPos, WORLD_HEIGHT};
 use strata_core::inventory::ItemStack;
+use strata_core::mind::Noise;
 use strata_core::physics::{Body, ItemBody, step_item};
 use strata_protocol::{EntityState, NetEntity, ServerMessage};
 
@@ -109,7 +110,7 @@ impl Game {
         let bags = &self.rules.bags;
         let lasts = |stack: &ItemStack| lasts_forever(bags, stack);
         let mut expired = Vec::new();
-        let mut moved = Vec::new();
+        let (mut moved, mut landed) = (Vec::new(), Vec::new());
         for (entity, drop) in self.ecs.drops.iter_mut() {
             drop.age = drop.age.saturating_add(1);
             drop.pickup_delay = drop.pickup_delay.saturating_sub(1);
@@ -124,9 +125,17 @@ impl Game {
             }
             drop.carrier = None;
             let loaded = column_loaded(&terrain, drop.body.position);
+            let in_the_air = drop.thrown && !drop.body.on_ground;
             if loaded && step_item(&mut drop.body, DROP_SIZE, &terrain) {
                 moved.push(entity);
             }
+            if in_the_air && drop.body.on_ground {
+                landed.push(drop.body.position);
+            }
+        }
+        // Heard where it falls: a way to send away who hunts by ear.
+        for at in landed {
+            self.make_noise(Noise::Clatter, at, self.player);
         }
         for entity in expired {
             self.remove_drop(entity);

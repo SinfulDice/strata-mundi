@@ -1,0 +1,26 @@
+// Without eyes, all ears. It knows of nobody but by their noise, or by touching them.
+Entity(
+    rig: "strata:cave_prowler",
+    mind: "strata:cave_prowler",
+    loot: Some("strata:cave_prowler"),
+    size: (0.7, 1.6),
+    signs: {
+        Murmur: (sound: Some("strata:prowler_click")),
+        Hear: (sound: Some("strata:prowler_hark")),
+        Attack: (sound: Some("strata:prowler_growl")),
+        Hurt: (sound: Some("strata:prowler_hurt")),
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
+        Die: (sound: Some("strata:prowler_hurt")),
+    },
+    mob: Some(Mob(
+        health: 30,
+        eyes: 1.2,
+        walk: 1.5,
+        run: 4.5,
+        swim: 2.4,
+        knockback_resistance: 0.3,
+        xp: (8, 8),
+        hostile: true,
+        path: (water: 6, danger: 6),
+    )),
+)

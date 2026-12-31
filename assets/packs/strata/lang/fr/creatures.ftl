@@ -40,3 +40,4 @@ tending-tames-line = Apprivoise : { $species }
 tending-harness-line = Se met sur : { $species }
 entity-strata-spider = Araignée
 entity-strata-puffball = Vesse-de-loup marcheuse
+entity-strata-cave_prowler = Rôdeur des grottes

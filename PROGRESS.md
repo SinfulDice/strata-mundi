@@ -95,7 +95,7 @@
   - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
       - [x] Araignée (D231)
       - [x] Monstre explosif et brique d'explosion (D232)
-      - [ ] Rôdeur des grottes, bruit des objets jetés
+      - [x] Rôdeur des grottes, bruit des objets jetés (D233)
       - [ ] Monstre volant de grotte
       - [ ] Mesures (`nights`, coût par tick), captures, documentation
   - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
