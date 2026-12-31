@@ -2,6 +2,7 @@ entity-strata-cow = MOO COW
 entity-strata-sheep = FLOOF COW
 entity-strata-pig = OINKER
 entity-strata-zombie = BRAINZ GUY
+entity-strata-skeleton = SPOOKY BONEZ
 entity-strata-chicken = CLUCK CLUCK
 entity-strata-rabbit = HOPPER
 entity-strata-wolf = BIG BAD DOGGO

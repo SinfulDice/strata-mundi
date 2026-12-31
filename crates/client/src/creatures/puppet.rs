@@ -10,6 +10,8 @@ use strata_protocol::{EntityAction, NetEntity};
 
 /// Seconds a hurt creature stays red.
 const FLASH: f64 = 0.35;
+/// Seconds a bow stays drawn at most, if it never shoots.
+const DRAWN: f64 = 3.0;
 /// Seconds a dead creature lies there once it has fallen.
 const LYING: f64 = 0.5;
 /// Longest time caught up at once, in seconds: a creature long out of view starts again
@@ -38,6 +40,8 @@ pub struct Puppet {
     phase: f64,
     slot: i64,
     flash: f64,
+    /// Seconds a bow stays drawn, at most: until it shoots.
+    drawing: f64,
     /// Seconds before a dying creature disappears.
     remaining: Option<f64>,
 }
@@ -88,6 +92,7 @@ impl Puppet {
             phase: f64::from(seed.wrapping_mul(0x9E37_79B9)) / f64::from(u32::MAX),
             slot: i64::MIN,
             flash: 0.0,
+            drawing: 0.0,
             remaining: None,
         }
     }
@@ -144,7 +149,11 @@ impl Puppet {
     pub fn act(&mut self, action: EntityAction, rig: &Rig, yaw: f32) {
         // What came before is played first, so that the action starts now.
         self.catch_up(rig, yaw);
+        if matches!(action, EntityAction::Attack | EntityAction::Die) {
+            self.drawing = 0.0;
+        }
         match action {
+            EntityAction::Draw => self.drawing = DRAWN,
             EntityAction::Attack if self.still => {}
             EntityAction::Attack => self.state.attack(),
             EntityAction::Hurt => {
@@ -196,6 +205,7 @@ impl Puppet {
         self.climbed += moved.y;
         self.pending += seconds;
         self.flash = (self.flash - seconds).max(0.0);
+        self.drawing = (self.drawing - seconds).max(0.0);
         if let Some(gaze) = &mut self.gaze {
             gaze.elapsed += seconds;
         }
@@ -242,7 +252,7 @@ impl Puppet {
             sneaking: self.posing.sneaking,
             working: self.posing.working,
             consuming: self.posing.consuming,
-            drawing: self.posing.drawing,
+            drawing: self.posing.drawing || self.drawing > 0.0,
             dead: false,
         };
         let input = AnimationInput {

@@ -1,0 +1,49 @@
+// Old bones and a leather belt; the gaps are dark.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#2a2622",
+        'n': "#4a4238",
+        's': "#8f866f",
+        'o': "#b8ac92",
+        'w': "#d6cdb4",
+        'y': "#a5884a",
+        'b': "#6b4a2c",
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (8, 8, 8), ramp: "old_bone", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.15),
+        Drawing(at: (8, 8), rows: [
+            ".",
+            ".",
+            ".kk..kk.",
+            ".kk..kk.",
+            "...kk...",
+            ".",
+            "kwkwkwkw",
+            ".nknknk.",
+        ]),
+        Cube(uv: (32, 0), size: (8, 12, 4), ramp: "old_bone", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.15),
+        Drawing(at: (32, 4), rows: [
+            "ooooooowwoooooooooowwooo",
+            "kkkkkkkwokkkkkkkkkkwokkk",
+            "ooooooowwoooooooooowwooo",
+            "kkkkkkkwokkkkkkkkkkwokkk",
+            "ooooooowwoooooooooowwooo",
+            "kkkkkkkwokkkkkkkkkkwokkk",
+            "ooooooowwoooooooooowwooo",
+            "kkkkkkkwokkkkkkkkkkwokkk",
+            "kkkknkkwoknkkkkkkkkwokkk",
+            "bbbbbbbyybbbbbbbbbbbbbbb",
+            "oowoowwoowwoowooowwoowwo",
+            "skksskkookksskksskkookks",
+        ]),
+        // Limbs: a joint at each end and in the middle.
+        Cube(uv: (0, 16), size: (2, 12, 2), ramp: "old_bone", pattern: Noise(cells: (4, 4), octaves: 2)),
+        Drawing(at: (0, 23), rows: ["ssssssss", "nononono"]),
+        Cube(uv: (8, 16), size: (2, 12, 2), ramp: "old_bone", pattern: Noise(cells: (4, 4), octaves: 2)),
+        Drawing(at: (8, 23), rows: ["ssssssss", "nononono"]),
+        // The bow and its string.
+        Fill(at: (24, 16), size: (14, 7), ramp: "stick", pattern: Noise(cells: (4, 4), octaves: 1)),
+        Fill(at: (24, 24), size: (14, 4), ramp: "stick", pattern: Noise(cells: (4, 4), octaves: 1)),
+    ],
+)

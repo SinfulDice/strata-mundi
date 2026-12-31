@@ -132,6 +132,7 @@
     "sardine": ["#7c8c98", "#a0b0ba", "#c2ced6", "#e2eaee"],
     "sardine_back": ["#1e3a56", "#2c5276", "#416c94", "#5f8ab0"],
     "roast": ["#3a1c0e", "#643218", "#8a4a24", "#ac6836"],
+    "old_bone": ["#9b9079", "#b3a88e", "#c9bfa5", "#ddd4bd"],
     "bone": ["#b8ac92", "#e6dfca"],
     "milk": ["#dcd8ca", "#f7f5ec"],
     "heart": ["#7c1430", "#c92a4c", "#ee5a72", "#ffb0b8"],

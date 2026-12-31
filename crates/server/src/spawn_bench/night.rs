@@ -1,5 +1,6 @@
 //! A whole night of survival played by a very simple player, to balance how many monsters
-//! come: it stands where it is, and strikes who is within reach or does nothing.
+//! come: it stands where it is, and strikes who is within reach or does nothing. Away from
+//! home, it goes to who shoots at it.
 
 use super::Wilds;
 use crate::ecs::Entity;
@@ -10,6 +11,7 @@ use strata_core::coords::BlockPos;
 use strata_core::dimension::DimensionId;
 use strata_core::inventory::{ARMOR, ItemStack};
 use strata_core::mind::in_cone;
+use strata_core::physics::MoveInput;
 use strata_core::rng::Rng;
 use strata_core::sky::{DayCycle, Moment};
 use strata_core::survival::engine;
@@ -48,6 +50,8 @@ const GLANCE: u64 = 40;
 const MEAL: (f32, f32) = (18.0, 20.0);
 /// Lived before the night, unhurt.
 const DAY: u64 = 7200;
+/// Ticks it goes after a monster out of reach once hurt.
+const ANGER: u64 = 100;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lodging {
@@ -104,6 +108,8 @@ struct Hands {
     /// The tick of the next blow.
     ready: u64,
     health: f32,
+    /// Until this tick, it goes after who it can not reach.
+    angry: u64,
     luck: Rng,
 }
 
@@ -147,12 +153,13 @@ impl Wilds {
             target: None,
             ready: 0,
             health: 0.0,
+            angry: 0,
             luck: Rng::new(start),
         };
         for time in start..end {
             self.game.set_daylight(cycle.daylight(time as f64));
             if scene.fights {
-                self.fight(&mut hands);
+                self.fight(&mut hands, scene.lodging == Lodging::Wild);
                 self.eat();
             }
             let near = self.monsters_near();
@@ -250,7 +257,7 @@ impl Wilds {
 
     /// Strikes the nearest monster it has noticed, as someone neither quick nor sure: it
     /// takes a moment to turn to another, and misses now and then.
-    fn fight(&mut self, hands: &mut Hands) {
+    fn fight(&mut self, hands: &mut Hands, roams: bool) {
         let Some(eyes) = self.game.player_body().map(|body| body.eyes()) else {
             return;
         };
@@ -258,6 +265,9 @@ impl Wilds {
         let health = (self.game.ecs.healths.get(self.game.player)).map_or(0.0, |h| h.current);
         let struck = health < hands.health;
         hands.health = health;
+        if struck {
+            hands.angry = tick + ANGER;
+        }
         let away = |entity: Entity| {
             let body = self.game.ecs.bodies.get(entity)?;
             let to = body.position + DVec3::Y - eyes;
@@ -266,7 +276,7 @@ impl Wilds {
         };
         let monsters = self.game.ecs.mobs.iter();
         let nearest = monsters
-            .filter(|(_, mob)| mob.kind == self.monster)
+            .filter(|(_, mob)| self.is_monster(mob))
             .filter_map(|(entity, _)| away(entity))
             .min_by(|a, b| a.0.length().total_cmp(&b.0.length()));
         let Some((to, entity)) = nearest else {
@@ -282,7 +292,11 @@ impl Wilds {
             hands.ready = hands.ready.max(tick + REACTION);
         }
         let pitch = (to.y / to.length().max(0.1)).asin() as f32;
-        self.game.set_look([to.x.atan2(-to.z) as f32, pitch]);
+        let look = [to.x.atan2(-to.z) as f32, pitch];
+        self.game.set_look(look);
+        if roams && to.length() > ARM && tick < hands.angry {
+            self.go_on(look);
+        }
         if tick < hands.ready || to.length() > ARM {
             return;
         }
@@ -290,6 +304,20 @@ impl Wilds {
         if hands.luck.unit() >= MISSED {
             self.game.attack_entity(&self.loader, entity.net());
         }
+    }
+
+    /// Ahead, over what stops it.
+    fn go_on(&mut self, look: [f32; 2]) {
+        let slow =
+            (self.game.player_body()).is_some_and(|body| body.velocity.with_y(0.0).length() < 1.0);
+        let input = MoveInput {
+            wish: [0.0, 1.0],
+            yaw: look[0],
+            pitch: look[1],
+            jump: slow,
+            ..MoveInput::default()
+        };
+        self.game.queue_input(self.game.tick as u32, input);
     }
 
     fn eat(&mut self) {

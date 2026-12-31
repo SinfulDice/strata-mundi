@@ -605,6 +605,7 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 
 - **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
 - **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
+- **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3 s, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 3 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
 
 | Bruit | Portée (blocs) | Bruit | Portée (blocs) |
 |---|---|---|---|
@@ -778,6 +779,28 @@ Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend
 | nature, DS | 100 % | se défend | oui | 45/48 (83 à 98 %) | 9,5 min | 11 | 2 | 8 | 10 | 3 |
 
 À retenir : avec épée et armure, une nuit dans la nature se survit près de neuf fois sur dix ; sans armure, une fois sur trois. Rester immobile dehors est mortel. Un camp éclairé et meublé suffit presque toujours, même sans mur ; dans une maison fermée, rien n'arrive. L'option à 200 % ne change presque rien à la survie : à revoir en jeu.
+
+**Avec les squelettes** (D227, 24 mondes, joueur simulé qui va vers les archers dans la nature) ; nuits survécues sans, puis avec eux :
+
+| Lieu | `wild_danger` | Joueur | Armure de fer | Sans | Avec |
+|---|---|---|---|---|---|
+| nature | 100 % | immobile | oui | 0/24 | 4/24 |
+| nature | 100 % | se défend | non | 10/24 | 11/24 |
+| nature | 100 % | se défend | oui | 18/24 | 16/24 |
+| camp | 100 % | immobile | oui | 22/24 | 19/24 |
+| camp | 100 % | se défend | non | 24/24 | 22/24 |
+| camp | 100 % | se défend | oui | 24/24 | 24/24 |
+| maison | 100 % | immobile | oui | 24/24 | 24/24 |
+| maison | 100 % | se défend | non | 24/24 | 24/24 |
+| maison | 100 % | se défend | oui | 24/24 | 24/24 |
+| nature | 0 % | immobile | oui | 5/24 | 6/24 |
+| nature | 0 % | se défend | non | 20/24 | 19/24 |
+| nature | 0 % | se défend | oui | 21/24 | 23/24 |
+| nature | 200 % | immobile | oui | 0/24 | 1/24 |
+| nature | 200 % | se défend | non | 6/24 | 4/24 |
+| nature | 200 % | se défend | oui | 21/24 | 14/24 |
+
+Aucun écart ne sort du hasard (un écart de 5 nuits ne prouve rien) ; le plus grand est à 200 % en armure, 21 puis 14. Le camp et la maison restent des refuges.
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 

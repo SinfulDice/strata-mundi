@@ -1,0 +1,26 @@
+// An archer: weaker than the zombie, but it hurts from afar.
+Entity(
+    rig: "strata:skeleton",
+    mind: "strata:skeleton",
+    loot: "strata:skeleton",
+    size: (0.6, 1.95),
+    signs: {
+        Murmur: (sound: Some("strata:bone_rattle")),
+        Draw: (sound: Some("strata:bow_draw")),
+        Attack: (sound: Some("strata:bow_shot")),
+        Hurt: (sound: Some("strata:bone_crack")),
+        Die: (sound: Some("strata:bone_crack")),
+    },
+    mob: Some(Mob(
+        health: 16,
+        eyes: 1.7,
+        walk: 2.0,
+        run: 3.6,
+        swim: 3.0,
+        breathes: Anything,
+        floats: false,
+        xp: (5, 5),
+        hostile: true,
+        path: (water: 4, danger: 6),
+    )),
+)

@@ -56,6 +56,10 @@ pub struct Shot {
     /// How far off it may go, in degrees.
     #[serde(default)]
     pub spread: f32,
+    /// Share of the way they move it reckons with, drawn at each shot: 1 aims right where
+    /// they will be if they go on.
+    #[serde(default = "all")]
+    pub lead: (f32, f32),
     pub range: (f64, f64),
     pub every: f32,
     #[serde(default)]
@@ -64,6 +68,10 @@ pub struct Shot {
 
 fn one() -> f32 {
     1.0
+}
+
+fn all() -> (f32, f32) {
+    (1.0, 1.0)
 }
 
 fn is_harm(damage: f32) -> bool {
@@ -107,6 +115,9 @@ impl Shot {
         is_harm(self.damage)
             && (1.0..=100.0).contains(&self.speed)
             && (0.0..=90.0).contains(&self.spread)
+            && 0.0 <= self.lead.0
+            && self.lead.0 <= self.lead.1
+            && self.lead.1 <= 3.0
             && is_range(self.range)
             && is_pace(self.every, self.windup)
     }

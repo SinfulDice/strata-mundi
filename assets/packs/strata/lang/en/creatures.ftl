@@ -2,6 +2,7 @@ entity-strata-cow = Cow
 entity-strata-sheep = Sheep
 entity-strata-pig = Pig
 entity-strata-zombie = Zombie
+entity-strata-skeleton = Skeleton
 entity-strata-chicken = Chicken
 entity-strata-rabbit = Rabbit
 entity-strata-wolf = Wolf

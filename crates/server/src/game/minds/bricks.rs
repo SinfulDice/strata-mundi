@@ -189,7 +189,7 @@ impl Game {
             }
             Brick::Shoot(shot) => {
                 let quarry = self.quarry(me, mind, thoughts, &shot.whom).copied();
-                self.shoot_with(me, (thoughts, plan), quarry, shot);
+                self.shoot_with(me, (thoughts, plan), quarry, shot, loader);
                 false
             }
         }

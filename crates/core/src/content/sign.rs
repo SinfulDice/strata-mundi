@@ -14,6 +14,8 @@ use std::path::Path;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum EntityAction {
     Attack,
+    /// It draws its bow; its `Attack` is the shot.
+    Draw,
     Hurt,
     /// Dead: the client shows its end, then forgets it. `EntityRemoved` may follow at
     /// once, without cutting it short.

@@ -9,7 +9,7 @@ pub use farm::Harvest;
 pub use night::{Gear, Lodging, Outcome, Scene};
 pub use team::Cost;
 
-use crate::ecs::Entity;
+use crate::ecs::{Entity, Mob};
 use crate::game::Game;
 use crate::generation::GenerationWorkers;
 use crate::loader::{ColumnLoader, Viewer};
@@ -19,7 +19,7 @@ use glam::DVec3;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
-use strata_core::content::{Content, EntityTypeId};
+use strata_core::content::Content;
 use strata_core::dimension::DimensionId;
 use strata_core::pack::PackSet;
 use strata_core::physics::Body;
@@ -30,7 +30,6 @@ use strata_worldgen::{Generator, Seed, WorldgenContent};
 pub struct Wilds {
     game: Game,
     loader: ColumnLoader,
-    monster: EntityTypeId,
 }
 
 /// Monsters around, and those under the open sky: the others are in caves or shelters.
@@ -89,12 +88,7 @@ impl Wilds {
             };
             std::thread::sleep(Duration::from_millis(5));
         }
-        let monster = content.entities.key(&"strata:zombie".parse().ok()?)?;
-        let mut wilds = Self {
-            game,
-            loader,
-            monster,
-        };
+        let mut wilds = Self { game, loader };
         // The land settles, the player has arrived.
         (0..200).for_each(|_| wilds.live());
         Some(wilds)
@@ -130,7 +124,7 @@ impl Wilds {
         const HELD: f64 = 4.0;
         let start = self.game.ecs.mobs.iter();
         let mut watched: Vec<(Entity, DVec3, u32, u32)> = start
-            .filter(|(_, mob)| mob.kind == self.monster)
+            .filter(|(_, mob)| self.is_monster(mob))
             .filter_map(|(entity, _)| Some((entity, self.place(entity)?, 0, 0)))
             .collect();
         for _ in 0..ticks {
@@ -154,6 +148,10 @@ impl Wilds {
         longest
     }
 
+    fn is_monster(&self, mob: &Mob) -> bool {
+        (self.game.rules.mob(mob.kind)).is_some_and(|def| def.hostile)
+    }
+
     fn place(&self, entity: Entity) -> Option<DVec3> {
         self.game.ecs.bodies.get(entity).map(|body| body.position)
     }
@@ -162,7 +160,7 @@ impl Wilds {
     pub fn clear(&mut self) {
         let monsters = self.game.ecs.mobs.iter();
         let monsters: Vec<Entity> = monsters
-            .filter(|(_, mob)| mob.kind == self.monster)
+            .filter(|(_, mob)| self.is_monster(mob))
             .map(|(entity, _)| entity)
             .collect();
         for entity in monsters {
@@ -188,7 +186,7 @@ impl Wilds {
             animals: 0,
         };
         for (entity, mob) in self.game.ecs.mobs.iter() {
-            if mob.kind != self.monster {
+            if !self.is_monster(mob) {
                 census.animals += 1;
                 continue;
             }

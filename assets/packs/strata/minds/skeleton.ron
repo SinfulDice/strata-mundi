@@ -1,0 +1,31 @@
+// Keeps its distance and shoots who it sees: its aim follows them more or less well, so
+// that changing pace saves from an arrow. The sun chases it to the shade, whoever it
+// fights.
+Mind(
+    groups: ["strata:undead"],
+    senses: (sight: 24, cone: 140, dark: 0.7, hearing: 0.8, memory: 8),
+    enemies: [Player],
+    grudge: 20,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "shade": (does: Shelter(range: 24, run: true), weight: 88, when: [Day]),
+        "shoot": (
+            does: Shoot((
+                whom: [Enemies, Offender],
+                projectile: "strata:arrow",
+                damage: 2,
+                speed: 24,
+                spread: 3,
+                lead: (0.2, 1.1),
+                range: (2, 14),
+                every: 3,
+                windup: 1.0,
+            )),
+            weight: 60,
+        ),
+        "retreat": (does: KeepAway(whom: [Enemies, Offender], least: 6, most: 12), weight: 75),
+        "hunt": (does: Hunt(whom: [Enemies, Offender], search: 5), weight: 60),
+        "roam": (does: Wander(range: 8, home: 24), weight: 20, pause: (3, 8)),
+        "rest": (does: Rest(lasts: (3, 8)), weight: 10),
+    },
+)

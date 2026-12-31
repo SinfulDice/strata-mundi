@@ -2,6 +2,7 @@ entity-strata-cow = Vache
 entity-strata-sheep = Mouton
 entity-strata-pig = Cochon
 entity-strata-zombie = Zombie
+entity-strata-skeleton = Squelette
 entity-strata-chicken = Poule
 entity-strata-rabbit = Lapin
 entity-strata-wolf = Loup

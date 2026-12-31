@@ -84,7 +84,7 @@ impl Wilds {
     pub(super) fn monsters_near(&self) -> Vec<Entity> {
         let player = self.place(self.game.player).unwrap_or_default();
         (self.game.ecs.mobs.iter())
-            .filter(|(_, mob)| mob.kind == self.monster)
+            .filter(|(_, mob)| self.is_monster(mob))
             .map(|(entity, _)| entity)
             .filter(|&entity| (self.place(entity)).is_some_and(|at| at.distance(player) < NEAR))
             .collect()

@@ -1,0 +1,21 @@
+## Principe
+
+Chaque monstre a sa façon de se battre et de se laisser battre. Où et quand ils apparaissent : voir [Apparition des créatures](spawning.md).
+
+## Zombie
+
+Lent et têtu : on lui échappe en marchant. Il voit, il **entend**, et cherche un moment là où il a perdu sa proie. Il lève le bras juste avant de frapper : reculer à ce moment évite le coup.
+
+## Squelette
+
+Un archer. Il tire jusqu'à quatorze blocs et **recule** quand on approche, moins vite qu'on ne court. Il bande son arc une seconde, ce qui se voit et s'entend.
+
+- **Bouger** : il vise un peu à côté de qui change de sens. Rester immobile est la pire idée.
+- **Se couvrir** : ses flèches ne traversent ni les murs ni les vitres, et il ne tire pas à travers.
+- **Le jour**, il court à l'ombre, même en plein combat.
+
+Il laisse parfois des flèches et une plume.
+
+## Découverte en jeu
+
+Les gestes et les bruits préviennent : le bras levé du zombie, l'arc qui se tend. Les flèches des monstres ne se ramassent pas.

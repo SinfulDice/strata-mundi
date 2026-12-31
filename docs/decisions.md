@@ -1973,3 +1973,13 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **256 projectiles au plus** : au-delà, la plus ancienne plantée tombe pour laisser place.
 - **Pas de tir ami** : les flèches du joueur passent à côté de ses familiers et de sa monture.
 - **Correction au passage** : un objet jeté partait en miroir du regard (est et ouest, haut et bas inversés). Jet et tir utilisent maintenant la même direction (`Game::look_direction`), avec un test pour chacun.
+
+## D227 — Le squelette archer (v0.4, jalon 8a)
+
+- **Esprit du pack** : `Shoot` et `KeepAway` ensemble, puis `Hunt` quand il ne voit plus personne. Il recule sous 6 blocs et tire jusqu'à 14.
+- **Visée imparfaite** : `lead: (0.2, 1.1)` dit quelle part du déplacement de la cible il prévoit, tirée à chaque flèche, et `spread` l'écart. Mesuré en test : 17 coups sur 23 contre un joueur immobile, 1 contre un joueur qui change de sens toutes les demi-secondes.
+- **Il ne tire pas à travers ce qui arrête un corps** (mur, vitre, barrière), au début du geste comme au tir.
+- **Le geste se voit et s'entend** : signe `Draw` une seconde avant le tir, `Attack` au tir.
+- **Son arc est dans son modèle**, pas un objet tenu : un modèle et une texture de 64×32, comme le zombie.
+- **Fréquence** : environ un monstre sur cinq (poids 3 contre 10, seul), dans la même limite, donc pas plus de monstres au total. Un premier réglage (poids 5, par deux, 3 dégâts, 16 blocs) faisait passer les nuits survécues en armure de 21 à 10 sur 24 : dégâts à 2, portée à 14, un tir toutes les 3 s.
+- **Le joueur simulé** (`--example nights`) ne connaissait que le zombie et restait planté devant les archers. Il frappe désormais tout monstre hostile et, dans la nature, avance vers qui le blesse de loin. Les nuits simulées ne se comparent donc plus à celles d'avant D227.

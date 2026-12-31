@@ -235,5 +235,6 @@ wiki-station-banner-loom = Banner patterns and the colour of equipment, with dye
 wiki-mechanic-colours = Colours: dyes, dyed blocks, banners, paintings
 wiki-mechanic-appearance = Appearance: editor, PNG pictures, template to paint
 wiki-mechanic-spawning = Creatures appearing
+wiki-mechanic-monsters = Monsters
 wiki-mechanic-raising-animals = Raising animals: feeding, breeding, shearing, milking
 wiki-mechanic-companions = Companions: orders, whistle, rest

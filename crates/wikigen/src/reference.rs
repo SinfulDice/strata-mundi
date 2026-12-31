@@ -10,7 +10,7 @@ use strata_client::settings::{GraphicsSettings, Preset};
 use strata_protocol::commands::{COMMANDS, CommandSpec, Runs};
 
 /// Mechanics pages, by text key (`mechanics/<name>`).
-const MECHANICS: [&str; 34] = [
+const MECHANICS: [&str; 35] = [
     "world-generation",
     "fluids",
     "fire",
@@ -43,6 +43,7 @@ const MECHANICS: [&str; 34] = [
     "colours",
     "appearance",
     "spawning",
+    "monsters",
     "raising-animals",
     "companions",
 ];

@@ -18,6 +18,8 @@ Left far behind, they vanish. In the morning, those still in the open leave litt
 
 Nothing appears while you arrive in the world or sleep, nor close to where you first wake up.
 
+See also [Monsters](monsters.md).
+
 ## Settings
 
 When creating the world, you can turn off **monsters** or all **creatures appearing**. The **Monsters** button also sets how dangerous the wild is: the same all over, dangerous nights or terrible nights (`/gamerule wild_danger`, 0 to 200%). `/gamerule` changes all this later. In the graphics options, **Most creatures** limits how many there are, for modest machines.

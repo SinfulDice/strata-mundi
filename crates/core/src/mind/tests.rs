@@ -49,7 +49,7 @@ fn a_pack_adds_changes_and_takes_away_behaviors() {
         },
         remove: ["flee"],
     )"#;
-    let wolf = r#"Mind(prey: [Species("strata:cow"), Group("strata:undead")], behaviors: {
+    let wolf = r#"Mind(prey: [Species("strata:cow"), Group("strata:nobody")], behaviors: {
         "hunt": (does: Hunt(whom: [Prey], search: 3), weight: 5),
     })"#;
     let (content, errors) = packed(

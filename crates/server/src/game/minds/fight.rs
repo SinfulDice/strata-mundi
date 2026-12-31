@@ -80,7 +80,19 @@ impl Game {
         me: &Me,
         (thoughts, plan): (&mut Thoughts, &mut Plan),
         quarry: Option<Known>,
+        pace: (f32, f32),
+    ) -> Option<Entity> {
+        self.moves(me, (thoughts, plan), quarry, pace, EntityAction::Attack)
+    }
+
+    /// A move that begins by showing `first`.
+    fn moves(
+        &mut self,
+        me: &Me,
+        (thoughts, plan): (&mut Thoughts, &mut Plan),
+        quarry: Option<Known>,
         (every, windup): (f32, f32),
+        first: EntityAction,
     ) -> Option<Entity> {
         let now = self.tick;
         if let Some((lands, target)) = plan.swing {
@@ -92,7 +104,7 @@ impl Game {
         }
         let quarry = quarry.filter(|_| now >= thoughts.next_blow)?;
         thoughts.next_blow = now + ticks(every);
-        self.mob_acted(me.entity, EntityAction::Attack);
+        self.mob_acted(me.entity, first);
         if windup > 0.0 {
             plan.swing = Some((now + ticks(windup), quarry.entity));
             return None;
@@ -106,15 +118,22 @@ impl Game {
         (thoughts, plan): (&mut Thoughts, &mut Plan),
         quarry: Option<Known>,
         shot: &Shot,
+        loader: &ColumnLoader,
     ) {
         let away = |known: &Known| me.away_from(known.at);
         let quarry = quarry
-            .filter(|known| known.visible && (shot.range.0..=shot.range.1).contains(&away(known)));
-        let Some(target) = self.swings(me, (thoughts, plan), quarry, (shot.every, shot.windup))
-        else {
+            .filter(|known| known.visible && (shot.range.0..=shot.range.1).contains(&away(known)))
+            .filter(|known| self.nothing_stops(me, known.entity, loader));
+        let pace = (shot.every, shot.windup);
+        let first = match shot.windup > 0.0 {
+            true => EntityAction::Draw,
+            false => EntityAction::Attack,
+        };
+        let Some(target) = self.moves(me, (thoughts, plan), quarry, pace, first) else {
             return;
         };
-        let known = thoughts.of(target).copied().filter(|known| known.visible);
+        let known = (thoughts.of(target).copied())
+            .filter(|known| known.visible && self.nothing_stops(me, target, loader));
         let kind = self.rules.entities.key(&shot.projectile);
         let def = kind.and_then(|kind| self.rules.entity(kind)?.projectile.clone());
         let (Some(known), Some(kind), Some(def)) = (known, kind, def) else {
@@ -130,12 +149,16 @@ impl Game {
             true => known.moves.with_y(0.0),
             false => known.moves,
         };
+        let mut chance = self.chance(me.entity, 6);
+        let moves = moves * f64::from(chance.range(shot.lead));
         let Some(straight) = def.aimed(from, middle, moves, shot.speed) else {
             return;
         };
-        let mut chance = self.chance(me.entity, 6);
         let mut off = || f64::from(chance.signed() * shot.spread.to_radians());
         let aside = DVec3::new(off(), off(), off()) * shot.speed;
+        if first == EntityAction::Draw {
+            self.mob_acted(me.entity, EntityAction::Attack);
+        }
         self.launch(Launch {
             kind,
             by: me.entity,
@@ -187,3 +210,8 @@ pub(in crate::game) struct Blow<'a> {
     pub damage: f32,
     pub push: f32,
 }
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+#[path = "archer_tests.rs"]
+mod tests;

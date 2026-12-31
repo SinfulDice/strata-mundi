@@ -64,7 +64,7 @@ impl Wilds {
     fn harvest(&mut self, low: IVec3) -> usize {
         let (low, high) = (low.as_dvec3(), (low + ROOM).as_dvec3());
         let monsters = self.game.ecs.mobs.iter();
-        let monsters = monsters.filter(|(_, mob)| mob.kind == self.monster);
+        let monsters = monsters.filter(|(_, mob)| self.is_monster(mob));
         let inside: Vec<Entity> = monsters
             .map(|(entity, _)| entity)
             .filter(|&entity| {

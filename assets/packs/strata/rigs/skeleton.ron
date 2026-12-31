@@ -1,0 +1,41 @@
+// Thin limbs; the bow is part of the right hand, its string towards the shoulder once the
+// arm is raised.
+Rig(
+    skin: "strata:skeleton",
+    texture_size: (64, 32),
+    animation: "strata:archer",
+    bones: [
+        (name: "root", pivot: (0, 0, 2), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 12, 0), roles: ["body"], cubes: [
+            (from: (-4, 12, -2), size: (8, 12, 4), uv: (32, 0)),
+        ]),
+        (name: "head", parent: "body", pivot: (0, 24, 0), roles: ["head"], cubes: [
+            (from: (-4, 24, -4), size: (8, 8, 8), uv: (0, 0)),
+        ]),
+        (name: "right_arm", parent: "body", pivot: (5, 23, 0), roles: ["arm", "main_arm"], phase: 0.5, cubes: [
+            (from: (4, 12, -1), size: (2, 12, 2), uv: (0, 16)),
+            (from: (4.5, 10.5, -3), size: (1, 1, 6), uv: (24, 16)),
+            (from: (4.5, 11.5, -6), size: (1, 1, 3), uv: (24, 24)),
+            (from: (4.5, 11.5, 3), size: (1, 1, 3), uv: (24, 24)),
+            (from: (4.5, 12.5, -8), size: (1, 1, 2), uv: (32, 24)),
+            (from: (4.5, 12.5, 6), size: (1, 1, 2), uv: (32, 24)),
+            (from: (4.5, 13, -8), size: (1, 1, 16), uv: (0, 0), inflate: -0.35),
+        ]),
+        (name: "left_arm", parent: "body", pivot: (-5, 23, 0), roles: ["arm", "off_arm"], mirror: true, cubes: [
+            (from: (-6, 12, -1), size: (2, 12, 2), uv: (8, 16), mirror: true),
+        ]),
+        (name: "right_leg", parent: "root", pivot: (2, 12, 0), roles: ["leg"], cubes: [
+            (from: (1, 0, -1), size: (2, 12, 2), uv: (0, 16)),
+        ]),
+        (name: "left_leg", parent: "root", pivot: (-2, 12, 0), roles: ["leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-3, 0, -1), size: (2, 12, 2), uv: (8, 16), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: MainHand, bone: "right_arm", at: (5, 13, 0)),
+        (point: OffHand, bone: "left_arm", at: (-5, 13, 0)),
+        (point: Head, bone: "head", at: (0, 32, 0)),
+        (point: Chest, bone: "body", at: (0, 18, -2)),
+        (point: Back, bone: "body", at: (0, 22, 2)),
+    ],
+)

@@ -114,6 +114,8 @@ MindChange(
 )
 ```
 
+**Un archer** : `Shoot` (qui il vise, `projectile`, `spread` l'écart, `lead` la part du déplacement de la cible qu'il prévoit) avec `KeepAway`, dont le poids doit dépasser nettement celui du tir. Exemple : `minds/skeleton.ron`. Le signe `Draw` montre l'arc bandé, `Attack` le tir.
+
 **Une brique** : une variante de `Brick` et ses limites (`core/src/mind/brick.rs`), puis dans `server/src/game/minds/mod.rs` quand elle a un sens (`makes_sense`) et ce qu'elle fait (`perform`). Le compilateur montre les endroits oubliés.
 
 | Brique | Ce qu'elle fait |
