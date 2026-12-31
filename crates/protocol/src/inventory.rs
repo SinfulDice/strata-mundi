@@ -3,6 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 use strata_core::book::MAX_PAGES;
+use strata_core::companion_gear::Deed;
 use strata_core::content::{BlockId, EntityTypeId, EquipSlot, ItemId, RecipeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{Area, Click, Container, ItemStack, SlotRef, SortOrder};
@@ -152,13 +153,22 @@ pub struct OpenedContainer {
     pub mount: Option<MountSheet>,
 }
 
-/// What the player knows of a mount: speed in blocks per second, jump in blocks, health.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+/// What the player knows of a mount or a companion: speed in blocks per second, jump in blocks, health.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MountSheet {
     pub kind: EntityTypeId,
     pub speed: Option<f32>,
     pub jump: Option<f32>,
     pub health: Option<f32>,
+    /// For one that is not ridden.
+    pub companion: Option<CompanionSheet>,
+}
+
+/// What a companion is worth with what it wears; nothing for what is not known yet.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CompanionSheet {
+    pub protection: Option<u16>,
+    pub deeds: Vec<(Deed, Option<f32>)>,
 }
 
 /// A bag's tank as its screen shows it.

@@ -9,6 +9,7 @@ pub mod camp;
 pub mod chunk;
 pub mod cinematic;
 pub mod companion;
+pub mod companion_gear;
 pub mod content;
 pub mod cooking;
 pub mod coords;

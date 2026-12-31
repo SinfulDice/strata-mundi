@@ -1,0 +1,2 @@
+// Health of a creature. From what it wears (`harnesses/`, and their upgrades).
+ItemStat(min: -100.0, max: 1000.0)

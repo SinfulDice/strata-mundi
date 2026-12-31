@@ -1,0 +1,2 @@
+// Light of a creature that glows, 15 at most in all. From what it wears (`harnesses/`, and their upgrades).
+ItemStat(min: -15.0, max: 15.0)

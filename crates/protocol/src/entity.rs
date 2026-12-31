@@ -67,6 +67,8 @@ pub struct Looks {
     pub hide: Option<u8>,
     /// What it wears, by place.
     pub harness: [Option<ItemId>; MountDef::PLACES],
+    /// Light it gives beyond that of its species, if that glows.
+    pub brighter: u8,
 }
 
 /// The leash it is on, and what holds the other end.

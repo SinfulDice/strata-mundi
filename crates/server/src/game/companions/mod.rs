@@ -14,11 +14,13 @@ pub use away::{Absence, Away};
 
 use super::Game;
 use crate::clock::TICKS_PER_SECOND;
-use crate::ecs::Entity;
+use crate::ecs::{Entity, Rearing};
+use crate::game::mobs::known_deed;
 use crate::loader::ColumnLoader;
 use foes::Foe;
 use orders::Stall;
 use strata_core::companion::{CompanionDef, Order};
+use strata_core::companion_gear::Deed;
 use strata_protocol::commands::Feedback;
 use strata_protocol::{CompanionsView, ServerMessage};
 
@@ -67,8 +69,12 @@ impl Game {
         self.companions.rest = rest;
     }
 
-    fn companion_def(&self, entity: Entity) -> Option<CompanionDef> {
-        self.livestock_of(entity)?.taming.as_ref()?.companion
+    fn companion_def(&self, entity: Entity) -> Option<&CompanionDef> {
+        self.livestock_of(entity)?
+            .taming
+            .as_ref()?
+            .companion
+            .as_ref()
     }
 
     /// Of a species that goes along with its owner, and has one; maybe too young for more.
@@ -110,12 +116,22 @@ impl Game {
         if self.tick.is_multiple_of(WATCH) {
             self.watch_foes(loader);
             self.end_attacks();
+            self.watch_companions();
             self.report_companions();
         }
         if self.tick % SECOND == 5 {
             self.keep_to_limit();
             self.rest_away();
             self.bring_back(loader);
+        }
+    }
+
+    /// Seen running, or shining, beside its owner.
+    fn watch_companions(&mut self) {
+        for one in self.active_ones() {
+            let runs = (self.ecs.trips.get(one)).is_some_and(|trip| trip.run);
+            let speed = if runs { Rearing::SPEED } else { 0 };
+            self.learn_of(one, speed | known_deed(Deed::Shines));
         }
     }
 
@@ -141,6 +157,9 @@ mod aid_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod away_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod gear_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod order_tests;

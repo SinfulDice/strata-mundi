@@ -1,0 +1,8 @@
+BenchRecipe(
+    bench: "strata:jeweller",
+    ingredients: [
+        (Item("strata:gold_ingot"), 3),
+        (Item("strata:leather"), 1),
+    ],
+    result: Result(item: "strata:gold_collar"),
+)

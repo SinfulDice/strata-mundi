@@ -4,7 +4,7 @@ Livestock(
     eats: [Tag("strata:ferret_treats")],
     young: Some((scale: (0.5, 0.7), grows: 1000, meal: 0.1)),
     breeding: Some((ready: 30, rests: 480, within: 10, most: 12, around: 24, xp: (1, 7))),
-    taming: Some((eats: [Tag("strata:ferret_treats")], meals: (2, 4), rig: Some("strata:ferret_collar"), sits: true, heals: 3, companion: Some((role: Helper)))),
+    taming: Some((eats: [Tag("strata:ferret_treats")], meals: (2, 4), rig: Some("strata:ferret_collar"), sits: true, heals: 3, companion: Some((role: Helper, wears: ["strata:companion_armor", "strata:companion_collar", "strata:companion_harness"])))),
     leashable: true,
     hides: Some((
         odd: 0.1,

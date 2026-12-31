@@ -24,7 +24,6 @@ impl Content {
             ("tending-milks-line", self.those(milks, language)),
             ("tending-leads-line", self.those(leads, language)),
             ("tending-tames-line", self.those(tames, language)),
-            ("tending-harness-line", self.harnessed_by(item, language)),
         ]
         .into_iter()
         .filter(|(_, species)| !species.is_empty())
@@ -33,18 +32,6 @@ impl Content {
             self.translations.text_with(language, key, &args)
         })
         .collect()
-    }
-
-    /// The mounts that wear this item.
-    fn harnessed_by(&self, item: ItemId, language: &str) -> Vec<String> {
-        let place = self.harnesses.get(&item).map(|harness| &harness.place);
-        (self.entities.iter())
-            .filter(|(_, _, kind)| {
-                let mount = kind.mount.as_ref().zip(place);
-                mount.is_some_and(|(mount, place)| mount.places.contains(place))
-            })
-            .map(|(_, id, _)| (self.translations).text(language, &id.translation_key("entity")))
-            .collect()
     }
 
     fn those(&self, wanted: impl Fn(&Livestock) -> bool, language: &str) -> Vec<String> {

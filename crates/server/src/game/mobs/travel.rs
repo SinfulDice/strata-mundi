@@ -11,6 +11,7 @@ use crate::ecs::{Aim, Entity, MoveIntent, Travel, Trip};
 use crate::game::terrain::WorldTerrain;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use strata_core::companion_gear::CreatureStat;
 use strata_core::content::{MobDef, Movement};
 use strata_core::mind::Noise;
 use strata_core::path::{Follow, Goal, Walker};
@@ -123,7 +124,7 @@ impl Game {
             body,
             walker: Walker::new(def, body.stature)?,
             detail: mob.detail,
-            speed: speed(def, run),
+            speed: speed(def, run) * f64::from(mob.tack.bonus.on(CreatureStat::Speed, 1.0)),
         })
     }
 

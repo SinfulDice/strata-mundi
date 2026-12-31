@@ -256,7 +256,7 @@ fn every_companion_of_the_packs_has_the_mind_of_its_role() {
     let w = field();
     let mut seen = 0;
     for (kind, livestock) in &w.content.livestock {
-        let role = livestock.taming.as_ref().and_then(|t| t.companion);
+        let role = livestock.taming.as_ref().and_then(|t| t.companion.as_ref());
         let Some(role) = role.map(|companion| companion.role) else {
             continue;
         };

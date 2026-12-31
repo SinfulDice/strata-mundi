@@ -5,6 +5,7 @@ use super::keeping::column_of;
 use crate::ecs::{Entity, Mob, Shown};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use strata_core::companion_gear::CreatureStat;
 use strata_core::coords::SECTION_SIZE;
 use strata_core::physics::Body;
 use strata_protocol::{EntityState, Looks, ServerMessage};
@@ -86,6 +87,7 @@ fn looks_of(mob: &Mob) -> Looks {
         leash: mob.tether.map(|tether| tether.view()),
         hide: mob.rearing.hide,
         harness: mob.tack.looks(),
+        brighter: mob.tack.bonus.on(CreatureStat::Glow, 0.0) as u8,
     }
 }
 

@@ -4,5 +4,5 @@ Livestock(
     eats: [Tag("strata:fodder")],
     young: Some((rig: Some("strata:tortoise_hatchling"), scale: (0.4, 0.6), grows: 2400, meal: 0.1)),
     breeding: Some((ready: 30, rests: 1200, within: 10, most: 8, around: 24, xp: (1, 7))),
-    taming: Some((eats: [Tag("strata:fodder")], meals: (4, 8), rig: Some("strata:giant_tortoise_collar"), sits: true, heals: 6, companion: Some((role: Protector)))),
+    taming: Some((eats: [Tag("strata:fodder")], meals: (4, 8), rig: Some("strata:giant_tortoise_collar"), sits: true, heals: 6, companion: Some((role: Protector, wears: ["strata:companion_armor", "strata:companion_collar", "strata:companion_harness"])))),
 )

@@ -8,7 +8,7 @@ use crate::content::{Dyes, EntityType, EntityTypeId, Item, ItemId, Registry, Rig
 use crate::crafting::{Ingredient, IngredientDef, Names, RecipeShape, Recipes, ingredient};
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Ranked};
-use crate::physics::TICK;
+use crate::physics::{MountDef, TICK};
 use crate::rig::Rig;
 use crate::texture::RgbaImage;
 use serde::Deserialize;
@@ -207,10 +207,12 @@ fn mistake(def: &LivestockDef) -> Option<String> {
                 let (least, most) = taming.meals;
                 let heals = (0.0..=1000.0).contains(&taming.heals);
                 let told = taming.companion.is_none() || taming.sits;
-                least >= 1 && least <= most && !taming.eats.is_empty() && heals && told
+                let dressed = (taming.companion.as_ref())
+                    .is_none_or(|companion| companion.wears.len() <= MountDef::PLACES);
+                least >= 1 && least <= most && !taming.eats.is_empty() && heals && told && dressed
             }),
             "taming: what it `eats`, meals from the least to the most, 1 at least, heals \
-             0 or more, a companion that `sits`",
+             0 or more, a companion that `sits` and `wears` four pieces at most",
         ),
     ];
     let strain = [

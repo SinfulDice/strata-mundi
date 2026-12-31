@@ -125,6 +125,7 @@ strata:cobblestone;Pierre taillée;monde;0,9;1 strata:cobblestone
 strata:cobblestone_slab;Dalle de pierre taillée;fabrication;0,78;0,5 strata:cobblestone
 strata:cobblestone_stairs;Escalier de pierre taillée;fabrication;1,85;1,5 strata:cobblestone
 strata:cobblestone_wall;Muret de pierre taillée;fabrication;1,24;1 strata:cobblestone
+strata:companion_harness;Harnais de compagnon;station;60,71;4 strata:dirt + 16,75 strata:plant_fiber
 strata:compass;Boussole;fabrication;132,99;3,2 strata:copper_ore + 0,09 strata:iron_ore + 0,96 strata:jungle_log
 strata:compression_upgrade;Amélioration de compression;fabrication;214,78;0,8 strata:gold_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
 strata:cooked_beef;Bœuf grillé;aucune;;
@@ -194,6 +195,7 @@ strata:diamond_barrel;Tonneau cerclé de diamant;trousse d'amélioration;1160,09
 strata:diamond_blast_furnace;Haut fourneau en diamant;trousse d'amélioration;1351,3;12 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 8,8 strata:iron_ore + 4,73 strata:jungle_log + 3 strata:sand
 strata:diamond_block;Bloc de diamant;fabrication;1718,82;9 strata:diamond
 strata:diamond_chest;Coffre cerclé de diamant;trousse d'amélioration;1160,22;3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 5,32 strata:jungle_log + 3 strata:sand
+strata:diamond_companion_armor;Armure de compagnon en diamant;station;1166,6;6 strata:diamond + 1 strata:dirt + 1,17 strata:jungle_log + 4 strata:plant_fiber
 strata:diamond_furnace;Four en diamant;trousse d'amélioration;1158,23;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 3,07 strata:jungle_log + 3 strata:sand
 strata:diamond_furnace_kit;Kit de four en diamant;fabrication;586,31;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:diamond_horse_armor;Caparaçon de diamant;station;1943,69;10 strata:diamond + 2 strata:dirt + 1,17 strata:jungle_log + 8 strata:plant_fiber
@@ -252,6 +254,8 @@ strata:gold_barrel;Tonneau cerclé d'or;trousse d'amélioration;571,78;4 strata:
 strata:gold_blast_furnace;Haut fourneau en or;trousse d'amélioration;762,99;12 strata:cobblestone + 4 strata:gold_ore + 8,8 strata:iron_ore + 4,23 strata:jungle_log
 strata:gold_block;Bloc d'or;fabrication;617,5;7,2 strata:gold_ore + 2,1 strata:jungle_log
 strata:gold_chest;Coffre cerclé d'or;trousse d'amélioration;571,9;4 strata:gold_ore + 4,8 strata:iron_ore + 4,82 strata:jungle_log
+strata:gold_collar;Collier d'or;station;221,22;1 strata:dirt + 2,4 strata:gold_ore + 0,7 strata:jungle_log + 4 strata:plant_fiber
+strata:gold_companion_armor;Armure de compagnon en or;station;432,38;1 strata:dirt + 4,8 strata:gold_ore + 2,57 strata:jungle_log + 4 strata:plant_fiber
 strata:gold_furnace;Four en or;trousse d'amélioration;569,91;9 strata:cobblestone + 4 strata:gold_ore + 4,8 strata:iron_ore + 2,57 strata:jungle_log
 strata:gold_furnace_kit;Kit de four en or;fabrication;378,92;4 strata:gold_ore + 0,8 strata:iron_ore + 1,4 strata:jungle_log
 strata:gold_horse_armor;Caparaçon d'or;station;720;2 strata:dirt + 8 strata:gold_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
@@ -298,6 +302,7 @@ strata:iron_barrel;Tonneau cerclé de fer;trousse d'amélioration;190,86;4 strat
 strata:iron_blast_furnace;Haut fourneau en fer;trousse d'amélioration;382,07;12 strata:cobblestone + 8 strata:iron_ore + 2,83 strata:jungle_log
 strata:iron_block;Bloc de fer;fabrication;316,77;7,2 strata:iron_ore + 2,1 strata:jungle_log
 strata:iron_chest;Coffre cerclé de fer;trousse d'amélioration;190,99;4 strata:iron_ore + 3,42 strata:jungle_log
+strata:iron_companion_armor;Armure de compagnon en fer;station;231,9;1 strata:dirt + 4,8 strata:iron_ore + 2,57 strata:jungle_log + 4 strata:plant_fiber
 strata:iron_furnace;Four en fer;trousse d'amélioration;188,99;9 strata:cobblestone + 4 strata:iron_ore + 1,17 strata:jungle_log
 strata:iron_furnace_kit;Kit de four en fer;fabrication;177,77;1 strata:cobblestone + 4 strata:iron_ore + 1,17 strata:jungle_log
 strata:iron_horse_armor;Caparaçon de fer;station;385,86;2 strata:dirt + 8 strata:iron_ore + 3,5 strata:jungle_log + 8 strata:plant_fiber
@@ -335,6 +340,8 @@ strata:leather;Cuir;station;14,06;1 strata:dirt + 4 strata:plant_fiber
 strata:leather_backpack;Sac à dos en cuir;fabrication;129,23;7 strata:dirt + 2 strata:jungle_log + 34 strata:plant_fiber
 strata:leather_boots;Bottes en cuir;station;58,23;4 strata:dirt + 16 strata:plant_fiber
 strata:leather_cap;Chapeau en cuir;station;72,29;5 strata:dirt + 20 strata:plant_fiber
+strata:leather_collar;Collier de cuir;fabrication;79,15;3 strata:dirt + 0,8 strata:iron_ore + 0,23 strata:jungle_log + 12 strata:plant_fiber
+strata:leather_companion_armor;Armure de compagnon en cuir;station;72,29;5 strata:dirt + 20 strata:plant_fiber
 strata:leather_pants;Pantalon en cuir;station;100,41;7 strata:dirt + 28 strata:plant_fiber
 strata:leather_tunic;Tunique en cuir;station;114,47;8 strata:dirt + 32 strata:plant_fiber
 strata:light_blue_banner;Bannière bleu clair;fabrication;133,35;0,38 strata:cornflower + 0,38 strata:daisy + 0,12 strata:jungle_log + 36 strata:plant_fiber
@@ -552,6 +559,7 @@ strata:red_terracotta_slab;Dalle de terre cuite rouge;fabrication;0,93;0,5 strat
 strata:red_terracotta_stairs;Escalier de terre cuite rouge;fabrication;2,29;1,5 strata:red_terracotta
 strata:red_terracotta_wall;Muret de terre cuite rouge;fabrication;1,53;1 strata:red_terracotta
 strata:red_wool;Laine rouge;fabrication;20,59;6 strata:plant_fiber + 0,12 strata:poppy
+strata:reinforced_companion_harness;Harnais de compagnon renforcé;station;193,75;6 strata:dirt + 2,4 strata:iron_ore + 0,7 strata:jungle_log + 24,75 strata:plant_fiber
 strata:ring_of_vitality;Anneau de vitalité;station;133,83;1,6 strata:copper_ore + 0,8 strata:gold_ore + 0,7 strata:jungle_log
 strata:roasted_mushroom;Champignon grillé;cuisson;54,78;1 strata:brown_mushroom + 0,17 strata:jungle_log
 strata:rope;Corde;fabrication;2,48;0,75 strata:plant_fiber

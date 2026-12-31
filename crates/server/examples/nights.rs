@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
 use strata_protocol::MAX_CREATURE_LIMIT;
-use strata_server::spawn_bench::{Lodging, Outcome, Scene, Wilds};
+use strata_server::spawn_bench::{Gear, Lodging, Outcome, Scene, Wilds};
 
 const VIEW: u32 = 7;
 /// Worlds played at once.
@@ -170,6 +170,7 @@ fn main() {
         for &(lodging, danger) in places {
             for (fights, armour) in [(false, true), (true, false), (true, true)] {
                 let scene = Scene {
+                    gear: Gear::None,
                     armour,
                     fights,
                     lodging,

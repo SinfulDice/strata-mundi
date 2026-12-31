@@ -6,6 +6,7 @@ use crate::ecs::{Ecs, Mob, MoveIntent};
 use crate::rules::BlockRules;
 use glam::DVec2;
 use std::f32::consts::{PI, TAU};
+use strata_core::companion_gear::CreatureStat;
 use strata_core::content::{Climbs, MobDef, Movement};
 use strata_core::physics::{
     Aabb, BUOYANT, Body, Gait, Mobility, MoveInput, MovementSettings, Stature, Terrain, WATERLINE,
@@ -74,6 +75,7 @@ pub fn mob_movement(
             line
         };
         let (input, gait) = drive(def, body, &intent, depth(body, terrain) - line);
+        let gait = gait.faster(mob.tack.bonus.on(CreatureStat::Speed, 1.0).into());
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
             auto_jump: def.jump >= 1.0,

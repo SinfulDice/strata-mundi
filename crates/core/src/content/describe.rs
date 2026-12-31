@@ -69,7 +69,12 @@ impl Content {
             lines.extend(upgrade.and_then(|u| self.upgrade_item_line(u, language)));
             lines.extend(self.bag_item_lines(item, language));
             lines.extend(self.survival_item_lines(item, language));
-            let gear = self.gear_lines(entry, language);
+            let mut gear = self.gear_lines(entry, language);
+            let harness = self.harness_line(item, language);
+            match entry.has_hidden_stats() {
+                true => gear.extend(harness),
+                false => lines.extend(harness),
+            }
             match (stats_known, gear.is_empty()) {
                 (true, _) => lines.extend(gear),
                 (false, false) => {
@@ -80,6 +85,7 @@ impl Content {
             if stats_known || !entry.has_hidden_stats() {
                 lines.extend(self.tending_lines(item, entry, language));
             }
+            lines.extend(self.wearers_line(item, language));
             lines.extend(self.page_line(item, language));
             lines.extend(self.use_line(entry, language));
             lines.extend(self.made_at_line(item, language));

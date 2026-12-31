@@ -1,0 +1,9 @@
+// Polished glass: a creature that glows does so brighter.
+Upgrade(
+    slot: "strata:companion",
+    applies_to: ["strata:companion_harnesses"],
+    levels: [
+        Level(effects: [Stat(stat: "strata:companion_glow", op: Add, value: 1.0)], xp: 2, material: Item("strata:copper_ingot"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_glow", op: Add, value: 2.0)], xp: 4, material: Item("strata:gold_ingot"), count: 2),
+    ],
+)

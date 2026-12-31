@@ -1,0 +1,5 @@
+// Worn by a companion. All species share the skins of `skins/*_companion_armor.ron`.
+Rig(skin: "strata:iron_companion_armor", texture_size: (64, 64), over: "strata:giant_tortoise", bones: [
+    (name: "body", cubes: [(from: (-6, 12, -7), size: (12, 3, 14), uv: (0, 0), inflate: 0.45)]),
+    (name: "head", cubes: [(from: (-2.5, 5, -14), size: (5, 5, 3), uv: (0, 40), inflate: 0.3)]),
+])

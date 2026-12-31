@@ -1,0 +1,2 @@
+// Put on a companion.
+Item(texture: "strata:leather_companion_armor", category: Some("strata:tools"), max_stack: 1, upgrade_slots: ["strata:companion"])

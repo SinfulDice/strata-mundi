@@ -1,0 +1,9 @@
+BenchRecipe(
+    bench: "strata:tannery",
+    ingredients: [
+        (Item("strata:leather"), 6),
+        (Item("strata:rope"), 1),
+        (Item("strata:iron_ingot"), 3),
+    ],
+    result: Result(item: "strata:reinforced_companion_harness"),
+)

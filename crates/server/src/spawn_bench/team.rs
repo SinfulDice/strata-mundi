@@ -1,11 +1,14 @@
 //! Companions around the player of a simulation: what they bring, and what they cost.
 
-use super::Wilds;
+use super::{Gear, Wilds};
 use crate::ecs::Entity;
 use glam::DVec3;
 use std::time::{Duration, Instant};
 use strata_core::content::Content;
 use strata_core::coords::BlockPos;
+use strata_core::inventory::ItemStack;
+use strata_core::survival::engine;
+use strata_core::upgrade::with_upgrade;
 
 /// A monster gone this near the player was killed, not forgotten.
 const NEAR: f64 = 16.0;
@@ -21,9 +24,51 @@ pub struct Cost {
     pub worst: Duration,
 }
 
+/// Item, then its upgrades.
+type Piece = (&'static str, Vec<&'static str>);
+
+/// As a player would choose them for this species.
+fn pieces(content: &Content, species: &str, gear: Gear) -> Vec<ItemStack> {
+    let bell = match species {
+        "strata:parrot" => "companion_song",
+        "strata:giant_tortoise" => "companion_provocation",
+        _ => "companion_vigour",
+    };
+    let (level, worn): (u8, Vec<Piece>) = match gear {
+        Gear::None => return Vec::new(),
+        Gear::Iron => (
+            1,
+            vec![
+                ("iron_companion_armor", vec!["companion_padding"]),
+                ("leather_collar", vec![bell]),
+                ("companion_harness", vec!["companion_fangs"]),
+            ],
+        ),
+        Gear::Diamond => (
+            3,
+            vec![
+                (
+                    "diamond_companion_armor",
+                    vec!["companion_padding", "companion_vigour"],
+                ),
+                ("gold_collar", vec![bell]),
+                ("reinforced_companion_harness", vec!["companion_fangs"]),
+            ],
+        ),
+    };
+    let named = |name| engine(name);
+    (worn.into_iter())
+        .filter_map(|(item, upgrades)| {
+            let stack = ItemStack::new(content.items.key(&named(item))?, 1, &content.items);
+            let upgraded = |stack, name| with_upgrade(&stack, &named(name), level);
+            Some(upgrades.into_iter().fold(stack, upgraded))
+        })
+        .collect()
+}
+
 impl Wilds {
     /// Creatures of these species come to the player, theirs from now on.
-    pub fn befriend(&mut self, content: &Content, team: &[&str]) {
+    pub fn befriend(&mut self, content: &Content, team: &[&str], gear: Gear) {
         let Some(at) = self.place(self.game.player) else {
             return;
         };
@@ -31,6 +76,7 @@ impl Wilds {
             let kind = (name.parse().ok()).and_then(|name| content.entities.key(&name));
             if let Some(one) = kind.and_then(|kind| self.game.spawn_mob(kind, at, 0.0)) {
                 self.game.give_owner(one);
+                self.game.dress(one, pieces(content, name, gear));
             }
         }
     }
@@ -65,7 +111,7 @@ impl Wilds {
                 body.on_ground = true;
             }
             if tick == 0 {
-                self.befriend(content, team);
+                self.befriend(content, team, Gear::None);
             }
             let start = Instant::now();
             self.live();

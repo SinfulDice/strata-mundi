@@ -278,7 +278,7 @@ fn ticks_without_events_look_at_few_criteria() {
     wait(&mut w, 200);
     let periodic = w.game.progress_state().checks - before;
     assert!(
-        periodic <= 10 * 6,
+        periodic <= 10 * 8,
         "once a second, a few criteria: {periodic}"
     );
     w.game.set_advancements(false);

@@ -1,0 +1,6 @@
+// A strip of leather and its buckle.
+Shaped(
+    pattern: ["LLL", " B "],
+    key: {'L': Item("strata:leather"), 'B': Item("strata:iron_ingot")},
+    result: Result(item: "strata:leather_collar"),
+)

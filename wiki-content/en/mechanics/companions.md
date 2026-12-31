@@ -37,6 +37,27 @@ Hold **G** (left on the d-pad), point at an order, let go. A short press leaves 
 
 The mouse wheel (L1 and R1 on a gamepad) chooses who you speak to: all of them, or one.
 
+## Equipping a companion
+
+A companion gains no levels: it gets better with what it wears. It has three places, for **armour**, a **collar** and a **harness**.
+
+- **Right click** with the piece in hand: it puts it on.
+- **Sneak and right click** it: its screen, to see its pieces, change them or take them back. Every "?" fills in as you see it at work.
+
+| Piece | Effect | Slots | Where |
+|---|---|---|---|
+| Leather, iron, gold, diamond armour | protection 6, 10, 12, 16 | 1, 1, 2, 2 | tannery (leather), forge |
+| Leather, gold collar | health +4, +6 | 1, 2 | crafting table, jeweller's table |
+| Harness, reinforced harness | speed +10 %, +15 % | 1, 2 | tannery |
+
+The **anvil** puts upgrades on these pieces:
+
+- **Padding** (armour): protection. **Vigour** (armour, collar): health.
+- **Soft Bell** (collar): healing lasts longer. **Loud Bell** (collar): enemies stay taunted longer.
+- **Fangs and Claws** (harness): damage. **Keen Nose** (harness): fetches from further away. **Polished Glass** (harness): brighter light.
+
+The same effect on two pieces does not add up: the strongest upgrade counts. A companion keeps its pieces when it goes home, rests or gets lost. If it dies for good, they fall to the ground.
+
 ## The whistle
 
 A **stick** over a **plant fiber**. A right click calls all your companions. One sent home stays there until you call it. None of this works in the middle of a fight, except getting up those that wait near you.

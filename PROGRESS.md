@@ -59,7 +59,7 @@
     - [x] Luciole géante
     - [x] Équipe de trois mesurée, coût par tick, valeurs réglées
     - [x] Explications, décisions, wiki, captures
-  - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
+  - [x] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
   - [ ] J7d — Corrections des revues de J7
     - Revue de J7a (lignes de 9b0ecef) :
       - [x] 1. (bloquant) Laisse dupliquée quand un familier attaché est rangé ou battu, et harnais par le même chemin (`companions/away.rs`)
@@ -139,7 +139,7 @@ Aucun.
 - **Familiers (J7a, D211 à D215)** : mode d'emploi dans `docs/explications/familiers.md`. Serveur dans `game/companions/`, aides dans `game/minds/aid.rs`, roue dans `client/src/screens/orders.rs`. Captures : `--scene companions`, avec `--slots-menu companions` ou `orders`.
 - **Espèces de familiers (J7b, D216 à D222)** : cinq de plus, testées avec leur vrai esprit dans `companions/species_tests.rs`. Briques nouvelles : `Pounce`, `Comrade`, `aloft` ; `noticed` dans l'espèce. Captures : `--scene companion_species` et `firefly_night --time 18000`. Équipes : `--example team [mondes] [armure]` ; coût par tick compris. Reporté : repérer les pièges, avec les pièges.
 - **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 30 nuits sur 48 avec loup, perroquet et tortue) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
-- **Pour J7c** : le harnais du cheval (`harnesses/`, `tack.rs`) est le point de départ ; un familier absent garde `Mob::data` et son harnais dans `SavedMob`. L'armure devra aussi compter dans `Game::hurt` comme celle du cheval, et la vie affichée est un pourcentage de `Health::max`.
+- **Équipement de familier (J7c, D223, D224)** : pièces dans `harnesses/`, places dans `companion.wears`, effets réunis dans `core/src/companion_gear.rs` (`GearBonus`), appliqués par `refit` (`game/mobs/gear.rs`). Pour J8 : un nouveau boss ou une nouvelle créature n'a rien à faire ; toute valeur d'une créature qu'une pièce peut améliorer passe par `Game::geared`. Captures : `--scene companion_gear`, `--slots-menu mount --lay strata:iron_companion_armor,…`. Mesure : `--example team [mondes] [armure] [équipement 0 à 2]`.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil. Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).

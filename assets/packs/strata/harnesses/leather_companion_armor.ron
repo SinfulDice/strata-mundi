@@ -1,0 +1,15 @@
+// Protection counts as that of a player.
+Harness(
+    item: "strata:leather_companion_armor",
+    place: "strata:companion_armor",
+    protection: 6,
+    worn: [
+        Look(rig: "strata:wolf_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:dog_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:wildcat_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:parrot_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:giant_tortoise_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:ferret_armor", skin: Some("strata:leather_companion_armor")),
+        Look(rig: "strata:giant_firefly_armor", skin: Some("strata:leather_companion_armor")),
+    ],
+)

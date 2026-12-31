@@ -1,11 +1,13 @@
-//! What a mount wears (`harnesses/<name>.ron`): a saddle, armour, saddlebags. `mount` of a
-//! species says which places it has, and which one must be filled to ride it.
+//! What a creature wears (`harnesses/<name>.ron`): a saddle, armour, a collar, saddlebags.
+//! `mount` of a species says which places it has and which one must be filled to ride it;
+//! `wears` those of a companion.
 
 use crate::content::{ItemId, RigId, SkinId};
 use crate::crafting::Names;
 use crate::id::Identifier;
 use crate::inventory::{Container, ItemStack, SlotPolicy};
 use crate::pack::{PackError, PackSet, Sourced};
+use crate::upgrade::{Effect, ItemStatDef, bounded};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -21,6 +23,8 @@ struct HarnessDef {
     #[serde(default)]
     protection: u16,
     #[serde(default)]
+    effects: Vec<Effect>,
+    #[serde(default)]
     storage: u16,
     #[serde(default)]
     worn: Vec<HarnessLook>,
@@ -35,11 +39,13 @@ pub struct HarnessLook {
     pub skin: Option<Identifier>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Harness {
     pub place: Identifier,
     /// As for a player's armour.
     pub protection: u16,
+    /// Stats of `companion_gear` it changes.
+    pub effects: Vec<Effect>,
     /// Slots it gives.
     pub storage: u16,
     pub worn: Vec<HarnessLook>,
@@ -49,7 +55,7 @@ pub type Harnesses = BTreeMap<ItemId, Harness>;
 
 pub(crate) fn load_harnesses(
     packs: &PackSet,
-    names: &Names<'_>,
+    (names, stats): (&Names<'_>, &BTreeMap<Identifier, ItemStatDef>),
     (rigs, skins): (
         impl Fn(&Identifier) -> Option<RigId>,
         impl Fn(&Identifier) -> Option<SkinId>,
@@ -77,6 +83,9 @@ pub(crate) fn load_harnesses(
         let harness = Harness {
             place: value.place,
             protection: value.protection,
+            effects: (value.effects.into_iter())
+                .filter_map(|effect| bounded(effect, stats, &source, errors))
+                .collect(),
             storage: value.storage.min(MAX_LOAD),
             worn: value.worn,
         };

@@ -3,7 +3,7 @@
 //! them. At 0 health a player dies (`death`).
 
 use super::Game;
-use crate::ecs::Entity;
+use crate::ecs::{Entity, Rearing};
 use std::sync::Arc;
 use strata_core::id::Identifier;
 use strata_core::survival::{Defences, take_hit};
@@ -20,7 +20,7 @@ impl Game {
         let survival = Arc::clone(&self.rules.survival);
         let def = survival.damage.get(kind);
         let equipment = self.worn_by(entity);
-        let harness = self.tack_protection(entity);
+        let harness = (self.ecs.mobs.get(entity)).map_or(0, |mob| mob.tack.bonus.protection());
         let effects = self.ecs.effects.get(entity).cloned();
         let defences = Defences {
             protection: (equipment.as_ref()).map_or(harness, |e| e.stats.protection),
@@ -48,6 +48,10 @@ impl Game {
         }
         if dealt > 0.0 {
             self.mob_acted(entity, EntityAction::Hurt);
+            self.learn_of(entity, Rearing::HEALTH);
+            if def.is_some_and(|d| d.armor) {
+                self.study_tack(entity);
+            }
         }
         dealt
     }

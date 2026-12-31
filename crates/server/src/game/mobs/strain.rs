@@ -13,11 +13,16 @@ const GIFTS: &str = "gifts";
 const HIDE: &str = "hide";
 /// Gifts are saved in parts of this.
 const PRECISION: f32 = 10_000.0;
-/// What is known of one: a bit for each of its traits.
-const KNOWN: [(&str, u8); 3] = [
+/// What is known of one: a bit for each of its traits and deeds.
+const KNOWN: [(&str, u8); 8] = [
     ("known_speed", Rearing::SPEED),
     ("known_jump", Rearing::JUMP),
     ("known_health", Rearing::HEALTH),
+    ("known_strikes", Rearing::STRIKES),
+    ("known_heals", Rearing::HEALS),
+    ("known_taunts", Rearing::TAUNTS),
+    ("known_fetches", Rearing::FETCHES),
+    ("known_shines", Rearing::SHINES),
 ];
 
 impl Game {
@@ -66,12 +71,9 @@ impl Game {
         })
     }
 
-    /// All the health it was born with.
+    /// All its health, with what it was born with and what it wears.
     pub(super) fn fit_health(&mut self, entity: Entity) {
-        let [_, _, factor] = self.trait_factors(entity);
-        let def = (self.ecs.mobs.get(entity)).and_then(|mob| self.rules.mob(mob.kind));
-        if let Some(def) = def {
-            let most = (f64::from(def.health) * factor).round().max(1.0) as f32;
+        if let Some(most) = self.full_health(entity) {
             self.ecs.healths.insert(entity, Health::full(most));
         }
     }

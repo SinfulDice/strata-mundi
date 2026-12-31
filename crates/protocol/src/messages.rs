@@ -310,6 +310,8 @@ pub enum ServerMessage {
     },
     /// The container is gone or out of reach: the screen closes.
     ContainerClosed,
+    /// What the open creature is worth changed with what it wears.
+    MountSheet(Box<crate::MountSheet>),
     /// The open furnace's fire and cooking changed.
     Furnace(FurnaceView),
     /// The open bag's tank changed (or its tank upgrade came or went).

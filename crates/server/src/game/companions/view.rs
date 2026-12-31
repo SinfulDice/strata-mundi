@@ -18,7 +18,7 @@ impl Game {
         }
     }
 
-    fn companions_view(&self) -> CompanionsView {
+    pub(super) fn companions_view(&self) -> CompanionsView {
         let here = (self.ecs.mobs.iter())
             .filter(|(_, mob)| mob.rearing.tame)
             .filter(|&(entity, _)| self.hears(entity))
@@ -64,9 +64,10 @@ impl Game {
             .livestock(kind)?
             .taming
             .as_ref()?
-            .companion)?
-            .role;
-        let max = self.rules.mob(kind)?.health;
+            .companion
+            .as_ref())?
+        .role;
+        let max = self.full_health_away(kind, &one.mob);
         Some(CompanionView {
             key: CompanionKey::Away(one.id),
             kind,

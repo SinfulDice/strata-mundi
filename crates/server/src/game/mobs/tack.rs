@@ -1,18 +1,19 @@
-//! What a mount wears and carries: put on by hand, seen in a screen of its own, saved with
-//! it and dropped where it dies. What each piece does is in `harnesses/`.
+//! What a mount or a companion wears and carries: put on by hand, seen in a screen of its own, saved with
+//! it and dropped where it dies. What each piece does is in `harnesses/` and `gear`.
 
 use super::Game;
 use crate::ecs::Entity;
 use crate::game::OpenWindow;
 use crate::loader::ColumnLoader;
 use crate::save::{SavedData, SavedValue, load_slots, save_slots};
+use strata_core::companion_gear::{GearBonus, places_of};
 use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::inventory::{Container, ItemStack};
 use strata_core::physics::MountDef;
 use strata_core::survival::engine;
-use strata_protocol::{MountSheet, OpenedContainer, ServerMessage};
+use strata_protocol::{OpenedContainer, ServerMessage};
 
 const WORN: &str = "worn";
 const LOAD: &str = "load";
@@ -22,6 +23,8 @@ const LOAD: &str = "load";
 pub struct Tack {
     pub worn: Container,
     pub load: Container,
+    /// What it is worth, worked out again when `worn` changes (`Game::refit`).
+    pub bonus: GearBonus,
 }
 
 impl Tack {
@@ -52,7 +55,8 @@ impl Game {
     /// Grown up and one's own, if its species takes an owner.
     fn obeys(&self, entity: Entity) -> bool {
         let grown = self.rearing(entity).is_some_and(|r| !r.is_young());
-        grown && !self.may_be_tamed(entity)
+        let owned = (self.livestock_of(entity)).is_some_and(|kind| kind.taming.is_some());
+        grown && (!owned || self.owner_of(entity) == Some(self.player))
     }
 
     /// Whether something is where riding it needs it.
@@ -77,8 +81,8 @@ impl Game {
     /// Puts the piece in hand where it goes, if nothing is there.
     pub(super) fn harness_up(&mut self, entity: Entity, item: ItemId) -> bool {
         let harnesses = &self.rules.husbandry.harnesses;
-        let place = (self.mount_def_of(entity).zip(harnesses.get(&item)))
-            .and_then(|(mount, piece)| mount.places.iter().position(|p| *p == piece.place));
+        let place = (harnesses.get(&item))
+            .and_then(|piece| (self.places_on(entity).iter()).position(|p| *p == piece.place));
         let free = place.filter(|&place| {
             let mob = self.ecs.mobs.get(entity);
             mob.is_some_and(|mob| mob.tack.worn.get(place).is_none())
@@ -96,13 +100,23 @@ impl Game {
             *slot = Some(piece);
         }
         self.consume_held();
+        self.count_dressed(entity, 0);
         self.fit_load(entity);
         self.keep(entity);
         true
     }
 
+    /// `before`: the pieces a companion wore.
+    fn count_dressed(&mut self, entity: Entity, before: usize) {
+        let worn = (self.ecs.mobs.get(entity))
+            .map_or(0, |mob| mob.tack.worn.slots.iter().flatten().count());
+        if worn > before && self.is_companion(entity) {
+            self.count("dressed", 1);
+        }
+    }
+
     fn fit_places(&mut self, entity: Entity) {
-        let places = self.mount_def_of(entity).map_or(0, |def| def.places.len());
+        let places = self.places_on(entity).len();
         if let Some(mob) = self.ecs.mobs.get_mut(entity) {
             let cut = mob.tack.worn.resize(places);
             self.hand_back(entity, cut);
@@ -120,6 +134,7 @@ impl Game {
         let slots: usize = slots.map(|piece| usize::from(piece.storage)).sum();
         let cut = mob.tack.load.resize(slots);
         self.hand_back(entity, cut);
+        self.refit(entity);
     }
 
     /// To the player if near, or on the ground beside it.
@@ -144,14 +159,6 @@ impl Game {
         }
     }
 
-    pub(in crate::game) fn tack_protection(&self, entity: Entity) -> u16 {
-        let harnesses = &self.rules.husbandry.harnesses;
-        let worn = (self.ecs.mobs.get(entity)).map(|mob| mob.tack.worn.slots.iter().flatten());
-        (worn.into_iter().flatten())
-            .filter_map(|stack| harnesses.get(&stack.item))
-            .fold(0, |sum, piece| sum.saturating_add(piece.protection))
-    }
-
     fn is_at_hand(&self, entity: Entity) -> bool {
         let ridden = self.ecs.mounts.get(self.player) == Some(&entity);
         ridden
@@ -159,9 +166,9 @@ impl Game {
                 && (self.aimed_boxes(entity).iter()).any(|space| self.reaches(space))
     }
 
-    /// The screen of what a mount wears and carries.
+    /// The screen of what a creature wears and carries.
     pub(in crate::game) fn open_mount(&mut self, loader: &ColumnLoader, entity: Entity) -> bool {
-        let has_places = (self.mount_def_of(entity)).is_some_and(|def| !def.places.is_empty());
+        let has_places = !self.places_on(entity).is_empty();
         if !(has_places && self.obeys(entity) && self.is_at_hand(entity)) {
             return false;
         }
@@ -198,17 +205,6 @@ impl Game {
         }
     }
 
-    fn mount_sheet(&self, entity: Entity) -> Option<MountSheet> {
-        let kind = self.ecs.mobs.get(entity)?.kind;
-        let [speed, jump, health] = self.known_traits(entity);
-        Some(MountSheet {
-            kind,
-            speed,
-            jump,
-            health,
-        })
-    }
-
     pub(in crate::game) fn mount_is_open(&self, entity: Entity) -> bool {
         self.obeys(entity) && self.is_at_hand(entity)
     }
@@ -230,9 +226,12 @@ impl Game {
             self.throw_all(contents.slots.into_iter().flatten());
             return;
         };
+        let pieces = |tack: &Tack| tack.worn.slots.iter().flatten().count();
+        let worn = pieces(&mob.tack);
         let mut slots = contents.slots;
         mob.tack.worn.slots = slots.split_off(usize::from(before).min(slots.len()));
         mob.tack.load.slots = slots;
+        self.count_dressed(entity, worn);
         self.fit_load(entity);
         self.keep(entity);
         let upgrades_at = self.load_of(entity);
@@ -244,10 +243,14 @@ impl Game {
         }
         let shown = self.mount_contents(entity);
         (self.messages).push(ServerMessage::ContainerContents(Box::new(shown)));
+        self.send_sheet(entity);
     }
 
-    pub(in crate::game) fn places_of(&self, entity: Entity) -> Vec<Identifier> {
-        (self.mount_def_of(entity)).map_or_else(Vec::new, |def| def.places.clone())
+    /// The places of what its species wears.
+    pub(in crate::game) fn places_on(&self, entity: Entity) -> &[Identifier] {
+        let kind = self.ecs.mobs.get(entity).map(|mob| mob.kind);
+        let species = kind.and_then(|kind| self.rules.entity(kind));
+        places_of(species, self.livestock_of(entity))
     }
 
     /// Only what is worn or carried now is written: a piece from a pack that is gone stays
@@ -272,14 +275,17 @@ impl Game {
         }
     }
 
-    pub(super) fn tack_from(&self, data: &SavedData) -> Tack {
+    pub(in crate::game) fn tack_from(&self, data: &SavedData) -> Tack {
         let slots = |key| match data.0.get(&engine(key)) {
             Some(SavedValue::Stacks(slots)) => load_slots(slots, self.rules.items()),
             _ => Container::default(),
         };
-        Tack {
+        let mut tack = Tack {
             worn: slots(WORN),
             load: slots(LOAD),
-        }
+            bonus: GearBonus::default(),
+        };
+        tack.bonus = self.bonus_of(&tack);
+        tack
     }
 }

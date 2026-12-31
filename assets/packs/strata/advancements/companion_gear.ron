@@ -1,0 +1,9 @@
+// Dressed to follow: a companion grows only by what it wears. The collar leads to the benches
+// that make the rest.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:companion",
+    icon: "strata:leather_collar",
+    criteria: [Statistic(stat: "strata:dressed", at_least: 1)],
+    reward: Reward(experience: 20),
+)

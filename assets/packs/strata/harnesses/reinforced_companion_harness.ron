@@ -1,0 +1,6 @@
+// Not seen on the model. `storage` would give it a load, as saddlebags do.
+Harness(
+    item: "strata:reinforced_companion_harness",
+    place: "strata:companion_harness",
+    effects: [Stat(stat: "strata:companion_speed", op: Percent, value: 15.0)],
+)

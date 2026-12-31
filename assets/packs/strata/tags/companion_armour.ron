@@ -1,0 +1,2 @@
+// Armour of companions.
+Tag(items: ["strata:leather_companion_armor", "strata:iron_companion_armor", "strata:gold_companion_armor", "strata:diamond_companion_armor"])

@@ -277,7 +277,7 @@ impl Game {
         let upkeep = shown.as_ref().map(|window| self.upkeep_of_window(window));
         let stored_before = shown.as_ref().map(|window| self.storage_of_window(window));
         let mount = shown.as_ref().and_then(|window| window.mount);
-        let places = mount.map_or_else(Vec::new, |mount| self.places_of(mount));
+        let places = mount.map_or_else(Vec::new, |mount| self.places_on(mount).to_vec());
         let load = mount.map_or(0, |mount| usize::from(self.load_of(mount)));
         let mut open = self.take_open_container(loader);
         self.check_station(loader);

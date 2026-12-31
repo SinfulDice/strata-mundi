@@ -209,7 +209,9 @@ impl Content {
         let livestock = crate::livestock::load_livestock(packs, &livestock_sources, &mut errors);
         let leashes = crate::leash::load_leashes(packs, (&names, &blocks), &textures, &mut errors);
         let models = (|rig: &_| rigs.key(rig), |skin: &_| skins.key(skin));
-        let harnesses = crate::harness::load_harnesses(packs, &names, models, &mut errors);
+        let upgrades = load_upgrades(packs, &names, &gear.slot_families, &mut errors);
+        let known = (&names, &upgrades.stats);
+        let harnesses = crate::harness::load_harnesses(packs, known, models, &mut errors);
         let regrowths = crate::regrowth::load_regrowths(packs, &blocks, &mut errors);
         let benches = crafting::load_benches(
             packs,
@@ -221,7 +223,6 @@ impl Content {
             let made = (generated.cookings, generated.cuttings);
             cooking::load_cooking(packs, &names, &blocks, made, &mut errors)
         };
-        let upgrades = load_upgrades(packs, &names, &gear.slot_families, &mut errors);
         let storage_context = (&cooking, &gear.slot_families);
         let storage = load_storage(packs, &items, &mut blocks, storage_context, &mut errors);
         let bags = crate::bag::load_bags(&items, &blocks, &tags, &storage, &mut errors);

@@ -2,6 +2,7 @@
 //! `livestock/<name>.ron`), what they are told to do, and the rules they all share
 //! (`companions.ron`). What each really does is in its mind (`minds/`).
 
+use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, last_file};
 use serde::{Deserialize, Serialize};
 
@@ -71,10 +72,13 @@ impl Order {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename = "Companion", deny_unknown_fields)]
 pub struct CompanionDef {
     pub role: Role,
+    /// The places of what it may wear (`place` in `harnesses/`).
+    #[serde(default)]
+    pub wears: Vec<Identifier>,
 }
 
 /// `companions.ron`. Distances in blocks, times in seconds.

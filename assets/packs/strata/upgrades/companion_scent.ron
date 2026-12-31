@@ -1,0 +1,9 @@
+// Scent: a helper fetches from farther away.
+Upgrade(
+    slot: "strata:companion",
+    applies_to: ["strata:companion_harnesses"],
+    levels: [
+        Level(effects: [Stat(stat: "strata:companion_range", op: Percent, value: 25.0)], xp: 2, material: Item("strata:leather"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_range", op: Percent, value: 50.0)], xp: 4, material: Item("strata:gold_ingot"), count: 2),
+    ],
+)

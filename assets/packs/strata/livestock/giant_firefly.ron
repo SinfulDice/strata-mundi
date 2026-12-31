@@ -2,5 +2,5 @@
 Livestock(
     species: "strata:giant_firefly",
     eats: [Tag("strata:flowers")],
-    taming: Some((eats: [Tag("strata:flowers")], meals: (2, 5), rig: Some("strata:giant_firefly_collar"), sits: true, heals: 3, companion: Some((role: Helper)))),
+    taming: Some((eats: [Tag("strata:flowers")], meals: (2, 5), rig: Some("strata:giant_firefly_collar"), sits: true, heals: 3, companion: Some((role: Helper, wears: ["strata:companion_armor", "strata:companion_collar", "strata:companion_harness"])))),
 )

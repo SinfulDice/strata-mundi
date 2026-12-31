@@ -88,6 +88,11 @@ impl Gameplay {
                     open.upgrades_at = upgrades_at;
                 }
             }
+            ServerMessage::MountSheet(sheet) => {
+                if let Some(open) = &mut self.container {
+                    open.mount = Some(*sheet);
+                }
+            }
             ServerMessage::ContainerClosed => self.container = None,
             ServerMessage::Tank(tank) => {
                 if let Some(open) = &mut self.container {

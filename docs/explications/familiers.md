@@ -58,9 +58,31 @@ Un rôle est un mot pour l'affichage. Ce que l'animal sait faire vient des **bri
 - **Une équipe variée** protège mieux qu'elle ne tue : mesures dans [`equilibrage.md`](../regles/equilibrage.md), avec `--example team`.
 - **Une créature volante** se pose pour se reposer ou s'asseoir, sauf si son esprit dit `aloft: true`.
 
+## L'équipement
+
+Pas de niveaux : un familier ne progresse que par ce qu'il porte. Son espèce dit ses places (`wears`), chaque pièce dit la sienne et ses effets (`harnesses/`, comme la selle du cheval).
+
+```mermaid
+graph LR
+    P[Pièces portées] --> B[Effets de base :<br>le plus fort de chaque sorte]
+    P --> A[Améliorations :<br>la plus forte de chaque sorte]
+    B --> G[GearBonus]
+    A --> G
+    G --> V[Vie, protection, vitesse,<br>coup, soin, provocation,<br>distance, lumière]
+```
+
+- **Les améliorations sont celles de l'enclume** du joueur, avec une famille d'emplacements à elles (`strata:companion`). Elles restent sur l'objet.
+- **Une seule source** : `GearBonus` est recalculé (`refit`) à chaque changement de pièce, jamais sauvegardé. Seules les pièces le sont.
+- **Plus de vie ne soigne pas** : mettre un collier monte le maximum, pas la vie actuelle. L'enlever retire ce qui dépasse.
+- **Les pièces sont toujours à un seul endroit** : sur l'animal, dans `SavedMob` s'il est absent, ou au sol s'il meurt. L'écran lit l'animal lui-même : dès qu'il part, l'écran se ferme et les clics en retard ne font rien. Un test par cas dans `companions/gear_tests.rs`.
+- **Les « ? »** : vie et protection se découvrent quand il est touché, ses actions quand il les fait, sa vitesse quand il court. Tout est connu en créatif.
+- **À l'écran** : un modèle d'armure par espèce, mais une seule texture par métal pour les sept. Le collier porté remplace le collier rouge. Le harnais ne se voit pas.
+
+Ajouter une pièce : un objet avec ses `slots`, un fichier dans `harnesses/` avec `place` et `effects`, une recette. Un familier magique (v0.9) pourra avoir ses propres places dans `wears`, sans changer le code.
+
 ## Ajouter un familier
 
-1. Une espèce apprivoisable avec `sits: true` et `companion: Some((role: Attacker))` dans `livestock/`.
+1. Une espèce apprivoisable avec `sits: true` et `companion: Some((role: Attacker, wears: [...]))` dans `livestock/`.
 2. Dans son esprit : `sit`, `heel` (suivre), `stand_back` (condition `Told(StandBack)`), puis les briques de son rôle.
 
 ## Réglages
@@ -76,10 +98,15 @@ Un rôle est un mot pour l'affichage. Ce que l'animal sait faire vient des **bri
 
 - `crates/core/src/companion.rs` et `mind/aid.rs` : rôles, ordres, briques d'aide.
 - `crates/server/src/game/companions/` : `orders.rs`, `foes.rs`, `away.rs`, `view.rs`.
+- `crates/core/src/companion_gear.rs`, `crates/server/src/game/mobs/{gear,tack}.rs` : équipement.
 - `crates/server/src/game/minds/aid.rs` : soigner, provoquer, rapporter.
 - `crates/client/src/screens/orders.rs` et `companions.rs` : roue et affichage.
 
 ![Les cinq espèces du jalon 7b](../../screenshots/companion-species-ultra.png)
+
+![Des familiers équipés](../../screenshots/companion-gear-ultra.png)
+
+![L'écran d'équipement sur la DS](../../screenshots/companion-gear-screen-ds.png)
 
 ![Une luciole la nuit](../../screenshots/firefly-night-ultra.png)
 

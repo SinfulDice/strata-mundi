@@ -1,0 +1,15 @@
+// Takes the place of the plain collar (`taming` in `livestock/`): same models, other skins.
+Harness(
+    item: "strata:gold_collar",
+    place: "strata:companion_collar",
+    effects: [Stat(stat: "strata:companion_health", op: Add, value: 6.0)],
+    worn: [
+        Look(rig: "strata:collar", skin: Some("strata:gold_collar")),
+        Look(rig: "strata:dog_collar", skin: Some("strata:gold_collar")),
+        Look(rig: "strata:wildcat_collar", skin: Some("strata:gold_small_collar")),
+        Look(rig: "strata:parrot_collar", skin: Some("strata:gold_bird_collar")),
+        Look(rig: "strata:giant_tortoise_collar", skin: Some("strata:gold_small_collar")),
+        Look(rig: "strata:ferret_collar", skin: Some("strata:gold_small_collar")),
+        Look(rig: "strata:giant_firefly_collar", skin: Some("strata:gold_small_collar")),
+    ],
+)

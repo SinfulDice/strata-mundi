@@ -56,6 +56,17 @@ pub enum Lodging {
     House,
 }
 
+/// What the companions wear, with every upgrade it has room for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Gear {
+    #[default]
+    None,
+    /// Iron, upgrades of the first level.
+    Iron,
+    /// Diamond, and the best upgrades.
+    Diamond,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Scene {
     pub armour: bool,
@@ -66,6 +77,7 @@ pub struct Scene {
     pub danger: u16,
     /// The species of the companions that go along.
     pub team: &'static [&'static str],
+    pub gear: Gear,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -116,7 +128,7 @@ impl Wilds {
             self.game.set_daylight(cycle.daylight(time as f64));
             self.live();
         }
-        self.befriend(content, scene.team);
+        self.befriend(content, scene.team, scene.gear);
         let told = |game: &Game, stat| game.statistics().get(&engine(stat));
         let before = ["damage_taken", "mob_kills"].map(|stat| told(&self.game, stat));
         let mut seconds = 0.0;

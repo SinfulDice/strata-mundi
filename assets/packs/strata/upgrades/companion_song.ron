@@ -1,0 +1,10 @@
+// A soft bell: what a healer gives lasts longer.
+Upgrade(
+    slot: "strata:companion",
+    applies_to: ["strata:companion_collars"],
+    levels: [
+        Level(effects: [Stat(stat: "strata:companion_healing", op: Percent, value: 15.0)], xp: 2, material: Item("strata:copper_ingot"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_healing", op: Percent, value: 30.0)], xp: 4, material: Item("strata:gold_ingot"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_healing", op: Percent, value: 45.0)], xp: 7, material: Item("strata:diamond"), count: 1),
+    ],
+)

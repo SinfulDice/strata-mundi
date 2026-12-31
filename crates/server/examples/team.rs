@@ -1,13 +1,14 @@
 //! What companions bring to a player who defends themselves all night, and what they cost
 //! (`docs/regles/equilibrage.md`): `cargo run --release -p strata-server --example team
-//! [worlds] [armour]`. Every team plays the same worlds; `armour` at 1 gives iron plates.
+//! [worlds] [armour] [gear]`. Every team plays the same worlds; `armour` at 1 gives iron
+//! plates; `gear` dresses the companions, in iron at 1, in diamond at 2.
 //! As for `nights`, this compares teams, it does not tell how the game feels.
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
-use strata_server::spawn_bench::{Lodging, Outcome, Scene, Wilds};
+use strata_server::spawn_bench::{Gear, Lodging, Outcome, Scene, Wilds};
 
 const VIEW: u32 = 7;
 /// Worlds played at once.
@@ -102,12 +103,18 @@ fn main() {
         .filter_map(|text| text.parse().ok())
         .collect();
     let worlds = args.first().copied().unwrap_or(24);
+    let gear = match args.get(2) {
+        Some(1) => Gear::Iron,
+        Some(2) => Gear::Diamond,
+        _ => Gear::None,
+    };
     println!(
         "| Équipe | Joueur | Nuits survécues | Vie perdue | Tués par le joueur | Tués par l'équipe | Familiers battus |\n|---|---|---|---|---|---|---|"
     );
     for fights in [true, false] {
         for (name, team) in TEAMS {
             let scene = Scene {
+                gear,
                 armour: args.get(1) == Some(&1),
                 fights,
                 lodging: Lodging::Wild,

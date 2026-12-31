@@ -1,0 +1,10 @@
+// Vigour: more health. On two pieces, the best one counts.
+Upgrade(
+    slot: "strata:companion",
+    applies_to: ["strata:companion_armour", "strata:companion_collars"],
+    levels: [
+        Level(effects: [Stat(stat: "strata:companion_health", op: Percent, value: 10.0)], xp: 2, material: Item("strata:leather"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_health", op: Percent, value: 20.0)], xp: 4, material: Item("strata:gold_ingot"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_health", op: Percent, value: 30.0)], xp: 7, material: Item("strata:diamond"), count: 1),
+    ],
+)

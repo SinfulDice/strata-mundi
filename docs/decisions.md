@@ -1939,3 +1939,18 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Manette** : ouvrir un menu replaçait la souris au centre, ce que le système annonce comme un mouvement de souris. Le jeu ne la déplace plus manette en main, et ignore ce faux mouvement.
 - **Limite de compagnons** à la création du monde : 3 (normal), aucun, 1, 2, 5 ou 8.
 - **64 compagnons** au plus dans la liste, au lieu de 16 ; ceux qu'on ne peut joindre qu'au sifflet passent avant ceux qui attendent sur place.
+
+## D223 — L'équipement de familier (v0.4, jalon 7c)
+
+- **Trois places** (armure, collier, harnais), dites par l'espèce (`wears`). Les pièces sont des `harnesses/`, comme la selle : même rangement, même sauvegarde, même écran que le cheval. Seul le maître y touche.
+- **Améliorations** : celles de l'enclume du joueur, avec une famille d'emplacements à part (`strata:companion`). Sept, au moins une par rôle.
+- **Même effet non cumulable** : par sorte, l'effet de base le plus fort des pièces, puis l'amélioration la plus forte par-dessus, comme pour le joueur.
+- **Protection** 6, 10, 12, 16 (cuir, fer, or, diamant) et 1, 1, 2, 2 emplacements, comme le joueur.
+- **Plus de vie ne soigne pas** : sinon, remettre son collier soignerait en plein combat.
+- **La lumière d'une luciole** s'arrête à 15 avec le verre poli.
+
+## D224 — L'équipement à l'écran (v0.4, jalon 7c)
+
+- **Une texture par métal pour les sept modèles d'armure** : 4 textures de 64×64 au lieu de 28 (mémoire de la DS).
+- Le collier porté remplace le collier rouge des apprivoisés. **Le harnais ne se voit pas** : il se confondait avec l'armure.
+- **Accroupi et clic droit** ouvre l'écran ; clic droit avec la pièce la met. Le clic droit seul fait toujours asseoir.

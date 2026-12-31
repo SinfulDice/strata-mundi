@@ -154,7 +154,7 @@ impl ScreenModel for SlotsModel<'_> {
                 .crafting
                 .and_then(|c| c.view.station)
                 .map(|(block, _)| self.block_title(block)),
-            "title" => self.container.map(|open| match (open.mount, open.bag) {
+            "title" => self.container.map(|open| match (&open.mount, open.bag) {
                 (Some(mount), _) => self.species(mount.kind),
                 (_, Some(bag)) => self.name(bag),
                 _ => self.block_title(open.block),

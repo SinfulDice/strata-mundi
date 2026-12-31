@@ -37,6 +37,27 @@ Maintenez **G** (croix gauche à la manette), pointez un ordre, relâchez. Un ap
 
 La molette (L1 et R1 à la manette) choisit à qui vous parlez : tous, ou un seul.
 
+## Équiper un compagnon
+
+Un compagnon ne gagne pas de niveaux : il progresse par ce qu'il porte. Il a trois places, une **armure**, un **collier** et un **harnais**.
+
+- **Clic droit** avec la pièce en main : il la met.
+- **Accroupi, clic droit** sur lui : son écran, pour voir ses pièces, les changer ou les reprendre. Les « ? » se remplissent en le voyant à l'œuvre.
+
+| Pièce | Effet | Emplacements | Où |
+|---|---|---|---|
+| Armure en cuir, fer, or, diamant | protection 6, 10, 12, 16 | 1, 1, 2, 2 | tannerie (cuir), forge |
+| Collier de cuir, d'or | vie +4, +6 | 1, 2 | établi, table de bijoutier |
+| Harnais, harnais renforcé | vitesse +10 %, +15 % | 1, 2 | tannerie |
+
+L'**enclume** pose des améliorations sur ces pièces :
+
+- **Doublure** (armure) : protection. **Vigueur** (armure, collier) : vie.
+- **Grelot doux** (collier) : les soins durent plus longtemps. **Grosse cloche** (collier) : les ennemis restent provoqués plus longtemps.
+- **Crocs et griffes** (harnais) : dégâts. **Flair** (harnais) : va chercher plus loin. **Verre poli** (harnais) : éclaire mieux.
+
+Un même effet ne se cumule pas entre deux pièces : la plus forte amélioration compte. Un compagnon garde ses pièces quand il rentre, se repose ou se perd. S'il meurt pour de bon, elles tombent au sol.
+
 ## Le sifflet
 
 Un **bâton** au-dessus d'une **fibre végétale**. Un clic droit appelle tous vos compagnons. Un compagnon rangé reste à la maison jusqu'à ce que vous l'appeliez. Rien de cela ne marche en plein combat, sauf faire lever ceux qui attendent près de vous.

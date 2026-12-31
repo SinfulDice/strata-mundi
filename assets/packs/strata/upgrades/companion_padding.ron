@@ -1,0 +1,10 @@
+// Padding: more protection, as reinforcement does for the player.
+Upgrade(
+    slot: "strata:companion",
+    applies_to: ["strata:companion_armour"],
+    levels: [
+        Level(effects: [Stat(stat: "strata:companion_protection", op: Add, value: 1.0)], xp: 2, material: Item("strata:iron_ingot"), count: 2),
+        Level(effects: [Stat(stat: "strata:companion_protection", op: Add, value: 2.0)], xp: 4, material: Item("strata:iron_ingot"), count: 4),
+        Level(effects: [Stat(stat: "strata:companion_protection", op: Add, value: 3.0)], xp: 7, material: Item("strata:diamond"), count: 2),
+    ],
+)

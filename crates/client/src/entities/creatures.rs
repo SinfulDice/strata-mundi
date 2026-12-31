@@ -5,6 +5,7 @@ use crate::avatar::stance_of;
 use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, Worn};
 use glam::DVec3;
 use strata_core::content::{Content, EntityTypeId, RigId, SkinId};
+use strata_core::id::Identifier;
 use strata_core::light::PackedLight;
 use strata_core::livestock::Coat;
 use strata_core::rig::Rig;
@@ -41,15 +42,17 @@ impl Creature {
             .taming
             .as_ref()
             .and_then(|taming| taming.rig.as_ref());
-        let collar = collar.filter(|_| self.looks.tame).map(|rig| Worn {
+        let harness = self.harness(content);
+        // Another collar takes the place of the plain one.
+        let bare = |rig: &&Identifier| harness.iter().all(|worn| worn.rig != **rig);
+        let collar = collar.filter(|_| self.looks.tame).filter(bare);
+        let collar = collar.map(|rig| Worn {
             rig: rig.clone(),
             skin: None,
             tint: None,
         });
         let coat = (livestock.coat.as_ref()).and_then(|coat| self.fleece(coat));
-        let worn = (coat.into_iter().chain(collar))
-            .chain(self.harness(content))
-            .collect();
+        let worn = (coat.into_iter().chain(collar)).chain(harness).collect();
         (self.outfit).wear(worn, 0.0, content, self.rig);
     }
 
@@ -104,7 +107,9 @@ impl ClientEntities {
             let tame = (entity.creature.as_ref()).is_some_and(|creature| creature.looks.tame);
             let shines = tame || livestock.is_none_or(|livestock| livestock.taming.is_none());
             let middle = DVec3::Y * species.size.height / 2.0;
-            (shines && !entity.is_dying()).then(|| (entity.pose().position + middle, species.glow))
+            let brighter = (entity.creature.as_ref()).map_or(0, |c| c.looks.brighter);
+            let glow = species.glow.saturating_add(brighter).min(15);
+            (shines && !entity.is_dying()).then(|| (entity.pose().position + middle, glow))
         })
     }
 

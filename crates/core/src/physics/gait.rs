@@ -76,6 +76,20 @@ pub struct Gait {
 pub const GRAVITY: f64 = 32.0;
 
 impl Gait {
+    /// The same, every speed of its own times `share`.
+    pub fn faster(self, share: f64) -> Self {
+        Self {
+            walk: self.walk * share,
+            sprint: self.sprint * share,
+            sneak: self.sneak * share,
+            fly: self.fly * share,
+            fly_fast: self.fly_fast * share,
+            lift: self.lift * share,
+            swim: self.swim * share,
+            ..self
+        }
+    }
+
     pub const PLAYER: Self = Self {
         walk: 4.317,
         sprint: 5.612,

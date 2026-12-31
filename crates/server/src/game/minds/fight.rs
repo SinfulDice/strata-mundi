@@ -1,10 +1,11 @@
 //! Blows and shots: a move that shows first, then what it does if the other is still there.
 
 use super::{Game, Me, ticks};
-use crate::ecs::{Entity, Known, Plan, Thoughts};
+use crate::ecs::{Entity, Known, Plan, Rearing, Thoughts};
 use crate::game::projectiles::Launch;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
+use strata_core::companion_gear::CreatureStat;
 use strata_core::mind::{Shot, Strike};
 use strata_core::physics::{Aabb, TICK};
 use strata_core::raycast::is_barred;
@@ -146,10 +147,12 @@ impl Game {
 
     /// Harm done by someone, with its push, and what the victim makes of it.
     pub(in crate::game) fn land_blow(&mut self, blow: Blow<'_>) -> f32 {
-        let dealt = self.hurt(blow.target, blow.kind, blow.damage);
+        let damage = self.geared(blow.by, CreatureStat::Damage, blow.damage);
+        let dealt = self.hurt(blow.target, blow.kind, damage);
         if dealt <= 0.0 {
             return dealt;
         }
+        self.learn_of(blow.by, Rearing::STRIKES);
         let rules = &self.rules.survival.rules.combat;
         let resistance = self.mob_resistance(blow.target).unwrap_or(0.0);
         if let Some(body) = self.ecs.bodies.get_mut(blow.target)

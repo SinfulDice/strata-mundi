@@ -1,0 +1,2 @@
+// Protection points of a creature, as those of a player. From what it wears (`harnesses/`, and their upgrades).
+ItemStat(min: -100.0, max: 100.0)

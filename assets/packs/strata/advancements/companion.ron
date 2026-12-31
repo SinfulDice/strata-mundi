@@ -1,9 +1,9 @@
 // Friends for life: some wild creatures are won over by what they like to eat. It teaches
-// the whistle.
+// the whistle and the collar.
 Advancement(
     tab: "strata:survival",
     parent: "strata:workbench",
     icon: "strata:whistle",
     criteria: [Statistic(stat: "strata:tamed", at_least: 1)],
-    reward: Reward(recipes: ["strata:whistle"]),
+    reward: Reward(recipes: ["strata:whistle", "strata:leather_collar"]),
 )

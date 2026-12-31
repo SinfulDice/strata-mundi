@@ -38,7 +38,7 @@ pub struct Rearing {
     /// Index of its skin (`Hides::kinds`).
     pub hide: Option<u8>,
     pub gifts: Option<Gifts>,
-    /// What the player found out of them (`SPEED`, `JUMP`, `HEALTH`).
+    /// What the player found out about it (`SPEED`, `JUMP`, `HEALTH`, and the deeds).
     pub known: u8,
 }
 
@@ -46,6 +46,11 @@ impl Rearing {
     pub const SPEED: u8 = 1;
     pub const JUMP: u8 = 2;
     pub const HEALTH: u8 = 4;
+    pub const STRIKES: u8 = 8;
+    pub const HEALS: u8 = 16;
+    pub const TAUNTS: u8 = 32;
+    pub const FETCHES: u8 = 64;
+    pub const SHINES: u8 = 128;
 
     pub fn is_young(&self) -> bool {
         self.grown_at.is_some()

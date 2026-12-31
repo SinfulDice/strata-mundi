@@ -1,0 +1,1 @@
+Item(texture: "strata:gold_collar", category: Some("strata:tools"), max_stack: 1, upgrade_slots: ["strata:companion", "strata:companion"])

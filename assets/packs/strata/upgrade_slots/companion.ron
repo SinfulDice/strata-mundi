@@ -1,0 +1,3 @@
+// Upgrades of what companions wear, applied at the anvil. Those of magical companions (v0.9)
+// may use the same family.
+UpgradeSlot(max_per_item: 3)

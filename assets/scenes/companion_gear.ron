@@ -1,0 +1,18 @@
+// Companions in their equipment (v0.4, milestone 7): each species, in a metal or another.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+    ],
+    entities: [
+        (kind: "strata:wolf", position: (-3.6, 5.0, -4.4), yaw: 2.3, tame: true, harness: ["strata:iron_companion_armor", "strata:gold_collar"]),
+        (kind: "strata:wolf", position: (-5.4, 5.0, -6.4), yaw: 4.4, tame: true, harness: ["strata:diamond_companion_armor", "strata:leather_collar"]),
+        (kind: "strata:dog", position: (-1.8, 5.0, -4.2), yaw: 2.6, tame: true, hide: "strata:brown", harness: ["strata:gold_companion_armor", "strata:leather_collar"]),
+        (kind: "strata:dog", position: (-2.4, 5.0, -6.6), yaw: 4.0, tame: true, hide: "strata:white", harness: ["strata:leather_companion_armor"]),
+        (kind: "strata:wildcat", position: (-0.4, 5.0, -3.4), yaw: 2.6, tame: true, harness: ["strata:diamond_companion_armor", "strata:gold_collar"]),
+        (kind: "strata:parrot", position: (0.6, 5.0, -3.2), yaw: 2.9, tame: true, hide: "strata:scarlet", harness: ["strata:iron_companion_armor", "strata:gold_collar"]),
+        (kind: "strata:ferret", position: (1.7, 5.0, -3.2), yaw: 2.3, tame: true, harness: ["strata:leather_companion_armor", "strata:gold_collar"]),
+        (kind: "strata:giant_tortoise", position: (3.6, 5.0, -5.0), yaw: 2.6, tame: true, harness: ["strata:iron_companion_armor", "strata:gold_collar"]),
+        (kind: "strata:giant_firefly", position: (1.4, 6.4, -3.6), yaw: 2.3, tame: true, speed: 0.4, harness: ["strata:gold_companion_armor", "strata:leather_collar"]),
+    ],
+)

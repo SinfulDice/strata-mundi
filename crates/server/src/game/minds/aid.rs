@@ -2,9 +2,10 @@
 //! bringing back what lies around.
 
 use super::{Game, Me, ticks};
-use crate::ecs::{Aim, Entity, Known, Plan, Thoughts, Travel};
+use crate::ecs::{Aim, Entity, Known, Plan, Rearing, Thoughts, Travel};
 use glam::DVec3;
 use strata_core::companion::Order;
+use strata_core::companion_gear::CreatureStat;
 use strata_core::inventory::{HOTBAR, ItemRules, ItemStack, MAIN};
 use strata_core::mind::{Bless, Fetch, Mind, Taunt, Who, look_angles};
 use strata_protocol::EntityAction;
@@ -88,12 +89,15 @@ impl Game {
         bless: &Bless,
     ) -> bool {
         let hurt = self.in_need(me, mind, thoughts, bless);
+        let mut grant = bless.grant();
+        grant.seconds = self.geared(me.entity, CreatureStat::Healing, grant.seconds);
         if !hurt.is_empty() {
+            self.learn_of(me.entity, Rearing::HEALS);
             self.mob_acted(me.entity, EntityAction::Help);
         }
         for whom in hurt {
             if let Some(effects) = self.ecs.effects.get_mut(whom) {
-                effects.give(&bless.grant());
+                effects.give(&grant);
             }
         }
         true
@@ -127,7 +131,9 @@ impl Game {
         let Some(here) = self.known_now(me.entity).filter(|_| !foes.is_empty()) else {
             return true;
         };
-        let until = self.tick + ticks(taunt.seconds);
+        let seconds = self.geared(me.entity, CreatureStat::Taunt, taunt.seconds);
+        let until = self.tick + ticks(seconds);
+        self.learn_of(me.entity, Rearing::TAUNTS);
         for foe in foes {
             if let Some(thoughts) = self.ecs.thoughts.get_mut(foe) {
                 thoughts.provoked = Some((me.entity, until));
@@ -169,13 +175,15 @@ impl Game {
             let mut beyond = thoughts.beyond.iter();
             beyond.any(|&(one, until)| one == thing && self.tick < until)
         };
+        let range = self.geared(me.entity, CreatureStat::Range, fetch.range as f32);
+        let range = f64::from(range);
         (self.ecs.drops.iter())
             .filter(|&(entity, _)| !beyond(entity))
             .filter(|(_, drop)| !drop.thrown && drop.carrier.is_none() && drop.pickup_delay == 0)
             .filter_map(|(entity, drop)| {
                 let at = drop.body.position;
                 let away = me.away_from(at);
-                let near = away <= fetch.range && place.distance(at) <= fetch.range;
+                let near = away <= range && place.distance(at) <= range;
                 (near && self.has_room_for(owner, &drop.stack)).then_some((away, entity))
             })
             .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
@@ -258,6 +266,7 @@ impl Game {
         if me.away_from(place) > GIVES {
             return self.go_to(me, place, (GIVES * 0.8, run));
         }
+        self.learn_of(me.entity, Rearing::FETCHES);
         self.collect_drop(thing);
         true
     }

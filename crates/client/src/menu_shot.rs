@@ -16,14 +16,15 @@ use glam::DVec3;
 use std::path::PathBuf;
 use std::sync::Arc;
 use strata_core::companion::Order;
-use strata_core::content::{BlockId, Content, StationDef};
+use strata_core::companion_gear::{CreatureStat, Deed, GearBonus};
+use strata_core::content::{BlockId, Content, EntityType, EntityTypeId, StationDef};
 use strata_core::coords::BlockPos;
 use strata_core::crafting::loom_result;
 use strata_core::inventory::{Container, CraftGrid, ItemStack, PlayerInventory};
 use strata_core::light::LightTable;
 use strata_protocol::{
-    CompanionKey, CompanionView, CompanionsView, MountSheet, NetEntity, OpenedContainer,
-    Whereabouts,
+    CompanionKey, CompanionSheet, CompanionView, CompanionsView, MountSheet, NetEntity,
+    OpenedContainer, Whereabouts,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -144,21 +145,21 @@ fn some_companions(content: &Content) -> CompanionsView {
     }
 }
 
-/// The first species that wears something, with those pieces and the rest in its bags.
+/// The first species that wears the first of those pieces, with them and the rest in its bags.
 fn harnessed(stacks: &[ItemStack], content: &Content) -> Option<OpenedContainer> {
-    let (kind, species) = content.entities.iter().find_map(|(kind, _, species)| {
-        let mount = species.mount.as_ref()?;
-        (!mount.places.is_empty()).then_some((kind, mount))
-    })?;
     let piece = |stack: &ItemStack| content.harnesses.get(&stack.item);
+    let place = &stacks.iter().find_map(piece)?.place;
+    let mut kinds = content.entities.iter();
+    let (kind, _, species) = kinds.find(|(kind, ..)| content.places_of(*kind).contains(place))?;
     let (worn, load): (Vec<_>, Vec<_>) =
         (stacks.iter().cloned()).partition(|stack| piece(stack).is_some());
     let storage: usize = (worn.iter().filter_map(piece))
         .map(|piece| usize::from(piece.storage))
         .sum();
+    let bonus = GearBonus::of(worn.iter(), &content.harnesses, &content.upgrades);
     let mut slots: Vec<_> = load.into_iter().map(Some).collect();
     slots.resize(storage, None);
-    slots.extend(species.places.iter().map(|place| {
+    slots.extend(content.places_of(kind).iter().map(|place| {
         let fits = |stack: &&ItemStack| piece(stack).is_some_and(|piece| piece.place == *place);
         worn.iter().find(fits).cloned()
     }));
@@ -170,13 +171,35 @@ fn harnessed(stacks: &[ItemStack], content: &Content) -> Option<OpenedContainer>
         furnace: None,
         bag: None,
         tank: None,
-        mount: Some(MountSheet {
-            kind,
-            speed: Some(9.6),
-            jump: None,
-            health: Some(24.0),
+        mount: Some(match species.mount {
+            Some(_) => MountSheet {
+                kind,
+                speed: Some(9.6),
+                jump: None,
+                health: Some(24.0),
+                companion: None,
+            },
+            None => some_sheet(kind, species, &bonus),
         }),
     })
+}
+
+/// A companion whose speed is still to be found out.
+fn some_sheet(kind: EntityTypeId, species: &EntityType, bonus: &GearBonus) -> MountSheet {
+    let born = species.mob.as_ref().map_or(1.0, |mob| mob.health);
+    let deeds = Deed::ALL.into_iter();
+    MountSheet {
+        kind,
+        speed: None,
+        jump: None,
+        health: Some(bonus.on(CreatureStat::Health, born).round()),
+        companion: Some(CompanionSheet {
+            protection: Some(bonus.protection()),
+            deeds: deeds
+                .filter_map(|deed| Some((deed, Some(deed.value(species, bonus)?))))
+                .collect(),
+        }),
+    }
 }
 
 fn lay_on_loom(game: &mut Gameplay, cells: &[ItemStack], content: &Content) {

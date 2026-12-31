@@ -13,7 +13,7 @@ use strata_core::inventory::ItemStack;
 use strata_protocol::{EntityAction, ServerMessage, WorldAction};
 
 /// The player on the field among creatures that do not think, in survival.
-pub(super) fn farm() -> World {
+pub(in crate::game) fn farm() -> World {
     farm_of(field())
 }
 
