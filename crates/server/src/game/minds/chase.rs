@@ -13,6 +13,8 @@ const AROUND: f64 = 5.0;
 const ASIDE: f32 = 1.4;
 /// A noise this far from the last one is worth a sign, in blocks.
 const ELSEWHERE: f64 = 4.0;
+/// Seconds a flyer goes one way before it turns, above who it keeps away from.
+const TURNS: Seconds = (0.8, 1.8);
 
 impl Game {
     /// Whether it gives up.
@@ -97,10 +99,27 @@ impl Game {
                 let distance = enough;
                 self.mob_go(me.entity, Aim::Away { from, distance }, run);
             }
+            None if me.body.flying => self.circle(me, plan, &quarry, (enough, run)),
             None => self.mob_stop(me.entity),
         }
         let look = self.towards(me, &quarry);
         self.look_at(me.entity, look);
         false
+    }
+
+    /// A flyer does not wait in one place: it goes from side to side above its quarry, and
+    /// so finds from where to reach them.
+    fn circle(&mut self, me: &Me, plan: &mut Plan, quarry: &Known, (far, run): (f64, bool)) {
+        if self.tick < plan.next {
+            return;
+        }
+        plan.next = self.tick + ticks(self.chance(me.entity, 23).range(TURNS));
+        let offset = me.body.position - quarry.at;
+        let turn = self.chance(me.entity, 24).signed() * std::f32::consts::FRAC_PI_2;
+        let angle = offset.z.atan2(offset.x) + f64::from(turn);
+        let flat = far * f64::from(self.chance(me.entity, 25).range((0.5, 0.9)));
+        let up = f64::from(self.chance(me.entity, 26).range((1.5, 3.5)));
+        let at = quarry.at + DVec3::new(angle.cos() * flat, up, angle.sin() * flat);
+        self.mob_go(me.entity, Aim::Place { at, within: 0.8 }, run);
     }
 }

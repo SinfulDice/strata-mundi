@@ -71,3 +71,6 @@ subtitle-prowler-click = Cliquetis dans le noir
 subtitle-prowler-hark = Rôdeur qui a entendu
 subtitle-prowler-growl = Rôdeur qui gronde
 subtitle-prowler-hurt = Rôdeur blessé
+subtitle-bat-squeak = Petits cris au plafond
+subtitle-bat-screech = Chauve-souris qui va plonger
+subtitle-bat-hurt = Chauve-souris blessée

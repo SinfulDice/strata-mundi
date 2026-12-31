@@ -1,0 +1,62 @@
+// Slow wide beats in the air; hanging (`climb`), head down and wrapped in its wings.
+Animation(
+    walk_speed: 0.8,
+    run_speed: 1.6,
+    look: [(role: "head", max_pitch: 50, max_yaw: 60)],
+    idle: (length: 2.4, tracks: [
+        (role: "wing", channel: Yaw, center: -60),
+        (role: "wing_tip", channel: Yaw, center: -70),
+        (role: "root", channel: Y, center: -2.5),
+        (role: "ear", channel: Pitch, amplitude: 8, frequency: 2),
+    ]),
+    walk: (length: 0.5, tracks: [
+        (role: "wing", channel: Yaw, center: -45, amplitude: 18),
+        (role: "wing_tip", channel: Yaw, center: -60),
+        (role: "root", channel: Y, center: -2.5),
+        (role: "leg", channel: Pitch, amplitude: 20),
+    ]),
+    run: (length: 0.6, tracks: [
+        (role: "wing", channel: Yaw, center: -40, amplitude: 25),
+        (role: "wing_tip", channel: Yaw, center: -60),
+        (role: "root", channel: Y, center: -2),
+        (role: "leg", channel: Pitch, amplitude: 30),
+    ]),
+    air: (length: 0.4, tracks: [
+        (role: "wing", channel: Roll, center: -6, amplitude: 42),
+        (role: "wing_tip", channel: Roll, center: -4, amplitude: 34, phase: 0.8),
+        (role: "root", channel: Y, amplitude: 0.8, phase: 0.5),
+        (role: "body", channel: Pitch, center: 14),
+        (role: "leg", channel: Pitch, center: -20, amplitude: 6),
+        (role: "ear", channel: Pitch, amplitude: 5, fine: true),
+    ]),
+    climb: (length: 1.0, tracks: [
+        (role: "root", channel: Pitch, center: -90),
+        (role: "wing", channel: Yaw, center: -66),
+        (role: "wing", channel: Roll, center: 24),
+        (role: "wing_tip", channel: Yaw, center: -30),
+        (role: "wing_tip", channel: Roll, center: 40),
+    ]),
+    rest: (length: 4.0, tracks: [
+        (role: "root", channel: Y, center: -3),
+        (role: "wing", channel: Yaw, center: -65),
+        (role: "wing_tip", channel: Yaw, center: -70),
+    ]),
+    attack: (length: 0.3, tracks: [
+        (role: "head", channel: Pitch, center: 30),
+        (role: "root", channel: Z, center: -2),
+    ]),
+    // The screech: wings up, before it drops.
+    draw: (tracks: [
+        (role: "body", channel: Pitch, center: 40),
+        (role: "head", channel: Pitch, center: 15),
+        (role: "ear", channel: Pitch, center: 25),
+    ]),
+    hurt: (length: 0.35, tracks: [
+        (role: "root", channel: Roll, amplitude: 25),
+    ]),
+    death: (length: 0.6, tracks: [
+        (role: "root", channel: Roll, center: 180),
+        (role: "wing", channel: Roll, center: 30),
+        (role: "root", channel: Y, center: -4),
+    ]),
+)

@@ -131,7 +131,9 @@ fn carry(mob: &mut Mob, body: &Body, terrain: &impl Terrain) {
 /// At rest: only its head and the way it sits may change.
 fn doze(mob: &mut Mob, body: &Body, intent: &MoveIntent, def: &MobDef) {
     turn(mob, intent, def);
-    if body.on_ground && mob.posture != Posture::Swimming {
+    if intent.rest == Some(Posture::Hanging) && body.flying {
+        mob.posture = Posture::Hanging;
+    } else if body.on_ground && mob.posture != Posture::Swimming {
         mob.posture = intent.rest.unwrap_or(Posture::Standing);
     }
 }
@@ -222,6 +224,9 @@ fn drive(def: &MobDef, body: &Body, intent: &MoveIntent, sunk: f64) -> (MoveInpu
         Movement::Water => true,
         Movement::Land => afloat,
     };
+    if def.movement == Movement::Air && intent.run {
+        gait.lift = gait.fly_fast;
+    }
     if def.movement != Movement::Land {
         gait.lift *= f64::from(rise.abs());
     }
@@ -257,6 +262,9 @@ fn posture(
     swims: bool,
     terrain: &impl Terrain,
 ) -> Posture {
+    if body.flying && intent.rest == Some(Posture::Hanging) && is_idle(intent) {
+        return Posture::Hanging;
+    }
     if body.on_ground {
         let resting = intent.heading.length() <= STILL && !swims;
         return (intent.rest.filter(|_| resting)).unwrap_or(Posture::Standing);

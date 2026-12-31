@@ -126,7 +126,9 @@ MindChange(
 | `Flee` | s'éloigne de quelqu'un |
 | `Escape` | quitte ce qui la brûle ou la noie |
 | `Hunt` | poursuit, puis cherche `search` secondes |
-| `KeepAway` | reste entre `least` et `most` blocs |
+| `KeepAway` | reste entre `least` et `most` blocs ; une créature volante tourne au-dessus au lieu d'attendre |
+| `Swoop` | vole : crie, puis plonge tout droit (vitesse `dive` de son espèce) |
+| `Roost` | vole : dort pendue à un plafond, `senses` réduits, tant que personne n'est à `within` blocs |
 | `Gather` | rejoint les siens quand elle en est loin |
 | `Spread` | s'écarte d'un des siens trop proche |
 | `Surround` | encercle sa cible avec les siens, puis se rapproche |

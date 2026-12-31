@@ -71,3 +71,6 @@ subtitle-prowler-click = CLIK CLIK IN TEH DARK
 subtitle-prowler-hark = NO EYEZ DUDE HEARD DAT
 subtitle-prowler-growl = NO EYEZ DUDE IZ MAD
 subtitle-prowler-hurt = NO EYEZ DUDE OWIE
+subtitle-bat-squeak = EEP EEP UP DERE
+subtitle-bat-screech = BIG FLAPPY COMIN 4 UR FACE
+subtitle-bat-hurt = BIG FLAPPY OWIE

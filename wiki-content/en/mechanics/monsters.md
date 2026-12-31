@@ -57,6 +57,17 @@ It has no eyes. Light does not bother it and it sees nobody, but for who stands 
 
 It sometimes leaves a lump of coal or two.
 
+## Giant Bat
+
+It lives in small colonies in natural caves, and sleeps **hanging from the ceiling**, head down. Asleep, it sees and hears poorly: going by crouched, more than six blocks away, is often enough.
+
+- Awake, it circles above its prey, then stops in the air, **screeches**, and dives straight at where one stands at that moment.
+- **A step aside after the screech** is enough: it does not change course and goes past.
+- It only dives where its whole body fits: a narrow corridor or a low roof hinders it.
+- It is frail and falls in a few blows; hitting it when it has just missed is easiest.
+
+It sometimes leaves a piece of leather.
+
 ## Discovery in game
 
 Their moves and noises are a warning: the raised arm of the zombie, the bow being drawn. The arrows of monsters can not be picked up.

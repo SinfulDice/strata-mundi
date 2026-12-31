@@ -16,6 +16,7 @@ impl Game {
         mind: &Mind,
         thoughts: &Thoughts,
         (brick, goes_on): (&Brick, bool),
+        loader: &ColumnLoader,
     ) -> bool {
         let nearest = |whom: &[Who]| self.nearest(me, mind, thoughts, whom);
         let swings =
@@ -35,9 +36,16 @@ impl Game {
             }
             Brick::Escape => me.peril.is_some(),
             Brick::Hunt { whom, .. } => self.quarry(me, mind, thoughts, whom).is_some(),
-            Brick::KeepAway { whom, most, .. } => {
+            Brick::KeepAway {
+                whom, least, most, ..
+            } => {
                 let quarry = self.quarry(me, mind, thoughts, whom);
-                quarry.is_some_and(|known| known.visible && me.away_from(known.at) < *most)
+                quarry.is_some_and(|known| {
+                    let away = me.away_from(known.at);
+                    // Behind a window, there is nothing to wait for.
+                    let faces = || away < *least || self.nothing_stops(me, known.entity, loader);
+                    known.visible && away < *most && faces()
+                })
             }
             Brick::Swell {
                 whom,
@@ -58,6 +66,12 @@ impl Game {
             Brick::Spread { apart } => goes_on || self.too_close(me, thoughts, *apart).is_some(),
             Brick::Surround(hunt) => self.quarry(me, mind, thoughts, &hunt.whom).is_some(),
             Brick::Sleep(sleep) => self.may_sleep(me, mind, thoughts, sleep),
+            Brick::Roost(roost) => self.may_roost(me, mind, thoughts, roost),
+            Brick::Swoop(swoop) => {
+                goes_on
+                    || (self.quarry(me, mind, thoughts, &swoop.whom))
+                        .is_some_and(|known| self.may_swoop(me, known, swoop, loader))
+            }
             Brick::Shelter { .. } => {
                 thoughts.exposed.is_some_and(|sky| sky.open) && thoughts.search.found.is_some()
             }
@@ -180,6 +194,11 @@ impl Game {
                 over
             }
             Brick::Sleep(sleep) => self.sleep(me, thoughts, plan, sleep, loader),
+            Brick::Roost(roost) => self.roost(me, thoughts, plan, roost, loader),
+            Brick::Swoop(swoop) => {
+                let quarry = self.quarry(me, mind, thoughts, &swoop.whom).copied();
+                self.swoop(me, plan, quarry, swoop, loader)
+            }
             Brick::Shelter { run, .. } => self.take_shelter(me, thoughts, *run),
             Brick::Eat { menu, lasts, .. } => self.graze(me, plan, (menu, *lasts), loader),
             Brick::Forage { range } => self.forage(me, plan, *range),

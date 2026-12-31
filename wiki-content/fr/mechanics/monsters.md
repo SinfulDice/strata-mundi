@@ -57,6 +57,17 @@ Il n'a pas d'yeux. La lumière ne le gêne pas et il ne voit personne, sauf à d
 
 Il laisse parfois un ou deux morceaux de charbon.
 
+## Chauve-souris géante
+
+Elle vit en petites colonies dans les grottes naturelles, et dort **pendue au plafond**, la tête en bas. Endormie, elle voit et entend mal : passer accroupi, à plus de six blocs, suffit souvent.
+
+- Réveillée, elle tourne au-dessus de sa proie, puis s'arrête en l'air, **crie**, et plonge droit là où l'on se trouve à cet instant.
+- **Un pas de côté après le cri** suffit : elle ne change pas de trajectoire et passe à côté.
+- Elle ne plonge que si tout son corps passe : un couloir étroit ou un toit bas la gêne.
+- Fragile, elle tombe en peu de coups ; la frapper quand elle vient de manquer est le plus simple.
+
+Elle laisse parfois un morceau de cuir.
+
 ## Découverte en jeu
 
 Les gestes et les bruits préviennent : le bras levé du zombie, l'arc qui se tend. Les flèches des monstres ne se ramassent pas.

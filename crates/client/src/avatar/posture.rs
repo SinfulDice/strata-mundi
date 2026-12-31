@@ -33,7 +33,7 @@ pub fn stance_of(posture: Posture) -> Stance {
         Posture::Standing => Stance::Ground,
         Posture::Airborne => Stance::Air,
         Posture::Swimming => Stance::Swim,
-        Posture::Climbing => Stance::Climb,
+        Posture::Climbing | Posture::Hanging => Stance::Climb,
         Posture::Sitting => Stance::Rest,
         Posture::Lying => Stance::Lie,
         Posture::Riding => Stance::Ride,

@@ -8,13 +8,15 @@ mod blow;
 mod brick;
 mod choice;
 mod load;
+mod roost;
 mod senses;
 
 pub use aid::{Bless, Fetch, Taunt};
-pub use blow::{Pounce, Shot, Strike};
+pub use blow::{Pounce, Shot, Strike, Swoop};
 pub use brick::{Behavior, Brick, Channel, Condition, Seconds, Sleep, Surround, Who};
 pub use choice::{Going, choose};
 pub(crate) use load::{Kinds, check_names, load_minds, load_perception, mind_of};
+pub use roost::Roost;
 pub use senses::{Loudness, Noise, Perception, Senses, in_cone, look_angles};
 
 use crate::content::EntityTypeId;

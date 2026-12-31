@@ -21,10 +21,12 @@ mod perceive;
 mod perch;
 mod pounce;
 mod prey;
+mod roost;
 mod searches;
 mod shelter;
 mod sleep;
 mod swell;
+mod swoop;
 mod whom;
 
 pub use aid::Blessing;
@@ -164,7 +166,7 @@ impl Game {
             }
             let moves = thoughts.moves.as_ref();
             me.after = moves.and_then(|doing| doing.plan.whom);
-            self.decide(&me, &mind, &mut thoughts, channel);
+            self.decide(&me, &mind, &mut thoughts, channel, loader);
             self.go_on(&me, &mind, &mut thoughts, channel, loader);
         }
         thoughts.last = self.tick;
@@ -187,7 +189,14 @@ impl Game {
         })
     }
 
-    fn decide(&mut self, me: &Me, mind: &Arc<Mind>, thoughts: &mut Thoughts, channel: Channel) {
+    fn decide(
+        &mut self,
+        me: &Me,
+        mind: &Arc<Mind>,
+        thoughts: &mut Thoughts,
+        channel: Channel,
+        loader: &ColumnLoader,
+    ) {
         let now = self.tick;
         let current = thoughts.doing(channel).as_ref();
         let going = current.map(|doing| Going {
@@ -201,7 +210,7 @@ impl Game {
                 let rested = goes_on || thoughts.paused.get(index).is_none_or(|&t| now >= t);
                 let makes_sense = rested
                     && self.allows(me, mind, thoughts, behavior)
-                    && self.makes_sense(me, mind, thoughts, (&behavior.does, goes_on));
+                    && self.makes_sense(me, mind, thoughts, (&behavior.does, goes_on), loader);
                 (index, if makes_sense { behavior.weight } else { 0.0 })
             })
             .collect();

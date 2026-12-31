@@ -1,7 +1,8 @@
 //! The bricks behaviours are made of. Distances in blocks, times in seconds.
 
 use super::aid::{Bless, Fetch, Taunt};
-use super::blow::{Pounce, Shot, Strike};
+use super::blow::{Pounce, Shot, Strike, Swoop};
+use super::roost::Roost;
 use crate::companion::Order;
 use crate::content::BlockId;
 use crate::id::Identifier;
@@ -187,6 +188,8 @@ pub enum Brick {
     },
     Surround(Surround),
     Sleep(Sleep),
+    Roost(Roost),
+    Swoop(Swoop),
     /// Under the open sky, goes to the nearest place under a roof or a tree, at most
     /// `range` away; as long as its conditions hold, it then strolls under cover only.
     Shelter {
@@ -268,6 +271,8 @@ impl Brick {
             | Self::Swell { whom, .. }
             | Self::Surround(Surround { whom, .. })
             | Self::Sleep(Sleep { wary: whom, .. })
+            | Self::Roost(Roost { wary: whom, .. })
+            | Self::Swoop(Swoop { whom, .. })
             | Self::Strike(Strike { whom, .. })
             | Self::Pounce(Pounce { whom, .. })
             | Self::Shoot(Shot { whom, .. })
@@ -295,6 +300,7 @@ impl Brick {
                 | Self::KeepAway { .. }
                 | Self::Swell { .. }
                 | Self::Surround(_)
+                | Self::Swoop(_)
                 | Self::Strike(_)
                 | Self::Pounce(_)
                 | Self::Shoot(_)
@@ -330,6 +336,8 @@ impl Brick {
                     && (0.0..=1.0).contains(&sleep.senses)
                     && (sleep.light).is_none_or(|light| (0.0..=15.0).contains(&light))
             }
+            Self::Roost(roost) => roost.is_right(),
+            Self::Swoop(swoop) => swoop.is_right(),
             Self::Bless(bless) => bless.is_right(),
             Self::Taunt(taunt) => taunt.is_right(),
             Self::Fetch(fetch) => fetch.is_right(),

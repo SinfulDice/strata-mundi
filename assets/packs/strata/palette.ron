@@ -201,6 +201,8 @@
     "stew": ["#4e2c12", "#6e4420", "#8e5e30", "#b07e48"],
     "prowler": ["#5c5a5e", "#77747a", "#8f8b90", "#a7a2a4"],
     "prowler_ear": ["#7c5a5e", "#9c7478", "#b88c8e"],
+    "bat_fur": ["#3c2418", "#573524", "#714832", "#8c5d42"],
+    "bat_wing": ["#4a2e2c", "#643f3a", "#7f544c"],
     "puffball": ["#8d7f62", "#c9bb9a", "#ddd1b4", "#eee6cf"],
     "puffball_foot": ["#8a765a", "#a68f6f", "#bfa988"],
     "puffball_wart": ["#7c6340", "#94784f", "#ad9064"],

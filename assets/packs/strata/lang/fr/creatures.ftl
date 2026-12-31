@@ -41,3 +41,4 @@ tending-harness-line = Se met sur : { $species }
 entity-strata-spider = Araignée
 entity-strata-puffball = Vesse-de-loup marcheuse
 entity-strata-cave_prowler = Rôdeur des grottes
+entity-strata-giant_bat = Chauve-souris géante

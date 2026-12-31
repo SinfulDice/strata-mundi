@@ -66,6 +66,9 @@ pub struct MobDef {
     /// Flyers only.
     #[serde(default)]
     pub fly: f64,
+    /// Flyers in a hurry; as they fly if left out.
+    #[serde(default)]
+    pub dive: Option<f64>,
     /// Share of the gap to the wished speed closed each tick on the ground, 0 to 1.
     #[serde(default = "acceleration")]
     pub acceleration: f64,
@@ -176,7 +179,7 @@ impl MobDef {
             sprint: self.run,
             sneak: self.walk,
             fly: self.fly,
-            fly_fast: self.fly,
+            fly_fast: self.dive.unwrap_or(self.fly),
             lift: match self.movement {
                 Movement::Water => self.swim,
                 _ => self.fly,
@@ -202,7 +205,8 @@ impl MobDef {
     /// What a pack wrote wrong, if anything.
     fn mistake(&self, height: f64) -> Option<&'static str> {
         let within = |value: f64, least: f64, most: f64| (least..=most).contains(&value);
-        let speeds = [self.walk, self.run, self.swim, self.fly];
+        let dive = self.dive.unwrap_or(self.fly);
+        let speeds = [self.walk, self.run, self.swim, self.fly, dive];
         let rules = [
             (
                 (1.0..=100_000.0).contains(&self.health),

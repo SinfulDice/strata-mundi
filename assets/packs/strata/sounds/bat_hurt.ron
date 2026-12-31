@@ -1,0 +1,13 @@
+// A broken squeak.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-bat-hurt",
+    volume: 0.45,
+    pitch: (0.95, 1.2),
+    variants: 3,
+    duration: 0.3,
+    range: 18.0,
+    layers: [
+        Noise(color: White, filter: BandPass((hz: (2800, 3600), q: 7.0, sweep: 0.5)), envelope: (attack: 0.005, hold: (0.04, 0.07), decay: (0.1, 0.15)), gain: 1.0),
+    ],
+)

@@ -43,6 +43,20 @@ pub struct Pounce {
     pub knockback: f32,
 }
 
+/// A flyer's dive: it stops in the air, shows, then goes straight to where they are then,
+/// strikes if it touches them and goes on.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Swoop {
+    pub whom: Vec<Who>,
+    pub damage: f32,
+    /// It dives from no nearer and no farther.
+    pub range: (f64, f64),
+    pub windup: f32,
+    #[serde(default = "one")]
+    pub knockback: f32,
+}
+
 /// Something thrown.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -106,6 +120,15 @@ impl Pounce {
             && is_range(self.range)
             && (1.0..=30.0).contains(&self.speed)
             && is_pace(self.every, self.windup)
+            && is_push(self.knockback)
+    }
+}
+
+impl Swoop {
+    pub(super) fn is_right(&self) -> bool {
+        is_harm(self.damage)
+            && is_range(self.range)
+            && (0.0..=MAX_SECONDS).contains(&self.windup)
             && is_push(self.knockback)
     }
 }

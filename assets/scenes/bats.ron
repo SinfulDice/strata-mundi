@@ -1,0 +1,16 @@
+// The giant bats (v0.4, milestone 8): asleep, flying, about to dive, diving.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 16, 30), block: "strata:stone"),
+        (from: (-6, 5, -9), to: (6, 9, 8), block: "strata:air"),
+        (from: (4, 5, -4), to: (4, 5, -4), block: "strata:torch"),
+        (from: (-4, 5, -4), to: (-4, 5, -4), block: "strata:torch"),
+    ],
+    entities: [
+        (kind: "strata:giant_bat", position: (-2.5, 9.2, -3.5), yaw: 2.9, posture: Hanging),
+        (kind: "strata:giant_bat", position: (-1.5, 9.2, -4.5), yaw: 3.4, posture: Hanging),
+        (kind: "strata:giant_bat", position: (0.2, 7.6, -3.5), yaw: 2.4, posture: Airborne, speed: 4.0),
+        (kind: "strata:giant_bat", position: (2.4, 7.3, -3.0), yaw: 3.5, posture: Airborne, action: Some((Draw, 0.3))),
+        (kind: "strata:giant_bat", position: (0.6, 6.0, -2.0), yaw: 3.1, posture: Airborne, speed: 9.0, action: Some((Attack, 0.1))),
+    ],
+)

@@ -1,0 +1,30 @@
+// Sleeps hanging from the roof of caves. Woken, it circles, screeches, dives and climbs
+// away. Light as it is, one good blow is enough.
+Entity(
+    rig: "strata:giant_bat",
+    mind: "strata:giant_bat",
+    loot: Some("strata:giant_bat"),
+    size: (0.7, 0.6),
+    signs: {
+        Murmur: (sound: Some("strata:bat_squeak")),
+        Draw: (sound: Some("strata:bat_screech")),
+        Hurt: (sound: Some("strata:bat_hurt")),
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
+        Die: (sound: Some("strata:bat_hurt")),
+    },
+    mob: Some(Mob(
+        movement: Air,
+        health: 8,
+        eyes: 0.35,
+        walk: 0.8,
+        run: 1.6,
+        swim: 1.6,
+        fly: 5,
+        dive: Some(10),
+        turn: 40,
+        fall_damage: 0,
+        xp: (4, 4),
+        hostile: true,
+        path: (water: 12, danger: 6),
+    )),
+)

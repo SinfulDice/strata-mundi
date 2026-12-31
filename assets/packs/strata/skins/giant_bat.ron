@@ -1,0 +1,49 @@
+// Russet fur, thin wings with their fingers showing.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#14100f",
+        'a': "#d8b45a",
+        't': "#e6dcc6",
+        'f': ("bat_fur", 0),
+        'e': ("bat_wing", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (5, 4, 7), ramp: "bat_fur", pattern: Noise(cells: (5, 6), octaves: 2), edge: 0.12),
+        Cube(uv: (24, 0), size: (5, 4, 4), ramp: "bat_fur", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (28, 4), rows: [
+            ".....",
+            "a...a",
+            "k...k",
+            ".t.t.",
+        ]),
+        Cube(uv: (42, 0), size: (2, 2, 1), ramp: "bat_wing", pattern: Noise(cells: (2, 2), octaves: 1), edge: 0.1),
+        Cube(uv: (48, 0), size: (2, 4, 1), ramp: "bat_fur", pattern: Noise(cells: (2, 4), octaves: 2), edge: 0.1),
+        Drawing(at: (49, 1), rows: [
+            "..",
+            "ee",
+            "ee",
+            "ee",
+        ]),
+        Cube(uv: (0, 11), size: (7, 1, 7), ramp: "bat_wing", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.1),
+        Drawing(at: (7, 11), rows: [
+            "fffffff",
+            "f..f..f",
+            "f..f..f",
+            "f...f..",
+            "f...f..",
+            "f...f..",
+            ".......",
+        ]),
+        Cube(uv: (0, 20), size: (6, 1, 6), ramp: "bat_wing", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.1),
+        Drawing(at: (6, 20), rows: [
+            "fffff.",
+            "..f..f",
+            "..f..f",
+            "...f..",
+            "...f..",
+            "......",
+        ]),
+        Cube(uv: (28, 11), size: (1, 1, 2), ramp: "bat_wing", pattern: Noise(cells: (1, 2), octaves: 1), edge: 0.1),
+    ],
+)

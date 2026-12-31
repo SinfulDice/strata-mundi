@@ -43,6 +43,8 @@ pub enum Posture {
     Lying,
     /// Astride a mount.
     Riding,
+    /// From a ceiling, by the feet.
+    Hanging,
 }
 
 /// What the main hand does for as long as it lasts.

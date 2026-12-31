@@ -71,3 +71,6 @@ subtitle-prowler-click = Clicking in the dark
 subtitle-prowler-hark = Prowler has heard
 subtitle-prowler-growl = Prowler growls
 subtitle-prowler-hurt = Prowler hurts
+subtitle-bat-squeak = Squeaks from above
+subtitle-bat-screech = Bat about to dive
+subtitle-bat-hurt = Bat hurts

@@ -195,6 +195,9 @@ fn zone_around(space: &Aabb) -> Zone {
 
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod bat_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod burst_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]

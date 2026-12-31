@@ -2040,3 +2040,11 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Un leurre est un bruit du joueur, ailleurs** : un objet jeté qui touche le sol, ou une flèche du joueur qui se plante, fait le bruit `clatter` à l'endroit de la chute. Tout ce qui écoute s'y laisse prendre, zombies compris.
 - **Un signe pour l'ouïe** (`Hear`) : la créature montre qu'elle part vers un nouveau bruit. Sans lui, on ne pourrait pas apprendre ce qui l'attire.
 - **Seulement en grotte** : champ `caves` des règles d'apparition. Le sol et le plafond doivent être naturels, donc ni surface ni cave construite.
+
+## D234 — La chauve-souris géante : pendre, tourner, plonger (v0.4, jalon 8b)
+
+- **Le piqué est une ligne droite** (brique `Swoop`) vers l'endroit où se trouve la proie à la fin du cri. Pas de poursuite : la parade est un pas de côté. Elle ne plonge que si son corps entier passe jusqu'à la proie, et un choc ou un dépassement met fin au piqué.
+- **Dormir au plafond** (brique `Roost`) : quelques colonnes sondées par réflexion, un bloc plein au-dessus et la place de s'y tenir. Pendue et loin, elle ne coûte presque rien. Rien n'est sauvegardé de plus : elle se recouche au chargement.
+- **Une créature volante qui garde ses distances tourne** au-dessus de sa proie au lieu d'attendre sur place. Elle restait sinon figée derrière un obstacle trop étroit pour elle.
+- **`KeepAway` ne vaut plus derrière une vitre** : hors de portée minimale, il faut une ligne libre jusqu'à la proie. Le squelette en profite (point 6 de la revue de J8a).
+- `MobDef.dive` : vitesse d'une créature volante pressée. Nouvelle posture `Hanging`, protocole 30.

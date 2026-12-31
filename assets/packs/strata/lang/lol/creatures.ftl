@@ -41,3 +41,4 @@ tending-harness-line = GOEZ ON: { $species }
 entity-strata-spider = SKITTR BUG
 entity-strata-puffball = POOFY SHROOM
 entity-strata-cave_prowler = NO EYEZ DUDE
+entity-strata-giant_bat = BIG FLAPPY

@@ -198,6 +198,7 @@ fn speed(def: &MobDef, run: bool) -> f64 {
         Movement::Land if run => def.run,
         Movement::Land => def.walk,
         Movement::Water => def.swim,
+        Movement::Air if run => def.dive.unwrap_or(def.fly),
         Movement::Air => def.fly,
     }
 }

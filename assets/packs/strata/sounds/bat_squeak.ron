@@ -1,0 +1,13 @@
+// Short squeaks under a high roof.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-bat-squeak",
+    volume: 0.3,
+    pitch: (0.9, 1.2),
+    variants: 4,
+    duration: 0.45,
+    range: 18.0,
+    layers: [
+        Grains(count: (3, 6), spread: 0.32, length: (0.015, 0.035), color: White, filter: BandPass((hz: (4200, 5600), q: 9.0)), gain: 1.0, fade: 0.9),
+    ],
+)
