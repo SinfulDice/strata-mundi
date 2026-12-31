@@ -40,6 +40,8 @@ Quelqu'un est vu si les quatre conditions sont réunies :
 - **rien ne le cache** : une ligne part des yeux vers sa tête, puis vers son milieu. Les murs, les feuilles et le verre teinté arrêtent la vue ; le verre clair, non (`see_through` du bloc) ;
 - il n'est pas spectateur.
 
+Une espèce discrète (`noticed` dans `entities/`) se voit et s'entend de moins loin : 40 % de la distance pour le chat sauvage.
+
 Les menaces et les proies sont regardées avant les autres : une foule ne fait pas oublier un ennemi.
 
 Tenir une torche éclaire celui qui la porte, donc le trahit la nuit.
@@ -132,7 +134,8 @@ MindChange(
 | `Forage` | va manger un aliment tombé au sol |
 | `Court` | rejoint un partenaire prêt, et un petit naît |
 | `Sit` | reste assise là où son maître l'a laissée |
-| `Bless` | donne un effet à quelqu'un, comme un soin |
+| `Pounce` | se ramasse, bondit sur sa cible et frappe au contact |
+| `Bless` | donne un effet à ceux qui en ont besoin, comme un soin |
 | `Taunt` | attire sur elle les ennemis proches |
 | `Fetch` | rapporte à son maître ce qui traîne |
 | `Strike` | frappe à portée |

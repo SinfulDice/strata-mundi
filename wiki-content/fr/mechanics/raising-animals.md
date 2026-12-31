@@ -9,7 +9,8 @@ Un animal à qui on montre ce qu'il aime **vient tout seul** et suit la main qui
 - **Vache et mouton** : hautes herbes, fougères et fleurs.
 - **Cochon** : pommes, baies, pain et champignons.
 - **Poule et lapin** : hautes herbes, fougères, pissenlits, pâquerettes et baies. Un lapin s'enfuit si on l'approche sans rien.
-- **Loup** : viande crue. **Chien** : viande crue ou cuite.
+- **Loup** : viande crue. **Chien** : viande crue ou cuite. **Chat sauvage** : poisson cru.
+- **Perroquet** : fruits. **Furet** : œufs, poulet et lapin crus. **Tortue géante** : comme la vache. **Luciole géante** : fleurs, mais elle n'a pas de petit.
 
 Ils mangent aussi ce qui est posé au sol, sauf le loup et le chien, qui ne mangent que dans la main. Un objet refusé n'est pas dépensé.
 

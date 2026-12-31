@@ -61,6 +61,8 @@ graph LR
 
 Le nombre de repas est tiré au premier, puis décompté : une **jauge** ne fait jamais attendre plus que prévu. Le nom du maître est écrit dans les données de la créature, donc sauvegardé. `is_kept` la voit alors comme gardée : elle ne disparaît plus et ne compte plus dans les limites.
 
+Six animaux ont un rôle de familier en plus du loup ; ce qu'ils aiment est dans `tags/` (`raw_fish`, `fruits`, `fodder`, `ferret_treats`, `flowers`). La luciole géante n'a pas de petit.
+
 Une créature qui a un maître **change de camp**. `bonds` (qui aime, craint ou chasse qui) en tient compte : les moutons ne la fuient plus et les loups sauvages lui sont étrangers.
 
 Quand le maître reçoit ou donne un coup, `note_foe` retient l'adversaire dix secondes et prévient les siens à 32 blocs. La suite est dans [Familiers](familiers.md).

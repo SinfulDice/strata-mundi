@@ -6,7 +6,7 @@ Creatures live in the world without being called. **Animals** settle new land in
 
 Land discovered for the first time sometimes has its herd, which stays: going away does not make it vanish. A herd that was hunted does not come back. When very few animals are left around, some arrive in the end, by day and out of sight.
 
-**Wolves** are few and live away from homes. **Fish** come and go in the water around the player. See [Raising animals](raising-animals.md).
+**Wolves** and **wild cats** are few and live away from homes. **Giant fireflies** only come out at night. **Fish** come and go in the water around the player. See [Raising animals](raising-animals.md).
 
 ## Monsters
 

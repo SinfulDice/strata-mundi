@@ -39,7 +39,7 @@ Aucune vague pendant le chargement et les secondes qui suivent, pendant le somme
 
 ### Combien
 
-Chaque **catégorie** a sa limite : 50 animaux, 24 monstres, 8 poissons, 4 loups. Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
+Chaque **catégorie** a sa limite : 50 animaux, 24 monstres, 8 poissons, 4 prédateurs (loups et chats), 4 insectes (lucioles, la nuit). Le réglage **Créatures au plus** borne le total. S'il est plus petit que la somme des limites, toutes sont réduites en proportion. Chaque catégorie garde sa part, même si une autre dépasse la sienne : trop d'animaux n'empêchent pas les monstres de venir. Il vaut 40 sur le préréglage DS.
 
 ### Loin de tout, ou chez soi
 

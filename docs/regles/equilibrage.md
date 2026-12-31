@@ -692,6 +692,35 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 
 **Ferme à monstres** : une salle noire et vide de 20 × 20, sol et plafond bâtis, à 30 blocs du joueur qui reste dehors, loin de sa maison et parmi de vraies grottes, donne en moyenne 3,6 monstres par minute de jour et 2,0 la nuit (DS : 3,3 et 1,2). Mesure : `cargo run --release -p strata-server --example farms 12 10`, détail en D210.
 
+**Insectes** (`insects`) : 4 au plus, toutes les 20 s, la nuit, partent au-delà de 40 blocs ou dès le jour. La somme des limites est de 90 ; en DS, 11 monstres, 2 prédateurs. Mesuré après l'ajout des cinq familiers (`census 3 6 40`, 8 mondes, trois jours) : 10,5 zombies, 2 prédateurs (1,2 loup, 0,8 chat), 9,4 animaux ; la nuit, 1,5 à 2,6 lucioles.
+
+### Familiers (v0.4, jalon 7)
+
+| Espèce | Rôle | Vie | Course | Ce qu'il fait | Se gagne avec (repas) |
+|---|---|---|---|---|---|
+| Loup | attaquant | 16 | 5,6 | mord (4) | viande crue (3 à 6) |
+| Chien | attaquant | 20 | 5,4 | mord (3) | viande (1 à 3) |
+| Chat sauvage | attaquant | 12 | 6,4 | bond (5, toutes les 3 à 4 s), griffes (2) | poisson cru (2 à 4) |
+| Perroquet | soigneur | 8 | vol 7 | 4 s de soin toutes les 13 à 15 s, sous 70 % de vie, à 12 blocs | fruits (2 à 5) |
+| Tortue géante | protecteur | 60 | 2,4 | provoque 6 s toutes les 14 à 16 s, à 8 blocs ; mord (1) | plantes et fleurs (4 à 8) |
+| Furet | utilitaire | 8 | 5,8 | rapporte ce qui traîne à 12 blocs | œuf, poulet, lapin (2 à 4) |
+| Luciole géante | utilitaire | 8 | vol 5,5 | éclaire (13, une torche : 14) | fleurs (2 à 5) |
+
+**Équipe de trois** (`cargo run --release -p strata-server --example team 48`, mêmes mondes, joueur avec épée de fer sans armure, moyennes ; environ deux minutes avec les 24 mondes par défaut) :
+
+| Équipe | Joueur | Nuits survécues | Vie perdue | Tués par le joueur |
+|---|---|---|---|---|
+| seul | se défend | 12/48 | 37 | 2,2 |
+| un attaquant | se défend | 36/48 | 31 | 3,8 |
+| trois attaquants | se défend | 46/48 | 23 | 4,0 |
+| soigneur, protecteur | se défend | 29/48 | 29 | 2,1 |
+| **attaquant, soigneur, protecteur** | se défend | 44/48 | 14 | 2,8 |
+| seul | immobile | 4/48 | 23 | 0 |
+| trois attaquants | immobile | 10/48 | 22 | 0 |
+| attaquant, soigneur, protecteur | immobile | 30/48 | 20 | 0 |
+
+Avec une armure de fer (24 mondes) : 20, 23 et 23 nuits sur 24, vie perdue 28, 13 et 10 (seul, trois attaquants, équipe variée). D'une fois à l'autre, un même réglage varie de quelques nuits. Coût d'un tick en marchant : 33 µs seul, 50 à trois, 72 à huit.
+
 **Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le camp a quatre torches, un coffre et un établi, sans mur ; la maison est ce camp dans une boîte de planches fermée. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190. Tout est remesuré après D210. Les lignes sur 192 rejouent quatre fois les 48 mondes : d'une fois à l'autre, les mêmes réglages donnent de 13 à 21 nuits sur 48 sans armure.
 
 | Lieu | `wild_danger` | Joueur | Armure de fer | Nuits survécues (95 %) | Mort (médiane) | Vie perdue | Tués | Dehors | Dehors au plus | Sous un toit |

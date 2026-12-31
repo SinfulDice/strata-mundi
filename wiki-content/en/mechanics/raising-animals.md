@@ -9,7 +9,8 @@ An animal shown something it likes **comes by itself** and follows the hand that
 - **Cow and sheep**: tall grass, ferns and flowers.
 - **Pig**: apples, berries, bread and mushrooms.
 - **Chicken and rabbit**: tall grass, ferns, dandelions, daisies and berries. A rabbit runs from empty hands.
-- **Wolf**: raw meat. **Dog**: raw or cooked meat. More on the [Companions](companions.html) page.
+- **Wolf**: raw meat. **Dog**: raw or cooked meat. **Wild cat**: raw fish. More on the [Companions](companions.html) page.
+- **Parrot**: fruit. **Ferret**: eggs, raw chicken and rabbit. **Giant tortoise**: as cows. **Giant firefly**: flowers, but it has no young.
 
 They also eat what lies on the ground, except wolves and dogs, which only eat from the hand. An item they refuse is not used up.
 

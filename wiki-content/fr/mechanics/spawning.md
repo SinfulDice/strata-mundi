@@ -6,7 +6,7 @@ Les créatures vivent dans le monde sans qu'on les appelle. Les **animaux** occu
 
 Une terre découverte pour la première fois a parfois son troupeau, qui y reste : s'éloigner ne le fait pas disparaître. Un troupeau chassé ne revient pas. Quand il reste très peu d'animaux autour, quelques-uns finissent par arriver, de jour, hors de vue.
 
-Les **loups** sont rares et vivent loin des maisons. Les **poissons** vont et viennent dans l'eau autour du joueur. Voir [Élever des animaux](raising-animals.md).
+Les **loups** et les **chats sauvages** sont rares et vivent loin des maisons. Les **lucioles géantes** ne sortent que la nuit. Les **poissons** vont et viennent dans l'eau autour du joueur. Voir [Élever des animaux](raising-animals.md).
 
 ## Monstres
 

@@ -1891,3 +1891,51 @@ La banque garde ses échantillons sur 16 bits (`audio/samples.rs`) au lieu de 32
 ## D215 — Le chien (v0.4, jalon 7a)
 
 Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts claires : les villages n'existent pas avant la v0.7. Ils suivent un moment les passants et s'apprivoisent en 1 à 3 morceaux de viande, crue ou cuite. Plus résistants que le loup (20 de vie contre 16), ils mordent moins fort (3 contre 4). Quatre robes, un chiot. Mesuré avec `census 0` (16 mondes, vue 8) : 1,4 chien autour du point de départ.
+
+## D216 — Le chat sauvage et le bond (v0.4, jalon 7b)
+
+- **Brique `Pounce`** : l'animal se ramasse, saute sur sa cible et frappe au contact. Bond et griffes partagent le même délai entre deux coups : ils ne se doublent pas. Le chat se distingue ainsi du loup (meute) et du chien (solide) : seul, rapide, fragile (12 de vie), un gros coup puis de petits.
+- **`noticed` dans l'espèce** : part de la distance à laquelle les autres la voient et l'entendent. Un lapin remarque un chat bien plus tard qu'un loup.
+- **Le chat vit où le loup ne vit pas** (jungle, savane, marais, montagnes chaudes, prairies fleuries). Dans les mêmes forêts, un chat seul prenait la place d'une meute : en DS, 0 loup contre 1,9 avant.
+- **S'approcher pour frapper** : une créature arrivée ne recule plus qu'à 30 % de sa distance d'arrêt. Celles qui frappent de près restaient sinon hors de portée.
+- **Ces cinq espèces ne laissent que de l'expérience**, sauf une plume pour le perroquet : rien ne pousse à tuer ce qu'on peut apprivoiser.
+
+## D217 — Le perroquet, soigneur (v0.4, jalon 7b)
+
+- **Son chant soigne d'un coup tous les blessés proches**, le maître et ses autres compagnons (nouveau rapport `Comrade`). Un à la fois, le maître prenait tout.
+- **Les animaux volants se posent** pour se reposer ou s'asseoir, si le sol dessous est sec et sans danger ; sinon ils restent en l'air. `aloft: true` garde la luciole en vol. Un volant suit la poitrine de son maître, pas ses pieds.
+- Quatre robes : écarlate, émeraude, azur, cendrée (rare). Le petit a celle d'un de ses parents.
+
+## D218 — La tortue géante, protecteur (v0.4, jalon 7b)
+
+60 de vie, insensible à 90 % des reculs, très lente. Elle ne suit pas un joueur qui court : elle le rejoint par le retour des compagnons perdus (D213), vérifié par un test. Sa morsure est faible (1) : son rôle est de prendre les coups. Pas de laisse, elle est trop lourde.
+
+## D219 — Le furet, utilitaire (v0.4, jalon 7b)
+
+- Il ne se bat pas et ramasse tout ce que son maître peut porter, sauf ce que le maître a jeté.
+- **Un objet inaccessible est laissé 30 secondes** : il bloquait les autres.
+- **Il lâche ce qu'il porte dès qu'on le tient** (laisse, monture).
+- Repérer les pièges reste reporté (D211).
+
+## D220 — La luciole géante, utilitaire (v0.4, jalon 7b)
+
+- **Une seule lumière par image**, celle qui éclaire le mieux le joueur (main ou luciole) : plusieurs lucioles ne s'ajoutent pas et le coût ne change pas. L'option « Lumière tenue » la raccourcit (préréglage DS) ou la coupe.
+- **Une luciole sauvage brille sans éclairer autour d'elle** : la lumière sauterait de l'une à l'autre.
+- Sa lumière n'éloigne pas les monstres : elle n'existe que sur l'écran. Seules les vraies lumières protègent un lieu.
+- **Catégorie `insects`** (4 au plus, la nuit, disparaît le jour). La somme des limites passe à 90 ; en DS, les monstres gardent leur part de 11.
+- Pas de petit : elle vient seule, la nuit, et se gagne avec des fleurs.
+
+## D221 — L'équipe de trois, mesurée (v0.4, jalon 7b)
+
+- **Mesure** : `--example team`, 48 nuits par équipe dans les mêmes mondes, joueur simulé avec épée sans armure. Détail dans `docs/regles/equilibrage.md`.
+- **Résultat** : seul, 12 nuits survécues sur 48 ; trois attaquants, 46 ; loup, perroquet et tortue, 44, avec moins de vie perdue (14 contre 23, et 37 seul).
+- **Premiers réglages trop forts** : le joueur immobile survivait à toutes ses nuits avec l'équipe variée. Le chant passe de 4 s toutes les 4 à 5 s à 4 s toutes les 13 à 15 s, sous 70 % de vie ; la provocation, de 6 s toutes les 6 à 8 s à toutes les 14 à 16 s, à 8 blocs. L'immobile meurt maintenant plus d'une nuit sur trois.
+- **Coût** : environ 16 µs de plus par tick pour trois familiers qui marchent, 40 µs pour huit, sur 50 000 disponibles (machine de la session, sans valeur pour la DS).
+
+## D222 — Suites de la revue de J7a (v0.4, jalon 7b)
+
+- **« Attaquer » s'arrête** si l'animal reste 5 secondes sur place sans toucher sa cible (vitre, ravin).
+- **Apprivoiser un petit compte** : message, statistique et recette du sifflet. Il ne prend une place qu'adulte. Un petit né de parents apprivoisés ne compte pas.
+- **Manette** : ouvrir un menu replaçait la souris au centre, ce que le système annonce comme un mouvement de souris. Le jeu ne la déplace plus manette en main, et ignore ce faux mouvement.
+- **Limite de compagnons** à la création du monde : 3 (normal), aucun, 1, 2, 5 ou 8.
+- **64 compagnons** au plus dans la liste, au lieu de 16 ; ceux qu'on ne peut joindre qu'au sifflet passent avant ceux qui attendent sur place.

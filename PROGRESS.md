@@ -50,7 +50,7 @@
     - Revue de J6c : les 11 points sont corrigés (D206, D207, D209).
 - [ ] J7 — Familiers combattants
   - [x] J7a — Socle : rôles décrits en pack, ordres (suivre, attendre, attaquer ma cible, défendre, en retrait), roue d'ordres clavier et manette, limite d'actifs, rangement (sifflet ou niche), compagnon perdu, mort du compagnon ; loup et chien
-  - [ ] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
+  - [x] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
     - [x] Clic sur le museau
     - [x] Chat sauvage
     - [x] Perroquet
@@ -58,7 +58,7 @@
     - [x] Furet
     - [x] Luciole géante
     - [x] Équipe de trois mesurée, coût par tick, valeurs réglées
-    - [ ] Explications, décisions, wiki, captures
+    - [x] Explications, décisions, wiki, captures
   - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
   - [ ] J7d — Corrections des revues de J7
     - Revue de J7a (lignes de 9b0ecef) :
@@ -123,7 +123,8 @@ Aucun.
 - **Reporté de J6a** : onglet de progrès « Créatures » (J13) ; créatures vaincues non comptées dans les statistiques ; un petit ne grandit pas dans une colonne déchargée.
 - **Laisse, montures, cheval (J6c, D206 à D209)** : modes d'emploi dans `docs/explications/{elevage,montures}.md`. Laisse dans `game/mobs/leash.rs`, monter et descendre dans `game/mounts.rs`, harnais et charge dans `game/mobs/tack.rs`, robes et dons dans `game/mobs/strain.rs`. Toute fin de chevauchée passe par `leave_mount`, toute disparition d'une créature par `remove_mob`. Captures : `--scene horses`, `--scene riding --pose riding`, `--slots-menu mount --lay …`. Pour la v0.8 et la v0.9 : `mount` ne connaît que la marche et la nage, le vol reste à ajouter dans `step_ride`. **`mount` exige `mob`** : pour un véhicule mécanique (v0.8), séparer d'abord la conduite de la créature (D207). Un poulain ne porte pas de harnais.
 - **Familiers (J7a, D211 à D215)** : mode d'emploi dans `docs/explications/familiers.md`. Serveur dans `game/companions/`, aides dans `game/minds/aid.rs`, roue dans `client/src/screens/orders.rs`. Captures : `--scene companions`, avec `--slots-menu companions` ou `orders`.
-- **Pour J7b** : une espèce = `companion` dans `livestock/` et un esprit ; `minds/dog.ron` sert de modèle. Briques prêtes et testées, sans espèce qui s'en sert encore : `Bless`, `Taunt`, `Fetch`, et `glow` de l'espèce (la lumière demande `glow` à la luciole, rien d'autre). Repérer les pièges : pas de piège en v0.4, à faire avec eux. Un familier volant (perroquet) : `spot_for` pose au sol. On vise la boîte de la créature, pas son museau : la tête d'un chien ou d'un loup dépasse, un clic dessus passe à côté ; à régler pour les espèces longues.
+- **Espèces de familiers (J7b, D216 à D222)** : cinq de plus, testées avec leur vrai esprit dans `companions/species_tests.rs`. Briques nouvelles : `Pounce`, `Comrade`, `aloft` ; `noticed` dans l'espèce. Captures : `--scene companion_species` et `firefly_night --time 18000`. Équipes : `--example team [mondes] [armure]` ; coût par tick compris. Reporté : repérer les pièges, avec les pièges.
+- **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 30 nuits sur 48 avec loup, perroquet et tortue) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
 - **Pour J7c** : le harnais du cheval (`harnesses/`, `tack.rs`) est le point de départ ; un familier absent garde `Mob::data` et son harnais dans `SavedMob`. L'armure devra aussi compter dans `Game::hurt` comme celle du cheval, et la vie affichée est un pourcentage de `Health::max`.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil. Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).

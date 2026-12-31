@@ -1,13 +1,28 @@
 ## Principe
 
-Un loup ou un chien apprivoisé devient un **compagnon** : il vous suit et se bat à vos côtés. Trois au plus vous accompagnent ; les suivants s'assoient et attendent.
+Certaines créatures apprivoisées deviennent des **compagnons** : elles vous suivent et vous aident, chacune à sa façon. Trois au plus vous accompagnent ; les suivants s'assoient et attendent.
 
 ## Apprivoiser
 
 - **Chien** : errant, dans les plaines et les forêts claires. Un à trois morceaux de viande, crue ou cuite.
 - **Loup** : dans les forêts et le froid. Trois à six morceaux de viande crue.
 
-Ensuite, la viande les soigne et leur collier montre qu'ils ont un maître.
+- **Chat sauvage** : jungle, savane, marais, montagnes chaudes et prairies fleuries. Deux à quatre poissons crus. Il fuit qui s'approche sans rien.
+- **Perroquet** : jungle et savane. Deux à cinq fruits (pommes, baies).
+- **Tortue géante** : savane, désert et badlands. Quatre à huit plantes ou fleurs.
+- **Furet** : plaines, forêts, taïga et montagnes. Deux à quatre œufs, poulets ou lapins crus.
+- **Luciole géante** : la nuit, au marais, en forêt, dans la jungle et les prairies fleuries. Deux à cinq fleurs.
+
+Ensuite, le même aliment les soigne et leur collier montre qu'ils ont un maître.
+
+## Les rôles
+
+- **Attaquants** : le loup mord fort, le chien résiste mieux, le chat sauvage bondit sur l'ennemi puis griffe.
+- **Soigneur** : le chant du perroquet soigne son maître et ses autres compagnons blessés. Deux perroquets ne soignent pas deux fois plus.
+- **Protecteur** : la tortue géante encaisse, et cogne sa carapace pour attirer les ennemis sur elle. Trop lente pour suivre une course, elle vous rejoint au calme.
+- **Utilitaires** : le furet rapporte ce qui traîne, sauf ce que vous avez jeté. La luciole éclaire votre chemin ; sa lumière n'éloigne pas les monstres.
+
+Une équipe aux rôles variés vous protège mieux que trois attaquants.
 
 ## Donner des ordres
 
@@ -35,4 +50,4 @@ Un **bâton** au-dessus d'une **fibre végétale**. Un clic droit appelle tous v
 
 ## Découverte en jeu
 
-Un chien errant suit les passants, et tout animal suit la main qui tient ce qu'il aime. Le premier compagnon fait apprendre la recette du sifflet, et un message donne la touche des ordres.
+Un chien errant ou un furet suit les passants, et tout animal suit la main qui tient ce qu'il aime. Le premier compagnon fait apprendre la recette du sifflet, et un message donne la touche des ordres.
