@@ -133,6 +133,7 @@ pub fn predicted_change(
         | WorldAction::UseBlock { .. }
         | WorldAction::StartUse { .. }
         | WorldAction::StopUse
+        | WorldAction::CancelUse
         | WorldAction::Fill { .. }
         | WorldAction::Drink { .. }
         | WorldAction::Interact(_)

@@ -143,14 +143,17 @@ pub struct AnimationDef {
     /// Astride a mount; `length`: seconds per cycle; plays `rest` if left out.
     #[serde(default)]
     pub ride: Option<ClipDef>,
-    /// These three play over the others for as long as they last (`length`: seconds per
-    /// cycle): crouching, hitting the same thing again and again, eating or drinking.
+    /// These four play over the others for as long as they last (`length`: seconds per
+    /// cycle): crouching, hitting the same thing again and again, eating or drinking,
+    /// drawing a bow.
     #[serde(default)]
     pub sneak: ClipDef,
     #[serde(default)]
     pub work: ClipDef,
     #[serde(default)]
     pub consume: ClipDef,
+    #[serde(default)]
+    pub draw: ClipDef,
     /// Played once in `length` seconds, over the others; eased in and out.
     #[serde(default)]
     pub attack: ClipDef,

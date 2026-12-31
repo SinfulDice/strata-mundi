@@ -1,0 +1,8 @@
+// Light as a feather: A feather, a stick and flint make arrows. It teaches the bow and the arrow.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:sword",
+    icon: "strata:feather",
+    criteria: [Obtain(Item("strata:feather"))],
+    reward: Reward(recipes: ["strata:bow", "strata:arrow"]),
+)

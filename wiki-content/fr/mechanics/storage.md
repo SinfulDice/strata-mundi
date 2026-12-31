@@ -33,7 +33,7 @@ Ses améliorations sont celles des coffres (tri, filtre, compression, destructio
 
 ## Bourses et sacoches
 
-Petites (9 cases, sans amélioration), elles se remplissent **toutes seules au ramassage** des objets de leur sorte, avant l'inventaire : bourse à graines (fleurs et champignons, puis graines), sacoche à minerais (minerais, charbon, diamants, pépites), bourse à munitions et sacoche à potions (pour les munitions et potions à venir). Un clic droit en main les ouvre.
+Petites (9 cases, sans amélioration), elles se remplissent **toutes seules au ramassage** des objets de leur sorte, avant l'inventaire : bourse à graines (fleurs et champignons, puis graines), sacoche à minerais (minerais, charbon, diamants, pépites), bourse à munitions (flèches), sacoche à potions (pour les potions à venir). Un clic droit en main les ouvre.
 
 ## Pour les créateurs de packs
 

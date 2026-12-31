@@ -3,6 +3,8 @@
 mod actions;
 mod advancements;
 mod anvil;
+mod archery;
+mod arrows;
 mod bag_world;
 mod bags;
 mod banners;
@@ -71,6 +73,7 @@ mod vitals_view;
 mod work;
 mod world_settings;
 
+pub use arrows::SavedFlight;
 pub use companions::Absence;
 pub use containers::{BlockEntity, OpenWindow};
 pub use crafting::CraftWindow;

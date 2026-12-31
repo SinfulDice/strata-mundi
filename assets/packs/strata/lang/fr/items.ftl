@@ -128,5 +128,7 @@ item-strata-cooked_sardine = Sardine grillée
 item-strata-egg = Œuf
 item-strata-fried_egg = Œuf au plat
 item-strata-feather = Plume
+item-strata-bow = Arc
+item-strata-arrow = Flèche
 item-strata-rabbit_hide = Peau de lapin
 item-strata-milk_bucket = Seau de lait

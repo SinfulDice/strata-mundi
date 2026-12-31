@@ -25,6 +25,8 @@ pub(super) fn items() -> Registry<ItemId, Item> {
     ];
     for name in names {
         let item = Item {
+            bow: None,
+            ammo: None,
             max_stack: if name == "water" { 1 } else { 64 },
             category: None,
             kind: ItemKind::Flat(TextureId::MISSING),

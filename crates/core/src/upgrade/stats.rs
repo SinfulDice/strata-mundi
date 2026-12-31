@@ -15,6 +15,8 @@ use std::collections::BTreeMap;
 pub struct ItemStats {
     pub tool: Option<ToolDef>,
     pub weapon: Option<WeaponDef>,
+    /// Damage of a bow fully drawn.
+    pub shot: Option<f32>,
     pub armor: Option<Armor>,
     /// Uses of a new one.
     pub durability: Option<u16>,
@@ -58,7 +60,7 @@ pub fn applies(effect: &Effect, item: &Item) -> bool {
         _ => return matches!(item.kind, ItemKind::Block(_)),
     };
     match engine_stat(stat) {
-        Some(EngineStat::Damage) => item.gear.weapon.is_some(),
+        Some(EngineStat::Damage) => item.gear.weapon.is_some() || item.bow.is_some(),
         Some(EngineStat::MiningSpeed) => item.tool.is_some(),
         Some(EngineStat::Durability) => item.durability.is_some(),
         Some(EngineStat::Protection | EngineStat::Weight) => item.gear.armor.is_some(),
@@ -78,6 +80,7 @@ pub fn stack_stats(
     let mut stats = ItemStats {
         tool: item.tool.clone(),
         weapon: item.gear.weapon,
+        shot: item.bow.as_ref().map(|bow| bow.def.damage),
         armor: item.gear.armor.clone(),
         durability: item.durability,
         areas: areas(&held),
@@ -201,6 +204,9 @@ fn apply(stats: &mut ItemStats, effect: &Effect) {
         Some(EngineStat::Damage) => {
             if let Some(weapon) = &mut stats.weapon {
                 weapon.damage = op.apply(weapon.damage, value).max(0.0);
+            }
+            if let Some(damage) = &mut stats.shot {
+                *damage = op.apply(*damage, value).max(0.0);
             }
         }
         Some(EngineStat::MiningSpeed) => {

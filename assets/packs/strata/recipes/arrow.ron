@@ -1,0 +1,5 @@
+Shaped(
+    pattern: ["I", "S", "P"],
+    key: {'I': Item("strata:flint"), 'S': Item("strata:stick"), 'P': Item("strata:feather")},
+    result: Result(item: "strata:arrow", count: 4),
+)

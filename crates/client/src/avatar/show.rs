@@ -38,7 +38,10 @@ impl Avatar {
         renderer.models.in_hand.clear();
         renderer.hand_light = around.hand_light;
         for item in self.shown.into_iter().flatten() {
-            renderer.models.library.hold(around.content, item);
+            renderer.models.library.hold(around.content, item, None);
+        }
+        if let Some((item, stage)) = self.drawn_bow(around.content) {
+            (renderer.models.library).hold(around.content, item, Some(stage));
         }
         let frame = &mut renderer.creatures.frame;
         if around.body {
@@ -152,6 +155,13 @@ impl Avatar {
             .fold(f32::INFINITY, f32::min)
     }
 
+    /// The bow in the main hand and which of its pictures shows, while it is drawn.
+    fn drawn_bow(&self, content: &Content) -> Option<(ItemId, u8)> {
+        let item = self.shown[0]?;
+        let bow = content.items.get(item)?.bow.as_ref()?;
+        Some((item, u8::try_from(bow.frame(self.tension?)?).ok()?))
+    }
+
     /// What the hands hold, from the model of `rig` posed.
     fn items<'a>(
         &'a self,
@@ -170,7 +180,12 @@ impl Avatar {
             } else {
                 grip
             };
-            Some((ModelKind::Held(item), rig.attached(point, pose)? * grip))
+            let drawn = self.drawn_bow(content).filter(|_| index == 0);
+            let stage = drawn.map(|(_, stage)| stage);
+            Some((
+                ModelKind::Held(item, stage),
+                rig.attached(point, pose)? * grip,
+            ))
         })
     }
 }

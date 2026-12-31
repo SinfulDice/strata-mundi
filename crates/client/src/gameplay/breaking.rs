@@ -35,9 +35,12 @@ impl Gameplay {
     }
 
     /// A screen, a menu or another window took over: a break in progress stops.
-    pub fn cancel_breaking(&mut self, connection: &ClientConnection) {
+    pub fn cancel_tasks(&mut self, connection: &ClientConnection) {
         if let Some(stop) = self.interaction.mining.cancel() {
             self.send_action(stop, connection);
+        }
+        if let Some(lower) = self.lower_bow() {
+            self.send_action(lower, connection);
         }
     }
 }

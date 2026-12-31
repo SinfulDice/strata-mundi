@@ -64,7 +64,7 @@ impl Game {
     }
 
     /// The open bag took something in on its own: its screen follows.
-    fn open_bag_follows(&mut self) {
+    pub(super) fn open_bag_follows(&mut self) {
         let Some(window) = self.ecs.windows.get(self.player).cloned() else {
             return;
         };

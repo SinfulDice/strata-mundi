@@ -35,6 +35,8 @@ pub(super) fn add_pickaxe(content: &mut Content) {
             sweep: 0,
         }),
         remainder: None,
+        bow: None,
+        ammo: None,
         kit: None,
         upgrade: None,
         bag: None,

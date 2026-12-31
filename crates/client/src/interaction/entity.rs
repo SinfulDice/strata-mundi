@@ -85,8 +85,12 @@ fn concerns(
         // One gets on it, tells one's own to sit or to come, lets go of one on a leash.
         return mob.is_none() || heeds;
     };
-    // Whatever is in hand, short of a snack.
-    let handled = heeds && !content.survival.consumables.contains_key(&item);
+    // Whatever is in hand, short of a snack or a bow.
+    let bow = content
+        .items
+        .get(item)
+        .is_some_and(|item| item.bow.is_some());
+    let handled = heeds && !bow && !content.survival.consumables.contains_key(&item);
     let tended = raised.is_some_and(|raised| {
         let coat = raised.coat.as_ref().is_some_and(|coat| {
             let tool = content.items.get(item).and_then(|item| item.tool.as_ref());

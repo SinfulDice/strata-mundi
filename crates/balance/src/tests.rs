@@ -11,7 +11,8 @@ use strata_worldgen::{Generator, Seed};
 
 /// Items of the base pack nothing gives in survival, on purpose, and why. A name missing
 /// here is a hole in the game: give it a source, or its reason.
-const WITHOUT_SOURCE: [(&str, &str); 34] = [
+const WITHOUT_SOURCE: [(&str, &str); 35] = [
+    ("arrow", "its feather comes from chickens"),
     ("bedrock", "holds up the world: unbreakable"),
     ("beef", "from cows: animals are not in the model yet"),
     (

@@ -314,6 +314,7 @@
         "strata:acacia_trapdoor",
         "strata:ammo_pouch",
         "strata:anvil",
+        "strata:arrow",
         "strata:bandage",
         "strata:banner_loom",
         "strata:barrel",
@@ -358,6 +359,7 @@
         "strata:blue_terracotta_wall",
         "strata:book",
         "strata:bookshelf",
+        "strata:bow",
         "strata:bowl",
         "strata:bricks",
         "strata:bricks_from_bricks_slab",
@@ -907,6 +909,7 @@
     studies: (
         studied: [
             "strata:amulet_of_short_breath",
+            "strata:bow",
             "strata:chisel",
             "strata:cloth_hood",
             "strata:cloth_shoes",

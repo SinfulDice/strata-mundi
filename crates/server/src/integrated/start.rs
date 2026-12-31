@@ -82,6 +82,7 @@ impl IntegratedServer {
         game.set_world_seed(meta.seed, &config.dimension);
         game.restore_boats(persistence.boats(&config.dimension), start.boat);
         game.restore_drops(persistence.drops(&config.dimension));
+        game.restore_flights(persistence.arrows(&config.dimension));
         game.restore_orbs(persistence.orbs(&config.dimension));
         game.restore_dummies(persistence.dummies(&config.dimension));
         game.set_block_entities(persistence.block_entities(&config.dimension));

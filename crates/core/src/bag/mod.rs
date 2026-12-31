@@ -4,11 +4,13 @@
 //! a bag holds lives in its item's data, so it goes wherever the item goes: no bag is
 //! ever emptied by moving, throwing, putting down or breaking it. No bag goes in a bag.
 
+mod ammo;
 mod contents;
 mod describe;
 mod pickup;
 mod tank;
 
+pub use ammo::{AmmoPlace, find_ammo, take_ammo};
 pub use contents::{BagContents, Tank};
 pub use pickup::{BagWorld, bag_slots, pick_into_bags};
 pub use tank::{TankUse, use_tank};

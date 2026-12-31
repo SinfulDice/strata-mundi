@@ -147,6 +147,8 @@ fn armor_items() -> (Registry<ItemId, Item>, ItemId, ItemId) {
             equip: None,
             tool: None,
             remainder: None,
+            bow: None,
+            ammo: None,
             kit: None,
             upgrade: None,
             bag: None,

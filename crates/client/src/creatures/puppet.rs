@@ -49,6 +49,7 @@ pub struct Posing {
     pub sneaking: bool,
     pub working: bool,
     pub consuming: bool,
+    pub drawing: bool,
 }
 
 /// A look gliding to the last one told, like positions.
@@ -241,6 +242,7 @@ impl Puppet {
             sneaking: self.posing.sneaking,
             working: self.posing.working,
             consuming: self.posing.consuming,
+            drawing: self.posing.drawing,
             dead: false,
         };
         let input = AnimationInput {

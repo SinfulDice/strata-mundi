@@ -29,6 +29,8 @@ fn items() -> Registry<ItemId, Item> {
     for name in names {
         let module = matches!(name, "speed" | "double").then(|| id(name));
         let item = Item {
+            bow: None,
+            ammo: None,
             max_stack: if name == "lava" || module.is_some() {
                 1
             } else {

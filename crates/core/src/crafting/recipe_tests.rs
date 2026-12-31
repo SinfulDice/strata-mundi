@@ -14,6 +14,8 @@ fn items() -> Registry<ItemId, Item> {
             equip: None,
             tool: None,
             remainder: None,
+            bow: None,
+            ammo: None,
             kit: None,
             upgrade: None,
             bag: None,

@@ -20,15 +20,24 @@ impl Game {
     /// Starts consuming the item in hotbar slot `slot` (the one held) if it would help.
     pub(super) fn start_use(&mut self, item: ItemId, slot: u8) {
         let slot = usize::from(slot);
-        let held = self.ecs.inventories.get(self.player).and_then(|inventory| {
-            let stack = inventory.slots.get(slot)?;
-            (inventory.selected_index() == slot && stack.item == item).then_some(stack)
-        });
-        let consumable = self.rules.survival.consumables.get(&item);
-        let (Some(_), Some(consumable)) = (held, consumable) else {
+        if !HOTBAR.contains(&slot) {
+            return;
+        }
+        let held = self
+            .ecs
+            .inventories
+            .get(self.player)
+            .is_some_and(|inventory| {
+                let stack = inventory.slots.get(slot);
+                inventory.selected_index() == slot && stack.is_some_and(|stack| stack.item == item)
+            });
+        if !held || self.start_draw(item, slot) {
+            return;
+        }
+        let Some(consumable) = self.rules.survival.consumables.get(&item) else {
             return;
         };
-        if !HOTBAR.contains(&slot) || !self.would_help(consumable) {
+        if !self.would_help(consumable) {
             return;
         }
         let needed = consumable.ticks;
@@ -89,7 +98,8 @@ impl Game {
             self.stop_use();
             return;
         }
-        if self.tick < using.started + u64::from(using.needed) {
+        let drawn = self.rules.quivers.contains_key(&using.item);
+        if drawn || self.tick < using.started + u64::from(using.needed) {
             return;
         }
         let Some(consumable) = self.rules.survival.consumables.get(&using.item).cloned() else {

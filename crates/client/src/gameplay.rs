@@ -29,6 +29,7 @@ use strata_protocol::{
     WorldAction,
 };
 
+mod archery;
 mod breaking;
 mod messages;
 mod modes;
@@ -39,6 +40,7 @@ mod terrain;
 mod toasts;
 mod vitals;
 
+use archery::Gesture;
 use terrain::terrain;
 pub use vitals::ClientVitals;
 
@@ -86,6 +88,7 @@ pub struct Gameplay {
     pub crafting: ClientCrafting,
     /// Survival gauges, hits and eating.
     pub vitals: ClientVitals,
+    archery: archery::Archery,
     /// The statistics the server last sent.
     pub statistics: Option<strata_core::stats::Statistics>,
     /// In bed: the screen fades to black.
@@ -163,7 +166,7 @@ impl Gameplay {
         self.furnace_clock.follow(self.container.as_mut(), dt);
         if let Some(playing) = &mut self.cinematic {
             if playing.advance(dt, &mut self.camera) {
-                self.cancel_breaking(connection);
+                self.cancel_tasks(connection);
                 return;
             }
             // Over: the eyes are found again in this very image.
@@ -206,7 +209,8 @@ impl Gameplay {
             0
         };
         self.camera.shake = self.vitals.shake(shake);
-        let intent = if acts {
+        let gesture = self.follow_bow(dt, acts, input);
+        let intent = if acts && matches!(gesture, Gesture::None) {
             self.interaction.update(
                 dt,
                 &self.camera,
@@ -224,11 +228,17 @@ impl Gameplay {
         if let Some((_, age)) = &mut self.last_strike {
             *age += dt;
         }
+        let free = acts && matches!(gesture, Gesture::None);
         let intent = intent
-            .or_else(|| acts.then(|| self.fill_or_drink(input)).flatten())
-            .or_else(|| acts.then(|| self.use_consumable(input)).flatten());
+            .or_else(|| free.then(|| self.fill_or_drink(input)).flatten())
+            .or_else(|| free.then(|| self.draw_bow(input)).flatten())
+            .or_else(|| free.then(|| self.use_consumable(input)).flatten());
+        let intent = match gesture {
+            Gesture::Do(action) => Some(action),
+            _ => intent,
+        };
         self.seen
-            .follow_hand(acts && input.just_pressed(Action::Attack), intent);
+            .follow_hand(free && input.just_pressed(Action::Attack), intent);
         if let Some(whistle) = self.interaction.whistled.take() {
             // Its sound has the name of the item.
             let content = &self.info.content;
@@ -266,13 +276,17 @@ impl Gameplay {
     }
 
     fn advance_player(&mut self, dt: f32, input: MoveInput, connection: &ClientConnection) {
+        let pace = self.draw_pace();
         let terrain = terrain(&self.view, &self.info, self.border, None);
         if let Some(player) = &mut self.player {
             let equipment = self.inventory.equipment(&self.info.content);
             let speed = (self.vitals.view.as_ref())
                 .map_or_else(|| equipment.stats.burden.speed_factor(), |view| view.speed);
             let movement = &mut player.movement;
-            movement.speed = f64::from(speed.clamp(0.1, 1.0));
+            movement.speed = f64::from(speed.clamp(0.1, 1.0) * pace);
+            if let Some(view) = &self.vitals.view {
+                movement.can_sprint = view.can_sprint && pace >= 1.0;
+            }
             movement.mobility = if movement.gear_mobility {
                 equipment.mobility
             } else {

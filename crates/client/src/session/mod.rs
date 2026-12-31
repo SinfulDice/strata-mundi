@@ -241,7 +241,7 @@ impl Session {
                 let settled = world.game.view.is_settled(wanted);
                 let dt = frame_seconds.min(MAX_FRAME_SECONDS);
                 if menu_open || !self.focused || self.bench.is_some() {
-                    world.game.cancel_breaking(&world.connection);
+                    world.game.cancel_tasks(&world.connection);
                 }
                 match &mut self.bench {
                     // The bench starts once the initial world is loaded, so loading is not measured.

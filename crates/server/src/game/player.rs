@@ -70,6 +70,16 @@ impl Game {
             .map_or([0.0; 2], |c| c.look)
     }
 
+    /// Where the player looks, one block long.
+    pub(super) fn look_direction(&self) -> DVec3 {
+        let [yaw, pitch] = self.look().map(f64::from);
+        DVec3::new(
+            yaw.sin() * pitch.cos(),
+            pitch.sin(),
+            -yaw.cos() * pitch.cos(),
+        )
+    }
+
     pub fn set_look(&mut self, look: [f32; 2]) {
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             control.look = look;

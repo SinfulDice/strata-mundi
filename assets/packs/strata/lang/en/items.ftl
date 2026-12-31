@@ -128,5 +128,7 @@ item-strata-cooked_sardine = Cooked Sardine
 item-strata-egg = Egg
 item-strata-fried_egg = Fried Egg
 item-strata-feather = Feather
+item-strata-bow = Bow
+item-strata-arrow = Arrow
 item-strata-rabbit_hide = Rabbit Hide
 item-strata-milk_bucket = Milk Bucket

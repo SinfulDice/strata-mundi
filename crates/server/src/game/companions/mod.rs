@@ -171,7 +171,7 @@ mod order_tests;
 mod relay_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
-mod species_tests;
+pub(in crate::game) mod species_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod stall_tests;

@@ -27,7 +27,7 @@ impl Game {
 
     pub(super) fn apply_equipment(&mut self) {
         let equipment = self.equipment();
-        let speed = self.movement_speed(self.player);
+        let speed = self.movement_speed(self.player) * self.draw_pace();
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             let movement = &mut control.movement;
             movement.speed = f64::from(speed);

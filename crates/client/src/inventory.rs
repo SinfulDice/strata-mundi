@@ -202,6 +202,8 @@ mod tests {
                 equip: None,
                 tool: None,
                 remainder: None,
+                bow: None,
+                ammo: None,
                 kit: None,
                 upgrade: None,
                 bag: None,

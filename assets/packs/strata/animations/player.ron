@@ -92,6 +92,15 @@ Animation(
         (role: "main_arm", channel: Yaw, center: -34),
         (role: "head", channel: Pitch, center: -4, amplitude: 3),
     ]),
+    // The bow at arm's length, the other hand at the string.
+    draw: (tracks: [
+        (role: "main_arm", channel: Pitch, center: 88),
+        (role: "main_arm", channel: Yaw, center: -4),
+        (role: "off_arm", channel: Pitch, center: 80),
+        (role: "off_arm", channel: Yaw, center: -44),
+        (role: "body", channel: Yaw, center: 10),
+        (role: "head", channel: Yaw, center: -10),
+    ]),
     attack: (length: 0.32, tracks: [
         (role: "main_arm", channel: Pitch, center: 82, amplitude: 32),
         (role: "main_arm", channel: Yaw, center: -14),

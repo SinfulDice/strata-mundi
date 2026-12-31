@@ -6,6 +6,12 @@
 
 OUCHIEZ COME FRUM UR POKEY STIK (ITZ STUFF AN UPGRADEZ COUNT). NO STIK = LIL PAW PUNCH. A CHARJD BONK **WHILE FALLIN** = **SUPR BONK**: 1.5 TIEMS TEH OUCHIEZ. BONKZ PUSH TEH TARGET AWAI.
 
+## PEW PEW
+
+HOLD **RITE CLIK** WIF TEH BENDY STIK AN SUM POINTY FLYIN STIKS, LET GO 4 PEW. MOAR PULL = MOAR OUCHIEZ. U WALK SLOW WILE PULLIN. **LEFT CLIK** = NO PEW, NUTHIN LOST.
+
+FULL PULL HURTZ LIEK IRON POKEY STIK BUT ONLY 1 PEW PER SEC. UR PEWZ NEVR HURT UR FRENZ. STIKS COME FRUM TEH **PEW PEW POUCH** FURST. STUCK IN A BLOK = WALK ON IT 2 GET IT BAK. MONSTR PEWZ R NOT 4 U.
+
 ## COST
 
 EACH BONK COSTZ **ZOOMIES** AN A LIL HUNGRY, AN **WEARZ** TEH STIK. UR ARMR WEARZ 2 WEN U GET BONKD.
@@ -16,4 +22,4 @@ MAEK IT WIF CLOTH, FLUFF AN A STIK, PUT IT LIEK A FLOATEE. LOOK AT IT: IT SAYZ U
 
 ## 4 PAK MAKERZ
 
-`combat` IN `survival.ron`; `weapon: Some(Weapon(damage, attack_speed))`; `dummy: Some(Dummy(health, heal_after, knockback_resistance))`; `armor.wear_per_damage`.
+`combat` IN `survival.ron`; `weapon: Some(Weapon(damage, attack_speed))`; `dummy: Some(Dummy(health, heal_after, knockback_resistance))`; `armor.wear_per_damage`. `bow: Some(Bow(ammo, draw, damage, speed))`; `ammo: Some(Ammo(projectile, damage))`.

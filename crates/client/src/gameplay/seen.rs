@@ -76,6 +76,7 @@ impl Seen {
                     | WorldAction::StopBreak
                     | WorldAction::StartUse { .. }
                     | WorldAction::StopUse
+                    | WorldAction::CancelUse
             )
         };
         self.swing |= done.map_or(clicked, |action| !lasts(action));
@@ -177,8 +178,10 @@ impl Gameplay {
             None => posture_of(&player.body, self.seen.off_ground, &terrain),
         };
         let eating = self.vitals.use_progress(content).is_some();
+        let tension = self.tension(content);
         let task = match self.interaction.mining.is_busy() {
             true => Some(Task::Mining),
+            false if tension.is_some() => Some(Task::Drawing),
             false => eating.then_some(Task::Consuming),
         };
         let item = |index| self.inventory.stack(index).map(|stack| stack.item);
@@ -195,6 +198,7 @@ impl Gameplay {
             look: [eyes.yaw, eyes.pitch],
             seat_yaw: seat.map(|(_, yaw)| yaw),
             sway: self.seen.sway,
+            tension,
         })
     }
 
@@ -225,4 +229,4 @@ fn canvas_at(content: &Content, world: &ClientWorld, at: BlockPos) -> Option<Sha
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 #[path = "seen_tests.rs"]
-mod tests;
+pub(super) mod tests;

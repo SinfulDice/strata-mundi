@@ -51,4 +51,6 @@ pub enum Task {
     Mining,
     /// Eating, drinking, applying.
     Consuming,
+    /// A bow.
+    Drawing,
 }

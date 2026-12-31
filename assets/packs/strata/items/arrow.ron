@@ -1,0 +1,6 @@
+// Shot by a bow, taken back where it is planted.
+Item(
+    texture: "strata:arrow_item",
+    category: Some("strata:weapons"),
+    ammo: Some(Ammo(projectile: "strata:arrow")),
+)

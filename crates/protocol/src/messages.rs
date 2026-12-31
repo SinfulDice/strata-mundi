@@ -119,11 +119,13 @@ pub enum WorldAction {
         /// Where on it (`RayHit::at`): which place of a shelf.
         at: [u8; 3],
     },
-    /// Starts eating, drinking or applying `item`, held in hotbar slot `slot`, until
+    /// Starts eating, drinking or applying `item`, or drawing it if it is a bow, held in hotbar slot `slot`, until
     /// `StopUse` (or another item, or another slot) stops it.
     StartUse { item: ItemId, slot: u8 },
-    /// The use button was let go before the item was consumed.
+    /// The use button was let go: a bow shoots, anything else is left there.
     StopUse,
+    /// Lowers a bow without shooting; also leaves anything else there.
+    CancelUse,
     /// Fills the held empty container (a bottle) at the liquid source at `pos`.
     Fill { item: ItemId, pos: BlockPos },
     /// Sneaking with an empty hand, drinks a sip at the liquid source at `pos`.

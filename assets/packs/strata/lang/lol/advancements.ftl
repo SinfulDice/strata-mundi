@@ -53,6 +53,10 @@ advancement-strata-stonecutter = ROCK CHOPPR
 advancement-strata-stonecutter-hint = CHOPZ ROCK IN2 STAIRZ AN SLABZ. NO WAIST. METUL DIGGY STIK TEECHEZ HOW.
 advancement-strata-sword = POINTY STIK
 advancement-strata-sword-hint = 2 STUFFZ ON TOP, STIK UNDR.
+advancement-strata-archery = FLUFFY PEW
+advancement-strata-archery-hint = FLUFF + STIK + SHARP ROCK = PEW.
+advancement-strata-bow = PEW PEW
+advancement-strata-bow-hint = 3 STIKS + ROPE. HOLD <key:Use> 2 PULL, LET GO 4 PEW.
 advancement-strata-strike = PRACTIS
 advancement-strata-strike-hint = BONK TEH DUMMEH. WAIT 4 FULL CHARJ.
 advancement-strata-death = OOPS I DIDED

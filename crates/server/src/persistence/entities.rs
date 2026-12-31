@@ -1,9 +1,9 @@
 //! The entities of a dimension in its save: boats, items on the ground, experience orbs,
-//! training dummies.
+//! arrows, training dummies.
 
 use super::Persistence;
-use crate::game::{Game, SavedLoot};
-use crate::save::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
+use crate::game::{Game, SavedFlight, SavedLoot};
+use crate::save::{EntitiesData, SavedArrow, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
 use glam::DVec3;
 use strata_core::content::EntityTypeId;
 use strata_core::dimension::DimensionId;
@@ -40,6 +40,26 @@ impl Persistence {
                     drop.age,
                     drop.thrown,
                 ))
+            })
+            .collect()
+    }
+
+    /// The player's arrows saved in `dimension`. One whose entity is gone is still an item.
+    pub fn arrows(&self, dimension: &DimensionId) -> Vec<SavedFlight> {
+        let content = &self.content;
+        (self.entities_data(dimension).arrows.into_iter())
+            .filter_map(|arrow| {
+                let item = arrow.item.to_stack(&content.items)?;
+                let own = (content.items.get(item.item)?.ammo).map(|ammo| ammo.projectile);
+                Some(SavedFlight {
+                    kind: content.entities.key(&arrow.kind).or(own)?,
+                    at: DVec3::from_array(arrow.position),
+                    velocity: DVec3::from_array(arrow.velocity),
+                    damage: arrow.damage,
+                    item,
+                    left: arrow.left,
+                    age: arrow.age,
+                })
             })
             .collect()
     }
@@ -108,6 +128,19 @@ impl Persistence {
                 age,
             })
             .collect();
+        let arrows = (game.saved_flights().into_iter())
+            .filter_map(|flight| {
+                Some(SavedArrow {
+                    kind: entities.identifier(flight.kind)?.clone(),
+                    item: crate::save::SavedStack::from_stack(&flight.item, items)?,
+                    position: flight.at.to_array(),
+                    velocity: flight.velocity.to_array(),
+                    damage: flight.damage,
+                    left: flight.left,
+                    age: flight.age,
+                })
+            })
+            .collect();
         let dummies = (game.saved_dummies().into_iter())
             .filter_map(|(kind, position, yaw)| {
                 Some(SavedDummy {
@@ -122,6 +155,7 @@ impl Persistence {
                 boats,
                 items: drops,
                 orbs,
+                arrows,
                 dummies,
             },
             seat,

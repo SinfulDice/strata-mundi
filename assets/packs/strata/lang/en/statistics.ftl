@@ -6,6 +6,7 @@ stat-strata-tamed = Creatures tamed
 stat-strata-damage_dealt = Damage dealt
 stat-strata-damage_taken = Damage taken
 stat-strata-blows = Blows landed
+stat-strata-arrows_shot = Arrows shot
 stat-strata-jumps = Jumps
 stat-strata-walked = Distance walked
 stat-strata-sprinted = Distance sprinted

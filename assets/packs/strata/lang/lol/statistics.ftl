@@ -6,6 +6,7 @@ stat-strata-tamed = KRITTERS MADE FRENZ
 stat-strata-damage_dealt = OUCHIEZ GIVEN
 stat-strata-damage_taken = OUCHIEZ GOTTED
 stat-strata-blows = BONKZ
+stat-strata-arrows_shot = PEWZ
 stat-strata-jumps = HOPZ
 stat-strata-walked = WALKY DISTANCE
 stat-strata-sprinted = ZOOMY DISTANCE

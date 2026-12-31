@@ -1,0 +1,6 @@
+// Drawn, the stave stands in front of the hand and the string comes back to the eye.
+Grip(
+    items: ["strata:bow"],
+    held: Hold(size: 14, grab: (11.5, 11.5, 8), turn: (0, -90, 135)),
+    view: Hold(size: 11, grab: (10.5, 10.5, 8), turn: (0, -85, 55), at: (-2.5, 1.5, 0)),
+)

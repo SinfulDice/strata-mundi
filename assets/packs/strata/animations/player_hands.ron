@@ -36,6 +36,11 @@ Animation(
         (role: "main_side", channel: Y, center: 1, amplitude: 0.5),
         (role: "main_side", channel: Z, center: 1.5),
     ]),
+    draw: (tracks: [
+        (role: "main_side", channel: Yaw, center: -10),
+        (role: "main_side", channel: X, center: -2),
+        (role: "main_side", channel: Y, center: 1.5),
+    ]),
     attack: (length: 0.32, tracks: [
         (role: "main_side", channel: Yaw, center: -26),
         (role: "main_arm", channel: Pitch, center: -8, amplitude: 24),

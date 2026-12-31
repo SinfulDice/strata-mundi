@@ -24,6 +24,7 @@ impl Game {
                 .needs
                 .get(self.player)
                 .is_none_or(|needs| needs.can_sprint(rules, &options));
+        let allowed = allowed && self.draw_pace() >= 1.0;
         if let Some(control) = self.ecs.controls.get_mut(self.player) {
             control.movement.can_sprint = allowed;
         }

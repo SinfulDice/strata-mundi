@@ -7,6 +7,7 @@ mod block;
 mod block_load;
 mod block_queries;
 mod block_textures;
+mod bow;
 mod catalogue;
 mod container;
 mod cracks;
@@ -58,6 +59,7 @@ pub use block::{
     Axis, Block, BlockDef, BlockTextures, Face, LitDef, MAX_OVERHANG, Orientation, Placement,
     RenderKind,
 };
+pub use bow::{Ammo, AmmoDef, Bow, BowDef};
 pub use catalogue::Content;
 pub use container::{ContainerDef, StationDef};
 pub use cracks::{CracksDef, MAX_CRACK_STAGES};

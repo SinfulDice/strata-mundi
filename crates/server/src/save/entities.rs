@@ -18,8 +18,28 @@ pub struct EntitiesData {
     pub items: Vec<SavedDrop>,
     #[serde(default)]
     pub orbs: Vec<SavedOrb>,
+    /// Arrows of the player, in the air or planted.
+    #[serde(default)]
+    pub arrows: Vec<SavedArrow>,
     #[serde(default)]
     pub dummies: Vec<SavedDummy>,
+}
+
+/// An arrow a player may take back, by the entity and the item it is.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename = "Arrow")]
+pub struct SavedArrow {
+    pub kind: Identifier,
+    pub item: SavedStack,
+    pub position: [f64; 3],
+    /// Blocks per second; planted, it still tells where it points.
+    pub velocity: [f64; 3],
+    pub damage: f32,
+    /// Ticks left in its block, once planted.
+    #[serde(default)]
+    pub left: Option<u32>,
+    #[serde(default)]
+    pub age: u32,
 }
 
 /// A training dummy by type identifier.

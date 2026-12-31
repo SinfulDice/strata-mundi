@@ -1962,3 +1962,14 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **« Attendre » interdit de bondir** : le chat quittait sa place. Il griffe encore qui le touche.
 - **Une attaque sans coup porté s'arrête après 20 s**, même si l'animal court : une cible derrière une vitre l'occupait sans fin. Le dernier coup est noté pour lui seul, plus d'après le dernier agresseur de la cible.
 - **Remesuré** : l'équipe de D221 n'en souffre pas (23 nuits sur 24, joueur qui se défend). L'équipement n'apporte un gain net qu'au soigneur et au protecteur ; détail dans `docs/regles/equilibrage.md`.
+
+## D226 — L'arc et les flèches (v0.4, jalon 8a)
+
+- **Un champ `bow` d'objet, pas un `weapon`** : frapper avec l'arc est un coup de poing. L'amélioration de dégâts de l'enclume compte quand même pour les tirs.
+- **L'arc ne domine pas l'épée** : 6 dégâts par tir complet, 1,1 s pour bander, donc moins de dégâts par seconde qu'une épée de bois. Il paie en flèches, en endurance et en lenteur ce qu'il gagne en distance.
+- **Le serveur décide** : le client dit « bander », « lâcher » ou « abaisser » (`CancelUse`). Le tir est lancé d'abord, la flèche n'est prise que s'il part.
+- **À qui sont les flèches** : le projectile porte l'objet que le joueur reprendra. Seules celles tirées en survie en portent un. Plantées, elles restent dans le mur si l'inventaire est plein ; bloc cassé, fin de vol ou monde non chargé : elles tombent en objet. Celles qui blessent sont perdues, un mannequin les rend. Celles des monstres et du créatif sont à personne et disparaissent.
+- **Sauvegarde** des seules flèches à reprendre, en vol ou plantées (`entities.ron`, champ `arrows`).
+- **256 projectiles au plus** : au-delà, la plus ancienne plantée tombe pour laisser place.
+- **Pas de tir ami** : les flèches du joueur passent à côté de ses familiers et de sa monture.
+- **Correction au passage** : un objet jeté partait en miroir du regard (est et ouest, haut et bas inversés). Jet et tir utilisent maintenant la même direction (`Game::look_direction`), avec un test pour chacun.

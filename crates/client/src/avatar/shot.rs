@@ -39,13 +39,14 @@ pub enum PlayerPose {
     Riding,
     Mining,
     Eating,
+    Drawing,
     Attacking,
     Hurt,
     Dead,
 }
 
 impl PlayerPose {
-    pub const ALL: [(&'static str, PlayerPose); 15] = [
+    pub const ALL: [(&'static str, PlayerPose); 16] = [
         ("standing", Self::Standing),
         ("walking", Self::Walking),
         ("running", Self::Running),
@@ -58,6 +59,7 @@ impl PlayerPose {
         ("riding", Self::Riding),
         ("mining", Self::Mining),
         ("eating", Self::Eating),
+        ("drawing", Self::Drawing),
         ("attacking", Self::Attacking),
         ("hurt", Self::Hurt),
         ("dead", Self::Dead),
@@ -138,6 +140,7 @@ impl PlayerShot {
         let task = match self.pose {
             PlayerPose::Mining => Some(Task::Mining),
             PlayerPose::Eating => Some(Task::Consuming),
+            PlayerPose::Drawing => Some(Task::Drawing),
             _ => None,
         };
         let view = PlayerView {
@@ -160,6 +163,7 @@ impl PlayerShot {
                 look: [eyes.yaw, eyes.pitch],
                 seat_yaw: seat.map(|(_, yaw)| yaw),
                 sway: true,
+                tension: (self.pose == PlayerPose::Drawing).then_some(1.0),
             };
             avatar.advance(content, &frame, STEP);
             if let Some((done, _)) = action.take_if(|(_, before)| left <= *before) {

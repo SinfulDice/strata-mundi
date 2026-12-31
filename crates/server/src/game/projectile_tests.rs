@@ -28,6 +28,7 @@ fn shoot(w: &mut World, from: [f64; 3], velocity: [f64; 3]) -> Entity {
         from: DVec3::from(from),
         velocity: DVec3::from(velocity),
         damage: 5.0,
+        item: None,
     };
     w.game.launch(launch).unwrap()
 }

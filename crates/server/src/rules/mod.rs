@@ -76,6 +76,8 @@ pub struct BlockRules {
     pub storage: Arc<Storage>,
     /// Backpacks and pouches.
     pub bags: Arc<Bags>,
+    /// What each bow shoots.
+    pub quivers: Arc<std::collections::BTreeMap<ItemId, Vec<ItemId>>>,
     /// Health, needs, damage, effects, food and drinks.
     pub survival: Arc<Survival>,
     /// The level curve and the orbs.
@@ -107,6 +109,7 @@ pub struct BlockRules {
 impl BlockRules {
     pub fn new(content: &Content) -> Self {
         Self {
+            quivers: Arc::new(content.quivers()),
             shapes: content.barriers(),
             screens: content.screens(),
             lights: Arc::new(LightTable::new(content.blocks.iter().map(|(_, _, b)| b))),

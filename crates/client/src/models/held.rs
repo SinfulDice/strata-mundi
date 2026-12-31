@@ -13,7 +13,11 @@ const MAX_GRID: u32 = 32;
 const FRONT: f32 = 8.5 / 16.0;
 const BACK: f32 = 7.5 / 16.0;
 
-pub(super) fn held_mesh(content: &Content, item: &Item) -> ModelMesh {
+pub(super) fn held_mesh(content: &Content, item: &Item, stage: Option<u8>) -> ModelMesh {
+    let drawn = stage.and_then(|stage| {
+        let bow = item.bow.as_ref()?;
+        bow.frames.get(usize::from(stage)).copied()
+    });
     let block = match item.kind {
         ItemKind::Block(id) => content.blocks.get(id),
         ItemKind::Flat(_) => None,
@@ -22,7 +26,7 @@ pub(super) fn held_mesh(content: &Content, item: &Item) -> ModelMesh {
         ItemKind::Block(_) => block.and_then(|block| block.flat_icon()),
         ItemKind::Flat(texture) => Some(texture),
     };
-    let mesh = match icon {
+    let mesh = match drawn.or(icon) {
         Some(texture) => picture(content, texture),
         None => {
             let layers = block.map_or([0; 6], |b| b.faces.map(|face| u32::from(face.0)));

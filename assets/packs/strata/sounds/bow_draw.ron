@@ -1,0 +1,14 @@
+// The stave bends: a low creak, over the time it takes.
+Sound(
+    category: Blocks,
+    subtitle: "subtitle-bow-draw",
+    volume: 0.3,
+    pitch: (0.9, 1.08),
+    variants: 3,
+    duration: 0.9,
+    range: 12.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (420, 700), q: 3.0)), envelope: (attack: 0.25, hold: (0.3, 0.4), decay: (0.15, 0.2)), gain: 0.5, wobble: (rate: 14.0, depth: 0.7)),
+        Noise(color: Pink, filter: BandPass((hz: (1500, 2200), q: 4.0)), envelope: (attack: 0.35, hold: (0.2, 0.3), decay: (0.1, 0.15)), gain: 0.2, wobble: (rate: 19.0, depth: 0.8)),
+    ],
+)

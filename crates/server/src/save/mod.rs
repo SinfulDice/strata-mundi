@@ -21,7 +21,7 @@ mod stacks;
 
 pub use backup::back_up;
 pub use block_entities::{BlockEntitiesData, SavedBlockEntity};
-pub use entities::{EntitiesData, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
+pub use entities::{EntitiesData, SavedArrow, SavedBoat, SavedDrop, SavedDummy, SavedOrb};
 pub use meta::{
     FORMAT_VERSION, PlayerData, SavedBed, SavedCamp, SavedPlace, SavedStudies, SavedVitals,
     WorldMeta,

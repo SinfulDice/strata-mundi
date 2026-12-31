@@ -43,6 +43,8 @@ fn piece(equip: EquipSlot, worn: Vec<Effect>, protection: u16) -> Item {
         equip: Some(equip),
         tool: None,
         remainder: None,
+        bow: None,
+        ammo: None,
         kit: None,
         upgrade: None,
         bag: None,

@@ -33,6 +33,8 @@
         "items/strata/egg": [(version: "0.4.0", change: Added)],
         "items/strata/fried_egg": [(version: "0.4.0", change: Added)],
         "items/strata/feather": [(version: "0.4.0", change: Added)],
+        "items/strata/bow": [(version: "0.4.0", change: Added)],
+        "items/strata/arrow": [(version: "0.4.0", change: Added)],
         "mechanics/spawning": [(version: "0.4.0", change: Added)],
         "mechanics/raising-animals": [(version: "0.4.0", change: Added)],
         "mechanics/companions": [(version: "0.4.0", change: Added)],
@@ -81,7 +83,10 @@
         ],
         "mechanics/temperature": [(version: "0.3.0", change: Added)],
         "mechanics/experience": [(version: "0.3.0", change: Added)],
-        "mechanics/combat": [(version: "0.3.0", change: Added)],
+        "mechanics/combat": [
+            (version: "0.3.0", change: Added),
+            (version: "0.4.0", change: Changed(fr: "L'arc et les flèches.", en: "The bow and arrows.", lol: "PEW PEW.")),
+        ],
         "mechanics/death": [
             (version: "0.3.0", change: Added),
             (version: "0.3.0", change: Changed(fr: "Hardcore : on regarde le monde en spectateur, le monde est verrouillé.", en: "Hardcore: you watch the world as a spectator, the world is locked.", lol: "HARDCOR: U LOOK AS LOOKR, WURLD IZ LOKD.")),

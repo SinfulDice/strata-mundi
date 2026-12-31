@@ -27,13 +27,14 @@ pub enum Clip {
     Sneak,
     Work,
     Consume,
+    Draw,
     Attack,
     Hurt,
     Swap,
     Death,
 }
 
-pub(super) const CLIPS: usize = 16;
+pub(super) const CLIPS: usize = 17;
 /// Their weights add up to 1, with `DOWN`.
 const LASTING: [Clip; 8] = [
     Clip::Idle,
@@ -48,7 +49,7 @@ const LASTING: [Clip; 8] = [
 /// Those of a creature on the ground.
 const DOWN: [Clip; 2] = [Clip::Lie, Clip::Death];
 /// Added over them.
-const LAYERS: [Clip; 3] = [Clip::Sneak, Clip::Work, Clip::Consume];
+const LAYERS: [Clip; 4] = [Clip::Sneak, Clip::Work, Clip::Consume, Clip::Draw];
 const SHOTS: [Clip; 3] = [Clip::Attack, Clip::Hurt, Clip::Swap];
 
 #[derive(Debug, Clone, Default)]
@@ -103,6 +104,7 @@ impl AnimationDef {
             ("sneak", &self.sneak),
             ("work", &self.work),
             ("consume", &self.consume),
+            ("draw", &self.draw),
             ("attack", &self.attack),
             ("hurt", &self.hurt),
             ("swap", &self.swap),

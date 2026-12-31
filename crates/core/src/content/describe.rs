@@ -17,6 +17,7 @@ impl Item {
     pub fn has_hidden_stats(&self) -> bool {
         let gear = &self.gear;
         gear.weapon.is_some()
+            || self.bow.is_some()
             || gear.armor.is_some()
             || !gear.worn.is_empty()
             || !gear.upgrade_slots.is_empty()
@@ -133,6 +134,13 @@ impl Content {
                 ("speed", number(weapon.attack_speed)),
             ];
             lines.push(tr.text_with(language, "gear-weapon-line", &args));
+        }
+        if let Some(bow) = item.bow.as_ref().map(|bow| &bow.def) {
+            let args = [
+                ("damage", number(bow.damage)),
+                ("seconds", number(bow.draw)),
+            ];
+            lines.push(tr.text_with(language, "gear-bow-line", &args));
         }
         if let Some(armor) = &item.gear.armor {
             let weight = tr.text(language, &armor.weight.translation_key("armor-weight"));

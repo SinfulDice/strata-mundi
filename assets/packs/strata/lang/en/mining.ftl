@@ -11,6 +11,7 @@ tool-strata-sickle = sickle
 tool-strata-chisel = chisel
 mining-tool-sweep = Also cuts the plants { $blocks } blocks around
 gear-weapon-line = Damage: { $damage } ({ $speed } hits per second)
+gear-bow-line = Damage: { $damage } fully drawn ({ $seconds } s)
 gear-armor-line = Protection: { $points } ({ $weight } armour)
 gear-upgrade-line = Upgrade slots: { $slots }
 gear-uses-line = Uses: { $left } / { $full }

@@ -28,6 +28,7 @@ fn frame(held: [Option<ItemId>; 2]) -> PlayerFrame {
         look: [0.0, 0.0],
         seat_yaw: None,
         sway: true,
+        tension: None,
     }
 }
 
@@ -150,7 +151,7 @@ fn body_and_hands_hold_things_with_finite_matrices() {
         assert_eq!((body.len(), hands.len()), (2, 2));
         assert!(body.iter().all(|(_, place, _)| place.matrix.is_finite()));
         for (kind, matrix, _) in &hands {
-            assert!(matches!(kind, ModelKind::Held(_)));
+            assert!(matches!(kind, ModelKind::Held(..)));
             assert!(matrix.is_finite());
             let middle = matrix.transform_point3(Vec3::splat(0.5));
             assert!(middle.z < -0.2 && middle.length() < 1.6, "{middle}");

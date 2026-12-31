@@ -101,6 +101,7 @@ fn play_a_life(rig: &Rig, dt: f32, mut step: impl FnMut(f32, &AnimationState)) {
             sneaking: (1.5..2.5).contains(&time),
             working: (0.5..0.8).contains(&time) || (6.4..7.0).contains(&time),
             consuming: (3.0..4.0).contains(&time),
+            drawing: (4.2..5.0).contains(&time),
             dead: time > 7.5,
         };
         // Attacks started before the end of the last one, at irregular times.

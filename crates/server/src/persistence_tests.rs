@@ -85,6 +85,37 @@ fn boats_and_the_seat_come_back_and_old_worlds_have_none() {
     std::fs::remove_dir_all(saves).unwrap();
 }
 
+#[test]
+fn arrows_come_back_in_the_air_or_planted() {
+    let (saves, folder, meta) = world_in("arrows", GameMode::Survival);
+    let content = content();
+    let dimension = DimensionId("strata:terra".parse().unwrap());
+    let mut persistence = Persistence::new(settings(&folder, meta), Arc::clone(&content));
+    assert!(persistence.arrows(&dimension).is_empty());
+    let rules = BlockRules::new(&content);
+    let item = content.items.key(&"strata:arrow".parse().unwrap()).unwrap();
+    let flying = crate::game::SavedFlight {
+        kind: content.items.get(item).unwrap().ammo.unwrap().projectile,
+        at: DVec3::new(3.5, 70.0, 2.0),
+        velocity: DVec3::new(0.0, 4.0, 30.0),
+        damage: 4.5,
+        item: strata_core::inventory::ItemStack::new(item, 1, &rules),
+        left: None,
+        age: 7,
+    };
+    let planted = crate::game::SavedFlight {
+        left: Some(900),
+        ..flying.clone()
+    };
+    let body = Body::at(DVec3::new(0.5, 70.0, 0.5));
+    let mut game = Game::new(rules, 5_000, body, GameMode::Survival);
+    game.restore_flights(vec![flying.clone(), planted.clone()]);
+    persistence.save(&game, &mut loader(), &dimension, None);
+    let reopened = Persistence::new(settings(&folder, folder.read_meta().unwrap()), content);
+    assert_eq!(reopened.arrows(&dimension), vec![flying, planted]);
+    std::fs::remove_dir_all(saves).unwrap();
+}
+
 type SavedWorld = (std::path::PathBuf, save::WorldFolder, WorldMeta);
 
 pub(crate) fn new_world(name: &str) -> SavedWorld {

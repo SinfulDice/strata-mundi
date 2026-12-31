@@ -1,0 +1,8 @@
+// From afar: A bow shoots what is let go once drawn.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:archery",
+    icon: "strata:bow",
+    criteria: [Obtain(Item("strata:bow"))],
+    reward: Reward(experience: 5),
+)

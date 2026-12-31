@@ -11,7 +11,7 @@ const EASE: f32 = 0.25;
 /// Longest step, in seconds: a frozen game does not spin legs.
 const MAX_STEP: f32 = 0.25;
 /// Clips playing at once: each, and the previous blows fading out.
-pub(super) const PLAYING: usize = 19;
+pub(super) const PLAYING: usize = 20;
 
 /// What carries a creature: one at a time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -44,6 +44,8 @@ pub struct AnimationInput {
     pub sneaking: bool,
     pub working: bool,
     pub consuming: bool,
+    /// A bow.
+    pub drawing: bool,
     pub dead: bool,
 }
 
@@ -68,6 +70,7 @@ pub struct AnimationState {
     sneak: Layer,
     work: Layer,
     consume: Layer,
+    draw: Layer,
     attack: Action,
     hurt: Action,
     swap: Action,
@@ -132,6 +135,7 @@ impl AnimationState {
             sneak: Layer::default(),
             work: Layer::default(),
             consume: Layer::default(),
+            draw: Layer::default(),
             attack: action,
             hurt: action,
             swap: action,
@@ -196,6 +200,7 @@ impl AnimationState {
             (Clip::Sneak, input.sneaking, &mut self.sneak),
             (Clip::Work, input.working, &mut self.work),
             (Clip::Consume, input.consuming, &mut self.consume),
+            (Clip::Draw, input.drawing, &mut self.draw),
         ] {
             layer.advance(on, dt, motion.clip(clip).length, blend);
         }
@@ -264,6 +269,7 @@ impl AnimationState {
             layer(Clip::Sneak, self.sneak),
             layer(Clip::Work, self.work),
             layer(Clip::Consume, self.consume),
+            layer(Clip::Draw, self.draw),
             shot(Clip::Attack, self.attack.current),
             shot(Clip::Attack, self.attack.fading),
             shot(Clip::Hurt, self.hurt.current),

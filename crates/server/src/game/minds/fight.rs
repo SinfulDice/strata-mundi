@@ -142,6 +142,7 @@ impl Game {
             from,
             velocity: straight + aside,
             damage: shot.damage,
+            item: None,
         });
     }
 

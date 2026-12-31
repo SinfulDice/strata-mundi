@@ -18,7 +18,7 @@ use strata_protocol::local_pair;
 const EYES: DVec3 = DVec3::new(0.5, 61.62, 0.5);
 
 /// Standing on a stone floor, a block of stone two blocks ahead (north).
-fn game() -> Gameplay {
+pub(in crate::gameplay) fn game() -> Gameplay {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     let content = Arc::new(Content::load(&packs, &PackSet::default()).0);

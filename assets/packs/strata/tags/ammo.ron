@@ -1,2 +1,2 @@
-// What an ammunition pouch takes; arrows and bolts come with ranged weapons.
-Tag(items: [])
+// What an ammunition pouch takes; bolts and bullets come with their weapons.
+Tag(items: ["strata:arrow"])

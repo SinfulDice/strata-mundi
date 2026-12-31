@@ -18,6 +18,7 @@ strata:acacia_trapdoor;Trappe en acacia;2;fabrication;;strata:acacia_trapdoor;6 
 strata:ammo_pouch;Bourse à munitions;1;fabrication;;strata:ammo_pouch;1 strata:stick + 3 strata:leather;oui;11,75;0;3 strata:dirt + 0,12 strata:jungle_log + 12 strata:plant_fiber
 strata:amulet_of_short_breath;Amulette de respiration courte;1;station;strata:jeweller;strata:amulet_of_short_breath;2 strata:copper_ingot + 1 strata:iron_ingot + 1 strata:cloth;oui;5,55;6;1,6 strata:copper_ore + 0,8 strata:iron_ore + 0,7 strata:jungle_log + 3 strata:plant_fiber
 strata:anvil;Enclume;1;fabrication;;strata:anvil;7 strata:iron_ingot;oui;5,62;14;5,6 strata:iron_ore + 1,63 strata:jungle_log
+strata:arrow;Flèche;4;fabrication;;strata:arrow;1 strata:flint + 1 strata:stick + 1 strata:feather;non;;;
 strata:baked_apple;Pomme cuite;1;cuisson;;strata:baked_apple;1 strata:apple;oui;0,58;10;1 strata:apple + 0,17 strata:jungle_log
 strata:bandage;Bandage;2;fabrication;;strata:bandage;1 strata:cloth + 1 strata:plant_fiber;oui;2;0;2 strata:plant_fiber
 strata:banner_loom;Métier à bannières;1;fabrication;;strata:banner_loom;2 strata:stick + 1 strata:black_wool (ou 15 autres) + 3 strata:acacia_planks (ou 4 autres);oui;7,5;0;1 strata:jungle_log + 6 strata:plant_fiber
@@ -85,6 +86,7 @@ strata:blue_terracotta_wall;Muret de terre cuite bleue;6;fabrication;;strata:blu
 strata:blue_wool;Laine bleue;8;fabrication;;strata:dyed_blue_wool;8 strata:black_wool (ou 15 autres) + 1 strata:blue_dye;oui;3;0;0,12 strata:cornflower + 6 strata:plant_fiber
 strata:book;Livre;1;fabrication;;strata:book;3 strata:paper + 1 strata:leather;oui;7;0;1 strata:dirt + 7 strata:plant_fiber
 strata:bookshelf;Bibliothèque;1;fabrication;;strata:bookshelf;6 strata:oak_planks + 3 strata:book;oui;26;0;3 strata:dirt + 1,5 strata:oak_log + 21 strata:plant_fiber
+strata:bow;Arc;1;fabrication;;strata:bow;3 strata:stick + 3 strata:rope;oui;5,75;0;0,38 strata:jungle_log + 2,25 strata:plant_fiber
 strata:bowl;Bol;4;fabrication;;strata:bowl;3 strata:acacia_planks (ou 4 autres);oui;0,88;0;0,19 strata:jungle_log
 strata:bricks;Briques;1;fabrication;;strata:bricks_from_bricks_slab;2 strata:bricks_slab;non;3,17;0;1 strata:terracotta
 strata:bricks;Briques;4;fabrication;;strata:bricks;4 strata:terracotta;oui;0,5;0;1 strata:terracotta

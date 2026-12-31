@@ -41,6 +41,8 @@ pub struct PlayerFrame {
     pub seat_yaw: Option<f32>,
     /// The arms sway with the steps.
     pub sway: bool,
+    /// Share the bow in hand is drawn.
+    pub tension: Option<f32>,
 }
 
 pub struct Avatar {
@@ -57,6 +59,7 @@ pub struct Avatar {
     /// What is seen in the hands, behind what they hold while they change.
     shown: [Option<ItemId>; 2],
     changing: bool,
+    tension: Option<f32>,
     clock: f64,
 }
 
@@ -72,6 +75,7 @@ impl Default for Avatar {
             feet: None,
             shown: [None; 2],
             changing: false,
+            tension: None,
             clock: 0.0,
         }
     }
@@ -122,8 +126,10 @@ impl Avatar {
             sneaking: now.view.sneaking && now.view.posture == Posture::Standing,
             working: now.view.task == Some(Task::Mining),
             consuming: now.view.task == Some(Task::Consuming),
+            drawing: now.view.task == Some(Task::Drawing),
         };
         self.change_items(now.view.held);
+        self.tension = now.tension;
         self.dress(content, &now.view);
         self.clock += f64::from(dt);
         let after = ModelPose {

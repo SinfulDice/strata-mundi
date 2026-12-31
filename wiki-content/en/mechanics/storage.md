@@ -33,7 +33,7 @@ Its upgrades are the chests' (sorting, filter, compression, destruction, magnet:
 
 ## Pouches and satchels
 
-Small (9 slots, no upgrades), they **fill up by themselves on pickup** with items of their kind, before the inventory: seed pouch (flowers and mushrooms, then seeds), ore satchel (ores, coal, diamonds, nuggets), ammunition pouch and potion satchel (for the ammunition and potions to come). A right click in hand opens them.
+Small (9 slots, no upgrades), they **fill up by themselves on pickup** with items of their kind, before the inventory: seed pouch (flowers and mushrooms, then seeds), ore satchel (ores, coal, diamonds, nuggets), ammunition pouch (arrows), potion satchel (for the potions to come). A right click in hand opens them.
 
 ## For pack makers
 

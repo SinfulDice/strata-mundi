@@ -1,5 +1,5 @@
-//! What creatures throw, and later what bows shoot: it flies straight on until a block, a
-//! body or the end of its time. Never saved: it lasts a few seconds.
+//! What creatures throw and what bows shoot: it flies straight on until a block, a body or
+//! the end of its time. Only the arrows a player may take back (`arrows`) are saved.
 
 use super::Game;
 use super::minds::{Blow, MobGrid, within};
@@ -9,12 +9,14 @@ use crate::ecs::{Entity, Projectile};
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use strata_core::content::{EntityTypeId, HitShape};
+use strata_core::coords::BlockPos;
+use strata_core::inventory::ItemStack;
 use strata_core::mind::look_angles;
 use strata_core::physics::{TICK, Terrain};
 use strata_core::raycast::{ray_box, raycast};
-use strata_protocol::{EntityState, ServerMessage};
+use strata_protocol::{EntityState, NetEntity, ServerMessage, StrikeView};
 
-/// In the air at once; past it, nothing more is thrown.
+/// In the air or planted at once; past it, the oldest planted goes, or nothing is thrown.
 const MAX: usize = 256;
 /// Share of its speed it keeps at each tick in a liquid.
 const WET: f64 = 0.8;
@@ -22,6 +24,8 @@ const WET: f64 = 0.8;
 const MARGIN: f64 = 0.1;
 /// How far beside its line the middle of a body may be, in blocks.
 const WIDEST: f64 = 4.0;
+/// How far past its point the block it is planted in is looked for.
+const DEEP: f64 = 0.05;
 
 /// Something about to be thrown; `velocity` in blocks per second.
 pub struct Launch {
@@ -30,9 +34,12 @@ pub struct Launch {
     pub from: DVec3,
     pub velocity: DVec3,
     pub damage: f32,
+    /// What the player takes back.
+    pub item: Option<ItemStack>,
 }
 
 enum End {
+    /// It cannot go on, nor stay where it was.
     Over,
     Planted(DVec3),
     Hit(Entity),
@@ -42,7 +49,8 @@ impl Game {
     pub fn launch(&mut self, launch: Launch) -> Option<Entity> {
         self.rules.entity(launch.kind)?.projectile.as_ref()?;
         let sound = launch.from.is_finite() && launch.velocity.is_finite();
-        if self.ecs.projectiles.len() >= MAX || !sound {
+        let full = self.ecs.projectiles.len() >= MAX;
+        if !sound || full && !self.drop_oldest_planted() {
             return None;
         }
         let entity = self.ecs.entities.spawn();
@@ -67,6 +75,7 @@ impl Game {
                 at: launch.from,
                 velocity: launch.velocity,
                 damage: launch.damage,
+                item: launch.item,
                 left: None,
                 age: 0,
             },
@@ -79,19 +88,24 @@ impl Game {
         if flying.is_empty() {
             return;
         }
-        let grid = self.creatures_by_cell();
+        let moving = (self.ecs.projectiles.iter()).any(|(_, flown)| flown.left.is_none());
+        let grid = match moving {
+            true => self.creatures_by_cell(),
+            false => MobGrid::default(),
+        };
         for entity in flying {
             let end = self.fly(entity, (loader, &grid));
             match end {
                 None => {}
                 Some(End::Planted(at)) => self.plant(entity, at),
-                Some(End::Hit(target)) => {
-                    self.projectile_hits(entity, target);
-                    self.remove_projectile(entity);
-                }
-                Some(End::Over) => self.remove_projectile(entity),
+                Some(End::Hit(target)) => match self.projectile_hits(entity, target) {
+                    true => self.remove_projectile(entity),
+                    false => self.loosen(entity),
+                },
+                Some(End::Over) => self.loosen(entity),
             }
         }
+        self.gather_arrows();
     }
 
     /// One tick of flight; how it ended, if it did.
@@ -99,18 +113,19 @@ impl Game {
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
         let flown = self.ecs.projectiles.get(entity)?.clone();
         let def = self.rules.entity(flown.kind)?.projectile.as_ref()?;
-        if flown.left == Some(0) {
-            return Some(End::Over);
-        }
         let lifetime = (def.lifetime * TICKS_PER_SECOND as f32) as u32;
         let line = flown.velocity * TICK;
         let cell = |at: DVec3| at.floor().as_ivec3();
         let (from, to) = (flown.at, flown.at + line);
-        let ahead = cell(to);
-        let column = strata_core::coords::BlockPos::new(ahead.x, ahead.y, ahead.z).column();
-        if flown.left.is_none()
-            && (flown.age >= lifetime || to.y < 0.0 || loader.column(column).is_none())
-        {
+        let is_loaded = |at: DVec3| {
+            let at = cell(at);
+            let column = BlockPos::new(at.x, at.y, at.z).column();
+            loader.column(column).is_some()
+        };
+        if flown.left.is_some() {
+            return is_loaded(from).then(|| self.wait_planted(entity, &flown, loader))?;
+        }
+        if flown.age >= lifetime || to.y < 0.0 || !is_loaded(to) {
             return Some(End::Over);
         }
         let here = cell(from);
@@ -118,12 +133,6 @@ impl Game {
         let mut velocity = def.slowed(flown.velocity, TICK);
         if wet {
             velocity *= WET;
-        }
-        let inside = cell(from + line.normalize_or_zero() * 0.05);
-        let held = terrain.solid(inside.x, inside.y, inside.z);
-        if let Some(left) = (self.ecs.projectiles.get_mut(entity)?).left.as_mut() {
-            *left -= 1;
-            return (!held).then_some(End::Over);
         }
         let wall = raycast(from, line, line.length(), |pos| {
             let shape = terrain.shape(pos.x, pos.y, pos.z);
@@ -146,6 +155,32 @@ impl Game {
         projectile.age += 1;
         (projectile.at, projectile.velocity) = (to, velocity);
         self.show_flight(entity, to, velocity);
+        None
+    }
+
+    /// One more tick in its block, as long as that one is there. Out of the loaded world,
+    /// it waits with its block.
+    fn wait_planted(
+        &mut self,
+        entity: Entity,
+        flown: &Projectile,
+        loader: &ColumnLoader,
+    ) -> Option<End> {
+        let terrain = WorldTerrain::new(loader, &self.rules, self.border);
+        let inside = flown.at + flown.velocity.normalize_or_zero() * DEEP;
+        let inside = inside.floor().as_ivec3();
+        if !terrain.solid(inside.x, inside.y, inside.z) {
+            return Some(End::Over);
+        }
+        let projectile = self.ecs.projectiles.get_mut(entity)?;
+        projectile.age = projectile.age.saturating_add(1);
+        let left = projectile.left.as_mut()?;
+        *left = left.saturating_sub(1);
+        if *left == 0 {
+            // Its time on the ground is over: nothing falls.
+            projectile.item = None;
+            return Some(End::Over);
+        }
         None
     }
 
@@ -183,7 +218,7 @@ impl Game {
         let dummies = self.ecs.dummies.iter().map(|(entity, _)| entity);
         let living = within(grid, corners)
             .chain([self.player])
-            .filter(|&entity| entity != by && self.is_there(entity));
+            .filter(|&entity| entity != by && self.is_there(entity) && !self.spares(by, entity));
         living
             .chain(dummies)
             .filter_map(reached)
@@ -191,20 +226,28 @@ impl Game {
             .map(|(_, entity)| entity)
     }
 
-    fn projectile_hits(&mut self, entity: Entity, target: Entity) {
+    /// The arrows of a player fly past their own creatures and what they ride.
+    fn spares(&self, by: Entity, target: Entity) -> bool {
+        self.owner_of(target) == Some(by) || self.ecs.mounts.get(by) == Some(&target)
+    }
+
+    /// Whether it broke on them, having hurt them.
+    fn projectile_hits(&mut self, entity: Entity, target: Entity) -> bool {
         let Some(flown) = self.ecs.projectiles.get(entity).cloned() else {
-            return;
+            return true;
         };
         let def = (self.rules.entity(flown.kind)).and_then(|kind| kind.projectile.clone());
         let Some(def) = def else {
-            return;
+            return true;
         };
         if self.ecs.dummies.get(target).is_some() {
             let dealt = self.hurt(target, &def.damage_type, flown.damage);
-            self.dummy_struck(target, dealt, DVec3::ZERO);
-            return;
+            let total = self.dummy_struck(target, dealt, DVec3::ZERO);
+            self.tell_shot(flown.by, target, (dealt, total));
+            // Straw gives arrows back.
+            return false;
         }
-        self.land_blow(Blow {
+        let dealt = self.land_blow(Blow {
             target,
             by: flown.by,
             from: flown.at - flown.velocity,
@@ -212,13 +255,34 @@ impl Game {
             damage: flown.damage,
             push: def.knockback as f32,
         });
+        self.tell_shot(flown.by, target, (dealt, 0.0));
+        dealt > 0.0
+    }
+
+    /// A shot of the player that reached someone counts as their blows do.
+    fn tell_shot(&mut self, by: Entity, target: Entity, (dealt, total): (f32, f32)) {
+        if by != self.player {
+            return;
+        }
+        if let Some(kind) = self.ecs.dummies.get(target).map(|dummy| dummy.kind) {
+            self.progress(strata_core::advancement::Event::Struck(kind));
+        }
+        self.count_health("damage_dealt", dealt);
+        self.messages.push(ServerMessage::Struck(StrikeView {
+            target: NetEntity(target.to_bits()),
+            amount: dealt,
+            critical: false,
+            total,
+        }));
     }
 
     /// It stays in the block it hit for a while, or breaks there.
     fn plant(&mut self, entity: Entity, at: DVec3) {
-        let kind = self.ecs.projectiles.get(entity).map(|flown| flown.kind);
-        let def = kind.and_then(|kind| self.rules.entity(kind)?.projectile.as_ref());
-        let left = def.map_or(0, |def| (def.stays * TICKS_PER_SECOND as f32) as u32);
+        let left = (self.ecs.projectiles.get(entity)).and_then(|flown| {
+            let def = self.rules.entity(flown.kind)?.projectile.as_ref()?;
+            Some(self.planted_for(flown, def))
+        });
+        let left = left.unwrap_or(0);
         if left == 0 {
             return self.remove_projectile(entity);
         }
@@ -226,11 +290,11 @@ impl Game {
             return;
         };
         let velocity = flown.velocity;
-        (flown.at, flown.left) = (at, Some(left));
+        (flown.at, flown.left, flown.age) = (at, Some(left), 0);
         self.show_flight(entity, at, velocity);
     }
 
-    fn remove_projectile(&mut self, entity: Entity) {
+    pub(super) fn remove_projectile(&mut self, entity: Entity) {
         self.ecs.despawn(entity);
         self.messages
             .push(ServerMessage::EntityRemoved(entity.net()));

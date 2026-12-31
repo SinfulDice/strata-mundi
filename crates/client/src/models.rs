@@ -100,7 +100,8 @@ pub enum ModelKind {
     Item(ItemId),
     Shown(ItemId),
     Potted(ItemId),
-    Held(ItemId),
+    /// With a bow being drawn, which of its pictures.
+    Held(ItemId, Option<u8>),
     /// A stretch of the rope of a leash, one block long towards -Z.
     Rope(ItemId),
 }
@@ -118,7 +119,7 @@ pub struct ModelLibrary {
     items: Vec<ModelMesh>,
     potted: BTreeMap<ItemId, ModelMesh>,
     /// Those held so far: pictures take a while to cut out.
-    held: HashMap<ItemId, ModelMesh>,
+    held: HashMap<(ItemId, Option<u8>), ModelMesh>,
     ropes: BTreeMap<ItemId, ModelMesh>,
 }
 
@@ -155,11 +156,12 @@ impl ModelLibrary {
         }
     }
 
-    /// Makes the model of `item` in a hand, once.
-    pub fn hold(&mut self, content: &Content, item: ItemId) {
-        self.held.entry(item).or_insert_with(|| {
-            (content.items.get(item))
-                .map_or_else(ModelMesh::default, |found| held::held_mesh(content, found))
+    /// Makes the model of `item` in a hand, once; `stage` of a bow being drawn.
+    pub fn hold(&mut self, content: &Content, item: ItemId, stage: Option<u8>) {
+        self.held.entry((item, stage)).or_insert_with(|| {
+            (content.items.get(item)).map_or_else(ModelMesh::default, |found| {
+                held::held_mesh(content, found, stage)
+            })
         });
     }
 
@@ -167,7 +169,7 @@ impl ModelLibrary {
         match kind {
             ModelKind::Entity(kind) => self.meshes.get(usize::from(kind.0)),
             ModelKind::Potted(item) => self.potted.get(&item),
-            ModelKind::Held(item) => self.held.get(&item),
+            ModelKind::Held(item, stage) => self.held.get(&(item, stage)),
             ModelKind::Rope(item) => self.ropes.get(&item),
             ModelKind::Item(item) | ModelKind::Shown(item) => self.items.get(usize::from(item.0)),
         }

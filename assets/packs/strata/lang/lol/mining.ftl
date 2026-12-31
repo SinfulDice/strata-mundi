@@ -11,6 +11,7 @@ tool-strata-sickle = GRAS CHOPPA
 tool-strata-chisel = ROCK POKR
 mining-tool-sweep = ALSO CHOPZ PLANTZ { $blocks } BLOKZ AROUND
 gear-weapon-line = OUCHIEZ: { $damage } ({ $speed } BONKZ PER SEC)
+gear-bow-line = OUCHIEZ: { $damage } IF U PULL ALL TEH WAY ({ $seconds } SEC)
 gear-armor-line = SHIELDY: { $points } ({ $weight } CLANKY)
 gear-upgrade-line = BETTR SLOTZ: { $slots }
 gear-uses-line = USEZ: { $left } / { $full }

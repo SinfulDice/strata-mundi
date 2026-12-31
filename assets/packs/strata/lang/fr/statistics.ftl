@@ -6,6 +6,7 @@ stat-strata-tamed = Créatures apprivoisées
 stat-strata-damage_dealt = Dégâts infligés
 stat-strata-damage_taken = Dégâts subis
 stat-strata-blows = Coups portés
+stat-strata-arrows_shot = Flèches tirées
 stat-strata-jumps = Sauts
 stat-strata-walked = Distance à pied
 stat-strata-sprinted = Distance en courant

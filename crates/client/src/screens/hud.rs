@@ -274,7 +274,8 @@ pub fn player_bars<'a>(game: &'a Gameplay, content: &Content, empty_mana: bool) 
     let survival = !game.mode().invulnerable();
     Bars {
         vitals: game.vitals.view.as_ref().filter(|_| survival),
-        using: game.vitals.use_progress(content).filter(|_| survival),
+        using: (game.tension(content))
+            .or_else(|| game.vitals.use_progress(content).filter(|_| survival)),
         attack: Some(game.interaction.blow_charge(&game.inventory, content))
             .filter(|&charge| charge < 1.0 && game.controls.attack_indicator),
         jump: game.jump_charge(),

@@ -128,5 +128,7 @@ item-strata-cooked_sardine = COOKD LIL FISHY
 item-strata-egg = EGG
 item-strata-fried_egg = COOKD EGG
 item-strata-feather = FLUFF STIK
+item-strata-bow = PEW PEW BENDY STIK
+item-strata-arrow = FLYIN POINTY STIK
 item-strata-rabbit_hide = HOPPER FUR
 item-strata-milk_bucket = BUKKIT OF MILKZ

@@ -1,6 +1,6 @@
 use super::equip_slot::EquipSlot;
 use super::registry::{BlockId, EntityTypeId, ItemId, Registry, TextureId};
-use super::{Block, EntityType, FluidLevel, TextureLibrary, ToolDef};
+use super::{Ammo, AmmoDef, Block, Bow, BowDef, EntityType, FluidLevel, TextureLibrary, ToolDef};
 use crate::cooking::KitDef;
 use crate::gear::{ArmorDef, Gear, GearFields, ItemGear, ToolSpec, WeaponDef};
 use crate::id::Identifier;
@@ -37,6 +37,12 @@ pub struct ItemDef {
     pub tier: Option<Identifier>,
     #[serde(default)]
     pub weapon: Option<WeaponDef>,
+    /// Drawn while held down, it shoots when let go.
+    #[serde(default)]
+    pub bow: Option<BowDef>,
+    /// What a bow shoots with it.
+    #[serde(default)]
+    pub ammo: Option<AmmoDef>,
     /// Protection and weight of a worn piece (with `equip`).
     #[serde(default)]
     pub armor: Option<ArmorDef>,
@@ -158,6 +164,8 @@ pub struct Item {
     pub bag: Option<crate::bag::BagDef>,
     /// Tier, weapon and armour stats.
     pub gear: ItemGear,
+    pub bow: Option<Bow>,
+    pub ammo: Option<Ammo>,
     pub utility: ItemUtility,
 }
 
@@ -216,6 +224,8 @@ pub(super) fn load_items(
                     ..ItemUtility::default()
                 },
                 gear: ItemGear::default(),
+                bow: None,
+                ammo: None,
             },
         );
     }
@@ -263,6 +273,8 @@ pub(super) fn load_items(
             upgrade: value.upgrade,
             bag: value.bag,
             gear: resolved.gear,
+            bow: (value.bow).and_then(|bow| bow.resolve(textures, &source, errors)),
+            ammo: (value.ammo).and_then(|ammo| ammo.resolve(known.entities, &source, errors)),
             utility: ItemUtility {
                 instrument: value.utility.instrument,
                 book: None,

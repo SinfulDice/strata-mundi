@@ -11,6 +11,7 @@ tool-strata-sickle = faucille
 tool-strata-chisel = burin
 mining-tool-sweep = Coupe aussi les plantes à { $blocks } blocs autour
 gear-weapon-line = Dégâts : { $damage } ({ $speed } coups par seconde)
+gear-bow-line = Dégâts : { $damage } une fois bandé ({ $seconds } s)
 gear-armor-line = Protection : { $points } (armure { $weight })
 gear-upgrade-line = Emplacements d'amélioration : { $slots }
 gear-uses-line = Utilisations : { $left } / { $full }

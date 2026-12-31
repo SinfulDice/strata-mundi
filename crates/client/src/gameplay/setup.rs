@@ -42,6 +42,7 @@ impl Gameplay {
             furnace_clock: Default::default(),
             crafting: ClientCrafting::default(),
             vitals: ClientVitals::default(),
+            archery: Default::default(),
             death: None,
             discovery: Default::default(),
             knowledge: Default::default(),

@@ -91,10 +91,14 @@ impl Game {
         }
         if !matches!(
             action,
-            WorldAction::UseBlock { .. } | WorldAction::StopBreak | WorldAction::StopUse
+            WorldAction::UseBlock { .. }
+                | WorldAction::StopBreak
+                | WorldAction::StopUse
+                | WorldAction::CancelUse
         ) {
             self.wake_up();
         }
+        self.lower_bow_for(action);
         let changes = match action {
             WorldAction::StartBreak { pos, face } => {
                 self.start_break(loader, pos, face);
@@ -129,6 +133,10 @@ impl Game {
                 Vec::new()
             }
             WorldAction::StopUse => {
+                self.release_use();
+                Vec::new()
+            }
+            WorldAction::CancelUse => {
                 self.stop_use();
                 Vec::new()
             }
@@ -206,6 +214,7 @@ fn rate_limited(action: WorldAction) -> bool {
             | WorldAction::StopBreak
             | WorldAction::StartUse { .. }
             | WorldAction::StopUse
+            | WorldAction::CancelUse
     )
 }
 
@@ -222,6 +231,7 @@ fn aimed_cells(action: WorldAction) -> Vec<BlockPos> {
         | WorldAction::StopBreak
         | WorldAction::StartUse { .. }
         | WorldAction::StopUse
+        | WorldAction::CancelUse
         | WorldAction::Fill { .. }
         | WorldAction::Drink { .. } => {
             return Vec::new();

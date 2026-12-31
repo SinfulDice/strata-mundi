@@ -304,6 +304,7 @@ fn survival_messages_survive_serialization() {
     for action in [
         WorldAction::StartUse { item, slot: 3 },
         WorldAction::StopUse,
+        WorldAction::CancelUse,
         WorldAction::Fill { item, pos },
         WorldAction::Drink { pos },
     ] {

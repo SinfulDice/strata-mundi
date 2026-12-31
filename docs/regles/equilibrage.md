@@ -436,7 +436,7 @@ Tri, filtre, compression, destruction et aimant vont aussi dans un sac (aimant :
 |---|---|---|---|
 | Bourse à graines | 9 | `strata:seeds` (fleurs, champignons ; graines avec les cultures) | 3 cuirs + 1 fibre |
 | Sacoche à minerais | 9 | `strata:ores` (minerais, charbon, diamants, pépites) | 3 cuirs + 1 lingot de fer |
-| Bourse à munitions | 9 | `strata:ammo` (vide jusqu'aux armes à distance) | 3 cuirs + 1 bâton |
+| Bourse à munitions | 9 | `strata:ammo` (les flèches) | 3 cuirs + 1 bâton |
 | Sacoche à potions | 9 | `strata:potions` (vide jusqu'à l'alchimie) | 3 cuirs + 1 verre |
 
 Manque pour plus tard : les tiers Ignium, Nihilium et Siderium (v0.10-v0.11) n'ont ni objets ni fichiers de tier (coffres, fours et sacs à dos).
@@ -524,6 +524,22 @@ Feu de camp : 3 bûches + 3 bâtons + 1 charbon (de bois) → 1 ; lumière 15 ; 
 | Vide | sous y = −32, 4 dégâts par tick | |
 | Sommeil | lumière du jour ≤ 0,3, aucun danger à 8 blocs, 100 ticks | |
 | Mort, « tout lâcher » | XP lâchée = 7 × niveau, 100 au plus (`experience.ron`) | délai de ramassage des objets (40 ticks) |
+
+### Arc et flèches (v0.4, jalon 8a, `items/bow.ron`, `items/arrow.ron`)
+
+| Valeur | Arc |
+|---|---|
+| Dégâts, entièrement bandé | 6 (épée de fer : 6 ; épée de bois : 4) |
+| Temps pour bander | 1,1 s, soit au mieux 5,5 dégâts par seconde (épée de bois 6,4 ; de fer 9,6) |
+| Puissance selon la part `t` bandée | (t² + 2t) ÷ 3 ; rien sous 20 % |
+| Vitesse de la flèche | 42 blocs par seconde × puissance |
+| Écart au plus | 6° à peine bandé, 0 entièrement bandé |
+| Marche en bandant | 35 % de la vitesse, sans courir |
+| Durabilité | 320 tirs ; se répare avec de la corde |
+| Coût | l'endurance d'un coup, une flèche |
+| Recettes | arc : 3 bâtons et 3 cordes ; 4 flèches : 1 silex, 1 bâton, 1 plume |
+
+Une flèche plantée se reprend, aussi longtemps qu'un objet au sol (`item_lifetime`). Celles des monstres et du créatif jamais.
 
 ## Intégrité structurelle (v0.3, jalon 11b, champ `overhang` des blocs)
 

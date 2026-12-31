@@ -83,12 +83,7 @@ impl Game {
         let Some(body) = self.player_body() else {
             return;
         };
-        let [yaw, pitch] = self.look().map(f64::from);
-        let direction = DVec3::new(
-            -yaw.sin() * pitch.cos(),
-            -pitch.sin(),
-            -yaw.cos() * pitch.cos(),
-        );
+        let direction = self.look_direction();
         let start = body.eyes() - DVec3::Y * 0.3;
         let delay = self
             .rules

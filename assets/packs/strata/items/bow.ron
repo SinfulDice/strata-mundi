@@ -1,0 +1,20 @@
+// Held down, it is drawn; let go, it shoots. Fully drawn it hurts as an iron sword does, but
+// only once a second, and it takes arrows.
+Item(
+    texture: "strata:bow",
+    category: Some("strata:weapons"),
+    durability: 320,
+    repair: Some(Item("strata:rope")),
+    bow: Some(Bow(
+        ammo: "strata:arrows",
+        draw: 1.1,
+        damage: 6,
+        speed: 42,
+        least: 0.2,
+        spread: 6,
+        pace: 0.35,
+        frames: ["strata:bow_drawn_0", "strata:bow_drawn_1", "strata:bow_drawn_2"],
+        draw_sound: Some("strata:bow_draw"),
+        shot_sound: Some("strata:bow_shot"),
+    )),
+)
