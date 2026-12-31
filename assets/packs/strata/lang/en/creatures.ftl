@@ -7,6 +7,7 @@ entity-strata-rabbit = Rabbit
 entity-strata-wolf = Wolf
 entity-strata-dog = Dog
 entity-strata-wildcat = Wild Cat
+entity-strata-parrot = Parrot
 entity-strata-horse = Horse
 entity-strata-trout = Trout
 entity-strata-sardine = Sardine

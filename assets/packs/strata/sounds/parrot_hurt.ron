@@ -1,0 +1,13 @@
+// A shriek.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-parrot-hurt",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.3,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (1700, 2000), q: 7.0, sweep: 0.6)), envelope: (attack: 0.01, hold: (0.06, 0.1), decay: (0.1, 0.14)), gain: 1.0, wobble: Some((rate: 20.0, depth: 0.6))),
+    ],
+)

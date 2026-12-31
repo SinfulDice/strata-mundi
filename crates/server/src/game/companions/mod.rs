@@ -87,6 +87,14 @@ impl Game {
         self.is_companion(entity) && self.order_of(entity) != Order::Stay
     }
 
+    /// Both going along with the same owner.
+    pub(super) fn are_comrades(&self, one: Entity, other: Entity) -> bool {
+        one != other
+            && self.is_active(one)
+            && self.is_active(other)
+            && self.owner_of(one) == self.owner_of(other)
+    }
+
     fn active_ones(&self) -> Vec<Entity> {
         (self.ecs.mobs.iter())
             .filter(|(_, mob)| mob.rearing.tame)

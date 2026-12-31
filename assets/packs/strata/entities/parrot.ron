@@ -1,0 +1,30 @@
+// Flies above the trees, and sings to who it loves.
+Entity(
+    rig: "strata:parrot",
+    mind: "strata:parrot",
+    size: (0.4, 0.75),
+    loot: Some("strata:parrot"),
+    signs: {
+        Murmur: (sound: Some("strata:parrot")),
+        Hurt: (sound: Some("strata:parrot_hurt")),
+        Die: (sound: Some("strata:parrot_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:parrot"), particle: Some("strata:heart"), count: 8),
+        Tame: (sound: Some("strata:parrot_song"), particle: Some("strata:heart"), count: 10),
+        Help: (sound: Some("strata:parrot_song"), particle: Some("strata:note"), count: 6),
+    },
+    mob: Some(Mob(
+        movement: Air,
+        health: 8,
+        eyes: 0.65,
+        walk: 0.9,
+        run: 2.4,
+        swim: 1.8,
+        fly: 7,
+        turn: 24,
+        fall_damage: 0,
+        xp: (1, 3),
+        path: (water: 8),
+    )),
+)

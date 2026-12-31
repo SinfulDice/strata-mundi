@@ -1,0 +1,24 @@
+// Goes about in small flocks, from the trees to the ground. With an owner, it stays above
+// them, sings when they or their other companions are hurt, and keeps out of fights.
+Mind(
+    groups: ["strata:parrots"],
+    senses: (sight: 18, cone: 300, dark: 0.4, hearing: 1.2, memory: 6),
+    grudge: 6,
+    rally: 10,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "sit": (does: Sit, weight: 85, when: [Tame]),
+        "sing": (does: Bless((whom: [Owner, Comrade], effect: "strata:healing", seconds: 4, within: 12, below: 0.9)), weight: 60, pause: (4, 5)),
+        "flee": (does: Flee(whom: [Offender], distance: 12), weight: 80),
+        "keep_clear": (does: KeepAway(whom: [Foe], least: 3, most: 5), weight: 56, when: [Tame]),
+        "court": (does: Court, weight: 60),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3.5), weight: 50),
+        "wary": (does: Flee(whom: [Stranger], distance: 7), weight: 48, when: [Wild]),
+        "heel": (does: Follow(whom: [Owner], near: 2.5, far: 5, run: true), weight: 46, when: [Tame]),
+        "stay_close": (does: Gather(near: 2, far: 4), weight: 42, when: [Young]),
+        "gather": (does: Gather(near: 5, far: 12), weight: 40, when: [Wild]),
+        "sleep": (does: Sleep((wary: [Player], within: 5, senses: 0.4)), weight: 35, when: [Night, Wild], pause: (8, 20)),
+        "stroll": (does: Wander(range: 10, home: 28), weight: 20, pause: (8, 20)),
+        "rest": (does: Rest(lasts: (5, 12), watches: [Owner, Player], within: 10), weight: 10),
+    },
+)

@@ -18,6 +18,7 @@ mod light;
 mod noises;
 mod nurture;
 mod perceive;
+mod perch;
 mod pounce;
 mod prey;
 mod searches;

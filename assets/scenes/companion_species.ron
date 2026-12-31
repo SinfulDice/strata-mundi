@@ -10,5 +10,9 @@
         (kind: "strata:wildcat", position: (-0.6, 5.0, -2.8), yaw: 2.9, tame: true, posture: Sitting),
         (kind: "strata:wildcat", position: (0.6, 5.0, -2.4), yaw: 3.4, young: true, scale: 0.55),
         (kind: "strata:wildcat", position: (1.8, 5.0, -3.2), yaw: 4.5, speed: 6.0),
+        (kind: "strata:parrot", position: (-3.4, 5.0, -4.6), yaw: 2.4, hide: "strata:scarlet"),
+        (kind: "strata:parrot", position: (-1.6, 5.0, -4.8), yaw: 2.9, hide: "strata:emerald", tame: true),
+        (kind: "strata:parrot", position: (1.4, 6.4, -4.6), speed: 4.0, yaw: 4.0, hide: "strata:azure"),
+        (kind: "strata:parrot", position: (3.0, 5.0, -4.8), yaw: 3.6, hide: "strata:ashen"),
     ],
 )

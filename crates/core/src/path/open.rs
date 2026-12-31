@@ -5,7 +5,6 @@ use super::probe::{Met, Place, Probe, Rest};
 use super::search::{Move, Node};
 use super::walker::UNIT;
 use super::{Grid, Step};
-use crate::content::Movement;
 use glam::DVec3;
 
 impl<G: Grid> Probe<'_, G> {
@@ -16,7 +15,7 @@ impl<G: Grid> Probe<'_, G> {
     }
 
     fn is_flyer(&self) -> bool {
-        self.walker.movement == Movement::Air
+        self.walker.is_flyer()
     }
 
     /// Whether it can be there: in the air, or in the water, and nothing in the way.

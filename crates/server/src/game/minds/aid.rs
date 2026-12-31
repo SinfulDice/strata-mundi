@@ -32,20 +32,25 @@ impl Game {
         })
     }
 
-    /// Someone it would do good to: hurt, and without that effect as strong already.
+    /// Those it would do good to: hurt, and without that effect as strong already.
     pub(super) fn in_need(
         &self,
         me: &Me,
         mind: &Mind,
         thoughts: &Thoughts,
         bless: &Bless,
-    ) -> Option<Entity> {
+    ) -> Vec<Entity> {
         let around = (bless.whom.as_slice(), bless.within);
-        let mut near = self.those_near(me, mind, thoughts, around);
-        near.find(|known| {
-            let hurt = (self.ecs.healths.get(known.entity))
-                .is_some_and(|health| health.current / health.max.max(1.0) < bless.below);
-            let served = self.ecs.effects.get(known.entity).is_some_and(|effects| {
+        let near = self.those_near(me, mind, thoughts, around);
+        let comrades = (bless.whom.contains(&Who::Comrade))
+            .then(|| self.comrades_near(me, bless.within))
+            .into_iter()
+            .flatten();
+        let needs = |entity: &Entity| {
+            let health = self.ecs.healths.get(*entity);
+            let hurt =
+                health.is_some_and(|health| health.current / health.max.max(1.0) < bless.below);
+            let served = self.ecs.effects.get(*entity).is_some_and(|effects| {
                 let same = |one: &&_| {
                     let one: &strata_core::survival::ActiveEffect = one;
                     one.effect == bless.effect && one.strength >= bless.strength
@@ -53,8 +58,23 @@ impl Game {
                 effects.0.iter().find(same).is_some()
             });
             hurt && !served
-        })
-        .map(|known| known.entity)
+        };
+        (near.map(|known| known.entity).chain(comrades))
+            .filter(needs)
+            .collect()
+    }
+
+    /// It needs no look at them: they answer each other.
+    fn comrades_near(&self, me: &Me, within: f64) -> Vec<Entity> {
+        (self.ecs.mobs.iter())
+            .filter(|(_, mob)| mob.rearing.tame)
+            .map(|(entity, _)| entity)
+            .filter(|&other| self.are_comrades(me.entity, other))
+            .filter(|&other| {
+                let body = self.ecs.bodies.get(other);
+                body.is_some_and(|body| me.away_from(body.position) <= within)
+            })
+            .collect()
     }
 
     pub(super) fn bless(
@@ -64,11 +84,14 @@ impl Game {
         thoughts: &Thoughts,
         bless: &Bless,
     ) -> bool {
-        if let Some(whom) = self.in_need(me, mind, thoughts, bless)
-            && let Some(effects) = self.ecs.effects.get_mut(whom)
-        {
-            effects.give(&bless.grant());
+        let hurt = self.in_need(me, mind, thoughts, bless);
+        if !hurt.is_empty() {
             self.mob_acted(me.entity, EntityAction::Help);
+        }
+        for whom in hurt {
+            if let Some(effects) = self.ecs.effects.get_mut(whom) {
+                effects.give(&bless.grant());
+            }
         }
         true
     }

@@ -1,0 +1,50 @@
+// A parrot: upright on the ground, bobbing its head; in the air it lies flat and beats wide.
+Animation(
+    walk_speed: 0.9,
+    run_speed: 3.0,
+    look: [(role: "head", max_pitch: 45, max_yaw: 100)],
+    idle: (length: 3.6, tracks: [
+        (role: "head", channel: Roll, amplitude: 14),
+        (role: "head", channel: Y, amplitude: 0.5, frequency: 3),
+        (role: "tail", channel: Pitch, amplitude: 5, frequency: 2, fine: true),
+    ]),
+    walk: (length: 0.5, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 30),
+        (role: "root", channel: Roll, amplitude: 6),
+        (role: "head", channel: Z, amplitude: 0.5, frequency: 2),
+    ]),
+    run: (length: 0.8, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 45),
+        (role: "root", channel: Roll, amplitude: 8),
+        (role: "wing", channel: Roll, center: -35, amplitude: 15, frequency: 2),
+    ]),
+    air: (length: 0.42, tracks: [
+        (role: "body", channel: Pitch, center: -48),
+        (role: "head", channel: Pitch, center: 48),
+        (role: "wing", channel: Roll, center: -80, amplitude: 48),
+        (role: "tail", channel: Pitch, center: 30, amplitude: 4),
+        (role: "root", channel: Y, amplitude: -0.6, phase: 0.25),
+        (role: "leg", channel: Pitch, center: 60),
+    ]),
+    rest: (length: 4.5, tracks: [
+        (role: "root", channel: Y, center: -1.5),
+        (role: "body", channel: Pitch, center: 6),
+        (role: "head", channel: Roll, amplitude: 10),
+    ]),
+    lie: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -1.5),
+        (role: "head", channel: Pitch, center: -30, amplitude: 1.5),
+    ]),
+    attack: (length: 0.4, tracks: [
+        (role: "head", channel: Pitch, center: -40),
+        (role: "body", channel: Pitch, center: -12),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 10),
+        (role: "wing", channel: Roll, center: -60),
+    ]),
+    death: (length: 0.7, tracks: [
+        (role: "root", channel: Roll, center: 90),
+        (role: "leg", channel: Pitch, center: 20),
+    ]),
+)

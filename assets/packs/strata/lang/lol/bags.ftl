@@ -25,6 +25,7 @@ tag-strata-pig_feed = OINKER NOMZ
 tag-strata-poultry_feed = CLUCK NOMZ
 tag-strata-raw_meat = NOT COOKD MEATZ
 tag-strata-raw_fish = RAW FISHEZ
+tag-strata-fruits = FROOTZ
 tag-strata-cooked_meat = HOT MEAT
 tag-strata-horse_treats = NEIGH NEIGH NOMZ
 tag-strata-ores = ROCKZ

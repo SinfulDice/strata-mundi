@@ -1,0 +1,25 @@
+Sprite(
+    colors: {
+        'O': ("parrot_emerald_wing", 0),
+        'G': ("parrot_emerald", 2),
+        'H': ("parrot_emerald", 3),
+    },
+    rows: [
+        "................",
+        "................",
+        ".....OOOOOOOO...",
+        ".....OHHGGGGO...",
+        ".....OGGGGGGO...",
+        ".....OGOOOOGO...",
+        ".....OGO..OGO...",
+        ".....OGO..OGO...",
+        ".....OGO..OGO...",
+        "...OOOGO.OOGO...",
+        "..OHGGGOOHGGO...",
+        "..OGGGGOOGGGO...",
+        "..OGGGO.OGGO....",
+        "...OOO...OO.....",
+        "................",
+        "................",
+    ],
+)

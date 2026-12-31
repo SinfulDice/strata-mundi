@@ -165,6 +165,6 @@ impl Game {
         self.mob_go(me.entity, aim, run);
         let look = self.towards(me, &known);
         self.look_at(me.entity, look);
-        false
+        self.mob_travel(me.entity) == Travel::Arrived
     }
 }

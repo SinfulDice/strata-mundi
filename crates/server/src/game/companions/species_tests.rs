@@ -86,3 +86,54 @@ fn a_rabbit_notices_a_wild_cat_from_nearer_than_a_wolf() {
     let (cat, wolf) = (farthest("strata:wildcat"), farthest("strata:wolf"));
     assert!(cat.unwrap() + 3 <= wolf.unwrap(), "{cat:?} {wolf:?}");
 }
+
+#[test]
+fn a_parrot_is_won_with_fruit() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    let taken = [0; 6].map(|_| meals(&mut w, "strata:parrot", "strata:apple"));
+    assert!(
+        taken.iter().all(|meals| (2..=5).contains(meals)),
+        "{taken:?}"
+    );
+}
+
+#[test]
+fn a_parrot_follows_on_the_wing_and_comes_down_to_rest() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    let parrot = tamed(&mut w, "strata:parrot", [8.5, 66.0, -6.5]);
+    wait(&mut w, 120);
+    let away = (body(&w, parrot).position - body(&w, w.game.player).position).length();
+    assert!(away < 6.0, "{away}");
+    let landed = (0..600).any(|_| {
+        wait(&mut w, 1);
+        let body = body(&w, parrot);
+        body.on_ground && !body.flying
+    });
+    assert!(
+        landed,
+        "{:?} {}",
+        body(&w, parrot).position,
+        doing(&w, parrot)
+    );
+    let above = tamed(&mut w, "strata:parrot", [6.5, 70.0, 8.5]);
+    w.game.ecs.mobs.get_mut(above).unwrap().rearing.order = strata_core::companion::Order::Stay;
+    wait(&mut w, 120);
+    assert!(body(&w, above).position.y < 64.1, "told to stay, it lands");
+}
+
+#[test]
+fn a_parrot_sings_its_owner_and_their_other_companions_better() {
+    let mut w = camp();
+    let parrot = tamed(&mut w, "strata:parrot", [8.5, 64.0, 6.5]);
+    let dog = tamed(&mut w, "strata:dog", [10.5, 64.0, 7.5]);
+    let stray = spawn(&mut w, "strata:cow", [6.5, 64.0, 7.5]);
+    let player = w.game.player;
+    for one in [player, dog, stray] {
+        w.game.ecs.healths.get_mut(one).unwrap().current = 4.0;
+    }
+    wait(&mut w, 300);
+    assert!(health(&w, player) >= 8.0, "{}", health(&w, player));
+    assert!(health(&w, dog) >= 8.0, "{}", health(&w, dog));
+    assert!(health(&w, stray) <= 5.0, "{}", health(&w, stray));
+    assert!(w.game.is_tame(parrot));
+}

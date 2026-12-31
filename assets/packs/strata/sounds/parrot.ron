@@ -1,0 +1,14 @@
+// A rough squawk.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-parrot",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 2,
+    duration: 0.35,
+    range: 24.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (900, 1200), q: 6.0, sweep: 0.8)), envelope: (attack: 0.01, hold: (0.08, 0.12), decay: (0.08, 0.12)), gain: 1.0, wobble: Some((rate: 18.0, depth: 0.7))),
+        Noise(color: Pink, filter: BandPass((hz: (2100, 2600), q: 5.0, sweep: 0.8)), envelope: (attack: 0.01, hold: (0.06, 0.1), decay: (0.06, 0.1)), gain: 0.6, wobble: Some((rate: 18.0, depth: 0.7))),
+    ],
+)

@@ -1,0 +1,4 @@
+// Worn by a parrot that has an owner.
+Rig(skin: "strata:bird_collar", texture_size: (16, 16), over: "strata:parrot", bones: [
+    (name: "body", cubes: [(from: (-2, 7, -2), size: (4, 1, 4), uv: (0, 0), inflate: 0.4)]),
+])

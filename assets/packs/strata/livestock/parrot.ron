@@ -1,0 +1,17 @@
+// Won over with fruit. Its young have the feathers of one of their parents.
+Livestock(
+    species: "strata:parrot",
+    eats: [Tag("strata:fruits")],
+    young: Some((scale: (0.5, 0.7), grows: 1000, meal: 0.1)),
+    breeding: Some((ready: 30, rests: 480, within: 10, most: 12, around: 24, xp: (1, 7))),
+    taming: Some((eats: [Tag("strata:fruits")], meals: (2, 5), rig: Some("strata:parrot_collar"), sits: true, heals: 3, companion: Some((role: Healer)))),
+    hides: Some((
+        odd: 0.1,
+        kinds: [
+            (name: "strata:scarlet", skin: "strata:parrot_scarlet", young_skin: Some("strata:parrot_scarlet"), natural: 5),
+            (name: "strata:emerald", skin: "strata:parrot_emerald", young_skin: Some("strata:parrot_emerald"), natural: 5),
+            (name: "strata:azure", skin: "strata:parrot_azure", young_skin: Some("strata:parrot_azure"), natural: 3),
+            (name: "strata:ashen", skin: "strata:parrot_ashen", young_skin: Some("strata:parrot_ashen"), natural: 1),
+        ],
+    )),
+)

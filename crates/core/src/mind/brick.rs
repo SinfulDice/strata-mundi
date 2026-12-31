@@ -35,6 +35,8 @@ pub enum Who {
     Owner,
     /// Who fights its owner.
     Foe,
+    /// The other companions of its owner, wherever they are.
+    Comrade,
 }
 
 /// A behaviour as a mind lists it.
@@ -118,6 +120,9 @@ pub enum Brick {
         watches: Vec<Who>,
         #[serde(default = "near")]
         within: f64,
+        /// A flyer stays in the air instead of coming down.
+        #[serde(default)]
+        aloft: bool,
     },
     /// Goes somewhere at most `range` away, and stays around its home.
     Wander {

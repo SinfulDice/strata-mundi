@@ -6,8 +6,8 @@ use crate::id::Identifier;
 use crate::survival::EffectGrant;
 use serde::Deserialize;
 
-/// Gives an effect to someone near, then waits for the `pause` of its behaviour. Effects never add up: two of these
-/// give no more than the stronger.
+/// Gives an effect to all those near who need it, then waits for the `pause` of its behaviour.
+/// Effects never add up: two of these give no more than the stronger.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Bless {

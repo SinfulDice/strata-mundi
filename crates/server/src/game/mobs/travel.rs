@@ -10,6 +10,7 @@ use super::trip::{Goer, Now, SLACK};
 use crate::ecs::{Aim, Entity, MoveIntent, Travel, Trip};
 use crate::game::terrain::WorldTerrain;
 use crate::loader::ColumnLoader;
+use glam::DVec3;
 use strata_core::content::{MobDef, Movement};
 use strata_core::mind::Noise;
 use strata_core::path::{Follow, Goal, Walker};
@@ -63,7 +64,7 @@ impl Game {
             let Some(aim) = self.ecs.trips.get(goer.entity).map(|trip| trip.aim) else {
                 continue;
             };
-            let target = self.goal_of(&aim);
+            let target = self.goal_of(&aim, goer.walker.is_flyer());
             let terrain = WorldTerrain::new(loader, &self.rules, self.border);
             let Some(trip) = self.ecs.trips.get_mut(goer.entity) else {
                 continue;
@@ -126,13 +127,22 @@ impl Game {
         })
     }
 
-    fn goal_of(&self, aim: &Aim) -> Option<Goal> {
+    /// Flyers come to the chest of who they go to, not to their feet.
+    fn goal_of(&self, aim: &Aim, flies: bool) -> Option<Goal> {
         Some(match *aim {
             Aim::Place { at, within } => Goal::Reach { at, within },
-            Aim::Entity { entity, within } => Goal::Reach {
-                at: self.ecs.bodies.get(entity)?.position,
-                within,
-            },
+            Aim::Entity { entity, within } => {
+                let body = self.ecs.bodies.get(entity)?;
+                let lift = if flies {
+                    body.stature.height / 2.0
+                } else {
+                    0.0
+                };
+                Goal::Reach {
+                    at: body.position + DVec3::Y * lift,
+                    within,
+                }
+            }
             Aim::Away { from, distance } => Goal::Flee { from, distance },
         })
     }

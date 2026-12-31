@@ -53,7 +53,7 @@
   - [ ] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
     - [x] Clic sur le museau
     - [x] Chat sauvage
-    - [ ] Perroquet
+    - [x] Perroquet
     - [ ] Tortue géante
     - [ ] Furet
     - [ ] Luciole géante

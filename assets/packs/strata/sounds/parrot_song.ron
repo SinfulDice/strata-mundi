@@ -1,0 +1,16 @@
+// Four soft notes, going up.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-parrot-song",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 1.0,
+    range: 20.0,
+    layers: [
+        Noise(color: White, filter: BandPass((hz: (1040, 1055), q: 28.0, sweep: 1.02)), envelope: (attack: 0.02, hold: (0.08, 0.1), decay: (0.08, 0.1)), gain: 1.0),
+        Noise(color: White, filter: BandPass((hz: (1310, 1325), q: 28.0, sweep: 1.02)), envelope: (attack: 0.02, hold: (0.08, 0.1), decay: (0.08, 0.1)), gain: 1.0, delay: (0.17, 0.17)),
+        Noise(color: White, filter: BandPass((hz: (1560, 1580), q: 28.0, sweep: 1.02)), envelope: (attack: 0.02, hold: (0.08, 0.1), decay: (0.08, 0.1)), gain: 1.0, delay: (0.34, 0.34)),
+        Noise(color: White, filter: BandPass((hz: (2080, 2100), q: 28.0, sweep: 1.03)), envelope: (attack: 0.02, hold: (0.14, 0.18), decay: (0.2, 0.24)), gain: 1.0, delay: (0.51, 0.51), wobble: Some((rate: 6.0, depth: 0.4))),
+    ],
+)

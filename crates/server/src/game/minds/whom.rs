@@ -112,6 +112,7 @@ impl Game {
             Who::Kin => bonds.kin,
             Who::Owner => self.owner_of(me.entity) == Some(entity),
             Who::Foe => self.is_foe_of(me.entity, entity),
+            Who::Comrade => self.are_comrades(me.entity, entity),
             Who::Feeder => self.feeds(entity, me.entity),
             Who::Stranger => {
                 self.ecs.controls.get(entity).is_some()

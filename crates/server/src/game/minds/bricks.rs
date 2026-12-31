@@ -57,7 +57,7 @@ impl Game {
             Brick::Sit => self
                 .rearing(me.entity)
                 .is_some_and(|r| r.order == Order::Stay),
-            Brick::Bless(bless) => self.in_need(me, mind, thoughts, bless).is_some(),
+            Brick::Bless(bless) => !self.in_need(me, mind, thoughts, bless).is_empty(),
             Brick::Taunt(taunt) => !self.unprovoked(me, mind, thoughts, taunt).is_empty(),
             Brick::Fetch(fetch) => self.may_fetch(me, fetch, goes_on),
             Brick::Strike(strike) => {
@@ -100,7 +100,11 @@ impl Game {
                 lasts,
                 watches,
                 within,
+                aloft,
             } => {
+                if !aloft {
+                    self.come_down(me, loader);
+                }
                 let watched = self.nearest(me, mind, thoughts, watches);
                 let watched =
                     watched.filter(|known| known.visible && me.away_from(known.at) <= *within);
@@ -163,6 +167,7 @@ impl Game {
             Brick::Forage { range } => self.forage(me, plan, *range),
             Brick::Court => self.go_to_mate(me),
             Brick::Sit => {
+                self.come_down(me, loader);
                 self.lie(me.entity, Some(Posture::Sitting));
                 false
             }

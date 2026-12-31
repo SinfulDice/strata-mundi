@@ -1,0 +1,14 @@
+// Small flocks in the jungle, and now and then in the savanna.
+CreatureSpawn(
+    creature: "strata:parrot",
+    category: "strata:animals",
+    weight: 5,
+    biomes: ["strata:jungle", "strata:savanna"],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (2, 3),
+    spread: 5,
+    young: 0.1,
+    distance: (24, 80),
+)

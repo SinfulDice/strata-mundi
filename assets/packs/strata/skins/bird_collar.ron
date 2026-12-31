@@ -1,0 +1,7 @@
+// A red band around the neck of a bird.
+Skin(
+    size: (16, 16),
+    layers: [
+        Cube(uv: (0, 0), size: (4, 1, 4), ramp: "collar", pattern: Noise(cells: (4, 2), octaves: 2), edge: 0.1),
+    ],
+)

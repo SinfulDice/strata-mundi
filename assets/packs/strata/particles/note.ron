@@ -1,0 +1,10 @@
+// Over who sings to heal someone.
+Particle(
+    texture: Some("strata:note"),
+    lifetime: (0.9, 1.5),
+    size: (0.18, 0.28),
+    gravity: -1.0,
+    speed: 0.8,
+    drag: 0.3,
+    collides: false,
+)
