@@ -49,7 +49,7 @@ ui-new-world-creature-spawning = Créatures : { $on ->
        *[off] aucune
     }
 ui-new-world-companion-limit = Compagnons : { $limit ->
-        [default] 3 (normal)
+        [default] { $normal } (normal)
         [0] aucun
        *[other] { $limit }
     }

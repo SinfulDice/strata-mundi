@@ -135,7 +135,9 @@ impl ScreenModel for WorldOptionsModel<'_> {
             "companion_limit" => {
                 let limit = form.companion_limit;
                 let limit = limit.map_or_else(|| "default".to_owned(), |n| n.to_string());
-                (self.shared).tr_with("ui-new-world-companion-limit", &[("limit", limit)])
+                let normal = self.shared.content.companions.active.to_string();
+                let args = [("limit", limit), ("normal", normal)];
+                (self.shared).tr_with("ui-new-world-companion-limit", &args)
             }
             "companion_death" => {
                 let rests = form.companion_death == CompanionDeath::Rest;

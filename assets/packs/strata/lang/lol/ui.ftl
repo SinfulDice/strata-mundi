@@ -49,7 +49,7 @@ ui-new-world-creature-spawning = CRITTERZ: { $on ->
        *[off] NONE
     }
 ui-new-world-companion-limit = FRENZ: { $limit ->
-        [default] 3 (NORMUL)
+        [default] { $normal } (NORMUL)
         [0] NOPE
        *[other] { $limit }
     }

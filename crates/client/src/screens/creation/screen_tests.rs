@@ -369,3 +369,20 @@ fn the_mode_decides_commands_and_hardcore() {
     form.advancements = false;
     assert!(!form.world().advancements);
 }
+
+#[test]
+fn the_usual_number_of_companions_is_that_of_the_packs() {
+    let mut fixture = fixture();
+    fixture.content.companions.active = 7;
+    for language in ["fr", "en", "lol"] {
+        fixture.settings.interface.language = language.to_owned();
+        let mut form = fixture.form();
+        form.page = Page::Options;
+        let mut menu = Menu::CreateWorld(Box::new(form));
+        let screen = Rect::new(0, 0, 320, 220);
+        let text = fixture.draw(&mut menu, screen, |_, model, _| {
+            model.text("companion_limit")
+        });
+        assert!(text.is_some_and(|text| text.contains("7 (")), "{language}");
+    }
+}
