@@ -14,7 +14,7 @@ Ils apparaissent par petits groupes, à 24 blocs au moins, **jamais sous les yeu
 
 Ils sont **nombreux loin de tout**, rares autour d'un refuge. Lumières posées, meubles et coffres font un refuge, les murs y aident un peu ; son effet porte à une quarantaine de blocs et faiblit avec la distance. Une torche seule n'y suffit pas. Une grande salle **noire et vide**, avec un sol et un plafond bâtis loin de chez soi, attire au contraire des monstres : quelques-uns par minute, un peu moins la nuit. Les monstres peuvent toujours venir à pied : il faut aussi des murs et une porte.
 
-Laissés loin derrière, ils disparaissent. Au matin, ceux restés à découvert s'en vont peu à peu ; ceux des grottes restent plus longtemps, et certains y laissent peu à peu la place à d'autres. Passer un court moment sous terre ne vide pas la surface.
+Laissés loin derrière, ils disparaissent. Au matin, ceux restés à découvert brûlent ou s'en vont peu à peu ; ceux des grottes restent plus longtemps, et certains y laissent peu à peu la place à d'autres. Passer un court moment sous terre ne vide pas la surface.
 
 Rien ne surgit pendant l'arrivée dans le monde ou le sommeil, ni tout près du premier réveil.
 

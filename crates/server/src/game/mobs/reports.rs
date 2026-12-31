@@ -87,6 +87,7 @@ fn looks_of(mob: &Mob) -> Looks {
         leash: mob.tether.map(|tether| tether.view()),
         hide: mob.rearing.hide,
         harness: mob.tack.looks(),
+        helmet: mob.helmet,
         brighter: mob.tack.bonus.on(CreatureStat::Glow, 0.0) as u8,
     }
 }

@@ -10,7 +10,7 @@ pub use refuge::{Refuge, Sign, Wild};
 
 pub(crate) use load::{SpawnSources, load_spawning};
 
-use crate::content::{BlockId, EntityTypeId};
+use crate::content::{BlockId, EntityTypeId, ItemId};
 use crate::id::Identifier;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -126,6 +126,9 @@ pub struct CreatureSpawnDef {
     /// Share of young ones, never the first of a group.
     #[serde(default)]
     pub young: f32,
+    /// What some have on their head, and the share of them that do.
+    #[serde(default)]
+    pub helmets: Vec<(Identifier, f32)>,
     /// Nearest and farthest from the player, in blocks. New land only minds the nearest.
     pub distance: (f64, f64),
 }
@@ -146,6 +149,21 @@ fn alone() -> (u16, u16) {
     (1, 1)
 }
 
+/// What some of a species have on their head, and the share of each.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Helmets(pub Vec<(ItemId, f32)>);
+
+impl Helmets {
+    /// What one of them has; `luck` from 0 to 1.
+    pub fn draw(&self, mut luck: f32) -> Option<ItemId> {
+        let drawn = self.0.iter().find(|(_, share)| {
+            luck -= share;
+            luck < 0.0
+        });
+        drawn.map(|&(helmet, _)| helmet)
+    }
+}
+
 /// A rule whose names are found.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SpawnRule {
@@ -153,6 +171,7 @@ pub struct SpawnRule {
     /// Index in `Spawning::categories`.
     pub category: usize,
     pub on: Vec<BlockId>,
+    pub helmets: Helmets,
     pub def: CreatureSpawnDef,
 }
 

@@ -4,7 +4,7 @@ use super::{ClientEntities, Creature};
 use crate::avatar::stance_of;
 use crate::creatures::{Cost, CreatureFrame, CreatureView, Drawn, Layer, Posing, Worn};
 use glam::DVec3;
-use strata_core::content::{Content, EntityTypeId, RigId, SkinId};
+use strata_core::content::{Content, EntityTypeId, EquipSlot, RigId, SeenItem, SkinId};
 use strata_core::id::Identifier;
 use strata_core::light::PackedLight;
 use strata_core::livestock::Coat;
@@ -25,11 +25,29 @@ fn with_glow(around: PackedLight, kind: EntityTypeId, content: &Content) -> Pack
 }
 
 impl Creature {
-    /// Its coat, and the sign that it has an owner. A species without either wears nothing.
-    fn put_coat_on(&mut self, kind: EntityTypeId, content: &Content) {
+    fn dress(&mut self, kind: EntityTypeId, content: &Content) {
+        let mut worn = self.coat(kind, content);
+        worn.extend(self.helmet(content));
+        self.outfit.wear(worn, 0.0, content, self.rig);
+    }
+
+    fn helmet(&self, content: &Content) -> Vec<Worn> {
+        let seen = (self.looks.helmet).map(|helmet| (EquipSlot::Head, SeenItem::from(helmet)));
+        let worn: Vec<_> = seen.into_iter().collect();
+        let layers = content.worn_looks.over(&worn, self.rig);
+        let worn = layers.map(|(layer, tint)| Worn {
+            rig: layer.rig.clone(),
+            skin: layer.skin.clone(),
+            tint,
+        });
+        worn.collect()
+    }
+
+    /// Its coat, and the sign that it has an owner; a species without either wears nothing.
+    fn coat(&mut self, kind: EntityTypeId, content: &Content) -> Vec<Worn> {
         let Some(livestock) = content.livestock.get(&kind) else {
             self.skin = None;
-            return;
+            return Vec::new();
         };
         self.skin = (livestock.hides.as_ref())
             .and_then(|hides| hides.get(self.looks.hide?))
@@ -52,8 +70,7 @@ impl Creature {
             tint: None,
         });
         let coat = (livestock.coat.as_ref()).and_then(|coat| self.fleece(coat));
-        let worn = (coat.into_iter().chain(collar)).chain(harness).collect();
-        (self.outfit).wear(worn, 0.0, content, self.rig);
+        (coat.into_iter().chain(collar)).chain(harness).collect()
     }
 
     /// Of each piece it wears, the model made for its own.
@@ -127,7 +144,10 @@ impl ClientEntities {
                 creature.rig = rig;
                 creature.puppet.drop_pose();
                 creature.outfit.fit(content, rig);
-                creature.put_coat_on(entity.kind, content);
+                let raised = content.livestock.contains_key(&entity.kind);
+                if raised || creature.looks.helmet.is_some() {
+                    creature.dress(entity.kind, content);
+                }
                 creature
             });
             entity.creature.is_some() || !dying
@@ -148,7 +168,7 @@ impl ClientEntities {
                 creature.rig = rig;
                 creature.puppet.drop_pose();
             }
-            creature.put_coat_on(entity.kind, content);
+            creature.dress(entity.kind, content);
         }
     }
 

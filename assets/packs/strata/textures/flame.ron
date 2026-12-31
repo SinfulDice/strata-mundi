@@ -1,0 +1,25 @@
+Sprite(
+    colors: {
+        'D': ("fire", 1),
+        'O': ("fire", 2),
+        'Y': ("fire", 3),
+    },
+    rows: [
+        "................",
+        ".......D........",
+        ".......DD.......",
+        "......DDD.......",
+        "......DODD......",
+        "...D.DDOODD.....",
+        "...DDDOOODD.D...",
+        "...DDOOOOODDD...",
+        "..DDOOOYOOODD...",
+        "..DOOOYYYOOOD...",
+        "..DOOYYYYYOOD...",
+        "..DOOYYYYYOOD...",
+        "..DDOOYYYOODD...",
+        "...DDOOOOODD....",
+        "....DDDDDDD.....",
+        "................",
+    ],
+)

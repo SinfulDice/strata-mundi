@@ -100,17 +100,17 @@ fn covered(w: &World, mob: Entity) -> bool {
 }
 
 #[test]
-fn by_day_a_zombie_goes_under_a_roof_and_strolls_there() {
+fn by_day_a_skeleton_goes_under_a_roof_and_strolls_there() {
     let mut w = minded(FAR);
     w.game.set_mode(GameMode::Creative);
     roof(&mut w, [14, 14]);
-    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 8.5]);
+    let skeleton = spawn(&mut w, "strata:skeleton", [8.5, 64.0, 8.5]);
     wait(&mut w, 300);
-    assert!(covered(&w, zombie), "{}", body(&w, zombie).position);
+    assert!(covered(&w, skeleton), "{}", body(&w, skeleton).position);
     let mut outside = 0;
     for _ in 0..1200 {
         wait(&mut w, 1);
-        outside += u32::from(!covered(&w, zombie));
+        outside += u32::from(!covered(&w, skeleton));
     }
     assert!(outside < 60, "{outside} ticks in the sun");
 }
@@ -123,24 +123,24 @@ fn a_roof_shut_away_is_given_up_and_the_next_one_taken() {
     fill(&mut w, [10, 64, 6], [15, 67, 11], "strata:stone");
     fill(&mut w, [11, 64, 7], [14, 66, 10], "strata:air");
     roof(&mut w, [2, 18]);
-    let zombie = spawn(&mut w, "strata:zombie", [7.5, 64.0, 8.5]);
+    let skeleton = spawn(&mut w, "strata:skeleton", [7.5, 64.0, 8.5]);
     wait(&mut w, 800);
-    assert!(covered(&w, zombie), "{}", body(&w, zombie).position);
+    assert!(covered(&w, skeleton), "{}", body(&w, skeleton).position);
 }
 
 #[test]
 fn without_any_shelter_it_goes_about_its_business() {
     let mut w = minded(FAR);
     w.game.set_mode(GameMode::Creative);
-    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 8.5]);
+    let skeleton = spawn(&mut w, "strata:skeleton", [8.5, 64.0, 8.5]);
     let mut looked = 0;
     for _ in 0..600 {
         wait(&mut w, 1);
-        assert_ne!(doing(&w, zombie), "shade", "it knows of none");
-        looked = looked.max(thoughts(&w, zombie).search.count);
+        assert_ne!(doing(&w, skeleton), "shade", "it knows of none");
+        looked = looked.max(thoughts(&w, skeleton).search.count);
     }
     assert!(looked > 700, "{looked} places");
-    assert!(thoughts(&w, zombie).search.next > 0, "it lets it be");
+    assert!(thoughts(&w, skeleton).search.next > 0, "it lets it be");
 }
 
 #[test]

@@ -67,6 +67,7 @@ pub struct Looks {
     pub hide: Option<u8>,
     /// What it wears, by place.
     pub harness: [Option<ItemId>; MountDef::PLACES],
+    pub helmet: Option<ItemId>,
     /// Light it gives beyond that of its species, if that glows.
     pub brighter: u8,
 }

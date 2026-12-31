@@ -9,6 +9,7 @@ Entity(
         Draw: (sound: Some("strata:bow_draw")),
         Attack: (sound: Some("strata:bow_shot")),
         Hurt: (sound: Some("strata:bone_crack")),
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
         Die: (sound: Some("strata:bone_crack")),
     },
     mob: Some(Mob(

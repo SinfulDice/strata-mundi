@@ -36,6 +36,8 @@ pub enum EntityAction {
     Help,
     /// It draws foes on itself.
     Taunt,
+    /// It is on fire; again and again while it is.
+    Burn,
     /// Now and then, for nothing; the client's own.
     Murmur,
 }

@@ -52,6 +52,10 @@ fn a_wrong_file_is_told_and_leaves_the_one_before() {
     let base = r#"creature: "strata:zombie", category: "strata:monsters""#;
     for (rest, says) in [
         ("distance: (30, 50), light: (9, 3)", "light"),
+        (
+            r#"distance: (30, 50), helmets: [("strata:leather_cap", 0.7), ("strata:cloth_hood", 0.6)]"#,
+            "helmets",
+        ),
         ("distance: (30, 50), light: (3, 16)", "light"),
         ("distance: (30, 50), heights: (60, 50)", "heights"),
         ("distance: (30, 50), heights: (0, 512)", "heights"),
@@ -317,4 +321,12 @@ fn the_rules_of_the_game_are_right() {
     assert!(!category(cow).monsters && category(cow).vanishes.is_none());
     assert!(cow.def.group.0 >= 2 && cow.is_its_hour(true) && !cow.is_its_hour(false));
     assert!(zombie.likes_light(0.0) && !zombie.likes_light(8.0));
+}
+
+#[test]
+fn only_what_is_worn_on_the_head_makes_a_helmet() {
+    let boots = r#"CreatureSpawn(creature: "strata:zombie", category: "strata:monsters",
+        distance: (30, 50), helmets: [("strata:leather_boots", 0.1)])"#;
+    let (_, errors) = packed("boots", &[("creature_spawns/strata/zombie.ron", boots)]);
+    assert!(errors.len() == 1 && errors[0].contains("not worn on the head"));
 }

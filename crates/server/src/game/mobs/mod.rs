@@ -20,6 +20,9 @@ mod rearing;
 mod remains;
 mod reports;
 mod strain;
+mod sun;
+#[cfg(test)]
+mod sun_tests;
 mod tack;
 mod travel;
 mod trip;
@@ -87,6 +90,7 @@ impl Game {
             tether: None,
             rider: None,
             tack: Tack::default(),
+            helmet: None,
             rearing,
             detail: Detail::Full,
             rest: None,

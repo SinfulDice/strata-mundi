@@ -1,8 +1,12 @@
-// Slow, but it walks on the bottom of the water and never drowns.
+// Slow, but it walks on the bottom of the water and never drowns. The sun
+// burns it, bare-headed.
 Entity(
     rig: "strata:zombie",
     mind: "strata:zombie",
     size: (0.6, 1.95),
+    signs: {
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
+    },
     mob: Some(Mob(
         health: 20,
         eyes: 1.7,
@@ -13,6 +17,7 @@ Entity(
         floats: false,
         xp: (5, 5),
         hostile: true,
+        burns: true,
         path: (water: 2, danger: 4),
     )),
 )

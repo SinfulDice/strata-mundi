@@ -3,14 +3,15 @@
     fills: [
         (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
         (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
-        (from: (2, 5, -9), to: (7, 8, -5), block: "strata:oak_planks"),
-        (from: (3, 5, -8), to: (6, 7, -6), block: "strata:air"),
-        (from: (4, 5, -5), to: (4, 6, -5), block: "strata:air"),
+        (from: (5, 5, -9), to: (10, 8, -5), block: "strata:oak_planks"),
+        (from: (6, 5, -8), to: (9, 7, -6), block: "strata:air"),
+        (from: (7, 5, -5), to: (7, 6, -5), block: "strata:air"),
     ],
     entities: [
         (kind: "strata:skeleton", position: (-2.6, 5.0, -3.0), yaw: 2.6, look: Some((2.8, 0.0))),
         (kind: "strata:skeleton", position: (-0.8, 5.0, -3.0), yaw: 1.9, action: Some((Draw, 0.8))),
         (kind: "strata:skeleton", position: (-4.4, 5.0, -5.5), yaw: 2.2, speed: 2.0),
-        (kind: "strata:zombie", position: (2.4, 5.0, -3.0), yaw: 2.8),
+        (kind: "strata:zombie", position: (0.9, 5.0, -3.4), yaw: 2.9, helmet: Some("strata:leather_cap")),
+        (kind: "strata:zombie", position: (2.2, 5.0, -3.4), yaw: 3.4, action: Some((Burn, 0.35))),
     ],
 )

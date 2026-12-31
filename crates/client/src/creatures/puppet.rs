@@ -173,6 +173,7 @@ impl Puppet {
             | EntityAction::Tame
             | EntityAction::Help
             | EntityAction::Taunt
+            | EntityAction::Burn
             | EntityAction::Murmur => {}
             EntityAction::Die if self.is_dying() => {}
             EntityAction::Die => {

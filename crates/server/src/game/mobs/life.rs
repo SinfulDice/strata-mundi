@@ -56,6 +56,7 @@ impl Game {
             if let Some(mob) = self.ecs.mobs.get_mut(entity) {
                 mob.peril = peril;
             }
+            self.sun_tick(entity, &def, around.wet, loader);
             self.effects_tick(entity, around.wet);
             let fall = fall_damage(fallen, &self.rules.survival.rules.fall) * def.fall_damage;
             self.hazards_tick(entity, &around, fall);

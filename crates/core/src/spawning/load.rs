@@ -3,9 +3,12 @@
 
 use super::refuge::load_refuge;
 use super::{
-    CreatureSpawnDef, Habitat, MAX_AWAY, MAX_GROUP, MAX_SPREAD, SpawnCategory, SpawnRule, Spawning,
+    CreatureSpawnDef, Habitat, Helmets, MAX_AWAY, MAX_GROUP, MAX_SPREAD, SpawnCategory, SpawnRule,
+    Spawning,
 };
-use crate::content::{Block, BlockId, Breathes, EntityType, EntityTypeId, Registry};
+use crate::content::{
+    Block, BlockId, Breathes, EntityType, EntityTypeId, EquipSlot, Item, ItemId, Registry,
+};
 use crate::coords::WORLD_HEIGHT;
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet, Ranked, Sourced};
@@ -16,6 +19,7 @@ use std::path::Path;
 pub(crate) struct SpawnSources<'a> {
     pub blocks: &'a Registry<BlockId, Block>,
     pub entities: &'a Registry<EntityTypeId, EntityType>,
+    pub items: &'a Registry<ItemId, Item>,
     pub biomes: BTreeSet<Identifier>,
     pub dimensions: BTreeSet<Identifier>,
 }
@@ -100,12 +104,31 @@ fn mistake_in_rule(def: &CreatureSpawnDef) -> Option<String> {
         format!("spread must be from 1 to {MAX_SPREAD} blocks for a group")
     } else if !(8.0..far).contains(&near) || !(8.0..=MAX_AWAY).contains(&far) {
         format!("distance must go from the nearest to the farthest, 8 to {MAX_AWAY} blocks")
+    } else if !is_share(&def.helmets) {
+        "the shares of the helmets must be from 0 to 1 together".to_owned()
     } else if def.habitat == Habitat::Water && !def.on.is_empty() {
         "`on` is for creatures of the ground".to_owned()
     } else {
         return None;
     };
     Some(mistake)
+}
+
+fn is_share(helmets: &[(Identifier, f32)]) -> bool {
+    let shares = || helmets.iter().map(|(_, share)| *share);
+    shares().all(|share| share >= 0.0) && shares().sum::<f32>() <= 1.0
+}
+
+fn helmets(def: &CreatureSpawnDef, items: &Registry<ItemId, Item>) -> Result<Helmets, String> {
+    let helmet = |(name, share): &(Identifier, f32)| {
+        let item = items.key(name).filter(|&item| {
+            (items.get(item)).is_some_and(|item| item.equip == Some(EquipSlot::Head))
+        });
+        item.map(|item| (item, *share))
+            .ok_or_else(|| format!("`{name}` is not worn on the head"))
+    };
+    let all: Result<_, String> = def.helmets.iter().map(helmet).collect();
+    all.map(Helmets)
 }
 
 fn resolve(
@@ -155,6 +178,7 @@ fn resolve(
     Ok(SpawnRule {
         kind,
         category,
+        helmets: helmets(&def, sources.items)?,
         on: on.iter().filter_map(|id| sources.blocks.key(id)).collect(),
         def: CreatureSpawnDef {
             dimensions,

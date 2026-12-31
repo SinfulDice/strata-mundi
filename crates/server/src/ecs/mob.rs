@@ -2,7 +2,7 @@ use super::{Entity, Rearing};
 use crate::game::{Detail, Tack, Tether};
 use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
-use strata_core::content::EntityTypeId;
+use strata_core::content::{EntityTypeId, ItemId};
 use strata_core::id::Identifier;
 use strata_core::physics::Handling;
 use strata_core::survival::engine;
@@ -41,6 +41,8 @@ pub struct Mob {
     /// Ridden, it goes by their inputs and not by its mind.
     pub rider: Option<Rider>,
     pub tack: Tack,
+    /// Worn since it appeared; also in `data`, by name.
+    pub helmet: Option<ItemId>,
     /// It leaves its prey alone until this age.
     pub sated_until: u32,
     pub detail: Detail,

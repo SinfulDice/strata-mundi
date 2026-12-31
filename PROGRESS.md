@@ -89,7 +89,7 @@
   - [ ] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
       - [x] Arc et flèches du joueur (D226)
       - [x] Squelette archer (D227)
-      - [ ] Soleil et casque
+      - [x] Soleil et casque
       - [ ] Zombie aux portes, option de monde
       - [ ] Butin et XP des deux espèces, mesures `nights` et `team`
   - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte

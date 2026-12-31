@@ -109,3 +109,20 @@ fn a_firefly_lights_the_way_of_its_owner_only() {
     assert!((64.0..65.0).contains(&at.y) && level >= 12, "{at} {level}");
     assert_eq!(sheep(&content).lamps(&content).count(), 0);
 }
+
+#[test]
+fn a_zombie_wears_the_cap_it_came_with() {
+    let content = content();
+    let mut entities = alone(&content, "strata:zombie");
+    let cap = content.items.key(&"strata:leather_cap".parse().unwrap());
+    let capped = Looks {
+        helmet: cap,
+        ..Looks::default()
+    };
+    entities.appears(ID, capped, &content);
+    let (_, worn) = model(&entities, &content);
+    assert_eq!(worn.len(), 1);
+    assert_eq!(worn[0].0, "strata:zombie_cap");
+    entities.appears(ID, Looks::default(), &content);
+    assert!(model(&entities, &content).1.is_empty());
+}

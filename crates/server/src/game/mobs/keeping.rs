@@ -115,11 +115,13 @@ impl Game {
         }
         let tether = self.tether_from(&saved.data);
         let tack = self.tack_from(&saved.data);
+        let helmet = self.helmet_from(&saved.data);
         let rearing = (self.ecs.mobs.get(entity)).map(|mob| self.rearing_from(mob, mob.rearing));
         if let Some((mob, rearing)) = self.ecs.mobs.get_mut(entity).zip(rearing) {
             mob.rearing = rearing;
             mob.tether = tether;
             mob.tack = tack;
+            mob.helmet = helmet;
         }
         self.fit_health(entity);
         if let Some(health) = self.ecs.healths.get_mut(entity) {

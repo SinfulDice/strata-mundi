@@ -90,6 +90,9 @@ pub struct MobDef {
     /// A danger to players: nobody sleeps next to it.
     #[serde(default)]
     pub hostile: bool,
+    /// The sun sets it on fire, under the open sky with a bare head.
+    #[serde(default)]
+    pub burns: bool,
     /// What it minds on its way.
     #[serde(default)]
     pub path: PathDef,

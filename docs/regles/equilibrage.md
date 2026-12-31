@@ -605,6 +605,7 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 
 - **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
 - **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
+- **Soleil** (D228) : 1 point par seconde, soit un zombie mort en 20 s environ ; un sur dix porte un bonnet et n'a rien. Le squelette court à l'ombre sans brûler.
 - **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3 s, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 3 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
 
 | Bruit | Portée (blocs) | Bruit | Portée (blocs) |
@@ -684,7 +685,7 @@ Couleurs naturelles : blanc 82 %, gris clair 6, gris 5, noir 4, brun 3. L'herbe 
 | Rythme | terres nouvelles : 4 % des colonnes ; ensuite un essai toutes les 30 s, sous 8 animaux | un groupe toutes les 8 s au plus, cherché chaque seconde s'il n'a pas de place |
 | Disparition | jamais | au-delà de 112 blocs ; 40 s en moyenne au-delà de 48 ; 30 s en moyenne si l'endroit est devenu trop clair ; de l'autre côté d'un toit, l'un d'eux, au hasard, cède sa place à un nouveau groupe |
 
-Mesuré sur trois mondes (distance de vue 8, joueur immobile) : la nuit, 24 monstres après six minutes, dont 15 à 22 dehors ; le jour, 23 ou 24, le plus souvent sous terre (1 à 12 dehors, à l'ombre). Une torche tient les zombies à environ 8 blocs.
+Mesuré sur trois mondes (distance de vue 8, joueur immobile) : la nuit, 24 monstres après six minutes, dont 15 à 22 dehors ; le jour, 23 ou 24, le plus souvent sous terre (1 à 12 dehors, à l'ombre ; mesure d'avant D228). Une torche tient les zombies à environ 8 blocs.
 
 | Valeur | Loups (`predators`) | Poissons (`fish`) |
 |---|---|---|

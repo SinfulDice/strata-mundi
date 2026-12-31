@@ -27,6 +27,7 @@ pub(super) fn world_with(edit: impl FnOnce(&mut Content)) -> World {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     let (mut content, _) = Content::load(&packs, &PackSet::default());
+    set_burning(&mut content, false);
     edit(&mut content);
     let stone = block(&content, "strata:stone");
     let mut column = Column::empty(ColumnPos { x: 0, z: 0 });
@@ -50,6 +51,13 @@ pub(super) fn world_with(edit: impl FnOnce(&mut Content)) -> World {
         loader,
         content,
     }
+}
+
+/// Whether the sun burns zombies: not in the worlds of the other tests, all by day.
+pub(super) fn set_burning(content: &mut Content, burns: bool) {
+    let zombie = content.entities.key(&"strata:zombie".parse().unwrap());
+    let zombie = content.entities.get_mut(zombie.unwrap()).unwrap();
+    zombie.mob.as_mut().unwrap().burns = burns;
 }
 
 pub(super) fn block(content: &Content, id: &str) -> BlockId {

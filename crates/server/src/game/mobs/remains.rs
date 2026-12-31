@@ -11,8 +11,9 @@ impl Game {
         let Some(mob) = self.ecs.mobs.get(entity) else {
             return Vec::new();
         };
+        let helmet = (mob.helmet).map(|item| ItemStack::new(item, 1, &self.rules));
         let Some(table) = self.rules.husbandry.loot(mob.kind) else {
-            return Vec::new();
+            return helmet.into_iter().collect();
         };
         let rearing = &mob.rearing;
         let coat = (self
@@ -29,6 +30,7 @@ impl Game {
         let drops = table.roll(&context, &mut self.chance(entity, 10));
         (drops.into_iter())
             .map(|(item, count)| ItemStack::new(item, count, &self.rules))
+            .chain(helmet)
             .collect()
     }
 }

@@ -1,0 +1,11 @@
+// Flames over what burns.
+Particle(
+    texture: Some("strata:flame"),
+    lifetime: (0.4, 0.9),
+    size: (0.12, 0.22),
+    gravity: -3.0,
+    speed: 0.9,
+    drag: 0.6,
+    collides: false,
+    glows: true,
+)

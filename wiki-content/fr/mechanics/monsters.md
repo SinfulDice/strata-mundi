@@ -6,6 +6,8 @@ Chaque monstre a sa façon de se battre et de se laisser battre. Où et quand il
 
 Lent et têtu : on lui échappe en marchant. Il voit, il **entend**, et cherche un moment là où il a perdu sa proie. Il lève le bras juste avant de frapper : reculer à ce moment évite le coup.
 
+**Le soleil le brûle** : à découvert, il prend feu et meurt en une vingtaine de secondes. Un toit, l'eau ou la nuit le sauvent, et quelques-uns portent un **bonnet** qui les protège ; ils le laissent en mourant.
+
 ## Squelette
 
 Un archer. Il tire jusqu'à quatorze blocs et **recule** quand on approche, moins vite qu'on ne court. Il bande son arc une seconde, ce qui se voit et s'entend.

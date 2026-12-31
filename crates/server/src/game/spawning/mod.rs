@@ -24,7 +24,7 @@ use std::collections::{HashMap, VecDeque};
 use strata_core::content::EntityTypeId;
 use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_core::rng::Rng;
-use strata_core::spawning::{SpawnCategory, SpawnRule};
+use strata_core::spawning::{Helmets, SpawnCategory, SpawnRule};
 use strata_protocol::{GameMode, MAX_CREATURE_LIMIT};
 
 /// Spots looked at in a tick, each going down through some blocks, and lights.
@@ -121,6 +121,7 @@ struct Group {
     kind: EntityTypeId,
     /// Share of young ones.
     young: f32,
+    helmets: Helmets,
     places: Vec<DVec3>,
 }
 
@@ -129,6 +130,7 @@ impl Group {
         Self {
             kind: rule.kind,
             young: rule.def.young,
+            helmets: rule.helmets.clone(),
             places,
         }
     }
@@ -366,7 +368,11 @@ impl Game {
             .filter_map(|(index, &at)| {
                 let yaw = rng.unit() * std::f32::consts::TAU;
                 let young = rng.unit() < group.young && index > 0;
+                let helmet = group.helmets.draw(rng.unit());
                 let mob = self.spawn_mob(group.kind, at, yaw)?;
+                if let Some(helmet) = helmet {
+                    self.put_helmet_on(mob, helmet);
+                }
                 if young {
                     self.make_young(mob);
                 }

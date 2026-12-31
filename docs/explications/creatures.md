@@ -26,6 +26,7 @@ graph LR
 `MoveIntent` est la seule porte d'entrée : une direction, courir ou non, monter ou descendre, sauter, regarder, se reposer. L'intelligence écrit dedans, la physique fait ce qu'elle peut.
 
 - Une créature **terrestre** flotte, le corps dans l'eau, la tête et le haut du dos dehors, sauf si son espèce ne flotte pas (le zombie marche au fond).
+- Le **soleil** met le feu aux espèces marquées `burns`, à découvert, au sec et tête nue (`mobs/sun.rs`). `helmets`, dans `creature_spawns/`, dit combien naissent avec quelque chose sur la tête.
 - Une **nageuse** ne coule ni ne monte toute seule, et ne sort pas de l'eau. Au sec, elle retombe et finit par manquer d'air.
 - Une **volante** décolle si on lui demande de monter, se pose en descendant jusqu'au sol, et sort aussitôt de l'eau.
 

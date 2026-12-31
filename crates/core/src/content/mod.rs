@@ -243,6 +243,7 @@ impl Content {
         let spawn_sources = crate::spawning::SpawnSources {
             blocks: &blocks,
             entities: &entities,
+            items: &items,
             biomes: crate::advancement::pack_names(packs, "biomes"),
             dimensions: crate::advancement::pack_names(packs, "dimensions"),
         };

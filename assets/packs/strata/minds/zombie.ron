@@ -1,6 +1,6 @@
 // Slow but stubborn: goes to who it sees or hears, looks around where it lost them, and
-// raises its arm for a moment before it strikes. By day, with nobody to hunt, it keeps to
-// the shade.
+// raises its arm for a moment before it strikes. It does not
+// mind the sun, though it burns.
 Mind(
     groups: ["strata:undead"],
     senses: (sight: 22, cone: 130, dark: 0.7, hearing: 1.0, memory: 9),
@@ -19,7 +19,6 @@ Mind(
             weight: 60,
         ),
         "hunt": (does: Hunt(whom: [Enemies, Offender], search: 6), weight: 60),
-        "shade": (does: Shelter(range: 16), weight: 40, when: [Day]),
         "shamble": (does: Wander(range: 7, home: 24), weight: 20, pause: (3, 8)),
         "rest": (does: Rest(lasts: (3, 8)), weight: 10),
     },

@@ -1983,3 +1983,11 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Son arc est dans son modèle**, pas un objet tenu : un modèle et une texture de 64×32, comme le zombie.
 - **Fréquence** : environ un monstre sur cinq (poids 3 contre 10, seul), dans la même limite, donc pas plus de monstres au total. Un premier réglage (poids 5, par deux, 3 dégâts, 16 blocs) faisait passer les nuits survécues en armure de 21 à 10 sur 24 : dégâts à 2, portée à 14, un tir toutes les 3 s.
 - **Le joueur simulé** (`--example nights`) ne connaissait que le zombie et restait planté devant les archers. Il frappe désormais tout monstre hostile et, dans la nature, avance vers qui le blesse de loin. Les nuits simulées ne se comparent donc plus à celles d'avant D227.
+
+## D228 — Le soleil et les monstres (v0.4, jalon 8a)
+
+- **Le zombie brûle, le squelette fuit.** Le fichier de version demande « brûlent ou fuient le soleil selon l'espèce ». Le zombie, lent et têtu, ne cherche plus l'ombre : `burns: true` dans `mob`, et sa brique `Shelter` est retirée. Le squelette garde la sienne et ne brûle pas. Deux espèces, deux réactions à comprendre.
+- **Règle** : de jour, sans rien au-dessus de la tête, hors de l'eau et tête nue, regardée une fois par seconde. Le feu dure 4 s de plus à l'ombre ; c'est l'effet `burning` du joueur, donc l'eau l'éteint et un zombie en feu y court (`Escape`).
+- **Casque** : `helmets` dans `creature_spawns/` (objet, part). Un zombie sur dix a un bonnet de cuir, visible, sauvegardé, laissé à sa mort. Un zombie invoqué n'en a pas.
+- **Signe** : flammes et crépitement (`Burn`) chaque seconde.
+- Les mondes des tests gardent des zombies qui ne brûlent pas : ils sont presque tous de jour. Le soleil a les siens (`sun_tests.rs`).

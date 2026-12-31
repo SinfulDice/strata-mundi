@@ -1,0 +1,6 @@
+// A soft cap over the head of a zombie.
+Rig(skin: "strata:light_armor", texture_size: (64, 64), over: "strata:zombie", density: 17.2, bones: [
+    (name: "head", cubes: [
+        (from: (-4, 24, -4), size: (8, 8, 8), uv: (0, 0), inflate: 0.75),
+    ]),
+])

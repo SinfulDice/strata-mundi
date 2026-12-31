@@ -73,7 +73,7 @@ impl Game {
     }
 
     /// Whether something above a place hides it from the sky. Rain (v0.5) can ask the same.
-    pub(super) fn is_covered(&self, at: DVec3, loader: &ColumnLoader) -> bool {
+    pub(in crate::game) fn is_covered(&self, at: DVec3, loader: &ColumnLoader) -> bool {
         let cell = at.floor().as_ivec3();
         let pos = BlockPos::new(cell.x, cell.y, cell.z);
         let Some(column) = loader.column(pos.column()) else {
