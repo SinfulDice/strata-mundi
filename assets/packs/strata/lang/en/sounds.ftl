@@ -51,5 +51,7 @@ subtitle-tortoise-hurt = Tortoise grunts
 subtitle-shell-knock = Shell knocks
 subtitle-ferret = Ferret chuckles
 subtitle-ferret-hurt = Ferret squeals
+subtitle-firefly = Firefly hums
+subtitle-firefly-hurt = Firefly buzzes
 subtitle-whistle = Whistle
 subtitle-flop = Fish flops

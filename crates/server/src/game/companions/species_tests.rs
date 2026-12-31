@@ -242,3 +242,22 @@ fn a_ferret_is_won_with_eggs_and_leaves_fights_to_others() {
     assert!(away > 5.0, "{away}");
     assert_eq!(health(&w, zombie), 20.0);
 }
+
+#[test]
+fn a_giant_firefly_comes_to_flowers_and_hovers_by_its_owner() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    let taken = [0; 6].map(|_| meals(&mut w, "strata:giant_firefly", "strata:daisy"));
+    assert!(
+        taken.iter().all(|meals| (2..=5).contains(meals)),
+        "{taken:?}"
+    );
+    let firefly = tamed(&mut w, "strata:giant_firefly", [8.5, 65.0, -6.5]);
+    wait(&mut w, 120);
+    for _ in 0..20 {
+        wait(&mut w, 10);
+        let at = body(&w, firefly).position;
+        let away = (at - body(&w, w.game.player).position).length();
+        assert!(away < 11.0, "{away} {}", doing(&w, firefly));
+    }
+    assert!(body(&w, firefly).flying, "it rests in the air");
+}

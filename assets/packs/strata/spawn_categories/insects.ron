@@ -1,0 +1,6 @@
+// Big insects of the night: a few come and go, and none is there by day.
+SpawnCategory(
+    limit: 4,
+    every: 20,
+    vanishes: Some((from: 40, after: 40, beyond: 96, misplaced: Some(20))),
+)

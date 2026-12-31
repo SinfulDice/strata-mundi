@@ -161,7 +161,12 @@ pub fn render_image(
     let fog_tint = world.fog_tint_at(position.x, position.z);
     let openness = sky_openness(world.sky_light_at_eyes(position));
     let hand = eyes.position - glam::DVec3::Y * 0.5;
-    renderer.held_light = HeldLight::new(hand, view.held_light, view.graphics.held_light);
+    renderer.held_light = HeldLight::around(
+        (hand, view.held_light),
+        &world.entities,
+        content,
+        view.graphics.held_light,
+    );
     let around = f32::from(world.block_light_at_eyes(position));
     let lonely = far_from_lamps(around.max(renderer.held_light.felt));
     renderer.sky = view

@@ -1,0 +1,14 @@
+// A soft hum of wings.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-firefly",
+    volume: 0.25,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.95,
+    range: 12.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (190, 230), q: 8.0, sweep: 1.1)), envelope: (attack: 0.12, hold: (0.25, 0.4), decay: (0.25, 0.35)), gain: 1.0, wobble: Some((rate: 19.0, depth: 0.8))),
+        Noise(color: Pink, filter: BandPass((hz: (390, 460), q: 8.0, sweep: 1.1)), envelope: (attack: 0.12, hold: (0.2, 0.35), decay: (0.2, 0.3)), gain: 0.5, wobble: Some((rate: 19.0, depth: 0.8))),
+    ],
+)

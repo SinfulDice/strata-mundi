@@ -51,5 +51,7 @@ subtitle-tortoise-hurt = SLOW ROK OWIE
 subtitle-shell-knock = SHELL GOEZ BONK
 subtitle-ferret = LONG MOUSE GOEZ DOOK
 subtitle-ferret-hurt = LONG MOUSE OWIE
+subtitle-firefly = GLOWY BUG GOEZ BZZ
+subtitle-firefly-hurt = GLOWY BUG OWIE
 subtitle-whistle = TWEEEET
 subtitle-flop = FISHY FLOPZ

@@ -56,7 +56,7 @@
     - [x] Perroquet
     - [x] Tortue géante
     - [x] Furet
-    - [ ] Luciole géante
+    - [x] Luciole géante
     - [ ] Équipe de trois mesurée, coût par tick, valeurs réglées
     - [ ] Explications, décisions, wiki, captures
   - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration

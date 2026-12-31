@@ -1,0 +1,18 @@
+// Drifts over the grass at night, and comes to flowers. With an owner, it hovers beside them,
+// out of the reach of what fights them.
+Mind(
+    groups: ["strata:fireflies"],
+    senses: (sight: 16, cone: 300, dark: 1.0, hearing: 0.6, memory: 5),
+    grudge: 6,
+    rally: 4,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "sit": (does: Sit, weight: 85, when: [Tame]),
+        "flee": (does: Flee(whom: [Offender], distance: 10), weight: 80),
+        "keep_clear": (does: KeepAway(whom: [Foe], least: 3, most: 5), weight: 56, when: [Tame]),
+        "beg": (does: Follow(whom: [Feeder], near: 2, far: 3), weight: 50),
+        "heel": (does: Follow(whom: [Owner], near: 2, far: 4, run: true), weight: 46, when: [Tame]),
+        "stroll": (does: Wander(range: 8, home: 16), weight: 20, pause: (3, 8)),
+        "rest": (does: Rest(lasts: (3, 8), watches: [Owner], within: 8, aloft: true), weight: 10),
+    },
+)

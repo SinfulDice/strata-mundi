@@ -1,0 +1,14 @@
+// A short, angry buzz.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-firefly-hurt",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.35,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (320, 380), q: 8.0, sweep: 0.7)), envelope: (attack: 0.01, hold: (0.08, 0.12), decay: (0.1, 0.14)), gain: 1.0, wobble: Some((rate: 20.0, depth: 0.9))),
+        Noise(color: Pink, filter: BandPass((hz: (650, 760), q: 8.0, sweep: 0.7)), envelope: (attack: 0.01, hold: (0.08, 0.12), decay: (0.1, 0.14)), gain: 0.5, wobble: Some((rate: 20.0, depth: 0.9))),
+    ],
+)

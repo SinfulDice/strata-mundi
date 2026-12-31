@@ -51,5 +51,7 @@ subtitle-tortoise-hurt = Tortue blessée
 subtitle-shell-knock = Carapace qui cogne
 subtitle-ferret = Furet qui glousse
 subtitle-ferret-hurt = Furet blessé
+subtitle-firefly = Luciole qui bourdonne
+subtitle-firefly-hurt = Luciole blessée
 subtitle-whistle = Coup de sifflet
 subtitle-flop = Poisson qui frétille

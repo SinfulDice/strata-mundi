@@ -10,6 +10,7 @@ entity-strata-wildcat = OUTSIDE KITTEH
 entity-strata-parrot = TALKY BIRB
 entity-strata-giant_tortoise = BIG SLOW ROK
 entity-strata-ferret = LONG MOUSE
+entity-strata-giant_firefly = BIG GLOWY BUG
 entity-strata-horse = NEIGH NEIGH
 entity-strata-trout = RIVER FISHY
 entity-strata-sardine = LIL FISHY

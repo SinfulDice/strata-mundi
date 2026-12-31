@@ -1,16 +1,15 @@
-// Alone, where trees or tall grass hide it. It shares the place of the wolves, and lives
-// where they do not too.
+// Alone, where trees or tall grass hide it. Only where wolves do not live: both count as
+// predators, and one coming alone would take the place of a pack.
 CreatureSpawn(
     creature: "strata:wildcat",
     category: "strata:predators",
     weight: 6,
     biomes: [
-        "strata:forest",
-        "strata:birch_forest",
         "strata:jungle",
         "strata:savanna",
         "strata:swamp",
         "strata:warm_mountains",
+        "strata:flower_meadow",
     ],
     light: (4, 15),
     distance: (32, 90),

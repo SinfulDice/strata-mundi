@@ -13,7 +13,11 @@ fn content() -> Content {
 }
 
 fn sheep(content: &Content) -> ClientEntities {
-    let kind = content.entities.key(&"strata:sheep".parse().unwrap());
+    alone(content, "strata:sheep")
+}
+
+fn alone(content: &Content, name: &str) -> ClientEntities {
+    let kind = content.entities.key(&name.parse().unwrap());
     let mut entities = ClientEntities::default();
     let state = EntityState::new(ID, kind.unwrap(), [0.0, 64.0, 0.0], 0.0);
     entities.spawn_from(state, content);
@@ -85,4 +89,23 @@ fn deeds_are_shown_once_and_a_quiet_creature_is_heard_now_and_then() {
             .iter()
             .all(|(_, shown)| shown.action == EntityAction::Murmur)
     );
+}
+
+#[test]
+fn a_firefly_lights_the_way_of_its_owner_only() {
+    let content = content();
+    let mut entities = alone(&content, "strata:giant_firefly");
+    assert_eq!(
+        entities.lamps(&content).count(),
+        0,
+        "a wild one is only seen"
+    );
+    let tame = Looks {
+        tame: true,
+        ..Looks::default()
+    };
+    entities.appears(ID, tame, &content);
+    let (at, level) = entities.lamps(&content).next().unwrap();
+    assert!((64.0..65.0).contains(&at.y) && level >= 12, "{at} {level}");
+    assert_eq!(sheep(&content).lamps(&content).count(), 0);
 }

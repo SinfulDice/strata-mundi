@@ -1,0 +1,16 @@
+// A tame giant firefly lights the way at night; wild ones shine from afar.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (-6, 5, -10), to: (-6, 9, -10), block: "strata:oak_log"),
+        (from: (3, 5, -8), to: (3, 8, -8), block: "strata:oak_log"),
+        (from: (5, 5, -5), to: (5, 5, -5), block: "strata:stone"),
+    ],
+    entities: [
+        (kind: "strata:giant_firefly", position: (0.8, 6.3, -3.4), yaw: 2.6, speed: 0.4, tame: true),
+        (kind: "strata:giant_firefly", position: (-5.0, 7.0, -14.0), yaw: 1.2, speed: 0.4),
+        (kind: "strata:giant_firefly", position: (7.0, 6.4, -17.0), yaw: 4.2, speed: 0.4),
+        (kind: "strata:rabbit", position: (-1.6, 5.0, -4.2), yaw: 2.2),
+    ],
+)

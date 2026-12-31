@@ -17,6 +17,12 @@ fn model_of(kind: EntityTypeId, looks: Looks, content: &Content) -> Option<RigId
     young.or_else(|| content.entities.get(kind)?.rig)
 }
 
+/// Those that glow are seen in the dark.
+fn with_glow(around: PackedLight, kind: EntityTypeId, content: &Content) -> PackedLight {
+    let glow = content.entities.get(kind).map_or(0, |species| species.glow);
+    PackedLight::new(around.sky(), around.block().max(glow))
+}
+
 impl Creature {
     /// Its coat, and the sign that it has an owner. A species without either wears nothing.
     fn put_coat_on(&mut self, kind: EntityTypeId, content: &Content) {
@@ -89,6 +95,19 @@ impl Creature {
 }
 
 impl ClientEntities {
+    /// Where creatures light the way from, and how much. One that could have an owner and has
+    /// none is only seen from afar: the light would leap from one of them to another.
+    pub fn lamps<'a>(&'a self, content: &'a Content) -> impl Iterator<Item = (DVec3, u8)> + 'a {
+        self.entities.values().filter_map(|entity| {
+            let species = content.entities.get(entity.kind).filter(|s| s.glow > 0)?;
+            let livestock = content.livestock.get(&entity.kind);
+            let tame = (entity.creature.as_ref()).is_some_and(|creature| creature.looks.tame);
+            let shines = tame || livestock.is_none_or(|livestock| livestock.taming.is_none());
+            let middle = DVec3::Y * species.size.height / 2.0;
+            (shines && !entity.is_dying()).then(|| (entity.pose().position + middle, species.glow))
+        })
+    }
+
     /// Other packs are in use: the creatures take their models of the same species and go
     /// on with what they were doing. The server does not say again who is dying or where
     /// each one looks.
@@ -232,7 +251,7 @@ impl ClientEntities {
                     position: view.camera.relative(pose.position),
                     yaw: pose.yaw,
                     scale: puppet.scale(),
-                    light: light(pose.position),
+                    light: with_glow(light(pose.position), entity.kind, view.content),
                     flash: puppet.flash(),
                 };
                 frame.add(Layer::World, &drawn);

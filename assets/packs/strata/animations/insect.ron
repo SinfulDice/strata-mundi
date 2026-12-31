@@ -1,0 +1,45 @@
+// A big insect: it hangs in the air on wings too quick to follow, legs dangling.
+Animation(
+    walk_speed: 0.8,
+    run_speed: 2.5,
+    look: [(role: "head", max_pitch: 35, max_yaw: 60)],
+    idle: (length: 2.0, tracks: [
+        (role: "ear", channel: Pitch, amplitude: 10),
+        (role: "tail", channel: Pitch, amplitude: 3),
+        (role: "wing", channel: Yaw, center: -65),
+    ]),
+    walk: (length: 0.4, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 28),
+        (role: "wing", channel: Yaw, center: -65),
+        (role: "ear", channel: Pitch, amplitude: 10),
+    ]),
+    run: (length: 0.6, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 40),
+        (role: "wing", channel: Yaw, center: -50, amplitude: 10, frequency: 3),
+    ]),
+    air: (length: 0.6, tracks: [
+        (role: "wing", channel: Roll, center: -12, amplitude: 42, frequency: 5),
+        (role: "root", channel: Y, amplitude: 0.8),
+        (role: "body", channel: Pitch, center: 10),
+        (role: "tail", channel: Pitch, center: 12, amplitude: 3),
+        (role: "leg", channel: Pitch, center: 25, amplitude: 6),
+        (role: "ear", channel: Pitch, amplitude: 6, frequency: 2, fine: true),
+    ]),
+    rest: (length: 3.0, tracks: [
+        (role: "root", channel: Y, center: -2),
+        (role: "leg", channel: Y, center: 1.9),
+        (role: "wing", channel: Yaw, center: -70),
+        (role: "ear", channel: Pitch, amplitude: 12),
+        (role: "tail", channel: Pitch, center: 8, amplitude: 2),
+    ]),
+    attack: (length: 0.4, tracks: [
+        (role: "root", channel: Z, center: -3),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 14),
+    ]),
+    death: (length: 0.7, tracks: [
+        (role: "root", channel: Roll, center: 180),
+        (role: "leg", channel: Pitch, center: 40),
+    ]),
+)

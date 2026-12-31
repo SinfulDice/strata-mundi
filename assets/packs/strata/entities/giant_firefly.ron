@@ -1,0 +1,27 @@
+// It lights the way of who it goes along with.
+Entity(
+    rig: "strata:giant_firefly",
+    mind: "strata:giant_firefly",
+    size: (0.6, 0.5),
+    glow: 13,
+    signs: {
+        Murmur: (sound: Some("strata:firefly")),
+        Hurt: (sound: Some("strata:firefly_hurt")),
+        Die: (sound: Some("strata:firefly_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 4),
+        Tame: (sound: Some("strata:firefly"), particle: Some("strata:heart"), count: 10),
+    },
+    mob: Some(Mob(
+        movement: Air,
+        health: 8,
+        eyes: 0.35,
+        walk: 0.8,
+        run: 1.8,
+        swim: 1.0,
+        fly: 5.5,
+        turn: 20,
+        fall_damage: 0,
+        xp: (1, 3),
+        path: (water: 8),
+    )),
+)

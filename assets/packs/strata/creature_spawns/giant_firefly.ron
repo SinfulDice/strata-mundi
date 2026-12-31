@@ -1,0 +1,12 @@
+// Seen from afar at night, over damp or flowery grass.
+CreatureSpawn(
+    creature: "strata:giant_firefly",
+    category: "strata:insects",
+    biomes: ["strata:swamp", "strata:flower_meadow", "strata:jungle", "strata:forest"],
+    on: ["strata:grass_block"],
+    light: (0, 7),
+    hours: Night,
+    group: (1, 3),
+    spread: 6,
+    distance: (16, 64),
+)

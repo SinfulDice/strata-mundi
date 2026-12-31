@@ -1,10 +1,11 @@
 //! A lantern or a torch held in either hand lights the world around the player. Nothing
 //! is meshed again: the renderer passes the light's place and level to the shaders, which
 //! light each pixel by its distance (1 level per block, like block light), so walking
-//! with a lantern costs one uniform per frame. A creature that glows beside the player
-//! takes its place when it lights better. The light goes through walls (no flood
+//! with a lantern costs one uniform per frame. A creature that glows and goes along with
+//! the player takes its place when it lights better. The light goes through walls (no flood
 //! fill); the graphics option shortens it or turns it off.
 
+use crate::entities::ClientEntities;
 use crate::inventory::ClientInventory;
 use serde::{Deserialize, Serialize};
 use strata_core::content::Content;
@@ -61,6 +62,17 @@ impl HeldLight {
             felt: f32::from(level.min(15)),
         }
     }
+
+    /// The best of what a hand holds and of the creatures that light the way.
+    pub fn around(
+        (hand, level): (glam::DVec3, u8),
+        entities: &ClientEntities,
+        content: &Content,
+        mode: HeldLightMode,
+    ) -> Self {
+        let held = std::iter::once((hand, level));
+        brightest(hand, held.chain(entities.lamps(content)), mode)
+    }
 }
 
 impl Default for HeldLight {
@@ -90,14 +102,8 @@ pub fn held_light_at(
     mode: HeldLightMode,
 ) -> HeldLight {
     let hand = game.camera.position - glam::DVec3::Y * HAND_BELOW_EYES;
-    let held = (hand, held_level(&game.inventory, content));
-    let entities = &game.view.world.entities;
-    let glowing = entities.iter().filter_map(|(_, kind, pose)| {
-        let species = content.entities.get(kind).filter(|s| s.glow > 0)?;
-        let middle = glam::DVec3::Y * species.size.height / 2.0;
-        Some((pose.position + middle, species.glow))
-    });
-    brightest(hand, std::iter::once(held).chain(glowing), mode)
+    let level = held_level(&game.inventory, content);
+    HeldLight::around((hand, level), &game.view.world.entities, content, mode)
 }
 
 /// One light only is drawn: of those held and of the creatures that glow, the one the
