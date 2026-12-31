@@ -36,6 +36,8 @@ pub enum Absence {
 pub struct Away {
     pub id: u32,
     pub mob: SavedMob,
+    /// Its health when whole.
+    pub most: f32,
     pub absence: Absence,
 }
 
@@ -47,11 +49,12 @@ impl Game {
         let Some((_, mob)) = self.saved_mob(entity) else {
             return false;
         };
+        let most = (self.ecs.healths.get(entity)).map_or(1.0, |health| health.max);
         // It leaves with its harness: nothing of it falls.
         if let Some(mob) = self.ecs.mobs.get_mut(entity) {
             mob.tack = Default::default();
         }
-        self.add_away(mob, absence);
+        self.add_away(mob, most, absence);
         self.remove_mob(entity);
         true
     }
@@ -64,13 +67,18 @@ impl Game {
             .count()
     }
 
-    fn add_away(&mut self, mut mob: SavedMob, absence: Absence) {
+    fn add_away(&mut self, mut mob: SavedMob, most: f32, absence: Absence) {
         // It comes back ready to go along.
         mob.data.0.remove(&engine("order"));
         mob.velocity = [0.0; 3];
         let id = self.companions.next_id;
         self.companions.next_id += 1;
-        self.companions.away.push(Away { id, mob, absence });
+        self.companions.away.push(Away {
+            id,
+            mob,
+            most,
+            absence,
+        });
     }
 
     /// Its column goes away: one that goes along follows its owner, and does not stay
@@ -258,7 +266,9 @@ impl Game {
 
     pub fn restore_companions(&mut self, saved: Vec<(SavedMob, Absence)>) {
         for (mob, absence) in saved {
-            self.add_away(mob, absence);
+            let kind = self.rules.entities.key(&mob.kind);
+            let most = kind.map_or(1.0, |kind| self.full_health_away(kind, &mob));
+            self.add_away(mob, most, absence);
         }
     }
 }

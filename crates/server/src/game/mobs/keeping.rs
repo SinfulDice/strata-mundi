@@ -123,6 +123,7 @@ impl Game {
             mob.tack = tack;
             mob.helmet = helmet;
         }
+        self.settle_tack(entity);
         self.fit_health(entity);
         if let Some(health) = self.ecs.healths.get_mut(entity) {
             health.current = saved.health.clamp(0.0, health.max);

@@ -25,7 +25,7 @@ impl SlotsModel<'_> {
                 let start = (self.chest_scroll() * COLUMNS).min(upgrades);
                 start..upgrades.min(start + CHEST_ROWS * COLUMNS)
             }
-            "chest_upgrades" | "furnace_modules" => upgrades..open.contents.len(),
+            "chest_upgrades" | "gear" | "furnace_modules" => upgrades..open.contents.len(),
             _ => return None,
         };
         Some((Area::Open, range))
@@ -48,8 +48,15 @@ impl SlotsModel<'_> {
         self.state.chest_scroll = scrolled.clamp(0, max as i64) as usize;
     }
 
+    /// A creature that wears things and carries nothing: its pieces and its sheet only.
+    pub(super) fn only_gear(&self) -> bool {
+        self.container
+            .is_some_and(|open| open.mount.is_some() && open.upgrades_at == 0)
+    }
+
     pub(super) fn storage_shown(&self, id: &str) -> Option<bool> {
-        let chest = self.container.is_some() && self.content_furnace().is_none();
+        let chest =
+            self.container.is_some() && self.content_furnace().is_none() && !self.only_gear();
         Some(match id {
             "chest_scroll" => chest && self.storage_rows() > CHEST_ROWS,
             "storage_upgrades" => chest && !self.upgrade_slots().is_empty(),

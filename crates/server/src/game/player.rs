@@ -3,9 +3,18 @@
 use super::{ACTION_TICKS, Game, MAX_QUEUED_INPUTS, MAX_REACH};
 use glam::DVec3;
 use strata_core::coords::{BlockPos, WORLD_HEIGHT};
-use strata_core::physics::{MoveInput, MovementSettings};
+use strata_core::physics::{Body, MoveInput, MovementSettings};
 
 impl Game {
+    /// The player left: their entity and all its components go away.
+    pub fn remove_player(&mut self) {
+        self.ecs.despawn(self.player);
+    }
+
+    pub fn player_body(&self) -> Option<&Body> {
+        self.ecs.bodies.get(self.player)
+    }
+
     pub fn movement(&self) -> Option<MovementSettings> {
         self.ecs.controls.get(self.player).map(|c| c.movement)
     }

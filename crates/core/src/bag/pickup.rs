@@ -46,6 +46,29 @@ pub fn pick_into_bags(
     Some(stack)
 }
 
+/// Whether a bag would take some of `stack`; nothing changes.
+pub fn bags_would_take(slots: &Container, stack: &ItemStack, world: &BagWorld<'_>) -> bool {
+    let bags = bag_slots().filter_map(|slot| slots.get(slot));
+    let mut takers = bags.filter(|bag| takes(bag, stack, world));
+    takers.any(|bag| {
+        let left = offer(&mut bag.clone(), stack.clone(), world);
+        left.is_none_or(|left| left.count < stack.count)
+    })
+}
+
+/// Whether what a bag is for and its upgrades let `stack` in, room or not.
+fn takes(bag: &ItemStack, stack: &ItemStack, world: &BagWorld<'_>) -> bool {
+    let rules = world.bags.get(bag.item);
+    rules.is_some_and(|rules| {
+        world.bags.admits(rules, stack) && {
+            let upgrades = BagContents::read_upgrades(&bag.data, &rules.layout);
+            let upgrades: Vec<&ItemStack> = upgrades.slots.iter().flatten().collect();
+            let upkeep = Upkeep::new(world.upgrades, world.items, &upgrades);
+            (rules.accepts.is_some() || upkeep.pickup) && upkeep.lets_in(stack.item)
+        }
+    })
+}
+
 fn is_pouch(slots: &Container, slot: usize, bags: &Bags) -> bool {
     slots
         .get(slot)

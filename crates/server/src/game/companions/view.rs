@@ -67,12 +67,11 @@ impl Game {
             .companion
             .as_ref())?
         .role;
-        let max = self.full_health_away(kind, &one.mob);
         Some(CompanionView {
             key: CompanionKey::Away(one.id),
             kind,
             role,
-            health: percent(one.mob.health, max),
+            health: percent(one.mob.health, one.most),
             order: Default::default(),
             whereabouts: match one.absence {
                 away::Absence::Lost => Whereabouts::Coming,

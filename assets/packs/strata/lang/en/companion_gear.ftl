@@ -44,4 +44,4 @@ ui-companion-shines = Light: { $value }
 
 stat-strata-dressed = Equipment put on companions
 advancement-strata-companion_gear = Best in Show
-advancement-strata-companion_gear-hint = A collar suits a companion. Sneak and right click it to see what it wears. The tannery, the forge and the jeweller make the rest, the anvil improves it.
+advancement-strata-companion_gear-hint = A collar suits a companion. <key:Sneak>+<key:Use> on it shows what it wears. The tannery, the forge and the jeweller make the rest, the anvil improves it.

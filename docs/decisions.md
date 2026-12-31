@@ -2000,3 +2000,14 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Un seul compte par porte** : à plusieurs, pas plus vite. Trois secondes sans coup, et elle est intacte.
 - **Se taire suffit** : il oublie en 9 s qui il n'entend plus, la porte en tient 12. Une troisième défense, avec les murs et la lumière.
 - **Écarté** : casser une porte par simple promenade, ou d'autres blocs que portes et portillons ; sauvegarder les coups en cours.
+
+## D230 — Corrections de la revue des compagnons (v0.4, jalon 8d)
+
+- **Aucun constat n'est faux**, sauf la moitié du dernier. Confirmés par un test qui échoue sans la correction : 2, 3 (pièce d'un pack absent), 6 et 7. Les autres le sont à la lecture du code. Pour le dernier : un maître qui saute ne fait pas lâcher l'objet au furet, un maître qui grimpe si. Le furet attend maintenant 4 s sans chemin avant de renoncer.
+- **Un pack qui change les places** : au réveil, chaque pièce va à la place de son type ; celle qui n'en a plus tombe à côté de l'animal. Une pièce d'un pack absent reste dans la sauvegarde, même si une autre a pris sa place.
+- **Coup sans effet** : un compagnon dont le coup touche une cible déjà blessée à l'instant par un autre garde sa cible.
+- **Repos** : une provocation ou un soin allongé par l'équipement ne recommence pas avant sa fin, même si le pack donne un repos plus court.
+- **Pièces portées** : comprises avec le temps, comme l'armure du joueur, par les compagnons qui accompagnent (pas par ceux qui attendent).
+- **Ramassage** : au plus 12 sortes d'objets sans place examinées à chaque regard du furet. Au-delà, il attend que le joueur libère de la place.
+- **Écran d'un animal sans sacoches** : ses pièces et sa fiche à la place du coffre vide.
+- **Tests** : `companions/lasting_tests.rs`, `screens/slots/tests.rs`, `input/action.rs`. Le clonage des sacs (point 4) est une affaire de coût : aucun test ne le mesure.

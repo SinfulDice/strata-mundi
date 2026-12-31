@@ -173,11 +173,12 @@ impl Game {
     pub(in crate::game) fn land_blow(&mut self, blow: Blow<'_>) -> f32 {
         let damage = self.geared(blow.by, CreatureStat::Damage, blow.damage);
         let dealt = self.hurt(blow.target, blow.kind, damage);
+        // It reached them, even if another blow had just spent their weakness.
+        self.note_landed(blow.by, blow.target);
         if dealt <= 0.0 {
             return dealt;
         }
         self.learn_of(blow.by, Rearing::STRIKES);
-        self.note_landed(blow.by, blow.target);
         let rules = &self.rules.survival.rules.combat;
         let resistance = self.mob_resistance(blow.target).unwrap_or(0.0);
         if let Some(body) = self.ecs.bodies.get_mut(blow.target)

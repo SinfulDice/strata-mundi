@@ -6,23 +6,24 @@
 use super::Game;
 use super::containers::BlockEntity;
 use crate::ecs::Entity;
+use crate::rules::BlockRules;
 use glam::DVec3;
-use strata_core::bag::{BagContents, BagWorld, bag_slots, pick_into_bags};
+use strata_core::bag::{BagContents, BagWorld, bag_slots, bags_would_take, pick_into_bags};
 use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::{HOTBAR, ItemRules, ItemStack, MAIN};
 use strata_protocol::ServerMessage;
 
-impl Game {
-    fn bag_world(&self) -> BagWorld<'_> {
-        BagWorld {
-            bags: &self.rules.bags,
-            upgrades: &self.rules.upgrades,
-            items: self.rules.items(),
-            compressions: &self.rules.storage.compressions,
-        }
+fn bag_world(rules: &BlockRules) -> BagWorld<'_> {
+    BagWorld {
+        bags: &rules.bags,
+        upgrades: &rules.upgrades,
+        items: rules.items(),
+        compressions: &rules.storage.compressions,
     }
+}
 
+impl Game {
     /// Whether `player` can pick up some of `stack`, in their inventory or their bags.
     pub(super) fn has_room_for(&self, player: Entity, stack: &ItemStack) -> bool {
         let Some(inventory) = self.ecs.inventories.get(player) else {
@@ -34,11 +35,7 @@ impl Game {
                 there.stacks_with(stack) && there.count < self.rules.max_stack(there.item)
             }
         };
-        let in_bags = || {
-            let mut slots = inventory.slots.clone();
-            let left = pick_into_bags(&mut slots, stack.clone(), &self.bag_world());
-            left.is_none_or(|left| left.count < stack.count)
-        };
+        let in_bags = || bags_would_take(&inventory.slots, stack, &bag_world(&self.rules));
         HOTBAR.chain(MAIN).any(takes) || in_bags()
     }
 
@@ -46,16 +43,10 @@ impl Game {
     /// first, then the inventory. Returns what did not fit.
     pub(super) fn pick_up_stack(&mut self, stack: ItemStack) -> Option<ItemStack> {
         let count = stack.count;
-        let world = BagWorld {
-            bags: &self.rules.bags,
-            upgrades: &self.rules.upgrades,
-            items: self.rules.items(),
-            compressions: &self.rules.storage.compressions,
-        };
         let Some(inventory) = self.ecs.inventories.get_mut(self.player) else {
             return Some(stack);
         };
-        let left = pick_into_bags(&mut inventory.slots, stack, &world);
+        let left = pick_into_bags(&mut inventory.slots, stack, &bag_world(&self.rules));
         if left.as_ref().is_none_or(|left| left.count < count) {
             self.inventory_changed();
             self.open_bag_follows();

@@ -202,6 +202,7 @@ impl Action {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -210,6 +211,27 @@ mod tests {
         for (index, action) in Action::ALL.into_iter().enumerate() {
             assert_eq!(action.index(), index);
             assert_eq!(Action::from_name(&format!("{action:?}")), Some(action));
+        }
+    }
+
+    #[test]
+    fn texts_name_keys_that_exist_and_the_gear_hint_names_its_own() {
+        for language in ["fr", "en", "lol"] {
+            let lang = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../assets/packs/strata/lang")
+                .join(language);
+            for file in std::fs::read_dir(lang).unwrap() {
+                let text = std::fs::read_to_string(file.unwrap().path()).unwrap();
+                for line in text.lines() {
+                    let keys = line.split("<key:").skip(1);
+                    let keys: Vec<_> = keys.map(|rest| rest.split('>').next().unwrap()).collect();
+                    let known = keys.iter().all(|key| Action::from_name(key).is_some());
+                    assert!(known, "{language}: {line}");
+                    if line.starts_with("advancement-strata-companion_gear-hint") {
+                        assert_eq!(keys, ["Sneak", "Use"], "{language}");
+                    }
+                }
+            }
         }
     }
 }

@@ -51,7 +51,7 @@ impl SlotsModel<'_> {
             "anvil" => self.anvil_cell_tip(index).map(Some),
             "accessories" => self.accessory_slot_tip(index).map(Some),
             "looks" => self.look_slot_tip(index).map(Some),
-            "chest_upgrades" => self.place_tip(index).map(Some),
+            "chest_upgrades" | "gear" => self.place_tip(index).map(Some),
             "back" => self.back_slot_tip().map(Some),
             _ => None,
         }

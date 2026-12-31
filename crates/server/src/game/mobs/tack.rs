@@ -5,7 +5,7 @@ use super::Game;
 use crate::ecs::Entity;
 use crate::game::OpenWindow;
 use crate::loader::ColumnLoader;
-use crate::save::{SavedData, SavedValue, load_slots, save_slots};
+use crate::save::{SavedData, SavedStack, SavedValue, load_slots, save_slots};
 use strata_core::companion_gear::{GearBonus, places_of};
 use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
@@ -25,6 +25,8 @@ pub struct Tack {
     pub load: Container,
     /// What it is worth, worked out again when `worn` changes (`Game::refit`).
     pub bonus: GearBonus,
+    /// Light it gives beyond that of its species, by the same pieces.
+    pub brighter: u8,
 }
 
 impl Tack {
@@ -121,6 +123,41 @@ impl Game {
             let cut = mob.tack.worn.resize(places);
             self.hand_back(entity, cut);
         }
+    }
+
+    /// Back from a save: the packs may have moved, added or taken away places. What no
+    /// longer has one goes back to its owner.
+    pub(super) fn settle_tack(&mut self, entity: Entity) {
+        let harnesses = &self.rules.husbandry.harnesses;
+        let places = self.places_on(entity);
+        let place_of = |stack: &ItemStack| {
+            let piece = harnesses.get(&stack.item)?;
+            places.iter().position(|place| *place == piece.place)
+        };
+        let Some(mob) = self.ecs.mobs.get(entity) else {
+            return;
+        };
+        let in_place = |(index, slot): (usize, &Option<ItemStack>)| {
+            (slot.as_ref()).is_none_or(|stack| place_of(stack) == Some(index))
+        };
+        if mob.tack.worn.slots.iter().enumerate().all(in_place) {
+            return self.refit(entity);
+        }
+        let mut worn = Container::default();
+        worn.resize(places.len());
+        let mut left = Vec::new();
+        for stack in mob.tack.worn.slots.iter().flatten().cloned() {
+            let slot = place_of(&stack).and_then(|place| worn.slots.get_mut(place));
+            match slot.filter(|slot| slot.is_none()) {
+                Some(slot) => *slot = Some(stack),
+                None => left.push(stack),
+            }
+        }
+        if let Some(mob) = self.ecs.mobs.get_mut(entity) {
+            mob.tack.worn = worn;
+        }
+        self.hand_back(entity, left);
+        self.fit_load(entity);
     }
 
     /// As many slots as its saddlebags give; what no longer has one goes to the player.
@@ -253,18 +290,19 @@ impl Game {
         places_of(species, self.livestock_of(entity))
     }
 
-    /// Only what is worn or carried now is written: a piece from a pack that is gone stays
-    /// as it was as long as nothing takes its place.
+    /// What is worn or carried now is written, and the pieces from a pack that is gone: they
+    /// wait for it to come back.
     pub(super) fn save_tack(&self, tack: &Tack, data: &mut SavedData) {
         for (key, container) in [(WORN, &tack.worn), (LOAD, &tack.load)] {
             let mut slots = save_slots(&container.slots, self.rules.items());
             if let Some(SavedValue::Stacks(before)) = data.0.get(&engine(key)) {
-                let lost =
-                    |stack: &crate::save::SavedStack| self.rules.items().key(&stack.item).is_none();
+                let is_lost = |stack: &SavedStack| self.rules.items().key(&stack.item).is_none();
                 slots.resize(slots.len().max(before.len()), None);
-                for (slot, before) in slots.iter_mut().zip(before) {
-                    if slot.is_none() && before.as_ref().is_some_and(lost) {
-                        slot.clone_from(before);
+                let lost = |stack: &Option<SavedStack>| stack.as_ref().is_some_and(is_lost);
+                for (index, before) in before.iter().enumerate().filter(|(_, b)| lost(b)) {
+                    match slots.get_mut(index).filter(|slot| slot.is_none()) {
+                        Some(slot) => slot.clone_from(before),
+                        None => slots.push(before.clone()),
                     }
                 }
             }
@@ -284,6 +322,7 @@ impl Game {
             worn: slots(WORN),
             load: slots(LOAD),
             bonus: GearBonus::default(),
+            brighter: 0,
         };
         tack.bonus = self.bonus_of(&tack);
         tack

@@ -30,7 +30,10 @@ impl Game {
     /// What it wears changed: more room for health does not heal.
     pub(super) fn refit(&mut self, entity: Entity) {
         let bonus = (self.ecs.mobs.get(entity)).map(|mob| self.bonus_of(&mob.tack));
+        let species = (self.ecs.mobs.get(entity)).and_then(|mob| self.rules.entity(mob.kind));
+        let glow = species.map_or(0, |species| species.glow);
         if let Some((mob, bonus)) = self.ecs.mobs.get_mut(entity).zip(bonus) {
+            mob.tack.brighter = bonus.glow(glow).saturating_sub(glow);
             mob.tack.bonus = bonus;
         }
         let most = self.full_health(entity);
@@ -98,7 +101,12 @@ impl Game {
         if self.is_companion(entity)
             && let Some(rearing) = self.rearing_mut(entity)
         {
+            let new = bits & !rearing.known;
             rearing.known |= bits;
+            let window = self.ecs.windows.get(self.player);
+            if new != 0 && window.is_some_and(|window| window.mount == Some(entity)) {
+                self.send_sheet(entity);
+            }
         }
     }
 

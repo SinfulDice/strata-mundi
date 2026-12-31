@@ -98,19 +98,19 @@
       - « Crocs et griffes » 1 et 2 presque sans effet : piste +15/+25/+35 %, à juger avec cette mesure.
   - [ ] J8d — Corrections des revues de J7c, J7d et J8
     Revue de J7c et J7d (lignes à a892b53, constats lus dans le code : confirmer chacun, un test par point).
-      - [ ] 1. `assets/ui/inventory.ron:47-54` : familier ou cheval sans sacoches, zone vide avec Rechercher, Trier, Ranger. Groupe `gear_side` (@title, `chest_upgrades`, @mount_sheet) si `mount.is_some() && upgrades_at == 0`, en masquant `chest_side` et `storage_side`. Refaire la capture DS
-      - [ ] 2. `minds/fight.rs:149-156` : noter le coup (`note_landed`) avant le retour sur `dealt <= 0` ; dans `stall_tests.rs`, faire vraiment frapper le loup
-      - [ ] 3. `mobs/tack.rs:118-124,170-174`, `keeping.rs:117` : `wears` vidé ou réordonné par un pack ; au réveil, replacer selon `place` et rendre les pièces sans place
-      - [ ] 4. `bag_world.rs:27-44` (appelé par `minds/aid.rs:220`) : `has_room_for` ne clone que si un sac accepte l'objet ; borner les objets examinés
-      - [ ] 5. `mobs/reports.rs:90` : envoyer `glow(base) - base`
-      - [ ] 6. `minds/aid.rs:110-115,160-162` : repos = max(rest, durée allongée par l'équipement)
-      - [ ] 7. `companions/orders.rs:140-149` : redonner Attaquer sur la même cible efface l'entrée `stalled`
-      - [ ] 8. `mobs/gear.rs:97-103` : renvoyer la fiche quand un « ? » est découvert, écran ouvert
-      - [ ] 9. `damage.rs:52` : les statistiques des pièces s'apprennent aussi avec le temps porté
-      - [ ] 10. `companions/view.rs:70` : garder la vie max dans `Away` au lieu de relire l'équipement des absents
-      - [ ] 11. `lang/*/companion_gear.ftl:47` : <key:Use> et <key:Sneak> au lieu de « clic droit », si les astuces les acceptent
-      - [ ] 12. `game.rs` à 404 lignes ; `pick_up_stack` recopie `bag_world()`
-      - [ ] 13. À vérifier : un maître qui saute ou grimpe pendant une livraison du furet peut-il faire lâcher l'objet 30 s ?
+      - [x] 1. `assets/ui/inventory.ron:47-54` : familier ou cheval sans sacoches, zone vide avec Rechercher, Trier, Ranger. Groupe `gear_side` (@title, `chest_upgrades`, @mount_sheet) si `mount.is_some() && upgrades_at == 0`, en masquant `chest_side` et `storage_side`. Refaire la capture DS
+      - [x] 2. `minds/fight.rs:149-156` : noter le coup (`note_landed`) avant le retour sur `dealt <= 0` ; dans `stall_tests.rs`, faire vraiment frapper le loup
+      - [x] 3. `mobs/tack.rs:118-124,170-174`, `keeping.rs:117` : `wears` vidé ou réordonné par un pack ; au réveil, replacer selon `place` et rendre les pièces sans place
+      - [x] 4. `bag_world.rs:27-44` (appelé par `minds/aid.rs:220`) : `has_room_for` ne clone que si un sac accepte l'objet ; borner les objets examinés
+      - [x] 5. `mobs/reports.rs:90` : envoyer `glow(base) - base`
+      - [x] 6. `minds/aid.rs:110-115,160-162` : repos = max(rest, durée allongée par l'équipement)
+      - [x] 7. `companions/orders.rs:140-149` : redonner Attaquer sur la même cible efface l'entrée `stalled`
+      - [x] 8. `mobs/gear.rs:97-103` : renvoyer la fiche quand un « ? » est découvert, écran ouvert
+      - [x] 9. `damage.rs:52` : les statistiques des pièces s'apprennent aussi avec le temps porté
+      - [x] 10. `companions/view.rs:70` : garder la vie max dans `Away` au lieu de relire l'équipement des absents
+      - [x] 11. `lang/*/companion_gear.ftl:47` : <key:Use> et <key:Sneak> au lieu de « clic droit », si les astuces les acceptent
+      - [x] 12. `game.rs` à 404 lignes ; `pick_up_stack` recopie `bag_world()`
+      - [x] 13. À vérifier : un maître qui saute ou grimpe pendant une livraison du furet peut-il faire lâcher l'objet 30 s ? Non s'il saute ; oui s'il grimpait, corrigé (D230)
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets

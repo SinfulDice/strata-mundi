@@ -44,4 +44,4 @@ ui-companion-shines = Lumière : { $value }
 
 stat-strata-dressed = Équipements mis à un compagnon
 advancement-strata-companion_gear = Tiré à quatre épingles
-advancement-strata-companion_gear-hint = Un collier va bien à un compagnon. Accroupi, un clic droit sur lui montre ce qu'il porte. Tannerie, forge et bijoutier font le reste, l'enclume l'améliore.
+advancement-strata-companion_gear-hint = Un collier va bien à un compagnon. <key:Sneak>+<key:Use> sur lui montre ce qu'il porte. Tannerie, forge et bijoutier font le reste, l'enclume l'améliore.

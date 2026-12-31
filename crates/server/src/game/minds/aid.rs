@@ -7,16 +7,21 @@ use glam::DVec3;
 use strata_core::companion::Order;
 use strata_core::companion_gear::CreatureStat;
 use strata_core::id::Identifier;
+use strata_core::inventory::ItemStack;
 use strata_core::mind::{Bless, Fetch, Mind, Taunt, Who, look_angles};
 use strata_protocol::EntityAction;
 
 /// Ticks between two looks around for things to bring back.
 const LOOKS_EVERY: u64 = 10;
+/// Kinds of things its owner has no room for that it looks at, at most.
+const MOST_KINDS: usize = 12;
 /// From here it takes a thing up, in blocks beyond its own half-width, or gives it.
 const PICKS: f64 = 0.8;
 const GIVES: f64 = 2.0;
 /// Seconds after which it gives up a thing, or carrying it.
 const LONGEST: f32 = 15.0;
+/// Seconds without a way to its owner after which it gives up too.
+const CUT: f32 = 4.0;
 /// Seconds it lets be a thing it could not get to, or bring.
 const BEYOND: f32 = 30.0;
 
@@ -112,7 +117,9 @@ impl Game {
             self.learn_of(me.entity, Rearing::HEALS);
             self.mob_acted(me.entity, EntityAction::Help);
         }
-        let (now, until) = (self.tick, self.tick + ticks(bless.rest));
+        // Not again while what it gave lasts, however long its equipment makes that.
+        let until = self.tick + ticks(bless.rest.max(grant.seconds));
+        let now = self.tick;
         self.blessings.retain(|blessing| now < blessing.until);
         for whom in hurt {
             self.blessings.push(Blessing {
@@ -159,7 +166,7 @@ impl Game {
         };
         let seconds = self.geared(me.entity, CreatureStat::Taunt, taunt.seconds);
         let until = self.tick + ticks(seconds);
-        let unmoved_until = self.tick + ticks(taunt.rest);
+        let unmoved_until = self.tick + ticks(taunt.rest.max(seconds));
         self.learn_of(me.entity, Rearing::TAUNTS);
         for foe in foes {
             if let Some(thoughts) = self.ecs.thoughts.get_mut(foe) {
@@ -216,9 +223,20 @@ impl Game {
             })
             .collect();
         near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
-        (near.into_iter())
-            .find(|(_, _, stack)| self.has_room_for(owner, stack))
-            .map(|(_, entity, _)| entity)
+        let mut refused: Vec<&ItemStack> = Vec::new();
+        for (_, entity, stack) in near {
+            if refused.iter().any(|other| other.stacks_with(stack)) {
+                continue;
+            }
+            if self.has_room_for(owner, stack) {
+                return Some(entity);
+            }
+            refused.push(stack);
+            if refused.len() == MOST_KINDS {
+                break;
+            }
+        }
+        None
     }
 
     /// One thing at a time: it goes to it, takes it up, and gives it to its owner. What it
@@ -234,7 +252,11 @@ impl Game {
         let until = *plan.until.get_or_insert(self.tick + ticks(LONGEST));
         let late = self.tick >= until;
         if let Some(thing) = self.carried_by(me.entity) {
-            let gives_up = late || self.is_cut_from_owner(me, fetch.run);
+            // Its owner may only be jumping, or on a ladder for a moment.
+            if !self.is_cut_from_owner(me, fetch.run) {
+                plan.next = self.tick + ticks(CUT);
+            }
+            let gives_up = late || self.tick >= plan.next;
             if gives_up {
                 thoughts.let_be(thing, self.tick, self.tick + ticks(BEYOND));
             }
@@ -255,6 +277,7 @@ impl Game {
         if me.away_from(at) <= reach {
             drop.carrier = Some(me.entity);
             plan.until = Some(self.tick + ticks(LONGEST));
+            plan.next = self.tick + ticks(CUT);
             return false;
         }
         self.look_at(me.entity, Some(look_angles(at - me.body.eyes())));

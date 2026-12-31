@@ -126,6 +126,13 @@ impl Game {
         }
     }
 
+    /// What those that go along wear is better understood with time, like one's own armour.
+    pub(super) fn study_companion_gear(&mut self) {
+        for one in self.active_ones() {
+            self.study_tack(one);
+        }
+    }
+
     /// Seen running, or shining, beside its owner.
     fn watch_companions(&mut self) {
         for one in self.active_ones() {
@@ -163,6 +170,9 @@ mod fetch_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod gear_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod lasting_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod order_tests;

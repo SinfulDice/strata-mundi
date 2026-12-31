@@ -246,7 +246,8 @@ impl ScreenModel for SlotsModel<'_> {
         let open = self.container.is_some();
         let station = self.station();
         match id {
-            "chest_side" => open && !self.furnace(),
+            "chest_side" => open && !self.furnace() && !self.only_gear(),
+            "gear_side" => self.only_gear(),
             "furnace_side" => open && self.furnace(),
             "furnace_no_modules" => self
                 .container

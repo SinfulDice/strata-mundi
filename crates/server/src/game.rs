@@ -98,6 +98,8 @@ use strata_core::content::BlockId;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::DurabilityMode;
+
+#[cfg(test)]
 use strata_core::physics::Body;
 pub use strata_core::updates::BlockChange;
 use strata_core::updates::BlockUpdates;
@@ -247,17 +249,6 @@ pub struct Game {
     glimpses: minds::Glimpses,
     blessings: Vec<minds::Blessing>,
     pub(crate) companions: companions::Companions,
-}
-
-impl Game {
-    /// The player left: their entity and all its components go away.
-    pub fn remove_player(&mut self) {
-        self.ecs.despawn(self.player);
-    }
-
-    pub fn player_body(&self) -> Option<&Body> {
-        self.ecs.bodies.get(self.player)
-    }
 }
 
 #[cfg(test)]

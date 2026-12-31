@@ -140,6 +140,7 @@ impl Game {
         if self.tick.is_multiple_of(per_use) {
             let worn = self.worn_items();
             self.count_uses(worn);
+            self.study_companion_gear();
         }
         if self.tick.is_multiple_of(SET_CHECK_TICKS) {
             self.study_set_bonuses();

@@ -143,6 +143,8 @@ impl Game {
             if holds && !self.tell(one, Order::Follow) {
                 return;
             }
+            // Told again, it tries again from the start.
+            self.companions.stalled.retain(|stall| stall.one != one);
             if let Some(rearing) = self.rearing_mut(one) {
                 rearing.target = Some(target);
             }

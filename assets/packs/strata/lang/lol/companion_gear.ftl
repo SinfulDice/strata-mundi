@@ -44,4 +44,4 @@ ui-companion-shines = GLOWY: { $value }
 
 stat-strata-dressed = STUFFZ PUT ON FRENDZ
 advancement-strata-companion_gear = FANCY FREND
-advancement-strata-companion_gear-hint = COLLAR LOOKZ GUD ON FREND. SNEEK AN RIGHT CLIK 2 SEE WUT IT WEARZ. TANNERY, FORGE AN BLING BENCH MAEK TEH REST, ANVIL MAEKZ IT BETTR.
+advancement-strata-companion_gear-hint = COLLAR LOOKZ GUD ON FREND. <key:Sneak>+<key:Use> ON IT 2 SEE WUT IT WEARZ. TANNERY, FORGE AN BLING BENCH MAEK TEH REST, ANVIL MAEKZ IT BETTR.

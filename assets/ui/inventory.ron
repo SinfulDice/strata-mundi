@@ -52,6 +52,12 @@ Screen(
                     SlotGrid(id: "chest", anchor: TopLeft, at: (8, 30), columns: 9, rows: 5),
                     Label(id: "chest_inventory", anchor: TopLeft, at: (8, 139), text: "ui-storage-inventory", dim: true),
                 ]),
+                Group(id: "gear_side", children: [
+                    Label(id: "gear_title", anchor: TopLeft, at: (8, 4), text: "@title"),
+                    SlotGrid(id: "gear", anchor: TopLeft, at: (8, 18), columns: 1, rows: 5),
+                    Label(id: "gear_sheet", anchor: TopLeft, at: (34, 20), text: "@mount_sheet", wrap: Some(154)),
+                    Label(id: "gear_inventory", anchor: TopLeft, at: (8, 139), text: "ui-storage-inventory", dim: true),
+                ]),
                 Group(id: "furnace_side", children: [
                     Label(id: "furnace_title", anchor: TopLeft, at: (8, 4), text: "@title"),
                     SlotGrid(id: "furnace_input", anchor: TopLeft, at: (40, 20), columns: 1, rows: 1),

@@ -85,6 +85,55 @@ fn grids_name_the_right_slots_and_clicks_become_requests() {
 }
 
 #[test]
+fn a_creature_that_carries_nothing_shows_its_pieces_and_no_chest() {
+    let content = content();
+    let collar = item(&content, "strata:gold_collar");
+    for (load, places) in [(0, 3), (9, 2)] {
+        let mut contents = Container::new(load + places);
+        contents.slots[load] = Some(ItemStack::new(collar, 1, &content.items));
+        let wolf = content.entities.key(&"strata:wolf".parse().unwrap());
+        let open = OpenedContainer {
+            block: strata_core::content::BlockId(1),
+            pos: BlockPos::new(0, 0, 0),
+            contents,
+            upgrades_at: load as u16,
+            furnace: None,
+            bag: None,
+            mount: Some(strata_protocol::MountSheet {
+                kind: wolf.unwrap(),
+                speed: None,
+                jump: None,
+                health: None,
+                companion: None,
+            }),
+            tank: None,
+        };
+        let mut model = SlotsModel {
+            knowledge: &strata_core::knowledge::ItemKnowledge::default(),
+            state: &mut SlotsState::default(),
+            inventory: &mut ClientInventory::default(),
+            container: Some(&open),
+            crafting: None,
+            levels: None,
+            effects: &mut Vec::new(),
+            content: &content,
+            language: "fr",
+        };
+        let bare = load == 0;
+        let shown = ["gear_side", "chest_side", "storage_side"].map(|id| model.shown(id));
+        assert_eq!(shown, [bare, !bare, !bare]);
+        assert_eq!(model.items("gear").len(), places);
+        assert_eq!(model.items("gear")[0], Some(collar));
+        assert_eq!(
+            model.slot("gear", 0).map(|slot| usize::from(slot.index)),
+            Some(load)
+        );
+        assert!(model.tooltip("gear", 1).is_some());
+        assert!(model.press("gear", 0, SlotPress::Click(Click::Transfer)));
+    }
+}
+
+#[test]
 fn the_anvil_lists_what_the_item_laid_can_take() {
     let content = content();
     let anvil = content

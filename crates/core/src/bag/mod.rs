@@ -12,7 +12,7 @@ mod tank;
 
 pub use ammo::{AmmoPlace, find_ammo, take_ammo};
 pub use contents::{BagContents, Tank};
-pub use pickup::{BagWorld, bag_slots, pick_into_bags};
+pub use pickup::{BagWorld, bag_slots, bags_would_take, pick_into_bags};
 pub use tank::{TankUse, use_tank};
 
 use crate::content::{Block, BlockId, ContainerDef, Item, ItemId, ItemTags, Registry};
