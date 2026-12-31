@@ -71,6 +71,20 @@
       - [x] 7. Limite de familiers absente de l'écran de création (`client/src/screens/creation/mod.rs`)
       - [x] 8. Liste des familiers coupée à 16 (`companions/view.rs`)
       - [x] 9. Fichiers de plus de 400 lignes : `client/src/gameplay.rs`, `core/src/mind/brick.rs`, `client/src/session/mod.rs`
+    - Revue de J7b (lignes de cadf759), à confirmer point par point, un test par point, après J7c :
+      - [ ] 1. (important) Plusieurs perroquets se relaient, soin presque continu : repos par cible et par effet, partagé par tous les soigneurs ; test à 1 puis 3 perroquets sur 30 s ; wiki et `familiers.md` (`minds/aid.rs`, `parrot.ron`)
+      - [ ] 2. (important) Un perroquet assis ou petit soigne son maître hors limite : refuser `Bless` à un familier non actif ; tests assis et petit (`minds/whom.rs`)
+      - [ ] 3. (important) Trois tortues provoquent sans interruption : délai d'insensibilité par ennemi, quel que soit le provocateur (`minds/aid.rs`, `giant_tortoise.ron`)
+      - [ ] 4. (important) Le furet reprend sans fin un objet qu'il ne peut livrer (maître perché) : l'ajouter à `beyond` (`minds/aid.rs`)
+      - [ ] 5. (important) Un chat à qui on a dit d'attendre bondit : pas de `Pounce` sous `Stay` (`wildcat.ron`, `companions/foes.rs`)
+      - [ ] 6. Tortue jugée bloquée à tort à côté d'un loup : noter dans `land_blow` le tick du dernier coup du familier (`companions/orders.rs`)
+      - [ ] 7. Une cible qui va et vient derrière une vitre entretient l'ordre : durée maximale sans coup porté (`companions/orders.rs`)
+      - [ ] 8. `truncate` jette l'entrée la plus récente de `beyond` : retirer la plus ancienne (`minds/aid.rs`)
+      - [ ] 9. « 3 (normal) » en dur dans `ui-new-world-companion-limit` : valeur du pack en variable (3 langues)
+      - [ ] 10. `has_room_for` ignore les sacs, que `pick_up_stack` remplit d'abord (`minds/aid.rs`)
+      - [ ] 11. `order_mob` efface les pensées sans `drop_load` (`minds/mod.rs`)
+      - [ ] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
+      - [ ] Mesure `--example team` refaite après les points 1 à 3
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
