@@ -241,6 +241,7 @@ pub struct Game {
     searches: minds::Searches,
     noises: minds::Noises,
     glimpses: minds::Glimpses,
+    blessings: Vec<minds::Blessing>,
     pub(crate) companions: companions::Companions,
 }
 

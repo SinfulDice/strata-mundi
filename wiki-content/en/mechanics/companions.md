@@ -18,8 +18,8 @@ Afterwards the same food heals them, and their collar shows they have an owner.
 ## Roles
 
 - **Attackers**: the wolf bites hard, the dog lasts longer, the wild cat leaps on the enemy, then claws.
-- **Healer**: the song of the parrot heals its owner and their other companions when hurt. Two parrots do not heal twice as much.
-- **Protector**: the giant tortoise takes the blows, and knocks its shell to draw enemies to itself. Too slow to keep up with a run, it joins you once all is calm.
+- **Healer**: the song of the parrot heals its owner and their other companions when hurt. Two parrots do not heal twice as much, not even in turn.
+- **Protector**: the giant tortoise takes the blows, and knocks its shell to draw enemies to itself. An enemy drawn once does not fall for it again at once, not even for another tortoise. Too slow to keep up with a run, it joins you once all is calm.
 - **Helpers**: the ferret brings back what lies around, except what you threw away. The firefly lights your way; its light does not keep monsters off.
 
 A team of different roles protects you better than three attackers.

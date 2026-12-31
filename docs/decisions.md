@@ -1954,3 +1954,11 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Une texture par métal pour les sept modèles d'armure** : 4 textures de 64×64 au lieu de 28 (mémoire de la DS).
 - Le collier porté remplace le collier rouge des apprivoisés. **Le harnais ne se voit pas** : il se confondait avec l'armure.
 - **Accroupi et clic droit** ouvre l'écran ; clic droit avec la pièce la met. Le clic droit seul fait toujours asseoir.
+
+## D225 — Suites de la revue de J7b (v0.4, jalon 7d)
+
+- **Le repos appartient à qui reçoit** : 13 s entre deux chants sur le même blessé, 14 s entre deux provocations du même ennemi, quel que soit le familier (`rest` dans l'esprit). Avant, trois perroquets couvraient 497 ticks sur 600, un seul 180.
+- **Un familier assis ou petit n'aide plus** : il échappait à la limite de trois.
+- **« Attendre » interdit de bondir** : le chat quittait sa place. Il griffe encore qui le touche.
+- **Une attaque sans coup porté s'arrête après 20 s**, même si l'animal court : une cible derrière une vitre l'occupait sans fin. Le dernier coup est noté pour lui seul, plus d'après le dernier agresseur de la cible.
+- **Remesuré** : l'équipe de D221 n'en souffre pas (23 nuits sur 24, joueur qui se défend). L'équipement n'apporte un gain net qu'au soigneur et au protecteur ; détail dans `docs/regles/equilibrage.md`.

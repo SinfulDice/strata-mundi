@@ -10,10 +10,38 @@ use glam::DVec3;
 use strata_core::bag::{BagContents, BagWorld, bag_slots, pick_into_bags};
 use strata_core::content::BlockId;
 use strata_core::coords::BlockPos;
-use strata_core::inventory::ItemStack;
+use strata_core::inventory::{HOTBAR, ItemRules, ItemStack, MAIN};
 use strata_protocol::ServerMessage;
 
 impl Game {
+    fn bag_world(&self) -> BagWorld<'_> {
+        BagWorld {
+            bags: &self.rules.bags,
+            upgrades: &self.rules.upgrades,
+            items: self.rules.items(),
+            compressions: &self.rules.storage.compressions,
+        }
+    }
+
+    /// Whether `player` can pick up some of `stack`, in their inventory or their bags.
+    pub(super) fn has_room_for(&self, player: Entity, stack: &ItemStack) -> bool {
+        let Some(inventory) = self.ecs.inventories.get(player) else {
+            return false;
+        };
+        let takes = |slot| match inventory.slots.get(slot) {
+            None => true,
+            Some(there) => {
+                there.stacks_with(stack) && there.count < self.rules.max_stack(there.item)
+            }
+        };
+        let in_bags = || {
+            let mut slots = inventory.slots.clone();
+            let left = pick_into_bags(&mut slots, stack.clone(), &self.bag_world());
+            left.is_none_or(|left| left.count < stack.count)
+        };
+        HOTBAR.chain(MAIN).any(takes) || in_bags()
+    }
+
     /// Picks up `stack`: the pouches that take it and the bags with a pickup upgrade
     /// first, then the inventory. Returns what did not fit.
     pub(super) fn pick_up_stack(&mut self, stack: ItemStack) -> Option<ItemStack> {

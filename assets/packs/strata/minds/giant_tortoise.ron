@@ -8,7 +8,7 @@ Mind(
     behaviors: {
         "escape": (does: Escape, weight: 90),
         "sit": (does: Sit, weight: 85, when: [Tame]),
-        "provoke": (does: Taunt((whom: [Foe], within: 8, seconds: 6)), weight: 78, when: [Tame], pause: (14, 16)),
+        "provoke": (does: Taunt((whom: [Foe], within: 8, seconds: 6, rest: 14)), weight: 78, when: [Tame], pause: (14, 16)),
         "stand_back": (does: Flee(whom: [Offender, Foe], distance: 8), weight: 72, when: [Told(StandBack)]),
         "defend": (does: Strike((whom: [Offender, Foe], damage: 1, reach: 0.7, every: 1.6, windup: 0.4)), weight: 70),
         "attack": (does: Hunt(whom: [Offender, Foe], search: 4), weight: 70, when: [Tame]),

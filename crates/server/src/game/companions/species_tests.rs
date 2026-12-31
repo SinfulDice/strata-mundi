@@ -11,7 +11,7 @@ use glam::DVec3;
 use strata_core::inventory::ItemStack;
 
 /// One of this species with an owner, beside them.
-fn tamed(w: &mut World, name: &str, at: [f64; 3]) -> Entity {
+pub(super) fn tamed(w: &mut World, name: &str, at: [f64; 3]) -> Entity {
     let one = spawn(w, name, at);
     w.game.give_owner(one);
     one

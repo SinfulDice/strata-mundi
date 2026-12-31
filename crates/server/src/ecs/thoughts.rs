@@ -16,6 +16,8 @@ pub struct Thoughts {
     pub offence: Option<Offence>,
     /// Who drew it on themselves, and until when: it attacks nobody else.
     pub provoked: Option<(Entity, u64)>,
+    /// Nobody draws it on themselves again before this tick.
+    pub unmoved_until: u64,
     /// Its kin ran from someone: it runs from farther away until then.
     pub alarmed_until: u64,
     /// Where it strolls around.
@@ -104,7 +106,19 @@ pub struct Offence {
     pub tick: u64,
 }
 
+/// Things out of reach it remembers.
+const REMEMBERED: usize = 16;
+
 impl Thoughts {
+    /// It leaves this alone until then; what it has left alone the longest is forgotten.
+    pub fn let_be(&mut self, thing: Entity, now: u64, until: u64) {
+        (self.beyond).retain(|&(one, until)| one != thing && now < until);
+        if self.beyond.len() >= REMEMBERED {
+            self.beyond.remove(0);
+        }
+        self.beyond.push((thing, until));
+    }
+
     pub fn doing(&mut self, channel: Channel) -> &mut Option<Doing> {
         match channel {
             Channel::Moves => &mut self.moves,
@@ -119,5 +133,25 @@ impl Thoughts {
 
     pub fn of(&self, entity: Entity) -> Option<&Known> {
         self.known.iter().find(|known| known.entity == entity)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ecs::Entities;
+
+    #[test]
+    fn what_it_left_alone_the_longest_is_forgotten_first() {
+        let mut entities = Entities::default();
+        let things: Vec<Entity> = (0..=REMEMBERED).map(|_| entities.spawn()).collect();
+        let mut thoughts = Thoughts::default();
+        for (now, &thing) in (0..).zip(&things) {
+            thoughts.let_be(thing, now, now + 600);
+        }
+        let left: Vec<Entity> = thoughts.beyond.iter().map(|&(one, _)| one).collect();
+        assert_eq!(left, things[1..]);
+        thoughts.let_be(things[3], 610, 1210);
+        assert_eq!(thoughts.beyond.len(), 7, "those of before are over");
     }
 }

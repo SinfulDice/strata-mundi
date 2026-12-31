@@ -92,7 +92,7 @@ impl Game {
     }
 
     /// Going along with its owner now.
-    fn is_active(&self, entity: Entity) -> bool {
+    pub(super) fn is_active(&self, entity: Entity) -> bool {
         self.is_companion(entity) && self.order_of(entity) != Order::Stay
     }
 
@@ -159,10 +159,19 @@ mod aid_tests;
 mod away_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod fetch_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod gear_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod order_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
+mod relay_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod species_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod stall_tests;

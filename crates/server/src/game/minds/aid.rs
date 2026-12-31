@@ -6,7 +6,7 @@ use crate::ecs::{Aim, Entity, Known, Plan, Rearing, Thoughts, Travel};
 use glam::DVec3;
 use strata_core::companion::Order;
 use strata_core::companion_gear::CreatureStat;
-use strata_core::inventory::{HOTBAR, ItemRules, ItemStack, MAIN};
+use strata_core::id::Identifier;
 use strata_core::mind::{Bless, Fetch, Mind, Taunt, Who, look_angles};
 use strata_protocol::EntityAction;
 
@@ -17,9 +17,16 @@ const PICKS: f64 = 0.8;
 const GIVES: f64 = 2.0;
 /// Seconds after which it gives up a thing, or carrying it.
 const LONGEST: f32 = 15.0;
-/// Seconds it lets be a thing it could not get to, and how many it remembers.
+/// Seconds it lets be a thing it could not get to, or bring.
 const BEYOND: f32 = 30.0;
-const REMEMBERED: usize = 16;
+
+/// Help someone got: not the same again before then.
+#[derive(Debug)]
+pub struct Blessing {
+    whom: Entity,
+    effect: Identifier,
+    until: u64,
+}
 
 impl Game {
     fn those_near<'a>(
@@ -34,6 +41,11 @@ impl Game {
                 && me.away_from(known.at) <= within
                 && (whom.iter()).any(|&who| self.is_one(me, mind, thoughts, known.entity, who))
         })
+    }
+
+    /// A tame one helps as long as it goes along.
+    pub(super) fn may_help(&self, me: &Me) -> bool {
+        !self.is_tame(me.entity) || self.is_active(me.entity)
     }
 
     /// Those it would do good to: hurt, and without that effect as strong already.
@@ -61,11 +73,16 @@ impl Game {
                 };
                 effects.0.iter().find(same).is_some()
             });
-            hurt && !served
+            hurt && !served && !self.is_blessed(*entity, &bless.effect)
         };
         (near.map(|known| known.entity).chain(comrades))
             .filter(needs)
             .collect()
+    }
+
+    fn is_blessed(&self, one: Entity, effect: &Identifier) -> bool {
+        let mut blessings = self.blessings.iter();
+        blessings.any(|b| b.whom == one && b.effect == *effect && self.tick < b.until)
     }
 
     /// It needs no look at them: they answer each other.
@@ -95,7 +112,14 @@ impl Game {
             self.learn_of(me.entity, Rearing::HEALS);
             self.mob_acted(me.entity, EntityAction::Help);
         }
+        let (now, until) = (self.tick, self.tick + ticks(bless.rest));
+        self.blessings.retain(|blessing| now < blessing.until);
         for whom in hurt {
+            self.blessings.push(Blessing {
+                whom,
+                effect: bless.effect.clone(),
+                until,
+            });
             if let Some(effects) = self.ecs.effects.get_mut(whom) {
                 effects.give(&grant);
             }
@@ -115,7 +139,9 @@ impl Game {
         self.those_near(me, mind, thoughts, around)
             .map(|known| known.entity)
             .filter(|&foe| {
-                (self.ecs.thoughts.get(foe)).is_some_and(|t| t.provoker(self.tick).is_none())
+                (self.ecs.thoughts.get(foe)).is_some_and(|thoughts| {
+                    thoughts.provoker(self.tick).is_none() && self.tick >= thoughts.unmoved_until
+                })
             })
             .collect()
     }
@@ -133,10 +159,12 @@ impl Game {
         };
         let seconds = self.geared(me.entity, CreatureStat::Taunt, taunt.seconds);
         let until = self.tick + ticks(seconds);
+        let unmoved_until = self.tick + ticks(taunt.rest);
         self.learn_of(me.entity, Rearing::TAUNTS);
         for foe in foes {
             if let Some(thoughts) = self.ecs.thoughts.get_mut(foe) {
                 thoughts.provoked = Some((me.entity, until));
+                thoughts.unmoved_until = unmoved_until;
                 thoughts.known.retain(|known| known.entity != me.entity);
                 thoughts.known.push(here);
             }
@@ -177,30 +205,20 @@ impl Game {
         };
         let range = self.geared(me.entity, CreatureStat::Range, fetch.range as f32);
         let range = f64::from(range);
-        (self.ecs.drops.iter())
+        let mut near: Vec<_> = (self.ecs.drops.iter())
             .filter(|&(entity, _)| !beyond(entity))
             .filter(|(_, drop)| !drop.thrown && drop.carrier.is_none() && drop.pickup_delay == 0)
             .filter_map(|(entity, drop)| {
                 let at = drop.body.position;
                 let away = me.away_from(at);
                 let near = away <= range && place.distance(at) <= range;
-                (near && self.has_room_for(owner, &drop.stack)).then_some((away, entity))
+                near.then_some((away, entity, &drop.stack))
             })
-            .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)))
-            .map(|(_, entity)| entity)
-    }
-
-    fn has_room_for(&self, player: Entity, stack: &ItemStack) -> bool {
-        self.ecs.inventories.get(player).is_some_and(|inventory| {
-            HOTBAR
-                .chain(MAIN)
-                .any(|slot| match inventory.slots.get(slot) {
-                    None => true,
-                    Some(there) => {
-                        there.stacks_with(stack) && there.count < self.rules.max_stack(there.item)
-                    }
-                })
-        })
+            .collect();
+        near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        (near.into_iter())
+            .find(|(_, _, stack)| self.has_room_for(owner, stack))
+            .map(|(_, entity, _)| entity)
     }
 
     /// One thing at a time: it goes to it, takes it up, and gives it to its owner. What it
@@ -216,7 +234,11 @@ impl Game {
         let until = *plan.until.get_or_insert(self.tick + ticks(LONGEST));
         let late = self.tick >= until;
         if let Some(thing) = self.carried_by(me.entity) {
-            return late || self.give_to_owner(me, thing, fetch.run);
+            let gives_up = late || self.is_cut_from_owner(me, fetch.run);
+            if gives_up {
+                thoughts.let_be(thing, self.tick, self.tick + ticks(BEYOND));
+            }
+            return gives_up || self.give_to_owner(me, thing);
         }
         let thing = plan.whom.filter(|&thing| {
             (self.ecs.drops.get(thing)).is_some_and(|drop| drop.carrier.is_none())
@@ -238,10 +260,7 @@ impl Game {
         self.look_at(me.entity, Some(look_angles(at - me.body.eyes())));
         let gives_up = late || self.go_to(me, at, (reach * 0.8, fetch.run));
         if gives_up {
-            let now = self.tick;
-            thoughts.beyond.retain(|&(_, until)| now < until);
-            thoughts.beyond.truncate(REMEMBERED - 1);
-            thoughts.beyond.push((thing, now + ticks(BEYOND)));
+            thoughts.let_be(thing, self.tick, self.tick + ticks(BEYOND));
         }
         gives_up
     }
@@ -253,21 +272,30 @@ impl Game {
         matches!(travel, Travel::Partial | Travel::Blocked)
     }
 
-    fn give_to_owner(&mut self, me: &Me, thing: Entity, run: bool) -> bool {
-        let owner = self
-            .owner_of(me.entity)
-            .filter(|&owner| self.is_there(owner));
-        let place = owner
-            .and_then(|owner| self.ecs.bodies.get(owner))
-            .map(|body| body.position);
-        let Some(place) = place else {
-            return true;
-        };
-        if me.away_from(place) > GIVES {
-            return self.go_to(me, place, (GIVES * 0.8, run));
+    /// Goes to its owner with what it carries; whether they cannot be reached.
+    fn is_cut_from_owner(&mut self, me: &Me, run: bool) -> bool {
+        match self.place_of_owner(me) {
+            Some(place) if me.away_from(place) > GIVES => self.go_to(me, place, (GIVES * 0.8, run)),
+            _ => false,
         }
-        self.learn_of(me.entity, Rearing::FETCHES);
-        self.collect_drop(thing);
+    }
+
+    fn place_of_owner(&self, me: &Me) -> Option<DVec3> {
+        let owner = self.owner_of(me.entity)?;
+        let body = self.ecs.bodies.get(owner)?;
+        self.is_there(owner).then_some(body.position)
+    }
+
+    /// Whether it is over: given, or its owner is gone.
+    fn give_to_owner(&mut self, me: &Me, thing: Entity) -> bool {
+        let place = self.place_of_owner(me);
+        if place.is_some_and(|place| me.away_from(place) > GIVES) {
+            return false;
+        }
+        if place.is_some() {
+            self.learn_of(me.entity, Rearing::FETCHES);
+            self.collect_drop(thing);
+        }
         true
     }
 

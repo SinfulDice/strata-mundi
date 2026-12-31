@@ -26,6 +26,7 @@ mod shelter;
 mod sleep;
 mod whom;
 
+pub use aid::Blessing;
 pub(in crate::game) use fight::Blow;
 pub use graze::Bite;
 pub use light::Glimpses;
@@ -321,6 +322,7 @@ impl Game {
 
     /// Sets a mind aside, its creature being sent somewhere by hand, or gives it back.
     pub fn order_mob(&mut self, entity: Entity, ordered: bool) {
+        self.drop_load(entity);
         if let Some(thoughts) = self.ecs.thoughts.get_mut(entity) {
             *thoughts = Thoughts {
                 ordered,

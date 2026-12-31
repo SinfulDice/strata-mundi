@@ -18,8 +18,8 @@ Ensuite, le même aliment les soigne et leur collier montre qu'ils ont un maîtr
 ## Les rôles
 
 - **Attaquants** : le loup mord fort, le chien résiste mieux, le chat sauvage bondit sur l'ennemi puis griffe.
-- **Soigneur** : le chant du perroquet soigne son maître et ses autres compagnons blessés. Deux perroquets ne soignent pas deux fois plus.
-- **Protecteur** : la tortue géante encaisse, et cogne sa carapace pour attirer les ennemis sur elle. Trop lente pour suivre une course, elle vous rejoint au calme.
+- **Soigneur** : le chant du perroquet soigne son maître et ses autres compagnons blessés. Deux perroquets ne soignent pas deux fois plus, même à tour de rôle.
+- **Protecteur** : la tortue géante encaisse, et cogne sa carapace pour attirer les ennemis sur elle. Un ennemi attiré ne se laisse pas reprendre tout de suite, même par une autre tortue. Trop lente pour suivre une course, elle vous rejoint au calme.
 - **Utilitaires** : le furet rapporte ce qui traîne, sauf ce que vous avez jeté. La luciole éclaire votre chemin ; sa lumière n'éloigne pas les monstres.
 
 Une équipe aux rôles variés vous protège mieux que trois attaquants.

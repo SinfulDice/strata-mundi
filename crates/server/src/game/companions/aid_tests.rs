@@ -68,11 +68,11 @@ fn a_protector_draws_on_itself_who_fights_its_owner() {
     assert_eq!(struck(&[HEEL, TAUNT]), 20.0);
 }
 
-fn carried(w: &World, name: &str) -> u32 {
+pub(super) fn carried(w: &World, name: &str) -> u32 {
     w.game.inventory().slots.count(item(w, name))
 }
 
-fn put(w: &mut World, name: &str, at: [f64; 3]) {
+pub(super) fn put(w: &mut World, name: &str, at: [f64; 3]) {
     let stack = ItemStack::new(item(w, name), 3, &w.game.rules);
     w.game.spawn_drop(stack, DVec3::from(at), DVec3::ZERO);
 }
@@ -121,7 +121,7 @@ fn a_helper_leaves_things_to_an_owner_with_no_room_and_when_told_to_wait() {
 }
 
 /// Runs until the helper carries something.
-fn picks_up(w: &mut World) {
+pub(super) fn picks_up(w: &mut World) {
     let carries = |w: &World| {
         w.game
             .ecs

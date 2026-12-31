@@ -57,7 +57,9 @@ impl Game {
             Brick::Sit => self
                 .rearing(me.entity)
                 .is_some_and(|r| r.order == Order::Stay),
-            Brick::Bless(bless) => !self.in_need(me, mind, thoughts, bless).is_empty(),
+            Brick::Bless(bless) => {
+                self.may_help(me) && !self.in_need(me, mind, thoughts, bless).is_empty()
+            }
             Brick::Taunt(taunt) => !self.unprovoked(me, mind, thoughts, taunt).is_empty(),
             Brick::Fetch(fetch) => self.may_fetch(me, thoughts, fetch, goes_on),
             Brick::Strike(strike) => {
@@ -69,11 +71,13 @@ impl Game {
                 let leaps = goes_on
                     && (thoughts.acts.as_ref()).is_some_and(|doing| doing.plan.until.is_some());
                 let ready = me.body.on_ground && self.tick >= thoughts.next_blow;
+                let waits = self.is_tame(me.entity) && self.order_of(me.entity) == Order::Stay;
                 leaps
-                    || swings()
-                    || ready
-                        && (self.quarry(me, mind, thoughts, &pounce.whom))
-                            .is_some_and(|known| self.may_pounce(me, known, pounce))
+                    || !waits
+                        && (swings()
+                            || ready
+                                && (self.quarry(me, mind, thoughts, &pounce.whom))
+                                    .is_some_and(|known| self.may_pounce(me, known, pounce)))
             }
             Brick::Shoot(shot) => {
                 swings()

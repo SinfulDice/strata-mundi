@@ -16,14 +16,18 @@ const NEAR: f64 = 16.0;
 /// goes meanwhile, in blocks.
 const GIVES_UP: f32 = 5.0;
 const MOVES: f64 = 1.5;
+/// Seconds without a blow after which it gives up, however much it runs about.
+const GIVES_UP_CHASING: f32 = 20.0;
 
-/// Where one told to attack stands, and since when no blow of its landed there.
+/// Where one told to attack stands, since when, and when a blow of its last landed (or it
+/// began).
 #[derive(Debug)]
 pub(super) struct Stall {
     one: Entity,
     target: Entity,
     at: DVec3,
     since: u64,
+    landed: u64,
     seen: u64,
 }
 
@@ -231,7 +235,11 @@ impl Game {
                 && self.is_there(target)
                 && !self.holds_back(one, target, (false, true))
                 && !self.is_stalled(one, target);
-            if let Some(rearing) = self.rearing_mut(one).filter(|_| !goes_on) {
+            if goes_on {
+                continue;
+            }
+            self.companions.stalled.retain(|stall| stall.one != one);
+            if let Some(rearing) = self.rearing_mut(one) {
                 rearing.target = None;
             }
         }
@@ -244,10 +252,6 @@ impl Game {
             return true;
         };
         let now = self.tick;
-        let hit = (self.ecs.thoughts.get(target))
-            .and_then(|thoughts| thoughts.offence)
-            .filter(|offence| offence.by == one)
-            .map_or(0, |offence| offence.tick);
         let stalled = &mut self.companions.stalled;
         // Those that stopped attacking are no longer looked at.
         stalled.retain(|stall| now.saturating_sub(stall.seen) <= 2 * WATCH);
@@ -259,15 +263,25 @@ impl Game {
                 target,
                 at,
                 since: now,
+                landed: now,
                 seen: now,
             });
             return false;
         };
         stall.seen = now;
-        if stall.at.distance(at) > MOVES || hit > stall.since {
+        if stall.at.distance(at) > MOVES || stall.landed > stall.since {
             (stall.at, stall.since) = (at, now);
         }
-        now - stall.since > ticks(GIVES_UP)
+        now - stall.since > ticks(GIVES_UP) || now - stall.landed > ticks(GIVES_UP_CHASING)
+    }
+
+    /// A blow of `one` landed on `target`.
+    pub(in crate::game) fn note_landed(&mut self, one: Entity, target: Entity) {
+        let now = self.tick;
+        let mut stalled = self.companions.stalled.iter_mut();
+        if let Some(stall) = stalled.find(|stall| stall.one == one && stall.target == target) {
+            stall.landed = now;
+        }
     }
 
     pub(super) fn carries_whistle(&self) -> bool {

@@ -706,20 +706,38 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 | Furet | utilitaire | 8 | 5,8 | rapporte ce qui traîne à 12 blocs | œuf, poulet, lapin (2 à 4) |
 | Luciole géante | utilitaire | 8 | vol 5,5 | éclaire (13, une torche : 14) | fleurs (2 à 5) |
 
-**Équipe de trois** (`cargo run --release -p strata-server --example team 48`, mêmes mondes, joueur avec épée de fer sans armure, moyennes ; environ deux minutes avec les 24 mondes par défaut) :
+**Équipement de familier** (D223). Même effet non cumulable : par sorte, la pièce la plus forte, puis l'amélioration la plus forte.
 
-| Équipe | Joueur | Nuits survécues | Vie perdue | Tués par le joueur |
-|---|---|---|---|---|
-| seul | se défend | 12/48 | 37 | 2,2 |
-| un attaquant | se défend | 36/48 | 31 | 3,8 |
-| trois attaquants | se défend | 46/48 | 23 | 4,0 |
-| soigneur, protecteur | se défend | 29/48 | 29 | 2,1 |
-| **attaquant, soigneur, protecteur** | se défend | 44/48 | 14 | 2,8 |
-| seul | immobile | 4/48 | 23 | 0 |
-| trois attaquants | immobile | 10/48 | 22 | 0 |
-| attaquant, soigneur, protecteur | immobile | 30/48 | 20 | 0 |
+| Pièce | Effet | Emplacements | Coût |
+|---|---|---|---|
+| Armure en cuir / fer / or / diamant | protection 6 / 10 / 12 / 16 | 1 / 1 / 2 / 2 | 5 cuirs, ou 6 du matériau, 1 cuir, 1 charbon |
+| Collier de cuir / d'or | vie +4 / +6 | 1 / 2 | 3 cuirs, 1 fer / 3 ors, 1 cuir |
+| Harnais / renforcé | vitesse +10 % / +15 % | 1 / 2 | 4 cuirs, 1 corde / 6 cuirs, 1 corde, 3 fers |
 
-Avec une armure de fer (24 mondes) : 20, 23 et 23 nuits sur 24, vie perdue 28, 13 et 10 (seul, trois attaquants, équipe variée). D'une fois à l'autre, un même réglage varie de quelques nuits. Coût d'un tick en marchant : 33 µs seul, 50 à trois, 72 à huit.
+| Amélioration (niveaux) | Se pose sur | Effet |
+|---|---|---|
+| Doublure (3) | armure | protection +1 / +2 / +3 |
+| Vigueur (3) | armure, collier | vie +10 / +20 / +30 % |
+| Grelot doux (3) | collier | durée du soin +15 / +30 / +45 % |
+| Grosse cloche (3) | collier | durée de la provocation +15 / +30 / +45 % |
+| Crocs et griffes (3) | harnais | dégâts +10 / +20 / +30 % |
+| Flair (2) | harnais | distance pour rapporter +25 / +50 % |
+| Verre poli (2) | harnais | lumière +1 / +2, 15 au plus |
+
+**Équipe de trois** (`cargo run --release -p strata-server --example team 24 0 <équipement> <danger>`, 24 mondes, les mêmes pour tous, joueur avec épée de fer sans armure, moyennes). Mesuré après D225. « Diamant » : les meilleures pièces et améliorations.
+
+| Équipe | Joueur | Danger 100 %, nues | Fer | Diamant | Danger 200 %, nues | Diamant |
+|---|---|---|---|---|---|---|
+| seul | se défend | 5 (39) | 10 (38) | 5 (37) | 3 (44) | 6 (35) |
+| un attaquant | se défend | 19 (30) | 19 (30) | 21 (32) | 15 (38) | 16 (33) |
+| trois attaquants | se défend | 23 (25) | 23 (25) | 21 (23) | 20 (31) | 22 (29) |
+| soigneur, protecteur | se défend | 15 (32) | 16 (23) | 17 (20) | 6 (41) | 17 (23) |
+| **attaquant, soigneur, protecteur** | se défend | 23 (19) | 22 (16) | 22 (16) | 22 (19) | 21 (20) |
+| seul | immobile | 0 (25) | 1 (24) | 1 (24) | 2 (23) | 1 (24) |
+| trois attaquants | immobile | 8 (21) | 4 (23) | 5 (22) | 4 (24) | 4 (24) |
+| attaquant, soigneur, protecteur | immobile | 16 (20) | 16 (20) | 19 (23) | 10 (28) | 13 (32) |
+
+Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend pas de l'équipement et varie de 5 à 10 : **un écart de 5 nuits ne prouve rien**. Un seul gain est net : soigneur et protecteur en danger double (6 à 17 nuits, et la tortue n'est plus battue). Pour les attaquants, aucun gain mesurable : l'équipe survit déjà presque toujours. Le joueur immobile n'est jamais invincible. Coût d'un tick en marchant : 31 à 38 µs seul, 49 à 56 à trois, 70 à 72 à huit, avec ou sans équipement.
 
 **Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le camp a quatre torches, un coffre et un établi, sans mur ; la maison est ce camp dans une boîte de planches fermée. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190. Tout est remesuré après D210. Les lignes sur 192 rejouent quatre fois les 48 mondes : d'une fois à l'autre, les mêmes réglages donnent de 13 à 21 nuits sur 48 sans armure.
 

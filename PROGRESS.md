@@ -48,7 +48,7 @@
     - Revue de J6a : les 10 points sont corrigés (D199).
     - Revue de J6b : les 7 points sont corrigés (D205).
     - Revue de J6c : les 11 points sont corrigés (D206, D207, D209).
-- [ ] J7 — Familiers combattants
+- [x] J7 — Familiers combattants
   - [x] J7a — Socle : rôles décrits en pack, ordres (suivre, attendre, attaquer ma cible, défendre, en retrait), roue d'ordres clavier et manette, limite d'actifs, rangement (sifflet ou niche), compagnon perdu, mort du compagnon ; loup et chien
   - [x] J7b — Espèces : chat sauvage (attaquant), perroquet (soigneur), tortue géante (protecteur), furet et luciole géante (utilitaires)
     - [x] Clic sur le museau
@@ -60,7 +60,7 @@
     - [x] Équipe de trois mesurée, coût par tick, valeurs réglées
     - [x] Explications, décisions, wiki, captures
   - [x] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
-  - [ ] J7d — Corrections des revues de J7
+  - [x] J7d — Corrections des revues de J7
     - Revue de J7a (lignes de 9b0ecef) :
       - [x] 1. (bloquant) Laisse dupliquée quand un familier attaché est rangé ou battu, et harnais par le même chemin (`companions/away.rs`)
       - [x] 2. « Attaquer » ne finit pas sur une cible visible mais inaccessible (`companions/orders.rs`)
@@ -71,20 +71,20 @@
       - [x] 7. Limite de familiers absente de l'écran de création (`client/src/screens/creation/mod.rs`)
       - [x] 8. Liste des familiers coupée à 16 (`companions/view.rs`)
       - [x] 9. Fichiers de plus de 400 lignes : `client/src/gameplay.rs`, `core/src/mind/brick.rs`, `client/src/session/mod.rs`
-    - Revue de J7b (lignes de cadf759), à confirmer point par point, un test par point, après J7c :
-      - [ ] 1. (important) Plusieurs perroquets se relaient, soin presque continu : repos par cible et par effet, partagé par tous les soigneurs ; test à 1 puis 3 perroquets sur 30 s ; wiki et `familiers.md` (`minds/aid.rs`, `parrot.ron`)
-      - [ ] 2. (important) Un perroquet assis ou petit soigne son maître hors limite : refuser `Bless` à un familier non actif ; tests assis et petit (`minds/whom.rs`)
-      - [ ] 3. (important) Trois tortues provoquent sans interruption : délai d'insensibilité par ennemi, quel que soit le provocateur (`minds/aid.rs`, `giant_tortoise.ron`)
-      - [ ] 4. (important) Le furet reprend sans fin un objet qu'il ne peut livrer (maître perché) : l'ajouter à `beyond` (`minds/aid.rs`)
-      - [ ] 5. (important) Un chat à qui on a dit d'attendre bondit : pas de `Pounce` sous `Stay` (`wildcat.ron`, `companions/foes.rs`)
-      - [ ] 6. Tortue jugée bloquée à tort à côté d'un loup : noter dans `land_blow` le tick du dernier coup du familier (`companions/orders.rs`)
-      - [ ] 7. Une cible qui va et vient derrière une vitre entretient l'ordre : durée maximale sans coup porté (`companions/orders.rs`)
-      - [ ] 8. `truncate` jette l'entrée la plus récente de `beyond` : retirer la plus ancienne (`minds/aid.rs`)
-      - [ ] 9. « 3 (normal) » en dur dans `ui-new-world-companion-limit` : valeur du pack en variable (3 langues)
-      - [ ] 10. `has_room_for` ignore les sacs, que `pick_up_stack` remplit d'abord (`minds/aid.rs`)
-      - [ ] 11. `order_mob` efface les pensées sans `drop_load` (`minds/mod.rs`)
-      - [ ] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
-      - [ ] Mesure `--example team` refaite après les points 1 à 3
+    - Revue de J7b (lignes de cadf759), les douze points confirmés, un test par point (D225) :
+      - [x] 1. (important) Plusieurs perroquets se relaient, soin presque continu : repos par cible et par effet, partagé par tous les soigneurs ; test à 1 puis 3 perroquets sur 30 s ; wiki et `familiers.md` (`minds/aid.rs`, `parrot.ron`)
+      - [x] 2. (important) Un perroquet assis ou petit soigne son maître hors limite : refuser `Bless` à un familier non actif ; tests assis et petit (`minds/whom.rs`)
+      - [x] 3. (important) Trois tortues provoquent sans interruption : délai d'insensibilité par ennemi, quel que soit le provocateur (`minds/aid.rs`, `giant_tortoise.ron`)
+      - [x] 4. (important) Le furet reprend sans fin un objet qu'il ne peut livrer (maître perché) : l'ajouter à `beyond` (`minds/aid.rs`)
+      - [x] 5. (important) Un chat à qui on a dit d'attendre bondit : pas de `Pounce` sous `Stay` (`wildcat.ron`, `companions/foes.rs`)
+      - [x] 6. Tortue jugée bloquée à tort à côté d'un loup : noter dans `land_blow` le tick du dernier coup du familier (`companions/orders.rs`)
+      - [x] 7. Une cible qui va et vient derrière une vitre entretient l'ordre : durée maximale sans coup porté (`companions/orders.rs`)
+      - [x] 8. `truncate` jette l'entrée la plus récente de `beyond` : retirer la plus ancienne (`minds/aid.rs`)
+      - [x] 9. « 3 (normal) » en dur dans `ui-new-world-companion-limit` : valeur du pack en variable (3 langues)
+      - [x] 10. `has_room_for` ignore les sacs, que `pick_up_stack` remplit d'abord (`minds/aid.rs`)
+      - [x] 11. `order_mob` efface les pensées sans `drop_load` (`minds/mod.rs`)
+      - [x] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
+      - [x] Mesure `--example team` refaite après les points 1 à 3
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
@@ -138,7 +138,9 @@ Aucun.
 - **Laisse, montures, cheval (J6c, D206 à D209)** : modes d'emploi dans `docs/explications/{elevage,montures}.md`. Laisse dans `game/mobs/leash.rs`, monter et descendre dans `game/mounts.rs`, harnais et charge dans `game/mobs/tack.rs`, robes et dons dans `game/mobs/strain.rs`. Toute fin de chevauchée passe par `leave_mount`, toute disparition d'une créature par `remove_mob`. Captures : `--scene horses`, `--scene riding --pose riding`, `--slots-menu mount --lay …`. Pour la v0.8 et la v0.9 : `mount` ne connaît que la marche et la nage, le vol reste à ajouter dans `step_ride`. **`mount` exige `mob`** : pour un véhicule mécanique (v0.8), séparer d'abord la conduite de la créature (D207). Un poulain ne porte pas de harnais.
 - **Familiers (J7a, D211 à D215)** : mode d'emploi dans `docs/explications/familiers.md`. Serveur dans `game/companions/`, aides dans `game/minds/aid.rs`, roue dans `client/src/screens/orders.rs`. Captures : `--scene companions`, avec `--slots-menu companions` ou `orders`.
 - **Espèces de familiers (J7b, D216 à D222)** : cinq de plus, testées avec leur vrai esprit dans `companions/species_tests.rs`. Briques nouvelles : `Pounce`, `Comrade`, `aloft` ; `noticed` dans l'espèce. Captures : `--scene companion_species` et `firefly_night --time 18000`. Équipes : `--example team [mondes] [armure]` ; coût par tick compris. Reporté : repérer les pièges, avec les pièges.
-- **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 30 nuits sur 48 avec loup, perroquet et tortue) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
+- **À trancher par l'utilisateur (J7c)** : l'équipement aide nettement soigneur et protecteur, sans gain mesurable pour les attaquants (`docs/regles/equilibrage.md`) ; le harnais ne se voit pas ; noms des pièces et améliorations à relire.
+- **Entraide (J7d)** : une aide qu'une créature donne à d'autres doit fixer `rest` (`Bless`, `Taunt`), sinon plusieurs se relaient.
+- **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 16 nuits sur 24 avec loup, perroquet et tortue, remesuré en J7d) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
 - **Équipement de familier (J7c, D223, D224)** : pièces dans `harnesses/`, places dans `companion.wears`, effets réunis dans `core/src/companion_gear.rs` (`GearBonus`), appliqués par `refit` (`game/mobs/gear.rs`). Pour J8 : un nouveau boss ou une nouvelle créature n'a rien à faire ; toute valeur d'une créature qu'une pièce peut améliorer passe par `Game::geared`. Captures : `--scene companion_gear`, `--slots-menu mount --lay strata:iron_companion_armor,…`. Mesure : `--example team [mondes] [armure] [équipement 0 à 2]`.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil. Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).

@@ -1,7 +1,8 @@
 //! What companions bring to a player who defends themselves all night, and what they cost
 //! (`docs/regles/equilibrage.md`): `cargo run --release -p strata-server --example team
-//! [worlds] [armour] [gear]`. Every team plays the same worlds; `armour` at 1 gives iron
-//! plates; `gear` dresses the companions, in iron at 1, in diamond at 2.
+//! [worlds] [armour] [gear] [danger]`. Every team plays the same worlds; `armour` at 1 gives iron
+//! plates; `gear` dresses the companions, in iron at 1, in diamond at 2;
+//! `danger`: the world option, in percent.
 //! As for `nights`, this compares teams, it does not tell how the game feels.
 
 use std::path::Path;
@@ -103,6 +104,7 @@ fn main() {
         .filter_map(|text| text.parse().ok())
         .collect();
     let worlds = args.first().copied().unwrap_or(24);
+    let danger = args.get(3).map_or(100, |&danger| danger as u16);
     let gear = match args.get(2) {
         Some(1) => Gear::Iron,
         Some(2) => Gear::Diamond,
@@ -118,7 +120,7 @@ fn main() {
                 armour: args.get(1) == Some(&1),
                 fights,
                 lodging: Lodging::Wild,
-                danger: 100,
+                danger,
                 team,
             };
             if fights || team.len() == 3 || team.is_empty() {

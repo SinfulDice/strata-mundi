@@ -101,6 +101,7 @@ impl Game {
             searches: Default::default(),
             noises: Default::default(),
             glimpses: Default::default(),
+            blessings: Vec::new(),
             companions: Default::default(),
         };
         game.fresh_vitals();

@@ -7,7 +7,7 @@ use crate::survival::EffectGrant;
 use serde::Deserialize;
 
 /// Gives an effect to all those near who need it, then waits for the `pause` of its behaviour.
-/// Effects never add up: two of these give no more than the stronger.
+/// Effects never add up, nor do those who give them take turns: see `rest`.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Bless {
@@ -21,6 +21,9 @@ pub struct Bless {
     /// Only to those with less than this share of their health.
     #[serde(default = "one")]
     pub below: f32,
+    /// From one gift to the next of this effect to the same one, whoever gives it.
+    #[serde(default)]
+    pub rest: f32,
 }
 
 /// Those it is about, within `within`, go for it and nobody else for a while.
@@ -30,6 +33,9 @@ pub struct Taunt {
     pub whom: Vec<Who>,
     pub within: f64,
     pub seconds: f32,
+    /// From one provocation of someone to the next, whoever provokes them.
+    #[serde(default)]
+    pub rest: f32,
 }
 
 /// Brings its owner what lies around, but for what they threw themselves.
@@ -64,12 +70,15 @@ impl Bless {
             && (0.0..=MAX_SECONDS).contains(&self.seconds)
             && (0.0..=100.0).contains(&self.strength)
             && (0.0..=1.0).contains(&self.below)
+            && (0.0..=MAX_SECONDS).contains(&self.rest)
     }
 }
 
 impl Taunt {
     pub(super) fn is_right(&self) -> bool {
-        is_near(self.within) && (0.5..=60.0).contains(&self.seconds)
+        is_near(self.within)
+            && (0.5..=60.0).contains(&self.seconds)
+            && (0.0..=MAX_SECONDS).contains(&self.rest)
     }
 }
 
