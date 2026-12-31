@@ -1,0 +1,14 @@
+// A grunt under a shell.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-tortoise-hurt",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.4,
+    range: 20.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (200, 260), q: 5.0, sweep: 0.6)), envelope: (attack: 0.01, hold: (0.08, 0.12), decay: (0.14, 0.2)), gain: 1.0),
+        Noise(color: Brown, filter: BandPass((hz: (520, 640), q: 3.0, sweep: 0.7)), envelope: (attack: 0.01, hold: (0.02, 0.04), decay: (0.06, 0.1)), gain: 0.6),
+    ],
+)

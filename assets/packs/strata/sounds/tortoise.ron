@@ -1,0 +1,14 @@
+// A long, hoarse breath.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-tortoise",
+    volume: 0.35,
+    pitch: (0.9, 1.1),
+    variants: 1,
+    duration: 0.9,
+    range: 16.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (260, 340), q: 3.0, sweep: 0.7)), envelope: (attack: 0.12, hold: (0.2, 0.3), decay: (0.3, 0.4)), gain: 1.0, wobble: Some((rate: 14.0, depth: 0.5))),
+        Noise(color: White, filter: BandPass((hz: (1100, 1400), q: 1.5, sweep: 0.7)), envelope: (attack: 0.1, hold: (0.15, 0.25), decay: (0.25, 0.3)), gain: 0.25),
+    ],
+)

@@ -54,7 +54,7 @@
     - [x] Clic sur le museau
     - [x] Chat sauvage
     - [x] Perroquet
-    - [ ] Tortue géante
+    - [x] Tortue géante
     - [ ] Furet
     - [ ] Luciole géante
     - [ ] Équipe de trois mesurée, coût par tick, valeurs réglées

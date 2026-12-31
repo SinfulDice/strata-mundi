@@ -8,6 +8,7 @@ entity-strata-wolf = Loup
 entity-strata-dog = Chien
 entity-strata-wildcat = Chat sauvage
 entity-strata-parrot = Perroquet
+entity-strata-giant_tortoise = Tortue géante
 entity-strata-horse = Cheval
 entity-strata-trout = Truite
 entity-strata-sardine = Sardine

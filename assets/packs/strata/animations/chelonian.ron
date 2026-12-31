@@ -1,0 +1,52 @@
+// A tortoise: heavy steps, one leg after another. Seated, struck or asleep, it draws its head
+// and legs under its shell.
+Animation(
+    walk_speed: 0.8,
+    run_speed: 2.4,
+    look: [(role: "head", max_pitch: 35, max_yaw: 50)],
+    idle: (length: 6.0, tracks: [
+        (role: "head", channel: Z, amplitude: 0.5),
+        (role: "neck", channel: Pitch, amplitude: 4),
+        (role: "tail", channel: Yaw, amplitude: 8, frequency: 2, fine: true),
+    ]),
+    walk: (length: 0.8, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 24),
+        (role: "root", channel: Roll, amplitude: 2.5),
+        (role: "neck", channel: Pitch, amplitude: 4, frequency: 2),
+    ]),
+    run: (length: 1.1, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 36),
+        (role: "root", channel: Roll, amplitude: 4),
+        (role: "neck", channel: Pitch, amplitude: 6, frequency: 2),
+    ]),
+    air: (length: 1.0, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 20),
+    ]),
+    rest: (length: 6.0, tracks: [
+        (role: "root", channel: Y, center: -3.5),
+        (role: "leg", channel: Y, center: 3.4),
+        (role: "neck", channel: Z, center: 1.5),
+        (role: "head", channel: Z, center: 1, amplitude: 0.4),
+    ]),
+    lie: (length: 8.0, tracks: [
+        (role: "root", channel: Y, center: -3.5),
+        (role: "leg", channel: Y, center: 3.4),
+        (role: "neck", channel: Z, center: 3),
+        (role: "head", channel: Z, center: 4.5, amplitude: 0.3),
+    ]),
+    attack: (length: 0.6, tracks: [
+        (role: "neck", channel: Pitch, center: 14),
+        (role: "head", channel: Z, center: -3),
+    ]),
+    hurt: (length: 0.5, tracks: [
+        (role: "neck", channel: Z, center: 3),
+        (role: "head", channel: Z, center: 4),
+        (role: "root", channel: Y, center: -1.5),
+    ]),
+    death: (length: 1.2, tracks: [
+        (role: "root", channel: Y, center: -3.5),
+        (role: "leg", channel: Y, center: 3.4),
+        (role: "neck", channel: Z, center: 3),
+        (role: "head", channel: Z, center: 4.5),
+    ]),
+)

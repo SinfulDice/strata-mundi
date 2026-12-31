@@ -6,6 +6,8 @@ use crate::game::mind_tests::{doing, minded};
 use crate::game::mob_tests::{body, spawn};
 use crate::game::mobs::raise_tests::{give, tend};
 use crate::game::tests::{World, wait};
+use crate::game::vitals_tests::place_body;
+use glam::DVec3;
 
 /// One of this species with an owner, beside them.
 fn tamed(w: &mut World, name: &str, at: [f64; 3]) -> Entity {
@@ -136,4 +138,56 @@ fn a_parrot_sings_its_owner_and_their_other_companions_better() {
     assert!(health(&w, dog) >= 8.0, "{}", health(&w, dog));
     assert!(health(&w, stray) <= 5.0, "{}", health(&w, stray));
     assert!(w.game.is_tame(parrot));
+}
+
+#[test]
+fn a_giant_tortoise_is_won_with_many_plants() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    let taken = [0; 6].map(|_| meals(&mut w, "strata:giant_tortoise", "strata:tall_grass"));
+    assert!(
+        taken.iter().all(|meals| (4..=8).contains(meals)),
+        "{taken:?}"
+    );
+}
+
+#[test]
+fn a_giant_tortoise_draws_the_blows_meant_for_its_owner() {
+    let mut w = camp();
+    let tortoise = tamed(&mut w, "strata:giant_tortoise", [8.5, 64.0, 6.0]);
+    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 12.5]);
+    w.game.settled_from = 0;
+    let player = w.game.player;
+    w.game.offend(zombie, player);
+    wait(&mut w, 240);
+    assert!(health(&w, player) >= 17.0, "{}", health(&w, player));
+    let left = health(&w, tortoise);
+    assert!((20.0..60.0).contains(&left), "{left}");
+}
+
+#[test]
+fn a_giant_tortoise_follows_and_is_not_left_behind() {
+    let mut w = camp();
+    let tortoise = tamed(&mut w, "strata:giant_tortoise", [8.5, 64.0, 7.0]);
+    let apart = |w: &World| {
+        let mut mobs = w.game.ecs.mobs.iter().filter(|(_, mob)| mob.rearing.tame);
+        let one = mobs.next().map(|(entity, _)| entity)?;
+        assert!(mobs.next().is_none(), "never twice");
+        Some((body(w, one).position - body(w, w.game.player).position).length())
+    };
+    let stand = |w: &mut World, z: f64| {
+        place_body(w, DVec3::new(8.5, 64.0, z));
+        w.game.ecs.bodies.get_mut(w.game.player).unwrap().on_ground = true;
+    };
+    stand(&mut w, 16.5);
+    wait(&mut w, 100);
+    assert!(apart(&w).unwrap() < 6.0, "it walks: {:?}", apart(&w));
+    assert!(w.game.ecs.bodies.get(tortoise).is_some());
+    // Its owner runs on, for longer than it can keep up.
+    for step in 0..60 {
+        stand(&mut w, 16.5 - f64::from(step) * 0.5);
+        wait(&mut w, 2);
+    }
+    assert!(apart(&w).is_none_or(|away| away > 10.0));
+    wait(&mut w, 400);
+    assert!(apart(&w).is_some_and(|away| away < 8.0), "{:?}", apart(&w));
 }

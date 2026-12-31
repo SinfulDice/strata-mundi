@@ -1,0 +1,14 @@
+// One or two, where it is warm and dry.
+CreatureSpawn(
+    creature: "strata:giant_tortoise",
+    category: "strata:animals",
+    weight: 3,
+    biomes: ["strata:savanna", "strata:desert", "strata:badlands"],
+    on: ["strata:grass_block", "strata:sand", "strata:red_sand"],
+    light: (9, 15),
+    hours: Day,
+    group: (1, 2),
+    spread: 6,
+    young: 0.1,
+    distance: (24, 80),
+)
