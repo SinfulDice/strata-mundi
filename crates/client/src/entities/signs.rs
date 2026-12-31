@@ -7,18 +7,21 @@ use crate::particles::ParticleSystem;
 use glam::DVec3;
 use strata_core::content::{Content, EntityTypeId, Sign};
 use strata_core::rng::Rng;
+use strata_core::survival::engine;
 use strata_protocol::{EntityAction, NetEntity};
 
 /// Seconds between two murmurs of a creature.
 const QUIET: (f32, f32) = (12.0, 45.0);
 /// Signs waiting for a frame to be shown, at most.
 const MAX_WAITING: usize = 64;
+/// Puffs of an explosion per block of its reach.
+const SMOKE: f64 = 9.0;
 
 /// One to show, on a body of this width and height.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Shown {
-    pub kind: EntityTypeId,
-    pub action: EntityAction,
+    /// Whose and what; nobody's for an explosion.
+    pub of: Option<(EntityTypeId, EntityAction)>,
     pub feet: DVec3,
     pub size: (f64, f64),
 }
@@ -56,12 +59,22 @@ impl ClientEntities {
             && self.signs.len() < MAX_WAITING
         {
             let shown = Shown {
-                kind: entity.kind,
-                action,
+                of: Some((entity.kind, action)),
                 feet: entity.pose().position,
                 size: (scale, scale),
             };
             self.signs.push(shown);
+        }
+    }
+
+    /// Something blew up at `at`, felt `reach` blocks around.
+    pub fn explode(&mut self, at: DVec3, reach: f64) {
+        if at.is_finite() && reach.is_finite() && self.signs.len() < MAX_WAITING {
+            self.signs.push(Shown {
+                of: None,
+                feet: at - DVec3::Y * reach * 0.4,
+                size: (reach, reach * 0.6),
+            });
         }
     }
 
@@ -70,13 +83,25 @@ impl ClientEntities {
         let signs = std::mem::take(&mut self.signs);
         (signs.into_iter())
             .filter_map(|shown| {
-                let species = content.entities.get(shown.kind)?;
-                let sign = *species.signs.get(&shown.action)?;
+                let Some((kind, action)) = shown.of else {
+                    return Some((blast_sign(content, shown.size.0), shown));
+                };
+                let species = content.entities.get(kind)?;
+                let sign = *species.signs.get(&action)?;
                 let (width, height) = shown.size;
                 let size = (species.size.width * width, species.size.height * height);
                 Some((sign, Shown { size, ..shown }))
             })
             .collect()
+    }
+}
+
+/// The larger, the more smoke.
+fn blast_sign(content: &Content, reach: f64) -> Sign {
+    Sign {
+        sound: content.sounds.registry.key(&engine("explosion")),
+        particle: content.particles.key(&engine("blast_smoke")),
+        count: (reach * SMOKE) as u16,
     }
 }
 

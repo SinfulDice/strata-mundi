@@ -63,3 +63,7 @@ subtitle-flop = Fish flops
 subtitle-spider-skitter = Feet skitter
 subtitle-spider-hiss = Spider rears up
 subtitle-spider-hurt = Spider hurts
+subtitle-puffball-swell = Mushroom swells
+subtitle-puffball-sigh = Air leaks out
+subtitle-puffball-hurt = Mushroom bounces
+subtitle-explosion = Explosion

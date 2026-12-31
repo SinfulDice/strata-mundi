@@ -1,0 +1,4 @@
+// Killed before it burst. Provisional, until the monsters are balanced together.
+LootTable(pools: [
+    Pool(entries: [Item(item: "strata:brown_mushroom", count: (0, 2))]),
+])

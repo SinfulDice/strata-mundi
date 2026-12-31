@@ -39,3 +39,4 @@ tending-leads-line = Leads: { $species }
 tending-tames-line = Tames: { $species }
 tending-harness-line = Worn by: { $species }
 entity-strata-spider = Spider
+entity-strata-puffball = Walking Puffball

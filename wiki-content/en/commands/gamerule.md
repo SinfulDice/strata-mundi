@@ -20,6 +20,7 @@ Yes/no rules take `true` or `false` (`on` and `off` work too). `on_death` takes 
 - `/gamerule creature_spawning false`: no creature appears by itself any more.
 - `/gamerule creatures_change_blocks false`: animals graze without harming the grass.
 - `/gamerule monsters_break_doors never`: zombies never break doors (`hard`: when `wild_danger` is above 100; `always`: always).
+- `/gamerule explosions_break_blocks false`: explosions hurt but break nothing. Those of creatures also need `creatures_change_blocks`.
 - `/gamerule companion_limit 5`: five companions at once (0 to 8, or `default`).
 - `/gamerule companion_death die`: a beaten companion dies (`rest`: it rests).
 - `/gamerule discover_recipes false`: every recipe is known.

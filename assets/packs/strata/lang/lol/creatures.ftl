@@ -39,3 +39,4 @@ tending-leads-line = WALKZ: { $species }
 tending-tames-line = MAEKZ FRENZ WIF: { $species }
 tending-harness-line = GOEZ ON: { $species }
 entity-strata-spider = SKITTR BUG
+entity-strata-puffball = POOFY SHROOM

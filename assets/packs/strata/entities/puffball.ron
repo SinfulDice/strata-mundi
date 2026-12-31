@@ -1,0 +1,34 @@
+// Slow and light, full of spores. Near its prey it takes root and swells until it bursts;
+// others of its kind nearby burst in their turn. Water and distance let the air out.
+Entity(
+    rig: "strata:puffball",
+    mind: "strata:puffball",
+    loot: Some("strata:puffball"),
+    size: (0.7, 0.75),
+    signs: {
+        Murmur: (sound: Some("strata:puffball_sigh"), particle: Some("strata:spore"), count: 2),
+        Swell: (sound: Some("strata:puffball_swell"), particle: Some("strata:spore"), count: 6),
+        Burst: (particle: Some("strata:spore"), count: 40),
+        Hurt: (sound: Some("strata:puffball_hurt"), particle: Some("strata:spore"), count: 4),
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
+        Die: (sound: Some("strata:puffball_sigh"), particle: Some("strata:spore"), count: 12),
+    },
+    mob: Some(Mob(
+        health: 14,
+        eyes: 0.45,
+        walk: 1.5,
+        run: 2.6,
+        swim: 1.6,
+        gravity: 0.6,
+        fall_damage: 0,
+        jump: 1.1,
+        xp: (5, 5),
+        hostile: true,
+        path: (water: 24, danger: 6),
+        bursts: Some((
+            fuse: 2,
+            swells: 0.6,
+            blast: (power: 2.9, reach: 5, damage: 16, push: 1.6),
+        )),
+    )),
+)

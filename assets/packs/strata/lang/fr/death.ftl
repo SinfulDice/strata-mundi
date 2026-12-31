@@ -53,3 +53,7 @@ death-strata-freezing-3 = Vous avez pris froid. Définitivement.
 death-strata-overheating-1 = Vous avez eu un coup de chaud. Le dernier.
 death-strata-overheating-2 = Vous avez cuit à l'étouffée.
 death-strata-overheating-3 = Vous avez trop aimé le soleil.
+damage-strata-explosion = Explosion
+death-strata-explosion-1 = Vous étiez aux premières loges.
+death-strata-explosion-2 = Vous avez voulu voir jusqu'où ça gonflait. Loin.
+death-strata-explosion-3 = Vous avez éclaté. L'air sort si vite quand on s'éloigne… ou qu'on arrose.

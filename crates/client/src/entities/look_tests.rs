@@ -87,7 +87,7 @@ fn deeds_are_shown_once_and_a_quiet_creature_is_heard_now_and_then() {
     assert!(
         heard
             .iter()
-            .all(|(_, shown)| shown.action == EntityAction::Murmur)
+            .all(|(_, shown)| (shown.of).is_some_and(|(_, action)| action == EntityAction::Murmur))
     );
 }
 

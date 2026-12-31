@@ -271,6 +271,11 @@ pub enum ServerMessage {
         id: NetEntity,
         action: EntityAction,
     },
+    /// Something blew up there, felt this far around.
+    Exploded {
+        at: [f64; 3],
+        reach: f32,
+    },
     /// Whether the minds and ways of creatures are told from now on.
     WatchingCreatures(bool),
     /// Debugging (`WatchCreatures`): what a creature does, when it changes; `None` once it

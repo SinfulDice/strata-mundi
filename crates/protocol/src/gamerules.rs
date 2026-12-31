@@ -53,7 +53,7 @@ pub const FLAG_VALUES: [&str; 2] = ["true", "false"];
 
 /// Options saved with the world but without effect yet (`away_death`, the
 /// discovery of spells and creatures) are left out until their content exists.
-pub const GAME_RULES: [RuleSpec; 29] = [
+pub const GAME_RULES: [RuleSpec; 30] = [
     flag("hunger"),
     flag("thirst"),
     flag("stamina"),
@@ -112,6 +112,7 @@ pub const GAME_RULES: [RuleSpec; 29] = [
     },
     flag("creatures_change_blocks"),
     choice("monsters_break_doors", &["hard", "never", "always"]),
+    flag("explosions_break_blocks"),
     RuleSpec {
         name: "companion_limit",
         kind: RuleKind::Number {

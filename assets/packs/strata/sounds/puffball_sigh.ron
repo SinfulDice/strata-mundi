@@ -1,0 +1,13 @@
+// The air goes out.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-puffball-sigh",
+    volume: 0.4,
+    pitch: (0.9, 1.15),
+    variants: 3,
+    duration: 0.9,
+    range: 14.0,
+    layers: [
+        Noise(color: Pink, filter: BandPass((hz: (1100, 1500), q: 1.5, sweep: 0.4)), envelope: (attack: 0.03, hold: (0.15, 0.25), decay: (0.4, 0.5)), gain: 0.7, wobble: Some((rate: 12.0, depth: 0.4))),
+    ],
+)

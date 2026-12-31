@@ -1,0 +1,39 @@
+// It waddles, and breathes even at rest.
+Animation(
+    walk_speed: 0.7,
+    run_speed: 2.4,
+    idle: (length: 2.6, tracks: [
+        (role: "body", channel: Y, amplitude: 0.3),
+        (role: "vent", channel: Y, amplitude: 0.35, frequency: 2, fine: true),
+    ]),
+    walk: (length: 0.8, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 28),
+        (role: "body", channel: Roll, amplitude: 7),
+        (role: "root", channel: Y, amplitude: 0.4, wave: Bounce),
+    ]),
+    run: (length: 1.3, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 42),
+        (role: "body", channel: Roll, amplitude: 13),
+        (role: "root", channel: Y, amplitude: 1.2, wave: Bounce),
+    ]),
+    air: (length: 0.7, tracks: [
+        (role: "leg", channel: Pitch, amplitude: 20),
+        (role: "root", channel: Roll, amplitude: 8),
+    ]),
+    rest: (length: 4.0, tracks: [
+        (role: "root", channel: Y, center: -1.5),
+        (role: "body", channel: Y, amplitude: 0.3),
+    ]),
+    attack: (length: 0.5, tracks: [
+        (role: "body", channel: Pitch, center: 14),
+        (role: "vent", channel: Y, center: 1),
+    ]),
+    hurt: (length: 0.4, tracks: [
+        (role: "root", channel: Roll, amplitude: 14),
+    ]),
+    // Flat: the air is gone.
+    death: (length: 0.9, tracks: [
+        (role: "body", channel: Y, center: -3),
+        (role: "root", channel: Roll, center: 70),
+    ]),
+)

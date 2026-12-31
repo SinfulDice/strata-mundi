@@ -167,6 +167,13 @@ pub enum Brick {
         #[serde(default = "yes")]
         run: bool,
     },
+    /// Takes root and swells until it bursts (`bursts` in its species) once `within` who it
+    /// sees; farther than `beyond`, out of sight or wet, it gives up.
+    Swell {
+        whom: Vec<Who>,
+        within: f64,
+        beyond: f64,
+    },
     /// Comes back `near` the middle of its kin once farther than `far` from it.
     Gather {
         near: f64,
@@ -258,6 +265,7 @@ impl Brick {
             | Self::Flee { whom, .. }
             | Self::Hunt { whom, .. }
             | Self::KeepAway { whom, .. }
+            | Self::Swell { whom, .. }
             | Self::Surround(Surround { whom, .. })
             | Self::Sleep(Sleep { wary: whom, .. })
             | Self::Strike(Strike { whom, .. })
@@ -285,6 +293,7 @@ impl Brick {
                 | Self::Flee { .. }
                 | Self::Hunt { .. }
                 | Self::KeepAway { .. }
+                | Self::Swell { .. }
                 | Self::Surround(_)
                 | Self::Strike(_)
                 | Self::Pounce(_)
@@ -308,6 +317,9 @@ impl Brick {
             Self::Escape | Self::Court | Self::Sit => true,
             Self::Hunt { near, search, .. } => blocks(*near) && lasting(*search),
             Self::KeepAway { least, most, .. } => blocks(*least) && some(*most) && least < most,
+            Self::Swell { within, beyond, .. } => {
+                blocks(*within) && blocks(*beyond) && within < beyond
+            }
             Self::Gather { near, far, .. } => some(*near) && blocks(*far) && near < far,
             Self::Spread { apart } => some(*apart),
             Self::Surround(hunt) => {

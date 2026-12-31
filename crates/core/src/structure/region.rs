@@ -2,7 +2,7 @@
 //! to the first ones standing on a column that reaches the ground, then each one's
 //! distance to its support (a breadth-first search where resting costs nothing).
 
-use super::{Kind, StructureRules, below};
+use super::{Kind, Origin, StructureRules, below};
 use crate::content::{Face, MAX_OVERHANG};
 use crate::coords::BlockPos;
 use crate::updates::BlockAccess;
@@ -21,7 +21,7 @@ struct Node {
     held: bool,
     distance: Option<u8>,
     /// The change it was found from.
-    origin: BlockPos,
+    origin: Origin,
 }
 
 #[derive(Default)]
@@ -38,25 +38,21 @@ pub(super) struct Survey {
     columns: HashMap<BlockPos, bool>,
     /// Blocks of the column being read (kept to reuse its memory).
     walked: Vec<BlockPos>,
-    /// Blocks farther than this from the change they were found from count as held.
-    radius: u16,
 }
 
 impl Survey {
     /// Forgets the last survey and starts from `starts` (each with the change it comes
-    /// from), looking no farther than `radius` from that change.
+    /// from), looking no farther than its radius.
     pub(super) fn begin(
         &mut self,
         world: &impl BlockAccess,
         rules: &StructureRules,
-        starts: impl IntoIterator<Item = (BlockPos, BlockPos)>,
-        radius: u16,
+        starts: impl IntoIterator<Item = (BlockPos, Origin)>,
     ) {
         self.nodes.clear();
         self.order.clear();
         self.queue.clear();
         self.columns.clear();
-        self.radius = radius;
         for (pos, origin) in starts {
             self.discover(world, rules, pos, origin);
         }
@@ -77,7 +73,7 @@ impl Survey {
             let Some(origin) = self.nodes.get(&pos).map(|node| node.origin) else {
                 continue;
             };
-            if chebyshev(pos, origin) > u32::from(self.radius) {
+            if chebyshev(pos, origin.at) > u32::from(origin.radius) {
                 *budget -= 1;
                 self.hold(pos);
                 continue;
@@ -148,7 +144,7 @@ impl Survey {
         world: &impl BlockAccess,
         rules: &StructureRules,
         pos: BlockPos,
-        origin: BlockPos,
+        origin: Origin,
     ) {
         if self.nodes.contains_key(&pos) {
             return;
@@ -230,7 +226,7 @@ impl Survey {
     }
 
     /// The change `pos` was found from.
-    pub(super) fn origin(&self, pos: BlockPos) -> Option<BlockPos> {
+    pub(super) fn origin(&self, pos: BlockPos) -> Option<Origin> {
         self.nodes.get(&pos).map(|node| node.origin)
     }
 

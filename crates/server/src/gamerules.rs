@@ -121,7 +121,7 @@ impl RuleValue for MonsterDoors {
 type Field = fn(&mut WorldMeta) -> &mut dyn RuleValue;
 
 /// The field of each rule, by name (same names as `GAME_RULES`).
-const FIELDS: [(&str, Field); 29] = [
+const FIELDS: [(&str, Field); 30] = [
     ("hunger", |m| &mut m.survival.hunger),
     ("thirst", |m| &mut m.survival.thirst),
     ("stamina", |m| &mut m.survival.stamina),
@@ -150,6 +150,9 @@ const FIELDS: [(&str, Field); 29] = [
         &mut m.creatures_change_blocks
     }),
     ("monsters_break_doors", |m| &mut m.monsters_break_doors),
+    ("explosions_break_blocks", |m| {
+        &mut m.explosions_break_blocks
+    }),
     ("companion_limit", |m| &mut m.companion_limit),
     ("companion_death", |m| &mut m.companion_death),
     ("advancements", |m| &mut m.advancements),
@@ -201,6 +204,7 @@ pub fn apply(game: &mut Game, meta: &WorldMeta) {
     game.set_creature_spawning(meta.creature_spawning);
     game.set_creatures_change_blocks(meta.creatures_change_blocks);
     game.set_monster_doors(meta.monsters_break_doors);
+    game.set_explosions_break_blocks(meta.explosions_break_blocks);
     game.set_advancements(meta.advancements);
 }
 

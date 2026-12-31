@@ -2,6 +2,7 @@
 //! moves, what it withstands, what it leaves. Speeds in blocks per second.
 
 use super::mob_path::PathDef;
+use crate::blast::Blast;
 use crate::pack::PackError;
 use crate::physics::{Gait, Stature, TICK, jump_speed};
 use serde::Deserialize;
@@ -26,6 +27,25 @@ pub enum Breathes {
     Water,
     /// Never runs out of breath.
     Anything,
+}
+
+/// What swells until it bursts (`Swell` in its mind).
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Bursts {
+    /// Seconds it takes.
+    pub fuse: f32,
+    /// How much larger it looks when full, over its size.
+    pub swells: f32,
+    pub blast: Blast,
+}
+
+impl Bursts {
+    fn is_right(&self) -> bool {
+        (0.5..=60.0).contains(&self.fuse)
+            && (0.0..=4.0).contains(&self.swells)
+            && self.blast.is_right()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -93,6 +113,8 @@ pub struct MobDef {
     /// The sun sets it on fire, under the open sky with a bare head.
     #[serde(default)]
     pub burns: bool,
+    #[serde(default)]
+    pub bursts: Option<Bursts>,
     /// What it minds on its way.
     #[serde(default)]
     pub path: PathDef,
@@ -233,6 +255,11 @@ impl MobDef {
             (
                 self.xp.0 <= self.xp.1 && self.xp.1 <= MAX_XP,
                 "xp from the least to the most, up to 100000",
+            ),
+            (
+                self.bursts.is_none_or(|bursts| bursts.is_right()),
+                "bursts: fuse from 0.5 to 60 seconds, swells from 0 to 4; blast: power from 0 \
+                 to 12, reach from 0.5 to 32, damage up to 1000, push up to 10",
             ),
             (
                 self.path.is_right(),

@@ -26,6 +26,7 @@ mod dummy;
 mod entity_map;
 mod equipment;
 mod experience;
+mod explosion;
 mod falls;
 mod furnaces;
 mod grill;
@@ -82,7 +83,7 @@ pub use entity_map::BlockEntities;
 pub use minds::Bite;
 #[cfg(feature = "bench")]
 pub use mobs::mob_movement;
-pub use mobs::{Detail, Tack, Tether};
+pub use mobs::{Detail, Fuse, Tack, Tether};
 pub use start_camp::CampSite;
 #[cfg(feature = "bench")]
 pub use terrain::WorldTerrain;
@@ -241,6 +242,7 @@ pub struct Game {
     settled_from: u64,
     /// World option: creatures may change blocks (grazing).
     creatures_change_blocks: bool,
+    explosions_break_blocks: bool,
     battered: mobs::Battered,
     /// What creatures eat and what grows again.
     pasture: mobs::Pasture,
@@ -287,6 +289,8 @@ mod equipment_tests;
 mod experience_furnace_tests;
 #[cfg(test)]
 mod experience_tests;
+#[cfg(test)]
+mod explosion_tests;
 #[cfg(test)]
 mod family_tests;
 #[cfg(test)]

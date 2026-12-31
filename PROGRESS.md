@@ -94,7 +94,7 @@
       - [x] Butin et XP des deux espèces, mesures `nights` et `team`
   - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
       - [x] Araignée (D231)
-      - [ ] Monstre explosif et brique d'explosion
+      - [x] Monstre explosif et brique d'explosion (D232)
       - [ ] Rôdeur des grottes, bruit des objets jetés
       - [ ] Monstre volant de grotte
       - [ ] Mesures (`nights`, coût par tick), captures, documentation

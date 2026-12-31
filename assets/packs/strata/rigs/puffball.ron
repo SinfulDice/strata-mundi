@@ -1,0 +1,33 @@
+// A round mushroom on four stubs, a hole on top where the spores come out.
+Rig(
+    skin: "strata:puffball",
+    texture_size: (64, 32),
+    animation: "strata:puffball",
+    bones: [
+        (name: "root", pivot: (0, 0, 0), roles: ["root"]),
+        (name: "body", parent: "root", pivot: (0, 2, 0), roles: ["body"], cubes: [
+            (from: (-5, 2, -5), size: (10, 8, 10), uv: (0, 0)),
+            (from: (-4, 10, -4), size: (8, 1, 8), uv: (0, 18)),
+        ]),
+        (name: "vent", parent: "body", pivot: (0, 11, 0), roles: ["vent"], cubes: [
+            (from: (-1.5, 11, -1.5), size: (3, 2, 3), uv: (40, 0)),
+        ]),
+        (name: "right_front_foot", parent: "root", pivot: (3, 3, -3), roles: ["leg"], phase: 0.0, cubes: [
+            (from: (1.5, 0, -4.5), size: (3, 3, 3), uv: (40, 6)),
+        ]),
+        (name: "left_front_foot", parent: "root", pivot: (-3, 3, -3), roles: ["leg"], phase: 0.5, mirror: true, cubes: [
+            (from: (-4.5, 0, -4.5), size: (3, 3, 3), uv: (40, 6), mirror: true),
+        ]),
+        (name: "right_back_foot", parent: "root", pivot: (3, 3, 3), roles: ["leg"], phase: 0.5, cubes: [
+            (from: (1.5, 0, 1.5), size: (3, 3, 3), uv: (40, 6)),
+        ]),
+        (name: "left_back_foot", parent: "root", pivot: (-3, 3, 3), roles: ["leg"], phase: 0.0, mirror: true, cubes: [
+            (from: (-4.5, 0, 1.5), size: (3, 3, 3), uv: (40, 6), mirror: true),
+        ]),
+    ],
+    attachments: [
+        (point: Head, bone: "vent", at: (0, 13, 0)),
+        (point: Mouth, bone: "body", at: (0, 5, -5)),
+        (point: Back, bone: "body", at: (0, 11, 0)),
+    ],
+)

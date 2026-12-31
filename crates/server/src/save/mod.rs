@@ -252,6 +252,7 @@ pub fn create(
         creature_spawning: new.creature_spawning,
         creatures_change_blocks: new.creatures_change_blocks,
         monsters_break_doors: new.monsters_break_doors,
+        explosions_break_blocks: new.explosions_break_blocks,
         companion_limit: new.companion_limit,
         companion_death: new.companion_death,
         item_lifetime: new.item_lifetime,

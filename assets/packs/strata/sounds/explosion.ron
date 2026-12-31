@@ -1,0 +1,15 @@
+// A deep thump, then what falls back down.
+Sound(
+    category: Blocks,
+    subtitle: "subtitle-explosion",
+    volume: 1.0,
+    pitch: (0.85, 1.05),
+    variants: 3,
+    duration: 1.6,
+    range: 48.0,
+    layers: [
+        Modes(modes: [(hz: (42, 55), decay: (0.35, 0.5)), (hz: (75, 95), decay: (0.2, 0.3))], gain: 1.0),
+        Noise(color: Pink, filter: BandPass((hz: (260, 380), q: 0.7, sweep: 0.4)), envelope: (attack: 0.002, hold: (0.05, 0.08), decay: (0.5, 0.7)), gain: 0.9),
+        Grains(count: (18, 30), spread: 0.9, length: (0.01, 0.03), color: Pink, filter: BandPass((hz: (500, 1600), q: 1.2)), gain: 0.35, fade: 0.5, delay: (0.2, 0.3)),
+    ],
+)

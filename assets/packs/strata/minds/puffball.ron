@@ -1,0 +1,19 @@
+// Goes to who it sees, takes root three blocks away and swells. Whoever walks away or hides
+// in time has nothing to fear.
+Mind(
+    groups: ["strata:puffballs"],
+    senses: (sight: 18, cone: 200, dark: 0.8, hearing: 0.8, memory: 7),
+    enemies: [Player],
+    grudge: 12,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "swell": (
+            does: Swell(whom: [Enemies, Offender], within: 3, beyond: 5),
+            weight: 70,
+            pause: (1, 1.5),
+        ),
+        "hunt": (does: Hunt(whom: [Enemies, Offender], near: 1.5, search: 4), weight: 60),
+        "roam": (does: Wander(range: 6, home: 20), weight: 20, pause: (3, 8)),
+        "rest": (does: Rest(lasts: (4, 10)), weight: 10),
+    },
+)

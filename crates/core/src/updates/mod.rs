@@ -144,6 +144,17 @@ impl BlockUpdates {
         self.integrity.settings()
     }
 
+    /// The blocks set until `None` come from a blast: what they held falls no farther than
+    /// its radius, nor than that of the world.
+    pub fn shake_from(&mut self, blast: Option<(BlockPos, u16)>) {
+        let widest = self.integrity.settings().radius;
+        let origin = blast.map(|(at, radius)| structure::Origin {
+            at,
+            radius: radius.min(widest),
+        });
+        self.integrity.cascade_from(origin);
+    }
+
     /// Blocks taken away that leave their item, since the last call.
     pub fn take_popped(&mut self) -> Vec<(BlockPos, BlockId)> {
         std::mem::take(&mut self.popped)

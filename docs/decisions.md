@@ -2020,3 +2020,16 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Un coup la décroche** : une vraie poussée dépasse sa prise.
 - **Neutre le jour**, d'après l'heure et non la lumière : même dans une grotte, le jour, elle laisse en paix. Frappée, elle se défend 15 s.
 - **Écarté** : toiles (aucun bloc de toile), poison (types de dégâts au J11), objet « soie » sans usage. Elle laisse des fibres en attendant.
+
+## D232 — La vesse-de-loup marcheuse et les explosions (v0.4, jalon 8b)
+
+- **L'idée** : un champignon qui gonfle, pas un creeper. On le voit grossir de 60 % et on l'entend siffler deux secondes. Il a quatre parades (partir, se cacher, mouiller, tuer) et deux usages (le renvoyer comme un ballon, déclencher une réaction en chaîne). Le message de mort donne l'indice de l'eau.
+- **Jamais contre un abri fermé** : la brique `Swell` demande de voir la proie sans mur ni vitre entre les deux, du début à la fin.
+- **Brique réutilisable** : `core::blast::Blast` (puissance, portée, dégâts, poussée, écrits dans le pack) et `Game::explode`, à appeler telle quelle pour la poudre et les boss. Un bloc cède si sa distance et la dureté de tout ce qui est sur le chemin tiennent dans la puissance : pas de deuxième valeur par bloc.
+- **Rien de perdu** : chaque bloc cassé laisse son objet comme avec le bon outil (l'expérience des minerais, non), en un tas par sorte. Les objets au sol sont épargnés.
+- **Coffres protégés** plutôt que vidés : tout ce qui contient quelque chose (coffre, four, établi, tombe, lit, tableau) résiste, et un bloc solide de ce genre abrite ce qui est derrière. Vider un coffre inonderait le sol jusqu'à la limite d'objets, donc en perdrait.
+- **Effondrement borné** : ce qu'une explosion prive de support tombe à 6 blocs au plus du centre (`shake_from`), contre 16 pour un coup de pioche.
+- **Dans l'eau**, une explosion blesse mais ne casse rien.
+- **Option** `explosions_break_blocks`, activée par défaut. Pour les créatures, `creatures_change_blocks` doit l'être aussi.
+- **Familiers** : blessés comme les autres, ils s'évanouissent (D213) et ne sont pas perdus.
+- **Mèche non sauvegardée** : au rechargement, elle est à plat.

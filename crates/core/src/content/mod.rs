@@ -89,7 +89,7 @@ pub use loot::{
     EntryDef, LootCondition, LootContext, LootDrop, LootEntry, LootPool, LootTable, LootTableDef,
     LootXp, PoolDef,
 };
-pub use mob::{Breathes, MobDef, Movement};
+pub use mob::{Breathes, Bursts, MobDef, Movement};
 pub use mob_path::{Climbs, PathDef};
 pub use particle::{
     BlockParticles, BreakingDef, ImpactDef, MAX_BURST, Particle, ParticleDef, ParticleRole,

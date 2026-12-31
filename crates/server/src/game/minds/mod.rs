@@ -24,6 +24,7 @@ mod prey;
 mod searches;
 mod shelter;
 mod sleep;
+mod swell;
 mod whom;
 
 pub use aid::Blessing;
@@ -226,6 +227,7 @@ impl Game {
             *paused = until;
         }
         if channel == Channel::Moves {
+            self.hold_breath(me.entity, false);
             self.drop_load(me.entity);
             self.mob_stop(me.entity);
             self.steer(me.entity, MoveIntent::default());
@@ -237,6 +239,7 @@ impl Game {
 
     /// Its legs go where they are taken: what it was doing stops there, and it wakes.
     pub(in crate::game) fn hold_mind(&mut self, entity: Entity) {
+        self.hold_breath(entity, false);
         self.drop_load(entity);
         self.mob_stop(entity);
         self.steer(entity, MoveIntent::default());
@@ -322,6 +325,7 @@ impl Game {
 
     /// Sets a mind aside, its creature being sent somewhere by hand, or gives it back.
     pub fn order_mob(&mut self, entity: Entity, ordered: bool) {
+        self.hold_breath(entity, false);
         self.drop_load(entity);
         if let Some(thoughts) = self.ecs.thoughts.get_mut(entity) {
             *thoughts = Thoughts {

@@ -53,3 +53,7 @@ death-strata-freezing-3 = U CATCHED A COLD. 4 EVR.
 death-strata-overheating-1 = U GOTTED 2 HOT. TEH LAST TIEM.
 death-strata-overheating-2 = U WUZ SLOW-COOKD.
 death-strata-overheating-3 = U LUVD TEH SUN 2 MUCH.
+damage-strata-explosion = KABOOM
+death-strata-explosion-1 = U HAD TEH BEST SEAT 4 TEH BOOM.
+death-strata-explosion-2 = U WANTED 2 SEE HOW BIG IT GETZ. VERY BIG.
+death-strata-explosion-3 = U WENT KABOOM. IT GOEZ FLAT IF U RUN AWAY… OR SPLASH IT. SHROOM HATEZ BATH 2.

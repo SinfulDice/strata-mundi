@@ -54,6 +54,7 @@
     wild_danger: 100,
     creatures_change_blocks: true,
     monsters_break_doors: Hard,
+    explosions_break_blocks: true,
     companion_limit: None,
     companion_death: Rest,
     item_lifetime: None,

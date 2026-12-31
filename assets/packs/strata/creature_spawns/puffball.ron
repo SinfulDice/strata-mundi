@@ -1,0 +1,10 @@
+// Where the zombie appears, now and then by twos: one bursting sets off the other.
+CreatureSpawn(
+    creature: "strata:puffball",
+    category: "strata:monsters",
+    weight: 2,
+    light: (0, 5),
+    group: (1, 2),
+    spread: 4,
+    distance: (24, 72),
+)

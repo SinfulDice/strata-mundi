@@ -40,6 +40,9 @@ pub enum EntityAction {
     Burn,
     /// It strikes a door to break it down.
     Batter,
+    /// It fills with air before it bursts; again and again while it does.
+    Swell,
+    Burst,
     /// Now and then, for nothing; the client's own.
     Murmur,
 }

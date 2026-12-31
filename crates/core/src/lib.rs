@@ -4,6 +4,7 @@ pub mod advancement;
 pub mod audio;
 pub mod bag;
 pub mod banner;
+pub mod blast;
 pub mod book;
 pub mod camp;
 pub mod chunk;

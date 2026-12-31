@@ -63,3 +63,7 @@ subtitle-flop = FISHY FLOPZ
 subtitle-spider-skitter = TIPPY TAPPY TAPPY
 subtitle-spider-hiss = SKITTR SEZ HISSS
 subtitle-spider-hurt = SKITTR OWIE
+subtitle-puffball-swell = SHROOM GETS SOOO BIG
+subtitle-puffball-sigh = PFFFFFT
+subtitle-puffball-hurt = SHROOM GOEZ BOING
+subtitle-explosion = KABOOM

@@ -1,5 +1,5 @@
 use super::{Entity, Rearing};
-use crate::game::{Detail, Tack, Tether};
+use crate::game::{Detail, Fuse, Tack, Tether};
 use crate::save::{SavedData, SavedValue};
 use glam::{DVec2, DVec3};
 use strata_core::content::{EntityTypeId, ItemId};
@@ -50,6 +50,7 @@ pub struct Mob {
     /// its body needs no physics.
     pub rest: Option<(DVec3, DVec3)>,
     pub dormant: bool,
+    pub fuse: Fuse,
     /// Nothing around it did anything to it when it was last looked at.
     pub harmless: bool,
     /// What the client last knew of it; nothing while it is out of range.

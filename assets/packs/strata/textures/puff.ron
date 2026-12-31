@@ -1,0 +1,26 @@
+// A puff of smoke.
+Sprite(
+    colors: {
+        'o': "#6a645c",
+        'g': "#8d867b",
+        'G': "#aba395",
+    },
+    rows: [
+        "................",
+        ".....ooo........",
+        "...oogGGoo......",
+        "..ogGGGGGgoo....",
+        "..oGGGGGGGGgo...",
+        ".ogGGGgGGGGGgo..",
+        ".oGGGgggGGGGGo..",
+        ".oGGgggGGGGGGgo.",
+        ".ogGGGGGGGgGGGo.",
+        "..oGGGGGGgggGGo.",
+        "..ogGGGGGGgGGgo.",
+        "...oggGGGGGGgo..",
+        ".....oogGGgoo...",
+        ".......oooo.....",
+        "................",
+        "................",
+    ],
+)

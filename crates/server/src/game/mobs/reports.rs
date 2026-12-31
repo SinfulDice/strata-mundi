@@ -63,7 +63,7 @@ impl Game {
 fn introduce(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &Mob, body: &Body) -> Shown {
     messages.push(ServerMessage::EntitySpawned(EntityState {
         posture: mob.posture,
-        scale: mob.scale,
+        scale: apparent_scale(mob),
         looks: looks_of(mob),
         ..EntityState::new(entity.net(), mob.kind, body.position.to_array(), mob.yaw)
     }));
@@ -72,9 +72,13 @@ fn introduce(messages: &mut Vec<ServerMessage>, entity: Entity, mob: &Mob, body:
         yaw: mob.yaw,
         look: None,
         posture: mob.posture,
-        scale: mob.scale,
+        scale: apparent_scale(mob),
         looks: looks_of(mob),
     }
+}
+
+fn apparent_scale(mob: &Mob) -> f32 {
+    mob.scale * (1.0 + mob.fuse.grown)
 }
 
 fn looks_of(mob: &Mob) -> Looks {
@@ -103,7 +107,7 @@ fn update(
     (body, look): (&Body, Option<[f32; 2]>),
 ) {
     let (id, yaw) = (entity.net(), mob.yaw);
-    let (posture, scale) = (mob.posture, mob.scale);
+    let (posture, scale) = (mob.posture, apparent_scale(mob));
     let appears = looks_of(mob);
     let Some(shown) = &mut mob.shown else {
         return;

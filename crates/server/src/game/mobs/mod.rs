@@ -7,6 +7,7 @@ mod batter;
 #[cfg(test)]
 mod batter_tests;
 mod births;
+mod burst;
 mod care;
 mod cling;
 mod crowd;
@@ -35,6 +36,7 @@ mod trip;
 
 pub(crate) use batter::Battered;
 pub(in crate::game) use births::Meal;
+pub use burst::Fuse;
 pub use debug::Watch;
 pub use detail::Detail;
 pub(in crate::game) use gear::known_deed;
@@ -101,6 +103,7 @@ impl Game {
             rearing,
             detail: Detail::Full,
             rest: None,
+            fuse: Fuse::default(),
             dormant: false,
             harmless: false,
             shown: None,
@@ -169,6 +172,7 @@ impl Game {
         self.mob_noises();
         self.part_crowds();
         self.mobs_life(loader);
+        self.burst_tick(loader, &mut changes);
         self.rearing_tick();
         self.report_mobs(loader);
         self.report_watched();
@@ -189,6 +193,9 @@ fn zone_around(space: &Aabb) -> Zone {
     }
 }
 
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod burst_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod land_tests;

@@ -168,7 +168,7 @@ impl Game {
 
     /// A blow of the player that hurt; `push` in blocks per tick.
     pub(in crate::game) fn mob_struck(&mut self, entity: Entity, push: DVec3) {
-        let tick = self.tick;
+        let (tick, push) = (self.tick, push * self.lightness(entity));
         let (Some(mob), Some(body)) = (
             self.ecs.mobs.get_mut(entity),
             self.ecs.bodies.get_mut(entity),

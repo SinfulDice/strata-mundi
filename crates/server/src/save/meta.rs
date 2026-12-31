@@ -102,6 +102,10 @@ pub struct WorldMeta {
     /// World option: monsters break down doors.
     #[serde(default)]
     pub monsters_break_doors: strata_core::spawning::MonsterDoors,
+    /// World option: explosions break blocks (creatures' also need
+    /// `creatures_change_blocks`).
+    #[serde(default = "yes")]
+    pub explosions_break_blocks: bool,
     /// World options: companions that go along at once (`None`: the packs'), and what
     /// becomes of one beaten.
     #[serde(default)]

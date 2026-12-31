@@ -31,6 +31,20 @@ Il laisse parfois des flèches et une plume.
 - **La frapper** quand elle est sur un mur la fait lâcher prise.
 - Elle se dresse en sifflant avant de mordre, ou de bondir de quelques blocs : s'écarter sur le côté.
 
+## Vesse-de-loup marcheuse
+
+Un champignon qui se dandine vers sa proie. À trois blocs, il s'enracine et **gonfle pendant deux secondes** en sifflant : plein, il **éclate**.
+
+- **S'éloigner** de cinq blocs, ou se cacher derrière un mur ou une vitre : il se dégonfle.
+- **L'eau** le vide aussitôt, et rien ne peut le regonfler tant qu'il est mouillé.
+- **Le tuer** avant la fin : il n'éclate pas, et laisse parfois des champignons. S'il éclate, il ne laisse rien.
+- **Le frapper** quand il est gonflé : léger comme un ballon, il s'envole au loin. Pourquoi pas vers un zombie.
+- **En chaîne** : une explosion en fait gonfler d'autres, qui éclatent deux secondes plus tard. Seule l'eau les arrête alors.
+
+### Les explosions
+
+Elles creusent la terre et la pierre, d'autant moins que le bloc est dur. **Rien n'est perdu** : chaque bloc cassé laisse son objet, et les objets au sol ne craignent rien. Coffres, fours, établis, tombes, lits et tableaux tiennent bon. Un mur protège des dégâts, l'armure les réduit. Désactiver l'option **Cratères**, à la création du monde, les rend inoffensives pour les constructions (`/gamerule explosions_break_blocks`).
+
 ## Découverte en jeu
 
 Les gestes et les bruits préviennent : le bras levé du zombie, l'arc qui se tend. Les flèches des monstres ne se ramassent pas.

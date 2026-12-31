@@ -63,10 +63,14 @@ ui-new-world-monsters = MONSTRZ: { $monsters ->
         [fierce] SUPR SCARY NITEZ
        *[wild] SCARY NITEZ
     }
-ui-new-world-monster-doors = MONSTRZ BREKZ DOORZ: { $doors ->
+ui-new-world-monster-doors = BROKD DOORZ: { $doors ->
         [never] NEVR
         [always] ALWAYZ
-       *[hard] ONLY SUPR SCARY NITEZ
+       *[hard] SCARY NITEZ
+    }
+ui-new-world-explosions = BOOM HOLEZ: { $break ->
+        [on] YA
+       *[off] NOPE
     }
 ui-new-world-creature-blocks = CRITTERZ NOM GRASS: { $allowed ->
         [on] YUS

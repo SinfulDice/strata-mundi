@@ -1,0 +1,15 @@
+// The walking puffballs (v0.4, milestone 8): flat, walking, half full, about to burst.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (4, 5, -4), to: (4, 5, -4), block: "strata:torch"),
+        (from: (-4, 5, -4), to: (-4, 5, -4), block: "strata:torch"),
+    ],
+    entities: [
+        (kind: "strata:puffball", position: (-2.6, 5.0, -2.6), yaw: 2.7),
+        (kind: "strata:puffball", position: (-1.1, 5.0, -3.6), yaw: 1.9, speed: 1.5),
+        (kind: "strata:puffball", position: (0.5, 5.0, -2.8), yaw: 3.3, scale: 1.3),
+        (kind: "strata:puffball", position: (2.4, 5.0, -2.8), yaw: 3.5, scale: 1.6, action: Some((Swell, 0.2))),
+    ],
+)

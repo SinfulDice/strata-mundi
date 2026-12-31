@@ -60,6 +60,14 @@ impl StructureSettings {
     }
 }
 
+/// The change a survey looks around, and how far.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Origin {
+    pub at: BlockPos,
+    /// Blocks farther than this from `at` (in every direction) count as held.
+    pub radius: u16,
+}
+
 /// How a block takes part in structures.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 enum Kind {
@@ -182,7 +190,7 @@ pub fn reach(
     let placed = Placed { world, pos, block };
     let mut survey = Survey::default();
     let mut budget = PREVIEW_BUDGET;
-    survey.begin(&placed, rules, [(pos, pos)], radius);
+    survey.begin(&placed, rules, [(pos, Origin { at: pos, radius })]);
     if !survey.explore(&placed, rules, &mut budget) {
         survey.hold_frontier();
     }
@@ -203,11 +211,11 @@ fn below(pos: BlockPos) -> BlockPos {
 pub struct Integrity {
     settings: StructureSettings,
     /// Each with the change it comes from (itself, or the first change of a cave-in).
-    changed: BTreeMap<BlockPos, BlockPos>,
+    changed: BTreeMap<BlockPos, Origin>,
     /// The changes the survey in progress started from (empty: none in progress).
-    surveying: BTreeMap<BlockPos, BlockPos>,
-    /// Blocks falling now: their changes come from this one.
-    cascade: Option<BlockPos>,
+    surveying: BTreeMap<BlockPos, Origin>,
+    /// Blocks falling or blown up now: their changes come from this one.
+    cascade: Option<Origin>,
     /// Kept between looks to reuse its memory.
     survey: Survey,
 }
@@ -229,14 +237,15 @@ impl Integrity {
     /// `pos` went from `old` to `new`: kept when it may hold or lose a structure.
     pub fn note(&mut self, rules: &StructureRules, pos: BlockPos, old: BlockId, new: BlockId) {
         if self.settings.enabled && rules.kind(old) != rules.kind(new) {
-            let origin = self.cascade.unwrap_or(pos);
+            let radius = self.settings.radius;
+            let origin = self.cascade.unwrap_or(Origin { at: pos, radius });
             self.changed.entry(pos).or_insert(origin);
         }
     }
 
-    /// The changes noted until `None` come from the cave-in started at `origin`: the
-    /// radius stays around it however far the cave-in goes.
-    pub fn cascade_from(&mut self, origin: Option<BlockPos>) {
+    /// The changes noted until `None` come from the cave-in or the blast started at
+    /// `origin`: the radius stays around it however far the cave-in goes.
+    pub fn cascade_from(&mut self, origin: Option<Origin>) {
         self.cascade = origin;
     }
 
@@ -256,7 +265,7 @@ impl Integrity {
         &mut self,
         world: &impl BlockAccess,
         rules: &StructureRules,
-    ) -> Vec<(BlockPos, BlockPos)> {
+    ) -> Vec<(BlockPos, Origin)> {
         if self.surveying.is_empty() {
             if self.changed.is_empty() {
                 return Vec::new();
@@ -284,8 +293,7 @@ impl Integrity {
             let around = Face::ALL.map(|face| (pos.neighbour(face), origin));
             std::iter::once((pos, origin)).chain(around)
         });
-        self.survey
-            .begin(world, rules, starts, self.settings.radius);
+        self.survey.begin(world, rules, starts);
     }
 }
 

@@ -53,3 +53,7 @@ death-strata-freezing-3 = You caught a cold. For good.
 death-strata-overheating-1 = You had a heatstroke. The last one.
 death-strata-overheating-2 = You were slow-cooked.
 death-strata-overheating-3 = You loved the sun a little too much.
+damage-strata-explosion = Explosion
+death-strata-explosion-1 = You had a front row seat.
+death-strata-explosion-2 = You wanted to see how big it could get. Big.
+death-strata-explosion-3 = You blew up. It goes flat so quickly when you walk away… or water it.

@@ -39,6 +39,16 @@ impl Game {
                 let quarry = self.quarry(me, mind, thoughts, whom);
                 quarry.is_some_and(|known| known.visible && me.away_from(known.at) < *most)
             }
+            Brick::Swell {
+                whom,
+                within,
+                beyond,
+            } => {
+                let limit = if goes_on { *beyond } else { *within };
+                self.may_swell(me.entity)
+                    && (self.quarry(me, mind, thoughts, whom))
+                        .is_some_and(|known| known.visible && me.away_from(known.at) <= limit)
+            }
             Brick::Gather { near, far, .. } => {
                 let limit = if goes_on { *near } else { *far };
                 (self.middle_of_kin(thoughts)).is_some_and(|middle| {
@@ -156,6 +166,10 @@ impl Game {
             } => {
                 let quarry = self.quarry(me, mind, thoughts, whom).copied();
                 self.keep_away(me, plan, quarry, (*least, *most, *run))
+            }
+            Brick::Swell { whom, .. } => {
+                let quarry = self.quarry(me, mind, thoughts, whom).copied();
+                self.swell_at(me, plan, quarry, loader)
             }
             Brick::Gather { near, run, .. } => self.gather(me, thoughts, (*near, *run)),
             Brick::Spread { apart } => self.step_aside(me, thoughts, plan, *apart),

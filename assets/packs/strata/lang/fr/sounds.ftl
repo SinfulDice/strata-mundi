@@ -63,3 +63,7 @@ subtitle-flop = Poisson qui frétille
 subtitle-spider-skitter = Pattes qui trottinent
 subtitle-spider-hiss = Araignée qui se dresse
 subtitle-spider-hurt = Araignée blessée
+subtitle-puffball-swell = Champignon qui gonfle
+subtitle-puffball-sigh = Air qui s'échappe
+subtitle-puffball-hurt = Champignon qui rebondit
+subtitle-explosion = Explosion

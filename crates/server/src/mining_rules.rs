@@ -108,6 +108,25 @@ impl MiningRules {
         rolls.collect()
     }
 
+    /// What `block` leaves when it is blown up: as with the right tool in hand.
+    pub fn blown(
+        &self,
+        block: BlockId,
+        itself: Option<ItemId>,
+        rng: &mut Rng,
+    ) -> Vec<(ItemId, u16)> {
+        let index = usize::from(block.0);
+        let context = LootContext {
+            itself,
+            ..LootContext::default()
+        };
+        let times = (self.blocks.get(index)).map_or(0, |b| b.form.map_or(1, |form| form.items()));
+        let Some(table) = self.loot.get(index) else {
+            return Vec::new();
+        };
+        (0..times).flat_map(|_| table.roll(&context, rng)).collect()
+    }
+
     /// Points of experience breaking `block` with `tool` gives: none unless harvested.
     pub fn experience(&self, block: BlockId, tool: Option<&ToolDef>, rng: &mut Rng) -> u32 {
         let index = usize::from(block.0);

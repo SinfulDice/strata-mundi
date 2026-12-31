@@ -31,6 +31,20 @@ It sometimes leaves arrows and a feather.
 - **Strike it** on a wall and it lets go.
 - It rears up and hisses before it bites, or leaps from a few blocks away: step aside.
 
+## Walking Puffball
+
+A mushroom that waddles towards its prey. Three blocks away it takes root and **swells for two seconds**, hissing: once full, it **bursts**.
+
+- **Walk away**, five blocks, or hide behind a wall or a pane: it goes flat.
+- **Water** empties it at once, and nothing can fill it again as long as it is wet.
+- **Kill it** in time: it does not burst, and sometimes leaves mushrooms. When it bursts, it leaves nothing.
+- **Strike it** when it is full: light as a balloon, it flies far away. Towards a zombie, why not.
+- **Chain reaction**: an explosion makes others swell, which burst two seconds later. Only water stops them then.
+
+### Explosions
+
+They dig earth and stone, the less so the harder the block. **Nothing is lost**: each block broken leaves its item, and items on the ground are safe. Chests, furnaces, crafting tables, tombs, beds and paintings hold. A wall shelters from the harm, armour softens it. Turning off the option **Craters**, when creating a world, makes them harmless to buildings (`/gamerule explosions_break_blocks`).
+
 ## Discovery in game
 
 Their moves and noises are a warning: the raised arm of the zombie, the bow being drawn. The arrows of monsters can not be picked up.

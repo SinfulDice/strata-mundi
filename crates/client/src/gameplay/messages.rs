@@ -146,6 +146,9 @@ impl Gameplay {
             ServerMessage::EntityActed { id, action } => {
                 (self.view.world.entities).acted(id, action, &self.info.content);
             }
+            ServerMessage::Exploded { at, reach } => {
+                (self.view.world.entities).explode(glam::DVec3::from(at), f64::from(reach));
+            }
             ServerMessage::Companions(view) => self.companions = *view,
             ServerMessage::Mode(mode) => self.set_mode(mode),
             ServerMessage::Discovery(discovery) => {

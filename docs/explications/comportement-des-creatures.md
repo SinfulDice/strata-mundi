@@ -137,6 +137,7 @@ MindChange(
 | `Court` | rejoint un partenaire prêt, et un petit naît |
 | `Sit` | reste assise là où son maître l'a laissée |
 | `Pounce` | se ramasse, bondit sur sa cible et frappe au contact |
+| `Swell` | s'enracine et gonfle près de sa cible, jusqu'à éclater (`bursts` dans son espèce) |
 | `Bless` | donne un effet à ceux qui en ont besoin, comme un soin |
 | `Taunt` | attire sur elle les ennemis proches |
 | `Fetch` | rapporte à son maître ce qui traîne |

@@ -86,6 +86,7 @@ impl WorldOptionsModel<'_> {
             "structure" => &mut form.structural_integrity,
             "creature_spawning" => &mut form.creature_spawning,
             "creature_blocks" => &mut form.creatures_change_blocks,
+            "explosions" => &mut form.explosions_break_blocks,
             "recipes" => &mut form.discover_recipes,
             "stats" => &mut form.discovery.stats,
             "lore" => &mut form.discovery.lore,
@@ -132,6 +133,11 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 };
                 (self.shared).tr_with("ui-new-world-monster-doors", &[("doors", doors.to_owned())])
             }
+            "explosions" => self.toggle(
+                "ui-new-world-explosions",
+                "break",
+                form.explosions_break_blocks,
+            ),
             "creature_blocks" => self.toggle(
                 "ui-new-world-creature-blocks",
                 "allowed",

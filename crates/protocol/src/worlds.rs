@@ -109,6 +109,7 @@ pub struct NewWorld {
     /// Creatures may change blocks (cows eat the grass).
     pub creatures_change_blocks: bool,
     pub monsters_break_doors: MonsterDoors,
+    pub explosions_break_blocks: bool,
     /// Companions that go along at once (`None`: as the packs say).
     pub companion_limit: Option<u32>,
     pub companion_death: CompanionDeath,

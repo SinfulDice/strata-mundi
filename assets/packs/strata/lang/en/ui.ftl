@@ -63,10 +63,14 @@ ui-new-world-monsters = Monsters: { $monsters ->
         [fierce] terrible nights
        *[wild] dangerous nights
     }
-ui-new-world-monster-doors = Monsters break doors: { $doors ->
+ui-new-world-monster-doors = Broken doors: { $doors ->
         [never] never
         [always] always
        *[hard] in terrible nights
+    }
+ui-new-world-explosions = Craters: { $break ->
+        [on] yes
+       *[off] no
     }
 ui-new-world-creature-blocks = The grass gets eaten: { $allowed ->
         [on] yes
