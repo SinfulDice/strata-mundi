@@ -38,3 +38,4 @@ tending-milks-line = Trait : { $species }
 tending-leads-line = Mène : { $species }
 tending-tames-line = Apprivoise : { $species }
 tending-harness-line = Se met sur : { $species }
+entity-strata-spider = Araignée

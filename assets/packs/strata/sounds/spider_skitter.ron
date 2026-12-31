@@ -1,0 +1,14 @@
+// Eight quick feet on stone.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-spider-skitter",
+    volume: 0.3,
+    pitch: (0.9, 1.15),
+    variants: 4,
+    duration: 0.6,
+    range: 18.0,
+    layers: [
+        Grains(count: (9, 14), spread: 0.45, length: (0.004, 0.01), color: White, filter: BandPass((hz: (2200, 3600), q: 2.0)), gain: 0.8),
+        Grains(count: (5, 8), spread: 0.4, length: (0.006, 0.014), color: Pink, filter: BandPass((hz: (900, 1400), q: 2.0)), gain: 0.5, delay: (0.02, 0.05)),
+    ],
+)

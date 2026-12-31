@@ -1,0 +1,18 @@
+// The spiders of the night (v0.4, milestone 8): on the ground, up a wall, rearing up.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+        (from: (-3, 5, -9), to: (4, 9, -7), block: "strata:cobblestone"),
+        (from: (-1, 7, -7), to: (-1, 7, -7), block: "strata:glass"),
+        (from: (4, 5, -4), to: (4, 5, -4), block: "strata:torch"),
+    ],
+    entities: [
+        (kind: "strata:spider", position: (-2.4, 5.0, -2.4), yaw: 2.6),
+        (kind: "strata:spider", position: (0.2, 5.0, -2.2), yaw: 3.2, action: Some((Attack, 0.25))),
+        (kind: "strata:spider", position: (2.6, 5.0, -3.0), yaw: 1.7, speed: 2.2),
+        (kind: "strata:spider", position: (0.8, 7.2, -5.55), yaw: 0.0, posture: Climbing),
+        (kind: "strata:spider", position: (2.8, 6.0, -5.55), yaw: 0.0, posture: Climbing),
+        (kind: "strata:spider", position: (-1.4, 10.0, -7.6), yaw: 3.0),
+    ],
+)

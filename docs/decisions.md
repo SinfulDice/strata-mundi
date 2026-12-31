@@ -2011,3 +2011,12 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Ramassage** : au plus 12 sortes d'objets sans place examinées à chaque regard du furet. Au-delà, il attend que le joueur libère de la place.
 - **Écran d'un animal sans sacoches** : ses pièces et sa fiche à la place du coffre vide.
 - **Tests** : `companions/lasting_tests.rs`, `screens/slots/tests.rs`, `input/action.rs`. Le clonage des sacs (point 4) est une affaire de coût : aucun test ne le mesure.
+
+## D231 — L'araignée et les murs (v0.4, jalon 8b)
+
+- **Le mur est un chemin** : la recherche connaît monter, longer, passer un rebord, redescendre et se laisser tomber de la hauteur permise. La physique suit : qui grimpe **tient** au mur sans glisser, regarde le mur, et ne tombe pas plus vite qu'il ne descend.
+- **Jamais la tête en bas** : un toit qui dépasse d'un bloc l'arrête. C'est une défense à découvrir, en plus de fermer.
+- **Une maison fermée reste un refuge** : ni porte, ni vitre, ni toit ne cèdent. Un trou d'un bloc suffit : elle est petite (0,9 × 0,8) exprès, pour que toit ouvert et fenêtre vide comptent.
+- **Un coup la décroche** : une vraie poussée dépasse sa prise.
+- **Neutre le jour**, d'après l'heure et non la lumière : même dans une grotte, le jour, elle laisse en paix. Frappée, elle se défend 15 s.
+- **Écarté** : toiles (aucun bloc de toile), poison (types de dégâts au J11), objet « soie » sans usage. Elle laisse des fibres en attendant.

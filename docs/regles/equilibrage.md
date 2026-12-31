@@ -609,6 +609,7 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 - **Butin du zombie (provisoire)** : 0 à 1 tissu, une pépite de fer une fois sur dix, 5 points d'expérience.
 - **Portes** (D229) : une porte tient 12 s sous les coups, un coup par seconde, autant à plusieurs que seul ; intacte après 3 s sans coup. Un détour de moins de 16 blocs est préféré.
 - **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3,5 s, écart de 5°, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 2 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
+- **Araignée (provisoire, D231)** : 16 PV, marche 2,2, course 3,9, monte et descend les murs à 2,4 blocs/s ; morsure à 3 dégâts toutes les 1,4 s, bond de 2 à 4,5 blocs après 0,5 s de geste ; ne chasse que la nuit. Poids 3 contre 10 au zombie. Butin : 0 à 2 fibres, 5 points d'expérience.
 
 | Bruit | Portée (blocs) | Bruit | Portée (blocs) |
 |---|---|---|---|

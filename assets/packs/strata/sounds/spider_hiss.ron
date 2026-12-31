@@ -1,0 +1,14 @@
+// It rears up: a rasping breath, rising.
+Sound(
+    category: Ambient,
+    subtitle: "subtitle-spider-hiss",
+    volume: 0.45,
+    pitch: (0.92, 1.1),
+    variants: 3,
+    duration: 0.55,
+    range: 20.0,
+    layers: [
+        Noise(color: White, filter: BandPass((hz: (2400, 3200), q: 1.6, sweep: 1.4)), envelope: (attack: 0.05, hold: (0.2, 0.28), decay: (0.12, 0.18)), gain: 0.7, wobble: Some((rate: 20.0, depth: 0.7))),
+        Noise(color: Pink, filter: BandPass((hz: (600, 800), q: 2.5, sweep: 1.3)), envelope: (attack: 0.05, hold: (0.15, 0.2), decay: (0.1, 0.15)), gain: 0.4, wobble: Some((rate: 20.0, depth: 0.6))),
+    ],
+)

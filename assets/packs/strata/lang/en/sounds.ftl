@@ -60,3 +60,6 @@ subtitle-firefly = Firefly hums
 subtitle-firefly-hurt = Firefly buzzes
 subtitle-whistle = Whistle
 subtitle-flop = Fish flops
+subtitle-spider-skitter = Feet skitter
+subtitle-spider-hiss = Spider rears up
+subtitle-spider-hurt = Spider hurts

@@ -1,0 +1,30 @@
+// By day it minds its own business, unless struck. By night it hunts, over walls and roofs:
+// only what is shut on every side keeps it out. It gathers itself before it leaps.
+Mind(
+    groups: ["strata:spiders"],
+    senses: (sight: 18, cone: 220, dark: 0.9, hearing: 0.8, memory: 8),
+    enemies: [Player],
+    grudge: 15,
+    behaviors: {
+        "escape": (does: Escape, weight: 90),
+        "pounce": (
+            does: Pounce((whom: [Enemies, Offender], damage: 3, range: (2, 4.5), speed: 8, every: 1.4, windup: 0.5)),
+            weight: 64,
+            when: [Night],
+            pause: (3, 5),
+        ),
+        "bite": (
+            does: Strike((whom: [Enemies, Offender], damage: 3, reach: 0.7, every: 1.4, windup: 0.3)),
+            weight: 60,
+            when: [Night],
+        ),
+        "hunt": (does: Hunt(whom: [Enemies, Offender], search: 5), weight: 60, when: [Night]),
+        "bite_back": (
+            does: Strike((whom: [Offender], damage: 3, reach: 0.7, every: 1.4, windup: 0.3)),
+            weight: 58,
+        ),
+        "chase_off": (does: Hunt(whom: [Offender], search: 3), weight: 58),
+        "roam": (does: Wander(range: 8, home: 24), weight: 20, pause: (2, 6)),
+        "rest": (does: Rest(lasts: (3, 8)), weight: 10),
+    },
+)

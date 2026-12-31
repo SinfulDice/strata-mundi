@@ -1,0 +1,29 @@
+// Climbs whatever it is in front of: walls stop it no more than a slope. It holds on when it
+// stops, but a good blow makes it let go.
+Entity(
+    rig: "strata:spider",
+    mind: "strata:spider",
+    loot: Some("strata:spider"),
+    size: (0.9, 0.8),
+    signs: {
+        Murmur: (sound: Some("strata:spider_skitter")),
+        Draw: (sound: Some("strata:spider_hiss")),
+        Attack: (sound: Some("strata:spider_hiss")),
+        Hurt: (sound: Some("strata:spider_hurt")),
+        Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
+        Die: (sound: Some("strata:spider_hurt")),
+    },
+    mob: Some(Mob(
+        health: 16,
+        eyes: 0.5,
+        walk: 2.2,
+        run: 3.9,
+        swim: 2.4,
+        turn: 30,
+        jump: 1.1,
+        fall_damage: 0.3,
+        xp: (5, 5),
+        hostile: true,
+        path: (water: 5, danger: 6, climbs: Walls),
+    )),
+)

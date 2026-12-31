@@ -1,0 +1,35 @@
+// Dusk grey with a pale mark on the back; a row of amber eyes over two larger ones.
+Skin(
+    size: (64, 32),
+    colors: {
+        'k': "#120e12",
+        'a': "#f0a63a",
+        'A': "#a8601c",
+        'p': ("spider_mark", 1),
+        'P': ("spider_mark", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (10, 8, 9), ramp: "spider_fur", pattern: Noise(cells: (7, 7), octaves: 2), edge: 0.15),
+        Drawing(at: (9, 0), rows: [
+            "....pp....",
+            "...pPPp...",
+            "....pp....",
+            "...pPPp...",
+            "..pP..Pp..",
+            "...pPPp...",
+            "....pp....",
+        ]),
+        Cube(uv: (38, 0), size: (7, 5, 6), ramp: "spider_fur", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.12),
+        Cube(uv: (0, 17), size: (6, 5, 5), ramp: "spider_fur", pattern: Noise(cells: (4, 4), octaves: 2), edge: 0.12),
+        Drawing(at: (5, 22), rows: [
+            "a.kk.a",
+            ".a..a.",
+            "kaAAak",
+            ".a..a.",
+            "..kk..",
+        ]),
+        Cube(uv: (22, 17), size: (7, 1, 1), ramp: "spider_leg", pattern: Noise(cells: (6, 2), octaves: 2), edge: 0.1),
+        Cube(uv: (22, 20), size: (1, 8, 1), ramp: "spider_leg", pattern: Noise(cells: (2, 6), octaves: 2), edge: 0.1),
+        Cube(uv: (28, 20), size: (1, 3, 1), ramp: "spider_mark", pattern: Noise(cells: (2, 3), octaves: 1), edge: 0.2),
+    ],
+)

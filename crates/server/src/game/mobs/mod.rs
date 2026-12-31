@@ -8,6 +8,7 @@ mod batter;
 mod batter_tests;
 mod births;
 mod care;
+mod cling;
 mod crowd;
 mod debug;
 mod detail;
@@ -200,6 +201,9 @@ mod pet_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 pub(super) mod raise_tests;
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod spider_tests;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod strife_tests;

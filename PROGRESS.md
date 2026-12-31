@@ -93,7 +93,13 @@
       - [x] Zombie aux portes, option de monde (D229)
       - [x] Butin et XP des deux espèces, mesures `nights` et `team`
   - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
+      - [x] Araignée (D231)
+      - [ ] Monstre explosif et brique d'explosion
+      - [ ] Rôdeur des grottes, bruit des objets jetés
+      - [ ] Monstre volant de grotte
+      - [ ] Mesures (`nights`, coût par tick), captures, documentation
   - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
+      - `mobs/life.rs:135-141` donne le butin même sans coup du joueur : les zombies brûlés chaque matin laissent du butin gratuit. À trancher sans casser les fermes à monstres mécaniques (la voie « automatiser » doit rester équivalente à la magie).
       - Mesurer l'équipement des attaquants par un duel : un familier seul contre des zombies par vagues de 1, 2 puis 3 jusqu'à sa défaite, 200 graines au moins, les mêmes nu, fer et diamant ; relever zombies tués, temps et vie perdue par zombie, écart par graine avec intervalle à 95 %, et armure, collier et crocs séparément. Nuits en contrôle seulement.
       - « Crocs et griffes » 1 et 2 presque sans effet : piste +15/+25/+35 %, à juger avec cette mesure.
   - [ ] J8d — Corrections des revues de J7c, J7d et J8
@@ -111,6 +117,15 @@
       - [x] 11. `lang/*/companion_gear.ftl:47` : <key:Use> et <key:Sneak> au lieu de « clic droit », si les astuces les acceptent
       - [x] 12. `game.rs` à 404 lignes ; `pick_up_stack` recopie `bag_world()`
       - [x] 13. À vérifier : un maître qui saute ou grimpe pendant une livraison du furet peut-il faire lâcher l'objet 30 s ? Non s'il saute ; oui s'il grimpait, corrigé (D230)
+    Revue de J8a (lignes à 3b05a09, constats lus dans le code : confirmer chacun, un test par point).
+      - [ ] 1. `mobs/travel.rs:100-106`, `trip.rs:203-214` : option coupée ou danger qui redescend pendant l'attaque d'une porte, le zombie l'OUVRE. `mob_opens` seulement si le marcheur a `doors`, sinon abandonner la route ; test dans `batter_tests.rs`
+      - [ ] 2. `content/bow.rs:138-141` : étiquette `ammo` inconnue acceptée ; `PackError`, vérifier aussi `draw_sound` et `shot_sound`
+      - [ ] 3. `bag/ammo.rs:26,58` : `find_ammo` choisit une bourse que `take_ammo` refuse (`cut` non vide) ; la sauter
+      - [ ] 4. `projectiles.rs:141-148,170-173` : bloc support recalculé par arrondi près d'une arête ; garder `hit.block`
+      - [ ] 5. `projectiles.rs:256` : recul indépendant de la tension ; le multiplier par la puissance
+      - [ ] 6. `minds/bricks.rs:38-41` : squelette derrière une vitre figé (supposé) ; `KeepAway` si `nothing_stops` ou cible sous `least`
+      - [ ] 7. `minds/fight.rs:124-126` : tester `next_blow` avant les rayons de `nothing_stops`
+      - [ ] 8. `rules/mod.rs` à 403 lignes
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets

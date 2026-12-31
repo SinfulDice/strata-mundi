@@ -21,6 +21,8 @@ const CLOSER: f64 = 0.05;
 /// Seconds of its speed over which it slows down to stop or before a drop.
 const BRAKES: f64 = 0.25;
 const SLOWEST: f64 = 0.2;
+/// Share of its speed with which it presses against the wall it is on.
+const HOLD: f64 = 0.5;
 /// Closer than this to a door, it waits for it to open.
 const DOORSTEP: f64 = 1.6;
 
@@ -253,6 +255,19 @@ impl Follow {
         };
         match point.step {
             Step::Jump => stride.jump = up > 0.1,
+            Step::Climb if walker.climbs_walls() => {
+                stride.jump = up > 0.1;
+                let wall = Probe::new(grid, walker).wall_beside(point.at);
+                let against = |(x, z)| DVec2::new(f64::from(x), f64::from(z));
+                // Still on the ledge, that would keep it there.
+                let leaves = body.on_ground && up < 0.0;
+                if let Some(wall) = wall.map(against).filter(|_| !leaves) {
+                    // Close against it all the way, or it would lose its hold.
+                    let goes_on = length - along > PASSED;
+                    let ahead = if goes_on { stride.heading } else { DVec2::ZERO };
+                    stride.heading = (ahead + wall * HOLD).clamp_length_max(1.0);
+                }
+            }
             Step::Climb if up > 0.0 => {
                 stride.jump = true;
                 if way == DVec2::ZERO {
@@ -264,17 +279,22 @@ impl Follow {
             Step::Swim if up > 0.05 => stride.rise = 1.0,
             _ => {}
         }
-        // Out of any liquid, lava too.
         let cell = feet.floor().as_ivec3();
-        if up > 0.05 && grid.block(cell.x, cell.y, cell.z).liquid > 0 {
+        let wet = grid.block(cell.x, cell.y, cell.z).liquid > 0;
+        // Out of any liquid, lava too.
+        if up > 0.05 && wet {
             stride.rise = 1.0;
+        } else if up < -0.05 && !wet && walker.climbs_walls() {
+            // It lets itself down the wall it holds on to.
+            stride.rise = -1.0;
         }
         // A drop is walked off, not leapt off; in the air, it steers to where it lands.
         let drops = |point: &Waypoint| point.step == Step::Drop;
-        if drops(point) {
+        if drops(point) || point.step == Step::Climb && up < 0.0 {
             stride.careful = true;
         } else if let [_, next, ..] = self.ahead() {
-            stride.careful = drops(next) && length - along < speed * BRAKES;
+            let lets_go = next.step == Step::Climb && next.at.y < point.at.y;
+            stride.careful = (drops(next) || lets_go) && length - along < speed * BRAKES;
         }
         stride
     }

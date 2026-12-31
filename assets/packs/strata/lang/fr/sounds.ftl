@@ -60,3 +60,6 @@ subtitle-firefly = Luciole qui bourdonne
 subtitle-firefly-hurt = Luciole blessée
 subtitle-whistle = Coup de sifflet
 subtitle-flop = Poisson qui frétille
+subtitle-spider-skitter = Pattes qui trottinent
+subtitle-spider-hiss = Araignée qui se dresse
+subtitle-spider-hurt = Araignée blessée

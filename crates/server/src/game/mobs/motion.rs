@@ -2,6 +2,7 @@
 //! physics (`strata_core::physics::step_with`) at the speeds of their species.
 
 use super::Detail;
+use super::cling::{WALL_SPEED, cling};
 use crate::ecs::{Ecs, Mob, MoveIntent};
 use crate::rules::BlockRules;
 use glam::DVec2;
@@ -23,8 +24,6 @@ const STEADY: f64 = 1e-12;
 const SWIMS: f64 = 0.15;
 /// Off the ground for this many ticks, it no longer walks: steps and stairs do not count.
 const AIRBORNE_AFTER: u8 = 3;
-/// Up a wall, in blocks per second: as fast as up a ladder.
-const WALL_SPEED: f64 = 2.4;
 /// Ticks between two tries to grow.
 const GROWS_EVERY: u32 = 8;
 /// Standing, the body follows the head past this angle.
@@ -67,7 +66,10 @@ pub fn mob_movement(
             let species = rules.entity(mob.kind).and_then(|species| species.stature());
             grow(mob, body, species, terrain);
         }
-        turn(mob, &intent, def);
+        // On a wall, it faces the wall.
+        if mob.posture != Posture::Climbing || !climbs_walls(def) {
+            turn(mob, &intent, def);
+        }
         let line = body.stature.eyes * WATERLINE;
         let line = if held_back(body.velocity, intent.heading) {
             0.0
@@ -90,7 +92,11 @@ pub fn mob_movement(
             body.velocity.y = body.velocity.y.max(-most);
         }
         let swims = wet(body, SWIMS, terrain);
-        let cushioned = swims || body.flying || wet(body, 0.0, terrain);
+        let wall = match climbs_walls(def) && !swims {
+            true => cling(body, &intent, def, terrain),
+            false => None,
+        };
+        let cushioned = wall.is_some() || swims || body.flying || wet(body, 0.0, terrain);
         mob.fallen = (ecs.healths.get_mut(entity)).map_or(0.0, |health| {
             health.follow_fall(body.position.y, body.velocity.y, body.on_ground, cushioned)
         });
@@ -100,6 +106,10 @@ pub fn mob_movement(
             mob.off_ground.saturating_add(1)
         };
         mob.posture = posture(mob, body, &intent, swims, terrain);
+        if let Some(wall) = wall {
+            mob.posture = Posture::Climbing;
+            face(mob, yaw_of(wall), def);
+        }
         let steady = body.position.distance_squared(before.0) < STEADY
             && body.velocity.distance_squared(before.1) < STEADY;
         mob.dormant = steady && !mob.is_shaken() && is_idle(&intent);
@@ -185,6 +195,12 @@ fn turn(mob: &mut Mob, intent: &MoveIntent, def: &MobDef) {
     };
     let most = def.turn.to_radians();
     mob.yaw = (mob.yaw + wanted.clamp(-most, most)).rem_euclid(TAU);
+}
+
+fn face(mob: &mut Mob, yaw: f32, def: &MobDef) {
+    let most = def.turn.to_radians();
+    let aside = (yaw - mob.yaw + PI).rem_euclid(TAU) - PI;
+    mob.yaw = (mob.yaw + aside.clamp(-most, most)).rem_euclid(TAU);
 }
 
 /// The inputs a player would give for it, and the speeds of the species; `sunk` is how far

@@ -1,0 +1,50 @@
+// Eight legs: each one is in the air while its neighbours are on the ground.
+Animation(
+    walk_speed: 1.0,
+    run_speed: 3.6,
+    look: [(role: "head", max_pitch: 40, max_yaw: 45)],
+    idle: (length: 3.0, tracks: [
+        (role: "tail", channel: Pitch, amplitude: 2),
+        (role: "fang", channel: Pitch, amplitude: 6, frequency: 2, fine: true),
+        (role: "leg", channel: Roll, amplitude: 1.5, fine: true),
+    ]),
+    walk: (length: 1.0, tracks: [
+        (role: "leg", channel: Yaw, amplitude: 16),
+        (role: "leg", channel: Roll, center: 6, amplitude: 9),
+        (role: "tail", channel: Yaw, amplitude: 3, fine: true),
+    ]),
+    run: (length: 1.6, tracks: [
+        (role: "leg", channel: Yaw, amplitude: 24),
+        (role: "leg", channel: Roll, center: 9, amplitude: 13),
+        (role: "root", channel: Y, amplitude: 0.5, frequency: 2),
+        (role: "tail", channel: Yaw, amplitude: 5, fine: true),
+    ]),
+    climb: (length: 1.0, tracks: [
+        (role: "root", channel: Pitch, center: 90),
+        (role: "leg", channel: Yaw, amplitude: 18),
+        (role: "leg", channel: Roll, center: 6, amplitude: 10),
+    ]),
+    air: (length: 0.6, tracks: [
+        (role: "leg", channel: Roll, center: 28, amplitude: 6),
+        (role: "body", channel: Pitch, center: 10),
+    ]),
+    rest: (length: 4.0, tracks: [
+        (role: "root", channel: Y, center: -3),
+        (role: "leg", channel: Roll, center: 18),
+    ]),
+    // Reared up, fangs and front legs out: the blow comes next.
+    attack: (length: 0.6, tracks: [
+        (role: "body", channel: Pitch, center: 24),
+        (role: "front_leg", channel: Roll, center: 48),
+        (role: "fang", channel: Pitch, center: 45),
+    ]),
+    hurt: (length: 0.35, tracks: [
+        (role: "root", channel: Roll, amplitude: 12),
+        (role: "leg", channel: Roll, center: 20),
+    ]),
+    // On its back, legs drawn in.
+    death: (length: 0.8, tracks: [
+        (role: "root", channel: Roll, center: 180),
+        (role: "leg", channel: Roll, center: -35),
+    ]),
+)

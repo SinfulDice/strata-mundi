@@ -60,3 +60,6 @@ subtitle-firefly = GLOWY BUG GOEZ BZZ
 subtitle-firefly-hurt = GLOWY BUG OWIE
 subtitle-whistle = TWEEEET
 subtitle-flop = FISHY FLOPZ
+subtitle-spider-skitter = TIPPY TAPPY TAPPY
+subtitle-spider-hiss = SKITTR SEZ HISSS
+subtitle-spider-hurt = SKITTR OWIE

@@ -28,6 +28,7 @@ Sans l'estimation, la recherche s'étendrait en rond, comme une tache d'huile. A
 - **Monter** : un demi-bloc en marchant, un bloc en sautant. Une barrière mesure 1,5 bloc, donc elle arrête.
 - **Descendre** : jusqu'à la chute que l'espèce accepte.
 - **Nager, grimper, ouvrir une porte** : selon l'espèce.
+- **Grimper aux murs** (`climbs: Walls`) : monter, longer, passer par-dessus un rebord et redescendre, tant qu'un mur touche le bas du corps. Jamais la tête en bas : un toit qui dépasse arrête. Le corps **tient** au mur quand il s'arrête (`mobs/cling.rs`) ; une poussée l'en détache.
 - **Voler ou nager sous l'eau** : les mêmes règles en trois dimensions.
 
 Le corps compte en entier. Une créature large ne passe pas dans un couloir d'un bloc, une petite de la même espèce y passe.

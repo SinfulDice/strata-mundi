@@ -22,6 +22,15 @@ Un archer. Il tire jusqu'à quatorze blocs et **recule** quand on approche, moin
 
 Il laisse parfois des flèches et une plume.
 
+## Araignée
+
+**Un mur ne l'arrête pas** : elle grimpe, passe par-dessus et redescend de l'autre côté. Le jour, elle vaque à ses affaires et ne se défend que si on la frappe ; la nuit, elle chasse.
+
+- **Tout fermer** : elle ne traverse ni porte close, ni vitre, ni toit. Un trou d'un bloc lui suffit : une fenêtre sans vitre ou un toit ouvert n'est pas un abri.
+- **Un toit qui dépasse** du mur l'arrête : elle ne marche pas la tête en bas.
+- **La frapper** quand elle est sur un mur la fait lâcher prise.
+- Elle se dresse en sifflant avant de mordre, ou de bondir de quelques blocs : s'écarter sur le côté.
+
 ## Découverte en jeu
 
 Les gestes et les bruits préviennent : le bras levé du zombie, l'arc qui se tend. Les flèches des monstres ne se ramassent pas.

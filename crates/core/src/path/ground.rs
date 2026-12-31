@@ -5,7 +5,6 @@ use super::probe::{Met, Place, Probe, Rest, height};
 use super::search::{Move, Node};
 use super::walker::UNIT;
 use super::{Grid, Step};
-use crate::content::Climbs;
 use crate::physics::Aabb;
 use glam::DVec3;
 
@@ -110,6 +109,52 @@ impl<G: Grid> Probe<'_, G> {
             }
         }
         self.climb(&start, here, moves);
+        if self.walker.climbs_walls() && here.is_some() {
+            self.over_the_edge(&start, moves);
+        }
+    }
+
+    /// Aside, hanging on the same wall.
+    fn along_the_wall(&self, from: &Start, moves: &mut Vec<Move>) {
+        for (dx, dz) in SIDES {
+            let to = from.node.aside(dx, dz);
+            let Some(place) = self.once(to, HANGING, || self.hangs(to)) else {
+                continue;
+            };
+            let (here, there) = (self.feet(from.node), self.feet(to));
+            if self
+                .look(&union(self.body(here), self.body(there)))
+                .is_clear()
+            {
+                moves.push(self.weighed(&place, Step::Climb, CLIMB, None));
+            }
+        }
+    }
+
+    /// Off a ledge, to hang on the side of what it stood on.
+    fn over_the_edge(&self, from: &Start, moves: &mut Vec<Move>) {
+        let row = (from.node.y - 1).div_euclid(UNIT) * UNIT;
+        for (dx, dz) in SIDES {
+            let beside = from.node.aside(dx, dz);
+            let to = Node { y: row, ..beside };
+            let place = self.once(to, HANGING, || self.hangs(to));
+            let Some(place) = place else { continue };
+            let space = union(
+                self.body(self.feet(from.node)),
+                self.body(self.feet(beside)),
+            );
+            if self.look(&space).is_clear() {
+                moves.push(self.weighed(&place, Step::Climb, 1.0 + CLIMB, None));
+            }
+        }
+    }
+
+    /// Whether it holds on to a wall there, nothing underfoot.
+    fn hangs(&self, node: Node) -> Option<(Node, Rest, Met)> {
+        let feet = self.feet(node);
+        let met = self.look(&self.body(feet));
+        let holds = met.is_clear() && !met.wet && self.wall_beside(feet).is_some();
+        holds.then_some((node, Rest::default(), met))
     }
 
     /// The move between two cells side by side; `beside`: the two places a diagonal goes
@@ -202,7 +247,7 @@ impl<G: Grid> Probe<'_, G> {
         let node = from.node;
         let feet = self.feet(node);
         let ladder = here.is_some_and(|rest| rest.ladder);
-        let wall = self.walker.costs.climbs == Climbs::Walls && self.wall_beside(feet).is_some();
+        let wall = self.walker.climbs_walls() && self.wall_beside(feet).is_some();
         let above = (node.y.div_euclid(UNIT) + 1) * UNIT;
         let rises = from.wet && !self.walker.floats && self.walker.deep;
         if ladder || wall || rises {
@@ -226,9 +271,26 @@ impl<G: Grid> Probe<'_, G> {
                 y: node.y - 1,
                 ..node
             };
-            let place = self.once(below, 0, || self.stands(below, 0, UNIT - 1));
+            // From a wall, it may let go.
+            let down = match self.walker.climbs_walls() {
+                true => self.walker.fall.max(UNIT - 1),
+                false => UNIT - 1,
+            };
+            let place = self.once(below, 0, || self.stands(below, 0, down));
             if let Some(place) = place.filter(|place| place.node.y < node.y) {
-                moves.push(self.weighed(&place, Step::Climb, 1.0, None));
+                let fallen = node.y - place.node.y;
+                let step = match fallen > UNIT {
+                    true => Step::Drop,
+                    false => Step::Climb,
+                };
+                moves.push(self.weighed(&place, step, height(fallen).max(1.0), None));
+            }
+            if self.walker.climbs_walls() && here.is_none() {
+                let row = (node.y - 1).div_euclid(UNIT) * UNIT;
+                let below = Node { y: row, ..node };
+                let place = self.once(below, HANGING, || self.hangs(below));
+                moves.extend(place.map(|place| self.weighed(&place, Step::Climb, 1.0, None)));
+                self.along_the_wall(from, moves);
             }
         }
     }

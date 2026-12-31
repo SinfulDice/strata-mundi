@@ -22,6 +22,15 @@ An archer. It shoots up to fourteen blocks away and **steps back** when you come
 
 It sometimes leaves arrows and a feather.
 
+## Spider
+
+**A wall does not stop it**: it climbs, goes over and comes down the other side. By day it minds its own business and only defends itself when struck; at night it hunts.
+
+- **Shut everything**: it goes through no closed door, window pane or roof. A hole of one block is enough for it: a window without glass or an open roof is no shelter.
+- **A roof wider than the wall** stops it: it does not walk upside down.
+- **Strike it** on a wall and it lets go.
+- It rears up and hisses before it bites, or leaps from a few blocks away: step aside.
+
 ## Discovery in game
 
 Their moves and noises are a warning: the raised arm of the zombie, the bow being drawn. The arrows of monsters can not be picked up.

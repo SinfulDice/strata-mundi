@@ -1,0 +1,8 @@
+// Where the zombie appears, one for three of them.
+CreatureSpawn(
+    creature: "strata:spider",
+    category: "strata:monsters",
+    weight: 3,
+    light: (0, 5),
+    distance: (24, 72),
+)

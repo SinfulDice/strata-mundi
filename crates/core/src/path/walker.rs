@@ -68,6 +68,10 @@ impl Walker {
         self.movement == Movement::Air
     }
 
+    pub(super) fn climbs_walls(&self) -> bool {
+        self.costs.climbs == Climbs::Walls
+    }
+
     pub(super) fn climbs_ladders(&self) -> bool {
         self.costs.climbs != Climbs::Nothing
     }
