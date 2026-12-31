@@ -17,6 +17,7 @@ use crate::clock::TICKS_PER_SECOND;
 use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use foes::Foe;
+use orders::Stall;
 use strata_core::companion::{CompanionDef, Order};
 use strata_protocol::commands::Feedback;
 use strata_protocol::{CompanionsView, ServerMessage};
@@ -32,6 +33,7 @@ pub struct Companions {
     limit: Option<u32>,
     rest: bool,
     foes: Vec<Foe>,
+    stalled: Vec<Stall>,
     /// No one comes back beside their owner before this tick.
     troubled_until: u64,
     away: Vec<Away>,
@@ -45,6 +47,7 @@ impl Default for Companions {
             limit: None,
             rest: true,
             foes: Vec::new(),
+            stalled: Vec::new(),
             troubled_until: 0,
             away: Vec::new(),
             next_id: 0,

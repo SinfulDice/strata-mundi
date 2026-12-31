@@ -3,8 +3,9 @@
 use super::{Game, away};
 use strata_protocol::{CompanionKey, CompanionView, CompanionsView, ServerMessage, Whereabouts};
 
-/// Told at once, at most.
-const MOST: usize = 16;
+/// Told at once, at most: more than anyone feeds. Beyond, those left out wait here, where a
+/// right click still reaches them.
+const MOST: usize = 64;
 
 impl Game {
     pub(super) fn report_companions(&mut self) {
@@ -41,8 +42,13 @@ impl Game {
             .iter()
             .filter_map(|one| self.away_view(one));
         let mut list: Vec<CompanionView> = here.chain(away).collect();
-        // Those that go along come first, each always at the same place.
-        list.sort_by_key(|one| !one.is_active());
+        // Those that go along come first, then those only a whistle reaches; each always at
+        // the same place.
+        list.sort_by_key(|one| match one.is_active() {
+            true => 0,
+            false if one.whereabouts != Whereabouts::Here => 1,
+            false => 2,
+        });
         list.truncate(MOST);
         CompanionsView {
             list,

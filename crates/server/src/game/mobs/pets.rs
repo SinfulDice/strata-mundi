@@ -75,7 +75,14 @@ impl Game {
         true
     }
 
+    /// Won over by its owner.
     pub(crate) fn give_owner(&mut self, entity: Entity) {
+        self.own(entity);
+        self.welcome(entity);
+    }
+
+    /// It has an owner from now on, who did nothing for it: born of two that had one.
+    pub(in crate::game) fn own(&mut self, entity: Entity) {
         let Some(mob) = self.ecs.mobs.get_mut(entity) else {
             return;
         };
@@ -87,7 +94,6 @@ impl Game {
             thoughts.offence = None;
         }
         self.mob_acted(entity, EntityAction::Tame);
-        self.welcome(entity);
     }
 
     /// Its owner tells it to stay, or to come again.

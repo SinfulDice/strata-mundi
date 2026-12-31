@@ -1,8 +1,10 @@
 //! What companions are told, and how many of them may go along.
 
 use super::away::Absence;
-use super::{Game, Order};
+use super::{Game, Order, WATCH};
 use crate::ecs::Entity;
+use crate::game::minds::ticks;
+use glam::DVec3;
 use strata_core::content::Instrument;
 use strata_protocol::{CompanionKey, CompanionRequest};
 
@@ -10,6 +12,20 @@ use strata_protocol::{CompanionKey, CompanionRequest};
 /// all.
 const VOICE: f64 = 48.0;
 const NEAR: f64 = 16.0;
+/// Seconds one told to attack stands still without a blow before it gives up, and how far it
+/// goes meanwhile, in blocks.
+const GIVES_UP: f32 = 5.0;
+const MOVES: f64 = 1.5;
+
+/// Where one told to attack stands, and since when no blow of its landed there.
+#[derive(Debug)]
+pub(super) struct Stall {
+    one: Entity,
+    target: Entity,
+    at: DVec3,
+    since: u64,
+    seen: u64,
+}
 
 impl Game {
     pub(in crate::game) fn companion_limit(&self) -> u32 {
@@ -165,14 +181,15 @@ impl Game {
         self.tell_player(false, key, &[("limit", limit)]);
     }
 
-    /// It has just taken an owner: it goes along if it may, and waits otherwise.
+    /// It has just been won over: it goes along if it may, and waits otherwise. Too young,
+    /// it takes nobody's place yet.
     pub(in crate::game) fn welcome(&mut self, entity: Entity) {
-        if !self.is_companion(entity) {
+        if !self.is_attached(entity) {
             return;
         }
         let species = self.species_key(entity);
         self.count("tamed", 1);
-        if self.active_count() <= self.companion_limit() {
+        if !self.is_companion(entity) || self.active_count() <= self.companion_limit() {
             return self.tell_player(true, "companion-new", &[("species", species)]);
         }
         self.tell(entity, Order::Stay);
@@ -202,19 +219,55 @@ impl Game {
         }
     }
 
-    /// Those whose target is gone, out of reach or lost from sight take their order again.
+    /// Those whose target is gone, too far, lost from sight, or where no way leads take
+    /// their order again.
     pub(super) fn end_attacks(&mut self) {
         for one in self.active_ones() {
             let Some(target) = self.rearing(one).and_then(|rearing| rearing.target) else {
                 continue;
             };
             let knows = (self.ecs.thoughts.get(one)).is_some_and(|t| t.of(target).is_some());
-            let goes_on =
-                knows && self.is_there(target) && !self.holds_back(one, target, (false, true));
+            let goes_on = knows
+                && self.is_there(target)
+                && !self.holds_back(one, target, (false, true))
+                && !self.is_stalled(one, target);
             if let Some(rearing) = self.rearing_mut(one).filter(|_| !goes_on) {
                 rearing.target = None;
             }
         }
+    }
+
+    /// Whether it has stood still for a while without a blow landed: something keeps it from
+    /// its target.
+    fn is_stalled(&mut self, one: Entity, target: Entity) -> bool {
+        let Some(at) = self.ecs.bodies.get(one).map(|body| body.position) else {
+            return true;
+        };
+        let now = self.tick;
+        let hit = (self.ecs.thoughts.get(target))
+            .and_then(|thoughts| thoughts.offence)
+            .filter(|offence| offence.by == one)
+            .map_or(0, |offence| offence.tick);
+        let stalled = &mut self.companions.stalled;
+        // Those that stopped attacking are no longer looked at.
+        stalled.retain(|stall| now.saturating_sub(stall.seen) <= 2 * WATCH);
+        let stall = stalled.iter_mut().find(|stall| stall.one == one);
+        let Some(stall) = stall.filter(|stall| stall.target == target) else {
+            stalled.retain(|stall| stall.one != one);
+            stalled.push(Stall {
+                one,
+                target,
+                at,
+                since: now,
+                seen: now,
+            });
+            return false;
+        };
+        stall.seen = now;
+        if stall.at.distance(at) > MOVES || hit > stall.since {
+            (stall.at, stall.since) = (at, now);
+        }
+        now - stall.since > ticks(GIVES_UP)
     }
 
     pub(super) fn carries_whistle(&self) -> bool {

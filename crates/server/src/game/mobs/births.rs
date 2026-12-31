@@ -185,7 +185,7 @@ impl Game {
         self.inherit(born, parents);
         self.keep(born);
         if self.is_tame(one) && self.is_tame(other) {
-            self.give_owner(born);
+            self.own(born);
         }
         self.mob_acted(one, EntityAction::Born);
         Some(born)

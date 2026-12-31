@@ -2,7 +2,7 @@
 
 use crate::ecs::Entity;
 use crate::game::mind_tests::doing;
-use crate::game::mob_tests::{body, field, field_with, spawn};
+use crate::game::mob_tests::{body, field, field_with, fill, spawn};
 use crate::game::mobs::raise_tests::{give, ranch, tend};
 use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::place_body;
@@ -11,6 +11,7 @@ use strata_core::advancement::Event;
 use strata_core::companion::Order;
 use strata_core::content::Content;
 use strata_core::id::Identifier;
+use strata_core::survival::engine;
 use strata_protocol::{CompanionKey, CompanionRequest, GameMode, ServerMessage};
 
 /// Nobody hunts nor strolls far: what they do comes from their orders.
@@ -273,4 +274,77 @@ fn every_companion_of_the_packs_has_the_mind_of_its_role() {
         assert!(fits, "{name} is no {}", role.name());
     }
     assert!(seen > 0);
+}
+
+#[test]
+fn it_gives_up_attacking_who_it_sees_but_cannot_reach() {
+    let mut w = camp();
+    let wolf = pet(&mut w, 8.5);
+    fill(&mut w, [5, 64, 1], [11, 66, 5], "strata:glass");
+    fill(&mut w, [6, 64, 2], [10, 65, 4], "strata:air");
+    let cow = spawn(&mut w, "strata:cow", [8.5, 64.0, 3.5]);
+    ask(&mut w, Some(wolf), Order::Attack, Some(cow));
+    let target = |w: &World| w.game.rearing(wolf).unwrap().target;
+    wait(&mut w, 60);
+    assert_eq!(target(&w), Some(cow), "it tries for a while");
+    wait(&mut w, 300);
+    assert_eq!(target(&w), None);
+    assert_eq!(w.game.order_of(wolf), Order::Follow);
+}
+
+#[test]
+fn it_goes_on_attacking_who_takes_long_to_beat() {
+    let mut w = camp();
+    let wolf = pet(&mut w, 8.5);
+    let cow = spawn(&mut w, "strata:cow", [8.5, 64.0, 4.5]);
+    w.game.order_mob(cow, true);
+    ask(&mut w, Some(wolf), Order::Attack, Some(cow));
+    for _ in 0..30 {
+        w.game.ecs.healths.get_mut(cow).unwrap().current = 10.0;
+        wait(&mut w, 10);
+        assert_eq!(w.game.rearing(wolf).unwrap().target, Some(cow));
+    }
+}
+
+#[test]
+fn a_young_one_won_over_is_welcomed_and_takes_nobodys_place() {
+    let mut w = camp();
+    for x in 0..3 {
+        pet(&mut w, 6.5 + f64::from(x));
+    }
+    notices(&mut w);
+    let told = |w: &World| w.game.statistics().get(&engine("tamed"));
+    let before = told(&w);
+    let cub = spawn(&mut w, "strata:wolf", [10.5, 64.0, 6.5]);
+    w.game.make_young(cub);
+    w.game.give_owner(cub);
+    assert_eq!(notices(&mut w), ["companion-new"]);
+    assert_eq!(told(&w), before + 1);
+    assert_eq!(w.game.order_of(cub), Order::Follow);
+    // One born of tame parents has an owner, whom nobody congratulates.
+    let born = spawn(&mut w, "strata:wolf", [11.5, 64.0, 6.5]);
+    w.game.make_young(born);
+    w.game.own(born);
+    assert!(w.game.is_tame(born) && notices(&mut w).is_empty());
+    assert_eq!(told(&w), before + 1);
+}
+
+#[test]
+fn many_of_them_can_be_called_one_by_one() {
+    let mut w = camp();
+    w.game.set_companion_limit(Some(0));
+    let kind = pet(&mut w, 8.5);
+    for _ in 0..20 {
+        let one = spawn(&mut w, "strata:wolf", [8.5, 64.0, 6.5]);
+        w.game.give_owner(one);
+        w.game.faints(one);
+    }
+    wait(&mut w, 25);
+    let list = &w.game.companions.sent.list;
+    assert_eq!(list.len(), 21);
+    assert_eq!(
+        list[20].key,
+        CompanionKey::Here(kind.net()),
+        "at hand, it comes last"
+    );
 }
