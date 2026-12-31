@@ -1,4 +1,5 @@
-// Friend for life: Raw meat wins a wolf over, a few bites at a time. It teaches the whistle.
+// Friends for life: some wild creatures are won over by what they like to eat. It teaches
+// the whistle.
 Advancement(
     tab: "strata:survival",
     parent: "strata:workbench",

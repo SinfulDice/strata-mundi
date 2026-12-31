@@ -3,9 +3,11 @@
 
 mod farm;
 mod night;
+mod team;
 
 pub use farm::Harvest;
 pub use night::{Lodging, Outcome, Scene};
+pub use team::Cost;
 
 use crate::ecs::Entity;
 use crate::game::Game;

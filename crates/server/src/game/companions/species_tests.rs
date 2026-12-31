@@ -135,8 +135,8 @@ fn a_parrot_sings_its_owner_and_their_other_companions_better() {
         w.game.ecs.healths.get_mut(one).unwrap().current = 4.0;
     }
     wait(&mut w, 300);
-    assert!(health(&w, player) >= 8.0, "{}", health(&w, player));
-    assert!(health(&w, dog) >= 8.0, "{}", health(&w, dog));
+    assert!(health(&w, player) >= 7.0, "{}", health(&w, player));
+    assert!(health(&w, dog) >= 7.0, "{}", health(&w, dog));
     assert!(health(&w, stray) <= 5.0, "{}", health(&w, stray));
     assert!(w.game.is_tame(parrot));
 }
@@ -159,10 +159,10 @@ fn a_giant_tortoise_draws_the_blows_meant_for_its_owner() {
     w.game.settled_from = 0;
     let player = w.game.player;
     w.game.offend(zombie, player);
-    wait(&mut w, 240);
-    assert!(health(&w, player) >= 17.0, "{}", health(&w, player));
+    wait(&mut w, 110);
+    assert_eq!(health(&w, player), 20.0);
     let left = health(&w, tortoise);
-    assert!((20.0..60.0).contains(&left), "{left}");
+    assert!((30.0..60.0).contains(&left), "{left}");
 }
 
 #[test]

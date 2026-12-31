@@ -56,6 +56,14 @@ impl Game {
         true
     }
 
+    /// Those that rest from a fight.
+    #[cfg(feature = "bench")]
+    pub(crate) fn beaten_companions(&self) -> usize {
+        let away = self.companions.away.iter();
+        away.filter(|one| matches!(one.absence, Absence::Resting(_)))
+            .count()
+    }
+
     fn add_away(&mut self, mut mob: SavedMob, absence: Absence) {
         // It comes back ready to go along.
         mob.data.0.remove(&engine("order"));

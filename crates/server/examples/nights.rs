@@ -174,6 +174,7 @@ fn main() {
                     fights,
                     lodging,
                     danger,
+                    team: &[],
                 };
                 if fights || !compared {
                     row(scene, &play(&packs, &content, setting, scene, nights));

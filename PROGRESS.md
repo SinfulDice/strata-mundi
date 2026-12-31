@@ -57,20 +57,20 @@
     - [x] Tortue géante
     - [x] Furet
     - [x] Luciole géante
-    - [ ] Équipe de trois mesurée, coût par tick, valeurs réglées
+    - [x] Équipe de trois mesurée, coût par tick, valeurs réglées
     - [ ] Explications, décisions, wiki, captures
   - [ ] J7c — Équipement de familier : armure, collier, harnais, emplacements d'amélioration
   - [ ] J7d — Corrections des revues de J7
     - Revue de J7a (lignes de 9b0ecef) :
       - [x] 1. (bloquant) Laisse dupliquée quand un familier attaché est rangé ou battu, et harnais par le même chemin (`companions/away.rs`)
-      - [ ] 2. « Attaquer » ne finit pas sur une cible visible mais inaccessible (`companions/orders.rs`)
-      - [ ] 3. Apprivoiser un petit : ni message, ni statistique, ni recette du sifflet (`companions/orders.rs`)
-      - [ ] 4. À la manette, recentrer la souris ferait perdre le focus dans les menus : à vérifier (`client/src/session/mod.rs`)
+      - [x] 2. « Attaquer » ne finit pas sur une cible visible mais inaccessible (`companions/orders.rs`)
+      - [x] 3. Apprivoiser un petit : ni message, ni statistique, ni recette du sifflet (`companions/orders.rs`)
+      - [x] 4. À la manette, recentrer la souris ferait perdre le focus dans les menus : à vérifier (`client/src/session/mod.rs`)
       - [x] 5. `hold_mind` ne lâche pas l'objet porté (`minds/mod.rs`)
       - [x] 6. Un butin inaccessible bloque les autres (`minds/aid.rs`)
-      - [ ] 7. Limite de familiers absente de l'écran de création (`client/src/screens/creation/mod.rs`)
-      - [ ] 8. Liste des familiers coupée à 16 (`companions/view.rs`)
-      - [ ] 9. Fichiers de plus de 400 lignes : `client/src/gameplay.rs`, `core/src/mind/brick.rs`, `client/src/session/mod.rs`
+      - [x] 7. Limite de familiers absente de l'écran de création (`client/src/screens/creation/mod.rs`)
+      - [x] 8. Liste des familiers coupée à 16 (`companions/view.rs`)
+      - [x] 9. Fichiers de plus de 400 lignes : `client/src/gameplay.rs`, `core/src/mind/brick.rs`, `client/src/session/mod.rs`
 - [ ] J8 — Monstres
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal

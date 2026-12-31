@@ -64,6 +64,8 @@ pub struct Scene {
     pub lodging: Lodging,
     /// World option, in percent.
     pub danger: u16,
+    /// The species of the companions that go along.
+    pub team: &'static [&'static str],
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -74,6 +76,9 @@ pub struct Outcome {
     /// Health lost, in points.
     pub taken: f32,
     pub kills: u64,
+    /// Monsters killed near the player by others, and companions beaten.
+    pub helped: u64,
+    pub beaten: usize,
     /// The most monsters under the open sky at once, and how many on average there and
     /// under cover.
     pub most: usize,
@@ -111,6 +116,7 @@ impl Wilds {
             self.game.set_daylight(cycle.daylight(time as f64));
             self.live();
         }
+        self.befriend(content, scene.team);
         let told = |game: &Game, stat| game.statistics().get(&engine(stat));
         let before = ["damage_taken", "mob_kills"].map(|stat| told(&self.game, stat));
         let mut seconds = 0.0;
@@ -119,6 +125,8 @@ impl Wilds {
             lowest: f32::MAX,
             taken: 0.0,
             kills: 0,
+            helped: 0,
+            beaten: 0,
             most: 0,
             outside: 0.0,
             covered: 0.0,
@@ -135,8 +143,11 @@ impl Wilds {
                 self.fight(&mut hands);
                 self.eat();
             }
+            let near = self.monsters_near();
             self.game.tick(&mut self.loader);
             self.game.take_messages();
+            let fell = |entity: &&Entity| self.game.ecs.mobs.get(**entity).is_none();
+            outcome.helped += near.iter().filter(fell).count() as u64;
             let player = self.game.player;
             let health = (self.game.ecs.healths.get(player)).map_or(0.0, |health| health.current);
             outcome.lowest = outcome.lowest.min(health);
@@ -155,6 +166,8 @@ impl Wilds {
         // Kept in tenths of a point.
         outcome.taken = (told(&self.game, "damage_taken") - before[0]) as f32 / 10.0;
         outcome.kills = told(&self.game, "mob_kills") - before[1];
+        outcome.helped = outcome.helped.saturating_sub(outcome.kills);
+        outcome.beaten = self.game.beaten_companions();
         outcome.outside /= f32::max(seconds, 1.0);
         outcome.covered /= f32::max(seconds, 1.0);
         outcome
