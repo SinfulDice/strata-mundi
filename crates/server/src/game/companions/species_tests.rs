@@ -4,10 +4,11 @@ use super::order_tests::{camp, health};
 use crate::ecs::Entity;
 use crate::game::mind_tests::{doing, minded};
 use crate::game::mob_tests::{body, spawn};
-use crate::game::mobs::raise_tests::{give, tend};
+use crate::game::mobs::raise_tests::{dropped, give, item, tend};
 use crate::game::tests::{World, wait};
 use crate::game::vitals_tests::place_body;
 use glam::DVec3;
+use strata_core::inventory::ItemStack;
 
 /// One of this species with an owner, beside them.
 fn tamed(w: &mut World, name: &str, at: [f64; 3]) -> Entity {
@@ -190,4 +191,54 @@ fn a_giant_tortoise_follows_and_is_not_left_behind() {
     assert!(apart(&w).is_none_or(|away| away > 10.0));
     wait(&mut w, 400);
     assert!(apart(&w).is_some_and(|away| away < 8.0), "{:?}", apart(&w));
+}
+
+#[test]
+fn a_ferret_brings_back_all_that_lies_around_and_loses_nothing() {
+    let mut w = camp();
+    tamed(&mut w, "strata:ferret", [8.5, 64.0, 6.5]);
+    let all = [
+        "strata:coal",
+        "strata:stick",
+        "strata:feather",
+        "strata:dirt",
+    ];
+    let places = [
+        [14.5, 64.0, 8.5],
+        [3.5, 64.0, 3.5],
+        [8.5, 64.0, 15.5],
+        [2.5, 64.0, 12.5],
+    ];
+    for (name, at) in all.iter().zip(places) {
+        let stack = ItemStack::new(item(&w, name), 5, &w.game.rules);
+        w.game.spawn_drop(stack, DVec3::from(at), DVec3::ZERO);
+    }
+    let carried = |w: &World, name| w.game.inventory().slots.count(item(w, name));
+    for _ in 0..900 {
+        wait(&mut w, 1);
+        for name in all {
+            let there = carried(&w, name) + u32::from(dropped(&w, name));
+            assert_eq!(there, 5, "{name}");
+        }
+    }
+    assert_eq!(all.map(|name| carried(&w, name)), [5; 4]);
+}
+
+#[test]
+fn a_ferret_is_won_with_eggs_and_leaves_fights_to_others() {
+    let mut w = minded([8.5, 64.0, 8.5]);
+    let taken = [0; 6].map(|_| meals(&mut w, "strata:ferret", "strata:egg"));
+    assert!(
+        taken.iter().all(|meals| (2..=4).contains(meals)),
+        "{taken:?}"
+    );
+    let ferret = tamed(&mut w, "strata:ferret", [8.5, 64.0, 6.5]);
+    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 4.5]);
+    w.game.order_mob(zombie, true);
+    let player = w.game.player;
+    w.game.offend(zombie, player);
+    wait(&mut w, 80);
+    let away = (body(&w, ferret).position - body(&w, zombie).position).length();
+    assert!(away > 5.0, "{away}");
+    assert_eq!(health(&w, zombie), 20.0);
 }

@@ -49,5 +49,7 @@ subtitle-parrot-song = Parrot sings
 subtitle-tortoise = Tortoise huffs
 subtitle-tortoise-hurt = Tortoise grunts
 subtitle-shell-knock = Shell knocks
+subtitle-ferret = Ferret chuckles
+subtitle-ferret-hurt = Ferret squeals
 subtitle-whistle = Whistle
 subtitle-flop = Fish flops

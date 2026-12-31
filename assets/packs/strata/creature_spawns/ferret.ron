@@ -1,0 +1,21 @@
+// Alone or in pairs, at the edge of woods and fields.
+CreatureSpawn(
+    creature: "strata:ferret",
+    category: "strata:animals",
+    weight: 3,
+    biomes: [
+        "strata:plains",
+        "strata:flower_meadow",
+        "strata:forest",
+        "strata:birch_forest",
+        "strata:taiga",
+        "strata:mountains",
+    ],
+    on: ["strata:grass_block"],
+    light: (9, 15),
+    hours: Day,
+    group: (1, 2),
+    spread: 4,
+    young: 0.1,
+    distance: (24, 80),
+)

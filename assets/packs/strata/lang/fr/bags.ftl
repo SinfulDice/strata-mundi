@@ -26,6 +26,7 @@ tag-strata-poultry_feed = verdure et baies
 tag-strata-raw_meat = viande crue
 tag-strata-raw_fish = poissons crus
 tag-strata-fruits = fruits
+tag-strata-ferret_treats = œufs et petit gibier
 tag-strata-cooked_meat = viande cuite
 tag-strata-horse_treats = friandises pour chevaux
 tag-strata-ores = minerais

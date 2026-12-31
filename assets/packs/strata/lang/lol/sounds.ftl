@@ -49,5 +49,7 @@ subtitle-parrot-song = TALKY BIRB SINGZ
 subtitle-tortoise = SLOW ROK SIGHZ
 subtitle-tortoise-hurt = SLOW ROK OWIE
 subtitle-shell-knock = SHELL GOEZ BONK
+subtitle-ferret = LONG MOUSE GOEZ DOOK
+subtitle-ferret-hurt = LONG MOUSE OWIE
 subtitle-whistle = TWEEEET
 subtitle-flop = FISHY FLOPZ

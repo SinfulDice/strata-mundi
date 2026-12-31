@@ -49,5 +49,7 @@ subtitle-parrot-song = Chant de perroquet
 subtitle-tortoise = Tortue qui souffle
 subtitle-tortoise-hurt = Tortue blessée
 subtitle-shell-knock = Carapace qui cogne
+subtitle-ferret = Furet qui glousse
+subtitle-ferret-hurt = Furet blessé
 subtitle-whistle = Coup de sifflet
 subtitle-flop = Poisson qui frétille

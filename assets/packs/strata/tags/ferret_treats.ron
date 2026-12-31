@@ -1,0 +1,6 @@
+// What a ferret steals from a farmyard.
+Tag(items: [
+    "strata:egg",
+    "strata:chicken",
+    "strata:rabbit",
+])

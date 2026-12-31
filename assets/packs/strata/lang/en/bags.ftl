@@ -26,6 +26,7 @@ tag-strata-poultry_feed = greens and berries
 tag-strata-raw_meat = raw meat
 tag-strata-raw_fish = raw fish
 tag-strata-fruits = fruit
+tag-strata-ferret_treats = eggs and small game
 tag-strata-cooked_meat = cooked meat
 tag-strata-horse_treats = horse treats
 tag-strata-ores = ores

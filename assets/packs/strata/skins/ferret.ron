@@ -1,0 +1,55 @@
+// Cream fur, dark legs and tail, a mask over the eyes.
+Skin(
+    size: (64, 32),
+    colors: {
+        'e': "#0e0b09",
+        'n': "#b56a62",
+        'm': ("ferret_dark", 1),
+        'M': ("ferret_dark", 2),
+        'w': ("ferret_white", 3),
+        'W': ("ferret_white", 2),
+    },
+    layers: [
+        Cube(uv: (0, 0), size: (4, 4, 11), ramp: "ferret_fur", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (11, 0), rows: [
+            "....",
+            ".mm.",
+            ".mm.",
+            ".MM.",
+            "....",
+            ".MM.",
+            ".MM.",
+            "....",
+            ".mm.",
+            ".mm.",
+            ".mm.",
+        ]),
+        Cube(uv: (30, 0), size: (4, 4, 4), ramp: "ferret_white", pattern: Noise(cells: (5, 5), octaves: 2), edge: 0.15),
+        Drawing(at: (34, 4), rows: [
+            "WWWW",
+            "emme",
+            "wwww",
+            "wwww",
+        ]),
+        Drawing(at: (30, 4), rows: [
+            "....",
+            "m...",
+            "....",
+            "....",
+        ]),
+        Drawing(at: (38, 4), rows: [
+            "....",
+            "...m",
+            "....",
+            "....",
+        ]),
+        Cube(uv: (46, 0), size: (2, 2, 2), ramp: "ferret_white", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Drawing(at: (48, 2), rows: [
+            "nn",
+            "ww",
+        ]),
+        Cube(uv: (54, 0), size: (2, 1, 1), ramp: "ferret_fur", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Cube(uv: (0, 15), size: (2, 2, 7), ramp: "ferret_dark", pattern: Noise(cells: (3, 3), octaves: 2), edge: 0.15),
+        Cube(uv: (18, 15), size: (2, 3, 2), ramp: "ferret_dark", pattern: Noise(cells: (3, 4), octaves: 2), edge: 0.15),
+    ],
+)

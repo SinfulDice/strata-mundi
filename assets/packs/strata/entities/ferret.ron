@@ -1,0 +1,29 @@
+// Small, quick and curious.
+Entity(
+    rig: "strata:ferret",
+    mind: "strata:ferret",
+    size: (0.4, 0.45),
+    signs: {
+        Murmur: (sound: Some("strata:ferret")),
+        Attack: (sound: Some("strata:ferret")),
+        Hurt: (sound: Some("strata:ferret_hurt")),
+        Die: (sound: Some("strata:ferret_hurt")),
+        Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 6),
+        Love: (particle: Some("strata:heart"), count: 2),
+        Born: (sound: Some("strata:ferret"), particle: Some("strata:heart"), count: 8),
+        Tame: (sound: Some("strata:ferret"), particle: Some("strata:heart"), count: 10),
+    },
+    mob: Some(Mob(
+        health: 8,
+        eyes: 0.35,
+        walk: 1.8,
+        run: 5.8,
+        swim: 2.6,
+        turn: 30,
+        jump: 1.25,
+        fall_damage: 0.5,
+        noticed: 0.7,
+        xp: (1, 3),
+        path: (water: 4, fall: 5),
+    )),
+)
