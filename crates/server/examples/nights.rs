@@ -149,6 +149,7 @@ fn main() {
             (Lodging::Wild, 100),
             (Lodging::Camp, 100),
             (Lodging::House, 100),
+            (Lodging::House, 200),
             (Lodging::Wild, 0),
             (Lodging::Wild, 200),
         ],

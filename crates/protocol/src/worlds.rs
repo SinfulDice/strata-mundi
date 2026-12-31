@@ -5,6 +5,7 @@ use strata_core::companion::CompanionDeath;
 use strata_core::discovery::Discovery;
 use strata_core::generation::WorldgenSettings;
 use strata_core::inventory::DurabilityMode;
+use strata_core::spawning::MonsterDoors;
 use strata_core::survival::SurvivalOptions;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -107,6 +108,7 @@ pub struct NewWorld {
     pub wild_danger: u16,
     /// Creatures may change blocks (cows eat the grass).
     pub creatures_change_blocks: bool,
+    pub monsters_break_doors: MonsterDoors,
     /// Companions that go along at once (`None`: as the packs say).
     pub companion_limit: Option<u32>,
     pub companion_death: CompanionDeath,

@@ -63,6 +63,11 @@ ui-new-world-monsters = Monstres : { $monsters ->
         [fierce] nuits terribles
        *[wild] nuits rudes
     }
+ui-new-world-monster-doors = Portes cassées par les monstres : { $doors ->
+        [never] jamais
+        [always] toujours
+       *[hard] nuits terribles
+    }
 ui-new-world-creature-blocks = L'herbe est broutée : { $allowed ->
         [on] oui
        *[off] non

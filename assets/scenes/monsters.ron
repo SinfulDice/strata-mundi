@@ -5,7 +5,9 @@
         (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
         (from: (5, 5, -9), to: (10, 8, -5), block: "strata:oak_planks"),
         (from: (6, 5, -8), to: (9, 7, -6), block: "strata:air"),
-        (from: (7, 5, -5), to: (7, 6, -5), block: "strata:air"),
+        (from: (7, 5, -5), to: (7, 5, -5), block: "strata:oak_door__south"),
+        (from: (7, 6, -5), to: (7, 6, -5), block: "strata:oak_door__south_upper"),
+        (from: (9, 5, -4), to: (9, 5, -4), block: "strata:torch"),
     ],
     entities: [
         (kind: "strata:skeleton", position: (-2.6, 5.0, -3.0), yaw: 2.6, look: Some((2.8, 0.0))),
@@ -13,5 +15,7 @@
         (kind: "strata:skeleton", position: (-4.4, 5.0, -5.5), yaw: 2.2, speed: 2.0),
         (kind: "strata:zombie", position: (0.9, 5.0, -3.4), yaw: 2.9, helmet: Some("strata:leather_cap")),
         (kind: "strata:zombie", position: (2.2, 5.0, -3.4), yaw: 3.4, action: Some((Burn, 0.35))),
+        (kind: "strata:zombie", position: (6.8, 5.0, -3.4), yaw: 0.5, action: Some((Batter, 0.15))),
+        (kind: "strata:zombie", position: (5.2, 5.0, -3.0), yaw: 0.9),
     ],
 )

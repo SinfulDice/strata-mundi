@@ -13,6 +13,16 @@ pub enum Climbs {
     Walls,
 }
 
+/// How it breaks down a door shut before who it hunts, in the worlds that let it.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(rename = "Batters", deny_unknown_fields)]
+pub struct Batters {
+    /// Seconds a door holds, however many strike it.
+    pub seconds: f32,
+    /// What a door counts for on its way: it goes around for less.
+    pub cost: f32,
+}
+
 /// Costs are in blocks: a path goes around what costs more than the detour.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(rename = "Path", default, deny_unknown_fields)]
@@ -29,6 +39,7 @@ pub struct PathDef {
     pub fall: f32,
     /// Opens doors and gates, each for this much; they stop the others.
     pub doors: Option<f32>,
+    pub batters: Option<Batters>,
     pub climbs: Climbs,
 }
 
@@ -41,6 +52,7 @@ impl Default for PathDef {
             jump: 0.5,
             fall: 3.0,
             doors: None,
+            batters: None,
             climbs: Climbs::Nothing,
         }
     }
@@ -49,10 +61,17 @@ impl Default for PathDef {
 impl PathDef {
     pub(super) fn is_right(&self) -> bool {
         let cost = |value: f32| (0.0..=100.0).contains(&value);
+        let holds = |batters: Batters| (1.0..=600.0).contains(&batters.seconds);
         (1.0..=100.0).contains(&self.water)
+            && self.batters.is_none_or(holds)
             && (0.0..=64.0).contains(&self.fall)
-            && [self.danger, self.jump, self.doors.unwrap_or(0.0)]
-                .into_iter()
-                .all(cost)
+            && [
+                self.danger,
+                self.jump,
+                self.doors.unwrap_or(0.0),
+                self.batters.map_or(0.0, |batters| batters.cost),
+            ]
+            .into_iter()
+            .all(cost)
     }
 }

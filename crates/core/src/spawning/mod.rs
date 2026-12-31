@@ -12,7 +12,7 @@ pub(crate) use load::{SpawnSources, load_spawning};
 
 use crate::content::{BlockId, EntityTypeId, ItemId};
 use crate::id::Identifier;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 /// Farthest from the first of a group the others appear, in blocks: a herd holds within the
@@ -54,6 +54,16 @@ pub struct SpawnCategory {
     /// How they go away; without it they stay for good, and are saved with their land.
     #[serde(default)]
     pub vanishes: Option<Vanishing>,
+}
+
+/// World option: whether monsters break down the doors before who they hunt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum MonsterDoors {
+    /// Where the wild is more dangerous than usual.
+    #[default]
+    Hard,
+    Never,
+    Always,
 }
 
 /// Those with a name, an owner or marked `strata:persistent` never vanish.

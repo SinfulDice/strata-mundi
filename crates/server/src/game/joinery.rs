@@ -106,6 +106,15 @@ impl Game {
         (loader.block(pos).and_then(|block| self.rules.form(block))).is_some_and(Form::is_open)
     }
 
+    /// Where a door or a gate stands, told by any of its blocks.
+    pub(super) fn foot_of(&self, loader: &ColumnLoader, pos: BlockPos) -> BlockPos {
+        let form = loader.block(pos).and_then(|block| self.rules.form(block));
+        match form.and_then(Form::other_half) {
+            Some((Face::Down, _)) => pos.neighbour(Face::Down),
+            _ => pos,
+        }
+    }
+
     /// The other half of the door at `pos`, if it is there.
     fn half(&self, loader: &ColumnLoader, pos: BlockPos, form: Form) -> Option<(BlockPos, Form)> {
         let (side, _) = form.other_half()?;

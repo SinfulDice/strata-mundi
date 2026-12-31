@@ -154,8 +154,8 @@ impl Puppet {
         }
         match action {
             EntityAction::Draw => self.drawing = DRAWN,
-            EntityAction::Attack if self.still => {}
-            EntityAction::Attack => self.state.attack(),
+            EntityAction::Attack | EntityAction::Batter if self.still => {}
+            EntityAction::Attack | EntityAction::Batter => self.state.attack(),
             EntityAction::Hurt => {
                 if !self.still {
                     self.state.hurt();

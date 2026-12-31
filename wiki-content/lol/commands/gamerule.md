@@ -18,6 +18,7 @@ YESH/NOPE RULZ TAEK `true` OR `false` (`on` AN `off` 2). `on_death` TAEKZ `drop`
 - `/gamerule wild_danger 0`: SAEM MONSTERZ EVRYWER (100: NORMUL, 200: SUPR SCARY).
 - `/gamerule creature_spawning false`: NO KRITTERS COM BY DEMSELVZ.
 - `/gamerule creatures_change_blocks false`: MOO MOOZ NOM BUT GRASS STAYZ.
+- `/gamerule monsters_break_doors never`: DOORZ STAY (`hard`: ONLY WEN `wild_danger` OVR 100; `always`: ALWAYZ BONK).
 - `/gamerule companion_limit 5`: 5 FRENZ AT WUNCE (0 2 8, OR `default`).
 - `/gamerule companion_death die`: BONKD FREN IZ DED (`rest`: NAPZ).
 - `/gamerule item_lifetime 0`: STUFFZ ON FLOOR NEVR GO POOF.

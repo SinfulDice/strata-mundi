@@ -3,6 +3,9 @@
 //! what changed is told to the client. They sleep in the save with their column
 //! (`keeping`).
 
+mod batter;
+#[cfg(test)]
+mod batter_tests;
 mod births;
 mod care;
 mod crowd;
@@ -18,6 +21,8 @@ mod paths;
 mod pets;
 mod rearing;
 mod remains;
+#[cfg(test)]
+mod remains_tests;
 mod reports;
 mod strain;
 mod sun;
@@ -27,6 +32,7 @@ mod tack;
 mod travel;
 mod trip;
 
+pub(crate) use batter::Battered;
 pub(in crate::game) use births::Meal;
 pub use debug::Watch;
 pub use detail::Detail;

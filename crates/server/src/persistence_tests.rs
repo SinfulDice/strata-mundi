@@ -148,6 +148,7 @@ fn world_in(name: &str, mode: GameMode) -> SavedWorld {
         wild_danger: 100,
         creature_spawning: true,
         creatures_change_blocks: true,
+        monsters_break_doors: Default::default(),
         companion_limit: None,
         companion_death: Default::default(),
         item_lifetime: None,

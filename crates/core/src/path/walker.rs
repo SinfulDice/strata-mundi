@@ -53,6 +53,12 @@ impl Walker {
         })
     }
 
+    /// For whom a shut door is a way too, at this cost.
+    pub fn through_doors(mut self, cost: f32) -> Self {
+        self.costs.doors = Some(cost);
+        self
+    }
+
     /// Goes up and down as it likes.
     pub fn is_free(&self) -> bool {
         self.movement != Movement::Land

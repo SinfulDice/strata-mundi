@@ -30,6 +30,7 @@ subtitle-graze = Animal qui broute
 subtitle-shear = Tonte
 subtitle-bow-draw = Arc bandé
 subtitle-bow-shot = Flèche tirée
+subtitle-door-thump = Porte que l'on enfonce
 subtitle-bone-rattle = Os qui s'entrechoquent
 subtitle-bone-crack = Os qui craquent
 subtitle-milking = Traite

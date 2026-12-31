@@ -1,6 +1,6 @@
 ## Description
 
-`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort, hardcore (lecture seule : il se choisit à la création), aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, notes), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides, feu, apparition des créatures, monstres, danger loin de tout et effet des créatures sur les blocs.
+`/gamerule` lit ou change les **règles du monde** choisies à sa création : faim, soif, endurance, température, dégâts de chute, vitesse de la faim et de la soif, sort des affaires à la mort, hardcore (lecture seule : il se choisit à la création), aimants de rangement, durée de vie des objets au sol, savoir à découvrir (recettes, statistiques, notes), mobilité de l'équipement, objets usés, cycle jour/nuit, fluides, feu, apparition des créatures, monstres, danger loin de tout portes cassées par les monstres et effet des créatures sur les blocs.
 
 ## Syntaxe
 
@@ -19,6 +19,7 @@ Les règles oui/non prennent `true` ou `false` (`on` et `off` marchent aussi). `
 - `/gamerule wild_danger 0` : autant de monstres partout, même loin des maisons (100 : normal, 200 au plus).
 - `/gamerule creature_spawning false` : plus aucune créature n'apparaît d'elle-même.
 - `/gamerule creatures_change_blocks false` : les animaux broutent sans abîmer l'herbe.
+- `/gamerule monsters_break_doors never` : les zombies ne cassent jamais les portes (`hard` : si `wild_danger` dépasse 100 ; `always` : toujours).
 - `/gamerule companion_limit 5` : cinq compagnons à la fois (0 à 8, ou `default`).
 - `/gamerule companion_death die` : un compagnon battu meurt (`rest` : il se repose).
 - `/gamerule discover_recipes false` : toutes les recettes sont connues.

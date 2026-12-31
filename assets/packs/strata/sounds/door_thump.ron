@@ -1,0 +1,15 @@
+// A fist on a door: a dull blow that shakes the planks.
+Sound(
+    category: Blocks,
+    subtitle: "subtitle-door-thump",
+    volume: 0.8,
+    pitch: (0.85, 1.05),
+    variants: 4,
+    duration: 0.45,
+    range: 24.0,
+    layers: [
+        Modes(modes: [(hz: (75, 95), decay: (0.14, 0.2)), (hz: (190, 230), decay: (0.08, 0.12), gain: 0.6), (hz: (420, 520), decay: (0.03, 0.05), gain: 0.3)]),
+        Noise(color: Pink, filter: BandPass((hz: (300, 600), q: 0.8)), envelope: (attack: 0.001, decay: (0.05, 0.08)), gain: 0.6),
+        Grains(count: (3, 6), spread: 0.15, length: (0.004, 0.012), color: White, filter: BandPass((hz: (1500, 2500), q: 1.0)), gain: 0.25, delay: (0.03, 0.06)),
+    ],
+)

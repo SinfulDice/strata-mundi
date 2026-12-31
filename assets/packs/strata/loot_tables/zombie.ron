@@ -1,0 +1,9 @@
+// Rags, and now and then a bit of metal. Provisional, until the monsters are balanced
+// together.
+LootTable(pools: [
+    Pool(entries: [Item(item: "strata:cloth", count: (0, 1))]),
+    Pool(entries: [
+        Item(item: "strata:iron_nugget"),
+        Nothing(weight: 9),
+    ]),
+])

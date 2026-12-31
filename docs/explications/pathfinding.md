@@ -92,6 +92,8 @@ Le mouvement, lui, reste calculé à chaque tick : rien ne se voit quand on s'ap
 
 `/summon zombie ~10 ~ ~`, un mur entre vous, puis `/goto me`. `/goto away` les éloigne, `/goto stop` les arrête.
 
+**Les portes.** Fermée, une porte est un mur, sauf pour qui sait l'ouvrir (`doors`) ou l'enfoncer (`batters`) : elle devient alors un passage qui coûte plus cher. Un zombie qui poursuit quelqu'un s'arrête devant, frappe jusqu'à ce qu'elle cède (`mobs/batter.rs`), puis reprend sa route. L'option de monde `monsters_break_doors` dit où c'est permis.
+
 ## Où c'est dans le code
 
 | Quoi | Où |

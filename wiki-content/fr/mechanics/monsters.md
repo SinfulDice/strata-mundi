@@ -8,6 +8,10 @@ Lent et têtu : on lui échappe en marchant. Il voit, il **entend**, et cherche 
 
 **Le soleil le brûle** : à découvert, il prend feu et meurt en une vingtaine de secondes. Un toit, l'eau ou la nuit le sauvent, et quelques-uns portent un **bonnet** qui les protège ; ils le laissent en mourant.
 
+Il laisse parfois un bout de tissu, rarement une pépite de fer.
+
+Quand les **nuits sont terribles**, il **casse les portes** derrière lesquelles il entend quelqu'un. Coups sourds, éclats et fissures préviennent pendant une douzaine de secondes. S'éloigner de la porte et ne plus faire de bruit le décourage ; le frapper aussi. La porte cassée se ramasse. L'option **Portes cassées par les monstres**, à la création du monde, l'interdit ou l'étend à tous les mondes (`/gamerule monsters_break_doors`).
+
 ## Squelette
 
 Un archer. Il tire jusqu'à quatorze blocs et **recule** quand on approche, moins vite qu'on ne court. Il bande son arc une seconde, ce qui se voit et s'entend.

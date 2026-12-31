@@ -86,12 +86,12 @@
       - [x] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
       - [x] Mesure `--example team` refaite après les points 1 à 3
 - [ ] J8 — Monstres
-  - [ ] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
+  - [x] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
       - [x] Arc et flèches du joueur (D226)
       - [x] Squelette archer (D227)
-      - [x] Soleil et casque
-      - [ ] Zombie aux portes, option de monde
-      - [ ] Butin et XP des deux espèces, mesures `nights` et `team`
+      - [x] Soleil et casque (D228)
+      - [x] Zombie aux portes, option de monde (D229)
+      - [x] Butin et XP des deux espèces, mesures `nights` et `team`
   - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
   - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
       - Mesurer l'équipement des attaquants par un duel : un familier seul contre des zombies par vagues de 1, 2 puis 3 jusqu'à sa défaite, 200 graines au moins, les mêmes nu, fer et diamant ; relever zombies tués, temps et vie perdue par zombie, écart par graine avec intervalle à 95 %, et armure, collier et crocs séparément. Nuits en contrôle seulement.
@@ -167,7 +167,8 @@ Aucun.
 - **Entraide (J7d)** : une aide qu'une créature donne à d'autres doit fixer `rest` (`Bless`, `Taunt`), sinon plusieurs se relaient.
 - **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 16 nuits sur 24 avec loup, perroquet et tortue, remesuré en J7d) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
 - **Équipement de familier (J7c, D223, D224)** : pièces dans `harnesses/`, places dans `companion.wears`, effets réunis dans `core/src/companion_gear.rs` (`GearBonus`), appliqués par `refit` (`game/mobs/gear.rs`). Pour J8 : un nouveau boss ou une nouvelle créature n'a rien à faire ; toute valeur d'une créature qu'une pièce peut améliorer passe par `Game::geared`. Captures : `--scene companion_gear`, `--slots-menu mount --lay strata:iron_companion_armor,…`. Mesure : `--example team [mondes] [armure] [équipement 0 à 2]`.
-- **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Les flèches touchent les mannequins et ont leur texture, mais ne se ramassent pas. Le zombie cherche l'ombre le jour (`shade`) sans brûler au soleil. Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
+- **Pour J8b (acquis de J8a)** : le signe `Draw` montre un geste avant le tir, `Shot.lead` règle l'anticipation, le poids de `KeepAway` doit dépasser nettement celui du tir (75 contre 60). `burns: true` dans `mob` fait brûler au soleil, `Shelter` fait fuir ; `helmets` est dans `creature_spawns/`. `batters` dans `path` casse les portes (`mobs/batter.rs`), selon `monsters_break_doors`. Les flèches d'un monstre blessent aussi les autres monstres, qui se vengent. Les monstres simulés de `--example nights` sont reconnus par `hostile` : une nouvelle espèce y entre seule. Dans les tests, `world_with` éteint `burns`. Scène de capture : `--scene monsters`. Nuits et équipes mesurées : `docs/regles/equilibrage.md`. Il reste à J8c : le butin provisoire et la perte d'environ une nuit sur sept sans armure.
+- **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).
 - **Butin (J6, J8)** : à ajouter dans `mob_dies` (`game/mobs/life.rs`), qui donne déjà l'expérience, la statistique `strata:mob_kills` et l'événement `Defeated`.

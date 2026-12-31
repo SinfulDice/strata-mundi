@@ -141,6 +141,10 @@ impl Game {
         homes.read(loader, &self.rules.spawning.refuge);
     }
 
+    pub(in crate::game) fn is_hard(&self) -> bool {
+        self.population.danger > 1.0
+    }
+
     /// World option: how much more dangerous the wild is, in percent.
     pub fn set_wild_danger(&mut self, percent: u16) {
         self.population.danger = f32::from(percent.min(strata_protocol::MAX_WILD_DANGER)) / 100.0;

@@ -1,8 +1,8 @@
-// As the zombie, half as often: they share the limit of the monsters.
+// As the zombie, one for five of them: they share the limit of the monsters.
 CreatureSpawn(
     creature: "strata:skeleton",
     category: "strata:monsters",
-    weight: 3,
+    weight: 2,
     light: (0, 5),
     distance: (24, 72),
 )

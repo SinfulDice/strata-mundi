@@ -30,6 +30,7 @@ subtitle-graze = Animal grazes
 subtitle-shear = Shearing
 subtitle-bow-draw = Bow drawn
 subtitle-bow-shot = Arrow shot
+subtitle-door-thump = Door being battered
 subtitle-bone-rattle = Bones rattle
 subtitle-bone-crack = Bones crack
 subtitle-milking = Milking

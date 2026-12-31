@@ -40,6 +40,8 @@ pub(super) struct Goer {
     pub walker: Walker,
     pub detail: Detail,
     pub speed: f64,
+    /// Ticks it takes to break down a door, if it does instead of opening them.
+    pub batters: Option<u32>,
 }
 
 /// What a trip asks for this tick.
@@ -127,10 +129,15 @@ impl Trip {
                 },
                 ..Outcome::default()
             },
-            Progress::AtDoor(door) => Outcome {
-                door: Some(door),
-                ..Outcome::default()
-            },
+            Progress::AtDoor(door) => {
+                if goer.batters.is_some() {
+                    follow.keep_busy();
+                }
+                Outcome {
+                    door: Some(door),
+                    ..Outcome::default()
+                }
+            }
             Progress::Done if moved || goes_on => {
                 self.follow = None;
                 self.state = Travel::Searching;

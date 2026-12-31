@@ -233,7 +233,7 @@ impl Wilds {
         }
     }
 
-    /// The same camp in a closed house of planks.
+    /// The same camp in a house of planks, its door shut.
     fn move_in(&mut self, content: &Content) {
         let id = "strata:oak_planks".parse().ok();
         let planks = id.and_then(|id| content.blocks.key(&id));
@@ -250,6 +250,13 @@ impl Wilds {
                     let block = if wall { planks } else { BlockId::AIR };
                     self.loader.set_block(at, block);
                 }
+            }
+        }
+        for (up, half) in [(0, ""), (1, "_upper")] {
+            let name = format!("strata:oak_door__west{half}").parse().ok();
+            if let Some(half) = name.and_then(|name| content.blocks.key(&name)) {
+                let at = BlockPos::new(feet.x + side, feet.y + up, feet.z);
+                self.loader.set_block(at, half);
             }
         }
         self.settle_down(content);

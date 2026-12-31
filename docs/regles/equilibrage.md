@@ -606,7 +606,9 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 - **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
 - **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
 - **Soleil** (D228) : 1 point par seconde, soit un zombie mort en 20 s environ ; un sur dix porte un bonnet et n'a rien. Le squelette court à l'ombre sans brûler.
-- **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3 s, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 3 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
+- **Butin du zombie (provisoire)** : 0 à 1 tissu, une pépite de fer une fois sur dix, 5 points d'expérience.
+- **Portes** (D229) : une porte tient 12 s sous les coups, un coup par seconde, autant à plusieurs que seul ; intacte après 3 s sans coup. Un détour de moins de 16 blocs est préféré.
+- **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3,5 s, écart de 5°, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 2 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
 
 | Bruit | Portée (blocs) | Bruit | Portée (blocs) |
 |---|---|---|---|
@@ -781,27 +783,41 @@ Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend
 
 À retenir : avec épée et armure, une nuit dans la nature se survit près de neuf fois sur dix ; sans armure, une fois sur trois. Rester immobile dehors est mortel. Un camp éclairé et meublé suffit presque toujours, même sans mur ; dans une maison fermée, rien n'arrive. L'option à 200 % ne change presque rien à la survie : à revoir en jeu.
 
-**Avec les squelettes** (D227, 24 mondes, joueur simulé qui va vers les archers dans la nature) ; nuits survécues sans, puis avec eux :
+**Avec les squelettes, le soleil et les portes** (D227 à D229, 24 mondes ; le joueur simulé va vers les archers dans la nature ; la maison a une porte) ; nuits survécues sans squelettes ni soleil, puis avec tout :
 
-| Lieu | `wild_danger` | Joueur | Armure de fer | Sans | Avec |
+| Lieu | `wild_danger` | Joueur | Armure de fer | Avant | Après |
 |---|---|---|---|---|---|
-| nature | 100 % | immobile | oui | 0/24 | 4/24 |
-| nature | 100 % | se défend | non | 10/24 | 11/24 |
+| nature | 100 % | immobile | oui | 0/24 | 0/24 |
+| nature | 100 % | se défend | non | 10/24 | 8/24 |
 | nature | 100 % | se défend | oui | 18/24 | 16/24 |
-| camp | 100 % | immobile | oui | 22/24 | 19/24 |
-| camp | 100 % | se défend | non | 24/24 | 22/24 |
+| camp | 100 % | immobile | oui | 22/24 | 24/24 |
+| camp | 100 % | se défend | non | 24/24 | 23/24 |
 | camp | 100 % | se défend | oui | 24/24 | 24/24 |
 | maison | 100 % | immobile | oui | 24/24 | 24/24 |
 | maison | 100 % | se défend | non | 24/24 | 24/24 |
 | maison | 100 % | se défend | oui | 24/24 | 24/24 |
-| nature | 0 % | immobile | oui | 5/24 | 6/24 |
-| nature | 0 % | se défend | non | 20/24 | 19/24 |
-| nature | 0 % | se défend | oui | 21/24 | 23/24 |
-| nature | 200 % | immobile | oui | 0/24 | 1/24 |
-| nature | 200 % | se défend | non | 6/24 | 4/24 |
-| nature | 200 % | se défend | oui | 21/24 | 14/24 |
+| maison | 200 % | immobile | oui | — | 24/24 |
+| maison | 200 % | se défend | non | — | 24/24 |
+| maison | 200 % | se défend | oui | — | 24/24 |
+| nature | 0 % | immobile | oui | 5/24 | 4/24 |
+| nature | 0 % | se défend | non | 20/24 | 15/24 |
+| nature | 0 % | se défend | oui | 21/24 | 24/24 |
+| nature | 200 % | immobile | oui | 0/24 | 2/24 |
+| nature | 200 % | se défend | non | 6/24 | 3/24 |
+| nature | 200 % | se défend | oui | 21/24 | 17/24 |
 
-Aucun écart ne sort du hasard (un écart de 5 nuits ne prouve rien) ; le plus grand est à 200 % en armure, 21 puis 14. Le camp et la maison restent des refuges.
+| Équipe (sans armure, `wild_danger` 100 %) | Joueur | Sans squelettes | Avec |
+|---|---|---|---|
+| seul | se défend | 9/24 | 7/24 |
+| trois attaquants | se défend | 23/24 | 17/24 |
+| attaquant, soigneur, protecteur | se défend | 23/24 | 20/24 |
+| un attaquant | se défend | 18/24 | 10/24 |
+| soigneur, protecteur | se défend | 15/24 | 15/24 |
+| seul | immobile | 2/24 | 2/24 |
+| trois attaquants | immobile | 2/24 | 5/24 |
+| attaquant, soigneur, protecteur | immobile | 15/24 | 13/24 |
+
+À retenir : camp et maison restent des refuges, même porte comprise et nuits terribles (le joueur simulé ne fait pas de bruit). En nature avec armure, 60 nuits sur 72 avant, 57 après. Sans armure, 36 puis 26 sur 72, et 88 puis 69 sur 120 pour le joueur qui se défend avec ou sans équipe : les archers coûtent environ une nuit sur sept à qui n'a pas d'armure. À reprendre en J8c, avec tous les monstres.
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 

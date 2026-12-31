@@ -25,6 +25,7 @@ use strata_core::coords::DEFAULT_WORLD_BORDER;
 use strata_core::discovery::Discovery;
 use strata_core::id::Identifier;
 use strata_core::inventory::DurabilityMode;
+use strata_core::spawning::MonsterDoors;
 use strata_core::survival::{AwayDeath, DeathItems, SurvivalOptions};
 use strata_protocol::{GameMode, NewWorld};
 
@@ -86,6 +87,7 @@ pub struct CreateForm {
     /// In percent: how much more dangerous it is far from lights and buildings.
     pub wild_danger: u16,
     pub creatures_change_blocks: bool,
+    pub monster_doors: MonsterDoors,
     pub survival: SurvivalOptions,
     pub on_death: DeathItems,
     pub companion_limit: Option<u32>,
@@ -133,6 +135,7 @@ impl CreateForm {
             monsters: true,
             wild_danger: 100,
             creatures_change_blocks: true,
+            monster_doors: MonsterDoors::default(),
             survival: SurvivalOptions::default(),
             on_death: DeathItems::default(),
             companion_limit: None,
@@ -198,6 +201,7 @@ impl CreateForm {
             monsters: self.monsters,
             wild_danger: self.wild_danger,
             creatures_change_blocks: self.creatures_change_blocks,
+            monsters_break_doors: self.monster_doors,
             companion_limit: self.companion_limit,
             companion_death: self.companion_death,
             item_lifetime: self.item_lifetime,

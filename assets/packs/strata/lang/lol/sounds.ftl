@@ -30,6 +30,7 @@ subtitle-graze = AMINAL NOMS GRAS
 subtitle-shear = SNIP SNIP
 subtitle-bow-draw = CREEEK
 subtitle-bow-shot = PEW
+subtitle-door-thump = BONK BONK ON TEH DOOR
 subtitle-bone-rattle = CLAK CLAK
 subtitle-bone-crack = CRAK
 subtitle-milking = MILKZ GOES PSHH

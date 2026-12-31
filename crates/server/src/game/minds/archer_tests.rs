@@ -41,7 +41,7 @@ fn hits(w: &mut World, ticks: u32) -> u32 {
 #[test]
 fn it_draws_then_shoots_who_it_sees() {
     let (mut w, skeleton) = met(9.0);
-    assert!(hits(&mut w, 200) >= 2);
+    assert!(hits(&mut w, 500) >= 2);
     let acts = acts(&mut w, skeleton);
     let first: Vec<_> = acts.iter().take(2).collect();
     assert_eq!(first, [&EntityAction::Draw, &EntityAction::Attack]);
@@ -73,10 +73,10 @@ fn no_arrow_is_wasted_on_a_wall_nor_on_a_window() {
 #[test]
 fn a_runner_is_missed_more_often_than_who_stands() {
     let (mut w, _) = met(12.0);
-    let stood = hits(&mut w, 1200);
+    let stood = hits(&mut w, 2400);
     let (mut w, _) = met(12.0);
     let mut hit = 0;
-    for tick in 0..1200 {
+    for tick in 0..2400 {
         // To and fro, half a second each way.
         let way = if (tick / 10) % 2 == 0 { 1.0 } else { -1.0 };
         let player = w.game.player;

@@ -1977,11 +1977,11 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 ## D227 — Le squelette archer (v0.4, jalon 8a)
 
 - **Esprit du pack** : `Shoot` et `KeepAway` ensemble, puis `Hunt` quand il ne voit plus personne. Il recule sous 6 blocs et tire jusqu'à 14.
-- **Visée imparfaite** : `lead: (0.2, 1.1)` dit quelle part du déplacement de la cible il prévoit, tirée à chaque flèche, et `spread` l'écart. Mesuré en test : 17 coups sur 23 contre un joueur immobile, 1 contre un joueur qui change de sens toutes les demi-secondes.
+- **Visée imparfaite** : `lead: (0.2, 1.1)` dit quelle part du déplacement de la cible il prévoit, tirée à chaque flèche, et `spread` l'écart. Un test vérifie qu'un joueur qui change de sens toutes les demi-secondes est touché deux fois moins au moins qu'un joueur immobile.
 - **Il ne tire pas à travers ce qui arrête un corps** (mur, vitre, barrière), au début du geste comme au tir.
 - **Le geste se voit et s'entend** : signe `Draw` une seconde avant le tir, `Attack` au tir.
 - **Son arc est dans son modèle**, pas un objet tenu : un modèle et une texture de 64×32, comme le zombie.
-- **Fréquence** : environ un monstre sur cinq (poids 3 contre 10, seul), dans la même limite, donc pas plus de monstres au total. Un premier réglage (poids 5, par deux, 3 dégâts, 16 blocs) faisait passer les nuits survécues en armure de 21 à 10 sur 24 : dégâts à 2, portée à 14, un tir toutes les 3 s.
+- **Fréquence** : environ un monstre sur six (poids 2 contre 10, seul), dans la même limite, donc pas plus de monstres au total. Un premier réglage (poids 5, par deux, 3 dégâts, 16 blocs) faisait passer les nuits survécues en armure de 21 à 10 sur 24 : dégâts à 2, portée à 14, écart de 5°, un tir toutes les 3,5 s.
 - **Le joueur simulé** (`--example nights`) ne connaissait que le zombie et restait planté devant les archers. Il frappe désormais tout monstre hostile et, dans la nature, avance vers qui le blesse de loin. Les nuits simulées ne se comparent donc plus à celles d'avant D227.
 
 ## D228 — Le soleil et les monstres (v0.4, jalon 8a)
@@ -1991,3 +1991,12 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Casque** : `helmets` dans `creature_spawns/` (objet, part). Un zombie sur dix a un bonnet de cuir, visible, sauvegardé, laissé à sa mort. Un zombie invoqué n'en a pas.
 - **Signe** : flammes et crépitement (`Burn`) chaque seconde.
 - Les mondes des tests gardent des zombies qui ne brûlent pas : ils sont presque tous de jour. Le soleil a les siens (`sun_tests.rs`).
+
+## D229 — Les zombies et les portes (v0.4, jalon 8a)
+
+- **Pas de réglage « difficulté » dans le jeu** : « difficile » est donc un danger loin de tout au-dessus de 100 % (« nuits terribles »). Option de monde `monsters_break_doors` : `hard` (par défaut), `never`, `always`. `creatures_change_blocks` coupé l'interdit aussi : aucune créature ne touche alors aux blocs.
+- **En pack** : `batters: (seconds, cost)` dans le `path` de l'espèce. Pour qui poursuit quelqu'un, une porte fermée devient un chemin qui coûte `cost` blocs : il fait le tour s'il y a plus court.
+- **Signe avant la rupture** : coups sourds chaque seconde, éclats, bras qui frappe et fissures, pendant 12 s. La porte cassée laisse son objet.
+- **Un seul compte par porte** : à plusieurs, pas plus vite. Trois secondes sans coup, et elle est intacte.
+- **Se taire suffit** : il oublie en 9 s qui il n'entend plus, la porte en tient 12. Une troisième défense, avec les murs et la lumière.
+- **Écarté** : casser une porte par simple promenade, ou d'autres blocs que portes et portillons ; sauvegarder les coups en cours.

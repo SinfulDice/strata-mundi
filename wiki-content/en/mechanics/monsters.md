@@ -8,6 +8,10 @@ Slow and stubborn: walking is enough to get away. It sees, it **hears**, and sea
 
 **The sun burns it**: in the open, it catches fire and dies in some twenty seconds. A roof, water or the night save it, and a few wear a **cap** that protects them; they leave it when they die.
 
+It sometimes leaves some cloth, seldom an iron nugget.
+
+In **terrible nights**, it **breaks down the doors** behind which it hears someone. Dull blows, splinters and cracks warn for a dozen seconds. Moving away from the door and making no more noise puts it off; so does hitting it. The broken door can be picked up. The option **Monsters break doors**, when creating the world, forbids it or allows it in every world (`/gamerule monsters_break_doors`).
+
 ## Skeleton
 
 An archer. It shoots up to fourteen blocks away and **steps back** when you come near, slower than you run. It draws its bow for a second, which can be seen and heard.

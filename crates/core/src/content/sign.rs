@@ -38,6 +38,8 @@ pub enum EntityAction {
     Taunt,
     /// It is on fire; again and again while it is.
     Burn,
+    /// It strikes a door to break it down.
+    Batter,
     /// Now and then, for nothing; the client's own.
     Murmur,
 }

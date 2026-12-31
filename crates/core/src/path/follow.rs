@@ -110,6 +110,11 @@ impl Follow {
         self.route.points.get(self.next..).unwrap_or_default()
     }
 
+    /// Not stuck: it is busy with the door before it.
+    pub fn keep_busy(&mut self) {
+        self.waited = 0;
+    }
+
     /// Blocks left to go.
     pub fn left(&self, feet: DVec3) -> f64 {
         let mut at = feet;

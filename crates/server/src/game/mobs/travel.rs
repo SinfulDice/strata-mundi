@@ -55,6 +55,7 @@ impl Game {
 
     pub(super) fn travel_tick(&mut self, loader: &mut ColumnLoader) -> Vec<BlockChange> {
         let mut changes = Vec::new();
+        self.mend_doors();
         for found in self.paths.collect(self.tick) {
             self.set_out(found);
         }
@@ -96,7 +97,9 @@ impl Game {
                 }
             }
             self.steer(goer.entity, outcome.intent);
-            if let Some(door) = outcome.door {
+            if let (Some(door), Some(ticks)) = (outcome.door, goer.batters) {
+                self.batter(loader, (goer.entity, ticks), door, &mut changes);
+            } else if let Some(door) = outcome.door {
                 self.mob_opens(loader, door, goer.body.position, &mut changes);
                 let at = goer.body.position;
                 self.make_noise(Noise::Door, at, goer.entity);
@@ -119,10 +122,13 @@ impl Game {
         let mob = self.ecs.mobs.get(entity)?;
         let (def, body) = (self.rules.mob(mob.kind)?, *self.ecs.bodies.get(entity)?);
         let run = self.ecs.trips.get(entity)?.run;
+        let batters = self.batters(entity);
+        let walker = Walker::new(def, body.stature)?;
         (mob.awake && mob.detail != Detail::Asleep).then_some(Goer {
             entity,
             body,
-            walker: Walker::new(def, body.stature)?,
+            walker: batters.map_or(walker, |(_, cost)| walker.through_doors(cost)),
+            batters: batters.map(|(ticks, _)| ticks),
             detail: mob.detail,
             speed: speed(def, run) * f64::from(mob.tack.bonus.on(CreatureStat::Speed, 1.0)),
         })

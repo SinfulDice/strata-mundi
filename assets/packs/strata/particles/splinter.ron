@@ -1,0 +1,10 @@
+// Bits of a door that is being broken down.
+Particle(
+    texture: Some("strata:tuft"),
+    color: "#b08b55",
+    lifetime: (0.4, 0.8),
+    size: (0.05, 0.1),
+    gravity: 12.0,
+    speed: 1.8,
+    drag: 0.5,
+)

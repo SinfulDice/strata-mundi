@@ -3,8 +3,10 @@
 Entity(
     rig: "strata:zombie",
     mind: "strata:zombie",
+    loot: Some("strata:zombie"),
     size: (0.6, 1.95),
     signs: {
+        Batter: (sound: Some("strata:door_thump"), particle: Some("strata:splinter"), count: 6),
         Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
     },
     mob: Some(Mob(
@@ -18,6 +20,6 @@ Entity(
         xp: (5, 5),
         hostile: true,
         burns: true,
-        path: (water: 2, danger: 4),
+        path: (water: 2, danger: 4, batters: Some((seconds: 12, cost: 16))),
     )),
 )

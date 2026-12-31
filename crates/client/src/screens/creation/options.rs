@@ -6,6 +6,7 @@ use crate::screens::menu::Shared;
 use crate::ui::ScreenModel;
 use strata_core::companion::CompanionDeath;
 use strata_core::inventory::DurabilityMode;
+use strata_core::spawning::MonsterDoors;
 use strata_core::survival::SurvivalOptions;
 
 /// Seconds items stay on the ground, offered in turn (`None`: as the packs say, 0:
@@ -18,6 +19,12 @@ const FIRE_STATES: [(bool, bool); 4] = [(true, true), (true, false), (false, tru
 /// Monsters, and how much more dangerous it is far from lights and buildings: the states of
 /// the one monsters button, in turn.
 const MONSTER_STATES: [(bool, u16); 4] = [(true, 100), (true, 200), (false, 100), (true, 0)];
+
+const MONSTER_DOORS: [MonsterDoors; 3] = [
+    MonsterDoors::Hard,
+    MonsterDoors::Never,
+    MonsterDoors::Always,
+];
 
 /// Companions that go along at once, offered in turn (`None`: as the packs say).
 const COMPANION_LIMITS: [Option<u32>; 6] = [None, Some(0), Some(1), Some(2), Some(5), Some(8)];
@@ -117,6 +124,14 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 "ui-new-world-monsters",
                 &[("monsters", self.monsters().to_owned())],
             ),
+            "monster_doors" => {
+                let doors = match form.monster_doors {
+                    MonsterDoors::Hard => "hard",
+                    MonsterDoors::Never => "never",
+                    MonsterDoors::Always => "always",
+                };
+                (self.shared).tr_with("ui-new-world-monster-doors", &[("doors", doors.to_owned())])
+            }
             "creature_blocks" => self.toggle(
                 "ui-new-world-creature-blocks",
                 "allowed",
@@ -184,6 +199,7 @@ impl ScreenModel for WorldOptionsModel<'_> {
                 (form.monsters, form.wild_danger) =
                     next(&MONSTER_STATES, (form.monsters, form.wild_danger));
             }
+            "monster_doors" => form.monster_doors = next(&MONSTER_DOORS, form.monster_doors),
             "durability" => {
                 form.durability = match form.durability {
                     DurabilityMode::Break => DurabilityMode::KeepBroken,

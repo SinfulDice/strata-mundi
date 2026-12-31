@@ -99,6 +99,9 @@ pub struct WorldMeta {
     /// World option: creatures may change blocks (cows eat the grass).
     #[serde(default = "yes")]
     pub creatures_change_blocks: bool,
+    /// World option: monsters break down doors.
+    #[serde(default)]
+    pub monsters_break_doors: strata_core::spawning::MonsterDoors,
     /// World options: companions that go along at once (`None`: the packs'), and what
     /// becomes of one beaten.
     #[serde(default)]

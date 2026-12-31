@@ -98,7 +98,7 @@
         "commands/know": [(version: "0.3.0", change: Added)],
         "commands/gamerule": [
             (version: "0.3.0", change: Added),
-            (version: "0.4.0", change: Changed(fr: "Règles `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning` et `creatures_change_blocks`.", en: "Rules `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning` and `creatures_change_blocks`.", lol: "NU RULZ: `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning` AN `creatures_change_blocks`.")),
+            (version: "0.4.0", change: Changed(fr: "Règles `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning`, `creatures_change_blocks` et `monsters_break_doors`.", en: "Rules `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning`, `creatures_change_blocks` and `monsters_break_doors`.", lol: "NU RULZ: `companion_limit`, `companion_death`, `monsters`, `wild_danger`, `creature_spawning`, `creatures_change_blocks` AN `monsters_break_doors`.")),
         ],
         "blocks/strata/campfire": [(version: "0.3.0", change: Added)],
         "blocks/strata/red_bed": [(version: "0.3.0", change: Added)],
