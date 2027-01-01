@@ -122,6 +122,8 @@ pub struct DroppedItem {
     pub pickup_delay: u32,
     /// Thrown by a player: no creature brings it back to them.
     pub thrown: bool,
+    /// Its fall was heard, or never will be.
+    pub landed: bool,
     /// Who holds it in its mouth; it goes where they go.
     pub carrier: Option<Entity>,
     /// Position last sent to clients.

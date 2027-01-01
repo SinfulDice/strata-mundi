@@ -67,6 +67,7 @@ impl Game {
                 age,
                 pickup_delay: pickup_delay.unwrap_or(0).min(def.pickup_delay),
                 thrown: false,
+                landed: false,
                 carrier: None,
                 sent: body.position,
             },
@@ -125,11 +126,12 @@ impl Game {
             }
             drop.carrier = None;
             let loaded = column_loaded(&terrain, drop.body.position);
-            let in_the_air = drop.thrown && !drop.body.on_ground;
+            let in_the_air = drop.thrown && !drop.landed;
             if loaded && step_item(&mut drop.body, DROP_SIZE, &terrain) {
                 moved.push(entity);
             }
             if in_the_air && drop.body.on_ground {
+                drop.landed = true;
                 landed.push(drop.body.position);
             }
         }
@@ -283,7 +285,8 @@ impl Game {
             if stack.is_valid(&self.rules) {
                 let drop = self.spawn_drop_aged(stack, body, age, None);
                 if let Some(drop) = drop.and_then(|drop| self.ecs.drops.get_mut(drop)) {
-                    drop.thrown = thrown;
+                    // Most lay there already.
+                    (drop.thrown, drop.landed) = (thrown, true);
                 }
             }
         }

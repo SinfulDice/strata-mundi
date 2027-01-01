@@ -162,7 +162,7 @@ impl Game {
 }
 
 /// Two halves of one door, one above the other.
-fn is_whole(form: Form, other: Form) -> bool {
+pub(super) fn is_whole(form: Form, other: Form) -> bool {
     form.first == other.first
         && (form.door().zip(other.door())).is_some_and(|(a, b)| a.upper != b.upper)
 }

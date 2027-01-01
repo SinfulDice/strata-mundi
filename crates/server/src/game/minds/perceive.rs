@@ -225,6 +225,7 @@ impl Game {
                 moves: DVec3::ZERO,
                 perceived: noise.tick,
                 visible: false,
+                by_ear: true,
                 looked: 0,
             };
             match known.iter_mut().find(|known| known.entity == noise.by) {

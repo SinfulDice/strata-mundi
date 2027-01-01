@@ -188,3 +188,89 @@ fn a_hole_does_not_bring_the_whole_building_down() {
         "{changed}"
     );
 }
+
+fn blast_at(w: &mut World, (power, at): (f64, DVec3)) {
+    let blast = Blast { power, ..BLAST };
+    w.game
+        .explode(&mut w.loader, (&blast, at, None), &mut Vec::new());
+}
+
+/// Wherever it bursts, whichever half goes first, and even if only the ground under it does.
+#[test]
+fn a_door_is_given_back_once() {
+    let mut blown = 0;
+    for (x, y) in [6.07, 7.07, 7.57, 9.07]
+        .into_iter()
+        .flat_map(|x| [64.05, 65.05, 65.55].map(|y| (x, y)))
+    {
+        let at = DVec3::new(x, y, 8.5);
+        let mut w = field();
+        far(&mut w);
+        // Soft ground goes even where half of the door holds.
+        fill(&mut w, [2, 62, 2], [14, 63, 14], "strata:dirt");
+        put_block(&mut w, BlockPos::new(9, 64, 8), "strata:oak_door__west");
+        let upper = "strata:oak_door__west_upper";
+        put_block(&mut w, BlockPos::new(9, 65, 8), upper);
+        blast_at(&mut w, (5.0, at));
+        let left = count(&w, "strata:oak_door__west") + count(&w, upper);
+        let items = lying(&w).get("strata:oak_door").copied().unwrap_or(0);
+        assert!(
+            (left, items) == (2, 0) || (left, items) == (0, 1),
+            "{at}: {left} halves and {items} items"
+        );
+        blown += items;
+    }
+    assert!(blown > 8, "{blown}");
+}
+
+#[test]
+fn a_lantern_whose_support_goes_leaves_its_item() {
+    let mut w = field();
+    far(&mut w);
+    // Out of reach of the blast, hanging from a plank that is not.
+    fill(&mut w, [8, 66, 8], [8, 66, 8], "strata:stone");
+    fill(&mut w, [8, 67, 8], [8, 67, 8], "strata:oak_planks");
+    put_block(&mut w, BlockPos::new(7, 67, 8), "strata:lantern");
+    fill(&mut w, [7, 68, 8], [7, 68, 8], "strata:oak_planks");
+    let lanterns = count(&w, "strata:lantern");
+    assert_eq!(lanterns, 1);
+    blast_at(&mut w, (4.5, DVec3::new(7.5, 69.5, 8.5)));
+    assert_eq!(count(&w, "strata:lantern"), 0);
+    assert_eq!(lying(&w).get("strata:lantern"), Some(&1), "{:?}", lying(&w));
+}
+
+#[test]
+fn in_adventure_only_what_the_player_may_break_goes() {
+    let gone = |mode| {
+        let mut w = field();
+        w.game.set_mode(mode);
+        place_body(&mut w, DVec3::new(-14.5, 64.0, -14.5));
+        let stone = count(&w, "strata:stone");
+        blow_up(&mut w);
+        stone - count(&w, "strata:stone")
+    };
+    assert!(gone(GameMode::Survival) > 0);
+    assert_eq!(gone(GameMode::Adventure), 0);
+}
+
+/// A roof on two walls, one of which goes: how far along it falls.
+#[test]
+fn the_stronger_the_blast_the_farther_it_shakes() {
+    let fallen = |power| {
+        let mut w = field();
+        far(&mut w);
+        fill(&mut w, [6, 64, -14], [6, 67, 30], "strata:dirt");
+        fill(&mut w, [6, 68, -14], [12, 68, 30], "strata:dirt");
+        let roof = |w: &World| {
+            (-14..=30)
+                .filter(|&z| w.loader.block(BlockPos::new(12, 68, z)) == Some(BlockId::AIR))
+                .count()
+        };
+        // Only what the blast lets go of, not what it breaks.
+        blast_at(&mut w, (power, DVec3::new(5.5, 65.5, 8.5)));
+        wait(&mut w, 100);
+        roof(&w)
+    };
+    let (weak, strong) = (fallen(2.9), fallen(8.0));
+    assert!(strong > weak, "{strong} and {weak}");
+}

@@ -157,3 +157,22 @@ fn saved_hanging_it_comes_back_and_hangs_again() {
     assert!(body(&w, back).position.distance(at) < 1e-6);
     assert!(until_hung(&mut w, back, 900).is_some());
 }
+
+#[test]
+fn a_place_taken_on_the_ceiling_is_left_to_who_hangs_there() {
+    let mut w = cave([200.5, 64.0, 200.5]);
+    let first = spawn(&mut w, "strata:giant_bat", [2.5, 64.0, 2.5]);
+    assert!(until_hung(&mut w, first, 900).is_some());
+    let taken = body(&w, first).position;
+    // Right under it, where it would look first.
+    let second = spawn(&mut w, "strata:giant_bat", [taken.x, 65.0, taken.z]);
+    let chosen = (0..900).find_map(|_| {
+        wait(&mut w, 1);
+        let moves = thoughts(&w, second).moves.as_ref();
+        moves.and_then(|doing| doing.plan.place)
+    });
+    let aside = chosen.unwrap().distance(taken);
+    assert!(aside > 0.5, "{aside}");
+    assert!(until_hung(&mut w, second, 900).is_some());
+    assert!(hangs(&w, first));
+}

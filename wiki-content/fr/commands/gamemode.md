@@ -10,7 +10,7 @@
 
 - `/gamemode creative` : vol, inventaire créatif, aucun dégât.
 - `/gamemode survival` : retour aux jauges et aux règles de la survie.
-- `/gamemode adventure` : on ne casse et ne pose que les blocs autorisés par la carte.
+- `/gamemode adventure` : on ne casse et ne pose que les blocs autorisés par la carte. Les explosions suivent la même règle.
 - `/gamemode spectator` : on vole à travers les blocs sans rien toucher.
 
 ## Comportement

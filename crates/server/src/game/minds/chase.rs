@@ -41,7 +41,8 @@ impl Game {
             return false;
         }
         if plan.place != Some(quarry.at) {
-            if (plan.place).is_none_or(|before| before.distance(quarry.at) > ELSEWHERE) {
+            let elsewhere = |before: DVec3| before.distance(quarry.at) > ELSEWHERE;
+            if self.is_news(me, &quarry) && plan.place.is_none_or(elsewhere) {
                 self.mob_acted(me.entity, EntityAction::Hear);
             }
             // Seen or heard since.
@@ -77,6 +78,16 @@ impl Game {
             self.look_at(me.entity, Some([yaw + chance.signed() * ASIDE, 0.0]));
         }
         self.tick >= until
+    }
+
+    /// A noise it has not gone after yet, whatever it did since.
+    fn is_news(&mut self, me: &Me, quarry: &Known) -> bool {
+        let Some(mob) = self.ecs.mobs.get_mut(me.entity).filter(|_| quarry.by_ear) else {
+            return false;
+        };
+        let news = mob.followed.is_none_or(|tick| quarry.perceived > tick);
+        mob.followed = Some(quarry.perceived);
+        news
     }
 
     pub(super) fn keep_away(

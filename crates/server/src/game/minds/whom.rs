@@ -234,6 +234,7 @@ impl Game {
             moves: body.velocity,
             perceived: self.tick,
             visible: true,
+            by_ear: false,
             looked: self.tick,
         })
     }

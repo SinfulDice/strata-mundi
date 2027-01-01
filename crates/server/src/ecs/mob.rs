@@ -23,6 +23,8 @@ pub struct Mob {
     pub age: u32,
     /// Ticks without what it breathes.
     pub breathless: u32,
+    /// When the last noise it went after was made.
+    pub followed: Option<u64>,
     /// The last time the sun set it on fire.
     pub sun: Option<Sunburn>,
     /// What harms it where it is.

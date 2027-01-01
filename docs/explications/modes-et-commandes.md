@@ -21,7 +21,7 @@ Chaque monde se règle à la carte : on choisit à sa création le **mode de jeu
 
 ### Blocs autorisés en aventure
 
-Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut casser) et `tags/adventure_placeable.ron` (ce qu'on peut poser). Le pack `strata` n'en autorise aucun : chaque carte dit elle-même ce qu'on peut casser ou poser. Une houe, un burin ou une trousse d'amélioration ne changent un bloc que s'il est cassable et que son résultat est posable. Une carte créée par quelqu'un d'autre ajoute ses propres blocs dans son pack (les tags s'additionnent d'un pack à l'autre). Un bloc compte par son objet : une bûche couchée compte comme la bûche.
+Deux **tags d'objets** de pack : `tags/adventure_breakable.ron` (ce qu'on peut casser) et `tags/adventure_placeable.ron` (ce qu'on peut poser). Le pack `strata` n'en autorise aucun : chaque carte dit elle-même ce qu'on peut casser ou poser. Une houe, un burin ou une trousse d'amélioration ne changent un bloc que s'il est cassable et que son résultat est posable. Une carte créée par quelqu'un d'autre ajoute ses propres blocs dans son pack (les tags s'additionnent d'un pack à l'autre). Une explosion suit la même règle : elle ne casse que ce que le joueur pourrait casser. Un bloc compte par son objet : une bûche couchée compte comme la bûche.
 
 ### L'écran de création
 

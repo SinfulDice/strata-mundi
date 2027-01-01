@@ -26,6 +26,10 @@ workspace = true
 criterion.workspace = true
 
 [[bench]]
+name = "blast"
+harness = false
+
+[[bench]]
 name = "fluids"
 harness = false
 

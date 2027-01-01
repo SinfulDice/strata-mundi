@@ -10,7 +10,7 @@
 
 - `/gamemode creative`: FLYIN, MAGIC STUFF BOX, NO OUCH.
 - `/gamemode survival`: BAK 2 HUNGRY AN SURVIVL RULZ.
-- `/gamemode adventure`: U ONLY BREAK AN PUT TEH BLOKZ TEH MAP SAYZ OK.
+- `/gamemode adventure`: U ONLY BREAK AN PUT TEH BLOKZ TEH MAP SAYZ OK. BOOMS FOLLOW SAME RULEZ.
 - `/gamemode spectator`: FLY THRU BLOKZ, TUCH NOTHIN.
 
 ## HOW IT ACTZ

@@ -76,3 +76,21 @@ fn where_there_is_no_cave_they_take_no_turn_from_the_others() {
     assert!(without > 300, "{without}");
     assert!(10 * with > 9 * without, "{with} instead of {without}");
 }
+
+#[test]
+fn out_of_its_cave_and_out_of_sight_it_goes_away() {
+    let left = |y: f64| {
+        let mut w = land(|content| rule_of(content, "strata:zombie").def.caves = true);
+        hall(&mut w, "strata:stone", 6);
+        w.game.set_creature_spawning(false);
+        for x in 0..10 {
+            let at = [30.5 + f64::from(x), y, 0.5];
+            super::mob_tests::spawn(&mut w, "strata:zombie", at);
+        }
+        // The night is dark enough for it everywhere.
+        wait(&mut w, 1800);
+        places(&w, "strata:zombie").len()
+    };
+    assert_eq!(left(56.0), 10, "at home");
+    assert!(left(64.0) < 5);
+}

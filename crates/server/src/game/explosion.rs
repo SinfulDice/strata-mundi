@@ -4,12 +4,13 @@
 
 use super::Game;
 use super::hammer::add_to_heap;
+use super::joinery::is_whole;
 use crate::ecs::Entity;
 use crate::loader::{Bounded, ColumnLoader};
 use crate::systems::wake_boats;
 use glam::DVec3;
 use strata_core::blast::{Blast, Resists};
-use strata_core::content::{BlockId, Form, ItemId};
+use strata_core::content::{BlockId, ItemId};
 use strata_core::coords::BlockPos;
 use strata_core::path::Grid;
 use strata_core::physics::{Aabb, TICK};
@@ -17,11 +18,11 @@ use strata_core::raycast::is_barred;
 use strata_core::rng::Rng;
 use strata_core::survival::{engine, knockback};
 use strata_core::updates::BlockChange;
-use strata_protocol::ServerMessage;
+use strata_protocol::{GameMode, ServerMessage};
 
-/// What loses its support farther than this from the blast stays: one hole does not bring a
-/// whole building down.
-const SHAKEN: u16 = 6;
+/// What loses its support farther than so many times the power of the blast stays: one hole
+/// does not bring a whole building down.
+const SHAKEN: f64 = 2.0;
 
 impl Game {
     /// World option: whether explosions break blocks.
@@ -105,27 +106,31 @@ impl Game {
         let crater = blast.crater(at, |pos| self.resists(loader, pos));
         let from = changes.len();
         let mut heap: Vec<(ItemId, u16)> = Vec::new();
-        let mut halves = Vec::new();
-        self.updates.shake_from(Some((centre, SHAKEN)));
-        for pos in crater {
+        // What lost its support before this is not its doing.
+        self.settle_popped(false);
+        (self.updates).shake_from(Some((centre, (blast.power * SHAKEN).ceil() as u16)));
+        // Doors first and whole: a half left alone would leave a second door.
+        let (doors, others): (Vec<BlockPos>, Vec<BlockPos>) =
+            (crater.into_iter()).partition(|&pos| self.half_beside(loader, pos).is_some());
+        for pos in doors.into_iter().chain(others) {
             // What lost its support on the way already left its item.
             let Some(block) = loader.block(pos).filter(|&b| b != BlockId::AIR) else {
                 continue;
             };
-            if !halves.contains(&pos) {
-                for (item, count) in self.blown_loot(block, pos) {
-                    add_to_heap(&mut heap, item, count);
-                }
+            for (item, count) in self.blown_loot(block, pos) {
+                add_to_heap(&mut heap, item, count);
             }
-            let form = self.rules.form(block);
-            halves.extend(
-                form.and_then(Form::other_half)
-                    .map(|(side, _)| pos.neighbour(side)),
-            );
+            let other = self.half_beside(loader, pos);
+            if let Some(other) = other {
+                loader.set_block(other, BlockId::AIR);
+            }
             let border = self.border;
-            let mut world = Bounded { loader, border };
-            (self.updates).set_block(&mut world, pos, BlockId::AIR, changes);
+            for pos in [Some(pos), other].into_iter().flatten() {
+                let mut world = Bounded { loader, border };
+                (self.updates).set_block(&mut world, pos, BlockId::AIR, changes);
+            }
         }
+        self.settle_popped(true);
         self.settle_blocks(loader, from, changes);
         self.updates.shake_from(None);
         wake_boats(&mut self.ecs, &self.rules, changes);
@@ -133,7 +138,15 @@ impl Game {
         self.spawn_loot(heap, centre);
     }
 
-    fn blown_loot(&self, block: BlockId, pos: BlockPos) -> Vec<(ItemId, u16)> {
+    /// Where the other half of a door is.
+    fn half_beside(&self, loader: &ColumnLoader, pos: BlockPos) -> Option<BlockPos> {
+        let form = self.rules.form(loader.block(pos)?)?;
+        let other = pos.neighbour(form.other_half()?.0);
+        let there = self.rules.form(loader.block(other)?)?;
+        is_whole(form, there).then_some(other)
+    }
+
+    pub(super) fn blown_loot(&self, block: BlockId, pos: BlockPos) -> Vec<(ItemId, u16)> {
         let mut rng = Rng::new(self.loot_seed(pos));
         let itself = self.rules.block_item(block);
         self.rules.mining.blown(block, itself, &mut rng)
@@ -155,7 +168,9 @@ impl Game {
             || self.block_entities.get(&pos).is_some()
             || self.rules.beds.get(id).is_some()
             || self.whole_painting(pos, id).is_some();
-        match (holds || !self.rules.is_breakable(id), block.solid) {
+        // In adventure, what the player may not break stands whoever tries.
+        let kept = self.mode() == GameMode::Adventure && !self.may_break(id);
+        match (holds || kept || !self.rules.is_breakable(id), block.solid) {
             (true, true) => Resists::Everything,
             (true, false) => Resists::Nothing,
             (false, _) => Resists::Hardness(f64::from(block.hardness)),

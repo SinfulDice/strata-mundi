@@ -95,6 +95,8 @@ pub struct Known {
     pub moves: DVec3,
     pub perceived: u64,
     pub visible: bool,
+    /// Known there by a noise, and not by its eyes.
+    pub by_ear: bool,
     /// Tick it last looked whether something hides them.
     pub looked: u64,
 }

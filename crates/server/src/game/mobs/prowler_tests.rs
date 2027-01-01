@@ -113,3 +113,42 @@ fn a_thing_thrown_draws_it_away_from_the_player() {
     let hears = |message: &&ServerMessage| matches!(message, ServerMessage::EntityActed { action, .. } if *action == heard);
     assert!(told.iter().any(|message| hears(&message)), "and it shows");
 }
+
+fn signs(w: &mut World, ticks: u32) -> usize {
+    let heard = strata_protocol::EntityAction::Hear;
+    let mut count = 0;
+    for _ in 0..ticks {
+        wait(w, 1);
+        count += (w.game.take_messages().iter())
+            .filter(|message| {
+                matches!(message, ServerMessage::EntityActed { action, .. } if *action == heard)
+            })
+            .count();
+    }
+    count
+}
+
+#[test]
+fn it_shows_each_noise_once_even_when_it_starts_over() {
+    let (mut w, prowler) = cave();
+    let (player, at) = (w.game.player, DVec3::new(8.5, 64.0, 14.5));
+    w.game.make_noise(strata_core::mind::Noise::Run, at, player);
+    assert_eq!(signs(&mut w, 20), 1);
+    // Something else for a moment, then back to what it remembers.
+    w.game.ecs.thoughts.get_mut(prowler).unwrap().moves = None;
+    assert_eq!(signs(&mut w, 40), 0, "nothing new");
+    let elsewhere = DVec3::new(1.5, 64.0, 2.5);
+    (w.game).make_noise(strata_core::mind::Noise::Run, elsewhere, player);
+    assert_eq!(signs(&mut w, 20), 1);
+}
+
+#[test]
+fn things_back_from_a_save_make_no_noise() {
+    let (mut w, prowler) = cave();
+    let coal = w.content.items.key(&"strata:coal".parse().unwrap());
+    let stack = ItemStack::new(coal.unwrap(), 1, &w.game.rules);
+    let body = strata_core::physics::ItemBody::at(DVec3::new(8.5, 64.0, 12.5), DVec3::ZERO);
+    w.game.restore_drops(vec![(stack, body, 40, true)]);
+    wait(&mut w, 40);
+    assert!(w.game.ecs.thoughts.get(prowler).unwrap().known.is_empty());
+}

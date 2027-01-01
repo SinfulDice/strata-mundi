@@ -4,6 +4,7 @@
 use crate::coords::BlockPos;
 use glam::DVec3;
 use serde::Deserialize;
+use std::cell::Cell;
 
 /// Distance between two looks along the way to a block.
 const STRIDE: f64 = 0.25;
@@ -60,6 +61,7 @@ impl Blast {
         }
         let radius = self.power.clamp(0.0, Self::MAX_POWER);
         let (least, most) = (cell_of(centre - radius), cell_of(centre + radius));
+        let resists = Seen::new((least, most), resists);
         let mut broken = Vec::new();
         for x in least.x..=most.x {
             for y in least.y..=most.y {
@@ -80,13 +82,16 @@ impl Blast {
         &self,
         centre: DVec3,
         target: BlockPos,
-        resists: &impl Fn(BlockPos) -> Resists,
+        resists: &Seen<impl Fn(BlockPos) -> Resists>,
     ) -> bool {
-        let Resists::Hardness(own) = resists(target) else {
+        let Resists::Hardness(own) = resists.at(target) else {
             return false;
         };
         let way = middle(target) - centre;
         let mut left = self.power - way.length() - own;
+        if left < 0.0 {
+            return false;
+        }
         let strides = (way.length() / STRIDE).ceil().max(1.0);
         let mut last = target;
         for stride in 0..strides as u32 {
@@ -95,7 +100,7 @@ impl Blast {
                 continue;
             }
             last = cell;
-            match resists(cell) {
+            match resists.at(cell) {
                 Resists::Nothing => {}
                 Resists::Hardness(hardness) => left -= hardness,
                 Resists::Everything => return false,
@@ -105,6 +110,48 @@ impl Blast {
             }
         }
         left >= 0.0
+    }
+}
+
+/// What each cell between two corners resists, asked once: the ways to all the blocks go
+/// through the same ones.
+struct Seen<F> {
+    least: BlockPos,
+    size: [usize; 3],
+    cells: Vec<Cell<Option<Resists>>>,
+    ask: F,
+}
+
+impl<F: Fn(BlockPos) -> Resists> Seen<F> {
+    fn new((least, most): (BlockPos, BlockPos), ask: F) -> Self {
+        let side = |least: i32, most: i32| (most - least + 1).max(0) as usize;
+        let size = [
+            side(least.x, most.x),
+            side(least.y, most.y),
+            side(least.z, most.z),
+        ];
+        Self {
+            least,
+            size,
+            cells: vec![Cell::new(None); size.iter().product()],
+            ask,
+        }
+    }
+
+    fn at(&self, pos: BlockPos) -> Resists {
+        let [x, y, z] = [
+            pos.x - self.least.x,
+            pos.y - self.least.y,
+            pos.z - self.least.z,
+        ]
+        .map(|aside| aside as usize);
+        let index = (x * self.size[1] + y) * self.size[2] + z;
+        let Some(cell) = self.cells.get(index) else {
+            return (self.ask)(pos);
+        };
+        let known = cell.get().unwrap_or_else(|| (self.ask)(pos));
+        cell.set(Some(known));
+        known
     }
 }
 

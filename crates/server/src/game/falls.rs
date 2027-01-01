@@ -11,6 +11,14 @@ use strata_core::physics::ItemBody;
 
 impl Game {
     pub(super) fn settle_falls(&mut self, loader: &ColumnLoader) {
+        self.settle_popped(false);
+        for pos in self.updates.take_landed() {
+            self.lift_out(loader, pos);
+        }
+    }
+
+    /// What lost its support leaves its item; `blown`, as if the right tool had taken it.
+    pub(super) fn settle_popped(&mut self, blown: bool) {
         // Several cells of one painting may go in a tick: it is one item.
         let mut paintings = Vec::new();
         for (pos, block) in self.updates.take_popped() {
@@ -20,12 +28,12 @@ impl Game {
                 }
                 paintings.push(whole);
             }
-            let loot = self.roll_loot_with(block, pos, None);
+            let loot = match blown {
+                true => self.blown_loot(block, pos),
+                false => self.roll_loot_with(block, pos, None),
+            };
             self.keep_layers(block, pos, &loot);
             self.spawn_loot(loot, pos);
-        }
-        for pos in self.updates.take_landed() {
-            self.lift_out(loader, pos);
         }
     }
 

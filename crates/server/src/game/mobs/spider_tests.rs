@@ -1,6 +1,6 @@
 //! The spider of the pack: over walls, but not through a shut house.
 
-use crate::ecs::Entity;
+use crate::ecs::{Entity, Travel};
 use crate::game::mind_tests::{doing, minded};
 use crate::game::mob_path_tests::{arrival, go};
 use crate::game::mob_tests::{body, field, fill, spawn, state};
@@ -147,4 +147,17 @@ fn by_day_it_minds_its_own_business_until_struck() {
     w.game.offend(spider, w.game.player);
     wait(&mut w, 4);
     assert_eq!(doing(&w, spider), "chase_off");
+}
+
+/// A ledge five blocks up, and nothing to go up by but this, away from any wall.
+#[test]
+fn it_goes_up_a_rope_or_a_ladder_that_hangs_from_no_wall() {
+    for name in ["strata:rope", "strata:folding_ladder_rung"] {
+        let mut w = field();
+        fill(&mut w, [6, 69, 6], [12, 69, 12], "strata:stone");
+        fill(&mut w, [9, 64, 9], [9, 69, 9], name);
+        let spider = spawn(&mut w, "strata:spider", [3.5, 64.0, 9.5]);
+        go(&mut w, spider, [7.5, 70.0, 7.5]);
+        assert_eq!(arrival(&mut w, spider, 600), Travel::Arrived, "{name}");
+    }
 }

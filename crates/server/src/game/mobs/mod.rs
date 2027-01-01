@@ -107,6 +107,7 @@ impl Game {
             dormant: false,
             harmless: false,
             sun: None,
+            followed: None,
             shown: None,
         };
         self.ecs.mobs.insert(entity, mob);

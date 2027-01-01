@@ -2077,3 +2077,25 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Chemins trouvés dans le tick** : les recherches se faisaient à côté, pendant que la simulation filait bien plus vite que le temps réel. Plus la machine était chargée, plus les monstres réfléchissaient en retard. Les nuits mesurées avant J8c ne se comparent donc pas à celles d'après.
 - **Le joueur simulé** a une épée, ou un arc et la même épée au contact ; il remonte à la surface quand il coule. Il n'esquive toujours rien.
 - **Grotte** : la plus proche grotte spacieuse, 10 minutes de jour, le joueur mine (un bruit toutes les 1,5 s). La vie perdue est comptée par espèce.
+
+## D239 — Corrections de la revue de J8b (v0.4, jalon 8d)
+
+Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqués.
+
+- **Explosion et supports** : ce qui perd son support pendant l'explosion laisse le même butin que ce qu'elle casse (une lanterne se retrouve). Ce qui s'effondre ensuite, aux ticks suivants, garde la règle ordinaire.
+- **Portes** : retirées d'abord et entières ; une seule est rendue, quel que soit le centre.
+- **Secousse** : 2 blocs par point de puissance au lieu de 6 blocs fixes ; la vesse-de-loup (2,9) ne change pas.
+- **Aventure** : une explosion ne casse que ce que la carte permet au joueur de casser, qui que soit son auteur ; sans règle de la carte, rien. Elle blesse et repousse toujours.
+- **Signe « a entendu »** : une fois par bruit nouveau, même si la créature a fait autre chose entre-temps.
+- **Objets restaurés** : ils ne font plus de bruit au chargement. Un objet sauvé en plein vol tombe donc sans bruit.
+- **Plafond occupé** : une chauve-souris choisit une autre place. Avant, elle visait celle d'une autre et perdait jusqu'à 15 s ; elles ne se superposaient pas.
+- **Hors de sa grotte**, une espèce de grotte s'en va comme un zombie en pleine lumière : loin du joueur, hors de sa vue, en 30 s environ. Cela vaut aussi dans une base reliée à une grotte. Près du joueur, elle reste.
+- **Araignée sur une corde ou une échelle sans mur** : constat infondé, elle monte ; un test le garde.
+- **Résistance des blocs retenue par cellule** (sans test propre : même résultat, plus vite). Gain modeste : à puissance 12, 1,37 ms au lieu de 1,84 dans le jeu (une mesure sur machine chargée) ; à puissance 3, aucun gain, environ 1 µs de plus sur 6 dans le benchmark `blast`.
+
+## D240 — « Crocs et griffes » et le vrai gain de l'équipement (v0.4, jalon 8c)
+
+- **Mesure** : un familier seul contre des vagues de 1, 2 puis 3 zombies, 200 graines, les mêmes pour chaque équipement (`--example duels`). Tableau dans `equilibrage.md`.
+- **L'équipement des attaquants sert beaucoup** : tout en fer, un loup tue 2,0 zombies de plus ; tout en diamant, 6,5. Les nuits ne le montraient pas, car une équipe y survit déjà presque toujours.
+- **Crocs et griffes : +15 / +25 / +35 %** au lieu de +10 / +20 / +30. Ce qui compte est le nombre de coups pour abattre un zombie (20 PV) : le chien passe de 7 à 6 dès +15 %, à 5 vers +33 % ; le loup de 5 à 4 à +25 %. À l'ancien +10 %, aucun des trois ne gagnait un coup.
+- **Ce qui reste faible** : le premier niveau n'apporte rien de mesurable au loup ni au chat. Le niveau 2 n'a pas été mesuré seul. +25 / +35 / +50 n'apportait guère plus : écarté.

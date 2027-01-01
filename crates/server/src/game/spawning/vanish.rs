@@ -16,7 +16,8 @@ impl Game {
         category.vanishes.filter(|_| !mob.is_kept())
     }
 
-    /// Whether no rule would make it appear where it is, for the light or the hour. Near the
+    /// Whether no rule would make it appear where it is, for the light, the hour or, out of its cave, the
+    /// place. Near the
     /// player it stays: they are at grips.
     fn is_misplaced(&self, entity: Entity, away: f64, loader: &ColumnLoader) -> bool {
         let (Some(mob), Some(body)) = (self.ecs.mobs.get(entity), self.ecs.bodies.get(entity))
@@ -29,7 +30,9 @@ impl Game {
         let light = glimpse(cell, &self.rules.lights, daylight, |pos| loader.block(pos));
         let rules = self.rules.spawning.rules.iter();
         !(rules.filter(|rule| rule.kind == mob.kind)).any(|rule| {
-            away < rule.def.distance.0 || rule.is_its_hour(self.is_day()) && rule.likes_light(light)
+            let at_home = || !rule.def.caves || self.is_in_a_cave(cell, loader);
+            away < rule.def.distance.0
+                || rule.is_its_hour(self.is_day()) && rule.likes_light(light) && at_home()
         })
     }
 

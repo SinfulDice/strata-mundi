@@ -112,7 +112,18 @@ impl Game {
         );
         // High enough above a floor to be out of the way.
         let lofty = up >= 2 || is_open(-1);
-        (up > 0 && lofty && self.is_ceiling(me, at, loader)).then_some(at)
+        (up > 0 && lofty && self.is_ceiling(me, at, loader) && !self.is_occupied(me, at))
+            .then_some(at)
+    }
+
+    /// Whether someone else is there, whom it would push in vain.
+    fn is_occupied(&self, me: &Me, place: DVec3) -> bool {
+        let mut body = me.body;
+        body.position = place;
+        (self.ecs.mobs.iter())
+            .filter(|&(entity, _)| entity != me.entity)
+            .filter_map(|(entity, _)| self.mob_box(entity))
+            .any(|other| other.overlaps(&body.aabb()))
     }
 
     /// Something whole to hold on to right above, and room to hang there.

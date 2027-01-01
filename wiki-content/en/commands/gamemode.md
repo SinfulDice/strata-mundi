@@ -10,7 +10,7 @@
 
 - `/gamemode creative`: flight, creative inventory, no damage.
 - `/gamemode survival`: back to the gauges and survival rules.
-- `/gamemode adventure`: only the blocks the map allows can be broken or placed.
+- `/gamemode adventure`: only the blocks the map allows can be broken or placed. Explosions follow the same rule.
 - `/gamemode spectator`: fly through blocks without touching anything.
 
 ## Behaviour
