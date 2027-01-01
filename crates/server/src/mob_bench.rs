@@ -76,6 +76,24 @@ impl Herd {
         Self::on(packs, count, 1, &kinds)
     }
 
+    /// `count` monsters of one species by night, after a player above their heads.
+    pub fn monsters(packs: &PackSet, count: usize, species: &str) -> Option<Self> {
+        let mut herd = Self::on(packs, count, 1, &[species])?;
+        herd.set_night(true);
+        herd.awaken();
+        let body = herd.game.ecs.bodies.get_mut(herd.game.player)?;
+        body.position.y += 12.0;
+        Some(herd)
+    }
+
+    /// The player is heard running.
+    pub fn alert(&mut self) {
+        let player = self.game.player;
+        if let Some(body) = self.game.ecs.bodies.get(player).copied() {
+            (self.game).make_noise(strata_core::mind::Noise::Run, body.position, player);
+        }
+    }
+
     /// Sixteen ferns fall here and there.
     pub fn feed(&mut self) {
         let rules = &self.game.rules;

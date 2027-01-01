@@ -51,6 +51,33 @@ fn mobs(criterion: &mut Criterion) {
         bencher.iter_custom(|rounds| paced(rounds, || wild.live()));
     });
     println!("{} animals on the farm after {ticks} ticks", farm.len());
+    for name in [
+        "zombie",
+        "skeleton",
+        "spider",
+        "puffball",
+        "cave_prowler",
+        "giant_bat",
+    ] {
+        let species = format!("strata:{name}");
+        let mut night = Herd::monsters(&packs, 40, &species).expect("the game's own packs");
+        let mut ticks = 0;
+        let mut hunt = move |night: &mut Herd| {
+            ticks += 1;
+            if ticks % 20 == 1 {
+                night.alert();
+            }
+            night.live()
+        };
+        for _ in 0..200 {
+            hunt(&mut night);
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        criterion.bench_function(&format!("mobs_40_{name}"), |bencher| {
+            bencher.iter_custom(|rounds| paced(rounds, || hunt(&mut night)));
+        });
+        println!("{} of 40 left, {} informed", night.len(), night.informed());
+    }
     for count in [100, 300] {
         let herd = || {
             let mut herd = Herd::new(&packs, count).expect("the game's own packs");

@@ -92,12 +92,12 @@
       - [x] Soleil et casque (D228)
       - [x] Zombie aux portes, option de monde (D229)
       - [x] Butin et XP des deux espèces, mesures `nights` et `team`
-  - [ ] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
+  - [x] J8b — Araignée, monstre explosif original, rôdeur des grottes, monstre volant de grotte
       - [x] Araignée (D231)
       - [x] Monstre explosif et brique d'explosion (D232)
       - [x] Rôdeur des grottes, bruit des objets jetés (D233)
       - [x] Monstre volant de grotte (D234)
-      - [ ] Mesures (`nights`, coût par tick), captures, documentation
+      - [x] Mesures (`nights`, coût par tick), captures, documentation
   - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
       - `mobs/life.rs:135-141` donne le butin même sans coup du joueur : les zombies brûlés chaque matin laissent du butin gratuit. À trancher sans casser les fermes à monstres mécaniques (la voie « automatiser » doit rester équivalente à la magie).
       - Mesurer l'équipement des attaquants par un duel : un familier seul contre des zombies par vagues de 1, 2 puis 3 jusqu'à sa défaite, 200 graines au moins, les mêmes nu, fer et diamant ; relever zombies tués, temps et vie perdue par zombie, écart par graine avec intervalle à 95 %, et armure, collier et crocs séparément. Nuits en contrôle seulement.
@@ -117,15 +117,15 @@
       - [x] 11. `lang/*/companion_gear.ftl:47` : <key:Use> et <key:Sneak> au lieu de « clic droit », si les astuces les acceptent
       - [x] 12. `game.rs` à 404 lignes ; `pick_up_stack` recopie `bag_world()`
       - [x] 13. À vérifier : un maître qui saute ou grimpe pendant une livraison du furet peut-il faire lâcher l'objet 30 s ? Non s'il saute ; oui s'il grimpait, corrigé (D230)
-    Revue de J8a (lignes à 3b05a09, constats lus dans le code : confirmer chacun, un test par point).
-      - [ ] 1. `mobs/travel.rs:100-106`, `trip.rs:203-214` : option coupée ou danger qui redescend pendant l'attaque d'une porte, le zombie l'OUVRE. `mob_opens` seulement si le marcheur a `doors`, sinon abandonner la route ; test dans `batter_tests.rs`
-      - [ ] 2. `content/bow.rs:138-141` : étiquette `ammo` inconnue acceptée ; `PackError`, vérifier aussi `draw_sound` et `shot_sound`
-      - [ ] 3. `bag/ammo.rs:26,58` : `find_ammo` choisit une bourse que `take_ammo` refuse (`cut` non vide) ; la sauter
-      - [ ] 4. `projectiles.rs:141-148,170-173` : bloc support recalculé par arrondi près d'une arête ; garder `hit.block`
-      - [ ] 5. `projectiles.rs:256` : recul indépendant de la tension ; le multiplier par la puissance
-      - [ ] 6. `minds/bricks.rs:38-41` : squelette derrière une vitre figé (supposé) ; `KeepAway` si `nothing_stops` ou cible sous `least`
-      - [ ] 7. `minds/fight.rs:124-126` : tester `next_blow` avant les rayons de `nothing_stops`
-      - [ ] 8. `rules/mod.rs` à 403 lignes
+    Revue de J8a (lignes à 3b05a09, constats lus dans le code : tous confirmés, un test par point sauf le 8 (D235)).
+      - [x] 1. `mobs/travel.rs:100-106`, `trip.rs:203-214` : option coupée ou danger qui redescend pendant l'attaque d'une porte, le zombie l'OUVRE. `mob_opens` seulement si le marcheur a `doors`, sinon abandonner la route ; test dans `batter_tests.rs`
+      - [x] 2. `content/bow.rs:138-141` : étiquette `ammo` inconnue acceptée ; `PackError`, vérifier aussi `draw_sound` et `shot_sound`
+      - [x] 3. `bag/ammo.rs:26,58` : `find_ammo` choisit une bourse que `take_ammo` refuse (`cut` non vide) ; la sauter
+      - [x] 4. `projectiles.rs:141-148,170-173` : bloc support recalculé par arrondi près d'une arête ; garder `hit.block`
+      - [x] 5. `projectiles.rs:256` : recul indépendant de la tension ; le multiplier par la puissance
+      - [x] 6. `minds/bricks.rs:38-41` : squelette derrière une vitre figé (supposé) ; `KeepAway` si `nothing_stops` ou cible sous `least`
+      - [x] 7. `minds/fight.rs:124-126` : tester `next_blow` avant les rayons de `nothing_stops`
+      - [x] 8. `rules/mod.rs` à 403 lignes
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets
@@ -183,6 +183,8 @@ Aucun.
 - **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 16 nuits sur 24 avec loup, perroquet et tortue, remesuré en J7d) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
 - **Équipement de familier (J7c, D223, D224)** : pièces dans `harnesses/`, places dans `companion.wears`, effets réunis dans `core/src/companion_gear.rs` (`GearBonus`), appliqués par `refit` (`game/mobs/gear.rs`). Pour J8 : un nouveau boss ou une nouvelle créature n'a rien à faire ; toute valeur d'une créature qu'une pièce peut améliorer passe par `Game::geared`. Captures : `--scene companion_gear`, `--slots-menu mount --lay strata:iron_companion_armor,…`. Mesure : `--example team [mondes] [armure] [équipement 0 à 2]`.
 - **Pour J8b (acquis de J8a)** : le signe `Draw` montre un geste avant le tir, `Shot.lead` règle l'anticipation, le poids de `KeepAway` doit dépasser nettement celui du tir (75 contre 60). `burns: true` dans `mob` fait brûler au soleil, `Shelter` fait fuir ; `helmets` est dans `creature_spawns/`. `batters` dans `path` casse les portes (`mobs/batter.rs`), selon `monsters_break_doors`. Les flèches d'un monstre blessent aussi les autres monstres, qui se vengent. Les monstres simulés de `--example nights` sont reconnus par `hostile` : une nouvelle espèce y entre seule. Dans les tests, `world_with` éteint `burns`. Scène de capture : `--scene monsters`. Nuits et équipes mesurées : `docs/regles/equilibrage.md`. Il reste à J8c : le butin provisoire et la perte d'environ une nuit sur sept sans armure.
+- **Pour J8c (acquis de J8b, D231 à D235)** : butins, XP, poids et dégâts des quatre espèces sont provisoires (`docs/regles/equilibrage.md`). Nuits : maison toujours sûre ; la nature sans armure est plutôt plus facile qu'avant, car araignées et vesses-de-loup remplacent une partie des zombies et des squelettes. `nights` ne descend pas en grotte : le rôdeur et la chauve-souris restent à mesurer (il faut une scène de grotte). `caves: true` réserve une apparition aux grottes naturelles.
+- **Briques de J8b à réutiliser** : `Game::explode` et `Blast` (poudre, boss) ; `Swell` ; `Swoop` et `Roost` (volants) ; bruit `clatter` (leurre) ; signe `Hear`. Scènes : `spiders`, `puffballs`, `prowlers`, `bats`.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).
 - **Combat** : `attack_entity`, le recul et l'invulnérabilité marchent sur les créatures. Le lit refuse près d'une espèce `hostile`. Leurs coups à elles : type `strata:attack` et `Game::hurt`. L'effet `strata:bleeding` est prêt. L'usure de l'arme compte déjà comme une utilisation (`wear_held`).

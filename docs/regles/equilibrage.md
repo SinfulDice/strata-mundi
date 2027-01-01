@@ -823,6 +823,38 @@ Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend
 
 À retenir : camp et maison restent des refuges, même porte comprise et nuits terribles (le joueur simulé ne fait pas de bruit). En nature avec armure, 60 nuits sur 72 avant, 57 après. Sans armure, 36 puis 26 sur 72, et 88 puis 69 sur 120 pour le joueur qui se défend avec ou sans équipe : les archers coûtent environ une nuit sur sept à qui n'a pas d'armure. À reprendre en J8c, avec tous les monstres.
 
+**Avec l'araignée et la vesse-de-loup marcheuse** (D231 à D235, 48 mondes, code d'avant et d'après J8b sur la même machine) ; nuits survécues :
+
+| Lieu | `wild_danger` | Joueur | Armure de fer | Avant J8b | Après J8b |
+|---|---|---|---|---|---|
+| nature | 100 % | immobile | oui | 3/48 (2 à 17 %) | 5/48 (5 à 22 %) |
+| nature | 100 % | se défend | non | 16/48 (22 à 47 %) | 27/48 (42 à 69 %) |
+| nature | 100 % | se défend | oui | 37/48 (63 à 87 %) | 42/48 (75 à 94 %) |
+| camp | 100 % | immobile | oui | 43/48 (78 à 95 %) | 40/48 (70 à 91 %) |
+| camp | 100 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| camp | 100 % | se défend | oui | 48/48 (93 à 100 %) | 47/48 (89 à 100 %) |
+| maison | 100 % | immobile | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| maison | 100 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| maison | 100 % | se défend | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| maison | 200 % | immobile | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| maison | 200 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| maison | 200 % | se défend | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
+| nature | 0 % | immobile | oui | 14/48 (18 à 43 %) | 12/48 (15 à 39 %) |
+| nature | 0 % | se défend | non | 37/48 (63 à 87 %) | 41/48 (73 à 93 %) |
+| nature | 0 % | se défend | oui | 47/48 (89 à 100 %) | 48/48 (93 à 100 %) |
+| nature | 200 % | immobile | oui | 3/48 (2 à 17 %) | 5/48 (5 à 22 %) |
+| nature | 200 % | se défend | non | 9/48 (10 à 32 %) | 20/48 (29 à 56 %) |
+| nature | 200 % | se défend | oui | 37/48 (63 à 87 %) | 39/48 (68 à 90 %) |
+
+À retenir :
+- La maison fermée reste un refuge : 288 nuits sur 288, même à 200 %.
+- Le camp aussi, sauf pour qui n'y bouge pas : 43 nuits sur 48 avant, 40 après, écart trop petit pour conclure.
+- Sans armure, la nature est plutôt **moins** dure (16 puis 27 sur 48) : les nouvelles espèces prennent la place d'une partie des zombies et des squelettes, et elles blessent moins le joueur simulé. À reprendre en J8c.
+- **Limites** : le joueur simulé reste en surface, donc le rôdeur et la chauve-souris, qui ne vivent qu'en grotte, ne sont **pas** mesurés ici. Il n'esquive ni n'éteint les vesses-de-loup.
+- Un premier passage, la machine chargée, n'a joué que 5 mondes sur 48 pour une ligne ; la cause n'est pas trouvée, le passage suivant était complet. L'outil le signale désormais.
+
+**Coût par tick** de 40 monstres de la même espèce qui chassent un joueur hors d'atteinte (`cargo bench -p strata-server --bench mobs -- mobs_40`) : vesse-de-loup 103 µs, zombie 111, chauve-souris 124, squelette 126, rôdeur 128, araignée 133 ; soit environ 3 µs par monstre. Mesure sur la machine cloud, à comparer entre elles seulement.
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 Résultats : [`rapport.md`](../equilibrage/rapport.md) et les CSV de `docs/equilibrage/` ; mode d'emploi : [`outils-equilibrage.md`](../explications/outils-equilibrage.md).

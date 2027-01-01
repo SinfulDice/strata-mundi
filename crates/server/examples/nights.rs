@@ -73,7 +73,11 @@ fn play(
     std::thread::scope(|scope| {
         let threads: Vec<_> = (0..THREADS).map(|_| scope.spawn(work)).collect();
         let done = threads.into_iter().filter_map(|thread| thread.join().ok());
-        done.flatten().collect()
+        let done: Vec<Outcome> = done.flatten().collect();
+        if done.len() as u64 != nights {
+            eprintln!("{} of {nights} worlds only: not a result", done.len());
+        }
+        done
     })
 }
 
