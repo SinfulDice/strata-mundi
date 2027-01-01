@@ -161,6 +161,10 @@
   - [x] Client : têtes posées et portées, réglage, journal
   - [x] Traductions, wiki, skill, captures, documentation
 - [ ] J11 — Types de dégâts et effets (**à faire AVANT J10**, qui en dépend)
+  - [ ] J11a — Types de dégâts (physique et huit éléments) en pack, résistances et faiblesses de chaque espèce, bonus dans l'environnement naturel
+  - [ ] J11b — Effets de statut génériques en pack, sans cumul : classiques, contrôle, positifs ; affichage
+  - [ ] J11c — Malédictions et leur levée, sources en jeu, nuits remesurées
+  - [ ] J11d — Corrections des revues de J9, J8e et J11
 - [ ] J10 — Bestiaire du journal (après J11 : il affiche les faiblesses)
 - [ ] J12 — Combat
 - [ ] J13 — Clôture
