@@ -1,0 +1,19 @@
+# Elements, resistances and weaknesses (v0.4, milestone 11)
+element-strata-physical = Physical
+element-strata-fire = Fire
+element-strata-ice = Ice
+element-strata-lightning = Lightning
+element-strata-earth = Earth
+element-strata-air = Air
+element-strata-life = Life
+element-strata-water = Water
+element-strata-spirit = Spirit
+damage-strata-arrow = Arrow
+death-strata-arrow-1 = You made a fine target.
+death-strata-arrow-2 = An arrow found you before you found it.
+death-strata-arrow-3 = You wanted arrows. You were given some.
+insight-weak = { $species } · weakness found: { $harm }
+insight-resists = { $species } · resistance found: { $harm }
+hud-creature-weak = hit where it hurts!
+hud-creature-resists = barely bothered
+hud-creature-at-home = at home, stronger

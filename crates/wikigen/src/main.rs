@@ -14,6 +14,7 @@ mod heads;
 mod history;
 mod html;
 mod items;
+mod natures;
 mod pages;
 mod recipes;
 mod reference;

@@ -1,0 +1,2 @@
+// An arrow, whoever shot it; armour softens it.
+DamageType(armor: true, death_messages: 3)

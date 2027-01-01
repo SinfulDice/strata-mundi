@@ -350,6 +350,7 @@ fn fire() -> (SurvivalRules, StatusEffectDef, DamageType) {
         stats: vec![(id("strata:fire_resistance"), 50.0)],
     };
     let kind = DamageType {
+        element: crate::nature::physical(),
         armor: false,
         resistance: Some(id("strata:fire_resistance")),
         ignores_invulnerability: false,
@@ -400,6 +401,7 @@ fn armour_never_takes_more_than_its_cap() {
     let mut rules = SurvivalRules::default();
     rules.armor.max = 0.5;
     let kind = DamageType {
+        element: crate::nature::physical(),
         armor: true,
         resistance: None,
         ignores_invulnerability: false,

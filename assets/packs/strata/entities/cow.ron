@@ -13,6 +13,9 @@ Entity(
         Born: (sound: Some("strata:cow"), particle: Some("strata:heart"), count: 8),
         Milk: (sound: Some("strata:milking")),
     },
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:lightning": 1.5},
+    )),
     mob: Some(Mob(
         health: 10,
         eyes: 1.25,

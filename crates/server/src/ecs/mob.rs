@@ -63,6 +63,8 @@ pub struct Mob {
     pub fuse: Fuse,
     /// Nothing around it did anything to it when it was last looked at.
     pub harmless: bool,
+    /// Where its species lives, when it was last looked at.
+    pub at_home: bool,
     /// What the client last knew of it; nothing while it is out of range.
     pub shown: Option<Shown>,
 }

@@ -1,2 +1,2 @@
 // Out of breath under water.
-DamageType(death_messages: 3)
+DamageType(element: "strata:water", death_messages: 3)

@@ -1,0 +1,19 @@
+# Éléments, résistances et faiblesses (v0.4, jalon 11)
+element-strata-physical = Physique
+element-strata-fire = Feu
+element-strata-ice = Glace
+element-strata-lightning = Foudre
+element-strata-earth = Terre
+element-strata-air = Air
+element-strata-life = Vie
+element-strata-water = Eau
+element-strata-spirit = Esprit
+damage-strata-arrow = Flèche
+death-strata-arrow-1 = Vous avez servi de cible. Bien visé.
+death-strata-arrow-2 = Une flèche vous a trouvé avant que vous ne la trouviez.
+death-strata-arrow-3 = Vous vouliez des flèches. Vous en avez reçu.
+insight-weak = { $species } · faiblesse découverte : { $harm }
+insight-resists = { $species } · résistance découverte : { $harm }
+hud-creature-weak = touché là où ça fait mal !
+hud-creature-resists = à peine gêné
+hud-creature-at-home = chez lui, plus fort

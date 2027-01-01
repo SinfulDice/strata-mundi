@@ -11,6 +11,9 @@ Entity(
         Love: (particle: Some("strata:heart"), count: 2),
         Born: (sound: Some("strata:pig"), particle: Some("strata:heart"), count: 8),
     },
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:ice": 1.5},
+    )),
     mob: Some(Mob(
         health: 10,
         eyes: 0.75,

@@ -15,6 +15,11 @@ Entity(
         Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
         Die: (sound: Some("strata:puffball_sigh"), particle: Some("strata:spore"), count: 12),
     },
+    nature: Some((
+        elements: {"strata:water": 0.5, "strata:fire": 1.5, "strata:air": 1.5},
+        unaffected: ["strata:bleeding"],
+        home: Some((biomes: ["strata:mushroom_fields"], damage: 1.15)),
+    )),
     mob: Some(Mob(
         health: 14,
         eyes: 0.45,

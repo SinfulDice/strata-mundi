@@ -92,6 +92,7 @@ fn looks_of(mob: &Mob) -> Looks {
         harness: mob.tack.looks(),
         helmet: mob.helmet,
         brighter: mob.tack.brighter,
+        at_home: mob.at_home,
     }
 }
 

@@ -149,6 +149,7 @@ impl Game {
         let critical = is_critical(charge, falling, &rules);
         let amount = blow_damage(weapon.damage, charge, critical, &rules);
         let dealt = self.hurt(target, &engine("attack"), amount);
+        let answer = self.learn_nature(target, &engine("attack"));
         let resistance = (self.dummy_resistance(target))
             .or_else(|| self.mob_resistance(target))
             .unwrap_or(0.0);
@@ -176,6 +177,7 @@ impl Game {
             target: NetEntity(target.to_bits()),
             amount: dealt,
             critical,
+            answer,
             total,
         }));
         self.settle_mob(target);

@@ -223,7 +223,8 @@ pub fn aimed_block_name(game: &Gameplay, content: &Content, language: &str) -> O
         return None;
     }
     if let Some(entity) = game.interaction.entity {
-        return super::hud_combat::dummy_line(game, entity, content, language);
+        return super::hud_combat::dummy_line(game, entity, content, language)
+            .or_else(|| super::hud_creature::creature_line(game, entity, content, language));
     }
     let block = game.view.world.block_at(game.interaction.target?.block);
     let id = content.block_name(block)?;

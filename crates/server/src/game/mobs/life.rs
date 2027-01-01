@@ -51,6 +51,7 @@ impl Game {
             if let Some(mob) = self.ecs.mobs.get_mut(entity) {
                 mob.harmless = around.is_harmless() && def.breathes != Breathes::Water;
             }
+            self.settle_at_home(entity, around.wet, loader);
             self.mob_breath(entity, &def, &around);
             let peril = self.peril_of(entity, &def, &around);
             if let Some(mob) = self.ecs.mobs.get_mut(entity) {

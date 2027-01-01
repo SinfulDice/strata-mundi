@@ -14,6 +14,11 @@ Entity(
         Tame: (sound: Some("strata:tortoise"), particle: Some("strata:heart"), count: 10),
         Taunt: (sound: Some("strata:shell_knock")),
     },
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:ice": 1.5},
+        kinds: {"strata:arrow": 0.5},
+        home: Some((biomes: ["strata:savanna", "strata:desert", "strata:badlands"], damage: 1.5)),
+    )),
     mob: Some(Mob(
         health: 60,
         eyes: 0.55,

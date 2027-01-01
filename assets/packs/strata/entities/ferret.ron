@@ -13,6 +13,9 @@ Entity(
         Born: (sound: Some("strata:ferret"), particle: Some("strata:heart"), count: 8),
         Tame: (sound: Some("strata:ferret"), particle: Some("strata:heart"), count: 10),
     },
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:water": 1.5},
+    )),
     mob: Some(Mob(
         health: 8,
         eyes: 0.35,

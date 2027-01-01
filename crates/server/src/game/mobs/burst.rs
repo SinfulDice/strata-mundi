@@ -120,7 +120,9 @@ impl Game {
         };
         let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
         self.mob_acted(entity, EntityAction::Burst);
+        let mut blast = bursts.blast;
+        blast.damage *= self.strength_at_home(entity);
         self.remove_mob(entity);
-        self.explode(loader, (&bursts.blast, middle, Some(entity)), changes);
+        self.explode(loader, (&blast, middle, Some(entity)), changes);
     }
 }

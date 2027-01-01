@@ -33,6 +33,7 @@ pub(crate) use load::{Known, load_survival};
 use crate::content::{BlockId, ItemId};
 use crate::id::Identifier;
 use crate::inventory::{DataValue, ItemStack};
+use crate::nature::ElementDef;
 use std::collections::BTreeMap;
 
 /// A kind of damage or an effect the engine deals or gives itself (`strata:fall`).
@@ -44,6 +45,7 @@ pub fn engine(name: &'static str) -> Identifier {
 #[derive(Debug, Clone, Default)]
 pub struct Survival {
     pub rules: SurvivalRules,
+    pub elements: BTreeMap<Identifier, ElementDef>,
     pub damage: BTreeMap<Identifier, DamageType>,
     pub effects: BTreeMap<Identifier, StatusEffectDef>,
     /// What eating, drinking or applying each item does.

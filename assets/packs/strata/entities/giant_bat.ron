@@ -13,6 +13,11 @@ Entity(
         Die: (sound: Some("strata:bat_hurt")),
     },
     head: Some((disguise: 0.5)),
+    nature: Some((
+        elements: {"strata:air": 0.5, "strata:lightning": 1.5},
+        kinds: {"strata:arrow": 1.5},
+        home: Some((caves: true, damage: 1.2)),
+    )),
     mob: Some(Mob(
         movement: Air,
         health: 8,

@@ -37,6 +37,7 @@ pub mod livestock;
 pub mod loadout;
 pub mod messages;
 pub mod mind;
+pub mod nature;
 pub mod pack;
 pub mod path;
 pub mod physics;

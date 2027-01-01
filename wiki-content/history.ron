@@ -36,6 +36,7 @@
         "items/strata/bow": [(version: "0.4.0", change: Added)],
         "items/strata/arrow": [(version: "0.4.0", change: Added)],
         "mechanics/spawning": [(version: "0.4.0", change: Added)],
+        "mechanics/harm-and-natures": [(version: "0.4.0", change: Added)],
         "mechanics/heads": [(version: "0.4.0", change: Added)],
         "items/strata/executioner_axe": [(version: "0.4.0", change: Added)],
         "mechanics/monsters": [(version: "0.4.0", change: Added)],

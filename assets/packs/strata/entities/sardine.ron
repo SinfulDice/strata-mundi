@@ -7,6 +7,9 @@ Entity(
         Hurt: (sound: Some("strata:flop")),
         Die: (sound: Some("strata:flop")),
     },
+    nature: Some((
+        elements: {"strata:water": 0, "strata:lightning": 1.5},
+    )),
     mob: Some(Mob(
         health: 2,
         eyes: 0.18,

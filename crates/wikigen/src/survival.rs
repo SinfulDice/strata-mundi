@@ -52,8 +52,9 @@ fn damage(ctx: &Ctx<'_>) -> String {
                 .map(|stat| ctx.tr(&stat.translation_key("item-stat")))
                 .unwrap_or_default();
             format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 escape(&ctx.tr(&id.translation_key("damage"))),
+                escape(&ctx.tr(&kind.element.translation_key("element"))),
                 escape(&yes_no(kind.armor)),
                 escape(&resistance),
                 escape(&yes_no(!kind.ignores_invulnerability)),
@@ -63,7 +64,7 @@ fn damage(ctx: &Ctx<'_>) -> String {
     table(
         ctx,
         "wiki-survival-damage",
-        &["kind", "armor", "resistance", "invulnerability"],
+        &["kind", "element", "armor", "resistance", "invulnerability"],
         &rows,
     )
 }

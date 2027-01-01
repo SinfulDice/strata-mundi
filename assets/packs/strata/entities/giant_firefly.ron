@@ -11,6 +11,9 @@ Entity(
         Eat: (sound: Some("strata:peck"), particle: Some("strata:crumb"), count: 4),
         Tame: (sound: Some("strata:firefly"), particle: Some("strata:heart"), count: 10),
     },
+    nature: Some((
+        elements: {"strata:lightning": 0.5, "strata:water": 1.5},
+    )),
     mob: Some(Mob(
         movement: Air,
         health: 8,

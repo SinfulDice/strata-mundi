@@ -10,6 +10,11 @@ Entity(
         Burn: (sound: Some("strata:fire_crackle"), particle: Some("strata:ember"), count: 12),
     },
     head: Some((disguise: 0.5)),
+    nature: Some((
+        elements: {"strata:ice": 0.5, "strata:fire": 1.5, "strata:life": 1.5},
+        unaffected: ["strata:bleeding"],
+        home: Some((biomes: ["strata:swamp"], damage: 1.25)),
+    )),
     mob: Some(Mob(
         health: 20,
         eyes: 1.7,

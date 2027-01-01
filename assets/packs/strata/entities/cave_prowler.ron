@@ -13,6 +13,10 @@ Entity(
         Die: (sound: Some("strata:prowler_hurt")),
     },
     head: Some((disguise: 0.5)),
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:fire": 1.5, "strata:lightning": 1.5},
+        home: Some((caves: true, damage: 1.2)),
+    )),
     mob: Some(Mob(
         health: 30,
         eyes: 1.2,

@@ -8,7 +8,7 @@ Mind(
     behaviors: {
         "escape": (does: Escape, weight: 90),
         "swoop": (
-            does: Swoop((whom: [Enemies, Offender], damage: 3, range: (2, 9), windup: 0.6, knockback: 0.7)),
+            does: Swoop((whom: [Enemies, Offender], damage: 2.5, range: (2, 9), windup: 0.6, knockback: 0.7)),
             weight: 75,
             pause: (2, 3.5),
         ),

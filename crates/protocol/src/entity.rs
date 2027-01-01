@@ -70,6 +70,8 @@ pub struct Looks {
     pub helmet: Option<ItemId>,
     /// Light it gives beyond that of its species, if that glows.
     pub brighter: u8,
+    /// Where its species lives: it hits harder.
+    pub at_home: bool,
 }
 
 /// The leash it is on, and what holds the other end.

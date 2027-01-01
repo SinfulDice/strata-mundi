@@ -3,17 +3,21 @@
 //! and what touching a block does (`contact` of a block).
 
 use crate::id::Identifier;
+use crate::nature::physical;
 use serde::Deserialize;
 
 /// `damage_types/<name>.ron`: a kind of harm (a fall, the fire, bleeding…).
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename = "DamageType", deny_unknown_fields)]
 pub struct DamageType {
+    /// What it is made of (`elements/`).
+    #[serde(default = "physical")]
+    pub element: Identifier,
     /// Armour protection lessens it (blows, falls); hunger or bleeding go through.
     #[serde(default)]
     pub armor: bool,
     /// The stat (`item_stats/`, in percent) that lessens it, from equipment, potions or
-    /// spells (`strata:fire_resistance`).
+    /// spells; that of its element unless it has its own.
     #[serde(default)]
     pub resistance: Option<Identifier>,
     /// It hits again during the invulnerability after a hit (effects over time, hunger).

@@ -13,6 +13,9 @@ Entity(
         Born: (sound: Some("strata:chicken"), particle: Some("strata:heart"), count: 8),
         Lay: (sound: Some("strata:lay"), particle: Some("strata:down"), count: 5),
     },
+    nature: Some((
+        elements: {"strata:air": 0.5, "strata:fire": 1.5},
+    )),
     mob: Some(Mob(
         health: 4,
         eyes: 0.65,

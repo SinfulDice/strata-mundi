@@ -1,0 +1,2 @@
+// Flames, lava, burns, heat.
+Element(resistance: Some("strata:fire_resistance"))

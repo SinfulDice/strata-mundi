@@ -15,7 +15,7 @@ use strata_core::mind::Noise;
 use strata_core::mind::look_angles;
 use strata_core::physics::{TICK, Terrain};
 use strata_core::raycast::{ray_box, raycast};
-use strata_protocol::{EntityState, NetEntity, ServerMessage, StrikeView};
+use strata_protocol::{Answer, EntityState, NetEntity, ServerMessage, StrikeView};
 
 /// In the air or planted at once; past it, the oldest planted goes, or nothing is thrown.
 const MAX: usize = 256;
@@ -248,10 +248,14 @@ impl Game {
         if self.ecs.dummies.get(target).is_some() {
             let dealt = self.hurt(target, &def.damage_type, flown.damage);
             let total = self.dummy_struck(target, dealt, DVec3::ZERO);
-            self.tell_shot(flown.by, target, (dealt, total));
+            self.tell_shot(flown.by, target, (dealt, total), Answer::Ordinary);
             // Straw gives arrows back.
             return false;
         }
+        let answer = match flown.by == self.player {
+            true => self.learn_nature(target, &def.damage_type),
+            false => Answer::Ordinary,
+        };
         let dealt = self.land_blow(Blow {
             target,
             by: flown.by,
@@ -260,12 +264,18 @@ impl Game {
             damage: flown.damage,
             push: def.knockback as f32 * flown.power,
         });
-        self.tell_shot(flown.by, target, (dealt, 0.0));
+        self.tell_shot(flown.by, target, (dealt, 0.0), answer);
         dealt > 0.0
     }
 
     /// A shot of the player that reached someone counts as their blows do.
-    fn tell_shot(&mut self, by: Entity, target: Entity, (dealt, total): (f32, f32)) {
+    fn tell_shot(
+        &mut self,
+        by: Entity,
+        target: Entity,
+        (dealt, total): (f32, f32),
+        answer: Answer,
+    ) {
         if by != self.player {
             return;
         }
@@ -277,6 +287,7 @@ impl Game {
             target: NetEntity(target.to_bits()),
             amount: dealt,
             critical: false,
+            answer,
             total,
         }));
     }

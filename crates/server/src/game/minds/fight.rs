@@ -184,6 +184,7 @@ impl Game {
     /// Harm done by someone, with its push, and what the victim makes of it.
     pub(in crate::game) fn land_blow(&mut self, blow: Blow<'_>) -> f32 {
         let damage = self.geared(blow.by, CreatureStat::Damage, blow.damage);
+        let damage = damage * self.strength_at_home(blow.by);
         let dealt = self.hurt(blow.target, blow.kind, damage);
         // It reached them, even if another blow had just spent their weakness.
         self.note_landed(blow.by, blow.target);

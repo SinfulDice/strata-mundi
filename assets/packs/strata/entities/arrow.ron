@@ -3,5 +3,5 @@ Entity(
     model: "strata:arrow",
     texture: "strata:arrow",
     size: (0.25, 0.25),
-    projectile: (gravity: 0.5, drag: 0.1, lifetime: 8, stays: 5, knockback: 0.6),
+    projectile: (damage_type: "strata:arrow", gravity: 0.5, drag: 0.1, lifetime: 8, stays: 5, knockback: 0.6),
 )

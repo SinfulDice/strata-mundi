@@ -21,6 +21,9 @@ mod keeping;
 mod leash;
 mod life;
 mod motion;
+mod nature;
+#[cfg(test)]
+mod nature_tests;
 mod pasture;
 mod paths;
 mod pets;
@@ -113,6 +116,7 @@ impl Game {
             harmless: false,
             sun: None,
             lit_until: 0,
+            at_home: false,
             followed: None,
             shown: None,
         };

@@ -1,2 +1,2 @@
 // The head inside a block.
-DamageType(death_messages: 3)
+DamageType(element: "strata:air", death_messages: 3)

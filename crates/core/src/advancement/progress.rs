@@ -4,6 +4,7 @@
 use super::{AdvancementId, Advancements, Criterion, Furnishing, SleepPlace, Trigger};
 use crate::content::{EntityTypeId, ItemId, RecipeId};
 use crate::id::Identifier;
+use crate::nature::Insight;
 use crate::stats::Statistics;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -86,6 +87,8 @@ pub struct ProgressState {
     pub biomes: BTreeSet<Identifier>,
     /// The heads ever held, by name.
     pub heads: BTreeSet<Identifier>,
+    /// What harms species more or less, found out by striking them.
+    pub insights: BTreeSet<Insight>,
     /// Made with packs now gone: saved again as they were.
     gone: Vec<Identifier>,
     /// Criteria looked at since the start (cost tests).
@@ -107,6 +110,8 @@ pub struct SavedProgress {
     pub biomes: Vec<Identifier>,
     #[serde(default)]
     pub heads: Vec<Identifier>,
+    #[serde(default)]
+    pub insights: BTreeSet<Insight>,
 }
 
 impl ProgressState {
@@ -124,6 +129,7 @@ impl ProgressState {
         let mut state = Self {
             biomes: saved.biomes.into_iter().collect(),
             heads: saved.heads.into_iter().collect(),
+            insights: saved.insights,
             ..Self::default()
         };
         for id in saved.done {
@@ -165,6 +171,7 @@ impl ProgressState {
                 .collect(),
             biomes: self.biomes.iter().cloned().collect(),
             heads: self.heads.iter().cloned().collect(),
+            insights: self.insights.clone(),
         }
     }
 }

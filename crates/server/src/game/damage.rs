@@ -19,6 +19,7 @@ impl Game {
         }
         let survival = Arc::clone(&self.rules.survival);
         let def = survival.damage.get(kind);
+        let (share, _) = self.answer_to(entity, kind);
         let equipment = self.worn_by(entity);
         let harness = (self.ecs.mobs.get(entity)).map_or(0, |mob| mob.tack.bonus.protection());
         let effects = self.ecs.effects.get(entity).cloned();
@@ -31,7 +32,7 @@ impl Game {
             return 0.0;
         };
         let rules = (&survival.rules, &survival.effects);
-        let dealt = take_hit(health, def, amount, &defences, rules);
+        let dealt = take_hit(health, def, amount * share, &defences, rules);
         if dealt > 0.0 && entity == self.player {
             self.last_harm = Some(kind.clone());
             self.count_health("damage_taken", dealt);

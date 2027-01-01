@@ -14,6 +14,7 @@ mod effects;
 mod handling;
 mod hud;
 mod hud_combat;
+mod hud_creature;
 mod hud_orientation;
 mod hud_reach;
 mod hud_temperature;

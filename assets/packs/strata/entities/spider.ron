@@ -14,6 +14,10 @@ Entity(
         Die: (sound: Some("strata:spider_hurt")),
     },
     head: Some((disguise: 0.5)),
+    nature: Some((
+        elements: {"strata:earth": 0.5, "strata:fire": 1.5},
+        home: Some((biomes: ["strata:jungle"], damage: 1.25)),
+    )),
     mob: Some(Mob(
         health: 16,
         eyes: 0.5,

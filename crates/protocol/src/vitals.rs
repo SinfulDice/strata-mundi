@@ -67,12 +67,23 @@ pub struct HurtView {
     pub shakes: bool,
 }
 
+/// How a creature takes one kind of harm.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Answer {
+    #[default]
+    Ordinary,
+    /// It hurts more than others.
+    Weak,
+    Resists,
+}
+
 /// A blow the player landed on an entity (a training dummy tells the damage).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct StrikeView {
     pub target: crate::NetEntity,
     pub amount: f32,
     pub critical: bool,
+    pub answer: Answer,
     /// Damage the target took since it was last whole.
     pub total: f32,
 }

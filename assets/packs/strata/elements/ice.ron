@@ -1,0 +1,2 @@
+// Cold and frost.
+Element(resistance: Some("strata:cold_resistance"))

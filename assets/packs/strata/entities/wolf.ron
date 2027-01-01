@@ -14,6 +14,10 @@ Entity(
         Tame: (sound: Some("strata:wolf"), particle: Some("strata:heart"), count: 10),
     },
     head: Some((disguise: 0.5)),
+    nature: Some((
+        elements: {"strata:ice": 0.5, "strata:fire": 1.5},
+        home: Some((biomes: ["strata:taiga", "strata:snowy_tundra", "strata:snowy_peaks"], damage: 1.25)),
+    )),
     mob: Some(Mob(
         health: 16,
         eyes: 0.75,

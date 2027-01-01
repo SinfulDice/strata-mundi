@@ -33,7 +33,9 @@ pub use path_view::{PathView, TravelView};
 pub use player_view::{PlayerView, Posture, SeenWorn, Task};
 pub use progress::ProgressView;
 pub use strata_core::content::EntityAction;
-pub use vitals::{EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView};
+pub use vitals::{
+    Answer, EffectView, ExperienceView, HurtView, StrikeView, TemperatureView, VitalsView,
+};
 pub use worlds::{GameMode, NewWorld, WorldStatus, WorldSummary};
 
 /// Bounds of `ClientMessage::ViewDistance`, in columns: the client asks for a little

@@ -2154,3 +2154,13 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Chauve-souris** : la place visée par une autre compte comme prise.
 - **Simulations** : tout monde manquant arrête `farms`, `census` et `team` ; `nights` annonce les mondes sans grotte. Les monstres amassés avant la mesure sont retirés partout, et chaque monde a sa chance : ne pas comparer aux nuits de J8c.
 - **Constat à moitié faux** (point 12) : le butin **par monstre** reste proche, mais une ferme donne environ un quart d'objets en moins par minute (D241).
+
+## D248 — Éléments et natures (v0.4, jalon 11a)
+
+- **Un élément par sorte de dégâts** (`elements/`, champ `element` de `damage_types/`) : physique et huit éléments. Brûlure, feu, lave, chaleur : feu. Froid : glace. Noyade : eau. Étouffement : air. Le reste est physique. Terre, foudre, vie et esprit n'ont pas encore de source : ils attendent la magie (v0.9), mais les espèces disent déjà ce qu'elles en craignent.
+- **Résistance du joueur inchangée** : l'élément nomme la statistique (`strata:fire_resistance`, `strata:cold_resistance`) et le calcul reste celui de la v0.3. Un test compare les valeurs.
+- **Nature d'une espèce** (`nature`) : des parts par élément et par sorte précise (×1,5 faible, ×0,5 résiste, 0 insensible). La sorte précise l'emporte sur l'élément : un squelette résiste aux flèches, pas aux coups. Un test échoue si une espèce vivante n'en déclare pas.
+- **Force chez soi** : un seul nombre par espèce (`home`), dans ses biomes, dans les grottes ou dans l'eau. La force d'une espèce ne dépend jamais du joueur. Rôdeur et chauve-souris vivent en grotte : leurs dégâts de base baissent d'autant, leur force y reste celle d'avant.
+- **Lisible en jeu** : viser une créature montre son nom, « chez lui, plus fort », et pendant 2,5 s si le coup a porté là où ça fait mal. La première fois, un message le dit.
+- **Accroche du bestiaire (J10)** : `Insight { species, about }` est gardé avec les progrès du joueur et sauvegardé. Rien n'est appris en créatif.
+- **Conséquence** : un zombie au soleil meurt en 13 s environ au lieu de 20, car le feu lui fait moitié plus mal.

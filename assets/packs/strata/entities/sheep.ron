@@ -13,6 +13,9 @@ Entity(
         Shear: (sound: Some("strata:shear"), particle: Some("strata:wool_tuft"), count: 14),
         Dye: (sound: Some("strata:place_wool"), particle: Some("strata:wool_tuft"), count: 4),
     },
+    nature: Some((
+        elements: {"strata:ice": 0.5, "strata:fire": 1.5},
+    )),
     mob: Some(Mob(
         health: 8,
         eyes: 1.2,

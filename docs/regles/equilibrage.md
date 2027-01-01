@@ -605,7 +605,7 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 
 - **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
 - **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
-- **Soleil** (D228) : 1 point par seconde, soit un zombie mort en 20 s environ ; un sur dix porte un bonnet et n'a rien. Le squelette court à l'ombre sans brûler.
+- **Soleil** (D228) : 1 point par seconde, ×1,5 car il craint le feu, soit un zombie mort en 13 s environ ; un sur dix porte un bonnet et n'a rien. Le squelette court à l'ombre sans brûler.
 - **Butin du zombie** (D237) : 0 à 2 tissus, une pépite de fer une fois sur cinq, 5 points d'expérience ; rien si le soleil seul l'a tué sur un sol naturel.
 - **Portes** (D229) : une porte tient 12 s sous les coups, un coup par seconde, autant à plusieurs que seul ; intacte après 3 s sans coup. Un détour de moins de 16 blocs est préféré.
 - **Squelette (D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3,5 s, écart de 5°, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 3 contre 8 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
@@ -875,6 +875,35 @@ Une équipe variée garde donc un joueur immobile en vie deux nuits sur trois. L
 | Boss et dieux | à fixer avec eux, plus rare |
 
 À surveiller : une ferme de 2,6 monstres par minute donne environ 3 têtes par heure, sans hache.
+
+### Éléments et natures (v0.4, jalon 11a, `elements/`, champ `nature` des espèces)
+
+Parts des dégâts reçus : ×1,5 (craint), ×0,5 (résiste), 0 (insensible). Ce qui n'est pas écrit vaut 1.
+
+| Espèce | Craint | Résiste | Plus fort chez lui |
+|---|---|---|---|
+| Zombie | feu, vie | glace | marais ×1,25 |
+| Squelette | vie | glace, flèches | désert, badlands ×1,25 |
+| Araignée | feu | terre | jungle ×1,25 |
+| Vesse-de-loup | feu, air | eau | champs de champignons ×1,15 |
+| Rôdeur des grottes | feu, foudre | terre | grottes ×1,2 (base 5, soit 6) |
+| Chauve-souris géante | flèches, foudre | air | grottes ×1,2 (base 2,5, soit 3) |
+| Loup | feu | glace | taïga, toundra et pics enneigés ×1,25 |
+| Chat sauvage | eau | air | jungle ×1,25 |
+| Tortue géante | glace | terre, flèches | savane, désert, badlands ×1,5 |
+| Chien | foudre | esprit | — |
+| Furet | eau | terre | — |
+| Luciole géante | eau | foudre | — |
+| Perroquet | glace | air | — |
+| Vache | foudre | terre | — |
+| Cheval | foudre | air | — |
+| Cochon | glace | terre | — |
+| Lapin | air | terre | — |
+| Mouton | feu | glace | — |
+| Poule | feu | air | — |
+| Truite, sardine | foudre | eau (insensible) | — |
+
+Utile dès maintenant : le feu (lave, briquet, soleil) et l'arc, bon contre les chauves-souris, mauvais contre les squelettes. Les autres éléments attendent leurs sources.
 
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 

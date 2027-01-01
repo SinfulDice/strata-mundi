@@ -1,0 +1,19 @@
+# Elements, resistances and weaknesses (v0.4, milestone 11), LOLcat.
+element-strata-physical = BONKY
+element-strata-fire = HOT STUFF
+element-strata-ice = BRRR
+element-strata-lightning = ZAPZ
+element-strata-earth = DURT
+element-strata-air = WOOSH
+element-strata-life = ALIVENEZZ
+element-strata-water = WETZ
+element-strata-spirit = SPOOKY
+damage-strata-arrow = POINTY STICK
+death-strata-arrow-1 = U WUZ A GUD TARGET.
+death-strata-arrow-2 = POINTY STICK FINDED U FURST.
+death-strata-arrow-3 = U WANTED ARROWZ. U GOTTED ARROWZ.
+insight-weak = { $species } · NO LIKEZ: { $harm }
+insight-resists = { $species } · NO CAREZ BOUT: { $harm }
+hud-creature-weak = RITE IN TEH OUCHIE!
+hud-creature-resists = MEH, SEZ KITTEH
+hud-creature-at-home = AT HOEM, MOAR STRONK

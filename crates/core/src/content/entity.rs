@@ -14,6 +14,7 @@ use super::sign::{EntityAction, SignDef, Signs, resolve_signs};
 use crate::heads::HeadDef;
 use crate::id::Identifier;
 use crate::mind::{Kinds, Mind, check_names, load_minds, mind_of};
+use crate::nature::{Nature, NatureNames};
 use crate::pack::{PackError, PackSet, Sourced};
 use crate::physics::{BoatHandling, BoxSize, MountDef, Stature};
 use crate::rig::Rig;
@@ -52,6 +53,9 @@ pub struct EntityDef {
     /// Makes it a living creature.
     #[serde(default)]
     pub mob: Option<MobDef>,
+    /// What hurts a creature more or less than others, and where it is at home.
+    #[serde(default)]
+    pub nature: Option<Nature>,
     /// The light it gives around it, 0 to 15.
     #[serde(default)]
     pub glow: u8,
@@ -103,6 +107,7 @@ pub struct EntityType {
     pub xp_orb: Option<XpOrbDef>,
     pub dummy: Option<DummyDef>,
     pub mob: Option<MobDef>,
+    pub nature: Option<Arc<Nature>>,
     pub glow: u8,
     pub mount: Option<MountDef>,
     pub mind: Option<Arc<Mind>>,
@@ -128,7 +133,9 @@ pub(super) fn load_entities(
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
     let (mut entities, mut minded) = (Registry::default(), Vec::new());
-    for (id, Sourced { value, source }) in defs {
+    let names = NatureNames::of(packs);
+    for (id, Sourced { mut value, source }) in defs {
+        value.nature = (value.nature).map(|nature| names.checked(nature, &source, errors));
         let mind = value.mind.clone();
         loots.extend((value.loot.clone()).map(|loot| (loot, source.clone())));
         if mind.is_some() && value.mob.is_none() {
@@ -259,6 +266,7 @@ fn entity_type(
         }),
         glow: def.glow.min(15),
         mob: (def.mob).and_then(|mob| mob.checked(height, source, errors)),
+        nature: def.nature.map(Arc::new),
         mind: None,
         loot: def.loot,
         signs: resolve_signs(def.signs, presented, source, errors),

@@ -8,7 +8,7 @@ Mind(
     behaviors: {
         "escape": (does: Escape, weight: 90),
         "claw": (
-            does: Strike((whom: [Enemies, Offender], damage: 6, reach: 0.8, every: 1.5, windup: 0.45, knockback: 1.3)),
+            does: Strike((whom: [Enemies, Offender], damage: 5, reach: 0.8, every: 1.5, windup: 0.45, knockback: 1.3)),
             weight: 60,
         ),
         "hunt": (does: Hunt(whom: [Enemies, Offender], near: 0.6, search: 4), weight: 60),

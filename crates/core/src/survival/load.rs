@@ -1,4 +1,4 @@
-//! Reading `survival.ron`, `damage_types/`, `status_effects/`, `consumables/`, `fills/`
+//! Reading `survival.ron`, `elements/`, `damage_types/`, `status_effects/`, `consumables/`, `fills/`
 //! and `contacts/`, and checking what they name.
 
 use super::defs::{ConsumeDef, ContactDef, DamageType, EffectGrant, FillDef, StatusEffectDef};
@@ -6,6 +6,7 @@ use super::temperature::{HeatKnown, TemperatureRules, load_heat_sources};
 use super::{Consumable, Contact, Fill, Survival, SurvivalRules, engine};
 use crate::content::{Block, BlockId, FluidLevel, Item, ItemId, ItemTags, Registry};
 use crate::id::Identifier;
+use crate::nature::{ElementDef, physical};
 use crate::pack::{PackError, PackSet, Sourced, last_file};
 use crate::upgrade::ItemStatDef;
 use std::collections::BTreeMap;
@@ -36,7 +37,8 @@ pub(crate) fn load_survival(
     known: &Known<'_>,
     errors: &mut Vec<PackError>,
 ) -> Survival {
-    let damage = load_damage(packs, known, errors);
+    let elements = load_elements(packs, known, errors);
+    let damage = load_damage(packs, known, &elements, errors);
     let effects = load_effects(packs, known, &damage, errors);
     let check = Checker {
         known,
@@ -75,6 +77,7 @@ pub(crate) fn load_survival(
         .filter(|&block| is_source(known.blocks, block));
     Survival {
         rules,
+        elements,
         damage,
         effects,
         consumables,
@@ -107,13 +110,32 @@ fn check_temperature(
     }
 }
 
-fn load_damage(
+fn load_elements(
     packs: &PackSet,
     known: &Known<'_>,
     errors: &mut Vec<PackError>,
+) -> BTreeMap<Identifier, ElementDef> {
+    (packs.layered::<ElementDef>("elements", errors).into_iter())
+        .map(|(id, Sourced { mut value, source })| {
+            if let Some(stat) = (value.resistance).take_if(|stat| !known.stats.contains_key(stat)) {
+                errors.push(PackError::invalid(
+                    &source,
+                    format!("unknown stat `{stat}`"),
+                ));
+            }
+            (id, value)
+        })
+        .collect()
+}
+
+fn load_damage(
+    packs: &PackSet,
+    known: &Known<'_>,
+    elements: &BTreeMap<Identifier, ElementDef>,
+    errors: &mut Vec<PackError>,
 ) -> BTreeMap<Identifier, DamageType> {
     let mut damage = BTreeMap::new();
-    for (id, Sourced { value, source }) in packs.layered::<DamageType>("damage_types", errors) {
+    for (id, Sourced { mut value, source }) in packs.layered::<DamageType>("damage_types", errors) {
         if let Some(stat) = &value.resistance
             && !known.stats.contains_key(stat)
         {
@@ -121,6 +143,17 @@ fn load_damage(
                 &source,
                 format!("unknown stat `{stat}`"),
             ));
+        }
+        match elements.get(&value.element) {
+            Some(element) => {
+                value.resistance = value.resistance.or_else(|| element.resistance.clone());
+            }
+            None if value.element == physical() => {}
+            None => {
+                let message = format!("unknown element `{}`", value.element);
+                errors.push(PackError::invalid(&source, message));
+                value.element = physical();
+            }
         }
         damage.insert(id, value);
     }

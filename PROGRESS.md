@@ -161,10 +161,23 @@
   - [x] Client : têtes posées et portées, réglage, journal
   - [x] Traductions, wiki, skill, captures, documentation
 - [ ] J11 — Types de dégâts et effets (**à faire AVANT J10**, qui en dépend)
-  - [ ] J11a — Types de dégâts (physique et huit éléments) en pack, résistances et faiblesses de chaque espèce, bonus dans l'environnement naturel
+  - [x] J11a — Types de dégâts (physique et huit éléments) en pack, résistances et faiblesses de chaque espèce, bonus dans l'environnement naturel
   - [ ] J11b — Effets de statut génériques en pack, sans cumul : classiques, contrôle, positifs ; affichage
   - [ ] J11c — Malédictions et leur levée, sources en jeu, nuits remesurées
   - [ ] J11d — Corrections des revues de J9, J8e et J11
+    - Revue de J9 et J8e (lignes à 3d136b2, constats lus dans le code : confirmer chacun, un test par correction de code) :
+      - [ ] 1. (important) `minds/fight.rs:204-208`, `mobs/heads.rs:42` : une flèche ne remet pas `beheading` à 0 ; blesser à la hache puis achever à l'arc donne 12 %. Lier bonus et coup mortel ; test « hache puis flèche »
+      - [ ] 2. (important) `spawning/quota.rs:25-33`, `settle.rs:96-101` : à `wild_danger` 200 % en DS, les monstres au-delà de leur part mettent à 0 celle des animaux. Réserver d'abord la part non remplie des autres ; test ; remesurer le nombre de monstres (17 et 11 annoncés)
+      - [ ] 3. (important) `advancements/{first_head,masquerade,gallery,all_heads}.ron:5`, `core/advancement/load.rs:146` : retirer l'espèce de l'icône supprime la branche et la recette de la hache. Icône de repli avec avertissement, test
+      - [ ] 4. (important, **avant les remesures de nuits de J11c**) `spawn_bench/lodging.rs:26,57-66`, `night.rs:76` : `clear_around` ne retire que les monstres à moins de 24 blocs. Les retirer tous ; remesurer aussi la référence sans J11 ; corriger D247 et `equilibrage.md`
+      - [ ] 5. `client/world/heads.rs:117`, `core/heads/make.rs:40-45,100` : tête sans modèle = bloc solide invisible. Cube à texture manquante et erreur de pack
+      - [ ] 6. `avatar/portrait.rs:13-15,81-86` : oreilles du lapin (et cheval ?) coupées. Cadrer sur la hauteur réelle ; têtes ajoutées au test ; refaire les captures
+      - [ ] 7. serveur `mobs/heads.rs:69` : une tête ramassée dans un sac n'entre pas dans la collection ; partir de `held_items()`
+      - [ ] 8. `advancements.rs:44` via `modes.rs:37` : têtes prises en créatif comptées au retour en survie. Assumé : corriger la phrase de D246
+      - [ ] 9. `knowledge.rs:160` : tête en main gauche comptée comme portée. L'exclure
+      - [ ] 10. (**dès J11b**) `minds/perceive.rs:267-270` : déguisement et invisibilité sont le même effet, seul le plus fort compte ; s'accroupir se multiplie. En poursuite, le déguisement ne fait pas perdre une cible déjà repérée. À écrire dans D245
+      - [ ] 11. `client/world/heads.rs:66-72,111-130`, `world.rs:203` : têtes relues et triées à chaque image. Modèle et orientation en cache, filtre par colonne proche, oubli seulement si un des blocs est une tête. Mesurer avant et après (criterion, mur de têtes)
+      - [ ] 12. `core/spawning/refuge.rs:80-83` : un four allumé ne compte peut-être plus comme sol bâti. Vérifier, tester
 - [ ] J10 — Bestiaire du journal (après J11 : il affiche les faiblesses)
 - [ ] J12 — Combat
 - [ ] J13 — Clôture
