@@ -73,7 +73,8 @@ impl Wilds {
             self.game.set_daylight(cycle.daylight(time as f64));
             self.live();
         }
-        self.clear_around();
+        // Those that gathered while nothing could hurt the player go away.
+        self.clear();
         self.befriend(content, scene.team, scene.gear);
         let roams = scene.lodging == Lodging::Wild;
         // Each world has its own luck.
