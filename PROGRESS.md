@@ -126,6 +126,18 @@
       - [x] 6. `minds/bricks.rs:38-41` : squelette derrière une vitre figé (supposé) ; `KeepAway` si `nothing_stops` ou cible sous `least`
       - [x] 7. `minds/fight.rs:124-126` : tester `next_blow` avant les rayons de `nothing_stops`
       - [x] 8. `rules/mod.rs` à 403 lignes
+    Revue de J8b (lignes à d10ced2, constats lus dans le code : confirmer chacun, un test par correction).
+      - [x] A. `spawning/mod.rs:313` : les espèces de grotte tirées en surface perdaient le tour des autres. Confirmé, corrigé (D236)
+      - [x] B. `spawning/roof.rs:56` : une cabane en rondins ou une arche passait pour une grotte. Confirmé, corrigé (D236)
+      - [ ] 1. `falls.rs:22` : une lanterne dont le support cède dans une explosion ne rend rien ; utiliser `mining.blown`
+      - [ ] 2. `explosion.rs:110-128` : porte rendue deux fois selon l'ordre de casse (puissance 5, centre 7,57 ; 65,05) ; retirer les deux moitiés ensemble, tester plusieurs centres
+      - [ ] 3. `minds/chase.rs:43-46` : le signe `Hear` part sans bruit nouveau ; garder le tick du dernier bruit signalé
+      - [ ] 4. `drops.rs:128-139` : les objets restaurés refont du bruit au chargement
+      - [ ] 5. `explosion.rs:24` : `SHAKEN` fixe à 6 alors que la puissance va à 12
+      - [ ] 6. `core/src/blast.rs:57-109` : mémoriser `resists` par cellule, benchmark aux puissances 3 et 12
+      - [ ] 7. `explosion.rs:44` : respecter `adventure.may_break` en mode aventure, et le noter
+      - [ ] 8. `minds/roost.rs:69-79` : refuser une place de plafond déjà occupée (supposé)
+      - [ ] À vérifier : araignée sur corde ou échelle sans mur (`core/src/path/follow.rs:258`) ; chauve-souris qui sort en surface ou s'installe dans une base reliée à une grotte
 - [ ] J9 — Têtes de mobs
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets

@@ -2057,3 +2057,8 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Flèche plantée** : sa position reste dans le bloc touché (0,004 bloc au moins), donc rien de plus à sauvegarder et aucune arête ambiguë.
 - **Recul d'une flèche** multiplié par la tension de l'arc. Une flèche sauvegardée en plein vol reprend un recul entier.
 - **Aucun rayon** n'est lancé pour un tir ou un coup avant le tick où il peut partir ou porter.
+
+## D236 — Ce qu'est une grotte, et à qui revient le tour (v0.4, jalon 8c)
+
+- **Une grotte** a un sol et un plafond naturels, au moins 5 blocs opaques naturels au-dessus, et reste sombre en plein jour. Une cabane de rondins sur la terre et le dessous d'une arche n'en sont plus : rôdeur et chauve-souris n'y viennent pas.
+- **Une espèce de grotte tirée là où il n'y en a pas** laisse aussitôt son tour à une autre, au même endroit. Avant, 7 tirages sur 24 étaient perdus à la surface, et elle se remplissait plus lentement la nuit.

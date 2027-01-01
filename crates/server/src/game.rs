@@ -368,6 +368,8 @@ mod shelf_tests;
 #[cfg(test)]
 mod sign_tests;
 #[cfg(test)]
+mod spawn_cave_tests;
+#[cfg(test)]
 mod spawn_land_tests;
 #[cfg(test)]
 mod spawn_refuge_tests;

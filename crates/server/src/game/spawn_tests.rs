@@ -18,7 +18,7 @@ pub(super) const REACH: i32 = 6;
 pub(super) const SEED: u64 = 7;
 type Edit<'a> = &'a dyn Fn(&mut SpawnRule);
 
-fn rule_of<'a>(content: &'a mut Content, name: &str) -> &'a mut SpawnRule {
+pub(super) fn rule_of<'a>(content: &'a mut Content, name: &str) -> &'a mut SpawnRule {
     let kind = content.entities.key(&name.parse().unwrap()).unwrap();
     let mut rules = content.spawning.rules.iter_mut();
     rules.find(|rule| rule.kind == kind).unwrap()

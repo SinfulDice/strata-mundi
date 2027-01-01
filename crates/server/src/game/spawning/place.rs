@@ -225,7 +225,11 @@ impl Game {
             if !take(&mut budget.lights) {
                 return Err(No::Spent);
             }
-            let daylight = f64::from(want.daylight);
+            // A cave is one by day too.
+            let daylight = match want.rule.def.caves {
+                true => 1.0,
+                false => f64::from(want.daylight),
+            };
             let light = glimpse(cell, &self.rules.lights, daylight, |pos| {
                 terrain.block_at(pos)
             });

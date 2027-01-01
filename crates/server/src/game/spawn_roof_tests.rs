@@ -234,25 +234,3 @@ fn a_dark_room_brings_monsters_in_sight_of_the_player_and_above_caves() {
     });
     assert!(above_caves.0 >= 0.5, "{} a minute", above_caves.0);
 }
-
-#[test]
-fn those_of_the_caves_stay_out_of_the_night_and_of_buildings() {
-    let night = |floor: &str| {
-        let mut w = land(|content| {
-            for rule in &mut content.spawning.rules {
-                rule.def.caves = true;
-            }
-        });
-        layer(&mut w, 55, floor);
-        w.game.daylight = 0.0;
-        wait(&mut w, 600);
-        sides(&w)
-    };
-    let (above, under) = night("strata:stone");
-    assert!(above == 0 && under > 0, "{above} and {under}");
-    assert_eq!(
-        night("strata:cobblestone"),
-        (0, 0),
-        "someone laid that floor"
-    );
-}

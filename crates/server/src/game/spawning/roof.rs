@@ -16,6 +16,8 @@ const SETTLED: u64 = 30;
 /// Searches in vain, one a second, after which the player's side is said to have no place
 /// for them: by day outside, the caves and the dark rooms may have them all.
 const BARREN: u32 = 5;
+/// Blocks of ground above a cave, at least.
+const DEPTH: usize = 5;
 
 #[derive(Debug, Default)]
 pub(super) struct Roof {
@@ -52,15 +54,22 @@ impl Game {
         self.roof_over(cell, loader).is_some()
     }
 
-    /// Under a roof nobody built, on ground nobody laid.
+    /// Deep under ground nobody laid: a roof of logs on bare earth is no cave. What the day
+    /// reaches, as under an arch, is told apart by its light (`suits`).
     pub(super) fn is_in_a_cave(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
         let below = BlockPos {
             y: cell.y - 1,
             ..cell
         };
-        let is_wild = |block| !self.is_built(block);
+        let is_wild = |block: BlockId| !self.is_built(block);
         loader.block(below).is_some_and(is_wild)
             && self.roof_over(cell, loader).is_some_and(is_wild)
+            && self
+                .opaque_over(cell, loader)
+                .filter(|&b| is_wild(b))
+                .take(DEPTH)
+                .count()
+                == DEPTH
     }
 
     fn is_built(&self, block: BlockId) -> bool {
@@ -79,10 +88,14 @@ impl Game {
     }
 
     fn roof_over(&self, cell: BlockPos, loader: &ColumnLoader) -> Option<BlockId> {
+        self.opaque_over(cell, loader).next()
+    }
+
+    fn opaque_over(&self, cell: BlockPos, loader: &ColumnLoader) -> impl Iterator<Item = BlockId> {
         let top = (loader.column(cell.column())).map_or(0, strata_core::chunk::Column::top);
         (cell.y + 1..top)
-            .filter_map(|y| loader.block(BlockPos { y, ..cell }))
-            .find(|&block| self.rules.lights.opacity(block) == MAX_LIGHT)
+            .filter_map(move |y| loader.block(BlockPos { y, ..cell }))
+            .filter(|&block| self.rules.lights.opacity(block) == MAX_LIGHT)
     }
 
     /// The side of the player: the one they have been on for a while, not that of a tunnel
