@@ -85,7 +85,7 @@
       - [x] 11. `order_mob` efface les pensées sans `drop_load` (`minds/mod.rs`)
       - [x] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
       - [x] Mesure `--example team` refaite après les points 1 à 3
-- [x] J8 — Monstres
+- [ ] J8 — Monstres
   - [x] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
       - [x] Arc et flèches du joueur (D226)
       - [x] Squelette archer (D227)
@@ -142,7 +142,24 @@
       - [x] 7. `explosion.rs:44` : respecter `adventure.may_break` en mode aventure, et le noter
       - [x] 8. `minds/roost.rs:69-79` : refuser une place de plafond déjà occupée (elle y perdait jusqu'à 15 s, sans superposition)
       - [x] Vérifié : l'araignée monte bien une corde ou une échelle sans mur ; une espèce sortie de sa grotte s'en va désormais, loin et hors de vue
+  - [ ] J8e — Corrections de la revue de J8c (après J9 ; lignes à 9252f29, constats lus dans le code : confirmer chacun, un test par correction de code)
+      - [ ] 1. `spawning/mod.rs:268` : `share_here` fait `.min(1.0)`, donc `wild_danger` à 200 % ne relève pas le plafond de monstres (24) ; seule la période des vagues change, et `luck` est neutralisé (`wave.rs:60`, `place.rs:244`). Retirer ce plafonnement en restant sous « Créatures au plus » (DS comprise), tester la population à 100 et 200 %, remesurer `nights` et `farms`
+      - [ ] 2. `loot_tables/zombie.ron:5` : la règle du butin au soleil n'est dite nulle part en jeu. Indice de journal à la première mort au soleil (fr/en/lol), à ajouter aux critères de J10 dans `docs/versions/v0.4.md`
+      - [ ] 3. `docs/regles/equilibrage.md:782-794` : des lignes qui rejouent les mêmes 48 mondes sont additionnées (96, 192) ; donner chaque ligne sur 48 ou jouer d'autres graines
+      - [ ] 4. `examples/farms.rs:26-32`, `census.rs`, `team.rs:40-43` : un monde manquant peut encore passer sans erreur ; utiliser `series` partout. `nights.rs:117` : afficher les mondes sans grotte
+      - [ ] 5. `mobs/sun.rs:78-92`, `spawning/roof.rs:75-78` : accepter aussi coffres, fours et établis comme sol bâti ; dire dans le wiki que les blocs naturels posés ne comptent pas
+      - [ ] 6. `mobs/sun.rs:45` : une bande de planches au pied des murs suffit à garder le butin ; l'assumer et l'écrire dans D237
+      - [ ] 7. `mobs/sun.rs:58-76`, `minds/fight.rs:204-207` : brûlure d'un autre feu comptée comme soleil ; morsure d'un familier non comptée ; garder le dernier sol touché pour un zombie en l'air
+      - [ ] 8. `companion_fangs.ron:6-8` : contre 20 PV, un niveau sur deux n'enlève aucun coup ; revoir les paliers ou le dire dans D240
+      - [ ] 9. `minds/roost.rs:120-127` : tester aussi `plan.place` des autres
+      - [ ] 10. `spawn_bench/night.rs:76-81` : monstres venus pendant l'invulnérabilité retirés en grotte mais pas ailleurs ; chance du joueur simulé identique dans tous les mondes
+      - [ ] 11. `game.rs` à 403 lignes ; commentaire mal coupé dans `vanish.rs:19-21` ; `docs/explications/apparition.md:57` périmé (2,6 et 1,3 par minute)
+      - [ ] 12. D241 : la baisse des fermes vient de la taille moyenne des groupes (2 → 1,53), calcul cohérent avec la mesure ; le rendement en butin reste proche. Remplacer « cause probable »
 - [ ] J9 — Têtes de mobs
+  - [ ] Cœur : règles en pack, têtes générées depuis les modèles, blocs, noms, hache
+  - [ ] Serveur : butin, pose, détection, collection, progrès
+  - [ ] Client : têtes posées et portées, réglage, journal
+  - [ ] Traductions, wiki, skill, captures, documentation
 - [ ] J10 — Bestiaire du journal
 - [ ] J11 — Types de dégâts et effets
 - [ ] J12 — Combat
