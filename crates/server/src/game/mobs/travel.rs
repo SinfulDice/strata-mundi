@@ -99,6 +99,11 @@ impl Game {
             self.steer(goer.entity, outcome.intent);
             if let (Some(door), Some(ticks)) = (outcome.door, goer.batters) {
                 self.batter(loader, (goer.entity, ticks), door, &mut changes);
+            } else if outcome.door.is_some() && !goer.walker.goes_through_doors() {
+                // It was let through as long as it could break the door down.
+                if let Some(trip) = self.ecs.trips.get_mut(goer.entity) {
+                    trip.fail(Travel::Blocked, self.tick);
+                }
             } else if let Some(door) = outcome.door {
                 self.mob_opens(loader, door, goer.body.position, &mut changes);
                 let at = goer.body.position;

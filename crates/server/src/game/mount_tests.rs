@@ -1,5 +1,7 @@
 //! Riding a creature: getting on, driving, getting off, and all that ends a ride.
 
+#![allow(clippy::unwrap_used)]
+
 use super::mob_tests::{body, field_with, fill, spawn, state};
 use super::mobs::raise_tests::{farm_of, tend};
 use super::tests::{World, wait};

@@ -115,3 +115,30 @@ fn the_sun_sends_it_to_the_shade_even_in_a_fight() {
     let at = body(&w, skeleton).position;
     assert!(at.x > 13.5 && at.z > 13.5, "{at}");
 }
+
+#[test]
+fn a_window_between_them_does_not_freeze_it() {
+    let (mut w, skeleton) = met(9.0);
+    fill(&mut w, [4, 64, 6], [12, 68, 6], "strata:glass");
+    let start = body(&w, skeleton).position;
+    let mut farthest: f64 = 0.0;
+    let mut hit = 0;
+    for _ in 0..600 {
+        hit += hits(&mut w, 1);
+        farthest = farthest.max(body(&w, skeleton).position.distance(start));
+    }
+    assert!(farthest > 3.0 && hit > 0, "{farthest} {hit}");
+}
+
+#[test]
+fn it_only_looks_along_its_arrow_when_a_shot_is_due() {
+    let (mut w, _) = met(9.0);
+    let (mut thoughts, mut plan) = (Thoughts::default(), Plan::default());
+    w.game.tick = 100;
+    thoughts.next_blow = 101;
+    assert!(!w.game.is_due(&thoughts, &plan));
+    thoughts.next_blow = 100;
+    assert!(w.game.is_due(&thoughts, &plan));
+    plan.swing = Some((101, w.game.player));
+    assert!(!w.game.is_due(&thoughts, &plan), "still drawing");
+}

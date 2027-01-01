@@ -1,6 +1,8 @@
 //! A client predicting its body and its clicks, against the server: breaking the block
 //! under the feet must give the same fall on both sides, never a correction.
 
+#![allow(clippy::unwrap_used)]
+
 use super::tests::{World, world};
 use std::collections::VecDeque;
 use strata_core::content::{BlockId, Face};

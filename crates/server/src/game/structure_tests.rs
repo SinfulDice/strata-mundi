@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used)]
+
 use super::tests::{block, wait, world};
 use super::*;
 use strata_core::content::Face;

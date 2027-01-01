@@ -2048,3 +2048,12 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Une créature volante qui garde ses distances tourne** au-dessus de sa proie au lieu d'attendre sur place. Elle restait sinon figée derrière un obstacle trop étroit pour elle.
 - **`KeepAway` ne vaut plus derrière une vitre** : hors de portée minimale, il faut une ligne libre jusqu'à la proie. Le squelette en profite (point 6 de la revue de J8a).
 - `MobDef.dive` : vitesse d'une créature volante pressée. Nouvelle posture `Hanging`, protocole 30.
+
+## D235 — Corrections de la revue de J8a (v0.4, jalon 8d)
+
+- **Porte attaquée, puis interdite** : si une option ou le danger change pendant l'attaque, le monstre abandonne sa route ; il n'ouvre une porte que si son espèce sait le faire.
+- **Arc d'un pack** : étiquette de munitions ou son inconnus signalés au chargement.
+- **Bourse rétrécie par un pack** : sautée par la recherche de flèches, comme par le retrait.
+- **Flèche plantée** : sa position reste dans le bloc touché (0,004 bloc au moins), donc rien de plus à sauvegarder et aucune arête ambiguë.
+- **Recul d'une flèche** multiplié par la tension de l'arc. Une flèche sauvegardée en plein vol reprend un recul entier.
+- **Aucun rayon** n'est lancé pour un tir ou un coup avant le tick où il peut partir ou porter.

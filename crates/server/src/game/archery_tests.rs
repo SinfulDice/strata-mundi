@@ -191,3 +191,19 @@ fn it_wounds_creatures_but_not_the_companions_of_the_archer() {
         assert_eq!(total(&w, "strata:arrow"), 0, "used up");
     }
 }
+
+#[test]
+fn a_bow_hardly_drawn_hardly_pushes() {
+    let pushed = |ticks: u32| {
+        let mut w = archer(1);
+        let cow = spawn(&mut w, "strata:cow", [8.5, 64.0, 5.5]);
+        w.game.set_look([std::f32::consts::PI, -0.25]);
+        shoot(&mut w, ticks).unwrap();
+        wait(&mut w, 20);
+        let at = w.game.ecs.bodies.get(cow).unwrap().position.z;
+        assert!(at > 5.5, "hit");
+        at - 5.5
+    };
+    let (little, full) = (pushed(9), pushed(FULL));
+    assert!(little < full * 0.7, "{little} and {full}");
+}

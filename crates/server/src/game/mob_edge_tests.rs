@@ -193,3 +193,33 @@ fn a_creature_is_told_after_its_ground() {
     wait(&mut w, 1);
     assert!(!about(&mut w, cow.net()).is_empty());
 }
+
+#[test]
+fn saved_in_the_middle_of_a_hunt_a_monster_comes_back_and_hunts_again() {
+    for species in ["spider", "puffball", "cave_prowler", "giant_bat"] {
+        let mut w = super::mind_tests::minded([8.5, 64.0, 2.5]);
+        w.game.daylight = 0.0;
+        let hunts = |w: &mut super::tests::World, mob| {
+            (0..400).any(|tick| {
+                if tick % 20 == 0 {
+                    let (at, player) = (DVec3::new(8.5, 64.0, 2.5), w.game.player);
+                    w.game.make_noise(strata_core::mind::Noise::Run, at, player);
+                }
+                w.game.ecs.healths.get_mut(w.game.player).unwrap().current = 20.0;
+                wait(w, 1);
+                let doing = super::mind_tests::doing(w, mob);
+                ["hunt", "stalk", "swell", "swoop", "circle"].contains(&doing.as_str())
+            })
+        };
+        let mob = spawn(&mut w, &format!("strata:{species}"), [8.5, 64.0, 9.5]);
+        assert!(hunts(&mut w, mob), "{species}");
+        w.game.ecs.healths.get_mut(mob).unwrap().current = 3.0;
+        let at = body(&w, mob).position;
+        let (_, saved) = w.game.saved_mob(mob).unwrap();
+        w.game.remove_mob(mob);
+        let back = w.game.wake_mob(&saved).unwrap();
+        assert_eq!(health(&w, back), 3.0, "{species}");
+        assert!(body(&w, back).position.distance(at) < 1e-6, "{species}");
+        assert!(hunts(&mut w, back), "{species} again");
+    }
+}

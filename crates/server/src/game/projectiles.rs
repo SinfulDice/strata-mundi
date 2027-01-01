@@ -25,8 +25,8 @@ const WET: f64 = 0.8;
 const MARGIN: f64 = 0.1;
 /// How far beside its line the middle of a body may be, in blocks.
 const WIDEST: f64 = 4.0;
-/// How far past its point the block it is planted in is looked for.
-const DEEP: f64 = 0.05;
+/// How far inside its block a planted one is, at least.
+const INSIDE: f64 = 0.004;
 
 /// Something about to be thrown; `velocity` in blocks per second.
 pub struct Launch {
@@ -35,6 +35,8 @@ pub struct Launch {
     pub from: DVec3,
     pub velocity: DVec3,
     pub damage: f32,
+    /// Share of its knockback.
+    pub power: f32,
     /// What the player takes back.
     pub item: Option<ItemStack>,
 }
@@ -76,6 +78,7 @@ impl Game {
                 at: launch.from,
                 velocity: launch.velocity,
                 damage: launch.damage,
+                power: launch.power,
                 item: launch.item,
                 left: None,
                 age: 0,
@@ -145,7 +148,9 @@ impl Game {
                 f64::from(hit.block.y),
                 f64::from(hit.block.z),
             );
-            corner + DVec3::from(hit.at.map(f64::from)) / 16.0
+            // Always within the block it hit, even on an edge: it falls with that one.
+            let within = |at: u8| (f64::from(at) / 16.0).clamp(INSIDE, 1.0 - INSIDE);
+            corner + DVec3::from(hit.at.map(within))
         });
         let free = wall.map_or(line.length(), |at| at.distance(from));
         let struck = self.first_body((from, line, free), flown.by, grid);
@@ -168,8 +173,7 @@ impl Game {
         loader: &ColumnLoader,
     ) -> Option<End> {
         let terrain = WorldTerrain::new(loader, &self.rules, self.border);
-        let inside = flown.at + flown.velocity.normalize_or_zero() * DEEP;
-        let inside = inside.floor().as_ivec3();
+        let inside = flown.at.floor().as_ivec3();
         if !terrain.solid(inside.x, inside.y, inside.z) {
             return Some(End::Over);
         }
@@ -254,7 +258,7 @@ impl Game {
             from: flown.at - flown.velocity,
             kind: &def.damage_type,
             damage: flown.damage,
-            push: def.knockback as f32,
+            push: def.knockback as f32 * flown.power,
         });
         self.tell_shot(flown.by, target, (dealt, 0.0));
         dealt > 0.0

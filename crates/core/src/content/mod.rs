@@ -194,6 +194,7 @@ impl Content {
         let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot_load::load_loot_tables(packs, &items, &mut errors);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
+        bow::check_bows(&items, (&tags, &sounds), &mut errors);
         let names = crafting::Names {
             items: &items,
             tags: &tags,

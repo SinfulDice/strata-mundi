@@ -94,6 +94,7 @@ impl Game {
             from,
             velocity,
             damage,
+            power: strength,
             item: None,
         });
         let Some(arrow) = launched else {

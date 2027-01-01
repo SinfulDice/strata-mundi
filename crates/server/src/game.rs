@@ -302,7 +302,6 @@ mod grill_tests;
 #[cfg(test)]
 mod hammer_tests;
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod input_order_tests;
 #[cfg(test)]
 mod instruments_tests;
@@ -347,7 +346,6 @@ mod mobility_tests;
 #[cfg(test)]
 mod modes_tests;
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod mount_tests;
 #[cfg(test)]
 mod paintings_tests;
@@ -364,7 +362,6 @@ mod seat_exit_tests;
 #[cfg(test)]
 mod seat_tests;
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod shape_tests;
 #[cfg(test)]
 mod shelf_tests;
@@ -391,7 +388,6 @@ mod storage_rule_tests;
 #[cfg(test)]
 mod storage_tests;
 #[cfg(test)]
-#[allow(clippy::unwrap_used)]
 mod structure_tests;
 #[cfg(test)]
 mod temperature_tests;

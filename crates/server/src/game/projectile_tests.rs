@@ -28,6 +28,7 @@ fn shoot(w: &mut World, from: [f64; 3], velocity: [f64; 3]) -> Entity {
         from: DVec3::from(from),
         velocity: DVec3::from(velocity),
         damage: 5.0,
+        power: 1.0,
         item: None,
     };
     w.game.launch(launch).unwrap()
@@ -109,5 +110,24 @@ fn an_archer_keeps_its_distance_and_hits_who_stands_or_walks_across() {
         let away = body(&w, archer).position.distance(feet);
         assert!(away > 5.0, "{away}");
         assert!(hits >= 5, "{hits} hits at {pace}");
+    }
+}
+
+#[test]
+fn on_an_edge_it_holds_to_the_block_it_hit_and_no_other() {
+    // Upwards at the very top of a side, and sidewards at its very end.
+    for (from, velocity) in [
+        ([8.5, 66.98, 12.0], [0.0, 0.2, -30.0]),
+        ([8.98, 66.5, 12.0], [0.1, 0.2, -30.0]),
+    ] {
+        let mut w = minded([-12.5, 64.0, -12.5]);
+        fill(&mut w, [8, 64, 8], [8, 66, 8], "strata:stone");
+        let arrow = shoot(&mut w, from, velocity);
+        wait(&mut w, 30);
+        let planted = w.game.ecs.projectiles.get(arrow).unwrap();
+        assert_eq!(planted.at.floor(), DVec3::new(8.0, 66.0, 8.0));
+        fill(&mut w, [8, 66, 8], [8, 66, 8], "strata:air");
+        wait(&mut w, 2);
+        assert!(w.game.ecs.projectiles.get(arrow).is_none());
     }
 }

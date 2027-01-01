@@ -51,6 +51,9 @@ impl Game {
         strike: &Strike,
         loader: &ColumnLoader,
     ) {
+        if !self.is_due(thoughts, plan) {
+            return;
+        }
         let quarry = quarry.filter(|known| {
             self.can_hit(me, known, strike.reach) && self.nothing_stops(me, known.entity, loader)
         });
@@ -72,6 +75,11 @@ impl Game {
                 push: strike.knockback,
             });
         }
+    }
+
+    /// Whether a move may begin or land now: before that, no ray is worth casting.
+    fn is_due(&self, thoughts: &Thoughts, plan: &Plan) -> bool {
+        self.tick >= plan.swing.map_or(thoughts.next_blow, |(lands, _)| lands)
     }
 
     /// Starts a move when it is time; who it is for, once it lands.
@@ -120,6 +128,9 @@ impl Game {
         shot: &Shot,
         loader: &ColumnLoader,
     ) {
+        if !self.is_due(thoughts, plan) {
+            return;
+        }
         let away = |known: &Known| me.away_from(known.at);
         let quarry = quarry
             .filter(|known| known.visible && (shot.range.0..=shot.range.1).contains(&away(known)))
@@ -165,6 +176,7 @@ impl Game {
             from,
             velocity: straight + aside,
             damage: shot.damage,
+            power: 1.0,
             item: None,
         });
     }

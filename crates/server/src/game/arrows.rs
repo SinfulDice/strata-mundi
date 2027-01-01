@@ -102,6 +102,7 @@ impl Game {
                 from: flight.at,
                 velocity: flight.velocity,
                 damage: flight.damage,
+                power: 1.0,
                 item: Some(flight.item.clone()),
             };
             let launched = self.launch(launch);

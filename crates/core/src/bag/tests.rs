@@ -125,3 +125,30 @@ fn a_tank_holds_one_liquid_up_to_its_capacity() {
     assert_eq!(empties.map(|s| s.count), Some(2));
     assert_eq!(held.tank, None);
 }
+
+#[test]
+fn a_pouch_a_pack_made_smaller_is_passed_over_for_the_arrows_beside_it() {
+    use crate::inventory::{MAIN, PlayerInventory};
+    let mut content = content();
+    let (arrow, pouch) = (
+        item(&content, "strata:arrow"),
+        item(&content, "strata:ammo_pouch"),
+    );
+    let mut held = stack(&content, "strata:ammo_pouch", 1);
+    let layout = content.bags.get(pouch).unwrap().layout.clone();
+    let mut inside = BagContents::read(&held.data, &layout).0;
+    let last = inside.storage.slots.len() - 1;
+    for slot in [0, last] {
+        inside.storage.slots[slot] = Some(stack(&content, "strata:arrow", 5));
+    }
+    inside.write(&mut held.data);
+    let mut slots = PlayerInventory::default().slots;
+    slots.slots[MAIN.start] = Some(held.clone());
+    slots.slots[MAIN.start + 1] = Some(stack(&content, "strata:arrow", 2));
+    let rules = content.bags.items.get_mut(&pouch).unwrap();
+    rules.layout.storage = last;
+    let (place, _) = find_ammo(&slots, &[arrow], &content.bags).unwrap();
+    assert!(take_ammo(&mut slots, place, &content.bags).is_some());
+    assert_eq!(slots.slots[MAIN.start], Some(held));
+    assert_eq!(slots.slots[MAIN.start + 1].as_ref().unwrap().count, 1);
+}

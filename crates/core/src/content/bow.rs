@@ -1,7 +1,7 @@
 //! What is drawn, then let go (`bow` of an item), and what it shoots (`ammo` of another).
 
 use super::registry::{EntityTypeId, ItemId, Registry, TextureId};
-use super::{Content, EntityType, TICKS_PER_SECOND, TextureLibrary};
+use super::{Content, EntityType, Item, ItemTags, Sounds, TICKS_PER_SECOND, TextureLibrary};
 use crate::id::Identifier;
 use crate::pack::PackError;
 use serde::Deserialize;
@@ -144,6 +144,26 @@ impl Content {
     }
 }
 
+/// Names a bow gives that are only known once everything is loaded.
+pub(super) fn check_bows(
+    items: &Registry<ItemId, Item>,
+    (tags, sounds): (&ItemTags, &Sounds),
+    errors: &mut Vec<PackError>,
+) {
+    let bows = (items.iter()).filter_map(|(_, id, item)| Some((id, &item.bow.as_ref()?.def)));
+    for (id, bow) in bows {
+        let source = Path::new("items").join(id.to_string());
+        let mut tell = |message| errors.push(PackError::invalid(&source, message));
+        if tags.get(&bow.ammo).is_none() {
+            tell(format!("bow: unknown item tag `{}`", bow.ammo));
+        }
+        let heard = [&bow.draw_sound, &bow.shot_sound].into_iter().flatten();
+        for sound in heard.filter(|sound| sounds.registry.key(sound).is_none()) {
+            tell(format!("bow: unknown sound `{sound}`"));
+        }
+    }
+}
+
 impl Bow {
     /// Which of its pictures shows once drawn by this share.
     pub fn frame(&self, drawn: f32) -> Option<usize> {
@@ -226,5 +246,28 @@ mod tests {
         let source = Path::new("items/bow.ron");
         assert!(bow(3.0).resolve(&library, source, &mut errors).is_none());
         assert_eq!(errors.len(), 1);
+    }
+
+    #[test]
+    fn names_nothing_bears_are_told() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = crate::pack::PackSet::discover(&dir, &mut Vec::new());
+        let (mut content, _) = Content::load(&packs, &Default::default());
+        let key = (content.items.key(&"strata:bow".parse().unwrap())).unwrap();
+        let mut told = |edit: fn(&mut BowDef)| {
+            let item = content.items.get_mut(key).unwrap();
+            edit(&mut item.bow.as_mut().unwrap().def);
+            let mut errors = Vec::new();
+            check_bows(
+                &content.items,
+                (&content.tags, &content.sounds),
+                &mut errors,
+            );
+            errors.len()
+        };
+        assert_eq!(told(|_| {}), 0);
+        assert_eq!(told(|bow| bow.ammo = "strata:nothing".parse().unwrap()), 1);
+        assert_eq!(told(|bow| bow.draw_sound = "strata:hush".parse().ok()), 2);
+        assert_eq!(told(|bow| bow.shot_sound = "strata:hush".parse().ok()), 3);
     }
 }

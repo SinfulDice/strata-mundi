@@ -23,7 +23,11 @@ pub fn find_ammo(
         let pouch = slots.get(slot)?;
         let rules = (bags.get(pouch.item))
             .filter(|rules| (rules.accepts.iter().flatten()).any(|item| wanted.contains(item)))?;
-        let (contents, _) = BagContents::read(&pouch.data, &rules.layout);
+        let (contents, cut) = BagContents::read(&pouch.data, &rules.layout);
+        // `take_ammo` leaves such a pouch as it is.
+        if !cut.is_empty() {
+            return None;
+        }
         let places = contents.storage.slots.into_iter().enumerate();
         places
             .filter_map(|(inner, stack)| Some((inner, stack.filter(is_wanted)?)))

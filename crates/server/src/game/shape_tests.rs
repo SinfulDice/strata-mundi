@@ -1,6 +1,8 @@
 //! Blocks that leave room in their cell: hitting them inside it, standing against walls,
 //! getting up beside them, burning on them.
 
+#![allow(clippy::unwrap_used)]
+
 use super::family_tests::{lay, name_at};
 use super::storage_tests::survival;
 use super::tests::{World, block, place, world};

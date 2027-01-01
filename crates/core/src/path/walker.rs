@@ -53,6 +53,10 @@ impl Walker {
         })
     }
 
+    pub fn goes_through_doors(&self) -> bool {
+        self.costs.doors.is_some()
+    }
+
     /// For whom a shut door is a way too, at this cost.
     pub fn through_doors(mut self, cost: f32) -> Self {
         self.costs.doors = Some(cost);

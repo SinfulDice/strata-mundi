@@ -31,6 +31,7 @@ fn shoot(w: &mut World, by: Entity, from: DVec3, velocity: DVec3) {
         from,
         velocity,
         damage: 3.0,
+        power: 1.0,
         item: None,
     };
     w.game.launch(launch).unwrap();

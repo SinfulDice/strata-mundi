@@ -12,6 +12,8 @@ pub struct Projectile {
     /// Blocks per second.
     pub velocity: DVec3,
     pub damage: f32,
+    /// Share of its knockback: that a bow was drawn by.
+    pub power: f32,
     /// What the player who shot it takes back once it is planted. Never lost: it falls as
     /// an item when it cannot stay.
     pub item: Option<ItemStack>,

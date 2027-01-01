@@ -151,3 +151,23 @@ fn nothing_passes_through_a_way_blocked_by_more_than_a_door() {
         "{at}"
     );
 }
+
+#[test]
+fn stopped_by_an_option_halfway_it_does_not_open_the_door() {
+    let halts: [fn(&mut Game); 3] = [
+        |game| game.set_creatures_change_blocks(false),
+        |game| game.set_monster_doors(MonsterDoors::Never),
+        |game| game.set_wild_danger(100),
+    ];
+    for (index, halt) in halts.into_iter().enumerate() {
+        let (mut w, _) = besieged("strata:zombie", MonsterDoors::Hard, 200);
+        let (when, told) = hold(&mut w, 200);
+        let cracks = |m: &ServerMessage| matches!(m, ServerMessage::Cracking { .. });
+        assert!(
+            when.is_none() && told.iter().any(cracks),
+            "it is at the door"
+        );
+        halt(&mut w.game);
+        assert_eq!(hold(&mut w, 400).0, None, "option {index}");
+    }
+}
