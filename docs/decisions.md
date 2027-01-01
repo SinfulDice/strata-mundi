@@ -2099,3 +2099,10 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **L'équipement des attaquants sert beaucoup** : tout en fer, un loup tue 2,0 zombies de plus ; tout en diamant, 6,5. Les nuits ne le montraient pas, car une équipe y survit déjà presque toujours.
 - **Crocs et griffes : +15 / +25 / +35 %** au lieu de +10 / +20 / +30. Ce qui compte est le nombre de coups pour abattre un zombie (20 PV) : le chien passe de 7 à 6 dès +15 %, à 5 vers +33 % ; le loup de 5 à 4 à +25 %. À l'ancien +10 %, aucun des trois ne gagnait un coup.
 - **Ce qui reste faible** : le premier niveau n'apporte rien de mesurable au loup ni au chat. Le niveau 2 n'a pas été mesuré seul. +25 / +35 / +50 n'apportait guère plus : écarté.
+
+## D241 — Poids des monstres et cibles des nuits (v0.4, jalon 8c)
+
+- **Poids** : zombie 8 (10), araignée 4 (3), squelette 3 (2), vesse-de-loup 2, rôdeur 4 et chauve-souris 3 en grotte. But : plus de variété à danger comparable, pas une nuit plus dure. Aucun écart de survie démontré ; le zombie reste l'espèce la plus fréquente.
+- **Cibles** : proposées dans `equilibrage.md`, par armure, arme et profil, à valider. Elles décrivent à peu près l'état mesuré : dégâts, vies et rythme des vagues n'ont donc pas été touchés.
+- **Fermes** : environ un quart de monstres en moins qu'en D210 (2,6 par minute au lieu de 3,6). Cause probable : les nouvelles espèces viennent souvent seules. Les intervalles se recouvrent et l'outil a changé entre-temps ; non compensé.
+- **Non traité** : le joueur simulé n'esquive rien, la chauve-souris gêne sans blesser, `wild_danger` à 200 % n'est pas nettement plus dur que 100 %.

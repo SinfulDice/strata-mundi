@@ -606,13 +606,13 @@ Joueur : 20 PV, marche 4,3 blocs/s, course 5,6.
 - **Contre un zombie, sans armure** : 5 coups, soit environ 5 s au contact sans reculer. L'armure enlève 3 % par point.
 - **À l'épée en bois** (4 dégâts) : 5 coups chargés, un peu plus de 3 s.
 - **Soleil** (D228) : 1 point par seconde, soit un zombie mort en 20 s environ ; un sur dix porte un bonnet et n'a rien. Le squelette court à l'ombre sans brûler.
-- **Butin du zombie (provisoire)** : 0 à 1 tissu, une pépite de fer une fois sur dix, 5 points d'expérience.
+- **Butin du zombie** (D237) : 0 à 2 tissus, une pépite de fer une fois sur cinq, 5 points d'expérience ; rien si le soleil seul l'a tué sur un sol naturel.
 - **Portes** (D229) : une porte tient 12 s sous les coups, un coup par seconde, autant à plusieurs que seul ; intacte après 3 s sans coup. Un détour de moins de 16 blocs est préféré.
-- **Squelette (provisoire, D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3,5 s, écart de 5°, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 2 contre 10 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
-- **Araignée (provisoire, D231)** : 16 PV, marche 2,2, course 3,9, monte et descend les murs à 2,4 blocs/s ; morsure à 3 dégâts toutes les 1,4 s, bond de 2 à 4,5 blocs après 0,5 s de geste ; ne chasse que la nuit. Poids 3 contre 10 au zombie. Butin : 0 à 2 fibres, 5 points d'expérience.
-- **Chauve-souris géante (provisoire, D234)** : 8 PV, vol 5, piqué 10 ; plonge de 2 à 9 blocs après 0,6 s de cri, 3 dégâts, au plus une fois toutes les 2 à 3,5 s. Poids 3, par 1 à 3, dans les grottes naturelles seulement. Butin : 0 à 1 cuir, 4 points d'expérience.
-- **Rôdeur des grottes (provisoire, D233)** : 30 PV, marche 1,5, course 4,5 ; voit à 2 blocs, ouïe × 1,8 (pas entendus à 12,6 blocs, course à 25, accroupi à 2,7, objet jeté à 21) ; griffes à 6 dégâts toutes les 1,5 s après 0,45 s de geste. Poids 4, dans les grottes naturelles seulement. Butin : 0 à 2 charbons, 8 points d'expérience.
-- **Vesse-de-loup marcheuse (provisoire, D232)** : 14 PV, marche 1,5, course 2,6 ; gonfle à 3 blocs, renonce au-delà de 5, éclate en 2 s. Explosion : puissance 2,9, portée 5, 16 dégâts au contact (environ 6 à 3 blocs, sans armure). Poids 2 contre 10 au zombie, par 1 ou 2. Butin : 0 à 2 champignons bruns si elle est tuée avant, 5 points d'expérience.
+- **Squelette (D227)** : 16 PV, marche 2,0, course 3,6, vue 24 blocs ; une flèche à 2 dégâts toutes les 3,5 s, écart de 5°, après 1 s de geste, de 2 à 14 blocs ; il recule sous 6 blocs. Il apparaît seul, poids 3 contre 8 au zombie. Butin : 0 à 2 flèches, 0 à 1 plume, 5 points d'expérience.
+- **Araignée (D231)** : 16 PV, marche 2,2, course 3,9, monte et descend les murs à 2,4 blocs/s ; morsure à 3 dégâts toutes les 1,4 s, bond de 2 à 4,5 blocs après 0,5 s de geste ; ne chasse que la nuit. Poids 4 contre 8 au zombie. Butin : 1 à 2 cordes, 5 points d'expérience.
+- **Chauve-souris géante (D234)** : 8 PV, vol 5, piqué 10 ; plonge de 2 à 9 blocs après 0,6 s de cri, 3 dégâts, au plus une fois toutes les 2 à 3,5 s. Poids 3, par 1 à 3, dans les grottes naturelles seulement. Butin : 0 à 1 cuir, 4 points d'expérience.
+- **Rôdeur des grottes (D233)** : 30 PV, marche 1,5, course 4,5 ; voit à 2 blocs, ouïe × 1,8 (pas entendus à 12,6 blocs, course à 25, accroupi à 2,7, objet jeté à 21) ; griffes à 6 dégâts toutes les 1,5 s après 0,45 s de geste. Poids 4, dans les grottes naturelles seulement. Butin : 1 à 3 charbons, 0 à 2 pépites de fer, 8 points d'expérience.
+- **Vesse-de-loup marcheuse (D232)** : 14 PV, marche 1,5, course 2,6 ; gonfle à 3 blocs, renonce au-delà de 5, éclate en 2 s. Explosion : puissance 2,9, portée 5, 16 dégâts au contact (environ 6 à 3 blocs, sans armure). Poids 2 contre 8 au zombie, par 1 ou 2. Butin : 0 à 2 champignons bruns si elle est tuée avant, 5 points d'expérience.
 
 | Bruit | Portée (blocs) | Bruit | Portée (blocs) |
 |---|---|---|---|
@@ -714,7 +714,7 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 
 **Refuge** (`refuge.ron`) : portée 40 blocs, calme complet à 30 points. Lumière d'au moins 10 : 8 points (pierre lumineuse : 2) ; meuble, rangement, station, lit, établi : 5 ; menuiserie : 1 ; bloc de construction, forme ou bloc coloré : 0,5, l'ensemble des murs étant plafonné à 9.
 
-**Ferme à monstres** : une salle noire et vide de 20 × 20, sol et plafond bâtis, à 30 blocs du joueur qui reste dehors, loin de sa maison et parmi de vraies grottes, donne en moyenne 3,6 monstres par minute de jour et 2,0 la nuit (DS : 3,3 et 1,2). Mesure : `cargo run --release -p strata-server --example farms 12 10`, détail en D210.
+**Ferme à monstres** : une salle noire et vide de 20 × 20, sol et plafond bâtis, à 30 blocs du joueur qui reste dehors, loin de sa maison et parmi de vraies grottes, donne en moyenne 2,6 monstres par minute de jour et 1,3 la nuit (DS : 2,4 et 0,9). Mesure : `cargo run --release -p strata-server --example farms 12 10`. C'était 3,6 et 2,0 en D210, avec les seuls zombies, qui viennent à plusieurs ; les poids de D241 n'y sont pour presque rien (3,0 et 1,5 avec les anciens).
 
 **Insectes** (`insects`) : 4 au plus, toutes les 20 s, la nuit, partent au-delà de 40 blocs ou dès le jour. La somme des limites est de 90 ; en DS, 11 monstres, 2 prédateurs. Mesuré après l'ajout des cinq familiers (`census 3 6 40`, 8 mondes, trois jours) : 10,5 zombies, 2 prédateurs (1,2 loup, 0,8 chat), 9,4 animaux ; la nuit, 1,5 à 2,6 lucioles.
 
@@ -779,95 +779,98 @@ Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend
 
 À retenir : l'armure apporte le plus, puis le collier ; les crocs seuls presque rien en fer, un peu en diamant (surtout au chien). Les effets se renforcent : l'ensemble vaut plus que la somme. Le chat sauvage nu ne bat pas un zombie seul.
 
-**Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le camp a quatre torches, un coffre et un établi, sans mur ; la maison est ce camp dans une boîte de planches fermée. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190. Tout est remesuré après D210. Les lignes sur 192 rejouent quatre fois les 48 mondes : d'une fois à l'autre, les mêmes réglages donnent de 13 à 21 nuits sur 48 sans armure.
+**Cibles des nuits (J8c, proposées, à valider par l'utilisateur).** Part des nuits survécues par le joueur simulé, qui n'esquive pas, ne s'abrite pas et manque 35 % de ses coups : un vrai joueur fait mieux. Ces cibles ont été écrites au vu des mesures ; elles servent surtout à repérer un changement plus tard.
 
-| Lieu | `wild_danger` | Joueur | Armure de fer | Nuits survécues (95 %) | Mort (médiane) | Vie perdue | Tués | Dehors | Dehors au plus | Sous un toit |
-|---|---|---|---|---|---|---|---|---|---|---|
-| nature | 100 % | immobile | oui | 4/48 (3 à 20 %) | 4,9 min | 25 | 0 | 12 | 17 | 10 |
-| nature | 100 % | se défend | non | 66/192 (28 à 41 %) | 6,6 min | 38 | 3 | 13 | 18 | 10 |
-| nature | 100 % | se défend | oui | 166/192 (81 à 91 %) | 7,2 min | 25 | 4 | 13 | 19 | 9 |
-| camp | 100 % | immobile | oui | 46/48 (86 à 99 %) | 9,5 min | 0 | 0 | 1 | 1 | 0 |
-| camp | 100 % | se défend | non | 48/48 (93 à 100 %) | — | 0 | 0 | 1 | 1 | 0 |
-| camp | 100 % | se défend | oui | 48/48 (93 à 100 %) | — | 0 | 0 | 1 | 1 | 0 |
-| maison | 100 % | immobile | oui | 48/48 (93 à 100 %) | — | 0 | 0 | 0 | 0 | 1 |
-| maison | 100 % | se défend | non | 48/48 (93 à 100 %) | — | 0 | 0 | 0 | 0 | 1 |
-| maison | 100 % | se défend | oui | 48/48 (93 à 100 %) | — | 0 | 0 | 0 | 0 | 1 |
-| nature | 0 % | immobile | oui | 13/48 (17 à 41 %) | 6,1 min | 25 | 0 | 6 | 9 | 4 |
-| nature | 0 % | se défend | non | 44/48 (80 à 97 %) | 7,0 min | 16 | 1 | 6 | 10 | 4 |
-| nature | 0 % | se défend | oui | 46/48 (86 à 99 %) | 3,5 min | 11 | 2 | 6 | 10 | 4 |
-| nature | 200 % | immobile | oui | 6/48 (6 à 25 %) | 4,3 min | 25 | 0 | 14 | 18 | 10 |
-| nature | 200 % | se défend | non | 18/48 (25 à 52 %) | 6,8 min | 38 | 3 | 14 | 20 | 8 |
-| nature | 200 % | se défend | oui | 43/48 (78 à 95 %) | 4,7 min | 29 | 4 | 15 | 21 | 8 |
-| nature, DS | 100 % | se défend | non | 35/48 (59 à 83 %) | 7,0 min | 24 | 2 | 8 | 11 | 3 |
-| nature, DS | 100 % | se défend | oui | 45/48 (83 à 98 %) | 9,5 min | 11 | 2 | 8 | 10 | 3 |
+| Situation (`wild_danger` 100 %) | Cible | Mesuré |
+|---|---|---|
+| nature, sans armure, épée | 30 à 55 % | 35/96 (28 à 46 %) |
+| nature, sans armure, arc | 60 à 85 % | 68/96 (61 à 79 %) |
+| nature, fer, épée | 75 à 92 % | 75/96 (69 à 85 %) |
+| nature, fer, arc | 90 % et plus | 92/96 (90 à 98 %) |
+| nature, diamant, épée | 90 % et plus | 88/96 (84 à 96 %) |
+| nature, immobile, toute armure | 25 % au plus | 10/96 (6 à 18 %) |
+| nature, DS, sans armure, épée | 65 à 85 % (moins de monstres) | 32/48 (53 à 78 %) |
+| grotte 10 minutes, sans armure, épée | 70 à 90 % | 77/96 (71 à 87 %) |
+| camp, se défend | 95 % et plus | 189/192 (96 à 99 %) |
+| camp, immobile | 80 % et plus | 82/96 (77 à 91 %) |
+| maison fermée et éclairée, même à 200 % | 100 % | 192/192 (98 à 100 %) |
 
-À retenir : avec épée et armure, une nuit dans la nature se survit près de neuf fois sur dix ; sans armure, une fois sur trois. Rester immobile dehors est mortel. Un camp éclairé et meublé suffit presque toujours, même sans mur ; dans une maison fermée, rien n'arrive. L'option à 200 % ne change presque rien à la survie : à revoir en jeu.
+**Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 ou 96 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Dans la nature, le joueur va vers les archers. Le camp a quatre torches, un coffre et un établi, sans mur ; la maison est ce camp dans une boîte de planches fermée ; la grotte est la plus proche qui soit spacieuse, 10 minutes de jour, le joueur y mine. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Ils ne se comparent pas à ceux d'avant J8c (D238).
 
-**Avec les squelettes, le soleil et les portes** (D227 à D229, 24 mondes ; le joueur simulé va vers les archers dans la nature ; la maison a une porte) ; nuits survécues sans squelettes ni soleil, puis avec tout :
-
-| Lieu | `wild_danger` | Joueur | Armure de fer | Avant | Après |
-|---|---|---|---|---|---|
-| nature | 100 % | immobile | oui | 0/24 | 0/24 |
-| nature | 100 % | se défend | non | 10/24 | 8/24 |
-| nature | 100 % | se défend | oui | 18/24 | 16/24 |
-| camp | 100 % | immobile | oui | 22/24 | 24/24 |
-| camp | 100 % | se défend | non | 24/24 | 23/24 |
-| camp | 100 % | se défend | oui | 24/24 | 24/24 |
-| maison | 100 % | immobile | oui | 24/24 | 24/24 |
-| maison | 100 % | se défend | non | 24/24 | 24/24 |
-| maison | 100 % | se défend | oui | 24/24 | 24/24 |
-| maison | 200 % | immobile | oui | — | 24/24 |
-| maison | 200 % | se défend | non | — | 24/24 |
-| maison | 200 % | se défend | oui | — | 24/24 |
-| nature | 0 % | immobile | oui | 5/24 | 4/24 |
-| nature | 0 % | se défend | non | 20/24 | 15/24 |
-| nature | 0 % | se défend | oui | 21/24 | 24/24 |
-| nature | 200 % | immobile | oui | 0/24 | 2/24 |
-| nature | 200 % | se défend | non | 6/24 | 3/24 |
-| nature | 200 % | se défend | oui | 21/24 | 17/24 |
-
-| Équipe (sans armure, `wild_danger` 100 %) | Joueur | Sans squelettes | Avec |
-|---|---|---|---|
-| seul | se défend | 9/24 | 7/24 |
-| trois attaquants | se défend | 23/24 | 17/24 |
-| attaquant, soigneur, protecteur | se défend | 23/24 | 20/24 |
-| un attaquant | se défend | 18/24 | 10/24 |
-| soigneur, protecteur | se défend | 15/24 | 15/24 |
-| seul | immobile | 2/24 | 2/24 |
-| trois attaquants | immobile | 2/24 | 5/24 |
-| attaquant, soigneur, protecteur | immobile | 15/24 | 13/24 |
-
-À retenir : camp et maison restent des refuges, même porte comprise et nuits terribles (le joueur simulé ne fait pas de bruit). En nature avec armure, 60 nuits sur 72 avant, 57 après. Sans armure, 36 puis 26 sur 72, et 88 puis 69 sur 120 pour le joueur qui se défend avec ou sans équipe : les archers coûtent environ une nuit sur sept à qui n'a pas d'armure. À reprendre en J8c, avec tous les monstres.
-
-**Avec l'araignée et la vesse-de-loup marcheuse** (D231 à D235, 48 mondes, code d'avant et d'après J8b sur la même machine) ; nuits survécues :
-
-| Lieu | `wild_danger` | Joueur | Armure de fer | Avant J8b | Après J8b |
-|---|---|---|---|---|---|
-| nature | 100 % | immobile | oui | 3/48 (2 à 17 %) | 5/48 (5 à 22 %) |
-| nature | 100 % | se défend | non | 16/48 (22 à 47 %) | 27/48 (42 à 69 %) |
-| nature | 100 % | se défend | oui | 37/48 (63 à 87 %) | 42/48 (75 à 94 %) |
-| camp | 100 % | immobile | oui | 43/48 (78 à 95 %) | 40/48 (70 à 91 %) |
-| camp | 100 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| camp | 100 % | se défend | oui | 48/48 (93 à 100 %) | 47/48 (89 à 100 %) |
-| maison | 100 % | immobile | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| maison | 100 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| maison | 100 % | se défend | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| maison | 200 % | immobile | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| maison | 200 % | se défend | non | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| maison | 200 % | se défend | oui | 48/48 (93 à 100 %) | 48/48 (93 à 100 %) |
-| nature | 0 % | immobile | oui | 14/48 (18 à 43 %) | 12/48 (15 à 39 %) |
-| nature | 0 % | se défend | non | 37/48 (63 à 87 %) | 41/48 (73 à 93 %) |
-| nature | 0 % | se défend | oui | 47/48 (89 à 100 %) | 48/48 (93 à 100 %) |
-| nature | 200 % | immobile | oui | 3/48 (2 à 17 %) | 5/48 (5 à 22 %) |
-| nature | 200 % | se défend | non | 9/48 (10 à 32 %) | 20/48 (29 à 56 %) |
-| nature | 200 % | se défend | oui | 37/48 (63 à 87 %) | 39/48 (68 à 90 %) |
+| Lieu | Danger | Armure | Joueur | Nuits survécues (95 %) | Mort (médiane) | Vie perdue | Tués | Vie perdue par (%) |
+|---|---|---|---|---|---|---|---|---|
+| nature | 100 % | aucune | épée | 35/96 (28 à 46 %) | 5,4 min | 28 | 2 | zombie 66, araignée 16, squelette 12 |
+| nature | 100 % | aucune | arc | 68/96 (61 à 79 %) | 5,9 min | 21 | 4 | zombie 72, araignée 16, squelette 6 |
+| nature | 100 % | fer | épée | 75/96 (69 à 85 %) | 6,2 min | 24 | 3 | zombie 63, squelette 15, araignée 14 |
+| nature | 100 % | fer | arc | 92/96 (90 à 98 %) | 7,0 min | 9 | 5 | zombie 72, araignée 15, squelette 8 |
+| nature | 100 % | diamant | épée | 88/96 (84 à 96 %) | 5,1 min | 19 | 4 | zombie 64, squelette 15, araignée 13 |
+| nature | 100 % | diamant | arc | 95/96 (94 à 100 %) | 7,0 min | 7 | 5 | zombie 71, araignée 15, squelette 8 |
+| nature | 100 % | aucune | immobile | 5/48 (5 à 22 %) | 2,9 min | 25 | 0 | zombie 53, araignée 30, squelette 13 |
+| nature | 100 % | fer | immobile | 5/48 (5 à 22 %) | 3,1 min | 25 | 0 | zombie 57, araignée 31, squelette 9 |
+| nature | 0 % | aucune | épée | 44/48 (80 à 97 %) | 8,0 min | 12 | 1 | zombie 59, araignée 19, squelette 15 |
+| nature | 0 % | aucune | arc | 46/48 (86 à 99 %) | 9,9 min | 0 | 1 | zombie 60, araignée 24, squelette 15 |
+| nature | 0 % | fer | épée | 48/48 (93 à 100 %) | — | 6 | 1 | zombie 61, araignée 21, squelette 13 |
+| nature | 0 % | fer | arc | 48/48 (93 à 100 %) | — | 0 | 1 | zombie 65, araignée 18, squelette 17 |
+| nature | 200 % | aucune | épée | 17/48 (23 à 50 %) | 5,6 min | 37 | 3 | zombie 62, araignée 21, squelette 12 |
+| nature | 200 % | aucune | arc | 40/48 (70 à 91 %) | 6,9 min | 16 | 4 | zombie 64, araignée 17, squelette 13 |
+| nature | 200 % | fer | épée | 40/48 (70 à 91 %) | 5,9 min | 31 | 4 | zombie 57, araignée 21, squelette 16 |
+| nature | 200 % | fer | arc | 46/48 (86 à 99 %) | 7,1 min | 7 | 5 | zombie 67, araignée 16, squelette 10 |
+| nature, DS | 100 % | aucune | épée | 32/48 (53 à 78 %) | 5,9 min | 27 | 2 | zombie 57, squelette 19, araignée 14 |
+| nature, DS | 100 % | aucune | arc | 45/48 (83 à 98 %) | 8,7 min | 8 | 3 | zombie 71, squelette 10, araignée 9 |
+| nature, DS | 100 % | fer | épée | 46/48 (86 à 99 %) | 6,3 min | 13 | 2 | zombie 57, squelette 21, araignée 12 |
+| nature, DS | 100 % | fer | arc | 48/48 (93 à 100 %) | — | 4 | 3 | zombie 69, araignée 14, squelette 8 |
+| grotte | 100 % | aucune | épée | 77/96 (71 à 87 %) | 3,7 min | 0 | 0 | rôdeur 54, zombie 14, squelette 12 |
+| grotte | 100 % | aucune | arc | 87/96 (83 à 95 %) | 3,1 min | 0 | 0 | rôdeur 67, zombie 12, araignée 6 |
+| grotte | 100 % | fer | épée | 93/96 (91 à 99 %) | 4,6 min | 0 | 0 | rôdeur 45, squelette 20, zombie 20 |
+| grotte | 100 % | fer | arc | 95/96 (94 à 100 %) | 3,1 min | 0 | 0 | rôdeur 66, zombie 11, lave 6 |
+| grotte, une torche | 100 % | aucune | épée | 75/96 (69 à 85 %) | 4,2 min | 0 | 0 | rôdeur 43, zombie 24, squelette 21 |
+| grotte, une torche | 100 % | aucune | arc | 86/96 (82 à 94 %) | 2,8 min | 0 | 0 | rôdeur 59, zombie 22, lave 8 |
+| grotte, une torche | 100 % | fer | épée | 89/96 (86 à 96 %) | 3,0 min | 0 | 0 | rôdeur 37, squelette 32, zombie 21 |
+| grotte, une torche | 100 % | fer | arc | 93/96 (91 à 99 %) | 0,8 min | 0 | 0 | rôdeur 46, zombie 27, lave 12 |
+| grotte | 100 % | fer | immobile | 37/48 (63 à 87 %) | 5,0 min | 0 | 0 | zombie 56, araignée 22, squelette 8 |
+| grotte, une torche | 100 % | fer | immobile | 36/48 (61 à 85 %) | 5,3 min | 0 | 0 | zombie 50, squelette 33, araignée 10 |
+| camp | 100 % | aucune | immobile | 41/48 (73 à 93 %) | 6,9 min | 0 | 0 | zombie 42, araignée 29, squelette 28 |
+| camp | 100 % | aucune | épée | 46/48 (86 à 99 %) | 7,0 min | 0 | 0 | squelette 89, araignée 6, zombie 5 |
+| camp | 100 % | aucune | arc | 48/48 (93 à 100 %) | — | 0 | 0 | zombie 86, squelette 14 |
+| camp | 100 % | fer | immobile | 41/48 (73 à 93 %) | 7,1 min | 0 | 0 | zombie 38, squelette 28, araignée 26 |
+| camp | 100 % | fer | épée | 47/48 (89 à 100 %) | 9,9 min | 0 | 0 | squelette 84, zombie 13, araignée 3 |
+| camp | 100 % | fer | arc | 48/48 (93 à 100 %) | — | 0 | 0 | zombie 86, squelette 14 |
+| maison | 100 % | aucune | immobile | 48/48 (93 à 100 %) | — | 0 | 0 | — |
+| maison | 100 % | aucune | épée | 48/48 (93 à 100 %) | — | 0 | 0 | — |
+| maison | 200 % | aucune | immobile | 48/48 (93 à 100 %) | — | 0 | 0 | — |
+| maison | 200 % | aucune | épée | 48/48 (93 à 100 %) | — | 0 | 0 | — |
 
 À retenir :
-- La maison fermée reste un refuge : 288 nuits sur 288, même à 200 %.
-- Le camp aussi, sauf pour qui n'y bouge pas : 43 nuits sur 48 avant, 40 après, écart trop petit pour conclure.
-- Sans armure, la nature est plutôt **moins** dure (16 puis 27 sur 48) : les nouvelles espèces prennent la place d'une partie des zombies et des squelettes, et elles blessent moins le joueur simulé. À reprendre en J8c.
-- **Limites** : le joueur simulé reste en surface, donc le rôdeur et la chauve-souris, qui ne vivent qu'en grotte, ne sont **pas** mesurés ici. Il n'esquive ni n'éteint les vesses-de-loup.
-- Un premier passage, la machine chargée, n'a joué que 5 mondes sur 48 pour une ligne ; la cause n'est pas trouvée, le passage suivant était complet. L'outil le signale désormais.
+- **L'arc compte autant que l'armure de fer** : sans armure, 36 % à l'épée, 71 % à l'arc ; en fer à l'épée, 78 %.
+- **Le zombie reste le premier danger** dehors (53 à 72 % de la vie perdue), puis l'araignée et le squelette ; les explosions comptent peu (6 % au plus), alors que le joueur simulé ne les fuit pas.
+- **En grotte**, le rôdeur fait le plus de dégâts (37 à 67 % pour qui se défend), la chauve-souris très peu (4 % au plus). Dans la moitié des mondes il ne se passe rien en 10 minutes. Une seule torche ne protège pas : 75 et 77 sur 96.
+- **Le camp immobile** n'est pas sûr à 100 % : rien n'y apparaît, mais sans mur un monstre qui passe trouve quelqu'un qui ne se défend jamais. Explication lue dans les pertes, pas testée à part. 43 puis 40 sur 48 (avant et après J8b) ne montrait aucune baisse : l'écart tient dans le hasard, et le camp donne ici 41 et 41.
+- **`wild_danger`** : à 0 %, presque tout le monde survit ; à 200 %, aucun écart net avec 100 %. À revoir en jeu.
+
+**Poids** (D241) : zombie 8, araignée 4, squelette 3, vesse-de-loup 2 ; en grotte, rôdeur 4 et chauve-souris 3 en plus. Avant : 10, 3, 2, 2. Sans armure à l'épée, 21/48 (31 à 58 %) avec les anciens poids, 35/96 (28 à 46 %) avec les nouveaux : aucun écart démontré.
+
+**Présents en moyenne** (`census`, 8 mondes, troisième jour) :
+
+| Espèce | DS, midi | DS, minuit | 90 créatures, minuit |
+|---|---|---|---|
+| Zombie | 4,0 | 4,5 | 12,2 |
+| Araignée | 1,9 | 2,8 | 3,8 |
+| Squelette | 0,6 | 2,1 | 4,1 |
+| Vesse-de-loup | 0,5 | 0,8 | 1,5 |
+| Rôdeur | 0,8 | 0,1 | 0,6 |
+| Chauve-souris | 2,4 | 0,4 | 1,2 |
+
+**Équipes** (`team 48 0 0`, sans armure, familiers nus, nouveaux poids) :
+
+| Équipe | Se défend | Immobile |
+|---|---|---|
+| seul | 18/48 | 6/48 |
+| un attaquant | 38/48 | — |
+| trois attaquants | 43/48 | 23/48 |
+| soigneur, protecteur | 39/48 | — |
+| attaquant, soigneur, protecteur | 45/48 | 34/48 (57 à 82 %) |
+
+Une équipe variée garde donc un joueur immobile en vie deux nuits sur trois. Laissé tel quel : il faut trois familiers gagnés, et un tiers des nuits le tue encore. À trancher par l'utilisateur.
 
 **Coût par tick** de 40 monstres de la même espèce qui chassent un joueur hors d'atteinte (`cargo bench -p strata-server --bench mobs -- mobs_40`) : vesse-de-loup 103 µs, zombie 111, chauve-souris 124, squelette 126, rôdeur 128, araignée 133 ; soit environ 3 µs par monstre. Mesure sur la machine cloud, à comparer entre elles seulement.
 
