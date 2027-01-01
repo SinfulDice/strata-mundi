@@ -178,7 +178,27 @@
       - [x] 10. (**dès J11b**) `minds/perceive.rs:267-270` : déguisement et invisibilité sont le même effet, seul le plus fort compte ; s'accroupir se multiplie. En poursuite, le déguisement ne fait pas perdre une cible déjà repérée. À écrire dans D245
       - [x] 11. `client/world/heads.rs:66-72,111-130`, `world.rs:203` : têtes relues et triées à chaque image. Modèle et orientation en cache, filtre par colonne proche, oubli seulement si un des blocs est une tête. Mesurer avant et après (criterion, mur de têtes)
       - [x] 12. `core/spawning/refuge.rs:80-83` : un four allumé ne compte peut-être plus comme sol bâti. Vérifier, tester
+    - Revue de J11 (lignes à 865dba2, constats lus dans le code : confirmer chacun, un test par correction de code ; après J10, sauf le 2, fait dans J10) :
+      - [ ] 1. (important) `weary.ron:2`, `bed.rs:75`, `save/mod.rs:226` : cycle du jour arrêté = lit refusé, « Lassitude » impossible à lever. Garder la nuit de sommeil et autoriser le lit à lever la malédiction quand le cycle est arrêté ; test « chaque malédiction est levable avec `day_cycle: false` »
+      - [ ] 2. (important, **dans J10**) `combat.rs:152`, `projectiles.rs:256` : frapper à la torche ne révèle rien. Appeler `learn_nature` quand la pulsation d'un effet blesse une créature marquée par un coup récent du joueur (`struck`) ; test par un vrai coup de torche. Chaque force et faiblesse déclarée doit être révélable en jeu en v0.4, ou par un carnet abandonné
+      - [ ] 3. (important) `core/survival/effects.rs:231-247` : `absorb` additionne deux boucliers. N'absorber qu'avec l'effet en vigueur et décompter aussi ceux en attente ; test fort et court puis faible et long
+      - [ ] 4. (important) `mounts.rs:87-95`, `systems/steed.rs` : ralentissement, gel et hâte sans effet sur une monture montée. Appliquer l'allure et l'envoyer au client pour la prédiction
+      - [ ] 5. `vitals.rs:80` : effets figés en créatif ; les faire vieillir
+      - [ ] 6. client `gameplay.rs:286` et `equipment.rs:34` : bornes de vitesse différentes ; une seule, dans `movement_speed`
+      - [ ] 7. `minds/fight.rs:193-197`, `mobs/burst.rs:128` : effet donné à un mort ; refuser dans `give_effect` si la vie est à 0
+      - [ ] 8. `minds/perceive.rs` `makes_out` : « Spores collantes » sans effet sur la vue en pleine lumière ; multiplier aussi la limite
+      - [ ] 9. `afraid.ron:2`, `actions.rs:167` : un joueur apeuré peut tirer à l'arc ; traiter la mise en tension d'une arme comme `Strike`
+      - [ ] 10. `core/survival/status_load.rs:74-85` : malédiction de pack sans remède valide ou à liste vide : signaler et l'écarter
+      - [ ] 11. client `entities/signs.rs` : file de 64 partagée entre particules d'effets et sons ; séparer, rien si le budget de particules est nul
+      - [ ] 12. `fight.rs:194`, `burst.rs:125` : cloner l'`Arc`, pas `Nature`
+      - [ ] 13. `core/physics/body.rs` : 411 lignes ; sortir `MovementSettings`
 - [ ] J10 — Bestiaire du journal (après J11 : il affiche les faiblesses)
+  - [ ] J10a — Pages d'espèce et gestes de découverte en données (`bestiary.ron`, `core/src/bestiary/`), progrès gardés par joueur
+  - [ ] J10b — Serveur : rencontre à vue, gestes comptés, `/know all`, créatif, message au client
+  - [ ] J10c — Carnets abandonnés trouvables dans le monde
+  - [ ] J10d — Journal : liste, portrait, page, indices, annonce réglable, manette et 800×480
+  - [ ] J10e — Défauts d'interface vus sur les captures de J11 (touches, feuille d'effets, tutoiement)
+  - [ ] J10f — Documentation, wiki, captures, export d'équilibrage
 - [ ] J12 — Combat
 - [ ] J13 — Clôture
   - CI « bench » rouge : `light_generated_column` +13,9 %, `particles_frame_2000` +13,7 %, contre un seuil de 10 % : corriger ou justifier.
