@@ -89,6 +89,8 @@ pub enum LootCondition {
     Young,
     /// The creature was burning (its meat is cooked).
     OnFire,
+    /// The sun alone killed the creature, on ground nobody laid.
+    Scorched,
 }
 
 fn one_roll() -> u8 {
@@ -142,6 +144,7 @@ pub struct LootContext<'a> {
     pub coat: Option<ItemId>,
     pub young: bool,
     pub on_fire: bool,
+    pub scorched: bool,
 }
 
 impl LootCondition {
@@ -152,6 +155,7 @@ impl LootCondition {
             Self::Chance(chance) => rng.unit() < *chance,
             Self::Young => context.young,
             Self::OnFire => context.on_fire,
+            Self::Scorched => context.scorched,
         }
     }
 }

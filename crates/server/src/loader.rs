@@ -179,6 +179,12 @@ impl ColumnLoader {
         self.columns.insert(column.pos, Arc::new(column));
     }
 
+    /// Whether the client has everything in view.
+    #[cfg(any(test, feature = "bench"))]
+    pub fn is_complete(&self, viewer: &Viewer) -> bool {
+        (wanted(column_of(viewer), viewer).iter()).all(|pos| self.sent.contains(pos))
+    }
+
     /// As if the client had not received the column yet.
     #[cfg(test)]
     pub fn forget_sent(&mut self, pos: ColumnPos) {

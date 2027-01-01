@@ -8,7 +8,7 @@ Lent et têtu : on lui échappe en marchant. Il voit, il **entend**, et cherche 
 
 **Le soleil le brûle** : à découvert, il prend feu et meurt en une vingtaine de secondes. Un toit, l'eau ou la nuit le sauvent, et quelques-uns portent un **bonnet** qui les protège ; ils le laissent en mourant.
 
-Il laisse parfois un bout de tissu, rarement une pépite de fer.
+Il laisse jusqu'à deux tissus, parfois une pépite de fer. **Ce que le soleil tue dans la nature ne laisse rien** : il faut s'en mêler, d'un coup donné dans les dernières secondes ou d'un **sol bâti** sous ses pieds (voir plus bas).
 
 Quand les **nuits sont terribles**, il **casse les portes** derrière lesquelles il entend quelqu'un. Coups sourds, éclats et fissures préviennent pendant une douzaine de secondes. S'éloigner de la porte et ne plus faire de bruit le décourage ; le frapper aussi. La porte cassée se ramasse. L'option **Portes cassées par les monstres**, à la création du monde, l'interdit ou l'étend à tous les mondes (`/gamerule monsters_break_doors`).
 
@@ -20,7 +20,7 @@ Un archer. Il tire jusqu'à quatorze blocs et **recule** quand on approche, moin
 - **Se couvrir** : ses flèches ne traversent ni les murs ni les vitres, et il ne tire pas à travers.
 - **Le jour**, il court à l'ombre, même en plein combat.
 
-Il laisse parfois des flèches et une plume.
+Il laisse jusqu'à deux flèches, et parfois une plume pour en faire d'autres.
 
 ## Araignée
 
@@ -31,13 +31,15 @@ Il laisse parfois des flèches et une plume.
 - **La frapper** quand elle est sur un mur la fait lâcher prise.
 - Elle se dresse en sifflant avant de mordre, ou de bondir de quelques blocs : s'écarter sur le côté.
 
+Elle laisse une ou deux cordes : il en faut trois pour un arc.
+
 ## Vesse-de-loup marcheuse
 
 Un champignon qui se dandine vers sa proie. À trois blocs, il s'enracine et **gonfle pendant deux secondes** en sifflant : plein, il **éclate**.
 
 - **S'éloigner** de cinq blocs, ou se cacher derrière un mur ou une vitre : il se dégonfle.
 - **L'eau** le vide aussitôt, et rien ne peut le regonfler tant qu'il est mouillé.
-- **Le tuer** avant la fin : il n'éclate pas, et laisse parfois des champignons. S'il éclate, il ne laisse rien.
+- **Le tuer** avant la fin : il n'éclate pas, et laisse jusqu'à deux champignons bruns, à cuire. S'il éclate, il ne laisse rien.
 - **Le frapper** quand il est gonflé : léger comme un ballon, il s'envole au loin. Pourquoi pas vers un zombie.
 - **En chaîne** : une explosion en fait gonfler d'autres, qui éclatent deux secondes plus tard. Seule l'eau les arrête alors.
 
@@ -55,7 +57,7 @@ Il n'a pas d'yeux. La lumière ne le gêne pas et il ne voit personne, sauf à d
 - Une inspiration brève suivie de deux clics : il vient d'entendre quelque chose. Il gronde avant de griffer, fort.
 - Miner, courir, sauter et ouvrir une porte s'entendent de loin.
 
-Il laisse parfois un ou deux morceaux de charbon.
+Le plus dangereux est aussi celui qui laisse le plus : un à trois charbons, et jusqu'à deux pépites de fer.
 
 ## Chauve-souris géante
 
@@ -67,6 +69,12 @@ Elle vit en petites colonies dans les grottes naturelles, et dort **pendue au pl
 - Fragile, elle tombe en peu de coups ; la frapper quand elle vient de manquer est le plus simple.
 
 Elle laisse parfois un morceau de cuir.
+
+## Butin et fermes
+
+Le butin de chaque monstre est le même pour tous : aucune arme rare à espérer, mais de quoi fabriquer. **L'expérience demande un coup du joueur** dans les cinq dernières secondes.
+
+Un monstre laisse son butin **quelle que soit sa mort** : chute, lave, noyade, explosion ou coup d'un autre. Une seule exception, le soleil : il faut alors un sol bâti (planches, pierre taillée, briques…). Une ferme peut donc sortir les zombies d'une salle noire et les laisser brûler sur une cour pavée.
 
 ## Découverte en jeu
 

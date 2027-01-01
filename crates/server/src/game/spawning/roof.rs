@@ -56,7 +56,7 @@ impl Game {
 
     /// Deep under ground nobody laid: a roof of logs on bare earth is no cave. What the day
     /// reaches, as under an arch, is told apart by its light (`suits`).
-    pub(super) fn is_in_a_cave(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
+    pub(in crate::game) fn is_in_a_cave(&self, cell: BlockPos, loader: &ColumnLoader) -> bool {
         let below = BlockPos {
             y: cell.y - 1,
             ..cell
@@ -72,7 +72,7 @@ impl Game {
                 == DEPTH
     }
 
-    fn is_built(&self, block: BlockId) -> bool {
+    pub(in crate::game) fn is_built(&self, block: BlockId) -> bool {
         let sign = self.rules.spawning.refuge.sign(block);
         sign.wall && sign.weight > 0.0
     }

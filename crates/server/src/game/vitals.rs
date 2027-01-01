@@ -151,6 +151,7 @@ impl Game {
                 }
                 EffectPulse::Damage { kind, amount } => {
                     self.hurt(entity, &kind, amount);
+                    self.note_burnt(entity, &kind);
                 }
             }
         }

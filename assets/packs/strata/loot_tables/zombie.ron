@@ -1,9 +1,15 @@
-// Rags, and now and then a bit of metal. Provisional, until the monsters are balanced
-// together.
+// Rags, and now and then a bit of metal. What the sun burns in the wild leaves nothing: a
+// night spent hiding earns nothing, but a farm open to the sun does.
 LootTable(pools: [
-    Pool(entries: [Item(item: "strata:cloth", count: (0, 1))]),
-    Pool(entries: [
-        Item(item: "strata:iron_nugget"),
-        Nothing(weight: 9),
-    ]),
+    Pool(
+        conditions: [Not(Scorched)],
+        entries: [Item(item: "strata:cloth", count: (0, 2))],
+    ),
+    Pool(
+        conditions: [Not(Scorched)],
+        entries: [
+            Item(item: "strata:iron_nugget"),
+            Nothing(weight: 4),
+        ],
+    ),
 ])

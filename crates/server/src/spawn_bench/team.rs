@@ -1,10 +1,10 @@
 //! Companions around the player of a simulation: what they bring, and what they cost.
 
-use super::{Gear, Wilds};
+use super::Wilds;
 use crate::ecs::Entity;
 use glam::DVec3;
 use std::time::{Duration, Instant};
-use strata_core::content::Content;
+use strata_core::content::{Content, EntityTypeId};
 use strata_core::coords::BlockPos;
 use strata_core::inventory::ItemStack;
 use strata_core::survival::engine;
@@ -27,8 +27,32 @@ pub struct Cost {
 /// Item, then its upgrades.
 type Piece = (&'static str, Vec<&'static str>);
 
+/// What the companions wear, with every upgrade it has room for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Gear {
+    #[default]
+    None,
+    /// Iron, upgrades of the first level.
+    Iron,
+    /// Diamond, and the best upgrades.
+    Diamond,
+}
+
+/// Which of the pieces above.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Part {
+    All,
+    Armour,
+    Collar,
+    Harness,
+}
+
 /// As a player would choose them for this species.
-fn pieces(content: &Content, species: &str, gear: Gear) -> Vec<ItemStack> {
+pub(super) fn pieces(
+    content: &Content,
+    species: &str,
+    (gear, part): (Gear, Part),
+) -> Vec<ItemStack> {
     let bell = match species {
         "strata:parrot" => "companion_song",
         "strata:giant_tortoise" => "companion_provocation",
@@ -57,7 +81,15 @@ fn pieces(content: &Content, species: &str, gear: Gear) -> Vec<ItemStack> {
         ),
     };
     let named = |name| engine(name);
-    (worn.into_iter())
+    let wanted = |at: usize| match part {
+        Part::All => true,
+        Part::Armour => at == 0,
+        Part::Collar => at == 1,
+        Part::Harness => at == 2,
+    };
+    (worn.into_iter().enumerate())
+        .filter(|(at, _)| wanted(*at))
+        .map(|(_, piece)| piece)
         .filter_map(|(item, upgrades)| {
             let stack = ItemStack::new(content.items.key(&named(item))?, 1, &content.items);
             let upgraded = |stack, name| with_upgrade(&stack, &named(name), level);
@@ -76,30 +108,38 @@ impl Wilds {
             let kind = (name.parse().ok()).and_then(|name| content.entities.key(&name));
             if let Some(one) = kind.and_then(|kind| self.game.spawn_mob(kind, at, 0.0)) {
                 self.game.give_owner(one);
-                self.game.dress(one, pieces(content, name, gear));
+                self.game
+                    .dress(one, pieces(content, name, (gear, Part::All)));
             }
         }
     }
 
-    pub(super) fn monsters_near(&self) -> Vec<Entity> {
+    pub(super) fn monsters_near(&self) -> Vec<(Entity, EntityTypeId)> {
         let player = self.place(self.game.player).unwrap_or_default();
         (self.game.ecs.mobs.iter())
             .filter(|(_, mob)| self.is_monster(mob))
-            .map(|(entity, _)| entity)
-            .filter(|&entity| (self.place(entity)).is_some_and(|at| at.distance(player) < NEAR))
+            .map(|(entity, mob)| (entity, mob.kind))
+            .filter(|&(entity, _)| {
+                (self.place(entity)).is_some_and(|at| at.distance(player) < NEAR)
+            })
             .collect()
     }
 
-    /// Up on a flat place, the player walks in circles with this team, for so many ticks.
-    pub fn cost(&mut self, content: &Content, team: &[&str], ticks: u32) -> Option<Cost> {
+    /// The middle of a flat place above the ground.
+    pub(super) fn platform(&mut self, content: &Content) -> Option<DVec3> {
         let stone = content.blocks.key(&"strata:stone".parse().ok()?)?;
         let feet = self.place(self.game.player)?.floor();
         let (side, up) = PLATFORM;
-        let middle = feet + DVec3::new(0.5, f64::from(up) + 1.0, 0.5);
         for (x, z) in (-side..=side).flat_map(|x| (-side..=side).map(move |z| (x, z))) {
             let at = BlockPos::new(feet.x as i32 + x, feet.y as i32 + up, feet.z as i32 + z);
             self.loader.set_block(at, stone);
         }
+        Some(feet + DVec3::new(0.5, f64::from(up) + 1.0, 0.5))
+    }
+
+    /// Up on a flat place, the player walks in circles with this team, for so many ticks.
+    pub fn cost(&mut self, content: &Content, team: &[&str], ticks: u32) -> Option<Cost> {
+        let middle = self.platform(content)?;
         self.game.set_companion_limit(Some(team.len() as u32));
         let (radius, speed) = ROUND;
         let mut spent = Vec::new();

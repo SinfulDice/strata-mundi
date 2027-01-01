@@ -8,7 +8,7 @@ Slow and stubborn: walking is enough to get away. It sees, it **hears**, and sea
 
 **The sun burns it**: in the open, it catches fire and dies in some twenty seconds. A roof, water or the night save it, and a few wear a **cap** that protects them; they leave it when they die.
 
-It sometimes leaves some cloth, seldom an iron nugget.
+It leaves up to two pieces of cloth, sometimes an iron nugget. **What the sun kills in the wild leaves nothing**: you must have a hand in it, by a blow in the last seconds or by a **floor someone laid** under its feet (see below).
 
 In **terrible nights**, it **breaks down the doors** behind which it hears someone. Dull blows, splinters and cracks warn for a dozen seconds. Moving away from the door and making no more noise puts it off; so does hitting it. The broken door can be picked up. The option **Monsters break doors**, when creating the world, forbids it or allows it in every world (`/gamerule monsters_break_doors`).
 
@@ -20,7 +20,7 @@ An archer. It shoots up to fourteen blocks away and **steps back** when you come
 - **Take cover**: its arrows go through neither walls nor windows, and it does not shoot through them.
 - **By day**, it runs to the shade, even in the middle of a fight.
 
-It sometimes leaves arrows and a feather.
+It leaves up to two arrows, and sometimes a feather to make more.
 
 ## Spider
 
@@ -31,13 +31,15 @@ It sometimes leaves arrows and a feather.
 - **Strike it** on a wall and it lets go.
 - It rears up and hisses before it bites, or leaps from a few blocks away: step aside.
 
+It leaves one or two ropes: a bow takes three.
+
 ## Walking Puffball
 
 A mushroom that waddles towards its prey. Three blocks away it takes root and **swells for two seconds**, hissing: once full, it **bursts**.
 
 - **Walk away**, five blocks, or hide behind a wall or a pane: it goes flat.
 - **Water** empties it at once, and nothing can fill it again as long as it is wet.
-- **Kill it** in time: it does not burst, and sometimes leaves mushrooms. When it bursts, it leaves nothing.
+- **Kill it** in time: it does not burst, and leaves up to two brown mushrooms, to cook. When it bursts, it leaves nothing.
 - **Strike it** when it is full: light as a balloon, it flies far away. Towards a zombie, why not.
 - **Chain reaction**: an explosion makes others swell, which burst two seconds later. Only water stops them then.
 
@@ -55,7 +57,7 @@ It has no eyes. Light does not bother it and it sees nobody, but for who stands 
 - A short breath in, then two clicks: it has just heard something. It growls before it claws, hard.
 - Mining, running, jumping down and opening a door are heard from afar.
 
-It sometimes leaves a lump of coal or two.
+The most dangerous is also the one that leaves the most: one to three lumps of coal, and up to two iron nuggets.
 
 ## Giant Bat
 
@@ -67,6 +69,12 @@ It lives in small colonies in natural caves, and sleeps **hanging from the ceili
 - It is frail and falls in a few blows; hitting it when it has just missed is easiest.
 
 It sometimes leaves a piece of leather.
+
+## Loot and farms
+
+Each monster always leaves the same kind of things: no rare weapon to hope for, but something to craft with. **Experience takes a blow of the player** within the last five seconds.
+
+A monster leaves its loot **however it dies**: a fall, lava, drowning, an explosion or another's blow. There is one exception, the sun: it then takes a floor someone laid (planks, cut stone, bricks…). So a farm may lead zombies out of a dark room and let them burn in a paved yard.
 
 ## Discovery in game
 

@@ -14,7 +14,7 @@ use strata_core::survival::{Health, engine, fall_damage};
 use strata_protocol::{EntityAction, ServerMessage};
 
 /// A creature dying this many ticks after a blow of the player was killed by them.
-const CREDIT: u64 = 100;
+pub(super) const CREDIT: u64 = 100;
 /// Ticks of breath back per tick.
 const RECOVERY: u32 = 5;
 

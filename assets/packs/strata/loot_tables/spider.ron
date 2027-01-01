@@ -1,4 +1,4 @@
-// What it had woven. Provisional, until the monsters are balanced together.
+// What it had woven: three ropes make a bow.
 LootTable(pools: [
-    Pool(entries: [Item(item: "strata:plant_fiber", count: (0, 2))]),
+    Pool(entries: [Item(item: "strata:rope", count: (1, 2))]),
 ])

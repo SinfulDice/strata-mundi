@@ -175,6 +175,16 @@ impl Game {
         }
     }
 
+    /// The last one who struck the owner since this tick.
+    #[cfg(any(test, feature = "bench"))]
+    pub(in crate::game) fn offender_since(&self, tick: u64) -> Option<Entity> {
+        let struck =
+            |entity| (self.ecs.mobs.get(entity)).is_some_and(|mob| mob.struck >= Some(tick));
+        (self.companions.foes.iter().rev())
+            .find(|foe| foe.fights && foe.tick >= tick && !struck(foe.entity))
+            .map(|foe| foe.entity)
+    }
+
     /// Who the owner fought last.
     pub(super) fn last_foe(&self) -> Option<Entity> {
         let mut foes = self.companions.foes.iter().rev();

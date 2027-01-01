@@ -10,7 +10,7 @@ use std::sync::Arc;
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
 use strata_protocol::MAX_CREATURE_LIMIT;
-use strata_server::spawn_bench::Wilds;
+use strata_server::spawn_bench::{Ground, Wilds};
 
 const HALF_DAY: u32 = 12_000;
 
@@ -22,8 +22,8 @@ struct Setting {
 }
 
 /// How many of each species there are at the end of each day, noon of the first at 0.
-fn live(packs: &PackSet, content: &Content, seed: u64, setting: &Setting) -> Vec<Count> {
-    let Some(mut wilds) = Wilds::of(packs, content, seed, setting.view) else {
+fn live(ground: &Ground, content: &Content, seed: u64, setting: &Setting) -> Vec<Count> {
+    let Some(mut wilds) = Wilds::of(ground, content, seed, setting.view) else {
         return Vec::new();
     };
     wilds.set_limit(setting.most);
@@ -65,10 +65,13 @@ fn main() {
             }
         }
     }
+    let Some(ground) = Ground::read(&packs, &content) else {
+        return;
+    };
     let seeds: u64 = if setting.days == 0 { 16 } else { 8 };
     let mut sums: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     for seed in 1..=seeds {
-        for (day, count) in live(&packs, &content, seed, &setting).iter().enumerate() {
+        for (day, count) in live(&ground, &content, seed, &setting).iter().enumerate() {
             for (name, n) in count {
                 let days = sums.entry(name.clone());
                 days.or_insert_with(|| vec![0; setting.days as usize + 1])[day] += n;

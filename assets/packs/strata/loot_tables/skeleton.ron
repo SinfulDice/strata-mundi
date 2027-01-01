@@ -1,4 +1,4 @@
-// Provisional, until the monsters are balanced together.
+// What an archer needs: its arrows, or feathers to make some.
 LootTable(pools: [
     Pool(entries: [Item(item: "strata:arrow", count: (0, 2))]),
     Pool(entries: [Item(item: "strata:feather", count: (0, 1))]),

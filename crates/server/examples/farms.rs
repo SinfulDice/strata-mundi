@@ -5,7 +5,7 @@
 use std::path::Path;
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
-use strata_server::spawn_bench::Wilds;
+use strata_server::spawn_bench::{Ground, Wilds};
 
 const VIEW: u32 = 7;
 
@@ -13,6 +13,9 @@ fn main() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     let content = Content::load(&packs, &PackSet::default()).0;
+    let Some(ground) = Ground::read(&packs, &content) else {
+        return;
+    };
     let mut numbers = std::env::args()
         .skip(1)
         .filter_map(|text| text.parse().ok());
@@ -22,7 +25,7 @@ fn main() {
         for night in [false, true] {
             let harvests: Vec<_> = (1..=u64::from(worlds))
                 .filter_map(|seed| {
-                    let mut wilds = Wilds::of(&packs, &content, seed, VIEW)?;
+                    let mut wilds = Wilds::of(&ground, &content, seed, VIEW)?;
                     wilds.set_limit(most);
                     wilds.farm(&content, night, minutes)
                 })

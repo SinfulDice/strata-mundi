@@ -58,6 +58,8 @@ mod settling;
 mod setup;
 mod shelves;
 mod signs;
+#[cfg(any(test, feature = "bench"))]
+pub(crate) mod simulated;
 mod slot_edits;
 mod spawning;
 mod start_camp;

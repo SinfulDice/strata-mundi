@@ -106,6 +106,7 @@ impl Game {
             fuse: Fuse::default(),
             dormant: false,
             harmless: false,
+            sun: None,
             shown: None,
         };
         self.ecs.mobs.insert(entity, mob);

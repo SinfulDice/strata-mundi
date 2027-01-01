@@ -23,6 +23,8 @@ pub struct Mob {
     pub age: u32,
     /// Ticks without what it breathes.
     pub breathless: u32,
+    /// The last time the sun set it on fire.
+    pub sun: Option<Sunburn>,
     /// What harms it where it is.
     pub peril: Option<Peril>,
     /// Everything around it is loaded: it lives this tick.
@@ -95,6 +97,15 @@ pub struct Rider {
     pub gallop: u8,
     /// It made its highest jump.
     pub leapt: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Sunburn {
+    pub tick: u64,
+    /// Someone laid what it stood on.
+    pub on_built: bool,
+    /// Its fire killed it.
+    pub fatal: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

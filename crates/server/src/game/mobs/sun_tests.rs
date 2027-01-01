@@ -134,3 +134,36 @@ fn some_come_with_a_cap() {
     assert!(rule.helmets.draw(0.0).is_some());
     assert!(rule.helmets.draw(0.5).is_none());
 }
+
+/// What ten zombies leave, held on this ground and killed by the sun, `strike` being done to
+/// each every second.
+fn left_on(ground: &str, strike: impl Fn(&mut World, Entity)) -> u32 {
+    let mut left = 0;
+    for turn in 0..10 {
+        let (mut w, zombie) = outside("strata:zombie");
+        fill(&mut w, [-16, 63, -16], [31, 63, 31], ground);
+        w.game.tick += turn;
+        for _ in 0..40 {
+            strike(&mut w, zombie);
+            wait(&mut w, 20);
+        }
+        assert!(w.game.ecs.mobs.get(zombie).is_none());
+        left += (w.game.ecs.drops.iter())
+            .map(|(_, drop)| u32::from(drop.stack.count))
+            .sum::<u32>();
+    }
+    left
+}
+
+#[test]
+fn what_the_sun_kills_leaves_something_only_on_ground_someone_laid() {
+    let alone = |_: &mut World, _| {};
+    assert_eq!(left_on("strata:grass_block", alone), 0);
+    assert!(left_on("strata:cobblestone", alone) > 0);
+}
+
+#[test]
+fn a_blow_of_the_player_earns_what_it_leaves() {
+    let struck = |w: &mut World, zombie| w.game.mob_struck(zombie, glam::DVec3::ZERO);
+    assert!(left_on("strata:grass_block", struck) > 0);
+}

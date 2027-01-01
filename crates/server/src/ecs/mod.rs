@@ -11,7 +11,7 @@ mod thoughts;
 mod trip;
 
 pub use entity::{Entities, Entity};
-pub use mob::{Mob, MoveIntent, Peril, Rider, Shown};
+pub use mob::{Mob, MoveIntent, Peril, Rider, Shown, Sunburn};
 pub use projectile::Projectile;
 pub use rearing::Rearing;
 pub use storage::Storage;

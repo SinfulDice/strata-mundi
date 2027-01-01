@@ -2062,3 +2062,18 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 
 - **Une grotte** a un sol et un plafond naturels, au moins 5 blocs opaques naturels au-dessus, et reste sombre en plein jour. Une cabane de rondins sur la terre et le dessous d'une arche n'en sont plus : rôdeur et chauve-souris n'y viennent pas.
 - **Une espèce de grotte tirée là où il n'y en a pas** laisse aussitôt son tour à une autre, au même endroit. Avant, 7 tirages sur 24 étaient perdus à la surface, et elle se remplissait plus lentement la nuit.
+
+## D237 — Butin des monstres, et ce que le soleil tue (v0.4, jalon 8c)
+
+- **Chaque butin sert** : tissu et pépite (zombie), flèches et plume (squelette), corde (araignée, à la place des fibres que l'herbe donne déjà), champignon (vesse-de-loup), charbon et pépites (rôdeur), cuir (chauve-souris). Un test vérifie que tout objet laissé entre dans une recette ou se tire. Aucune pièce d'équipement tirée au sort ; le bonnet d'un zombie se voit avant.
+- **Mort au soleil dans la nature : rien.** Condition de butin `Scorched`, écrite dans le pack (`Not(Scorched)` chez le zombie) : le feu du soleil a tué, sur un sol que personne n'a bâti, sans coup du joueur depuis 5 s.
+- **Sol bâti : butin entier.** Les blocs bâtis sont ceux des murs de `refuge.ron`. Une ferme qui fait brûler ses zombies dans une cour pavée marche donc, comme toutes celles qui tuent par chute, lave, noyade ou explosion. Le joueur caché chez lui la nuit ne ramasse plus rien au matin dans les prés.
+- **Écarté** : exiger un coup du joueur pour tout butin (casserait toutes les fermes) ; ne regarder que l'apparition dans une salle bâtie (invisible pour le joueur).
+- **Expérience** : inchangée, seulement avec un coup du joueur. Une ferme donne des objets sans limite, le combat donne l'expérience en plus : c'est l'écart voulu entre les deux voies.
+
+## D238 — Des simulations qui ne dépendent plus de la machine (v0.4, jalon 8c)
+
+- **Passage tronqué** : chaque monde relisait les packs sur le disque, et un monde impossible à lire était sauté sans bruit. Un pack en cours d'écriture ou un changement de version pendant la mesure suffisait donc à perdre des mondes, ou à en mesurer d'autres. C'est l'explication la plus probable ; l'incident d'origine ne peut plus être vérifié. Les packs sont maintenant lus une fois, et un monde manquant arrête la mesure avec une erreur.
+- **Chemins trouvés dans le tick** : les recherches se faisaient à côté, pendant que la simulation filait bien plus vite que le temps réel. Plus la machine était chargée, plus les monstres réfléchissaient en retard. Les nuits mesurées avant J8c ne se comparent donc pas à celles d'après.
+- **Le joueur simulé** a une épée, ou un arc et la même épée au contact ; il remonte à la surface quand il coule. Il n'esquive toujours rien.
+- **Grotte** : la plus proche grotte spacieuse, 10 minutes de jour, le joueur mine (un bruit toutes les 1,5 s). La vie perdue est comptée par espèce.

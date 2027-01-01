@@ -1,4 +1,6 @@
-// What it had found in the dark. Provisional, until the monsters are balanced together.
+// What it had gathered in the dark: coal for torches, and some metal. The strongest monster
+// leaves the most.
 LootTable(pools: [
-    Pool(entries: [Item(item: "strata:coal", count: (0, 2))]),
+    Pool(entries: [Item(item: "strata:coal", count: (1, 3))]),
+    Pool(entries: [Item(item: "strata:iron_nugget", count: (0, 2))]),
 ])

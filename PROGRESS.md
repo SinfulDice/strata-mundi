@@ -99,6 +99,10 @@
       - [x] Monstre volant de grotte (D234)
       - [x] Mesures (`nights`, coût par tick), captures, documentation
   - [ ] J8c — Butin, XP et équilibrage des nuits avec tous les monstres ; gain de l'équipement des familiers attaquants
+      - [x] Butin des six espèces et mort au soleil (D237)
+      - [x] Simulations : passage tronqué, chemins dans le tick, arc, grotte, duels (D238)
+      - [ ] Parts d'apparition, nuits et grottes par équipement, cibles
+      - [ ] Gain de l'équipement des attaquants, « Crocs et griffes »
       - `mobs/life.rs:135-141` donne le butin même sans coup du joueur : les zombies brûlés chaque matin laissent du butin gratuit. À trancher sans casser les fermes à monstres mécaniques (la voie « automatiser » doit rester équivalente à la magie).
       - Mesurer l'équipement des attaquants par un duel : un familier seul contre des zombies par vagues de 1, 2 puis 3 jusqu'à sa défaite, 200 graines au moins, les mêmes nu, fer et diamant ; relever zombies tués, temps et vie perdue par zombie, écart par graine avec intervalle à 95 %, et armure, collier et crocs séparément. Nuits en contrôle seulement.
       - « Crocs et griffes » 1 et 2 presque sans effet : piste +15/+25/+35 %, à juger avec cette mesure.

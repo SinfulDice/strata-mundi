@@ -55,6 +55,6 @@ fn holds(condition: &LootCondition, tool: Option<&ToolDef>) -> f64 {
         LootCondition::Tool(kind) => f64::from(u8::from(tool.is_some_and(|t| t.is(kind)))),
         LootCondition::Not(inner) => 1.0 - holds(inner, tool),
         LootCondition::Chance(chance) => f64::from(*chance),
-        LootCondition::Young | LootCondition::OnFire => 0.0,
+        LootCondition::Young | LootCondition::OnFire | LootCondition::Scorched => 0.0,
     }
 }

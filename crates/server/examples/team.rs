@@ -1,19 +1,18 @@
 //! What companions bring to a player who defends themselves all night, and what they cost
 //! (`docs/regles/equilibrage.md`): `cargo run --release -p strata-server --example team
 //! [worlds] [armour] [gear] [danger]`. Every team plays the same worlds; `armour` at 1 gives iron
-//! plates; `gear` dresses the companions, in iron at 1, in diamond at 2;
+//! plates, at 2 diamond ones; `gear` dresses the companions, in iron at 1, in diamond at 2;
 //! `danger`: the world option, in percent.
 //! As for `nights`, this compares teams, it does not tell how the game feels.
 
 use std::path::Path;
-use std::sync::atomic::{AtomicU64, Ordering};
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
-use strata_server::spawn_bench::{Gear, Lodging, Outcome, Scene, Wilds};
+use strata_server::spawn_bench::{
+    Armour, Arms, Gear, Ground, Lodging, Outcome, Scene, Wilds, series,
+};
 
 const VIEW: u32 = 7;
-/// Worlds played at once.
-const THREADS: usize = 3;
 /// Those of the measure of the cost, and its ticks.
 const COSTS: (u64, u32) = (4, 1200);
 
@@ -34,24 +33,13 @@ const TEAMS: [(&str, &[&str]); 5] = [
     ),
 ];
 
-fn play(packs: &PackSet, content: &Content, scene: Scene, worlds: u64) -> Vec<Outcome> {
-    let next = AtomicU64::new(1);
-    let work = || {
-        let mut done = Vec::new();
-        loop {
-            let seed = next.fetch_add(1, Ordering::Relaxed);
-            if seed > worlds {
-                return done;
-            }
-            if let Some(mut wilds) = Wilds::of(packs, content, seed, VIEW) {
-                done.push(wilds.night(content, scene));
-            }
-        }
-    };
-    std::thread::scope(|scope| {
-        let threads: Vec<_> = (0..THREADS).map(|_| scope.spawn(work)).collect();
-        let done = threads.into_iter().filter_map(|thread| thread.join().ok());
-        done.flatten().collect()
+fn play(ground: &Ground, content: &Content, scene: Scene, worlds: u64) -> Vec<Outcome> {
+    let nights = series(worlds, |seed| {
+        Wilds::of(ground, content, seed, VIEW)?.night(content, scene)
+    });
+    nights.unwrap_or_else(|seed| {
+        eprintln!("world {seed} could not be played: no result");
+        Vec::new()
     })
 }
 
@@ -61,7 +49,7 @@ fn row(name: &str, scene: Scene, nights: &[Outcome]) {
     let died = nights.iter().filter(|night| night.died.is_some()).count();
     println!(
         "| {name} | {} | {}/{} | {:.0} | {:.1} | {:.1} | {:.1} |",
-        if scene.fights {
+        if scene.arms != Arms::None {
             "se défend"
         } else {
             "immobile"
@@ -75,14 +63,14 @@ fn row(name: &str, scene: Scene, nights: &[Outcome]) {
     );
 }
 
-fn costs(packs: &PackSet, content: &Content) {
+fn costs(ground: &Ground, content: &Content) {
     println!("\n| Équipe qui marche | Tick moyen (µs) | 99 % des ticks sous (µs) |\n|---|---|---|");
     let eight = [TEAMS[1].1, TEAMS[2].1, TEAMS[4].1].concat();
     let teams = [TEAMS[0], TEAMS[1], TEAMS[2], ("huit", eight.as_slice())];
     let (worlds, ticks) = COSTS;
     for (name, team) in teams {
         let costs: Vec<_> = (1..=worlds)
-            .filter_map(|seed| Wilds::of(packs, content, seed, VIEW)?.cost(content, team, ticks))
+            .filter_map(|seed| Wilds::of(ground, content, seed, VIEW)?.cost(content, team, ticks))
             .collect();
         let mean = |of: &dyn Fn(usize) -> f64| {
             (0..costs.len()).map(of).sum::<f64>() / costs.len().max(1) as f64 * 1e6
@@ -113,20 +101,27 @@ fn main() {
     println!(
         "| Équipe | Joueur | Nuits survécues | Vie perdue | Tués par le joueur | Tués par l'équipe | Familiers battus |\n|---|---|---|---|---|---|---|"
     );
-    for fights in [true, false] {
+    let Some(ground) = Ground::read(&packs, &content) else {
+        return;
+    };
+    for arms in [Arms::Sword, Arms::None] {
         for (name, team) in TEAMS {
             let scene = Scene {
                 gear,
-                armour: args.get(1) == Some(&1),
-                fights,
+                armour: match args.get(1) {
+                    Some(1) => Armour::Iron,
+                    Some(2) => Armour::Diamond,
+                    _ => Armour::None,
+                },
+                arms,
                 lodging: Lodging::Wild,
                 danger,
                 team,
             };
-            if fights || team.len() == 3 || team.is_empty() {
-                row(name, scene, &play(&packs, &content, scene, worlds));
+            if arms != Arms::None || team.len() == 3 || team.is_empty() {
+                row(name, scene, &play(&ground, &content, scene, worlds));
             }
         }
     }
-    costs(&packs, &content);
+    costs(&ground, &content);
 }

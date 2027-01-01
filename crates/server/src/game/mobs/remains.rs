@@ -25,6 +25,7 @@ impl Game {
             coat: coat.map(|color| color.gives),
             young: rearing.is_young(),
             on_fire: self.is_burning(entity),
+            scorched: self.is_scorched(mob),
             ..LootContext::default()
         };
         let drops = table.roll(&context, &mut self.chance(entity, 10));

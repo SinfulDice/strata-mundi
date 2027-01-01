@@ -1,4 +1,4 @@
-// Killed before it burst. Provisional, until the monsters are balanced together.
+// Killed before it burst: something to cook.
 LootTable(pools: [
     Pool(entries: [Item(item: "strata:brown_mushroom", count: (0, 2))]),
 ])
