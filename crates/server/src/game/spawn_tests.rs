@@ -341,8 +341,9 @@ fn rivals(content: &mut Content) {
     let zombie = rule_of(content, "strata:zombie").clone();
     let cow = rule_of(content, "strata:cow");
     let kind = cow.kind;
+    let weight = 3 * zombie.def.weight;
     *cow = SpawnRule { kind, ..zombie };
-    cow.def.weight = 30;
+    cow.def.weight = weight;
     let all = content.spawning.categories.iter_mut();
     all.for_each(|(_, category)| category.limit = 1000);
 }

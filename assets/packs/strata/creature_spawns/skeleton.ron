@@ -1,8 +1,9 @@
-// As the zombie, one for five of them: they share the limit of the monsters.
+// As the zombie, one for five of them, who come by groups: they share the limit of the
+// monsters.
 CreatureSpawn(
     creature: "strata:skeleton",
     category: "strata:monsters",
-    weight: 2,
+    weight: 3,
     light: (0, 5),
     distance: (24, 72),
 )

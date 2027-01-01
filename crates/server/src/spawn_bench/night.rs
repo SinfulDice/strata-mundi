@@ -73,6 +73,9 @@ impl Wilds {
             self.game.set_daylight(cycle.daylight(time as f64));
             self.live();
         }
+        if scene.lodging.is_a_cave() {
+            self.clear_around();
+        }
         self.befriend(content, scene.team, scene.gear);
         let roams = scene.lodging == Lodging::Wild;
         let mut hands = Hands::new(scene.arms, (roams, scene.lodging.is_a_cave()), start);

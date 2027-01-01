@@ -135,7 +135,7 @@ fn fangs_bite_harder() {
         let lost = full - health(&w, zombie);
         (lost > 0.0).then_some(lost)
     });
-    assert!((first.unwrap() - 5.2).abs() < 0.01, "{first:?}");
+    assert!((first.unwrap() - 5.4).abs() < 0.01, "{first:?}");
 }
 
 #[test]

@@ -744,7 +744,7 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 | Vigueur (3) | armure, collier | vie +10 / +20 / +30 % |
 | Grelot doux (3) | collier | durée du soin +15 / +30 / +45 % |
 | Grosse cloche (3) | collier | durée de la provocation +15 / +30 / +45 % |
-| Crocs et griffes (3) | harnais | dégâts +10 / +20 / +30 % |
+| Crocs et griffes (3) | harnais | dégâts +15 / +25 / +35 % (D240) |
 | Flair (2) | harnais | distance pour rapporter +25 / +50 % |
 | Verre poli (2) | harnais | lumière +1 / +2, 15 au plus |
 
@@ -761,7 +761,23 @@ Avec les cinq espèces à 4 % (16 graines) : 13,9 animaux et 0,8 loup à une dis
 | trois attaquants | immobile | 8 (21) | 4 (23) | 5 (22) | 4 (24) | 4 (24) |
 | attaquant, soigneur, protecteur | immobile | 16 (20) | 16 (20) | 19 (23) | 10 (28) | 13 (32) |
 
-Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend pas de l'équipement et varie de 5 à 10 : **un écart de 5 nuits ne prouve rien**. Un seul gain est net : soigneur et protecteur en danger double (6 à 17 nuits, et la tortue n'est plus battue). Pour les attaquants, aucun gain mesurable : l'équipe survit déjà presque toujours. Le joueur immobile n'est jamais invincible. Coût d'un tick en marchant : 31 à 38 µs seul, 49 à 56 à trois, 70 à 72 à huit, avec ou sans équipement.
+Nuits survécues sur 24, et vie perdue entre parenthèses. « Seul » ne dépend pas de l'équipement et varie de 5 à 10 : **un écart de 5 nuits ne prouve rien**. Un seul gain est net : soigneur et protecteur en danger double (6 à 17 nuits, et la tortue n'est plus battue). Pour les attaquants, les nuits ne montrent aucun gain, car l'équipe survit déjà presque toujours ; les duels ci-dessous le montrent. Le joueur immobile n'est jamais invincible. Coût d'un tick en marchant : 31 à 38 µs seul, 49 à 56 à trois, 70 à 72 à huit, avec ou sans équipement.
+
+**Duels d'attaquants** (`cargo run --release -p strata-server --example duels`, 200 graines, les mêmes sur chaque ligne ; un familier seul contre 1, 2 puis 3 zombies à la fois, jusqu'à sa défaite). Zombies tués et écart avec le même familier nu (intervalle à 95 %), secondes par zombie, vie perdue par zombie.
+
+| Porte | Loup : tués (écart), s, vie par zombie | Chien | Chat sauvage |
+|---|---|---|---|
+| nu | 0,92 ; 10,7 ; 17,4 | 1,17 ; 12,4 ; 17,1 | 0,00 ; — ; — |
+| fer, armure | 1,63 (+0,71 ± 0,06) ; 9,5 ; 9,8 | 2,21 (+1,04 ± 0,07) ; 11,8 ; 9,0 | 0,61 (+0,61 ± 0,07) ; 13,2 ; 19,7 |
+| fer, collier | 1,63 (+0,71 ± 0,06) ; 9,5 ; 13,5 | 1,87 (+0,70 ± 0,06) ; 12,4 ; 13,9 | 0,61 (+0,61 ± 0,07) ; 13,2 ; 29,5 |
+| fer, crocs | 0,93 (+0,00 ± 0,05) ; 10,6 ; 17,3 | 1,32 (+0,15 ± 0,09) ; 11,6 ; 15,2 | 0,00 (+0,00 ± 0,01) ; — ; — |
+| fer, tout | 2,95 (+2,04 ± 0,09) ; 7,8 ; 7,4 | 3,22 (+2,05 ± 0,10) ; 10,2 ; 8,1 | 1,01 (+1,01 ± 0,01) ; 10,6 ; 17,8 |
+| diamant, armure | 4,45 (+3,53 ± 0,08) ; 12,2 ; 4,7 | 5,03 (+3,86 ± 0,10) ; 21,0 ; 5,2 | 1,58 (+1,58 ± 0,07) ; 9,9 ; 10,2 |
+| diamant, collier | 2,46 (+1,54 ± 0,07) ; 8,6 ; 11,8 | 2,57 (+1,40 ± 0,07) ; 11,7 ; 13,2 | 0,90 (+0,90 ± 0,04) ; 10,7 ; 25,6 |
+| diamant, crocs | 1,12 (+0,20 ± 0,06) ; 8,6 ; 14,3 | 2,00 (+0,83 ± 0,11) ; 7,7 ; 10,0 | 0,22 (+0,22 ± 0,06) ; 21,9 ; 53,3 |
+| diamant, tout | 7,45 (+6,53 ± 0,11) ; 14,5 ; 3,9 | 10,81 (+9,65 ± 0,22) ; 14,3 ; 3,1 | 3,54 (+3,54 ± 0,08) ; 6,8 ; 6,5 |
+
+À retenir : l'armure apporte le plus, puis le collier ; les crocs seuls presque rien en fer, un peu en diamant (surtout au chien). Les effets se renforcent : l'ensemble vaut plus que la somme. Le chat sauvage nu ne bat pas un zombie seul.
 
 **Nuits simulées** (`cargo run --release -p strata-server --example nights 48`, 48 mondes, 6 minutes de jour puis du coucher au lever, vie sur 20, médianes). Le joueur simulé ne recule pas, ne s'abrite pas et manque 35 % de ses coups ; le camp a quatre torches, un coffre et un établi, sans mur ; la maison est ce camp dans une boîte de planches fermée. « DS » : 40 créatures au plus. Entre parenthèses, l'intervalle où se trouve le vrai taux 19 fois sur 20. Ces chiffres comparent des réglages, ils ne disent pas ce qu'on ressent en jeu. Comparaison avec les anciens réglages : D190. Tout est remesuré après D210. Les lignes sur 192 rejouent quatre fois les 48 mondes : d'une fois à l'autre, les mêmes réglages donnent de 13 à 21 nuits sur 48 sans armure.
 

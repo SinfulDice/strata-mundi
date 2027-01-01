@@ -22,6 +22,8 @@ const WIDE: i32 = 90;
 /// Blocks between two places looked at, and how many of the cells around must be free.
 const STEP: usize = 3;
 const ROOMY: usize = 60;
+/// As far as the monsters come from, in blocks.
+const CLEAR: f64 = 24.0;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lodging {
@@ -49,6 +51,18 @@ impl Wilds {
             Lodging::Cave | Lodging::LitCave => return self.go_down(content, lodging),
         }
         true
+    }
+
+    /// Those that gathered around the player while nothing could hurt them go away.
+    pub(super) fn clear_around(&mut self) {
+        let player = self.place(self.game.player).unwrap_or_default();
+        let near: Vec<_> = (self.game.ecs.mobs.iter())
+            .filter(|(_, mob)| self.is_monster(mob))
+            .map(|(entity, _)| entity)
+            .filter(|&entity| (self.place(entity)).is_some_and(|at| at.distance(player) < CLEAR))
+            .collect();
+        near.into_iter()
+            .for_each(|entity| self.game.remove_mob(entity));
     }
 
     fn go_down(&mut self, content: &Content, lodging: Lodging) -> bool {

@@ -3,7 +3,7 @@
 //! Words choose the lines: places (`wild`, `camp`, `house`, `cave`, `torch`), armour (`bare`,
 //! `iron`, `diamond`), arms (`still`, `sword`, `bow`), a danger in percent (`0`, `200`), and
 //! `ds` for 40 creatures at most. Without any of a kind: the usual ones. Every line plays the
-//! same worlds, and the same line always gives the same result.
+//! same worlds; the same line may still differ by a world or two from one run to another.
 //! The player is very simple: this compares settings, it does not tell how the game feels.
 
 use std::path::Path;

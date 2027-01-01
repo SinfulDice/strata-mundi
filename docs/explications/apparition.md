@@ -73,7 +73,7 @@ Une catégorie sans `vanishes` ne disparaît jamais : c'est le cas des animaux e
 - aussitôt, au-delà de 112 blocs ;
 - au bout de 40 secondes en moyenne, au-delà de 48 blocs et hors de vue ;
 - pour céder sa place à un groupe, de l'autre côté d'un toit (voir plus haut), hors de vue et à plus de 24 blocs ;
-- au bout de 30 secondes en moyenne s'il ne pourrait plus apparaître là où il est (le jour s'est levé), hors de vue et à plus de 24 blocs.
+- au bout de 30 secondes en moyenne s'il ne pourrait plus apparaître là où il est (le jour s'est levé, ou une espèce de grotte en est sortie), hors de vue et à plus de 24 blocs.
 
 Une créature **nommée, apprivoisée ou marquée persistante** reste toujours, et ne compte pas dans les limites.
 
@@ -116,10 +116,11 @@ Couper une option n'enlève pas les créatures déjà là.
 ## Où c'est dans le code
 
 - `crates/core/src/spawning/` : format des règles et des catégories, vérifications au chargement.
-- `crates/server/src/game/spawning/` : `mod.rs` (vagues, limites), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `roof.rs` (surface et grottes), `settle.rs` (peuplement), `vanish.rs` (disparition).
+- `crates/server/src/game/spawning/` : `mod.rs` (limites), `wave.rs` (vagues), `place.rs` (un endroit convient-il ?), `homes.rs` (refuges), `roof.rs` (surface et grottes), `settle.rs` (peuplement), `vanish.rs` (disparition).
 - `crates/server/src/save/mobs.rs` : les colonnes déjà peuplées.
 - `crates/server/examples/farms.rs` : rendement d'une salle noire parmi de vraies grottes.
-- `crates/server/examples/nights.rs` : nuits simulées, pour régler le nombre de monstres.
+- `crates/server/examples/nights.rs` : nuits simulées (nature, camp, maison, grotte ; armure ; épée ou arc), pour régler les monstres.
+- `crates/server/examples/duels.rs` : ce que chaque pièce apporte à un familier qui attaque.
 - `crates/server/benches/spawns.rs` : coût par tick, et nombre de créatures sur trois mondes.
 
 <details><summary>Côté Rust</summary>
