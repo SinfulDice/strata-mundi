@@ -13,6 +13,8 @@ use strata_core::texture::RgbaImage;
 const HEIGHT: f32 = 2.3;
 /// Height of the middle of the picture.
 const MIDDLE: f32 = 0.99;
+/// Left empty above what stands higher than that, in blocks.
+const MARGIN: f32 = 0.05;
 /// Seen from a little above.
 const TILT: f32 = 12.0;
 
@@ -67,23 +69,47 @@ pub fn portrait(
             tint: [1.0; 3],
         })
     }));
-    Some(rig::draw(&models, view(yaw, size), size))
+    let view = view(yaw, size, top_of(&models, yaw));
+    Some(rig::draw(&models, view, size))
+}
+
+/// The highest point drawn, from the middle of the picture, in blocks.
+fn top_of(models: &[Dressed<'_>], yaw: f32) -> f32 {
+    let turned = turned(yaw);
+    let heights = models.iter().flat_map(|model| {
+        model.rig.quads().filter_map(move |quad| {
+            let bone = turned * *model.pose.get(quad.bone)?;
+            let heights = quad.corners.map(|(at, _)| bone.transform_point3(at).y);
+            heights.into_iter().reduce(f32::max)
+        })
+    });
+    heights.fold(f32::MIN, f32::max)
 }
 
 /// The model faces -Z, the picture is seen from +Z.
-fn view(yaw: f32, (width, height): (u32, u32)) -> Affine3A {
+fn turned(yaw: f32) -> Affine3A {
     let turn = Mat3A::from_rotation_x(TILT.to_radians())
         * Mat3A::from_rotation_y((180.0 - yaw).to_radians());
     let turn = Affine3A {
         matrix3: turn,
         translation: Vec3A::ZERO,
     };
-    let scale = height as f32 / HEIGHT;
+    turn * Affine3A::from_translation(-Vec3::Y * MIDDLE)
+}
+
+/// Farther away when something reaches past the top: ears, horns.
+fn view(yaw: f32, (width, height): (u32, u32), top: f32) -> Affine3A {
+    let over = (top + MARGIN - HEIGHT / 2.0).max(0.0);
+    let scale = height as f32 / (HEIGHT + over);
     let to_pixels = Affine3A {
         matrix3: Mat3A::from_diagonal(Vec3::new(scale, -scale, 1.0)),
-        translation: Vec3A::new(width as f32 / 2.0, height as f32 / 2.0, 0.0),
+        translation: Vec3A::new(
+            width as f32 / 2.0,
+            height as f32 / 2.0 + over * scale / 2.0,
+            0.0,
+        ),
     };
-    to_pixels * turn * Affine3A::from_translation(-Vec3::Y * MIDDLE)
+    to_pixels * turned(yaw)
 }
 
 #[cfg(test)]
@@ -135,6 +161,23 @@ mod tests {
         }
         let sides = [25.0, 205.0].map(|yaw| dressed(&content, &["strata:iron_backpack"], yaw));
         assert_ne!(sides[0].as_bytes(), sides[1].as_bytes());
+    }
+
+    #[test]
+    fn no_head_worn_is_cut() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = PackSet::discover(&dir, &mut Vec::new());
+        let content = Content::load(&packs, &PackSet::default()).0;
+        for head in content.heads.iter() {
+            for yaw in [0.0, 25.0, 205.0] {
+                let drawn = outline(&dressed(&content, &[&head.name.to_string()], yaw));
+                let edge = (drawn.iter().enumerate()).find(|(at, painted)| {
+                    let (x, y) = (at % 96, at / 96);
+                    **painted && (x == 0 || x == 95 || y == 0 || y == 159)
+                });
+                assert_eq!(edge, None, "{} at {yaw}", head.name);
+            }
+        }
     }
 
     #[test]

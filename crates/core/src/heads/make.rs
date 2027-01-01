@@ -43,6 +43,10 @@ pub(crate) fn make_heads(
             made.map_err(|message| errors.push(PackError::invalid(source, message)))
                 .ok()
         });
+        if value.rig.is_none() {
+            let mistake = "head: the species has no model to make it from";
+            errors.push(PackError::invalid(source, mistake));
+        }
         let model = rig.and_then(|rig| {
             let rig = rigs.get(rig)?;
             Some((rig, skins.get(rig.skin)?))
@@ -53,7 +57,11 @@ pub(crate) fn make_heads(
             let source = source.clone();
             textures.push((texture.clone(), Sourced { value, source }));
         }
-        let value = block(&rules, name.clone(), picture);
+        let mut value = block(&rules, name.clone(), picture);
+        if rig.is_none() {
+            // Seen as a cube of the missing texture rather than run into.
+            value.render = RenderKind::Opaque;
+        }
         let source = source.clone();
         blocks.insert(name.clone(), Sourced { value, source });
         list.push(Unresolved {

@@ -301,3 +301,39 @@ fn progress_is_saved_by_name_and_keeps_what_packs_lost() {
         ProgressState::default()
     );
 }
+
+#[test]
+fn a_missing_icon_is_told_and_takes_nothing_away() {
+    let dir = std::env::temp_dir().join(format!("strata-odd-icon-{}", std::process::id()));
+    let entry = |parent: &str, icon: &str| {
+        format!(
+            "Advancement(tab: \"test:main\", parent: {parent}, icon: \"strata:{icon}\", criteria: [Craft(Any)])"
+        )
+    };
+    let (root, child) = (
+        entry("None", "gone_head"),
+        entry("Some(\"test:root\")", "stick"),
+    );
+    let files = [
+        (
+            "advancement_tabs/main.ron",
+            "AdvancementTab(icon: \"strata:stick\")",
+        ),
+        ("advancements/root.ron", &root),
+        ("advancements/child.ron", &child),
+    ];
+    write_pack(&dir, &files);
+    let packs = PackSet::joined(&base_packs(), &PackSet::discover(&dir, &mut Vec::new()));
+    let (content, errors) = Content::load(&packs, &PackSet::default());
+    std::fs::remove_dir_all(&dir).unwrap();
+    for name in ["test:root", "test:child"] {
+        assert!(
+            content.advancements.key(&name.parse().unwrap()).is_some(),
+            "{name}"
+        );
+    }
+    let told = errors
+        .iter()
+        .filter(|error| error.to_string().contains("gone_head"));
+    assert_eq!(told.count(), 1);
+}

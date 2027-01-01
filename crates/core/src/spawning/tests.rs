@@ -338,3 +338,30 @@ fn sign(weight: f32, wall: bool) -> Sign {
         ..Sign::default()
     }
 }
+
+#[test]
+fn a_furnace_is_built_even_lit_but_a_light_is_not() {
+    let (content, _) = packed("lit", &[]);
+    let refuge = &content.spawning.refuge;
+    for name in ["furnace", "smoker", "blast_furnace"] {
+        let first = (content
+            .blocks
+            .key(&format!("strata:{name}").parse().unwrap()))
+        .unwrap();
+        let states = (content.blocks.iter()).filter(|(key, _, block)| block.family(*key) == first);
+        let lit: Vec<bool> = states
+            .map(|(key, _, block)| (block.light_emission > 0, refuge.sign(key).built))
+            .map(|(lit, built)| {
+                assert!(built, "{name}");
+                lit
+            })
+            .collect();
+        assert!(lit.contains(&true) && lit.contains(&false), "{name}");
+    }
+    for name in ["torch", "glowstone", "lantern"] {
+        let light = content
+            .blocks
+            .key(&format!("strata:{name}").parse().unwrap());
+        assert!(!refuge.sign(light.unwrap()).built, "{name}");
+    }
+}

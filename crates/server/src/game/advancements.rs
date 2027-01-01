@@ -124,7 +124,7 @@ impl Game {
     }
 
     /// Every item in the inventory, and in the bags it carries (a pouch picks up ores).
-    fn held_items(&self) -> BTreeSet<ItemId> {
+    pub(in crate::game) fn held_items(&self) -> BTreeSet<ItemId> {
         let mut held = BTreeSet::new();
         let Some(inventory) = self.ecs.inventories.get(self.player) else {
             return held;

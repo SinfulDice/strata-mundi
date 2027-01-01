@@ -60,14 +60,12 @@ impl Game {
     /// The heads held join the collection, whether the world records progress or not;
     /// creative gives them all, so it does not count.
     pub(in crate::game) fn collect_heads(&mut self) {
-        let Some(inventory) =
-            (self.ecs.inventories.get(self.player)).filter(|_| !self.is_creative())
-        else {
+        if self.is_creative() {
             return;
-        };
+        }
         let heads = &self.rules.husbandry.heads;
-        let found: Vec<Identifier> = (inventory.slots.slots.iter().flatten())
-            .filter_map(|stack| Some(&heads.of_item(stack.item)?.name))
+        let found: Vec<Identifier> = (self.held_items().into_iter())
+            .filter_map(|item| Some(&heads.of_item(item)?.name))
             .filter(|name| !self.progress.heads.contains(name))
             .cloned()
             .collect();

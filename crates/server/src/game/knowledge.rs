@@ -148,7 +148,7 @@ impl Game {
     }
 
     /// Armour and accessories worn, not broken: in their slots, or a piece held in the
-    /// off hand (a torch there is not « worn »).
+    /// off hand (neither a torch nor the head of a creature is « worn » there).
     pub(super) fn worn_items(&self) -> BTreeSet<ItemId> {
         let Some(inventory) = self.ecs.inventories.get(self.player) else {
             return BTreeSet::new();
@@ -157,8 +157,11 @@ impl Game {
         let piece = |item: ItemId| {
             (items.get(item)).is_some_and(|i| i.equip.is_some_and(|slot| slot != EquipSlot::Back))
         };
-        let worn = worn_slots().chain([OFFHAND]);
-        (worn.filter_map(|slot| inventory.slots.get(slot)))
+        let heads = &self.rules.husbandry.heads;
+        let in_hand =
+            (inventory.slots.get(OFFHAND)).filter(|stack| heads.of_item(stack.item).is_none());
+        (worn_slots().filter_map(|slot| inventory.slots.get(slot)))
+            .chain(in_hand)
             .filter(|stack| !stack.is_broken() && piece(stack.item))
             .map(|stack| stack.item)
             .collect()

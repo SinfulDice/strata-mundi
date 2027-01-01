@@ -198,9 +198,10 @@ impl ClientWorld {
             .columns
             .entry(pos)
             .or_insert_with(|| Arc::new(Column::empty(pos)));
+        let before = column.get(local(x), y, local(z));
         Arc::make_mut(column).set(local(x), y, local(z), block);
         self.revision += 1;
-        self.heads.forget(pos);
+        self.heads.changed(pos, before, block);
         self.refresh_top(pos);
     }
 

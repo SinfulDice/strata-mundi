@@ -137,6 +137,35 @@ fn a_more_dangerous_wild_stays_within_the_most_creatures_chosen() {
     assert!(all <= 40, "{all}");
 }
 
+/// The monsters in excess take from nobody more than their excess.
+#[test]
+fn animals_lose_no_more_than_the_monsters_in_excess_in_a_more_dangerous_wild() {
+    let animals = |danger| {
+        let mut w = land(|content| {
+            wild(content);
+            for (_, category) in &mut content.spawning.categories {
+                category.settles = 0.0;
+            }
+        });
+        w.game.set_creature_limit(40);
+        w.game.set_wild_danger(danger);
+        wait(&mut w, 2000);
+        let categories = &w.game.rules.spawning.categories;
+        let of = |wild: bool| {
+            (0..categories.len()).find(|&index| {
+                let (name, category) = &categories[index];
+                category.monsters == wild && (wild || name.name() == "animals")
+            })
+        };
+        let (animals, monsters) = (of(false).unwrap(), of(true).unwrap());
+        (w.game.room_for(animals), w.game.count_of(monsters))
+    };
+    let ((calm, usual), (wild, more)) = (animals(100), animals(200));
+    assert!(more > usual, "{more} instead of {usual}");
+    assert!(wild + (more - usual) >= calm, "{wild} instead of {calm}");
+    assert!(wild * 3 >= calm * 2, "{wild} instead of {calm}");
+}
+
 #[test]
 fn groups_come_where_nobody_lives_rather_than_at_the_door() {
     let mut w = land(|content| {

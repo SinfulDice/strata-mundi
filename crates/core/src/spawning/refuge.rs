@@ -39,8 +39,8 @@ pub struct Sign {
     pub weight: f32,
     /// Of a wall: they count up to `walls_at_most` together.
     pub wall: bool,
-    /// Someone laid it, for sure enough: a wall, furniture, a chest; not a mere light,
-    /// which nature has too.
+    /// Someone laid it, for sure enough: a wall, furniture, a chest, a furnace
+    /// even lit; not a mere light, which nature has too.
     pub built: bool,
 }
 
@@ -78,7 +78,7 @@ impl RefugeDef {
             .or_else(|| of(&self.blocks).map(life))
             .unwrap_or_else(wall);
         Sign {
-            built: sign.weight > 0.0 && !shines,
+            built: sign.weight > 0.0 && (!shines || of(&self.blocks).is_some()),
             ..sign
         }
     }

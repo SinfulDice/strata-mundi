@@ -307,3 +307,59 @@ fn creative_finds_nothing() {
     w.game.inventory_progress();
     assert!(w.game.saved_progress().heads.is_empty());
 }
+
+#[test]
+fn an_arrow_does_not_cut_like_the_axe_that_wounded() {
+    let mut w = survival();
+    w.game.thinking = false;
+    put(&mut w, 0, "strata:executioner_axe", 1);
+    let zombie = spawn(&mut w, "strata:zombie", [8.5, 64.0, 7.0]);
+    set_health_of(&mut w, zombie, 500.0);
+    strike(&mut w, zombie);
+    let base = chance(&w, "strata:zombie");
+    assert!(w.game.head_chance(zombie) > base);
+    wait(&mut w, 20);
+    w.game.land_blow(crate::game::minds::Blow {
+        target: zombie,
+        by: w.game.player,
+        from: DVec3::from(PLACE),
+        kind: &strata_core::survival::engine("arrow"),
+        damage: 2.0,
+        push: 0.0,
+    });
+    assert_eq!(
+        w.game.ecs.mobs.get(zombie).unwrap().struck,
+        Some(w.game.tick)
+    );
+    assert!((w.game.head_chance(zombie) - base).abs() < 1e-9);
+}
+
+#[test]
+fn a_head_that_goes_straight_into_a_bag_is_found_too() {
+    let mut w = survival();
+    put(&mut w, 0, "strata:leather_backpack", 1);
+    let head = item(&w, "strata:cow_head");
+    let head = strata_core::inventory::ItemStack::new(head, 1, &w.game.rules);
+    let inventory = w.game.ecs.inventories.get_mut(w.game.player).unwrap();
+    let bag = inventory.slots.slots[0].as_mut().unwrap();
+    let layout = w.game.rules.bags.get(bag.item).unwrap().layout.clone();
+    let mut inside = strata_core::bag::BagContents::read(&bag.data, &layout).0;
+    inside.storage.slots[0] = Some(head);
+    inside.write(&mut bag.data);
+    w.game.inventory_progress();
+    assert_eq!(w.game.saved_progress().heads.len(), 1);
+}
+
+#[test]
+fn a_head_in_the_other_hand_is_not_worn() {
+    let mut w = survival();
+    put(
+        &mut w,
+        strata_core::inventory::OFFHAND,
+        "strata:wolf_head",
+        1,
+    );
+    assert!(w.game.worn_items().is_empty());
+    put(&mut w, ARMOR.start, "strata:wolf_head", 1);
+    assert_eq!(w.game.worn_items().len(), 1);
+}

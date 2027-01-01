@@ -129,7 +129,9 @@ fn resolve(
         path: source,
         errors,
     };
-    let icon = resolver.item(&def.icon);
+    // A picture missing is told, and takes nothing away: others may follow from it.
+    let icon =
+        (resolver.item(&def.icon)).or_else(|| known.items.iter().next().map(|(key, ..)| key));
     let criteria: Vec<Criterion> = def
         .criteria
         .iter()

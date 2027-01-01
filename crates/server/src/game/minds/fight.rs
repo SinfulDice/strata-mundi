@@ -211,6 +211,7 @@ impl Game {
             && let Some(mob) = self.ecs.mobs.get_mut(blow.target)
         {
             mob.struck = Some(tick);
+            mob.beheading = 0.0;
         }
         if self.owner_of(blow.by) == Some(self.player)
             && let Some(mob) = self.ecs.mobs.get_mut(blow.target)

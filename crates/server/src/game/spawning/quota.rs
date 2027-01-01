@@ -19,7 +19,7 @@ impl Game {
     /// Its own share, less of it where the player is among lights and buildings: too many of
     /// the others take nothing from it. What danger adds only fills what the setting leaves,
     /// and nobody comes past the setting because of it.
-    pub(super) fn room_for(&self, category: usize) -> u32 {
+    pub(in crate::game) fn room_for(&self, category: usize) -> u32 {
         let count = self.count_of(category);
         let room = self.share_here(category).saturating_sub(count);
         let room = match self.is_swollen() {

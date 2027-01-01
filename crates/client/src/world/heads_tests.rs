@@ -103,3 +103,26 @@ fn a_head_never_goes_through_the_floor_nor_the_wall_it_hangs_on() {
         );
     }
 }
+
+#[test]
+fn only_a_head_laid_or_taken_makes_a_column_looked_through_again() {
+    let content = content();
+    let (mut world, camera) = wall(&content, 4);
+    assert_eq!(
+        frame(&mut world, (&content, &camera), 64).instances.len(),
+        4
+    );
+    let known = world.heads.columns.len();
+    let stone = content
+        .blocks
+        .key(&"strata:stone".parse().unwrap())
+        .unwrap();
+    world.set_block(9, 60, 9, stone);
+    assert_eq!(world.heads.columns.len(), known);
+    world.set_block(0, 60, 5, stone);
+    assert_eq!(world.heads.columns.len(), known - 1);
+    assert_eq!(
+        frame(&mut world, (&content, &camera), 64).instances.len(),
+        3
+    );
+}

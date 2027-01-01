@@ -149,3 +149,41 @@ fn a_pack_raises_the_chance_with_an_upgrade() {
     assert_eq!(chance("strata:iron_sword"), 5.0);
     assert_eq!(chance("strata:executioner_axe"), 15.0);
 }
+
+#[test]
+fn a_head_without_a_model_is_a_cube_one_can_see() {
+    let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+    let cow = std::fs::read_to_string(assets.join("strata/entities/cow.ron")).unwrap();
+    let bare = cow.lines().filter(|line| !line.trim().starts_with("rig:"));
+    let dir = std::env::temp_dir().join(format!("strata-no-rig-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("test/entities")).unwrap();
+    std::fs::write(
+        dir.join("test/pack.ron"),
+        "(namespace: \"test\", priority: 0)",
+    )
+    .unwrap();
+    std::fs::write(
+        dir.join("test/entities/ghost.ron"),
+        bare.collect::<Vec<_>>().join("\n"),
+    )
+    .unwrap();
+    let packs = PackSet::joined(
+        &PackSet::discover(&assets, &mut Vec::new()),
+        &PackSet::discover(&dir, &mut Vec::new()),
+    );
+    let (content, errors) = Content::load(&packs, &PackSet::default());
+    std::fs::remove_dir_all(&dir).unwrap();
+    let block = content
+        .blocks
+        .key(&"test:ghost_head".parse().unwrap())
+        .unwrap();
+    assert_eq!(
+        content.blocks.get(block).unwrap().render,
+        crate::content::RenderKind::Opaque
+    );
+    assert!(
+        errors
+            .iter()
+            .any(|error| error.to_string().contains("no model"))
+    );
+}
