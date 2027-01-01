@@ -26,3 +26,5 @@ ui-new-world-start-camp = Starting camp: { $on ->
     }
 note-line = Right click in hand: read it (copied into the journal)
 grill-line = Lit, cooks food laid on it (right click), with no fuel
+message-strata-sunburnt = The sun turned that monster to dust and left nothing. Had it burnt on ground someone built, or had I struck it first, it would have left something.
+sunburnt-noted = A new page in the journal: the sun leaves nothing.

@@ -28,6 +28,7 @@ const CODE_KEYS: &[&str] = &[
     "landmark-strata-camp",
     "landmark-strata-marked",
     "camp-woke",
+    "sunburnt-noted",
     "camp-tent-missing",
     "ui-new-world-start-camp",
     "note-line",

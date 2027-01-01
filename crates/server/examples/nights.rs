@@ -113,8 +113,14 @@ fn main() -> Result<(), String> {
                     Some(wilds.night(&content, scene))
                 });
                 let played = played.map_err(|seed| format!("world {seed} could not be made"))?;
-                // Some worlds have no cave near where they begin.
+                let all = played.len();
                 let played: Vec<Outcome> = played.into_iter().flatten().collect();
+                if played.len() < all {
+                    let without = all - played.len();
+                    println!(
+                        "<!-- {place}: {without} worlds of {all} without a cave, left out -->"
+                    );
+                }
                 let ds = if ds { ", DS" } else { "" };
                 row(
                     &format!("{place}{ds} | {danger} % | {worn} | {player}"),

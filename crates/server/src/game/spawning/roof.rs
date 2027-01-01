@@ -72,9 +72,9 @@ impl Game {
                 == DEPTH
     }
 
+    /// Walls, furniture, chests, stations (`refuge.ron`).
     pub(in crate::game) fn is_built(&self, block: BlockId) -> bool {
-        let sign = self.rules.spawning.refuge.sign(block);
-        sign.wall && sign.weight > 0.0
+        self.rules.spawning.refuge.sign(block).built
     }
 
     /// Whether what is underfoot and the first roof above are walls to the packs.

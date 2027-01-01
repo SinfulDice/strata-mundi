@@ -38,6 +38,7 @@ use strata_worldgen::{Generator, Seed, WorldgenContent};
 pub struct Wilds {
     game: Game,
     loader: ColumnLoader,
+    seed: u64,
 }
 
 /// Monsters around, and those under the open sky: the others are in caves or shelters.
@@ -106,7 +107,7 @@ impl Wilds {
             }
             std::thread::sleep(Duration::from_millis(1));
         }
-        let mut wilds = Self { game, loader };
+        let mut wilds = Self { game, loader, seed };
         // The land settles, the player has arrived.
         (0..200).for_each(|_| wilds.live());
         Some(wilds)
@@ -118,6 +119,11 @@ impl Wilds {
 
     pub fn set_limit(&mut self, most: u32) {
         self.game.set_creature_limit(most);
+    }
+
+    /// World option « wild_danger », in percent.
+    pub fn set_danger(&mut self, percent: u16) {
+        self.game.set_wild_danger(percent);
     }
 
     /// One tick of the whole game, the player unhurt.

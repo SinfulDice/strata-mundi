@@ -2068,6 +2068,7 @@ Chiens errants, seuls ou par deux, en plaine, prairie fleurie, savane et forêts
 - **Chaque butin sert** : tissu et pépite (zombie), flèches et plume (squelette), corde (araignée, à la place des fibres que l'herbe donne déjà), champignon (vesse-de-loup), charbon et pépites (rôdeur), cuir (chauve-souris). Un test vérifie que tout objet laissé entre dans une recette ou se tire. Aucune pièce d'équipement tirée au sort ; le bonnet d'un zombie se voit avant.
 - **Mort au soleil dans la nature : rien.** Condition de butin `Scorched`, écrite dans le pack (`Not(Scorched)` chez le zombie) : le feu du soleil a tué, sur un sol que personne n'a bâti, sans coup du joueur depuis 5 s.
 - **Sol bâti : butin entier.** Les blocs bâtis sont ceux des murs de `refuge.ron`. Une ferme qui fait brûler ses zombies dans une cour pavée marche donc, comme toutes celles qui tuent par chute, lave, noyade ou explosion. Le joueur caché chez lui la nuit ne ramasse plus rien au matin dans les prés.
+- **Sol bâti, au plus court** (précisé au J8e) : seul compte le bloc sous les pieds. Une bande de planches au pied de ses murs suffit donc à garder le butin du matin. C'est assumé : préparer le terrain, c'est déjà s'en mêler, et cela se découvre. Coffres, fours et établis comptent aussi ; un bloc naturel posé à la main (terre, pierre brute) ne compte pas, rien ne le distingue du terrain.
 - **Écarté** : exiger un coup du joueur pour tout butin (casserait toutes les fermes) ; ne regarder que l'apparition dans une salle bâtie (invisible pour le joueur).
 - **Expérience** : inchangée, seulement avec un coup du joueur. Une ferme donne des objets sans limite, le combat donne l'expérience en plus : c'est l'écart voulu entre les deux voies.
 
@@ -2098,13 +2099,14 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Mesure** : un familier seul contre des vagues de 1, 2 puis 3 zombies, 200 graines, les mêmes pour chaque équipement (`--example duels`). Tableau dans `equilibrage.md`.
 - **L'équipement des attaquants sert beaucoup** : tout en fer, un loup tue 2,0 zombies de plus ; tout en diamant, 6,5. Les nuits ne le montraient pas, car une équipe y survit déjà presque toujours.
 - **Crocs et griffes : +15 / +25 / +35 %** au lieu de +10 / +20 / +30. Ce qui compte est le nombre de coups pour abattre un zombie (20 PV) : le chien passe de 7 à 6 dès +15 %, à 5 vers +33 % ; le loup de 5 à 4 à +25 %. À l'ancien +10 %, aucun des trois ne gagnait un coup.
+- **Par niveau, contre 20 PV** (relu au J8e) : le chien gagne un coup aux niveaux 1 et 3 (7, 6, 6, 5), le loup au niveau 2 seulement (5, 5, 4, 4). Un niveau sur deux ne change donc rien pour un même familier. Paliers gardés : chaque niveau sert à l'un des deux, et J11 (types de dégâts, résistances) changera ces comptes. À refaire à ce moment.
 - **Ce qui reste faible** : le premier niveau n'apporte rien de mesurable au loup ni au chat. Le niveau 2 n'a pas été mesuré seul. +25 / +35 / +50 n'apportait guère plus : écarté.
 
 ## D241 — Poids des monstres et cibles des nuits (v0.4, jalon 8c)
 
 - **Poids** : zombie 8 (10), araignée 4 (3), squelette 3 (2), vesse-de-loup 2, rôdeur 4 et chauve-souris 3 en grotte. But : plus de variété à danger comparable, pas une nuit plus dure. Aucun écart de survie démontré ; le zombie reste l'espèce la plus fréquente.
 - **Cibles** : proposées dans `equilibrage.md`, par armure, arme et profil, à valider. Elles décrivent à peu près l'état mesuré : dégâts, vies et rythme des vagues n'ont donc pas été touchés.
-- **Fermes** : environ un quart de monstres en moins qu'en D210 (2,6 par minute au lieu de 3,6). Cause probable : les nouvelles espèces viennent souvent seules. Les intervalles se recouvrent et l'outil a changé entre-temps ; non compensé.
+- **Fermes** : environ un quart de monstres en moins qu'en D210 (2,6 par minute au lieu de 3,6). Cause : la taille moyenne des groupes passe de 2 à 1,53 (26 monstres pour 17 points de poids dans une salle), ce qui prévoit 2,75 par minute. Le butin par monstre reste proche (1,26 objet au lieu de 1,2), donc environ un quart d'objets en moins par minute. Non compensé.
 - **Non traité** : le joueur simulé n'esquive rien, la chauve-souris gêne sans blesser, `wild_danger` à 200 % n'est pas nettement plus dur que 100 %.
 
 ## D242 — Têtes de créatures générées depuis les modèles (v0.4, jalon 9)
@@ -2141,3 +2143,14 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Journal** : onglet « Têtes » à part du bestiaire, qui dira autre chose (J10). Les manquantes sont des « ? » sans nom : le savoir se découvre.
 - **Progrès** : critères `Heads(n)` et `AllHeads`. Le second compte les espèces des packs présents, il s'étend donc seul ; déjà obtenu, il le reste.
 - **Compte dès que la tête est en main**, même si le monde n'enregistre pas les progrès ; jamais en créatif.
+
+## D247 — Corrections de la revue de J8c (v0.4, jalon 8e)
+
+- **`wild_danger` relève enfin le nombre de monstres** : jusqu'à moitié plus à 200 % (36 au lieu de 24), loin des maisons seulement. « Créatures au plus » reste un plafond strict : les monstres en plus ne prennent que la place libre, et tant qu'ils débordent de leur part, personne d'autre ne vient au-delà du total. À 100 %, rien ne change (mêmes fermes, à l'arrondi).
+- **Effet mesuré** : 17 monstres dehors au lieu de 12, 11 au lieu de 7 en DS. La survie à l'épée baisse, sans écart net sur 48 mondes.
+- **Soleil seul coupable** : un autre feu (lave, flammes), une morsure de familier ou un coup du joueur suffisent à garder le butin. La morsure ne donne pas d'expérience. En l'air, c'est le dernier sol touché qui compte.
+- **Sol bâti** : coffres, fours, établis et meubles en font partie, pour le butin comme pour reconnaître une salle ou une grotte. Une simple lumière non, car la nature en a.
+- **Indice en jeu** : une note du journal (`strata:sunburnt`) s'écrit la première fois que le soleil ne laisse rien à moins de 32 blocs du joueur. C'est une règle du jeu, pas du lore.
+- **Chauve-souris** : la place visée par une autre compte comme prise.
+- **Simulations** : tout monde manquant arrête `farms`, `census` et `team` ; `nights` annonce les mondes sans grotte. Les monstres amassés avant la mesure sont retirés partout, et chaque monde a sa chance : ne pas comparer aux nuits de J8c.
+- **Constat à moitié faux** (point 12) : le butin **par monstre** reste proche, mais une ferme donne environ un quart d'objets en moins par minute (D241).

@@ -176,3 +176,22 @@ fn a_place_taken_on_the_ceiling_is_left_to_who_hangs_there() {
     assert!(until_hung(&mut w, second, 900).is_some());
     assert!(hangs(&w, first));
 }
+
+#[test]
+fn two_that_look_at_once_do_not_choose_the_same_place() {
+    let mut w = cave([200.5, 64.0, 200.5]);
+    let bats = [64.0, 65.2].map(|y| spawn(&mut w, "strata:giant_bat", [2.5, y, 2.5]));
+    let going = |w: &World, bat| {
+        let moves = thoughts(w, bat).moves.as_ref();
+        moves.and_then(|doing| doing.plan.place)
+    };
+    let mut both = 0;
+    for _ in 0..900 {
+        wait(&mut w, 1);
+        if let (Some(one), Some(other)) = (going(&w, bats[0]), going(&w, bats[1])) {
+            both += 1;
+            assert!(one.distance(other) > 0.5, "{one} {other}");
+        }
+    }
+    assert!(both > 0);
+}

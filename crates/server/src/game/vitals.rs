@@ -183,6 +183,7 @@ impl Game {
                 (&contact.effect, self.ecs.effects.get_mut(entity))
             {
                 effects.give(grant);
+                self.note_lit(entity, grant);
             }
         }
     }

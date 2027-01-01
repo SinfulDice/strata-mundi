@@ -33,14 +33,20 @@ const TEAMS: [(&str, &[&str]); 5] = [
     ),
 ];
 
-fn play(ground: &Ground, content: &Content, scene: Scene, worlds: u64) -> Vec<Outcome> {
+fn lost(seed: u64) -> String {
+    format!("world {seed} could not be played")
+}
+
+fn play(
+    ground: &Ground,
+    content: &Content,
+    scene: Scene,
+    worlds: u64,
+) -> Result<Vec<Outcome>, String> {
     let nights = series(worlds, |seed| {
         Wilds::of(ground, content, seed, VIEW)?.night(content, scene)
     });
-    nights.unwrap_or_else(|seed| {
-        eprintln!("world {seed} could not be played: no result");
-        Vec::new()
-    })
+    nights.map_err(lost)
 }
 
 fn row(name: &str, scene: Scene, nights: &[Outcome]) {
@@ -63,15 +69,19 @@ fn row(name: &str, scene: Scene, nights: &[Outcome]) {
     );
 }
 
-fn costs(ground: &Ground, content: &Content) {
+fn costs(ground: &Ground, content: &Content) -> Result<(), String> {
     println!("\n| Équipe qui marche | Tick moyen (µs) | 99 % des ticks sous (µs) |\n|---|---|---|");
     let eight = [TEAMS[1].1, TEAMS[2].1, TEAMS[4].1].concat();
     let teams = [TEAMS[0], TEAMS[1], TEAMS[2], ("huit", eight.as_slice())];
     let (worlds, ticks) = COSTS;
     for (name, team) in teams {
         let costs: Vec<_> = (1..=worlds)
-            .filter_map(|seed| Wilds::of(ground, content, seed, VIEW)?.cost(content, team, ticks))
-            .collect();
+            .map(|seed| {
+                let wilds = Wilds::of(ground, content, seed, VIEW);
+                let cost = wilds.and_then(|mut wilds| wilds.cost(content, team, ticks));
+                cost.ok_or_else(|| lost(seed))
+            })
+            .collect::<Result<_, _>>()?;
         let mean = |of: &dyn Fn(usize) -> f64| {
             (0..costs.len()).map(of).sum::<f64>() / costs.len().max(1) as f64 * 1e6
         };
@@ -81,9 +91,10 @@ fn costs(ground: &Ground, content: &Content) {
             mean(&|i| costs[i].worst.as_secs_f64()),
         );
     }
+    Ok(())
 }
 
-fn main() {
+fn main() -> Result<(), String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
     let packs = PackSet::discover(&dir, &mut Vec::new());
     let content = Content::load(&packs, &PackSet::default()).0;
@@ -101,9 +112,7 @@ fn main() {
     println!(
         "| Équipe | Joueur | Nuits survécues | Vie perdue | Tués par le joueur | Tués par l'équipe | Familiers battus |\n|---|---|---|---|---|---|---|"
     );
-    let Some(ground) = Ground::read(&packs, &content) else {
-        return;
-    };
+    let ground = Ground::read(&packs, &content).ok_or("no packs")?;
     for arms in [Arms::Sword, Arms::None] {
         for (name, team) in TEAMS {
             let scene = Scene {
@@ -119,9 +128,9 @@ fn main() {
                 team,
             };
             if arms != Arms::None || team.len() == 3 || team.is_empty() {
-                row(name, scene, &play(&ground, &content, scene, worlds));
+                row(name, scene, &play(&ground, &content, scene, worlds)?);
             }
         }
     }
-    costs(&ground, &content);
+    costs(&ground, &content)
 }

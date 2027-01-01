@@ -73,12 +73,12 @@ impl Wilds {
             self.game.set_daylight(cycle.daylight(time as f64));
             self.live();
         }
-        if scene.lodging.is_a_cave() {
-            self.clear_around();
-        }
+        self.clear_around();
         self.befriend(content, scene.team, scene.gear);
         let roams = scene.lodging == Lodging::Wild;
-        let mut hands = Hands::new(scene.arms, (roams, scene.lodging.is_a_cave()), start);
+        // Each world has its own luck.
+        let luck = start ^ self.seed.rotate_left(32);
+        let mut hands = Hands::new(scene.arms, (roams, scene.lodging.is_a_cave()), luck);
         let mut outcome = Outcome::default();
         let before = self.told("mob_kills");
         let mut seconds = 0.0;

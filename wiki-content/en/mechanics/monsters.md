@@ -74,7 +74,7 @@ It sometimes leaves a piece of leather.
 
 Each monster always leaves the same kind of things: no rare weapon to hope for, but something to craft with. **Experience takes a blow of the player** within the last five seconds.
 
-A monster leaves its loot **however it dies**: a fall, lava, drowning, an explosion or another's blow. There is one exception, the sun: it then takes a floor someone laid (planks, cut stone, bricks…). So a farm may lead zombies out of a dark room and let them burn in a paved yard.
+A monster leaves its loot **however it dies**: a fall, lava, drowning, an explosion or another's blow. There is one exception, the sun: it then takes a floor someone laid (planks, cut stone, bricks, chests, furnaces, crafting tables…). Dirt or raw stone do not count, even laid by hand. So a farm may lead zombies out of a dark room and let them burn in a paved yard.
 
 ## Discovery in game
 

@@ -26,3 +26,5 @@ ui-new-world-start-camp = Camp de départ : { $on ->
     }
 note-line = Clic droit en main : la lire (recopiée dans le journal)
 grill-line = Allumé, cuit la nourriture posée dessus (clic droit), sans combustible
+message-strata-sunburnt = Le soleil a réduit ce monstre en poussière, sans rien laisser. S'il avait brûlé sur un sol bâti, ou si j'avais frappé le premier, il aurait laissé quelque chose.
+sunburnt-noted = Une page s'ajoute au journal : le soleil ne laisse rien.

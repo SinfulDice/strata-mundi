@@ -134,6 +134,7 @@ impl Game {
         let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
         let mut remains = self.remains_of(entity);
         remains.extend(self.severed_head(entity));
+        self.note_sunburnt(entity);
         self.mob_acted(entity, EntityAction::Die);
         self.remove_mob(entity);
         self.spill(remains, middle);

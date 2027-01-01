@@ -74,7 +74,7 @@ Elle laisse parfois un morceau de cuir.
 
 Le butin de chaque monstre est le même pour tous : aucune arme rare à espérer, mais de quoi fabriquer. **L'expérience demande un coup du joueur** dans les cinq dernières secondes.
 
-Un monstre laisse son butin **quelle que soit sa mort** : chute, lave, noyade, explosion ou coup d'un autre. Une seule exception, le soleil : il faut alors un sol bâti (planches, pierre taillée, briques…). Une ferme peut donc sortir les zombies d'une salle noire et les laisser brûler sur une cour pavée.
+Un monstre laisse son butin **quelle que soit sa mort** : chute, lave, noyade, explosion ou coup d'un autre. Une seule exception, le soleil : il faut alors un sol bâti (planches, pierre taillée, briques, coffres, fours, établis…). La terre ou la pierre brute ne comptent pas, même posées à la main. Une ferme peut donc sortir les zombies d'une salle noire et les laisser brûler sur une cour pavée.
 
 ## Découverte en jeu
 

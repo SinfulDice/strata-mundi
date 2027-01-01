@@ -116,13 +116,26 @@ impl Game {
             .then_some(at)
     }
 
-    /// Whether someone else is there, whom it would push in vain.
+    /// Whether someone else is there, whom it would push in vain, or on the way there.
     fn is_occupied(&self, me: &Me, place: DVec3) -> bool {
         let mut body = me.body;
         body.position = place;
         (self.ecs.mobs.iter())
             .filter(|&(entity, _)| entity != me.entity)
             .filter_map(|(entity, _)| self.mob_box(entity))
+            .any(|other| other.overlaps(&body.aabb()))
+            || self.is_awaited(me, &body)
+    }
+
+    /// Whether another is on its way there.
+    fn is_awaited(&self, me: &Me, body: &Body) -> bool {
+        (self.ecs.thoughts.iter())
+            .filter(|&(entity, _)| entity != me.entity)
+            .filter_map(|(entity, thoughts)| {
+                let place = thoughts.moves.as_ref()?.plan.place?;
+                let stature = self.ecs.bodies.get(entity)?.stature;
+                Some(Body::of(stature, place).aabb())
+            })
             .any(|other| other.overlaps(&body.aabb()))
     }
 

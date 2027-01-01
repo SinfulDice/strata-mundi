@@ -98,6 +98,7 @@ impl Game {
             off_ground: 0,
             posture: Posture::Standing,
             struck: None,
+            bitten: None,
             beheading: 0.0,
             data: Default::default(),
             tether: None,
@@ -111,6 +112,7 @@ impl Game {
             dormant: false,
             harmless: false,
             sun: None,
+            lit_until: 0,
             followed: None,
             shown: None,
         };

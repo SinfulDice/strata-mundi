@@ -54,7 +54,7 @@ graph LR
 ```
 
 - Seules les terres **modifiées** sont lues, et seuls les blocs qui ont un poids comptent : un seau d'eau ou un trou ne font pas un refuge, une torche seule un tout petit peu.
-- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (environ 3 par minute de jour pour 20 × 20 blocs, 2 la nuit). `built: 0.35` y aide : un groupe sur trois cherche d'abord dans les salles que quelqu'un a bâties, **sol et plafond** compris. Un muret, un pont ou un toit n'attirent personne, et rien n'attire quand `wild_danger` vaut 0.
+- **Les murs sont plafonnés** : sans lumière ni meuble, un bâtiment reste presque aussi dangereux que la nature. On peut donc construire une salle noire, loin de chez soi, pour attirer des monstres (2,6 par minute de jour pour 20 × 20 blocs, 1,3 la nuit). `built: 0.35` y aide : un groupe sur trois cherche d'abord dans les salles que quelqu'un a bâties, **sol et plafond** compris. Un muret, un pont ou un toit n'attirent personne, et rien n'attire quand `wild_danger` vaut 0.
 - La catégorie dit quoi en faire : `wild: Some((near: 0.05, even: 0.5))`, soit 5 % de la limite dans un refuge, 100 % loin de tout. `even` sert quand le monde coupe ce danger : 50 % partout.
 - Pour que ce soit rapide, les poids sont additionnés une fois par cube de 16 blocs, placés au milieu de ses blocs, et relus seulement quand un bloc change.
 
@@ -108,8 +108,8 @@ Autres champs : `dimensions`, `heights`, `habitat`, `caves` (grottes naturelles 
 |---|---|---|
 | Création du monde, `/gamerule creature_spawning` | Apparition des créatures | Coupée : plus rien n'apparaît seul |
 | Création du monde, `/gamerule monsters` | Monstres | Coupée : aucun monstre n'apparaît ni n'attaque en premier |
-| Création du monde (bouton Monstres), `/gamerule wild_danger` | Danger loin de tout | De 0 (partout pareil) à 200 % (vagues une fois et demie plus rapides) |
-| Options, graphismes | Créatures au plus | De 0 à 200 |
+| Création du monde (bouton Monstres), `/gamerule wild_danger` | Danger loin de tout | De 0 (partout pareil) à 200 % (moitié plus de monstres loin des maisons, et des vagues une fois et demie plus rapides) |
+| Options, graphismes | Créatures au plus | De 0 à 200. Le danger n'y change rien : ses monstres en plus ne prennent que la place libre |
 
 Couper une option n'enlève pas les créatures déjà là.
 

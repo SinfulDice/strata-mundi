@@ -97,8 +97,9 @@ fn the_world_chooses_how_dangerous_the_wild_is() {
     let even = at(0, false);
     assert_eq!(even, at(0, true), "the same everywhere");
     assert!(even < at(100, false) && even > at(100, true));
-    // More often, not more in all.
-    assert_eq!(at(200, false), at(100, false));
+    // Half as many again, and no more around a home.
+    assert_eq!(at(200, false) * 2, at(100, false) * 3);
+    assert!(at(200, true) <= at(100, true));
     let rate = |danger| {
         let mut w = land(|content| {
             wild(content);
@@ -112,6 +113,28 @@ fn the_world_chooses_how_dangerous_the_wild_is() {
         places(&w, "strata:zombie").len()
     };
     assert!(rate(200) > rate(100), "{} {}", rate(200), rate(100));
+}
+
+/// All those that came by themselves after a while, and the monsters among them, the
+/// setting « Most creatures » at 40.
+fn on_the_ds(danger: u16) -> (usize, usize) {
+    let mut w = land(wild);
+    w.game.set_creature_limit(40);
+    w.game.set_wild_danger(danger);
+    let mut all = 0;
+    for _ in 0..40 {
+        wait(&mut w, 50);
+        all = all.max(w.game.ecs.mobs.iter().count());
+    }
+    (all, places(&w, "strata:zombie").len())
+}
+
+#[test]
+fn a_more_dangerous_wild_stays_within_the_most_creatures_chosen() {
+    let (_, usual) = on_the_ds(100);
+    let (all, monsters) = on_the_ds(200);
+    assert!(monsters > usual, "{monsters} instead of {usual}");
+    assert!(all <= 40, "{all}");
 }
 
 #[test]

@@ -1,13 +1,14 @@
 //! Creatures appearing by themselves, by the rules of the packs (`strata_core::spawning`):
 //! groups settled once on new land (`settle`), others now and then around the player
 //! (`Game::wave`), and those left behind vanishing (`vanish`). What makes a place right for a
-//! rule is in `place`, the same for all.
+//! rule is in `place`, the same for all; how many there may be is in `quota`.
 //!
 //! Everything is drawn from the seed of the world, the tick or the column: the same world
 //! goes the same way. The places and the lights looked at in a tick are counted (`Budget`).
 
 mod homes;
 mod place;
+mod quota;
 mod roof;
 mod settle;
 mod vanish;
@@ -15,7 +16,7 @@ mod wave;
 
 use super::Game;
 use crate::clock::TICKS_PER_SECOND;
-use crate::ecs::{Entity, Mob};
+use crate::ecs::Entity;
 use crate::loader::ColumnLoader;
 use glam::DVec3;
 use place::No;
@@ -229,44 +230,6 @@ impl Game {
         let settled = !self.arriving && self.tick >= self.settled_from && !self.is_dead();
         let up = control.sleeping.is_none() && control.mode != GameMode::Spectator;
         settled && up && (self.monsters || !monsters)
-    }
-
-    /// How many of a category there are; those someone cares about are not counted.
-    pub(crate) fn count_of(&self, category: usize) -> u32 {
-        let counted = |mob: &Mob| {
-            self.rules.spawning.category_of(mob.kind) == Some(category) && !mob.is_kept()
-        };
-        (self.ecs.mobs.iter())
-            .filter(|(_, mob)| counted(mob))
-            .count() as u32
-    }
-
-    /// Its own share, less of it where the player is among lights and buildings: too many of
-    /// the others take nothing from it.
-    fn room_for(&self, category: usize) -> u32 {
-        self.share_here(category)
-            .saturating_sub(self.count_of(category))
-            .min(self.farm_room(Some(category)))
-    }
-
-    /// How many more of a category there may be, raised ones included: taking care of those
-    /// that come does not bring others for ever.
-    pub(in crate::game) fn farm_room(&self, category: Option<usize>) -> u32 {
-        let spawning = &self.rules.spawning;
-        let share = category.map_or(0, |index| spawning.limit(index, self.population.most));
-        let all = (self.ecs.mobs.iter())
-            .filter(|(_, mob)| spawning.category_of(mob.kind) == category)
-            .count() as u32;
-        (share * FARMED).max(SMALL_FARM).saturating_sub(all)
-    }
-
-    /// How many of a category there may be where the player is.
-    fn share_here(&self, category: usize) -> u32 {
-        let spawning = &self.rules.spawning;
-        let share = spawning.limit(category, self.population.most);
-        let here = self.player_body().map_or(DVec3::ZERO, |body| body.position);
-        let wild = self.wild_share(category, here).min(1.0);
-        (f64::from(share) * f64::from(wild)).round() as u32
     }
 
     fn appear(&mut self, group: &Group, salt: u64) -> Vec<Entity> {

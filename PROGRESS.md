@@ -85,7 +85,7 @@
       - [x] 11. `order_mob` efface les pensées sans `drop_load` (`minds/mod.rs`)
       - [x] 12. Tests manquants : inventaire qui se remplit pendant le transport, sauvegarde pendant le transport
       - [x] Mesure `--example team` refaite après les points 1 à 3
-- [ ] J8 — Monstres
+- [x] J8 — Monstres
   - [x] J8a — Arc et flèches du joueur, munitions, flèches ramassables ; squelette archer ; soleil (brûler ou fuir selon l'espèce) ; zombie qui casse les portes en difficile
       - [x] Arc et flèches du joueur (D226)
       - [x] Squelette archer (D227)
@@ -142,19 +142,19 @@
       - [x] 7. `explosion.rs:44` : respecter `adventure.may_break` en mode aventure, et le noter
       - [x] 8. `minds/roost.rs:69-79` : refuser une place de plafond déjà occupée (elle y perdait jusqu'à 15 s, sans superposition)
       - [x] Vérifié : l'araignée monte bien une corde ou une échelle sans mur ; une espèce sortie de sa grotte s'en va désormais, loin et hors de vue
-  - [ ] J8e — Corrections de la revue de J8c (après J9 ; lignes à 9252f29, constats lus dans le code : confirmer chacun, un test par correction de code)
-      - [ ] 1. `spawning/mod.rs:268` : `share_here` fait `.min(1.0)`, donc `wild_danger` à 200 % ne relève pas le plafond de monstres (24) ; seule la période des vagues change, et `luck` est neutralisé (`wave.rs:60`, `place.rs:244`). Retirer ce plafonnement en restant sous « Créatures au plus » (DS comprise), tester la population à 100 et 200 %, remesurer `nights` et `farms`
-      - [ ] 2. `loot_tables/zombie.ron:5` : la règle du butin au soleil n'est dite nulle part en jeu. Indice de journal à la première mort au soleil (fr/en/lol), à ajouter aux critères de J10 dans `docs/versions/v0.4.md`
-      - [ ] 3. `docs/regles/equilibrage.md:782-794` : des lignes qui rejouent les mêmes 48 mondes sont additionnées (96, 192) ; donner chaque ligne sur 48 ou jouer d'autres graines
-      - [ ] 4. `examples/farms.rs:26-32`, `census.rs`, `team.rs:40-43` : un monde manquant peut encore passer sans erreur ; utiliser `series` partout. `nights.rs:117` : afficher les mondes sans grotte
-      - [ ] 5. `mobs/sun.rs:78-92`, `spawning/roof.rs:75-78` : accepter aussi coffres, fours et établis comme sol bâti ; dire dans le wiki que les blocs naturels posés ne comptent pas
-      - [ ] 6. `mobs/sun.rs:45` : une bande de planches au pied des murs suffit à garder le butin ; l'assumer et l'écrire dans D237
-      - [ ] 7. `mobs/sun.rs:58-76`, `minds/fight.rs:204-207` : brûlure d'un autre feu comptée comme soleil ; morsure d'un familier non comptée ; garder le dernier sol touché pour un zombie en l'air
-      - [ ] 8. `companion_fangs.ron:6-8` : contre 20 PV, un niveau sur deux n'enlève aucun coup ; revoir les paliers ou le dire dans D240
-      - [ ] 9. `minds/roost.rs:120-127` : tester aussi `plan.place` des autres
-      - [ ] 10. `spawn_bench/night.rs:76-81` : monstres venus pendant l'invulnérabilité retirés en grotte mais pas ailleurs ; chance du joueur simulé identique dans tous les mondes
-      - [ ] 11. `game.rs` à 403 lignes ; commentaire mal coupé dans `vanish.rs:19-21` ; `docs/explications/apparition.md:57` périmé (2,6 et 1,3 par minute)
-      - [ ] 12. D241 : la baisse des fermes vient de la taille moyenne des groupes (2 → 1,53), calcul cohérent avec la mesure ; le rendement en butin reste proche. Remplacer « cause probable »
+  - [x] J8e — Corrections de la revue de J8c (après J9 ; lignes à 9252f29, tous confirmés sauf la fin du 12 ; un test par correction de code (D247))
+      - [x] 1. `spawning/mod.rs:268` : `share_here` fait `.min(1.0)`, donc `wild_danger` à 200 % ne relève pas le plafond de monstres (24) ; seule la période des vagues change, et `luck` est neutralisé (`wave.rs:60`, `place.rs:244`). Retirer ce plafonnement en restant sous « Créatures au plus » (DS comprise), tester la population à 100 et 200 %, remesurer `nights` et `farms`
+      - [x] 2. `loot_tables/zombie.ron:5` : la règle du butin au soleil n'est dite nulle part en jeu. Indice de journal à la première mort au soleil (fr/en/lol), à ajouter aux critères de J10 dans `docs/versions/v0.4.md`
+      - [x] 3. `docs/regles/equilibrage.md:782-794` : des lignes qui rejouent les mêmes 48 mondes sont additionnées (96, 192) ; donner chaque ligne sur 48 ou jouer d'autres graines
+      - [x] 4. `examples/farms.rs:26-32`, `census.rs`, `team.rs:40-43` : un monde manquant peut encore passer sans erreur ; utiliser `series` partout. `nights.rs:117` : afficher les mondes sans grotte
+      - [x] 5. `mobs/sun.rs:78-92`, `spawning/roof.rs:75-78` : accepter aussi coffres, fours et établis comme sol bâti ; dire dans le wiki que les blocs naturels posés ne comptent pas
+      - [x] 6. `mobs/sun.rs:45` : une bande de planches au pied des murs suffit à garder le butin ; l'assumer et l'écrire dans D237
+      - [x] 7. `mobs/sun.rs:58-76`, `minds/fight.rs:204-207` : brûlure d'un autre feu comptée comme soleil ; morsure d'un familier non comptée ; garder le dernier sol touché pour un zombie en l'air
+      - [x] 8. `companion_fangs.ron:6-8` : contre 20 PV, un niveau sur deux n'enlève aucun coup ; revoir les paliers ou le dire dans D240
+      - [x] 9. `minds/roost.rs:120-127` : tester aussi `plan.place` des autres
+      - [x] 10. `spawn_bench/night.rs:76-81` : monstres venus pendant l'invulnérabilité retirés en grotte mais pas ailleurs ; chance du joueur simulé identique dans tous les mondes
+      - [x] 11. `game.rs` à 403 lignes ; commentaire mal coupé dans `vanish.rs:19-21` ; `docs/explications/apparition.md:57` périmé (2,6 et 1,3 par minute)
+      - [x] 12. D241 : la baisse des fermes vient de la taille moyenne des groupes (2 → 1,53), calcul cohérent avec la mesure ; le rendement en butin reste proche. Remplacer « cause probable »
 - [x] J9 — Têtes de mobs (D242 à D246)
   - [x] Cœur : règles en pack, têtes générées depuis les modèles, blocs, noms, hache
   - [x] Serveur : butin, pose, détection, collection, progrès
@@ -172,7 +172,7 @@ La liste numérotée complète est dans le rapport de la v0.3 (« Choix à tranc
 
 - **Familiers (J7a)** : un compagnon battu se repose 10 minutes et revient ; il ne meurt que si l'option de monde le dit (D213). Trois actifs au plus (D212). Un sifflet, sans niche. Chiens errants dans la nature en attendant les villages (D215). D'accord ?
 - **Refuges et fermes à monstres** (D196) : des murs sans lumière ni meuble ne protègent presque pas, pour qu'on puisse bâtir une ferme à monstres. Une maison noire et vide n'est donc pas un abri contre leur apparition, elle les attire même un peu (D204). D'accord ?
-- **Nuits (J8c, D237, D240, D241)** : cibles de survie proposées, bonnes ? Un zombie que le soleil tue dans la nature ne laisse rien, d'accord ? Une équipe variée garde un joueur immobile en vie deux nuits sur trois : trop ? `wild_danger` à 200 % change peu : le durcir ? Chauve-souris presque inoffensive : la renforcer ?
+- **Nuits (J8c, D237, D240, D241)** : cibles de survie proposées, bonnes ? Un zombie que le soleil tue dans la nature ne laisse rien, d'accord ? Une équipe variée garde un joueur immobile en vie deux nuits sur trois : trop ? `wild_danger` à 200 % amène maintenant moitié plus de monstres : assez ? Trois lignes de nuits dépassent leur cible depuis J8e : revoir les cibles, ou durcir ? Chauve-souris presque inoffensive : la renforcer ?
 - **Palier « atteint »** : équipement complet (retenu pour l'instant) ou première pioche ? Les estimations sont dans la cible dans le premier cas, trop courtes dans le second (D152, D156).
 - **Notes du camp** : emplacement et texte de la « Note à la lune » ; noms et symboles des deux notes (serpent autour d'une feuille, œil fermé sous un croissant de lune).
 - **Eau de mer au seau** : versée loin de la mer, elle devient douce (D157). À garder ou non.
@@ -219,7 +219,7 @@ Aucun.
 - **À trancher par l'utilisateur (J7b)** : la force de l'équipe (joueur immobile encore en vie 16 nuits sur 24 avec loup, perroquet et tortue, remesuré en J7d) ; le chat absent des forêts tempérées ; rien à ramasser sur ces espèces, sauf une plume de perroquet ; aucun nom propre créé.
 - **Équipement de familier (J7c, D223, D224)** : pièces dans `harnesses/`, places dans `companion.wears`, effets réunis dans `core/src/companion_gear.rs` (`GearBonus`), appliqués par `refit` (`game/mobs/gear.rs`). Pour J8 : un nouveau boss ou une nouvelle créature n'a rien à faire ; toute valeur d'une créature qu'une pièce peut améliorer passe par `Game::geared`. Captures : `--scene companion_gear`, `--slots-menu mount --lay strata:iron_companion_armor,…`. Mesure : `--example team [mondes] [armure] [équipement 0 à 2]`.
 - **Pour J8b (acquis de J8a)** : le signe `Draw` montre un geste avant le tir, `Shot.lead` règle l'anticipation, le poids de `KeepAway` doit dépasser nettement celui du tir (75 contre 60). `burns: true` dans `mob` fait brûler au soleil, `Shelter` fait fuir ; `helmets` est dans `creature_spawns/`. `batters` dans `path` casse les portes (`mobs/batter.rs`), selon `monsters_break_doors`. Les flèches d'un monstre blessent aussi les autres monstres, qui se vengent. Les monstres simulés de `--example nights` sont reconnus par `hostile` : une nouvelle espèce y entre seule. Dans les tests, `world_with` éteint `burns`. Scène de capture : `--scene monsters`. Nuits et équipes mesurées : `docs/regles/equilibrage.md`.
-- **Pour J9 à J12 (acquis de J8c et J8d, D236 à D241)** : cibles et mesures des nuits dans `docs/regles/equilibrage.md` ; refaire `nights 96 wild sword bow` après tout changement de dégâts, d'armure ou d'effets (J11, J12) et comparer aux intervalles, pas aux chiffres seuls. Ne pas comparer aux mesures d'avant J8c (D238). `duels` mesure l'équipement des familiers, `nights cave` les grottes. J9 : un butin de tête doit dire s'il tombe au soleil (`Scorched`). J10 : le bestiaire doit dire que le soleil seul ne laisse rien sur un sol naturel, et que tout piège bâti donne le butin. Toute explosion (boss, poudre) passe par `Game::explode` ; en aventure elle ne casse que ce que la carte permet.
+- **Pour J9 à J12 (acquis de J8c et J8d, D236 à D241)** : cibles et mesures des nuits dans `docs/regles/equilibrage.md` ; refaire `nights 96 wild sword bow` après tout changement de dégâts, d'armure ou d'effets (J11, J12) et comparer aux intervalles, pas aux chiffres seuls. Ne pas comparer aux mesures d'avant J8e (D247) ; compter 2 à 5 minutes par ligne. `duels` mesure l'équipement des familiers, `nights cave` les grottes. J9 : un butin de tête doit dire s'il tombe au soleil (`Scorched`). J10 : le bestiaire doit dire que le soleil seul ne laisse rien sur un sol naturel, et que tout piège bâti donne le butin. Toute explosion (boss, poudre) passe par `Game::explode` ; en aventure elle ne casse que ce que la carte permet.
 - **Briques de J8b à réutiliser** : `Game::explode` et `Blast` (poudre, boss) ; `Swell` ; `Swoop` et `Roost` (volants) ; bruit `clatter` (leurre) ; signe `Hear`. Scènes : `spiders`, `puffballs`, `prowlers`, `bats`.
 - **Pour J8** : `Shoot` et `KeepAway` font un archer, `game/projectiles.rs` porte aussi l'arc du joueur (`Game::launch`). Un monstre du matin à moins de 24 blocs du joueur ne disparaît pas ; plus loin et hors de vue, `misplaced` l'emporte en 30 s.
 - **Petits, apprivoisement (J6, J7)** : `Game::resize_mob` change boîte, yeux et modèle (grandir attend la place, `Mob::growing`) ; `Mob::age` compte les ticks vécus chargés ; `Mob::data` (clé → valeur) est déjà sauvegardé tel quel. Grosse tête : modèle séparé (D162).

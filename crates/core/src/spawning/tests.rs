@@ -228,7 +228,7 @@ fn monsters_follow_the_calm_as_much_as_the_world_wants() {
     let calm = |signs: &[(f32, f32)]| {
         let sign = |&(weight, away)| {
             let wall = false;
-            (Sign { weight, wall }, away)
+            (sign(weight, wall), away)
         };
         refuge.calm(signs.iter().map(sign))
     };
@@ -239,7 +239,7 @@ fn monsters_follow_the_calm_as_much_as_the_world_wants() {
     assert_eq!(calm(&[(100.0, 0.0), (100.0, 0.0)]), 1.0);
     let walls = |weight| {
         let wall = true;
-        (Sign { weight, wall }, 0.0)
+        (sign(weight, wall), 0.0)
     };
     let built = [walls(8.0), walls(500.0)].into_iter();
     assert_eq!(refuge.calm(built), 0.25, "walls alone are no home");
@@ -329,4 +329,12 @@ fn only_what_is_worn_on_the_head_makes_a_helmet() {
         distance: (30, 50), helmets: [("strata:leather_boots", 0.1)])"#;
     let (_, errors) = packed("boots", &[("creature_spawns/strata/zombie.ron", boots)]);
     assert!(errors.len() == 1 && errors[0].contains("not worn on the head"));
+}
+
+fn sign(weight: f32, wall: bool) -> Sign {
+    Sign {
+        weight,
+        wall,
+        ..Sign::default()
+    }
 }

@@ -126,6 +126,7 @@ fn signs_of(column: &Column, refuge: &Refuge) -> Vec<(DVec3, Sign)> {
                 let sign = Sign {
                     weight: weight.min(most),
                     wall,
+                    ..Sign::default()
                 };
                 signs.push((low.as_dvec3() + places / f64::from(weight), sign));
             }

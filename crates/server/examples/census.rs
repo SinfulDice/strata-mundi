@@ -10,7 +10,7 @@ use std::sync::Arc;
 use strata_core::content::Content;
 use strata_core::pack::PackSet;
 use strata_protocol::MAX_CREATURE_LIMIT;
-use strata_server::spawn_bench::{Ground, Wilds};
+use strata_server::spawn_bench::{Ground, Wilds, series};
 
 const HALF_DAY: u32 = 12_000;
 
@@ -22,10 +22,8 @@ struct Setting {
 }
 
 /// How many of each species there are at the end of each day, noon of the first at 0.
-fn live(ground: &Ground, content: &Content, seed: u64, setting: &Setting) -> Vec<Count> {
-    let Some(mut wilds) = Wilds::of(ground, content, seed, setting.view) else {
-        return Vec::new();
-    };
+fn live(ground: &Ground, content: &Content, seed: u64, setting: &Setting) -> Option<Vec<Count>> {
+    let mut wilds = Wilds::of(ground, content, seed, setting.view)?;
     wilds.set_limit(setting.most);
     wilds.set_night(false);
     let mut days = vec![wilds.kinds(content)];
@@ -39,12 +37,12 @@ fn live(ground: &Ground, content: &Content, seed: u64, setting: &Setting) -> Vec
         }
         days.push(wilds.kinds(content));
     }
-    days
+    Some(days)
 }
 
 type Count = BTreeMap<String, usize>;
 
-fn main() {
+fn main() -> Result<(), String> {
     let args: Vec<u32> = std::env::args()
         .skip(1)
         .filter_map(|text| text.parse().ok())
@@ -65,13 +63,12 @@ fn main() {
             }
         }
     }
-    let Some(ground) = Ground::read(&packs, &content) else {
-        return;
-    };
+    let ground = Ground::read(&packs, &content).ok_or("no packs")?;
     let seeds: u64 = if setting.days == 0 { 16 } else { 8 };
     let mut sums: BTreeMap<String, Vec<usize>> = BTreeMap::new();
-    for seed in 1..=seeds {
-        for (day, count) in live(&ground, &content, seed, &setting).iter().enumerate() {
+    let worlds = series(seeds, |seed| live(&ground, &content, seed, &setting));
+    for world in worlds.map_err(|seed| format!("world {seed} could not be played"))? {
+        for (day, count) in world.iter().enumerate() {
             for (name, n) in count {
                 let days = sums.entry(name.clone());
                 days.or_insert_with(|| vec![0; setting.days as usize + 1])[day] += n;
@@ -84,4 +81,5 @@ fn main() {
             .map(|&n| format!("{:.1}", n as f64 / seeds as f64));
         println!("{name}: {}", means.collect::<Vec<_>>().join(" "));
     }
+    Ok(())
 }

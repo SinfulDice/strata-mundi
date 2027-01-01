@@ -167,3 +167,90 @@ fn a_blow_of_the_player_earns_what_it_leaves() {
     let struck = |w: &mut World, zombie| w.game.mob_struck(zombie, glam::DVec3::ZERO);
     assert!(left_on("strata:grass_block", struck) > 0);
 }
+
+#[test]
+fn a_chest_or_a_furnace_underfoot_is_ground_someone_laid() {
+    for ground in ["strata:chest", "strata:furnace", "strata:crafting_table"] {
+        let (mut w, _) = outside("strata:cow");
+        fill(&mut w, [2, 64, 2], [14, 64, 14], ground);
+        let zombie = spawn(&mut w, "strata:zombie", [8.5, 65.0, 8.5]);
+        wait(&mut w, 40);
+        assert!(
+            w.game.ecs.mobs.get(zombie).unwrap().sun.unwrap().on_built,
+            "{ground}"
+        );
+    }
+}
+
+#[test]
+fn another_fire_or_a_companion_s_bite_is_not_the_sun_alone() {
+    let (mut w, zombie) = outside("strata:zombie");
+    wait(&mut w, 30);
+    let kill = |w: &mut World| {
+        w.game.ecs.healths.get_mut(zombie).unwrap().current = 0.0;
+        w.game.note_burnt(zombie, &engine("burning"));
+        w.game.is_scorched(w.game.ecs.mobs.get(zombie).unwrap())
+    };
+    let sun = |w: &mut World| {
+        w.game
+            .ecs
+            .mobs
+            .get_mut(zombie)
+            .unwrap()
+            .sun
+            .as_mut()
+            .unwrap()
+            .fatal = false
+    };
+    let lava = strata_core::survival::EffectGrant {
+        effect: engine("burning"),
+        seconds: 8.0,
+        strength: 1.0,
+    };
+    w.game.note_lit(zombie, &lava);
+    assert!(!kill(&mut w), "the lava did it");
+    w.game.ecs.mobs.get_mut(zombie).unwrap().lit_until = 0;
+    sun(&mut w);
+    assert!(kill(&mut w), "the sun did it");
+    w.game.ecs.mobs.get_mut(zombie).unwrap().bitten = Some(w.game.tick);
+    let mob = w.game.ecs.mobs.get(zombie).unwrap();
+    assert!(!w.game.is_scorched(mob), "a companion fought it");
+}
+
+#[test]
+fn in_the_air_the_last_ground_counts() {
+    let (mut w, zombie) = outside("strata:zombie");
+    fill(&mut w, [-16, 63, -16], [31, 63, 31], "strata:cobblestone");
+    wait(&mut w, 25);
+    let built = |w: &World| w.game.ecs.mobs.get(zombie).unwrap().sun.unwrap();
+    let before = built(&w);
+    assert!(before.on_built);
+    // Thrown up, the next look finds it in the air.
+    for _ in 0..25 {
+        let body = w.game.ecs.bodies.get_mut(zombie).unwrap();
+        (body.position.y, body.velocity) = (70.0, glam::DVec3::ZERO);
+        body.on_ground = false;
+        w.game.ecs.mobs.get_mut(zombie).unwrap().rest = None;
+        wait(&mut w, 1);
+    }
+    assert!(built(&w).tick > before.tick && built(&w).on_built);
+}
+
+#[test]
+fn the_journal_tells_once_why_nothing_is_left() {
+    let (mut w, zombie) = outside("strata:zombie");
+    let note = engine("sunburnt");
+    for mob in [zombie, spawn(&mut w, "strata:zombie", PLACE)] {
+        w.game.set_mode(GameMode::Survival);
+        w.game.ecs.healths.get_mut(mob).unwrap().current = 1.0;
+        for _ in 0..200 {
+            wait(&mut w, 1);
+            if w.game.ecs.mobs.get(mob).is_none() {
+                break;
+            }
+        }
+        assert!(w.game.ecs.mobs.get(mob).is_none());
+    }
+    let written = w.game.journal.iter().filter(|line| **line == note).count();
+    assert_eq!(written, 1);
+}

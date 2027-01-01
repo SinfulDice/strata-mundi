@@ -206,6 +206,11 @@ impl Game {
         {
             mob.struck = Some(tick);
         }
+        if self.owner_of(blow.by) == Some(self.player)
+            && let Some(mob) = self.ecs.mobs.get_mut(blow.target)
+        {
+            mob.bitten = Some(tick);
+        }
         self.offend(blow.target, blow.by);
         if !self.devour(blow.target, blow.by) {
             self.settle_mob(blow.target);

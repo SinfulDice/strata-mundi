@@ -91,24 +91,21 @@ pub use start_camp::CampSite;
 pub use terrain::WorldTerrain;
 
 use crate::ecs::{Ecs, Entity};
-#[cfg(test)]
-use crate::loader::ColumnLoader;
 use crate::rules::BlockRules;
 use glam::DVec3;
 use std::collections::{BTreeMap, HashMap};
-#[cfg(test)]
-use strata_core::content::BlockId;
 use strata_core::content::ItemId;
 use strata_core::coords::BlockPos;
 use strata_core::inventory::DurabilityMode;
-
-#[cfg(test)]
-use strata_core::physics::Body;
 pub use strata_core::updates::BlockChange;
 use strata_core::updates::BlockUpdates;
-#[cfg(test)]
-use strata_protocol::GameMode;
 use strata_protocol::{FurnaceView, ServerMessage};
+
+#[cfg(test)]
+use {
+    crate::loader::ColumnLoader, strata_core::content::BlockId, strata_core::physics::Body,
+    strata_protocol::GameMode,
+};
 
 /// Farthest a player may break or place, measured from the eyes to the block centre
 /// (a little more than the client's reach, for rounding).

@@ -26,3 +26,5 @@ ui-new-world-start-camp = STARTIN CAMP: { $on ->
     }
 note-line = RITE CLIK IN PAW: REED IT (COPYD IN JURNAL)
 grill-line = WEN HOT, COOKZ NOMZ PUT ON IT (RITE CLIK), NO FUEL
+message-strata-sunburnt = SUN MAEK MONSTER POOF. NO LOOT. IF IT BURNZ ON FLOOR SUM1 BILT, OR I BONK IT FURST, DEN LOOT.
+sunburnt-noted = NU PAEG IN JURNAL: SUN LEEVZ NOTHIN.

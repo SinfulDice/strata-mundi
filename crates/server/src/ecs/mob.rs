@@ -27,6 +27,8 @@ pub struct Mob {
     pub followed: Option<u64>,
     /// The last time the sun set it on fire.
     pub sun: Option<Sunburn>,
+    /// Until this tick, a fire that is not the sun's burns it.
+    pub lit_until: u64,
     /// What harms it where it is.
     pub peril: Option<Peril>,
     /// Everything around it is loaded: it lives this tick.
@@ -38,6 +40,8 @@ pub struct Mob {
     pub posture: Posture,
     /// Tick of the player's last blow.
     pub struck: Option<u64>,
+    /// Tick of the last blow of a creature the player owns.
+    pub bitten: Option<u64>,
     /// What the weapon of that blow adds to the chance of its head, 0 to 1.
     pub beheading: f64,
     /// Kept with it in the save, whoever reads it: its owner, its name…
@@ -106,7 +110,7 @@ pub struct Rider {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Sunburn {
     pub tick: u64,
-    /// Someone laid what it stood on.
+    /// Someone laid what it last stood on.
     pub on_built: bool,
     /// Its fire killed it.
     pub fatal: bool,
