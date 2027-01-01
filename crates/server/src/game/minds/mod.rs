@@ -151,9 +151,12 @@ impl Game {
             return;
         };
         let ridden = (self.ecs.mobs.get(entity)).is_some_and(|mob| mob.rider.is_some());
-        if thoughts.ordered || ridden {
+        if thoughts.ordered || ridden || self.runs_scared(entity) {
             return;
         }
+        let Some(thoughts) = self.ecs.thoughts.get_mut(entity) else {
+            return;
+        };
         let mut thoughts = std::mem::take(thoughts);
         thoughts.paused.resize(mind.behaviors.len(), 0);
         me.senses = mind.senses.dulled(thoughts.asleep);
@@ -161,7 +164,7 @@ impl Game {
         self.count_kin(&me, &mind, &mut thoughts, rays);
         self.feel_the_sky(&me, &mind, &mut thoughts, loader);
         for channel in Channel::ALL {
-            if channel == Channel::Moves && self.is_led(entity) {
+            if self.is_held_from(entity, channel) {
                 continue;
             }
             let moves = thoughts.moves.as_ref();

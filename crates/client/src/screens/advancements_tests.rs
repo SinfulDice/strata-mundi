@@ -61,6 +61,7 @@ fn with_model_in<R>(
         generation: &generation,
         statistics: None,
         knowledge: None,
+        bears: &[],
         places: Default::default(),
         progress: Some(progress),
         wardrobe: &mut crate::skins::Wardrobe::new(Default::default()),

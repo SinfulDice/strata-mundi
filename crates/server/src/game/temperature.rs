@@ -41,7 +41,7 @@ impl Game {
         let burden = self
             .worn_by(entity)
             .map_or(1.0, |e| e.stats.burden.speed_factor());
-        burden * self.temperature_strain(entity).speed
+        burden * self.temperature_strain(entity).speed * self.pace_of(entity)
     }
 
     /// One tick of temperature for `entity`: `wet` when some of it is in water,
@@ -106,7 +106,12 @@ impl Game {
     }
 
     /// The strongest heat at `centre`, kept for `entity` while it stays in the same cell.
-    fn heat_near(&mut self, entity: Entity, centre: DVec3, loader: &ColumnLoader) -> f32 {
+    pub(super) fn heat_near(
+        &mut self,
+        entity: Entity,
+        centre: DVec3,
+        loader: &ColumnLoader,
+    ) -> f32 {
         let here = cell(centre);
         if let Some(cache) = self.ecs.heat_caches.get(entity)
             && cache.cell == here

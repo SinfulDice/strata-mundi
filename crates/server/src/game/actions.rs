@@ -12,6 +12,7 @@ use crate::loader::ColumnLoader;
 use strata_core::content::Face;
 use strata_core::coords::BlockPos;
 use strata_core::raycast::RayHit;
+use strata_core::survival::Act;
 use strata_core::updates::BlockChange;
 use strata_protocol::{ActionId, MAX_PENDING_ACTIONS, ServerMessage, WorldAction, in_view_disc};
 
@@ -85,7 +86,7 @@ impl Game {
         id: ActionId,
         action: WorldAction,
     ) -> Vec<BlockChange> {
-        if self.is_dead() || !self.mode_allows(action) {
+        if self.is_dead() || !self.mode_allows(action) || self.hands_fail(action) {
             self.answer(loader, id, action, &[]);
             return Vec::new();
         }
@@ -159,6 +160,16 @@ impl Game {
         };
         self.answer(loader, id, action, &changes);
         changes
+    }
+
+    /// An effect keeps the player from doing this; letting go is always possible.
+    fn hands_fail(&self, action: WorldAction) -> bool {
+        let act = match action {
+            WorldAction::StopBreak | WorldAction::StopUse | WorldAction::CancelUse => return false,
+            WorldAction::Attack(_) => Act::Strike,
+            _ => Act::Use,
+        };
+        self.is_barred(self.player, act)
     }
 
     /// Whether the rate limit lets the player act this tick.

@@ -1,0 +1,2 @@
+// Curse of the puffballs: creatures smell them from farther away, until they are washed off.
+StatusEffect(harmful: true, noticed: Some(1.4), curse: Some([Bath(10)]), sign: Some("strata:spore"))

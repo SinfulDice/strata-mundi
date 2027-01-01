@@ -122,7 +122,11 @@ impl Game {
         self.mob_acted(entity, EntityAction::Burst);
         let mut blast = bursts.blast;
         blast.damage *= self.strength_at_home(entity);
+        let nature = self.nature_of(entity).cloned();
         self.remove_mob(entity);
-        self.explode(loader, (&blast, middle, Some(entity)), changes);
+        let hurt = self.explode(loader, (&blast, middle, Some(entity)), changes);
+        for (victim, nature) in hurt.into_iter().zip(nature.iter().cycle()) {
+            self.inflict(victim, &nature.inflicts, None);
+        }
     }
 }

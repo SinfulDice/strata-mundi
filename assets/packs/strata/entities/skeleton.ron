@@ -16,7 +16,7 @@ Entity(
     nature: Some((
         elements: {"strata:ice": 0.5, "strata:life": 1.5},
         kinds: {"strata:arrow": 0.5},
-        unaffected: ["strata:bleeding"],
+        unaffected: ["strata:bleeding", "strata:poison", "strata:afraid", "strata:asleep", "strata:grave_chill"],
         home: Some((biomes: ["strata:desert", "strata:badlands"], damage: 1.25)),
     )),
     mob: Some(Mob(

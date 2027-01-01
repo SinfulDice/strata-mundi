@@ -8,6 +8,7 @@ use glam::DVec3;
 use strata_core::content::{BedHalf, BlockId, Face, Form};
 use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
+use strata_core::survival::Comfort;
 use strata_core::updates::BlockChange;
 use strata_protocol::ServerMessage;
 use strata_protocol::commands::Feedback;
@@ -132,6 +133,11 @@ impl Game {
         }
         self.morning_due = true;
         self.count("nights_slept", 1);
+        let rested = Comfort {
+            rested: true,
+            ..Comfort::default()
+        };
+        self.lift_curses(self.player, rested);
         let place = match spot {
             Some(_) => strata_core::advancement::SleepPlace::Shelter,
             None => strata_core::advancement::SleepPlace::Bed,

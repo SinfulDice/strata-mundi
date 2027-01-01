@@ -44,6 +44,7 @@ fn grids_name_the_right_slots_and_clicks_become_requests() {
     };
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        bears: &[],
         knowledge: &strata_core::knowledge::ItemKnowledge {
             all: true,
             ..Default::default()
@@ -110,6 +111,7 @@ fn a_creature_that_carries_nothing_shows_its_pieces_and_no_chest() {
         };
         let mut model = SlotsModel {
             knowledge: &strata_core::knowledge::ItemKnowledge::default(),
+            bears: &[],
             state: &mut SlotsState::default(),
             inventory: &mut ClientInventory::default(),
             container: Some(&open),
@@ -149,6 +151,7 @@ fn the_anvil_lists_what_the_item_laid_can_take() {
     let mut state = SlotsState::default();
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        bears: &[],
         knowledge: &strata_core::knowledge::ItemKnowledge {
             all: true,
             ..Default::default()
@@ -213,6 +216,7 @@ fn the_anvil_price_is_green_when_affordable_and_red_otherwise() {
     let mut state = SlotsState::default();
     let mut effects = Vec::new();
     let mut model = SlotsModel {
+        bears: &[],
         knowledge: &strata_core::knowledge::ItemKnowledge {
             all: true,
             ..Default::default()
@@ -255,6 +259,7 @@ fn an_unknown_piece_hides_the_protection_total_and_its_uses() {
     let mut effects = Vec::new();
     let model = SlotsModel {
         knowledge: &knowledge,
+        bears: &[],
         state: &mut state,
         inventory: &mut hotbar,
         container: None,
@@ -294,6 +299,7 @@ fn the_appearance_panel_opens_names_its_slots_and_hides_pieces() {
     let (mut state, mut effects) = (SlotsState::default(), Vec::new());
     let mut model = SlotsModel {
         knowledge: &Default::default(),
+        bears: &[],
         state: &mut state,
         inventory: &mut hotbar,
         container: None,

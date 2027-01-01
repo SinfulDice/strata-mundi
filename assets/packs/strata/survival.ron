@@ -80,6 +80,9 @@ Survival(
         weapon_wear: 1,
         tool_wear: 2,
     ),
+    // Effects that take the body over last this many seconds on a player at most; then, for
+    // so many seconds, none takes hold again (creatures too).
+    control: (longest: 2.5, steadied: Some(("strata:steadfast", 8))),
     // Beds: sleep at night only (daylight at most max_daylight), never with danger
     // closer than danger_radius blocks; after `ticks` in bed the night is skipped.
     sleep: (max_daylight: 0.3, danger_radius: 8.0, ticks: 100, reach: 3.0),

@@ -9,6 +9,7 @@ use strata_core::id::Identifier;
 use strata_core::light::PackedLight;
 use strata_core::livestock::Coat;
 use strata_core::rig::Rig;
+use strata_core::survival::StatusEffectDef;
 use strata_protocol::{EntityAction, Looks, NetEntity, Posture};
 
 /// The young of some species have a model of their own.
@@ -114,6 +115,15 @@ impl Creature {
     }
 }
 
+/// Whether an effect it bears keeps it from being drawn.
+fn is_hidden(looks: Looks, content: &Content) -> bool {
+    let hides = |place: u8| {
+        let mut effects = content.survival.effects.values();
+        (effects.nth(usize::from(place))).is_some_and(StatusEffectDef::hides)
+    };
+    looks.effects.into_iter().flatten().any(hides)
+}
+
 impl ClientEntities {
     /// Where creatures light the way from, and how much. One that could have an owner and has
     /// none is only seen from afar: the light would leap from one of them to another.
@@ -164,6 +174,7 @@ impl ClientEntities {
             && creature.looks != looks
         {
             creature.looks = looks;
+            creature.unseen = is_hidden(looks, content);
             if creature.rig != rig {
                 creature.rig = rig;
                 creature.puppet.drop_pose();
@@ -239,7 +250,7 @@ impl ClientEntities {
         frame.clear();
         let seen = view.culling();
         for (&id, entity) in &self.entities {
-            if let Some(creature) = &entity.creature
+            if let Some(creature) = entity.creature.as_ref().filter(|c| !c.unseen)
                 && let Some(rig) = view.content.rigs.get(creature.rig)
             {
                 let (puppet, outfit) = (&creature.puppet, &creature.outfit);

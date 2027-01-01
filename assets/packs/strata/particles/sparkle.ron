@@ -1,0 +1,11 @@
+// Glints around who is helped.
+Particle(
+    texture: Some("strata:sparkle"),
+    lifetime: (0.5, 1.0),
+    size: (0.10, 0.16),
+    gravity: -0.8,
+    speed: 0.6,
+    drag: 1.0,
+    collides: false,
+    glows: true,
+)

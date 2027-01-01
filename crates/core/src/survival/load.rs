@@ -1,7 +1,9 @@
-//! Reading `survival.ron`, `elements/`, `damage_types/`, `status_effects/`, `consumables/`, `fills/`
-//! and `contacts/`, and checking what they name.
+//! Reading `survival.ron`, `elements/`, `damage_types/`, `consumables/`, `fills/` and
+//! `contacts/`, and checking what they name (`status_load` for the effects).
 
-use super::defs::{ConsumeDef, ContactDef, DamageType, EffectGrant, FillDef, StatusEffectDef};
+use super::defs::{ConsumeDef, ContactDef, DamageType, FillDef};
+use super::status::{EffectGrant, StatusEffectDef};
+use super::status_load::{check_control, load_effects, load_weapon_effects};
 use super::temperature::{HeatKnown, TemperatureRules, load_heat_sources};
 use super::{Consumable, Contact, Fill, Survival, SurvivalRules, engine};
 use crate::content::{Block, BlockId, FluidLevel, Item, ItemId, ItemTags, Registry};
@@ -56,8 +58,14 @@ pub(crate) fn load_survival(
         .filter_map(|(id, sourced)| check.fill(&id, &sourced, errors))
         .collect();
     let contacts = load_contacts(packs, &check, errors);
-    let rules = last_file::<SurvivalRules>(packs, "survival.ron", errors)
-        .map_or_else(SurvivalRules::default, |(rules, _)| rules.clamped());
+    let rules = last_file::<SurvivalRules>(packs, "survival.ron", errors).map_or_else(
+        SurvivalRules::default,
+        |(rules, path)| {
+            check_control(&rules.control, &effects, &path, errors);
+            rules.clamped()
+        },
+    );
+    let weapon_effects = load_weapon_effects(packs, &check, errors);
     let temperature = match last_file::<TemperatureRules>(packs, "temperature.ron", errors) {
         Some((read, path)) => {
             check_temperature(&read, known, &damage, &path, errors);
@@ -83,6 +91,7 @@ pub(crate) fn load_survival(
         consumables,
         fills,
         contacts,
+        weapon_effects,
         drink_source,
         temperature,
         heat,
@@ -168,48 +177,6 @@ fn load_damage(
     damage
 }
 
-fn load_effects(
-    packs: &PackSet,
-    known: &Known<'_>,
-    damage: &BTreeMap<Identifier, DamageType>,
-    errors: &mut Vec<PackError>,
-) -> BTreeMap<Identifier, StatusEffectDef> {
-    let mut effects = BTreeMap::new();
-    let layered = packs.layered::<StatusEffectDef>("status_effects", errors);
-    for (id, Sourced { mut value, source }) in layered {
-        if let Some(hurt) = &value.damage
-            && !damage.contains_key(&hurt.kind)
-        {
-            errors.push(PackError::invalid(
-                &source,
-                format!("unknown damage `{}`", hurt.kind),
-            ));
-            value.damage = None;
-        }
-        for (_, value) in value.stats.iter_mut() {
-            *value = if value.is_finite() { *value } else { 0.0 };
-        }
-        value.stats.retain(|(stat, _)| {
-            let known_stat = known.stats.contains_key(stat);
-            if !known_stat {
-                errors.push(PackError::invalid(
-                    &source,
-                    format!("unknown stat `{stat}`"),
-                ));
-            }
-            known_stat
-        });
-        for periodic in value.heal.iter_mut() {
-            periodic.every = periodic.every.max(1);
-        }
-        for periodic in value.damage.iter_mut() {
-            periodic.every = periodic.every.max(1);
-        }
-        effects.insert(id, value);
-    }
-    effects
-}
-
 fn load_contacts(
     packs: &PackSet,
     check: &Checker<'_>,
@@ -255,7 +222,7 @@ fn is_source(blocks: &Registry<BlockId, Block>, block: BlockId) -> bool {
         .is_some_and(|state| state.level == FluidLevel::Source && state.source == block)
 }
 
-fn finite(value: f32) -> f32 {
+pub(super) fn finite(value: f32) -> f32 {
     if value.is_finite() {
         value.max(0.0)
     } else {
@@ -263,14 +230,19 @@ fn finite(value: f32) -> f32 {
     }
 }
 
-struct Checker<'a> {
+pub(super) struct Checker<'a> {
     known: &'a Known<'a>,
     damage: &'a BTreeMap<Identifier, DamageType>,
     effects: &'a BTreeMap<Identifier, StatusEffectDef>,
 }
 
 impl Checker<'_> {
-    fn item(&self, id: &Identifier, source: &Path, errors: &mut Vec<PackError>) -> Option<ItemId> {
+    pub(super) fn item(
+        &self,
+        id: &Identifier,
+        source: &Path,
+        errors: &mut Vec<PackError>,
+    ) -> Option<ItemId> {
         let item = self.known.items.key(id);
         if item.is_none() {
             errors.push(PackError::invalid(source, format!("unknown item `{id}`")));
@@ -278,7 +250,7 @@ impl Checker<'_> {
         item
     }
 
-    fn grant(
+    pub(super) fn grant(
         &self,
         grant: EffectGrant,
         source: &Path,

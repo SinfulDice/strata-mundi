@@ -104,6 +104,11 @@ pub struct Args {
     #[arg(long, value_name = "ITEMS", value_delimiter = ',')]
     pub lay: Vec<Piece>,
 
+    /// Screenshot, with `--slots-menu`: the effects on the player and their seconds, separated
+    /// by commas (`strata:poison=12`; a curse without any).
+    #[arg(long, value_delimiter = ',')]
+    pub bear: Vec<Borne>,
+
     /// Without `--seed`: the diorama `assets/scenes/<NAME>.ron` captured by `--screenshot`.
     #[arg(long, value_name = "NAME", default_value = "preview")]
     pub scene: String,
@@ -209,6 +214,29 @@ pub enum SlotsMenu {
     Orders,
     /// The collection of heads, those of `--lay` found.
     Heads,
+}
+
+/// An effect and the seconds left to it, none for a curse.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Borne {
+    pub effect: Identifier,
+    pub seconds: Option<u32>,
+}
+
+impl FromStr for Borne {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, String> {
+        let (effect, seconds) = match text.split_once('=') {
+            Some((effect, seconds)) => (effect, Some(seconds)),
+            None => (text, None),
+        };
+        let seconds = seconds.map(|text| text.parse().map_err(|_| format!("seconds: `{text}`")));
+        Ok(Self {
+            effect: (effect.parse()).map_err(|e: InvalidIdentifier| e.to_string())?,
+            seconds: seconds.transpose()?,
+        })
+    }
 }
 
 /// An item and its dyes.

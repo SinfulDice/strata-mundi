@@ -30,6 +30,10 @@ pub struct VitalsView {
     pub temperature: Option<TemperatureView>,
     /// Share of the walking speed kept (heavy armour, the cold), for the prediction.
     pub speed: f32,
+    /// Nothing moves the body but what pushes it, for the prediction.
+    pub held: bool,
+    /// It can neither strike, nor use its hands.
+    pub barred: (bool, bool),
     pub experience: ExperienceView,
     /// Health left to the creature they ride, 0 to 1.
     pub mount: Option<f32>,
@@ -55,7 +59,8 @@ pub struct TemperatureView {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EffectView {
     pub effect: Identifier,
-    pub seconds_left: u32,
+    /// `None` for a curse, which waits for its remedy.
+    pub seconds_left: Option<u32>,
     pub harmful: bool,
 }
 

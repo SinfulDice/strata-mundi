@@ -27,6 +27,7 @@ use strata_core::coords::BlockPos;
 use strata_core::id::Identifier;
 use strata_core::knowledge::ItemKnowledge;
 use strata_core::sign_text::SignText;
+use strata_protocol::EffectView;
 use strata_protocol::{NewWorld, OpenedContainer, WorldSummary};
 
 /// Outside a game (and in tests), nothing is hidden.
@@ -203,6 +204,8 @@ pub struct Shared<'a> {
     pub statistics: Option<&'a strata_core::stats::Statistics>,
     /// The items whose statistics show.
     pub knowledge: Option<&'a ItemKnowledge>,
+    /// On the player now.
+    pub bears: &'a [EffectView],
     /// The landmarks and where the player is (the journal's places).
     pub places: Places<'a>,
     /// The progress tree, and whether the player is in creative (everything shows).
@@ -234,6 +237,8 @@ pub struct GameParts<'a> {
     pub levels: Option<u32>,
     pub statistics: Option<&'a strata_core::stats::Statistics>,
     pub knowledge: Option<&'a ItemKnowledge>,
+    /// On the player now.
+    pub bears: &'a [EffectView],
     pub places: Places<'a>,
     pub progress: Option<(&'a strata_protocol::ProgressView, bool)>,
 }
@@ -254,6 +259,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             let level = game.vitals.view.as_ref().map_or(0, |v| v.experience.level);
             GameParts {
                 knowledge: Some(&game.knowledge),
+                bears: (game.vitals.view.as_ref()).map_or(&[], |view| &view.effects),
                 places: Places {
                     landmarks: &game.landmarks,
                     from: game.camera.position,
@@ -274,6 +280,7 @@ pub fn game_parts(game: Option<&mut Gameplay>) -> GameParts<'_> {
             levels: None,
             statistics: None,
             knowledge: None,
+            bears: &[],
             places: Places::default(),
             progress: None,
         },
@@ -330,6 +337,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 crafting: shared.crafting,
                 levels: shared.levels,
                 knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
+                bears: shared.bears,
                 effects: shared.effects,
                 content: shared.content,
                 language: &shared.settings.interface.language,

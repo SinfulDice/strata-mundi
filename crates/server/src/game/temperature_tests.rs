@@ -149,11 +149,8 @@ fn a_wool_cloak_keeps_the_cold_out() {
 fn cold_resistance_lessens_freezing() {
     let mut w = world_with(|content| {
         let warm = StatusEffectDef {
-            harmful: false,
-            heal: None,
-            damage: None,
-            ends_in_water: false,
             stats: vec![(id("strata:cold_resistance"), 100.0)],
+            ..Default::default()
         };
         content.survival.effects.insert(id("test:warm"), warm);
     });
@@ -218,11 +215,8 @@ fn the_temperature_and_wetness_are_saved() {
 fn with_effect(stat: &str, value: f32) -> World {
     let mut w = world_with(|content| {
         let def = StatusEffectDef {
-            harmful: false,
-            heal: None,
-            damage: None,
-            ends_in_water: false,
             stats: vec![(id(stat), value)],
+            ..Default::default()
         };
         content.survival.effects.insert(id("test:effect"), def);
     });

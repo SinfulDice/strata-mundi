@@ -59,6 +59,9 @@ fn candidates_for(arg: Arg, first: Option<&str>, content: &Content) -> Vec<Strin
             .filter(|(_, _, kind)| kind.mob.is_some())
             .map(|(_, id, _)| id.to_string())
             .collect(),
+        Arg::Effect => (content.survival.effects.keys())
+            .map(ToString::to_string)
+            .collect(),
         Arg::Loadout => content.loadouts.keys().map(ToString::to_string).collect(),
         Arg::Cinematic => content.cinematics.keys().map(ToString::to_string).collect(),
         Arg::Command => COMMANDS.iter().map(|c| c.name.to_owned()).collect(),

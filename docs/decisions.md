@@ -2136,6 +2136,7 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Emplacement d'apparence** : pour les yeux seulement. L'apparence ne change jamais une statistique (D167).
 - **Emplacement de casque** : certaines têtes trompent l'espèce dont elles viennent, pour la vue et pour l'ouïe (de 30 à 50 % de portée en moins). Le prix est de renoncer à l'armure d'un casque.
 - **Statistique cachée**, apprise en portant la tête, comme les autres.
+- **Déguisement et invisibilité sont le même effet** (D249) : seul le plus fort compte. S'accroupir s'y multiplie. Aucun des deux ne fait perdre une proie déjà suivie.
 - **Affichage** : la tête du joueur est masquée et celle de la créature suit son cou ; taille tirée de la moyenne de la largeur et de la hauteur, pour que le long cou du cheval reste lisible.
 
 ## D246 — Collection de têtes (v0.4, jalon 9)
@@ -2164,3 +2165,13 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Lisible en jeu** : viser une créature montre son nom, « chez lui, plus fort », et pendant 2,5 s si le coup a porté là où ça fait mal. La première fois, un message le dit.
 - **Accroche du bestiaire (J10)** : `Insight { species, about }` est gardé avec les progrès du joueur et sauvegardé. Rien n'est appris en créatif.
 - **Conséquence** : un zombie au soleil meurt en 13 s environ au lieu de 20, car le feu lui fait moitié plus mal.
+
+## D249 — Effets de statut (v0.4, jalon 11b)
+
+- **Un effet est un fichier** (`status_effects/`) fait de briques : dégâts répétés, vie rendue, allure, bouclier, actions interdites, fuite, portée à laquelle on est remarqué. Aucune espèce ni aucun effet n'est nommé dans le code.
+- **Jamais de cumul** : le plus fort agit ; un plus faible mais plus long attend derrière et reprend pour le temps qui lui reste (quatre au plus en attente). Fort et court puis faible et long, ou l'inverse : même résultat. Entre effets différents, seul le pire ralentissement et la meilleure hâte comptent.
+- **Contrôle** (étourdi, enraciné, peur, sommeil) : 2,5 s au plus sur un joueur, puis « Ressaisi », qui empêche tout contrôle pendant 8 s. Même répit pour les créatures, sans la limite de durée. Un coup réveille le dormeur.
+- **Peur sur le joueur** : il ne peut plus frapper, mais garde ses jambes. Retirer la direction au joueur serait désagréable, surtout à la manette. Une créature, elle, s'enfuit.
+- **Mode créatif et spectateur** : les effets nuisibles sont retirés et refusés. **Monture** : si elle est tenue, le cavalier ne va nulle part. **Mort** : rien ne reste. Changer de dimension garde les effets, comme la vie.
+- **Affichage** : une ligne au HUD (trois noms, puis « +n ») et une feuille à gauche de l'inventaire, avec le remède des malédictions. Sur une créature, une particule toutes les 0,35 s, réduite ou coupée par le réglage **Particules**.
+- **Armes** : `weapon_effects/` est à part des objets, car la torche est un bloc.

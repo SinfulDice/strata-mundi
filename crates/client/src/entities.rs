@@ -15,7 +15,7 @@ mod creatures;
 mod ropes;
 mod signs;
 
-pub use signs::{Shown, show_signs};
+pub use signs::{Cause, Shown, show_signs};
 
 /// Turns per second of an item on the ground, and how high it bobs (blocks).
 const ITEM_SPIN: f64 = 0.4;
@@ -57,6 +57,10 @@ struct Creature {
     /// Young or grown up, and its coat.
     looks: Looks,
     voice: signs::Voice,
+    /// An effect keeps it from being drawn.
+    unseen: bool,
+    /// Seconds before its effects show again.
+    sign_in: f64,
 }
 
 impl Creature {
@@ -68,7 +72,21 @@ impl Creature {
             outfit: Outfit::default(),
             looks: Looks::default(),
             voice: signs::Voice::new(id),
+            unseen: false,
+            sign_in: 0.0,
         }
+    }
+}
+
+impl Creature {
+    /// The effects it bears, when it is time to show them again.
+    fn bears(&mut self, seconds: f64) -> Option<[Option<u8>; Looks::EFFECTS]> {
+        self.sign_in -= seconds;
+        if self.sign_in > 0.0 || self.looks.effects.iter().all(Option::is_none) {
+            return None;
+        }
+        self.sign_in = signs::EFFECTS_EVERY;
+        Some(self.looks.effects)
     }
 }
 
@@ -217,11 +235,15 @@ impl ClientEntities {
     pub fn advance(&mut self, seconds: f64) {
         self.clock += seconds;
         let mut speaking = Vec::new();
+        let mut bearing = Vec::new();
         self.entities.retain(|&id, entity| {
             let before = entity.creature.as_ref().map(|_| entity.pose());
             entity.elapsed += seconds;
             entity.age += seconds;
             let after = before.map(|_| entity.pose());
+            if let Some(effects) = (entity.creature.as_mut()).and_then(|c| c.bears(seconds)) {
+                bearing.extend(effects.into_iter().flatten().map(|effect| (id, effect)));
+            }
             match (&mut entity.creature, before, after) {
                 (Some(Creature { puppet, voice, .. }), Some(before), Some(after)) => {
                     if voice.speaks(seconds) && !puppet.is_down() {
@@ -237,6 +259,9 @@ impl ClientEntities {
         });
         for id in speaking {
             self.sign(id, EntityAction::Murmur);
+        }
+        for (id, effect) in bearing {
+            self.show(id, |kind| signs::Cause::Bears(kind, effect));
         }
     }
 

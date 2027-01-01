@@ -1,0 +1,6 @@
+// Saps the strength, but never takes the last point.
+StatusEffect(
+    harmful: true,
+    damage: Some((kind: "strata:poison", amount: 1.0, every: 25, leaves: 1.0)),
+    sign: Some("strata:venom"),
+)

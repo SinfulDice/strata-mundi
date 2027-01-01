@@ -31,8 +31,21 @@ impl Game {
         let Some(health) = self.ecs.healths.get_mut(entity) else {
             return 0.0;
         };
+        let before = health.current;
         let rules = (&survival.rules, &survival.effects);
         let dealt = take_hit(health, def, amount * share, &defences, rules);
+        // What goes on inside (hunger, bleeding) goes through a shield.
+        let dealt = match self.ecs.effects.get_mut(entity) {
+            Some(effects) if dealt > 0.0 && !def.is_some_and(|d| d.ignores_invulnerability) => {
+                let left = effects.absorb(&survival.effects, dealt);
+                health.current = before - left;
+                left
+            }
+            _ => dealt,
+        };
+        if dealt > 0.0 {
+            self.wake_with_pain(entity);
+        }
         if dealt > 0.0 && entity == self.player {
             self.last_harm = Some(kind.clone());
             self.count_health("damage_taken", dealt);

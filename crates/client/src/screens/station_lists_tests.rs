@@ -41,6 +41,7 @@ fn chosen_by_scrolling(content: &Content, crafting: &ClientCrafting) -> BTreeSet
     let mut effects = Vec::new();
     let mut model = SlotsModel {
         knowledge: &Default::default(),
+        bears: &[],
         state: &mut state,
         inventory: &mut inventory,
         container: None,

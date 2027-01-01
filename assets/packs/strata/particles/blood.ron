@@ -1,0 +1,10 @@
+// Drips from a wound.
+Particle(
+    texture: Some("strata:blood"),
+    lifetime: (0.5, 1.0),
+    size: (0.09, 0.14),
+    gravity: 4.0,
+    speed: 0.6,
+    drag: 1.0,
+    collides: false,
+)

@@ -3,6 +3,7 @@
 
 use crate::id::Identifier;
 use crate::pack::{PackError, PackSet};
+use crate::survival::Inflict;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -33,6 +34,8 @@ pub struct Nature {
     pub kinds: BTreeMap<Identifier, f32>,
     /// Status effects that never take hold of it.
     pub unaffected: BTreeSet<Identifier>,
+    /// What its own blows and its bursting leave on who they hurt.
+    pub inflicts: Vec<Inflict>,
     pub home: Option<Home>,
 }
 
@@ -126,6 +129,7 @@ impl NatureNames {
         (nature.elements).retain(|id, _| known("element", &self.elements, id));
         (nature.kinds).retain(|id, _| known("damage", &self.kinds, id));
         (nature.unaffected).retain(|id| known("status effect", &self.effects, id));
+        (nature.inflicts).retain(|inflict| known("status effect", &self.effects, &inflict.effect));
         if let Some(home) = &mut nature.home {
             (home.biomes).retain(|id| known("biome", &self.biomes, id));
         }
@@ -135,6 +139,10 @@ impl NatureNames {
                 wrong(format!("shares between 0 and {MAX_SHARE}"));
                 shares.retain(|_, share| is_share(share));
             }
+        }
+        if !nature.inflicts.iter().all(Inflict::is_right) {
+            wrong("inflicts: chance in percent, seconds and strength above 0".to_owned());
+            nature.inflicts.retain(Inflict::is_right);
         }
         if (nature.home.as_ref()).is_some_and(|home| !is_share(&home.damage) || home.damage < 1.0) {
             wrong(format!("home: damage between 1 and {MAX_SHARE}"));

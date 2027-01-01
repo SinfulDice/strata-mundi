@@ -239,37 +239,6 @@ pub fn aimed_block_name(game: &Gameplay, content: &Content, language: &str) -> O
     })
 }
 
-/// The effects on the player, translated: « Saignement 12 s · Soin 4 s ».
-/// Made again only when the gauges change.
-pub fn effect_line(game: &Gameplay, content: &Content, language: &str) -> Option<String> {
-    let view = (game.vitals.view.as_ref()).filter(|_| !game.mode().invulnerable())?;
-    game.vitals
-        .effects_line(language, || effects_text(view, content, language))
-}
-
-fn effects_text(
-    view: &strata_protocol::VitalsView,
-    content: &Content,
-    language: &str,
-) -> Option<String> {
-    let translations = &content.translations;
-    let parts: Vec<String> = view
-        .effects
-        .iter()
-        .map(|effect| {
-            let name = translations.text(language, &effect.effect.translation_key("effect"));
-            let seconds = effect.seconds_left.to_string();
-            translations.text_with(
-                language,
-                "hud-effect",
-                &[("effect", name), ("seconds", seconds)],
-            )
-        })
-        .collect();
-    let separator = translations.text(language, "hud-effect-separator");
-    (!parts.is_empty()).then(|| parts.join(&separator))
-}
-
 /// The survival bars of the player (none in creative or spectator).
 pub fn player_bars<'a>(game: &'a Gameplay, content: &Content, empty_mana: bool) -> Bars<'a> {
     let survival = !game.mode().invulnerable();

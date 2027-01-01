@@ -54,14 +54,10 @@ fn bandages_stop_bleeding_and_healing_never_stacks() {
     consume_held(&mut w);
     let effects = w.game.ecs.effects.get(w.game.player).unwrap();
     assert!(!effects.has(&id("strata:bleeding")));
-    let healing: Vec<_> = (effects.0.iter())
-        .filter(|e| e.effect == id("strata:healing"))
-        .collect();
-    assert_eq!(healing.len(), 1);
-    assert_eq!(
-        healing[0].strength, 1.0,
-        "the bandage is stronger than the stew"
-    );
+    let healing = (effects.in_force())
+        .find(|e| e.effect == id("strata:healing"))
+        .unwrap();
+    assert_eq!(healing.strength, 1.0, "stronger than the stew, which waits");
     let before = health(&w);
     wait(&mut w, 60);
     assert!(health(&w) > before);

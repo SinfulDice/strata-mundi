@@ -40,6 +40,7 @@ pub fn player_movement(ecs: &mut Ecs, terrain: &impl Terrain) -> Vec<Entity> {
             let Some((sequence, input)) = control.pending.pop_front() else {
                 break;
             };
+            let input = control.movement.obeyed(&input);
             let pressed_sneak = input.sneak && !control.sneaking;
             control.sneaking = input.sneak;
             if let Some(steed) = &mut steed {

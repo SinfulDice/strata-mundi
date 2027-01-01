@@ -1,0 +1,2 @@
+// Curse of the dark: wounds close half as fast until a whole night is slept.
+StatusEffect(harmful: true, healing: Some(0.5), curse: Some([Night]), sign: Some("strata:gloom"))

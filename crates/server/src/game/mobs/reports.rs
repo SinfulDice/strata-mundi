@@ -93,6 +93,7 @@ fn looks_of(mob: &Mob) -> Looks {
         helmet: mob.helmet,
         brighter: mob.tack.brighter,
         at_home: mob.at_home,
+        effects: mob.bears,
     }
 }
 

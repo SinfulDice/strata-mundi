@@ -45,6 +45,9 @@ pub(super) struct SceneEntity {
     harness: Vec<Identifier>,
     #[serde(default)]
     helmet: Option<Identifier>,
+    /// The effects it bears.
+    #[serde(default)]
+    effects: Vec<Identifier>,
     /// The post its leash is tied to; `Yours` is in the hand of who looks.
     #[serde(default)]
     leash: Option<(Identifier, SceneEnd)>,
@@ -139,6 +142,11 @@ impl SceneEntity {
             coat: (self.coat.as_ref())
                 .and_then(|dye| content.livestock.get(&kind)?.coat.as_ref()?.color_of(dye)),
             leash: leash.transpose()?,
+            effects: std::array::from_fn(|place| {
+                let effect = self.effects.get(place)?;
+                let found = content.survival.effects.keys().position(|id| id == effect);
+                found.and_then(|index| u8::try_from(index).ok())
+            }),
             ..Looks::default()
         })
     }

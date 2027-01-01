@@ -127,9 +127,7 @@ impl Game {
                 effect: bless.effect.clone(),
                 until,
             });
-            if let Some(effects) = self.ecs.effects.get_mut(whom) {
-                effects.give(&grant);
-            }
+            self.give_effect(whom, &grant);
         }
         true
     }

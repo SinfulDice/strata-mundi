@@ -31,6 +31,9 @@ impl Game {
         if !mode.interacts() {
             self.let_go();
         }
+        if mode.invulnerable() {
+            self.shed_harm(self.player);
+        }
         self.messages.push(ServerMessage::Mode(mode));
         self.recipes_changed();
         self.send_discovery();

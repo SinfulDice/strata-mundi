@@ -13,20 +13,23 @@ mod load;
 mod needs;
 mod rules;
 mod sleep;
+mod status;
+mod status_load;
 pub mod temperature;
 
 pub use combat::{CombatRules, blow_damage, charge, is_critical, knockback};
 pub use death::{AwayDeath, DeathItems, death_message_key};
-pub use defs::{
-    ConsumeDef, ContactDef, DamageType, EffectGrant, FillDef, Periodic, PeriodicDamage,
-    StatusEffectDef,
-};
-pub use effects::{ActiveEffect, EffectPulse, StatusEffects};
+pub use defs::{ConsumeDef, ContactDef, DamageType, FillDef};
+pub use effects::{ActiveEffect, Comfort, EffectDefs, EffectPulse, StatusEffects};
 pub use harm::{Defences, resistance, take_hit};
 pub use health::{Health, fall_damage, reduced};
 pub use needs::{Exertion, NeedHarm, Needs, NeedsContext, SurvivalOptions, breath_ticks};
 pub use rules::SurvivalRules;
 pub use sleep::SleepRules;
+pub use status::{
+    Act, ControlRules, EffectGrant, Inflict, Periodic, PeriodicDamage, Remedy, StatusEffectDef,
+    WeaponEffectsDef,
+};
 
 pub(crate) use load::{Known, load_survival};
 
@@ -47,13 +50,15 @@ pub struct Survival {
     pub rules: SurvivalRules,
     pub elements: BTreeMap<Identifier, ElementDef>,
     pub damage: BTreeMap<Identifier, DamageType>,
-    pub effects: BTreeMap<Identifier, StatusEffectDef>,
+    pub effects: EffectDefs,
     /// What eating, drinking or applying each item does.
     pub consumables: BTreeMap<ItemId, Consumable>,
     /// Empty containers filled at a liquid.
     pub fills: BTreeMap<ItemId, Fill>,
     /// What touching each block does (by `BlockId`).
     pub contacts: Vec<Option<Contact>>,
+    /// What the blows given with each item may leave.
+    pub weapon_effects: BTreeMap<ItemId, Vec<Inflict>>,
     /// The liquid source one may drink from (`DrinkingRules::source`).
     pub drink_source: Option<BlockId>,
     /// `temperature.ron`.

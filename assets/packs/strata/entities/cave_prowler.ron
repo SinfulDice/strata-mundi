@@ -15,6 +15,7 @@ Entity(
     head: Some((disguise: 0.5)),
     nature: Some((
         elements: {"strata:earth": 0.5, "strata:fire": 1.5, "strata:lightning": 1.5},
+        inflicts: [(effect: "strata:stunned", seconds: 0.8, chance: 20), (effect: "strata:weary", chance: 4)],
         home: Some((caves: true, damage: 1.2)),
     )),
     mob: Some(Mob(

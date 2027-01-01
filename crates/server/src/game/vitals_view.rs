@@ -3,7 +3,7 @@
 
 use super::Game;
 use strata_core::content::TICKS_PER_SECOND;
-use strata_core::survival::{Needs, StatusEffects, breath_ticks};
+use strata_core::survival::{Act, Needs, StatusEffects, breath_ticks};
 use strata_core::worn::WornStat;
 use strata_protocol::{EffectView, ServerMessage, TemperatureView, VitalsView};
 
@@ -71,6 +71,11 @@ impl Game {
             using,
             temperature: self.temperature_view().filter(|_| survival),
             speed: self.movement_speed(self.player),
+            held: self.is_rooted(self.player),
+            barred: (
+                self.is_barred(self.player, Act::Strike),
+                self.is_barred(self.player, Act::Use),
+            ),
             experience: self.experience_view(),
             mount: self.mount_health(),
         })
@@ -96,13 +101,13 @@ impl Game {
 
     fn effect_views(&self, effects: &StatusEffects) -> Vec<EffectView> {
         let defs = &self.rules.survival.effects;
-        effects
-            .0
-            .iter()
-            .map(|active| EffectView {
+        (effects.in_force())
+            .filter_map(|active| Some((active, defs.get(&active.effect)?)))
+            .map(|(active, def)| EffectView {
                 effect: active.effect.clone(),
-                seconds_left: active.ticks_left.div_ceil(TICKS_PER_SECOND),
-                harmful: defs.get(&active.effect).is_some_and(|def| def.harmful),
+                seconds_left: (!def.is_curse())
+                    .then(|| active.ticks_left.div_ceil(TICKS_PER_SECOND)),
+                harmful: def.harmful,
             })
             .collect()
     }

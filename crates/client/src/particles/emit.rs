@@ -4,7 +4,7 @@
 use super::pool::{LiveParticle, Look, Rng};
 use super::table::ParticleBlock;
 use super::{ParticleSystem, Spawner};
-use crate::entities::Shown;
+use crate::entities::{Cause, Shown};
 use crate::world::ClientWorld;
 use glam::{DVec3, Vec3};
 use strata_core::content::{BlockId, Face, ParticleId, Sign, TintFaces};
@@ -91,7 +91,12 @@ impl ParticleSystem {
                 continue;
             };
             let (width, height) = shown.size;
-            for _ in 0..sign.count.div_ceil(divisor) {
+            let count = match shown.of {
+                // Again and again: fewer of them, not one each time.
+                Cause::Bears(..) => u16::from(spawner.rng.between([0.0, f32::from(divisor)]) < 1.0),
+                _ => sign.count.div_ceil(divisor),
+            };
+            for _ in 0..count {
                 let mut across = || f64::from(spawner.rng.between([-0.6, 0.6])) * width;
                 let (x, z) = (across(), across());
                 let y = f64::from(spawner.rng.between([0.4, 1.1])) * height;

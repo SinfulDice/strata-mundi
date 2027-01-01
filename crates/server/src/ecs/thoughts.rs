@@ -37,6 +37,8 @@ pub struct Thoughts {
     pub search: Search,
     /// Things it could not get to, and until when it lets them be.
     pub beyond: Vec<(Entity, u64)>,
+    /// Who scared it out of its wits (an effect).
+    pub dreads: Option<Entity>,
     /// Sent somewhere by an order: it decides nothing until let go.
     pub ordered: bool,
 }

@@ -6,6 +6,7 @@ mod advancements;
 mod biomes;
 mod blocks;
 mod cooking;
+mod effects;
 mod experience;
 mod families;
 mod gear;

@@ -30,28 +30,29 @@ impl Game {
         self.explosions_break_blocks = allowed;
     }
 
-    /// `by`: who bursts, if anyone; it is not hurt.
+    /// `by`: who bursts, if anyone; it is not hurt. Returns who is.
     pub(super) fn explode(
         &mut self,
         loader: &mut ColumnLoader,
         (blast, at, by): (&Blast, DVec3, Option<Entity>),
         changes: &mut Vec<BlockChange>,
-    ) {
+    ) -> Vec<Entity> {
         self.messages.push(ServerMessage::Exploded {
             at: at.to_array(),
             reach: blast.reach as f32,
         });
-        self.shake_bodies(loader, (blast, at, by));
+        let hurt = self.shake_bodies(loader, (blast, at, by));
         if self.explosions_break_blocks && (by.is_none() || self.creatures_change_blocks) {
             self.dig_crater(loader, blast, at, changes);
         }
+        hurt
     }
 
     fn shake_bodies(
         &mut self,
         loader: &ColumnLoader,
         (blast, at, by): (&Blast, DVec3, Option<Entity>),
-    ) {
+    ) -> Vec<Entity> {
         let terrain = self.terrain(loader);
         let caught: Vec<(Entity, f32)> = (self.ecs.healths.iter())
             .filter(|(entity, _)| Some(*entity) != by)
@@ -67,14 +68,18 @@ impl Game {
                 (share > 0.0 && seen()).then_some((entity, share))
             })
             .collect();
+        let mut hurt = Vec::new();
         for (entity, share) in caught {
             if self.set_off(entity) {
                 continue;
             }
             self.push_away(entity, at, share * blast.push);
-            self.hurt(entity, &engine("explosion"), blast.damage * share);
+            if self.hurt(entity, &engine("explosion"), blast.damage * share) > 0.0 {
+                hurt.push(entity);
+            }
             self.settle_mob(entity);
         }
+        hurt
     }
 
     fn push_away(&mut self, entity: Entity, at: DVec3, share: f32) {

@@ -1,0 +1,7 @@
+// Curse of the undead: the cold of the grave slows the legs until a real fire drives it out.
+StatusEffect(
+    harmful: true,
+    speed: Some(0.85),
+    curse: Some([Warmth(seconds: 15, degrees: 6)]),
+    sign: Some("strata:frost"),
+)

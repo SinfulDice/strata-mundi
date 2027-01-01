@@ -105,6 +105,7 @@ fn shared<'a>(
         generation,
         statistics: None,
         knowledge: None,
+        bears: &[],
         places: Default::default(),
         progress: None,
         wardrobe: Box::leak(Box::new(crate::skins::Wardrobe::new(Default::default()))),

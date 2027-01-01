@@ -2,8 +2,8 @@
 //! then held back by the short invulnerability. Free functions, so players and mobs share
 //! them.
 
-use super::defs::{DamageType, StatusEffectDef};
-use super::effects::StatusEffects;
+use super::defs::DamageType;
+use super::effects::{EffectDefs, StatusEffects};
 use super::health::{Health, reduced};
 use super::rules::SurvivalRules;
 use crate::id::Identifier;
@@ -24,7 +24,7 @@ pub fn take_hit(
     kind: Option<&DamageType>,
     amount: f32,
     defences: &Defences<'_>,
-    (rules, effect_defs): (&SurvivalRules, &BTreeMap<Identifier, StatusEffectDef>),
+    (rules, effect_defs): (&SurvivalRules, &EffectDefs),
 ) -> f32 {
     if amount.is_nan() || amount <= 0.0 {
         return 0.0;
@@ -38,11 +38,7 @@ pub fn take_hit(
 }
 
 /// A resistance in percent: what is worn or what an effect gives, the stronger of the two.
-pub fn resistance(
-    stat: &Identifier,
-    defences: &Defences<'_>,
-    effect_defs: &BTreeMap<Identifier, StatusEffectDef>,
-) -> f32 {
+pub fn resistance(stat: &Identifier, defences: &Defences<'_>, effect_defs: &EffectDefs) -> f32 {
     let worn = (defences.worn.and_then(|worn| worn.get(stat)))
         .copied()
         .unwrap_or(0.0);

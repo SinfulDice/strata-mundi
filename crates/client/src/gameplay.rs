@@ -283,7 +283,9 @@ impl Gameplay {
             let speed = (self.vitals.view.as_ref())
                 .map_or_else(|| equipment.stats.burden.speed_factor(), |view| view.speed);
             let movement = &mut player.movement;
-            movement.speed = f64::from(speed.clamp(0.1, 1.0) * pace);
+            movement.speed = f64::from(speed.clamp(0.1, 2.0) * pace);
+            movement.held = self.vitals.view.as_ref().is_some_and(|view| view.held);
+            let input = movement.obeyed(&input);
             if let Some(view) = &self.vitals.view {
                 movement.can_sprint = view.can_sprint && pace >= 1.0;
             }
@@ -301,6 +303,9 @@ impl Gameplay {
 
     /// Numbers the click, shows what it should change, and sends it.
     fn send_action(&mut self, action: WorldAction, connection: &ClientConnection) {
+        if self.vitals.forbids(action) {
+            return;
+        }
         let id = self.view.predictions.next_id();
         let body = self.player_body();
         let creative = self.mode == GameMode::Creative;

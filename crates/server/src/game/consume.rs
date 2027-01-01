@@ -133,9 +133,9 @@ impl Game {
         }
         if let Some(effects) = self.ecs.effects.get_mut(self.player) {
             effects.cure(&consumable.cures);
-            for grant in &consumable.effects {
-                effects.give(grant);
-            }
+        }
+        for grant in &consumable.effects {
+            self.give_effect(self.player, grant);
         }
     }
 

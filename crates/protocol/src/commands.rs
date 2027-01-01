@@ -13,6 +13,8 @@ pub enum Arg {
     Item,
     /// A creature (`strata:cow`).
     Species,
+    /// A status effect or a curse (`strata:poison`).
+    Effect,
     /// The equipment of a stage of the game, from the packs.
     Loadout,
     /// A cinematic identifier from the packs.
@@ -56,7 +58,7 @@ impl CommandSpec {
 
 pub const TIME_PRESETS: [&str; 4] = ["day", "noon", "night", "midnight"];
 
-pub const COMMANDS: [CommandSpec; 16] = [
+pub const COMMANDS: [CommandSpec; 17] = [
     CommandSpec {
         name: "help",
         args: &[Arg::Command],
@@ -154,6 +156,18 @@ pub const COMMANDS: [CommandSpec; 16] = [
             Arg::Coordinate,
             Arg::Coordinate,
             Arg::Coordinate,
+        ],
+        runs: Runs::Server,
+        cheat: true,
+    },
+    CommandSpec {
+        name: "effect",
+        args: &[
+            Arg::Choice(&["give", "clear"]),
+            Arg::Choice(&["me", "near"]),
+            Arg::Effect,
+            Arg::Number,
+            Arg::Number,
         ],
         runs: Runs::Server,
         cheat: true,

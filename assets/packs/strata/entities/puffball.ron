@@ -17,7 +17,8 @@ Entity(
     },
     nature: Some((
         elements: {"strata:water": 0.5, "strata:fire": 1.5, "strata:air": 1.5},
-        unaffected: ["strata:bleeding"],
+        unaffected: ["strata:bleeding", "strata:poison", "strata:slowness", "strata:afraid", "strata:clinging_spores"],
+        inflicts: [(effect: "strata:slowness", seconds: 4), (effect: "strata:clinging_spores", chance: 25)],
         home: Some((biomes: ["strata:mushroom_fields"], damage: 1.15)),
     )),
     mob: Some(Mob(

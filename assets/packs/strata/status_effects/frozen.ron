@@ -1,0 +1,2 @@
+// Numb with frost: half the pace; flames melt it.
+StatusEffect(harmful: true, speed: Some(0.5), ousts: ["strata:burning"], sign: Some("strata:frost"))

@@ -1,0 +1,2 @@
+// A poor weapon, but it sets on fire: who fears the flames fears a torch.
+WeaponEffects(items: ["strata:torch"], inflicts: [(effect: "strata:burning", seconds: 3)])

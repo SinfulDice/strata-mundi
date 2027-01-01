@@ -2,6 +2,7 @@
 //! furnace, the work stations, sorting, locks, quick deposit and search. Every click
 //! becomes a request the server answers.
 
+use super::hud_effects::effects_sheet;
 use super::journal::JournalState;
 use super::menu::{Effect, Menu};
 use super::worlds::edit;
@@ -12,6 +13,7 @@ use strata_core::content::{Content, ItemId, StationDef};
 use strata_core::inventory::{Area, Click, ItemStack, SortOrder};
 use strata_core::knowledge::ItemKnowledge;
 use strata_core::texture::Rgba;
+use strata_protocol::EffectView;
 use strata_protocol::{InventoryRequest, OpenedContainer};
 
 const MAX_SEARCH: usize = 32;
@@ -48,6 +50,8 @@ pub struct SlotsModel<'a> {
     pub levels: Option<u32>,
     /// The items whose statistics show.
     pub knowledge: &'a ItemKnowledge,
+    /// Effects and curses on the player.
+    pub bears: &'a [EffectView],
     pub effects: &'a mut Vec<Effect>,
     pub content: &'a Content,
     pub language: &'a str,
@@ -137,6 +141,7 @@ impl ScreenModel for SlotsModel<'_> {
         match id {
             "search" => Some(self.state.search.clone()),
             "protection" => Some(self.protection_text()),
+            "effects_sheet" => Some(effects_sheet(self.bears, self.content, self.language)),
             "craft_note" => Some(self.craft_note()),
             "furnace_info" => Some(self.furnace_info()),
             "loom_note" => Some(self.loom_note()),
@@ -260,6 +265,7 @@ impl ScreenModel for SlotsModel<'_> {
             "anvil_scroll" => self.upgrades_scroll(),
             "cut_scroll" => self.cut_most_rows() > 0,
             "player_side" | "look_side" => !open && station.is_none(),
+            "effects_side" => !open && station.is_none() && !self.bears.is_empty(),
             "wardrobe_side" => self.state.looks && !open && station.is_none(),
             "crafting" => self.crafting.is_some(),
             _ => true,

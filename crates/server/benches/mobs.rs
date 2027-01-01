@@ -94,6 +94,11 @@ fn mobs(criterion: &mut Criterion) {
         criterion.bench_function(&format!("mobs_{count}_tick_paced"), |bencher| {
             bencher.iter_custom(|rounds| paced(rounds, || whole.tick()));
         });
+        let mut afflicted = herd();
+        afflicted.afflict();
+        criterion.bench_function(&format!("mobs_{count}_effects"), |bencher| {
+            bencher.iter(|| black_box(afflicted.tick()));
+        });
         let mut going = herd();
         for _ in 0..200 {
             going.travel();

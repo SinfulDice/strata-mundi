@@ -1,0 +1,10 @@
+// Hangs around heavy legs.
+Particle(
+    texture: Some("strata:gloom"),
+    lifetime: (0.7, 1.3),
+    size: (0.09, 0.15),
+    gravity: -0.3,
+    speed: 0.4,
+    drag: 1.0,
+    collides: false,
+)

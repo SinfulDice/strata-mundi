@@ -212,6 +212,18 @@ Screen(
                 ],
             ),
         ]),
+        // On the other side, the effects and the curses on them, if any, and how these are lifted.
+        Group(id: "effects_side", children: [
+            Panel(
+                id: "window_effects",
+                anchor: Center,
+                at: (-149, 0),
+                size: (98, 234),
+                children: [
+                    Label(id: "effects_sheet", anchor: TopLeft, at: (6, 5), text: "@effects_sheet", wrap: Some(87)),
+                ],
+            ),
+        ]),
         // What shows instead of the pieces worn, beside a button that hides each piece.
         Group(id: "wardrobe_side", children: [
             Panel(

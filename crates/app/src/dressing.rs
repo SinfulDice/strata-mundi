@@ -1,6 +1,6 @@
 //! The player of a capture, dressed as the command line says.
 
-use crate::cli::{Args, Piece, SlotsMenu};
+use crate::cli::{Args, Borne, Piece, SlotsMenu};
 use strata_client::avatar::PlayerShot;
 use strata_client::screenshot::ShownMenu;
 use strata_client::settings::InterfaceSettings;
@@ -8,6 +8,7 @@ use strata_core::content::{Content, ItemId};
 use strata_core::dye_mix::DyeMix;
 use strata_core::id::Identifier;
 use strata_core::inventory::{ARMOR, ItemStack, LOOKS, OFFHAND, PLAYER_SLOTS, PlayerInventory};
+use strata_protocol::EffectView;
 
 /// The player `--view` shows.
 pub fn player_shot(content: &Content, args: &Args) -> Option<PlayerShot> {
@@ -49,6 +50,23 @@ pub fn shown(content: &Content, args: &Args) -> (Option<ShownMenu>, PlayerInvent
     });
     let menu = slots.or(args.skin_menu.map(ShownMenu::Skins));
     (menu, inventory(content, args))
+}
+
+/// What is on the player.
+pub fn borne(content: &Content, args: &Args) -> Vec<EffectView> {
+    let effects = &content.survival.effects;
+    let of = |borne: &Borne| {
+        let def = effects.get(&borne.effect);
+        if def.is_none() {
+            tracing::warn!(effect = %borne.effect, "unknown effect");
+        }
+        Some(EffectView {
+            effect: borne.effect.clone(),
+            harmful: def?.harmful,
+            seconds_left: borne.seconds,
+        })
+    };
+    args.bear.iter().filter_map(of).collect()
 }
 
 fn inventory(content: &Content, args: &Args) -> PlayerInventory {

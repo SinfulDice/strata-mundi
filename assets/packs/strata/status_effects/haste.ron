@@ -1,0 +1,2 @@
+// Light feet.
+StatusEffect(speed: Some(1.25), sign: Some("strata:sparkle"))

@@ -23,8 +23,8 @@ use strata_core::crafting::loom_result;
 use strata_core::inventory::{Container, CraftGrid, ItemStack, PlayerInventory};
 use strata_core::light::LightTable;
 use strata_protocol::{
-    CompanionKey, CompanionSheet, CompanionView, CompanionsView, MountSheet, NetEntity,
-    OpenedContainer, Whereabouts,
+    CompanionKey, CompanionSheet, CompanionView, CompanionsView, EffectView, GameMode, MountSheet,
+    NetEntity, OpenedContainer, VitalsView, Whereabouts,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -53,6 +53,8 @@ pub struct MenuShot {
     /// The skins folder.
     pub skins: PathBuf,
     pub inventory: PlayerInventory,
+    /// On the player, whose gauges then show.
+    pub effects: Vec<EffectView>,
 }
 
 impl MenuShot {
@@ -126,7 +128,27 @@ impl MenuShot {
         let info = BlockInfo::new(Arc::clone(content));
         let mut game = Gameplay::new(view, camera, info, self.settings.controls.clone());
         game.inventory.restore(self.inventory.clone());
+        if !self.effects.is_empty() {
+            game.set_mode(GameMode::Survival);
+            game.vitals.view = Some(hurt(&self.effects));
+        }
         Some(game)
+    }
+}
+
+/// The gauges of someone who has had better days.
+fn hurt(effects: &[EffectView]) -> VitalsView {
+    VitalsView {
+        health: 13.0,
+        max_health: 20.0,
+        food: Some(15.0),
+        max_food: 20.0,
+        thirst: Some(12.0),
+        max_thirst: 20.0,
+        stamina: Some(70.0),
+        max_stamina: 100.0,
+        effects: effects.to_vec(),
+        ..VitalsView::default()
     }
 }
 

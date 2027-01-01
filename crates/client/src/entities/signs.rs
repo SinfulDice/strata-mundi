@@ -12,6 +12,8 @@ use strata_protocol::{EntityAction, NetEntity};
 
 /// Seconds between two murmurs of a creature.
 const QUIET: (f32, f32) = (12.0, 45.0);
+/// Seconds between two particles of an effect a creature bears.
+pub(super) const EFFECTS_EVERY: f64 = 0.35;
 /// Signs waiting for a frame to be shown, at most.
 const MAX_WAITING: usize = 64;
 /// Puffs of an explosion per block of its reach.
@@ -20,10 +22,17 @@ const SMOKE: f64 = 9.0;
 /// One to show, on a body of this width and height.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Shown {
-    /// Whose and what; nobody's for an explosion.
-    pub of: Option<(EntityTypeId, EntityAction)>,
+    pub of: Cause,
     pub feet: DVec3,
     pub size: (f64, f64),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Cause {
+    Explosion,
+    Did(EntityTypeId, EntityAction),
+    /// An effect on this species (place among `Survival::effects`).
+    Bears(EntityTypeId, u8),
 }
 
 /// When a creature will be heard next.
@@ -54,12 +63,16 @@ impl Voice {
 impl ClientEntities {
     /// Its size is that of its model until `take_signs` knows the species.
     pub(super) fn sign(&mut self, id: NetEntity, action: EntityAction) {
+        self.show(id, |kind| Cause::Did(kind, action));
+    }
+
+    pub(super) fn show(&mut self, id: NetEntity, cause: impl Fn(EntityTypeId) -> Cause) {
         let scale = f64::from(self.scale(id));
         if let Some(entity) = self.entities.get(&id)
             && self.signs.len() < MAX_WAITING
         {
             let shown = Shown {
-                of: Some((entity.kind, action)),
+                of: cause(entity.kind),
                 feet: entity.pose().position,
                 size: (scale, scale),
             };
@@ -71,7 +84,7 @@ impl ClientEntities {
     pub fn explode(&mut self, at: DVec3, reach: f64) {
         if at.is_finite() && reach.is_finite() && self.signs.len() < MAX_WAITING {
             self.signs.push(Shown {
-                of: None,
+                of: Cause::Explosion,
                 feet: at - DVec3::Y * reach * 0.4,
                 size: (reach, reach * 0.6),
             });
@@ -83,17 +96,30 @@ impl ClientEntities {
         let signs = std::mem::take(&mut self.signs);
         (signs.into_iter())
             .filter_map(|shown| {
-                let Some((kind, action)) = shown.of else {
-                    return Some((blast_sign(content, shown.size.0), shown));
+                let (kind, sign) = match shown.of {
+                    Cause::Explosion => return Some((blast_sign(content, shown.size.0), shown)),
+                    Cause::Did(kind, action) => {
+                        (kind, *content.entities.get(kind)?.signs.get(&action)?)
+                    }
+                    Cause::Bears(kind, effect) => (kind, effect_sign(content, effect)?),
                 };
                 let species = content.entities.get(kind)?;
-                let sign = *species.signs.get(&action)?;
                 let (width, height) = shown.size;
                 let size = (species.size.width * width, species.size.height * height);
                 Some((sign, Shown { size, ..shown }))
             })
             .collect()
     }
+}
+
+fn effect_sign(content: &Content, effect: u8) -> Option<Sign> {
+    let mut effects = content.survival.effects.values();
+    let sign = effects.nth(usize::from(effect))?.sign.as_ref()?;
+    Some(Sign {
+        sound: None,
+        particle: Some(content.particles.key(sign)?),
+        count: 1,
+    })
 }
 
 /// The larger, the more smoke.

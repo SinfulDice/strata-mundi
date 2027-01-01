@@ -39,16 +39,15 @@ impl Game {
                 seconds: LINGERS,
                 strength: 1.0,
             };
-            if let Some(effects) = self.ecs.effects.get_mut(entity) {
-                effects.give(&fire);
-            }
+            let lit_until = self.ecs.mobs.get(entity).map_or(0, |mob| mob.lit_until);
+            self.give_effect(entity, &fire);
             let sunburn = Sunburn {
                 tick: self.tick,
                 on_built: self.last_stood_on_built(entity, loader),
                 fatal: false,
             };
             if let Some(mob) = self.ecs.mobs.get_mut(entity) {
-                mob.sun = Some(sunburn);
+                (mob.sun, mob.lit_until) = (Some(sunburn), lit_until);
             }
         }
         if self.is_burning(entity) {
@@ -70,7 +69,7 @@ impl Game {
         }
     }
 
-    /// Something around set it on fire: lava, flames.
+    /// Something else than the sun set it on fire: lava, flames, a torch.
     pub(in crate::game) fn note_lit(&mut self, entity: Entity, grant: &EffectGrant) {
         let until = self.tick + (f64::from(grant.seconds) * 20.0).round() as u64;
         if grant.effect == engine("burning")

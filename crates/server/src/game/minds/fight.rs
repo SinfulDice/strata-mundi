@@ -192,6 +192,11 @@ impl Game {
             return dealt;
         }
         self.learn_of(blow.by, Rearing::STRIKES);
+        if *blow.kind == engine("attack") {
+            let nature = self.nature_of(blow.by).cloned();
+            let inflicts = nature.as_ref().map_or(&[][..], |nature| &nature.inflicts);
+            self.inflict(blow.target, inflicts, Some(blow.by));
+        }
         let rules = &self.rules.survival.rules.combat;
         let resistance = self.mob_resistance(blow.target).unwrap_or(0.0);
         if let Some(body) = self.ecs.bodies.get_mut(blow.target)

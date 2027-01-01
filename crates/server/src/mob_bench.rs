@@ -15,6 +15,7 @@ use strata_core::coords::{BlockPos, ColumnPos, SECTION_SIZE};
 use strata_core::inventory::ItemStack;
 use strata_core::pack::PackSet;
 use strata_core::physics::Body;
+use strata_core::survival::EffectGrant;
 use strata_protocol::GameMode;
 use strata_worldgen::{Generator, Seed, WorldgenContent};
 
@@ -207,6 +208,21 @@ impl Herd {
         self.game.tick += 1;
         self.game.mobs_tick(&mut self.loader);
         self.game.take_messages().len()
+    }
+
+    /// Each bears five effects for an hour.
+    pub fn afflict(&mut self) {
+        let effects = ["poison", "healing", "slowness", "haste", "invisible"];
+        for &mob in &self.mobs {
+            for name in effects {
+                let grant = EffectGrant {
+                    effect: strata_core::survival::engine(name),
+                    seconds: 3600.0,
+                    strength: 1.0,
+                };
+                self.game.give_effect(mob, &grant);
+            }
+        }
     }
 
     /// One tick of creatures going across the ground by the ways they find, and setting off

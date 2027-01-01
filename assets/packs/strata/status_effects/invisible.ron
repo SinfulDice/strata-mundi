@@ -1,0 +1,2 @@
+// Hard to notice, except for who already follows.
+StatusEffect(noticed: Some(0.15))

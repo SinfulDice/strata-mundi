@@ -162,7 +162,7 @@
   - [x] Traductions, wiki, skill, captures, documentation
 - [ ] J11 — Types de dégâts et effets (**à faire AVANT J10**, qui en dépend)
   - [x] J11a — Types de dégâts (physique et huit éléments) en pack, résistances et faiblesses de chaque espèce, bonus dans l'environnement naturel
-  - [ ] J11b — Effets de statut génériques en pack, sans cumul : classiques, contrôle, positifs ; affichage
+  - [x] J11b — Effets de statut génériques en pack, sans cumul : classiques, contrôle, positifs ; affichage
   - [ ] J11c — Malédictions et leur levée, sources en jeu, nuits remesurées
   - [ ] J11d — Corrections des revues de J9, J8e et J11
     - Revue de J9 et J8e (lignes à 3d136b2, constats lus dans le code : confirmer chacun, un test par correction de code) :

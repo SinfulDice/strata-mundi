@@ -75,6 +75,7 @@ impl Fixture {
             generation: &self.generation,
             statistics: None,
             knowledge: None,
+            bears: &[],
             places: Default::default(),
             progress: None,
             wardrobe: &mut self.wardrobe,

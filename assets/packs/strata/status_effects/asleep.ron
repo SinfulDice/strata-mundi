@@ -1,0 +1,8 @@
+// Sleeps on its feet until something hurts.
+StatusEffect(
+    harmful: true,
+    control: true,
+    bars: [Move, Strike, Use],
+    ends_when_hurt: true,
+    sign: Some("strata:daze"),
+)

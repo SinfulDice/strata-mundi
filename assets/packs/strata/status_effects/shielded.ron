@@ -1,0 +1,2 @@
+// Takes ten points of blows, of flames or of falls instead of the body.
+StatusEffect(shield: Some(10.0), sign: Some("strata:sparkle"))

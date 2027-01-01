@@ -1,0 +1,2 @@
+// Sees stars: does nothing at all for a moment.
+StatusEffect(harmful: true, control: true, bars: [Move, Strike, Use], sign: Some("strata:daze"))

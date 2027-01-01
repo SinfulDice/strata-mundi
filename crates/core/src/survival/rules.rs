@@ -32,6 +32,9 @@ pub struct SurvivalRules {
     /// Blows: recharge, critical hits, knockback, their cost.
     #[serde(default)]
     pub combat: super::CombatRules,
+    /// Effects that take a body over: how long on a player, and the respite after.
+    #[serde(default)]
+    pub control: super::ControlRules,
     /// Beds: when one may sleep, how long until the morning.
     #[serde(default)]
     pub sleep: super::SleepRules,
@@ -180,6 +183,7 @@ pub struct DrinkingRules {
 impl Default for SurvivalRules {
     fn default() -> Self {
         Self {
+            control: super::ControlRules::default(),
             health: HealthRules {
                 max: 20.0,
                 regen_food: 18.0,
@@ -272,6 +276,10 @@ impl SurvivalRules {
         positive(&mut self.thirst.per_point, 0.01);
         positive(&mut self.breath.seconds, 0.0);
         positive(&mut self.fall.safe, 0.0);
+        positive(&mut self.control.longest, 0.05);
+        if let Some((_, seconds)) = &mut self.control.steadied {
+            positive(seconds, 0.0);
+        }
         self.armor.max = self.armor.max.clamp(0.0, 1.0);
         for period in [
             &mut self.health.regen_every,

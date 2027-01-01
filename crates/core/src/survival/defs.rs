@@ -1,7 +1,8 @@
-//! What the packs write about harm and care: kinds of damage (`damage_types/`), status
-//! effects (`status_effects/`), what eating or using an item does (`consume` of an item),
-//! and what touching a block does (`contact` of a block).
+//! What the packs write about harm and care: kinds of damage (`damage_types/`), what
+//! eating or using an item does (`consume` of an item), and what touching a block does
+//! (`contact` of a block).
 
+use super::status::EffectGrant;
 use crate::id::Identifier;
 use crate::nature::physical;
 use serde::Deserialize;
@@ -33,59 +34,6 @@ pub struct DamageType {
 
 fn yes() -> bool {
     true
-}
-
-/// `status_effects/<name>.ron`: something lasting on a body (bleeding, healing, burning).
-/// One effect is never there twice: given again, the strongest stays.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(rename = "StatusEffect", deny_unknown_fields)]
-pub struct StatusEffectDef {
-    /// Shown in red, cured by care items that name it.
-    #[serde(default)]
-    pub harmful: bool,
-    /// Health given every `every` ticks, times the strength.
-    #[serde(default)]
-    pub heal: Option<Periodic>,
-    /// Damage of `kind` dealt every `every` ticks, times the strength.
-    #[serde(default)]
-    pub damage: Option<PeriodicDamage>,
-    /// Ends in water (burning).
-    #[serde(default)]
-    pub ends_in_water: bool,
-    /// Stats it gives while it lasts (`item_stats/`, times the strength): of the effects
-    /// and the equipment giving one stat, the strongest counts (a resistance potion gives
-    /// `strata:fire_resistance`).
-    #[serde(default)]
-    pub stats: Vec<(Identifier, f32)>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Periodic {
-    pub amount: f32,
-    pub every: u16,
-}
-
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PeriodicDamage {
-    pub kind: Identifier,
-    pub amount: f32,
-    pub every: u16,
-}
-
-/// An effect given by an item, a block or (later) a blow.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct EffectGrant {
-    pub effect: Identifier,
-    pub seconds: f32,
-    #[serde(default = "one")]
-    pub strength: f32,
-}
-
-fn one() -> f32 {
-    1.0
 }
 
 /// `consume` of an item: held down with the use button, it is eaten, drunk or applied.

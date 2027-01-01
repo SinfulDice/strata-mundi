@@ -84,6 +84,8 @@ pub struct NeedsContext {
     pub stamina_burden: f32,
     /// What the temperature does to the needs (`Strain::NONE` when comfortable).
     pub strain: Strain,
+    /// Share of the health food gives back.
+    pub healing: f32,
 }
 
 /// Harm the needs deal (starving, parched, drowning).
@@ -193,7 +195,7 @@ impl Needs {
         }
         self.digest(rules);
         let mut harm = Vec::new();
-        self.regenerate(health, rules, &options);
+        self.regenerate(health, rules, context);
         let health_rules = &rules.health;
         // Hunger and thirst together never go below their floors either.
         let mut left = health.current;
@@ -240,12 +242,8 @@ impl Needs {
 
     /// Well fed (and not parched), health comes back, costing exhaustion; faster with
     /// full food and saturation left. Without hunger, it comes back at the normal pace.
-    fn regenerate(
-        &mut self,
-        health: &mut Health,
-        rules: &SurvivalRules,
-        options: &SurvivalOptions,
-    ) {
+    fn regenerate(&mut self, health: &mut Health, rules: &SurvivalRules, context: &NeedsContext) {
+        let options = &context.options;
         let h = &rules.health;
         let wounded = health.current < health.max;
         let quenched = !options.thirst || self.thirst > 0.0;
@@ -257,7 +255,7 @@ impl Needs {
             h.regen_every
         };
         if tick_timer(&mut self.timers.regen, wounded && quenched && fed, every) {
-            let healed = health.heal(h.regen_amount);
+            let healed = health.heal(h.regen_amount * context.healing);
             // Healing tires (hunger) but does not dry: thirst has no saturation to soak it.
             if options.hunger {
                 self.exhaustion += healed * h.regen_cost;

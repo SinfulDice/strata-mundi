@@ -15,6 +15,7 @@ mod handling;
 mod hud;
 mod hud_combat;
 mod hud_creature;
+mod hud_effects;
 mod hud_orientation;
 mod hud_reach;
 mod hud_temperature;
@@ -359,6 +360,7 @@ impl Screens {
             generation: &self.generation,
             statistics: parts.statistics,
             knowledge: parts.knowledge,
+            bears: parts.bears,
             places: parts.places,
             progress: parts.progress,
             wardrobe: &mut self.wardrobe,

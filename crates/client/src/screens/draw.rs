@@ -1,9 +1,8 @@
 //! Drawing of the interface: HUD (or cinematic bands), the open menu, the on-screen
 //! keyboard and the F3 overlay, in one batch of quads.
 
-use super::hud::{
-    Bars, HudModel, aimed_block_name, effect_line, player_bars, sample_subtitles, subtitle_lines,
-};
+use super::hud::{Bars, HudModel, aimed_block_name, player_bars, sample_subtitles, subtitle_lines};
+use super::hud_effects::effect_line;
 use super::hud_orientation::{coordinates_line, heading_marks, instrument_line};
 use super::hud_temperature::{
     edge_strength, paint_edges, temperature_hint, temperature_line, temperature_text,
@@ -207,6 +206,7 @@ impl Screens {
                 generation: &self.generation,
                 statistics: parts.statistics,
                 knowledge: parts.knowledge,
+                bears: parts.bears,
                 places: parts.places,
                 progress: parts.progress,
                 wardrobe: &mut self.wardrobe,

@@ -263,7 +263,7 @@ fn survival_messages_survive_serialization() {
         can_sprint: false,
         effects: vec![crate::EffectView {
             effect: "strata:bleeding".parse().unwrap(),
-            seconds_left: 12,
+            seconds_left: Some(12),
             harmful: true,
         }],
         using: Some((ItemId(2), 10)),
@@ -273,6 +273,8 @@ fn survival_messages_survive_serialization() {
             wet: true,
         }),
         speed: 0.85,
+        held: true,
+        barred: (false, true),
         experience: crate::ExperienceView {
             level: 5,
             progress: 0.42,

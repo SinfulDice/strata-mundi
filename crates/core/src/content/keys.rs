@@ -52,7 +52,8 @@ impl Content {
         let effects = survival
             .effects
             .keys()
-            .map(|id| id.translation_key("effect"));
+            .map(|id| id.translation_key("effect"))
+            .flat_map(|key| [format!("{key}-about"), key]);
         let damage = survival
             .damage
             .keys()

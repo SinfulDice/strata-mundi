@@ -1,6 +1,6 @@
 use super::*;
 use crate::content::Content;
-use crate::survival::{Defences, Health, take_hit};
+use crate::survival::{Defences, Health, Inflict, take_hit};
 
 fn id(name: &str) -> Identifier {
     name.parse().unwrap()
@@ -47,6 +47,15 @@ fn one_kind_of_harm_counts_before_its_element() {
     assert_eq!(answer("t:fall", &physical()), (1.0, None));
 }
 
+fn inflict(effect: &str, chance: f32) -> Inflict {
+    Inflict {
+        effect: id(effect),
+        seconds: 1.0,
+        strength: 1.0,
+        chance,
+    }
+}
+
 #[test]
 fn what_packs_get_wrong_is_told_and_left_out() {
     let (nature, errors) = checked(Nature {
@@ -58,16 +67,20 @@ fn what_packs_get_wrong_is_told_and_left_out() {
         .into(),
         kinds: [(id("t:arrow"), 0.5), (id("t:sword"), 0.5)].into(),
         unaffected: [id("t:poison"), id("t:nothing")].into(),
+        inflicts: [("t:poison", 10.0), ("t:poison", 101.0), ("t:nothing", 10.0)]
+            .map(|(effect, chance)| inflict(effect, chance))
+            .into(),
         home: Some(Home {
             biomes: [id("t:woods"), id("t:moon")].into(),
             damage: 0.5,
             ..Home::default()
         }),
     });
-    assert_eq!(errors, 6);
+    assert_eq!(errors, 8);
     assert_eq!(nature.elements, [(id("t:stone"), 0.0)].into());
     assert_eq!(nature.kinds, [(id("t:arrow"), 0.5)].into());
     assert_eq!(nature.unaffected, [id("t:poison")].into());
+    assert_eq!(nature.inflicts, [inflict("t:poison", 10.0)]);
     assert_eq!(nature.home, None, "nobody is weaker at home");
 }
 

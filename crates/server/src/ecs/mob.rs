@@ -65,6 +65,8 @@ pub struct Mob {
     pub harmless: bool,
     /// Where its species lives, when it was last looked at.
     pub at_home: bool,
+    /// Effects that show (`Looks::effects`).
+    pub bears: [Option<u8>; Looks::EFFECTS],
     /// What the client last knew of it; nothing while it is out of range.
     pub shown: Option<Shown>,
 }

@@ -1,0 +1,2 @@
+// The feet are stuck; the hands are free.
+StatusEffect(harmful: true, control: true, bars: [Move], sign: Some("strata:gloom"))

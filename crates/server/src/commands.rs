@@ -1,6 +1,7 @@
 //! Console commands that touch the world. The server alone runs them; answers are
 //! translation keys so the client shows them in the player's language.
 
+mod effect;
 mod goto;
 mod stages;
 mod summon;
@@ -77,6 +78,7 @@ impl Console<'_> {
             "kit" => self.kit(args),
             "know" => self.know(args),
             "summon" => self.summon(args),
+            "effect" => self.effect(args),
             "goto" => self.goto(args),
             _ => None,
         }

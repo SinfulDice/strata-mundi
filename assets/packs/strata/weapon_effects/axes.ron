@@ -1,0 +1,12 @@
+// A cut from an axe may bleed: two points, over four seconds.
+WeaponEffects(
+    items: [
+        "strata:wooden_axe",
+        "strata:stone_axe",
+        "strata:iron_axe",
+        "strata:golden_axe",
+        "strata:diamond_axe",
+        "strata:executioner_axe",
+    ],
+    inflicts: [(effect: "strata:bleeding", seconds: 4, chance: 30)],
+)

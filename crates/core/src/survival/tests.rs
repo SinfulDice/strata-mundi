@@ -19,6 +19,7 @@ fn context() -> NeedsContext {
         extra_breath: 0.0,
         stamina_burden: 0.0,
         strain: temperature::Strain::NONE,
+        healing: 1.0,
     }
 }
 
@@ -303,9 +304,9 @@ fn one_effect_never_stacks_the_strongest_stays() {
         strength,
     };
     assert!(effects.give(&healing(10.0, 0.5)));
-    assert!(effects.give(&healing(5.0, 1.0)), "stronger replaces");
-    assert!(!effects.give(&healing(30.0, 0.5)), "weaker changes nothing");
-    assert_eq!(effects.0.len(), 1);
+    assert!(effects.give(&healing(5.0, 1.0)), "stronger comes first");
+    assert!(!effects.give(&healing(4.0, 0.5)), "weaker changes nothing");
+    assert_eq!(effects.in_force().count(), 1);
     assert_eq!(effects.0[0].strength, 1.0);
     let heals: f32 = (0..200)
         .flat_map(|_| effects.tick(defs, false))
@@ -314,7 +315,10 @@ fn one_effect_never_stacks_the_strongest_stays() {
             EffectPulse::Damage { .. } => 0.0,
         })
         .sum();
-    assert_eq!(heals, 5.0);
+    assert_eq!(
+        heals, 7.5,
+        "5 s at full strength, then the 5 s left of the weaker"
+    );
     assert!(effects.0.is_empty());
 }
 
@@ -343,11 +347,8 @@ fn bleeding_hurts_until_cured_and_burning_ends_in_water() {
 
 fn fire() -> (SurvivalRules, StatusEffectDef, DamageType) {
     let potion = StatusEffectDef {
-        harmful: false,
-        heal: None,
-        damage: None,
-        ends_in_water: false,
         stats: vec![(id("strata:fire_resistance"), 50.0)],
+        ..StatusEffectDef::default()
     };
     let kind = DamageType {
         element: crate::nature::physical(),

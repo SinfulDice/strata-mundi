@@ -165,6 +165,7 @@ impl Game {
             self.mob_struck(target, push);
             self.aim_at_neck(target, weapon.beheading);
             self.offend(target, self.player);
+            self.leave_effects(target);
             self.wear_held(weapon.wear);
         }
         self.count("blows", 1);

@@ -65,6 +65,9 @@ pub struct MovementSettings {
     /// Off when out of stamina or too hungry (survival gauges): sprinting walks.
     #[serde(default = "yes")]
     pub can_sprint: bool,
+    /// Something keeps the body from moving by itself: it only looks around and falls.
+    #[serde(default)]
+    pub held: bool,
     /// Spectator: always flying, through blocks and liquids.
     #[serde(default)]
     pub no_clip: bool,
@@ -78,6 +81,20 @@ fn yes() -> bool {
     true
 }
 
+impl MovementSettings {
+    /// What the body does of `input`: only looking around while it is held.
+    pub fn obeyed(&self, input: &MoveInput) -> MoveInput {
+        match self.held {
+            true => MoveInput {
+                yaw: input.yaw,
+                pitch: input.pitch,
+                ..MoveInput::default()
+            },
+            false => *input,
+        }
+    }
+}
+
 impl Default for MovementSettings {
     fn default() -> Self {
         Self {
@@ -88,6 +105,7 @@ impl Default for MovementSettings {
             gear_mobility: true,
             mobility: Mobility::default(),
             can_sprint: true,
+            held: false,
             no_clip: false,
         }
     }
@@ -148,6 +166,7 @@ pub fn step_with(
     terrain: &impl Terrain,
 ) {
     body.velocity = bounded(body.velocity);
+    let input = &settings.obeyed(input);
     if input.toggle_flight && settings.can_fly {
         body.flying = !body.flying;
     }

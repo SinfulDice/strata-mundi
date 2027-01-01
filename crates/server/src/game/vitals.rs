@@ -2,6 +2,8 @@
 //! hurt, effects pulse, and the world around hurts (falls, drowning, lava, fire, a head
 //! in a block). Creative: nothing goes down and nothing hurts.
 
+mod effects;
+
 use super::Game;
 use super::terrain::WorldTerrain;
 use crate::ecs::Entity;
@@ -10,8 +12,8 @@ use glam::DVec3;
 use strata_core::coords::BlockPos;
 use strata_core::physics::{Aabb, Terrain, is_under};
 use strata_core::survival::{
-    Contact, EffectPulse, Exertion, Health, NeedHarm, Needs, NeedsContext, StatusEffects,
-    SurvivalOptions, engine, fall_damage,
+    Contact, Exertion, Health, NeedHarm, Needs, NeedsContext, StatusEffects, SurvivalOptions,
+    engine, fall_damage,
 };
 use strata_core::worn::WornStat;
 
@@ -82,6 +84,7 @@ impl Game {
             self.temperature_tick(entity, (around.wet, around.underwater), loader);
             self.needs_tick(entity, &around, &effort);
             self.effects_tick(entity, around.wet);
+            self.curses_tick(entity, around.wet, loader);
             let fall = fall_damage(fallen, &self.rules.survival.rules.fall);
             self.hazards_tick(entity, &around, fall);
         }
@@ -115,6 +118,7 @@ impl Game {
             extra_breath: worn(WornStat::Breath),
             stamina_burden: equipment.as_ref().map_or(0.0, |e| e.stats.burden.stamina),
             strain: self.temperature_strain(entity),
+            healing: self.healing_share(entity),
         };
         let Some(health) = self.ecs.healths.get_mut(entity) else {
             return;
@@ -133,27 +137,6 @@ impl Game {
                 NeedHarm::Drowning => "drowning",
             };
             self.hurt(entity, &engine(kind), amount);
-        }
-    }
-
-    pub(super) fn effects_tick(&mut self, entity: Entity, wet: bool) {
-        let defs = &self.rules.survival.effects;
-        let Some(effects) = self.ecs.effects.get_mut(entity) else {
-            return;
-        };
-        for pulse in effects.tick(defs, wet) {
-            match pulse {
-                EffectPulse::Heal(amount) => {
-                    let health = self.ecs.healths.get_mut(entity);
-                    if let Some(health) = health.filter(|health| !health.is_dead()) {
-                        health.heal(amount);
-                    }
-                }
-                EffectPulse::Damage { kind, amount } => {
-                    self.hurt(entity, &kind, amount);
-                    self.note_burnt(entity, &kind);
-                }
-            }
         }
     }
 
@@ -179,11 +162,12 @@ impl Game {
                 continue;
             }
             self.hurt(entity, &contact.damage, contact.amount);
-            if let (Some(grant), Some(effects)) =
-                (&contact.effect, self.ecs.effects.get_mut(entity))
-            {
-                effects.give(grant);
-                self.note_lit(entity, grant);
+            if let Some(grant) = &contact.effect {
+                self.give_effect(entity, grant);
+                // The flames around do it already.
+                if let Some(effects) = self.ecs.effects.get_mut(entity) {
+                    effects.hold_back(&grant.effect);
+                }
             }
         }
     }

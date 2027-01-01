@@ -16,6 +16,8 @@ Entity(
     head: Some((disguise: 0.5)),
     nature: Some((
         elements: {"strata:earth": 0.5, "strata:fire": 1.5},
+        unaffected: ["strata:poison"],
+        inflicts: [(effect: "strata:poison", seconds: 4, chance: 35)],
         home: Some((biomes: ["strata:jungle"], damage: 1.25)),
     )),
     mob: Some(Mob(

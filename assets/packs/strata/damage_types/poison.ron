@@ -1,0 +1,2 @@
+// Venom in the blood; with the base pack it never takes the last point.
+DamageType(ignores_invulnerability: true, shakes: false, death_messages: 2)

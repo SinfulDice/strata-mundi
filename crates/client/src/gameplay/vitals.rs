@@ -52,6 +52,19 @@ pub struct ClientVitals {
 }
 
 impl ClientVitals {
+    /// An effect keeps the player from doing this: the server would refuse it.
+    pub fn forbids(&self, action: WorldAction) -> bool {
+        let (strike, act) = self
+            .view
+            .as_ref()
+            .map_or((false, false), |view| view.barred);
+        match action {
+            WorldAction::StopBreak | WorldAction::StopUse | WorldAction::CancelUse => false,
+            WorldAction::Attack(_) => strike,
+            _ => act,
+        }
+    }
+
     pub fn hit(&mut self, hurt: &HurtView, content: &Content) {
         self.hurt = HURT_SECONDS;
         let max = self.view.as_ref().map_or(20.0, |v| v.max_health.max(1.0));

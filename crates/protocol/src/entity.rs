@@ -72,6 +72,12 @@ pub struct Looks {
     pub brighter: u8,
     /// Where its species lives: it hits harder.
     pub at_home: bool,
+    /// Some of the effects it bears (place among `Survival::effects`).
+    pub effects: [Option<u8>; Self::EFFECTS],
+}
+
+impl Looks {
+    pub const EFFECTS: usize = 3;
 }
 
 /// The leash it is on, and what holds the other end.

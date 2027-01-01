@@ -1,0 +1,10 @@
+// Falls slowly from a numb body.
+Particle(
+    texture: Some("strata:frost"),
+    lifetime: (0.8, 1.5),
+    size: (0.10, 0.16),
+    gravity: 1.0,
+    speed: 0.5,
+    drag: 1.0,
+    collides: false,
+)

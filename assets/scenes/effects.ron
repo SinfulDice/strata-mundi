@@ -1,0 +1,17 @@
+// What creatures bear shows (v0.4, milestone 11): bleeding, poison, burning, frost, a daze,
+// haste, and one that cannot be seen between the last two.
+(
+    fills: [
+        (from: (-24, 0, -30), to: (24, 3, 30), block: "strata:stone"),
+        (from: (-24, 4, -30), to: (24, 4, 30), block: "strata:grass_block"),
+    ],
+    entities: [
+        (kind: "strata:cow", position: (-4.2, 5.0, -5.0), yaw: 2.6, effects: ["strata:bleeding"]),
+        (kind: "strata:sheep", position: (-2.2, 5.0, -4.0), yaw: 3.0, effects: ["strata:poison"]),
+        (kind: "strata:zombie", position: (-0.5, 5.0, -4.6), yaw: 3.1, effects: ["strata:burning"], action: Some((Burn, 0.1))),
+        (kind: "strata:wolf", position: (1.0, 5.0, -3.6), yaw: 3.3, effects: ["strata:frozen"]),
+        (kind: "strata:pig", position: (2.6, 5.0, -4.2), yaw: 3.4, effects: ["strata:stunned"]),
+        (kind: "strata:cow", position: (3.6, 5.0, -6.0), yaw: 3.4, effects: ["strata:invisible"]),
+        (kind: "strata:horse", position: (5.2, 5.0, -5.4), yaw: 3.7, effects: ["strata:haste"]),
+    ],
+)

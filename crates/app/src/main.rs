@@ -114,6 +114,7 @@ fn main() -> anyhow::Result<()> {
         let menu = menu.map(|menu| MenuShot {
             menu,
             inventory,
+            effects: dressing::borne(&loaded.content, &args),
             ui: loaded.ui.clone(),
             settings,
             skins,

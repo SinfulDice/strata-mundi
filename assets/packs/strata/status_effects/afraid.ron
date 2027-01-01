@@ -1,0 +1,2 @@
+// Strikes nobody, and a creature runs away.
+StatusEffect(harmful: true, control: true, bars: [Strike], flees: true, sign: Some("strata:gloom"))

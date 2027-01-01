@@ -117,6 +117,7 @@ impl Game {
             sun: None,
             lit_until: 0,
             at_home: false,
+            bears: Default::default(),
             followed: None,
             shown: None,
         };

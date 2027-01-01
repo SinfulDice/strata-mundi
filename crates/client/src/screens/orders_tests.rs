@@ -80,6 +80,7 @@ fn with_model<R>(
         generation: &generation,
         statistics: None,
         knowledge: None,
+        bears: &[],
         places: Default::default(),
         progress: None,
         wardrobe: &mut wardrobe,

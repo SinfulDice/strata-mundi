@@ -1,0 +1,2 @@
+// Something holds the legs back.
+StatusEffect(harmful: true, speed: Some(0.7), sign: Some("strata:gloom"))

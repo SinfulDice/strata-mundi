@@ -77,7 +77,8 @@ pub fn mob_movement(
             line
         };
         let (input, gait) = drive(def, body, &intent, depth(body, terrain) - line);
-        let gait = gait.faster(mob.tack.bonus.on(CreatureStat::Speed, 1.0).into());
+        let pace = (ecs.effects.get(entity)).map_or(1.0, |e| e.speed(&rules.survival.effects));
+        let gait = gait.faster((mob.tack.bonus.on(CreatureStat::Speed, 1.0) * pace).into());
         let settings = MovementSettings {
             can_fly: def.movement == Movement::Air,
             auto_jump: def.jump >= 1.0,

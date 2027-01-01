@@ -231,11 +231,8 @@ fn fire_resistance_from_an_effect_lessens_burns() {
     content_survival.effects.insert(
         id("strata:test_resistance"),
         strata_core::survival::StatusEffectDef {
-            harmful: false,
-            heal: None,
-            damage: None,
-            ends_in_water: false,
             stats: vec![(id("strata:fire_resistance"), 50.0)],
+            ..Default::default()
         },
     );
     w.game.rules.survival = std::sync::Arc::new(content_survival);
