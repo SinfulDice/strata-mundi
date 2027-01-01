@@ -8,6 +8,8 @@ Slow and stubborn: walking is enough to get away. It sees, it **hears**, and sea
 
 **The sun burns it**: in the open, it catches fire and dies in some twenty seconds. A roof, water or the night save it, and a few wear a **cap** that protects them; they leave it when they die.
 
+Rarely, its blow leaves the **chill of the grave**, a [curse](effects.md) that a fire dispels.
+
 It leaves up to two pieces of cloth, sometimes an iron nugget. **What the sun kills in the wild leaves nothing**: you must have a hand in it, by a blow in the last seconds or by a **floor someone laid** under its feet (see below).
 
 In **terrible nights**, it **breaks down the doors** behind which it hears someone. Dull blows, splinters and cracks warn for a dozen seconds. Moving away from the door and making no more noise puts it off; so does hitting it. The broken door can be picked up. The option **Monsters break doors**, when creating the world, forbids it or allows it in every world (`/gamerule monsters_break_doors`).
@@ -30,6 +32,7 @@ It leaves up to two arrows, and sometimes a feather to make more.
 - **A roof wider than the wall** stops it: it does not walk upside down.
 - **Strike it** on a wall and it lets go.
 - It rears up and hisses before it bites, or leaps from a few blocks away: step aside.
+- Its bite **poisons** one time in three: milk or a medical kit stops the poison.
 
 It leaves one or two ropes: a bow takes three.
 
@@ -42,6 +45,7 @@ A mushroom that waddles towards its prey. Three blocks away it takes root and **
 - **Kill it** in time: it does not burst, and leaves up to two brown mushrooms, to cook. When it bursts, it leaves nothing.
 - **Strike it** when it is full: light as a balloon, it flies far away. Towards a zombie, why not.
 - **Chain reaction**: an explosion makes others swell, which burst two seconds later. Only water stops them then.
+- Its cloud **slows** whoever it hurts, and sometimes leaves **clinging spores**: a bath takes them off.
 
 ### Explosions
 
@@ -55,6 +59,7 @@ It has no eyes. Light does not bother it and it sees nobody, but for who stands 
 - **Stand still**: it searches where it heard the last noise, then gives up. Better not to have stayed there.
 - **Make noise elsewhere**: a thrown item or an arrow draws it to where they land.
 - A short breath in, then two clicks: it has just heard something. It growls before it claws, hard.
+- Its claws sometimes **stun** for a moment. Rarely, they leave a **weariness** that a night's sleep wipes away.
 - Mining, running, jumping down and opening a door are heard from afar.
 
 The most dangerous is also the one that leaves the most: one to three lumps of coal, and up to two iron nuggets.

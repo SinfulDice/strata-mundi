@@ -8,6 +8,8 @@ Lent et têtu : on lui échappe en marchant. Il voit, il **entend**, et cherche 
 
 **Le soleil le brûle** : à découvert, il prend feu et meurt en une vingtaine de secondes. Un toit, l'eau ou la nuit le sauvent, et quelques-uns portent un **bonnet** qui les protège ; ils le laissent en mourant.
 
+Rarement, son coup laisse le **froid de la tombe**, une [malédiction](effects.md) qu'un feu dissipe.
+
 Il laisse jusqu'à deux tissus, parfois une pépite de fer. **Ce que le soleil tue dans la nature ne laisse rien** : il faut s'en mêler, d'un coup donné dans les dernières secondes ou d'un **sol bâti** sous ses pieds (voir plus bas).
 
 Quand les **nuits sont terribles**, il **casse les portes** derrière lesquelles il entend quelqu'un. Coups sourds, éclats et fissures préviennent pendant une douzaine de secondes. S'éloigner de la porte et ne plus faire de bruit le décourage ; le frapper aussi. La porte cassée se ramasse. L'option **Portes cassées par les monstres**, à la création du monde, l'interdit ou l'étend à tous les mondes (`/gamerule monsters_break_doors`).
@@ -30,6 +32,7 @@ Il laisse jusqu'à deux flèches, et parfois une plume pour en faire d'autres.
 - **Un toit qui dépasse** du mur l'arrête : elle ne marche pas la tête en bas.
 - **La frapper** quand elle est sur un mur la fait lâcher prise.
 - Elle se dresse en sifflant avant de mordre, ou de bondir de quelques blocs : s'écarter sur le côté.
+- Sa morsure **empoisonne** une fois sur trois : du lait ou une trousse de soin arrêtent le poison.
 
 Elle laisse une ou deux cordes : il en faut trois pour un arc.
 
@@ -42,6 +45,7 @@ Un champignon qui se dandine vers sa proie. À trois blocs, il s'enracine et **g
 - **Le tuer** avant la fin : il n'éclate pas, et laisse jusqu'à deux champignons bruns, à cuire. S'il éclate, il ne laisse rien.
 - **Le frapper** quand il est gonflé : léger comme un ballon, il s'envole au loin. Pourquoi pas vers un zombie.
 - **En chaîne** : une explosion en fait gonfler d'autres, qui éclatent deux secondes plus tard. Seule l'eau les arrête alors.
+- Son nuage **ralentit** qui est touché, et laisse parfois des **spores collantes** : un bain les retire.
 
 ### Les explosions
 
@@ -55,6 +59,7 @@ Il n'a pas d'yeux. La lumière ne le gêne pas et il ne voit personne, sauf à d
 - **Ne plus bouger** : il va fouiller là où il a entendu le dernier bruit, puis renonce. Mieux vaut ne pas y être resté.
 - **Faire du bruit ailleurs** : un objet jeté ou une flèche plantée l'attire là où ils tombent.
 - Une inspiration brève suivie de deux clics : il vient d'entendre quelque chose. Il gronde avant de griffer, fort.
+- Ses griffes **étourdissent** parfois un instant. Rarement, elles laissent une **lassitude** qu'une nuit de sommeil efface.
 - Miner, courir, sauter et ouvrir une porte s'entendent de loin.
 
 Le plus dangereux est aussi celui qui laisse le plus : un à trois charbons, et jusqu'à deux pépites de fer.

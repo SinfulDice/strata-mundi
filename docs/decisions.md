@@ -2143,17 +2143,17 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 
 - **Journal** : onglet « Têtes » à part du bestiaire, qui dira autre chose (J10). Les manquantes sont des « ? » sans nom : le savoir se découvre.
 - **Progrès** : critères `Heads(n)` et `AllHeads`. Le second compte les espèces des packs présents, il s'étend donc seul ; déjà obtenu, il le reste.
-- **Compte dès que la tête est en main**, même si le monde n'enregistre pas les progrès ; jamais en créatif.
+- **Compte dès que la tête est en main ou dans un sac porté**, même si le monde n'enregistre pas les progrès. Rien ne compte tant qu'on est en créatif, mais une tête prise en créatif compte au retour en survie : elle est alors dans l'inventaire, comme tout autre objet.
 
 ## D247 — Corrections de la revue de J8c (v0.4, jalon 8e)
 
 - **`wild_danger` relève enfin le nombre de monstres** : jusqu'à moitié plus à 200 % (36 au lieu de 24), loin des maisons seulement. « Créatures au plus » reste un plafond strict : les monstres en plus ne prennent que la place libre, et tant qu'ils débordent de leur part, personne d'autre ne vient au-delà du total. À 100 %, rien ne change (mêmes fermes, à l'arrondi).
-- **Effet mesuré** : 17 monstres dehors au lieu de 12, 11 au lieu de 7 en DS. La survie à l'épée baisse, sans écart net sur 48 mondes.
+- **Effet mesuré** (refait au J11) : 15 à 16 monstres dehors au lieu de 10 à 11, 11 au lieu de 7 en DS. Sans armure à l'épée, 21/48 nuits (31 à 58 %) contre 71/96 (64 à 82 %) : la survie baisse nettement.
 - **Soleil seul coupable** : un autre feu (lave, flammes), une morsure de familier ou un coup du joueur suffisent à garder le butin. La morsure ne donne pas d'expérience. En l'air, c'est le dernier sol touché qui compte.
 - **Sol bâti** : coffres, fours, établis et meubles en font partie, pour le butin comme pour reconnaître une salle ou une grotte. Une simple lumière non, car la nature en a.
 - **Indice en jeu** : une note du journal (`strata:sunburnt`) s'écrit la première fois que le soleil ne laisse rien à moins de 32 blocs du joueur. C'est une règle du jeu, pas du lore.
 - **Chauve-souris** : la place visée par une autre compte comme prise.
-- **Simulations** : tout monde manquant arrête `farms`, `census` et `team` ; `nights` annonce les mondes sans grotte. Les monstres amassés avant la mesure sont retirés partout, et chaque monde a sa chance : ne pas comparer aux nuits de J8c.
+- **Simulations** : tout monde manquant arrête `farms`, `census` et `team` ; `nights` annonce les mondes sans grotte. Les monstres amassés avant la mesure sont retirés et chaque monde a sa chance : ne pas comparer aux nuits de J8c. **Corrigé au J11** : ceux à plus de 24 blocs restaient. Sans armure à l'épée, la référence passe de 56/96 à 76/96 (70 à 86 %).
 - **Constat à moitié faux** (point 12) : le butin **par monstre** reste proche, mais une ferme donne environ un quart d'objets en moins par minute (D241).
 
 ## D248 — Éléments et natures (v0.4, jalon 11a)
@@ -2174,4 +2174,24 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Peur sur le joueur** : il ne peut plus frapper, mais garde ses jambes. Retirer la direction au joueur serait désagréable, surtout à la manette. Une créature, elle, s'enfuit.
 - **Mode créatif et spectateur** : les effets nuisibles sont retirés et refusés. **Monture** : si elle est tenue, le cavalier ne va nulle part. **Mort** : rien ne reste. Changer de dimension garde les effets, comme la vie.
 - **Affichage** : une ligne au HUD (trois noms, puis « +n ») et une feuille à gauche de l'inventaire, avec le remède des malédictions. Sur une créature, une particule toutes les 0,35 s, réduite ou coupée par le réglage **Particules**.
+- **Coût** : environ 0,5 µs par tick et par créature qui porte cinq effets, soit 0,17 ms pour 300.
 - **Armes** : `weapon_effects/` est à part des objets, car la torche est un bloc.
+
+## D250 — Malédictions et sources (v0.4, jalon 11c)
+
+- **Une malédiction est un effet sans durée** : son champ `curse` liste ses remèdes, et un seul suffit. Trois remèdes existent : une nuit, un feu, un bain. Tous sont à portée d'un débutant.
+- **Découvrable en jeu** : un message l'annonce, la feuille à gauche de l'inventaire donne le remède, un autre message dit quand elle est levée.
+- **Légères** : aucune ne tue ni n'interdit quoi que ce soit. Elles ne touchent que les joueurs, car une créature n'irait jamais chercher le remède.
+- **Sources** : les monstres qui existent déjà, la hache (saignement) et la torche (feu). Pas de nouvelle arme : c'est le jalon 12.
+- **Sans source pour l'instant** : gel, enraciné, peur, sommeil, hâte, bouclier, invisibilité. Ils attendent la magie et les potions ; `/effect` permet de les essayer. La page « Effets » du wiki le dit.
+- **Nuits** : 71/96 sans armure à l'épée, contre 76/96 sans J11 ; aucun écart démontré sur les six lignes, ni en grotte, ni dans les duels. Détail dans `equilibrage.md`.
+
+## D251 — Corrections des revues de J9 et J8e (v0.4, jalon 11d)
+
+- **Hache puis flèche** : le bonus de la hache ne vaut que pour son propre coup. Un projectile l'efface.
+- **Animaux à 200 %** (constat en partie faux) : leur part ne tombe pas à zéro. Les monstres en plus leur prennent au plus leur excédent, soit 5 places sur 22 en DS. Laissé tel quel, avec un test : réserver toute leur part annulerait l'option, car les parts font déjà le total.
+- **Icône de progrès introuvable** : erreur signalée, premier objet du jeu à la place. Rien d'autre ne disparaît.
+- **Tête d'une espèce sans modèle** : cube à texture manquante et erreur de pack, au lieu d'un bloc solide invisible.
+- **Portrait** : il recule si une oreille ou une corne dépasse.
+- **Tête en main gauche** : pas « portée ». **Four allumé** : bien un sol bâti.
+- **Têtes posées** : position, orientation et modèle gardés par colonne. Poser un bloc ne fait relire la colonne que si l'un des deux est une tête. 640 têtes sur un mur : 39 µs par image au lieu de 76 (`heads_wall_640`).

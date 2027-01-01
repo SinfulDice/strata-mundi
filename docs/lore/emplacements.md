@@ -12,6 +12,7 @@ Le lore de Strata s'écrit **avec l'utilisateur**, en séances dédiées. Claude
 | Symboles des signataires (`signer-strata-sanatrix`, `signer-strata-somnifer`) et noms des notes (« Note à la feuille », « Note à la lune ») | v0.3 | Notes lues | Quelques mots | Propositions de fondations.md, [À VALIDER] | À valider |
 | Messages énigmatiques de Sanatrix | v0.3 → v0.11 | Notes trouvées, lignes dans les journaux | 1-2 phrases chacun | Bienveillants, signés de son symbole, ne révèlent jamais qu'elle est une déesse | À écrire |
 | Messages énigmatiques de Somnifer | v0.3 → v0.11 | Idem | 1-2 phrases chacun | Moqueurs et farceurs, signés de son symbole | À écrire |
+| Malédictions : d'où elles viennent, ce que les gens en disent | v0.4 | Première malédiction reçue (aucun texte narratif pour l'instant, seulement la règle et le remède) | 1-2 phrases | « Froid de la tombe », « Lassitude » et « Spores collantes » sont des noms descriptifs, [À VALIDER] | À écrire |
 | Journaux des champions | v0.6 → v0.11 | Journaux abandonnés | Variable | Chaque champion soutenu par un dieu ; l'un d'eux est le futur dragon (indices discrets) | À écrire |
 | Ruines de la civilisation endormie | v0.6 → v0.11 | Inscriptions, livres | Variable | Elle a voulu atteindre le ciel ; elle dort quelque part | À écrire |
 | Archives et prêches des fanatiques | v0.7 | Château, dialogues, archives | Variable | Ils vénèrent la civilisation endormie | À écrire |
