@@ -34,6 +34,7 @@ pub const GRAPHICS: &[Setting] = &[
     Setting::ItemDistance,
     Setting::SignDistance,
     Setting::SignCount,
+    Setting::HeadCount,
     Setting::HeldLight,
     Setting::MapPreview,
     Setting::MeshThreads,

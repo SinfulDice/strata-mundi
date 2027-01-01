@@ -207,6 +207,8 @@ pub enum SlotsMenu {
     Companions,
     /// The wheel of orders.
     Orders,
+    /// The collection of heads, those of `--lay` found.
+    Heads,
 }
 
 /// An item and its dyes.

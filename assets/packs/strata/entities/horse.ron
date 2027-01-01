@@ -3,6 +3,7 @@
 Entity(
     rig: "strata:horse",
     mind: "strata:horse",
+    head: Some((size: 0.75)),
     size: (1.3, 1.6),
     loot: Some("strata:horse"),
     signs: {

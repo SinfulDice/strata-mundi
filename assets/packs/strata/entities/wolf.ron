@@ -13,6 +13,7 @@ Entity(
         Born: (sound: Some("strata:wolf"), particle: Some("strata:heart"), count: 8),
         Tame: (sound: Some("strata:wolf"), particle: Some("strata:heart"), count: 10),
     },
+    head: Some((disguise: 0.5)),
     mob: Some(Mob(
         health: 16,
         eyes: 0.75,

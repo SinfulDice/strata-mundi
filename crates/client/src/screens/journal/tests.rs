@@ -20,6 +20,7 @@ fn parts<'a>(
         inventory,
         crafting,
         knowledge,
+        heads: &[],
         places: Vec::new(),
         notes: &[],
     }
@@ -133,8 +134,8 @@ fn opened_alone_the_book_only_shows_recipes() {
     assert!(effects_empty(&model));
     assert_eq!(
         model.tabs("tabs").len(),
-        7,
-        "recipes, items, bestiary, places, notes, then progress and statistics"
+        8,
+        "recipes, items, bestiary, heads, places, notes, then progress and statistics"
     );
 }
 
@@ -218,7 +219,7 @@ fn the_items_section_lists_what_is_studied_with_its_statistics() {
     model.activate("studied", 0);
     let detail = model.text("studied_detail").unwrap();
     assert!(!detail.contains("Statistics unknown") && detail.contains("Iron Sword"));
-    model.activate("tabs", 3);
+    model.activate("tabs", 4);
     assert_eq!(model.text("places_note").unwrap(), "No place written down.");
 }
 
@@ -260,9 +261,43 @@ fn notes_read_show_whole_with_their_signature_and_open_on_the_last_one() {
     );
     model.activate("notes", 0);
     assert!(!model.text("note_text").unwrap().contains("snake"));
+    model.activate("tabs", 7);
     model.activate("tabs", 6);
-    model.activate("tabs", 5);
     assert_eq!(effects.len(), 3, "the statistics, then the progress tree");
     let last = effects.last();
     assert!(matches!(last, Some(Effect::Push(Menu::Advancements(_)))));
+}
+
+#[test]
+fn the_collection_tells_the_heads_found_from_those_missing() {
+    let content = content();
+    let wolf = content.heads.iter().find(|h| h.name.name() == "wolf_head");
+    let found = [wolf.unwrap().name.clone()];
+    let all = content.heads.len();
+    let knowledge = ItemKnowledge::default();
+    let (mut state, mut effects) = (JournalState::default(), Vec::new());
+    let known = JournalParts {
+        heads: &found,
+        ..parts(None, None, &knowledge)
+    };
+    let mut model = JournalModel::new(&mut state, known, &content, "en", &mut effects);
+    model.activate("tabs", 3);
+    assert!(model.shown("heads_section"));
+    let rows = model.rows("heads");
+    assert_eq!(rows[0].title, "Wolf Head");
+    assert!(rows[1..].iter().all(|row| row.dim && row.item.is_none()));
+    assert_eq!(model.tooltip("heads", 1), None, "its name stays unknown");
+    let note = model.text("heads_note").unwrap();
+    assert!(note.starts_with(&format!("1 head out of {all}")), "{note}");
+    model.scroll("heads", 1000);
+    assert_eq!(model.rows("heads").len(), HEAD_ROWS);
+    drop(model);
+    // In creative mode, all is known.
+    let everything = ItemKnowledge {
+        all: true,
+        ..ItemKnowledge::default()
+    };
+    let parts = parts(None, None, &everything);
+    let model = JournalModel::new(&mut state, parts, &content, "en", &mut effects);
+    assert!(model.rows("heads").iter().all(|row| row.item.is_some()));
 }

@@ -216,7 +216,8 @@ impl Game {
                             None => mind.notices_player(),
                         })
             };
-            if me.away_from(noise.at) > noise.reach * me.senses.hearing || !minded(noise.by) {
+            let reach = noise.reach * self.unmasked(me.entity, noise.by);
+            if me.away_from(noise.at) > reach * me.senses.hearing || !minded(noise.by) {
                 continue;
             }
             let heard = Known {
@@ -265,7 +266,8 @@ impl Game {
         }
         let crouched = (self.ecs.controls.get(target)).is_some_and(|control| control.sneaking);
         let sight = self.rules.perception.sight(senses, light, crouched);
-        if away > TOUCH && away > sight * self.noticed(target) {
+        let noticed = self.noticed(target) * self.unmasked(me.entity, target);
+        if away > TOUCH && away > sight * noticed {
             return Some(false);
         }
         Some(self.shows(loader, eyes, &body))

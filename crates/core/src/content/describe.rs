@@ -20,6 +20,7 @@ impl Item {
             || self.bow.is_some()
             || gear.armor.is_some()
             || !gear.worn.is_empty()
+            || gear.disguise > 0.0
             || !gear.upgrade_slots.is_empty()
             || self.tool.as_ref().is_some_and(|tool| tool.sweep > 0)
             || self.action == Some(ItemAction::Work)
@@ -134,6 +135,14 @@ impl Content {
                 ("speed", number(weapon.attack_speed)),
             ];
             lines.push(tr.text_with(language, "gear-weapon-line", &args));
+            if weapon.beheading > 0.0 {
+                let args = [("points", number(weapon.beheading))];
+                lines.push(tr.text_with(language, "gear-beheading-line", &args));
+            }
+        }
+        if item.gear.disguise > 0.0 {
+            let args = [("percent", number(item.gear.disguise as f32 * 100.0))];
+            lines.push(tr.text_with(language, "gear-disguise-line", &args));
         }
         if let Some(bow) = item.bow.as_ref().map(|bow| &bow.def) {
             let args = [

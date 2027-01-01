@@ -3,8 +3,8 @@
 
 use super::rules::{Cell, UpdateRules};
 use crate::content::{
-    Axis, BlockId, DoorState, FRONTS, Face, Facing, Form, FormKind, GateState, Half, SignState,
-    StairsState, TrapdoorState, WallState,
+    Axis, BlockId, DoorState, FRONTS, Face, Facing, Form, FormKind, GateState, Half, HeadState,
+    SignState, StairsState, TrapdoorState, WallState,
 };
 use crate::coords::BlockPos;
 use crate::raycast::RayHit;
@@ -73,6 +73,15 @@ impl Laying {
         clicked.into_iter().chain([self.ahead()]).chain(FRONTS)
     }
 
+    /// On the floor first, unless a wall is clicked.
+    fn standing_or_hung(self, standing: u8, hung: impl Fn(Face) -> u8) -> Vec<u8> {
+        let walls = self.walls().map(hung);
+        match FRONTS.contains(&self.clicked) {
+            true => walls.chain([standing]).collect(),
+            false => [standing].into_iter().chain(walls).collect(),
+        }
+    }
+
     /// States of a form just laid, before it joins its neighbours, best first: the first
     /// one something holds is taken.
     fn states(self, kind: FormKind, hinge_right: impl FnOnce(Face) -> bool) -> Vec<u8> {
@@ -139,11 +148,11 @@ impl Laying {
                     front: wall.opposite(),
                     wall: true,
                 };
-                let walls = self.walls().map(|wall| hung(wall).code());
-                match FRONTS.contains(&self.clicked) {
-                    true => walls.chain([standing.code()]).collect(),
-                    false => [standing.code()].into_iter().chain(walls).collect(),
-                }
+                self.standing_or_hung(standing.code(), |wall| hung(wall).code())
+            }
+            FormKind::Head => {
+                let standing = HeadState::facing(self.yaw + std::f32::consts::PI);
+                self.standing_or_hung(standing.code(), |wall| HeadState::Wall(wall).code())
             }
             FormKind::Wall
             | FormKind::Fence

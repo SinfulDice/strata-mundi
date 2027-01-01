@@ -35,6 +35,7 @@ Ce dossier explique **comment marche Strata Mundi**, pour quelqu'un qui découvr
     - [Apparition des créatures](apparition.md) : troupeaux des terres nouvelles, monstres du noir, limites, disparition.
     - [Élevage](elevage.md) : nourrir, faire naître, grandir, tondre, traire, butin, herbe qui repousse.
     - [Familiers](familiers.md) : ordres, limite, rangement, retour, rôles et leurs briques.
+    - [Têtes de créatures](tetes-de-creatures.md) : tête tirée du modèle, pose, port, collection.
     - [Montures](montures.md) : monter, conduire, descendre, prédiction, format en pack.
     - [Modèles articulés et animation](modeles-et-animation.md) : os, cubes, peaux, mélange des mouvements.
     - [Le joueur à l'écran](joueur-a-l-ecran.md) : vues F5, caméra qui évite les murs, bras, objets tenus.

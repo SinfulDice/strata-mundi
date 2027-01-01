@@ -148,6 +148,10 @@ impl Content {
         if let Some(weapon) = &stats.weapon {
             let args = [("value", number(weapon.damage))];
             parts.push(tr.text_with(language, "upgrade-stat-damage", &args));
+            if weapon.beheading > 0.0 {
+                let args = [("value", number(weapon.beheading))];
+                parts.push(tr.text_with(language, "upgrade-stat-beheading", &args));
+            }
         }
         if let Some(tool) = &stats.tool {
             let args = [("value", number(tool.speed))];

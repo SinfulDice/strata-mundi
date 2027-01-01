@@ -9,4 +9,6 @@ pub struct ProgressView {
     pub done: Vec<Identifier>,
     /// How many criteria are met, for advancements started but not made.
     pub met: Vec<(Identifier, u8)>,
+    /// The heads found, by name.
+    pub heads: Vec<Identifier>,
 }

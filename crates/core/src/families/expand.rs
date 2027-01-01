@@ -4,7 +4,7 @@
 use super::Generated;
 use super::defs::{BlockFamilyDef, BlockFormDef};
 use super::make::Making;
-use crate::content::{BlockDef, Dyes, Face, Placement, RenderKind};
+use crate::content::{BlockDef, Dyes, Face, Placement};
 use crate::id::Identifier;
 use crate::pack::{PackError, Sourced};
 use crate::texture::TextureRecipe;
@@ -79,7 +79,7 @@ impl<'a> Expansion<'a> {
         };
         let plain = value.solid
             && matches!(value.placement, Placement::Fixed | Placement::Axis)
-            && !matches!(value.render, RenderKind::Invisible | RenderKind::Cross)
+            && value.render.is_boxed()
             && value.fluid.is_none()
             && value.container.is_none()
             && value.station.is_none()

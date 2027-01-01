@@ -26,7 +26,7 @@ pub fn mesh_shapes(
     for pos in cells {
         let id = blocks.get(pos[0], pos[1], pos[2]);
         let block = table.get(id);
-        let drawn = !matches!(block.render, RenderKind::Invisible | RenderKind::Cross);
+        let drawn = block.render.is_boxed();
         if block.shape.is_full() || !drawn {
             continue;
         }

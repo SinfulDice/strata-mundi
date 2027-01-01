@@ -161,6 +161,7 @@ impl JournalModel<'_> {
             detail,
             icon: None,
             item: Some(recipe.result),
+            unknown: false,
             dim: !makeable,
             badges: Vec::new(),
         })

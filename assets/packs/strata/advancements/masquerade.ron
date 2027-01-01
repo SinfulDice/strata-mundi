@@ -1,0 +1,8 @@
+// Under another head: wears one in the slot of the helmet.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_head",
+    icon: "strata:zombie_head",
+    criteria: [Wear(Tag("strata:heads"))],
+    reward: Reward(experience: 10),
+)

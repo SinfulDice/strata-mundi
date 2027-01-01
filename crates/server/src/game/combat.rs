@@ -23,6 +23,8 @@ struct Weapon {
     damage: f32,
     speed: f32,
     wear: u16,
+    /// Percent added to the chance of a head.
+    beheading: f32,
 }
 
 impl Game {
@@ -160,6 +162,7 @@ impl Game {
         let total = self.dummy_struck(target, dealt, push);
         if landed {
             self.mob_struck(target, push);
+            self.aim_at_neck(target, weapon.beheading);
             self.offend(target, self.player);
             self.wear_held(weapon.wear);
         }
@@ -199,11 +202,13 @@ impl Game {
                 damage: weapon.damage,
                 speed: weapon.attack_speed,
                 wear: rules.weapon_wear,
+                beheading: weapon.beheading,
             },
             None => Weapon {
                 damage: rules.fist_damage,
                 speed: rules.fist_speed,
                 wear: if durable { rules.tool_wear } else { 0 },
+                beheading: 0.0,
             },
         }
     }

@@ -1,0 +1,3 @@
+BIG AX 4 WUN GUD BONK. IZ SLOW. IF IT DOEZ **LAST BONK**, MOAR [HEDZ](../../mechanics/heads.html).
+
+FIND FURST HED 2 LERN IT.

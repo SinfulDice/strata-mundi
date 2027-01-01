@@ -37,6 +37,7 @@ impl WorldsModel<'_> {
             title: world.name.clone(),
             detail,
             icon: self.shared.icons.get(index).copied().flatten(),
+            unknown: false,
             dim: world.status != WorldStatus::Ready,
             item: None,
             badges: badges(world),

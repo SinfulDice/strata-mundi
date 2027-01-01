@@ -1,0 +1,8 @@
+// Slow and heavy: fewer blows than a sword gives, but its last one may leave the head of
+// the creature (`heads.ron`).
+Item(
+    texture: "strata:executioner_axe",
+    tier: "strata:iron",
+    category: Some("strata:weapons"),
+    weapon: Some(Weapon(damage: 7.0, attack_speed: 0.8, beheading: 10)),
+)

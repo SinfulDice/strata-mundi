@@ -7,6 +7,7 @@ use crate::models::{ModelKind, ModelPlace, yaw_rotation};
 use crate::render::Renderer;
 use glam::{Affine3A, DVec3, Mat3A, Vec3, Vec3A};
 use strata_core::content::{Content, GripFamily, ItemId};
+use strata_core::heads::wear_head;
 use strata_core::light::PackedLight;
 use strata_core::rig::{AttachPoint, Rig};
 
@@ -71,11 +72,18 @@ impl Avatar {
             false => 0.0,
         };
         let origin = feet - DVec3::Y * f64::from(sunk);
+        let (mut bones, mut on_head) = (pose.to_vec(), Vec::new());
+        let head = (self.head.filter(|_| around.equipment))
+            .and_then(|item| around.content.head_model(item));
+        if let Some((head, model)) = head {
+            let larger = around.content.heads.rules.worn;
+            wear_head(head, (model, rig), &mut bones, larger, &mut on_head);
+        }
         let body = Drawn {
             rig: id,
             skin: frame.custom_skin.unwrap_or(rig.skin),
             over: self.layers(0, around),
-            pose,
+            pose: &bones,
             position: around.camera.relative(origin),
             yaw: self.facing,
             scale: 1.0,
@@ -84,6 +92,16 @@ impl Avatar {
         };
         if !frame.add(Layer::World, &body) {
             return Vec::new();
+        }
+        if let Some((id, model)) = head.and_then(|(head, model)| Some((head.rig?, model))) {
+            let head = Drawn {
+                rig: id,
+                skin: model.skin,
+                over: &[],
+                pose: &on_head,
+                ..body
+            };
+            frame.add(Layer::World, &head);
         }
         let turned = Affine3A::from_quat(yaw_rotation(self.facing));
         self.items(around.content, rig, pose, false)

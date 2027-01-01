@@ -1,6 +1,7 @@
 // Weapons.
 Tag(items: [
     "strata:diamond_sword",
+    "strata:executioner_axe",
     "strata:golden_sword",
     "strata:iron_sword",
     "strata:stone_sword",

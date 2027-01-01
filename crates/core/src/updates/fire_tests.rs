@@ -203,7 +203,7 @@ fn a_forest_fire_matches_its_reference() {
     let changes = forest_fire(1, "strata:terra");
     assert_eq!(
         (changes.len(), digest(&changes)),
-        (863, 13_575_873_476_296_072_105)
+        (863, 10_451_711_371_725_868_817)
     );
 }
 

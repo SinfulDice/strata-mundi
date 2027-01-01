@@ -1,0 +1,12 @@
+// Every creature has a head of its own, made from its model: nothing to write for a new
+// species. `head` in its `entities/` file says what differs.
+Heads(
+    // Chance for a grown, wild creature to leave it. Weapons add to it (`beheading`).
+    chance: 0.02,
+    // Blocks across or up once placed, and how much it outgrows the head it hides.
+    size: 0.5,
+    worn: 1.15,
+    hardness: 1,
+    sound: Some("strata:stone"),
+    category: Some("strata:heads"),
+)

@@ -21,6 +21,7 @@ fn the_ds_preset_is_light() {
     assert!(ds.item_distance < GraphicsSettings::for_preset(Preset::Ultra).item_distance);
     assert!((1..16).contains(&ds.sign_distance));
     assert_eq!(ds.sign_count, 16);
+    assert_eq!(ds.head_count, 64);
     assert_eq!(ds.animation_quality, AnimationQuality::Reduced);
     // What is seen is never asleep.
     for preset in Preset::ALL {

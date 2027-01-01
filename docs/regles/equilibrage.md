@@ -874,6 +874,18 @@ Une équipe variée garde donc un joueur immobile en vie deux nuits sur trois. L
 
 **Coût par tick** de 40 monstres de la même espèce qui chassent un joueur hors d'atteinte (`cargo bench -p strata-server --bench mobs -- mobs_40`) : vesse-de-loup 103 µs, zombie 111, chauve-souris 124, squelette 126, rôdeur 128, araignée 133 ; soit environ 3 µs par monstre. Mesure sur la machine cloud, à comparer entre elles seulement.
 
+### Têtes de créatures (v0.4, jalon 9, `heads.ron`, champ `head` des espèces)
+
+| Valeur | Réglage |
+|---|---|
+| Chance de base | 2 % : 50 créatures en moyenne pour une tête |
+| Hache de bourreau | +10 points si son coup tue : 12 %, soit 8 créatures |
+| Hache | fer, 9 dégâts (7 + 2), 0,8 coup par seconde |
+| Déguisement (casque réel) | monstres et loup 50 %, chat sauvage et lapin 40 %, perroquet 30 %, les autres 0 |
+| Boss et dieux | à fixer avec eux, plus rare |
+
+À surveiller : une ferme de 2,6 monstres par minute donne environ 3 têtes par heure, sans hache.
+
 ## Outils d'équilibrage (créés en v0.3, enrichis à chaque version)
 
 Résultats : [`rapport.md`](../equilibrage/rapport.md) et les CSV de `docs/equilibrage/` ; mode d'emploi : [`outils-equilibrage.md`](../explications/outils-equilibrage.md).

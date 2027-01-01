@@ -14,6 +14,9 @@ mod crowd;
 mod debug;
 mod detail;
 mod gear;
+mod heads;
+#[cfg(test)]
+mod heads_tests;
 mod keeping;
 mod leash;
 mod life;
@@ -95,6 +98,7 @@ impl Game {
             off_ground: 0,
             posture: Posture::Standing,
             struck: None,
+            beheading: 0.0,
             data: Default::default(),
             tether: None,
             rider: None,

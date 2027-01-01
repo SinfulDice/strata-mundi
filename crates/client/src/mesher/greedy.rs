@@ -196,7 +196,7 @@ fn face_key<const LIQUIDS: bool>(
     let shading = options.shading();
     let id = blocks.get(pos[0], pos[1], pos[2]);
     let block = table.get(id);
-    if matches!(block.render, RenderKind::Invisible | RenderKind::Cross) {
+    if !block.render.is_boxed() {
         return None;
     }
     if LIQUIDS && let Some(fluid) = block.fluid {

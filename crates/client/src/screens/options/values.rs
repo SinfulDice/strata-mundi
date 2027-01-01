@@ -3,8 +3,9 @@
 use super::super::menu::Shared;
 use crate::settings::{
     AUTO_THREADS, BIOME_BLEND, BRIGHTNESS, CAMERA_DISTANCE, CREATURE_ACTIVITY, CREATURE_DISTANCE,
-    CREATURE_LIMIT, ColorFilter, DEAD_ZONE, FOV, FontChoice, ITEM_DISTANCE, RENDER_DISTANCE,
-    RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings, VERTICAL_DISTANCE, VOLUME,
+    CREATURE_LIMIT, ColorFilter, DEAD_ZONE, FOV, FontChoice, HEAD_COUNT, ITEM_DISTANCE,
+    RENDER_DISTANCE, RENDER_SCALE, SENSITIVITY, SIGN_COUNT, SIGN_DISTANCE, Settings,
+    VERTICAL_DISTANCE, VOLUME,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,6 +35,7 @@ pub enum Setting {
     ItemDistance,
     SignDistance,
     SignCount,
+    HeadCount,
     HeldLight,
     Stars,
     Clouds,
@@ -189,6 +191,8 @@ pub fn value(setting: Setting, s: &Settings, shared: &Shared<'_>) -> (String, Op
         Setting::Stars => (on_off(shared, g.stars), None),
         Setting::Clouds => (shared.tr(&format!("clouds-{}", g.clouds.id())), None),
         Setting::Mipmaps => (on_off(shared, g.mipmaps), None),
+        Setting::HeadCount if g.head_count == 0 => (shared.tr("ui-off"), None),
+        Setting::HeadCount => (g.head_count.to_string(), gauge(g.head_count, HEAD_COUNT)),
         Setting::SignCount => (g.sign_count.to_string(), gauge(g.sign_count, SIGN_COUNT)),
         Setting::MaxTextureSize if g.max_texture_size == 0 => (shared.tr("option-unlimited"), None),
         Setting::MaxTextureSize => (g.max_texture_size.to_string(), None),

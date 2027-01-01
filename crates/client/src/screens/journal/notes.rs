@@ -65,6 +65,7 @@ impl JournalModel<'_> {
                 detail: self.tr("ui-journal-studied-detail"),
                 icon: None,
                 item: Some(item),
+                unknown: false,
                 dim: false,
                 badges: Vec::new(),
             })
@@ -98,6 +99,7 @@ impl JournalModel<'_> {
                 },
                 icon: None,
                 item: None,
+                unknown: false,
                 dim: false,
                 badges: Vec::new(),
             })

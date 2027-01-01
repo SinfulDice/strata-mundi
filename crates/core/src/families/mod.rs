@@ -101,13 +101,14 @@ pub(crate) struct GeneratedRecipe {
 }
 
 /// Reads the blocks, then the families that add theirs: those of the packs win, and a
-/// block a pack removes is not made either.
+/// block a pack removes is not made either. `base` was made beforehand.
 pub(crate) fn load_families(
     packs: &PackSet,
     dyes: &Dyes,
+    base: BTreeMap<Identifier, Sourced<BlockDef>>,
     errors: &mut Vec<PackError>,
 ) -> (BTreeMap<Identifier, Sourced<BlockDef>>, Generated) {
-    let mut layers = packs.layers::<BlockDef>("blocks", BTreeMap::new(), errors);
+    let mut layers = packs.layers::<BlockDef>("blocks", base, errors);
     let forms = packs.layered::<BlockFormDef>("block_forms", errors);
     let families = packs.layered::<BlockFamilyDef>("block_families", errors);
     let mut generated = Generated::default();

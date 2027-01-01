@@ -223,6 +223,8 @@ pub struct ListRow {
     pub icon: Option<Rect>,
     /// An item drawn in a slot instead of the image (recipes).
     pub item: Option<ItemId>,
+    /// A question mark in a slot: something still to find.
+    pub unknown: bool,
     /// Shown greyed (a world that cannot be opened).
     pub dim: bool,
     /// Small marks after the title (a hardcore world, commands used).

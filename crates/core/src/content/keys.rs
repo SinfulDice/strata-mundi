@@ -60,6 +60,7 @@ impl Content {
         let mut keys: Vec<String> = blocks
             .chain(tags)
             .chain(self.families.translation_keys())
+            .chain([crate::heads::NAME_KEY.to_owned()])
             .chain(items)
             .chain(tools)
             .chain(tiers)

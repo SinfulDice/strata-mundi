@@ -98,6 +98,7 @@ fn weapon_damage_adds_the_tier() {
         weapon: Some(WeaponDef {
             damage: 4.0,
             attack_speed: 1.6,
+            beheading: 0.0,
         }),
         ..fields(Some("strata:iron"))
     });

@@ -67,6 +67,7 @@ impl Session {
             Stage::Empty => return,
         };
         view.world.entities.use_content(&self.content);
+        view.world.forget_heads();
     }
 
     /// Meshing restarted with the current settings, for the world on screen.

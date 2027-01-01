@@ -2,14 +2,14 @@
 
 Fichier généré : ne pas le modifier à la main. Les tableaux complets sont dans les fichiers `.csv` de ce dossier ; le mode d'emploi est dans `docs/explications/outils-equilibrage.md`.
 
-Empreinte des packs : `a043861a5e586e35`. Si elle change, relancer `cargo run --release -p balance -- export`.
+Empreinte des packs : `0c5a8ec05995a49a`. Si elle change, relancer `cargo run --release -p balance -- export`.
 
 ## En bref
 
-- Palier `iron`, cible 1 h : équipement complet en **0,86 h**, dans la cible ; première pioche en **0,17 h**, **HORS CIBLE : trop court**.
-- Palier `diamond`, cible 5 h : équipement complet en **4,22 h**, dans la cible ; première pioche en **1,3 h**, **HORS CIBLE : trop court**.
+- Palier `iron`, cible 1 h : équipement complet en **0,92 h**, dans la cible ; première pioche en **0,17 h**, **HORS CIBLE : trop court**.
+- Palier `diamond`, cible 5 h : équipement complet en **4,28 h**, dans la cible ; première pioche en **1,36 h**, **HORS CIBLE : trop court**.
 - `equilibrage.md` ne dit pas si un palier est atteint à la première pioche ou à l'équipement complet. Cet outil retient l'**équipement complet** ; le verdict dépend de ce choix, que l'utilisateur peut trancher autrement.
-- **35 objets** n'ont aucune source en survie (liste en fin de rapport).
+- **56 objets** n'ont aucune source en survie (liste en fin de rapport).
 - Monstres, boss et sorts n'existent pas encore (v0.4, v0.6, v0.9) : ni tableau ni simulation. La cible « voie mécanique 1,5 fois plus longue que la magie » ne se mesure pas non plus avant ces versions.
 
 ## Du premier arbre au diamant
@@ -39,7 +39,7 @@ Les minerais viennent de **2592 colonnes** générées dans plusieurs mondes (`m
 | établi, pioche en bois | 0,2 | 0 | 0 | 0,2 | 0,3 |  | 0 |
 | outils en pierre, four | 0,5 | 0 | 0 | 0,3 | 0,8 |  | 0 |
 | première pioche (iron) | 0,1 | 2 | 1,8 | 0,2 | 4,1 | 3 `strata:iron_ore` | 0,52 |
-| tout l'équipement (iron) | 1 | 17,8 | 0,4 | 1,4 | 20,6 | 27 `strata:iron_ore` | 4,54 |
+| tout l'équipement (iron) | 1 | 19,5 | 0,4 | 1,5 | 22,3 | 29 `strata:iron_ore` | 4,96 |
 | première pioche (diamond) | 0 | 8,4 | 4,7 | 0,2 | 13,3 | 3 `strata:diamond_ore` | 0,97 |
 | tout l'équipement (diamond) | 0,6 | 84,1 | 1,2 | 1,6 | 87,5 | 30 `strata:diamond_ore` | 9,74 |
 
@@ -47,11 +47,11 @@ Les minerais viennent de **2592 colonnes** générées dans plusieurs mondes (`m
 
 | Cas | Pioche en fer | Équipé en fer | Pioche en diamant | Équipé en diamant |
 | --- | --- | --- | --- | --- |
-| Joueur moyen | 0,17 | 0,86 | 1,3 | 4,22 |
-| Seulement des tunnels | 0,23 | 1,41 | 2,18 | 8,34 |
-| Seulement des grottes | 0,15 | 0,63 | 0,98 | 2,86 |
-| Joueur efficace (1,5 s par seconde utile) | 0,13 | 0,64 | 0,98 | 3,16 |
-| Joueur flâneur (3 s par seconde utile) | 0,26 | 1,29 | 1,95 | 6,33 |
+| Joueur moyen | 0,17 | 0,92 | 1,36 | 4,28 |
+| Seulement des tunnels | 0,23 | 1,52 | 2,29 | 8,44 |
+| Seulement des grottes | 0,15 | 0,67 | 1,02 | 2,9 |
+| Joueur efficace (1,5 s par seconde utile) | 0,13 | 0,69 | 1,02 | 3,21 |
+| Joueur flâneur (3 s par seconde utile) | 0,26 | 1,38 | 2,04 | 6,41 |
 
 ## Combat
 
@@ -75,10 +75,10 @@ Coups chargés à fond, sans critique, contre un joueur de 20 points de vie port
 | épée `gold` | plates `gold` | 8 | 4,55 | 16,67 % | 7,14 % |
 | épée `gold` | plates `iron` | 9 | 5,2 | 18,75 % | 3,75 % |
 | épée `gold` | plates `diamond` | 12 | 7,15 | 25 % | 2,27 % |
-| épée `iron` | sans armure | 4 | 1,95 | 1,6 % | 0 % |
-| épée `iron` | plates `gold` | 7 | 3,9 | 2,8 % | 6,25 % |
-| épée `iron` | plates `iron` | 8 | 4,55 | 3,2 % | 3,33 % |
-| épée `iron` | plates `diamond` | 10 | 5,85 | 4 % | 1,89 % |
+| épée `iron` | sans armure | 3 | 2,5 | 1,2 % | 0 % |
+| épée `iron` | plates `gold` | 5 | 5 | 2 % | 8,93 % |
+| épée `iron` | plates `iron` | 5 | 5 | 2 % | 4,17 % |
+| épée `iron` | plates `diamond` | 7 | 7,5 | 2,8 % | 2,65 % |
 | épée `diamond` | sans armure | 3 | 1,3 | 0,19 % | 0 % |
 | épée `diamond` | plates `gold` | 6 | 3,25 | 0,38 % | 5,36 % |
 | épée `diamond` | plates `iron` | 7 | 3,9 | 0,45 % | 2,92 % |
@@ -125,19 +125,40 @@ Ni trouvés dans le monde, ni fabriqués, ni dans le camp de départ :
 
 - `strata:bedrock` (Socle)
 - `strata:brown_mushroom_block` (Bloc de champignon brun)
+- `strata:cave_prowler_head` (Tête de rôdeur des grottes)
+- `strata:chicken_head` (Tête de poule)
 - `strata:coal_ore` (Minerai de charbon)
+- `strata:cow_head` (Tête de vache)
 - `strata:deep_coal_ore` (Minerai de charbon profond)
 - `strata:deep_diamond_ore` (Minerai de diamant profond)
 - `strata:diamond_ore` (Minerai de diamant)
+- `strata:dog_head` (Tête de chien)
 - `strata:farmland` (Terre labourée)
+- `strata:ferret_head` (Tête de furet)
+- `strata:giant_bat_head` (Tête de chauve-souris géante)
+- `strata:giant_firefly_head` (Tête de luciole géante)
+- `strata:giant_tortoise_head` (Tête de tortue géante)
 - `strata:glowstone` (Pierre lumineuse)
 - `strata:grass_block` (Bloc d'herbe)
+- `strata:horse_head` (Tête de cheval)
 - `strata:ice` (Glace)
 - `strata:mycelium` (Mycélium)
+- `strata:parrot_head` (Tête de perroquet)
+- `strata:pig_head` (Tête de cochon)
 - `strata:podzol` (Podzol)
 - `strata:portal` (Portail d'essai)
+- `strata:puffball_head` (Tête de vesse-de-loup marcheuse)
+- `strata:rabbit_head` (Tête de lapin)
 - `strata:red_mushroom_block` (Bloc de champignon rouge)
+- `strata:sardine_head` (Tête de sardine)
+- `strata:sheep_head` (Tête de mouton)
+- `strata:skeleton_head` (Tête de squelette)
 - `strata:snowy_grass_block` (Bloc d'herbe enneigé)
+- `strata:spider_head` (Tête d'araignée)
+- `strata:trout_head` (Tête de truite)
+- `strata:wildcat_head` (Tête de chat sauvage)
+- `strata:wolf_head` (Tête de loup)
+- `strata:zombie_head` (Tête de zombie)
 - `strata:arrow` (Flèche)
 - `strata:beef` (Bœuf cru)
 - `strata:chicken` (Poulet cru)

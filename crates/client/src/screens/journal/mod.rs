@@ -1,8 +1,9 @@
 //! The journal: what the player has learnt. Sections: the recipe book, the items
-//! studied, the bestiary (filled from v0.4), the places known, the notes read; the last
-//! tab opens the statistics. Quests (v0.7) and spells (v0.9) get their tab with their
+//! studied, the bestiary (filled from v0.4), the heads found, the places known, the notes
+//! read; the last tab opens the statistics. Quests (v0.7) and spells (v0.9) get their tab with their
 //! version (D121).
 
+mod heads;
 mod messages;
 mod notes;
 mod recipes;
@@ -24,6 +25,8 @@ pub const VISIBLE_ROWS: usize = 5;
 pub const STUDIED_ROWS: usize = 6;
 /// Rows of the notes visible at once (matches `journal.ron`).
 pub const NOTE_ROWS: usize = 6;
+/// Rows of the heads visible at once (matches `journal.ron`).
+pub const HEAD_ROWS: usize = 6;
 const MAX_SEARCH: usize = 32;
 
 /// The tabs of the journal, before the statistics.
@@ -33,15 +36,17 @@ pub enum JournalSection {
     Recipes,
     Studied,
     Bestiary,
+    Heads,
     Places,
     Notes,
 }
 
 impl JournalSection {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Recipes,
         Self::Studied,
         Self::Bestiary,
+        Self::Heads,
         Self::Places,
         Self::Notes,
     ];
@@ -51,6 +56,7 @@ impl JournalSection {
             Self::Recipes => "ui-journal-recipes",
             Self::Studied => "ui-journal-studied",
             Self::Bestiary => "ui-journal-bestiary",
+            Self::Heads => "ui-journal-heads",
             Self::Places => "ui-journal-places",
             Self::Notes => "ui-journal-messages",
         }
@@ -61,6 +67,7 @@ impl JournalSection {
             Self::Recipes => "recipes_section",
             Self::Studied => "studied_section",
             Self::Bestiary => "bestiary_section",
+            Self::Heads => "heads_section",
             Self::Places => "places_section",
             Self::Notes => "notes_section",
         }
@@ -81,6 +88,7 @@ pub struct JournalState {
     studied: notes::StudiedCache,
     pub studied_scroll: usize,
     pub studied_selected: Option<ItemId>,
+    pub heads_scroll: usize,
     pub notes_scroll: usize,
     pub note_selected: Option<Identifier>,
 }
@@ -90,6 +98,13 @@ impl JournalState {
     pub fn for_grid() -> Self {
         Self {
             for_grid: true,
+            ..Self::default()
+        }
+    }
+
+    pub fn at(section: JournalSection) -> Self {
+        Self {
+            section,
             ..Self::default()
         }
     }
@@ -111,6 +126,8 @@ pub struct JournalParts<'a> {
     pub inventory: Option<&'a mut ClientInventory>,
     pub crafting: Option<&'a ClientCrafting>,
     pub knowledge: &'a ItemKnowledge,
+    /// The heads found.
+    pub heads: &'a [Identifier],
     pub places: Vec<Place>,
     pub notes: &'a [Identifier],
 }
@@ -120,6 +137,7 @@ pub struct JournalModel<'a> {
     inventory: Option<&'a mut ClientInventory>,
     crafting: Option<&'a ClientCrafting>,
     knowledge: &'a ItemKnowledge,
+    heads: &'a [Identifier],
     places: Vec<Place>,
     notes: &'a [Identifier],
     content: &'a Content,
@@ -140,6 +158,7 @@ impl<'a> JournalModel<'a> {
             inventory: parts.inventory,
             crafting: parts.crafting,
             knowledge: parts.knowledge,
+            heads: parts.heads,
             places: parts.places,
             notes: parts.notes,
             content,
@@ -149,7 +168,7 @@ impl<'a> JournalModel<'a> {
         match model.state.section {
             JournalSection::Recipes => model.refresh_recipes(),
             JournalSection::Studied => model.refresh_studied(),
-            JournalSection::Bestiary | JournalSection::Places | JournalSection::Notes => {}
+            _ => {}
         }
         model
     }
@@ -232,6 +251,7 @@ impl ScreenModel for JournalModel<'_> {
     fn rows(&self, id: &str) -> Vec<ListRow> {
         match id {
             "studied" => self.studied_rows(),
+            "heads" => self.head_rows(),
             "places" => self.place_rows(),
             "notes" => self.note_rows(),
             _ => (self.state.list.entries.iter())
@@ -262,6 +282,7 @@ impl ScreenModel for JournalModel<'_> {
             )),
             "detail" => Some(self.recipe_detail()),
             "studied_detail" => Some(self.studied_detail()),
+            "heads_note" => Some(self.heads_note()),
             "places_note" => Some(self.places_note()),
             "note_text" => Some(self.note_text()),
             _ => None,
@@ -275,19 +296,18 @@ impl ScreenModel for JournalModel<'_> {
                 self.content.recipes.get(recipe)?.result
             }
             "studied" => self.studied_at(index)?,
+            "heads" => self.head_at(index)?,
             _ => self.items(id).get(index).copied().flatten()?,
         };
         Some(self.tooltip_of(item))
     }
 
     fn scroll(&mut self, id: &str, rows: i32) {
-        if id == "studied" {
-            self.scroll_studied(rows);
-            return;
-        }
-        if id == "notes" {
-            self.scroll_notes(rows);
-            return;
+        match id {
+            "studied" => return self.scroll_studied(rows),
+            "heads" => return self.scroll_heads(rows),
+            "notes" => return self.scroll_notes(rows),
+            _ => {}
         }
         let max = self.state.list.entries.len().saturating_sub(VISIBLE_ROWS) as i32;
         self.state.scroll = (self.state.scroll as i32 + rows).clamp(0, max) as usize;

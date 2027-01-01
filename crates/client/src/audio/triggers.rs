@@ -119,7 +119,7 @@ fn density(block: &Block) -> f32 {
         RenderKind::Opaque if block.solid => 1.0,
         RenderKind::Opaque | RenderKind::Translucent => 0.6,
         RenderKind::Cutout => 0.2,
-        RenderKind::Cross | RenderKind::Invisible => 0.0,
+        RenderKind::Cross | RenderKind::Model | RenderKind::Invisible => 0.0,
     }
 }
 

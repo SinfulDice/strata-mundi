@@ -42,6 +42,7 @@ impl Game {
             self.follow_recipes();
         }
         self.inventory_progress();
+        self.count_heads();
         self.send_progress();
     }
 
@@ -65,6 +66,7 @@ impl Game {
         self.relearn_rewards();
         self.follow_recipes();
         self.catch_up_with_statistics();
+        self.count_heads();
         self.send_progress();
     }
 
@@ -110,6 +112,7 @@ impl Game {
 
     /// The inventory changed: what is held and worn now.
     pub(super) fn inventory_progress(&mut self) {
+        self.collect_heads();
         if self.listens(Trigger::Obtain) {
             let held = self.held_items();
             self.progress(Event::Holding(&held));
@@ -204,6 +207,7 @@ impl Game {
                 })
                 .flatten()
                 .collect(),
+            heads: self.progress.heads.iter().cloned().collect(),
         };
         self.messages.push(ServerMessage::Progress(Box::new(view)));
     }

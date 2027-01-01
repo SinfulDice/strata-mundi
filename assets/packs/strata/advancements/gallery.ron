@@ -1,0 +1,8 @@
+// A fine gallery: ten species. The list is in the journal.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:first_head",
+    icon: "strata:sheep_head",
+    criteria: [Heads(10)],
+    reward: Reward(experience: 30),
+)

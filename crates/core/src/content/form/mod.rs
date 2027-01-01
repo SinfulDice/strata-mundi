@@ -4,6 +4,7 @@
 //! is worked out when it is placed, used, and each time a neighbour changes, never while
 //! drawing.
 
+mod head;
 mod insert;
 mod joinery;
 mod painting;
@@ -12,6 +13,7 @@ mod slab;
 mod stairs;
 mod wall;
 
+pub use head::HeadState;
 pub(crate) use insert::painting_textures;
 pub(super) use insert::{form_look, insert_form};
 pub use joinery::{DoorState, GateState, TrapdoorState};
@@ -53,6 +55,8 @@ pub enum FormKind {
     Table,
     Shelf,
     Pot,
+    /// The head of a creature.
+    Head,
     /// So many cells across and up.
     Painting(u8, u8),
 }
@@ -95,6 +99,7 @@ impl FormKind {
             Self::Fence | Self::Table => LINKS,
             Self::Ladder | Self::Chair | Self::Shelf => SIDES,
             Self::Chain => 3,
+            Self::Head => HeadState::COUNT,
             Self::Carpet | Self::Pot => 1,
             Self::Painting(across, up) => across * up * SIDES,
         }
@@ -118,6 +123,7 @@ impl FormKind {
             Self::Chain => Shape::Model(Model::Chain(chain_axis(state))),
             Self::Carpet => Shape::Model(Model::Carpet),
             Self::Pot => Shape::Model(Model::Pot),
+            Self::Head => HeadState::from_code(state).shape(),
             // As thin as a ladder.
             Self::Painting(..) => Shape::Model(Model::Ladder(side_of(state))),
         }
@@ -134,6 +140,7 @@ impl FormKind {
             (Self::Trapdoor, _) => TrapdoorState::from_code(state).suffix(),
             (Self::Gate, _) => GateState::from_code(state).suffix(),
             (Self::Sign | Self::Banner, _) => SignState::from_code(state).suffix(),
+            (Self::Head, _) => HeadState::from_code(state).suffix(),
             (Self::Fence | Self::Table, _) => {
                 let letters = ['n', 's', 'e', 'w'].into_iter().enumerate();
                 let linked = letters.filter(|(side, _)| state & (1 << side) != 0);
@@ -217,6 +224,10 @@ impl Form {
         self.decoded(FormKind::Banner, SignState::from_code)
     }
 
+    pub fn head(self) -> Option<HeadState> {
+        self.decoded(FormKind::Head, HeadState::from_code)
+    }
+
     pub fn painting(self) -> Option<PaintingPart> {
         match self.kind {
             FormKind::Painting(across, up) => {
@@ -247,6 +258,7 @@ impl Form {
             FormKind::Door => (!self.door()?.upper).then_some(Face::Down)?,
             FormKind::Carpet => Face::Down,
             FormKind::Sign | FormKind::Banner => SignState::from_code(self.state).support(),
+            FormKind::Head => HeadState::from_code(self.state).support(),
             FormKind::Ladder | FormKind::Shelf => self.back()?,
             _ => return None,
         };

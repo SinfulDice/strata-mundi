@@ -59,6 +59,8 @@ pub struct Content {
     pub spawning: crate::spawning::Spawning,
     /// The creatures one raises (`livestock/`), and the blocks that come back (`regrowth/`).
     pub livestock: crate::livestock::Herds,
+    /// The head of every species.
+    pub heads: crate::heads::Heads,
     /// What every tamed creature that goes along follows (`companions.ron`).
     pub companions: crate::companion::CompanionRules,
     /// By item.

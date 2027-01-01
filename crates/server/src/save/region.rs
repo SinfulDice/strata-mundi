@@ -301,6 +301,29 @@ mod tests {
     }
 
     #[test]
+    fn a_head_comes_back_turned_as_it_was() {
+        let dir = temp("heads");
+        let packs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/packs");
+        let packs = strata_core::pack::PackSet::discover(&packs, &mut Vec::new());
+        let content = strata_core::content::Content::load(&packs, &Default::default()).0;
+        let names = Arc::new(BlockNames::new(&content.blocks));
+        let pos = ColumnPos { x: 0, z: 0 };
+        let mut column = Column::empty(pos);
+        let wolf = "strata:wolf_head".parse().unwrap();
+        let first = content.blocks.key(&wolf).unwrap();
+        let form = content.blocks.get(first).unwrap().form.unwrap();
+        for state in 0..form.kind.states() {
+            column.set(3, 60 + i32::from(state), 4, form.with(state));
+        }
+        let mut store = RegionStore::on_disk(dir.clone(), Arc::clone(&names));
+        store.store(&column);
+        store.flush().unwrap();
+        let mut reopened = RegionStore::on_disk(dir.clone(), names);
+        assert_eq!(reopened.load(pos), Some(column));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn identifiers_survive_pack_changes() {
         let dir = temp("packs");
         let pos = ColumnPos { x: 1, z: 2 };

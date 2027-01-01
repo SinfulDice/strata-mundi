@@ -35,6 +35,10 @@ pub enum Model {
     /// A plank and its brackets against a side.
     Shelf(Face),
     Pot,
+    /// A head in the middle of the floor.
+    Head,
+    /// A head held by a side.
+    WallHead(Face),
 }
 
 const LINKS: u8 = 16;
@@ -52,6 +56,8 @@ const SHELVES: usize = TABLES + LINKS as usize;
 const POT: usize = SHELVES + 4;
 const BANNER_POSTS: usize = POT + 1;
 const BANNER_BOARDS: usize = BANNER_POSTS + 4;
+const HEAD: usize = BANNER_BOARDS + 4;
+const WALL_HEADS: usize = HEAD + 1;
 
 impl Model {
     /// Every model, each at its `index`.
@@ -73,6 +79,8 @@ impl Model {
             .chain([Self::Pot])
             .chain(FRONTS.map(Self::BannerPost))
             .chain(FRONTS.map(Self::BannerBoard))
+            .chain([Self::Head])
+            .chain(FRONTS.map(Self::WallHead))
     }
 
     pub(super) fn index(self) -> usize {
@@ -91,6 +99,8 @@ impl Model {
             Self::Pot => POT,
             Self::BannerPost(side) => BANNER_POSTS + front(side),
             Self::BannerBoard(side) => BANNER_BOARDS + front(side),
+            Self::Head => HEAD,
+            Self::WallHead(side) => WALL_HEADS + front(side),
         }
     }
 
@@ -129,6 +139,8 @@ impl Model {
                 ],
             ),
             Self::Pot => vec![cuboid([5, 0, 5], [11, 6, 11])],
+            Self::Head => vec![cuboid([4, 0, 4], [12, 8, 12])],
+            Self::WallHead(side) => turned(side, &[([4, 4, 0], [12, 12, 8])]),
         }
     }
 }

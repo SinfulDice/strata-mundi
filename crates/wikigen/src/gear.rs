@@ -39,6 +39,10 @@ pub fn facts(ctx: &Ctx<'_>, item: &Item) -> Vec<(String, String)> {
             ctx.tr("wiki-fact-attack-speed"),
             number(weapon.attack_speed),
         ));
+        if weapon.beheading > 0.0 {
+            let points = format!("+{}", number(weapon.beheading));
+            rows.push((ctx.tr("wiki-fact-beheading"), points));
+        }
     }
     if let Some(armor) = &item.gear.armor {
         let weight = ctx.tr(&armor.weight.translation_key("armor-weight"));

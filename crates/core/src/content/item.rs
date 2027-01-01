@@ -213,7 +213,7 @@ pub(super) fn load_items(
                 paint: block.paint,
                 action: None,
                 durability: None,
-                equip: None,
+                equip: block.equip,
                 tool: None,
                 remainder: None,
                 kit: None,

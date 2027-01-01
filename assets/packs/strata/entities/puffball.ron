@@ -5,6 +5,8 @@ Entity(
     mind: "strata:puffball",
     loot: Some("strata:puffball"),
     size: (0.7, 0.75),
+    // All round: its vent alone would say little.
+    head: Some((bone: Some("body"), disguise: 0.5)),
     signs: {
         Murmur: (sound: Some("strata:puffball_sigh"), particle: Some("strata:spore"), count: 2),
         Swell: (sound: Some("strata:puffball_swell"), particle: Some("strata:spore"), count: 6),

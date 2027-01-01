@@ -15,7 +15,8 @@ use crate::creatures::{AnimationQuality, Outfit, Posing, Puppet, Worn};
 use crate::entities::shortest_turn;
 use crate::models::ModelPose;
 use glam::DVec3;
-use strata_core::content::{Content, ItemId, RigId};
+use strata_core::content::{Content, EquipSlot, ItemId, RigId, SeenItem};
+use strata_core::heads::Head;
 use strata_core::rig::Rig;
 use strata_protocol::{EntityAction, NetEntity, PlayerView, Posture, SeenWorn, Task};
 
@@ -51,6 +52,8 @@ pub struct Avatar {
     /// What the body, then the arms wear, and what it was made from.
     outfits: [Outfit; 2],
     worn: SeenWorn,
+    /// The head of a creature on theirs.
+    head: Option<ItemId>,
     /// Other packs came since.
     outdated: bool,
     /// The body's yaw.
@@ -70,6 +73,7 @@ impl Default for Avatar {
             hands: Puppet::new(NetEntity(0)),
             outfits: Default::default(),
             worn: Default::default(),
+            head: None,
             outdated: false,
             facing: 0.0,
             feet: None,
@@ -85,6 +89,15 @@ impl Default for Avatar {
 fn rig_of<'a>(content: &'a Content, name: &str) -> Option<(RigId, &'a Rig)> {
     let id = content.rigs.key(&name.parse().ok()?)?;
     Some((id, content.rigs.get(id)?))
+}
+
+/// The head of a creature among the pieces worn, and its model.
+fn head_of<'a>(
+    worn: &[(EquipSlot, SeenItem)],
+    content: &'a Content,
+) -> Option<(&'a Head, &'a Rig)> {
+    let (_, piece) = worn.iter().find(|(slot, _)| *slot == EquipSlot::Head)?;
+    content.head_model(piece.item)
 }
 
 /// The body's model, if the packs have it.
@@ -170,6 +183,7 @@ impl Avatar {
         }
         (self.worn, self.outdated) = (worn, false);
         let pieces = PlayerView { worn, ..*view }.worn_pieces();
+        self.head = head_of(&pieces, content).map(|(head, _)| head.item);
         for (outfit, name) in self.outfits.iter_mut().zip([BODY_RIG, HANDS_RIG]) {
             if let Some((rig, _)) = rig_of(content, name) {
                 let layers = content.worn_looks.over(&pieces, rig);

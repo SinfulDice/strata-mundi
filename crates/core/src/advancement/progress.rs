@@ -38,6 +38,11 @@ pub enum Event<'a> {
     Level(u32),
     Struck(EntityTypeId),
     Defeated(EntityTypeId),
+    /// Of how many species a head was found, and how many there are.
+    Heads {
+        found: usize,
+        all: usize,
+    },
     Statistics(&'a Statistics),
 }
 
@@ -65,6 +70,7 @@ impl Event<'_> {
             Self::Level(_) => Trigger::Level,
             Self::Struck(_) => Trigger::Strike,
             Self::Defeated(_) => Trigger::Defeat,
+            Self::Heads { .. } => Trigger::Heads,
             Self::Statistics(_) => Trigger::Statistic,
         }
     }
@@ -78,6 +84,8 @@ pub struct ProgressState {
     met: BTreeMap<AdvancementId, BTreeSet<u8>>,
     /// Biomes visited (`Criterion::Biomes`).
     pub biomes: BTreeSet<Identifier>,
+    /// The heads ever held, by name.
+    pub heads: BTreeSet<Identifier>,
     /// Made with packs now gone: saved again as they were.
     gone: Vec<Identifier>,
     /// Criteria looked at since the start (cost tests).
@@ -97,6 +105,8 @@ pub struct SavedProgress {
     pub met: BTreeMap<Identifier, Vec<u8>>,
     #[serde(default)]
     pub biomes: Vec<Identifier>,
+    #[serde(default)]
+    pub heads: Vec<Identifier>,
 }
 
 impl ProgressState {
@@ -113,6 +123,7 @@ impl ProgressState {
     pub fn from_saved(saved: SavedProgress, advancements: &Advancements) -> Self {
         let mut state = Self {
             biomes: saved.biomes.into_iter().collect(),
+            heads: saved.heads.into_iter().collect(),
             ..Self::default()
         };
         for id in saved.done {
@@ -153,6 +164,7 @@ impl ProgressState {
                 })
                 .collect(),
             biomes: self.biomes.iter().cloned().collect(),
+            heads: self.heads.iter().cloned().collect(),
         }
     }
 }
@@ -256,6 +268,8 @@ fn matches(criterion: &Criterion, event: &Event<'_>, biomes: &BTreeSet<Identifie
         (Criterion::Biome(want), Event::Biome(id))
         | (Criterion::Dimension(want), Event::Dimension(id)) => want == id,
         (Criterion::Biomes(count), Event::Biome(_)) => biomes.len() >= *count as usize,
+        (Criterion::Heads(count), Event::Heads { found, .. }) => found >= *count as usize,
+        (Criterion::AllHeads, Event::Heads { found, all }) => all > 0 && found >= all,
         (Criterion::Below(y), Event::Height(at)) => at <= *y,
         (Criterion::Above(y), Event::Height(at)) => at >= *y,
         (Criterion::Sleep(want), Event::Slept(place)) => {

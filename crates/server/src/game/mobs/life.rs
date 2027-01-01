@@ -132,7 +132,8 @@ impl Game {
         };
         let (kind, struck) = (mob.kind, mob.struck);
         let middle = body.position + DVec3::Y * (body.stature.height / 2.0);
-        let remains = self.remains_of(entity);
+        let mut remains = self.remains_of(entity);
+        remains.extend(self.severed_head(entity));
         self.mob_acted(entity, EntityAction::Die);
         self.remove_mob(entity);
         self.spill(remains, middle);
@@ -176,6 +177,7 @@ impl Game {
             return;
         };
         mob.struck = Some(tick);
+        mob.beheading = 0.0;
         if push != DVec3::ZERO {
             body.velocity += push / TICK;
             body.on_ground = false;

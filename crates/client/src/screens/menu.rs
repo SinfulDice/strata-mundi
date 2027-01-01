@@ -357,6 +357,7 @@ pub fn model<'a>(menu: &'a mut Menu, shared: Shared<'a>) -> Box<dyn ScreenModel 
                 inventory: shared.inventory,
                 crafting: shared.crafting,
                 knowledge: shared.knowledge.unwrap_or(&ALL_KNOWN),
+                heads: shared.progress.map_or(&[], |(seen, _)| &seen.heads),
                 places: Place::all(shared.places.landmarks, shared.places.from),
                 notes: shared.places.notes,
             },

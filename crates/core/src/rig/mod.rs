@@ -8,6 +8,7 @@ mod build;
 mod def;
 mod draw;
 mod motion;
+mod part;
 mod pose;
 mod quads;
 mod reach;

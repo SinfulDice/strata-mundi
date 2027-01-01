@@ -13,12 +13,15 @@ fn row_of<'a>(ctx: &Ctx<'a>, id: &Identifier) -> Option<&'a FamilyMember> {
 }
 
 pub fn has_page(ctx: &Ctx<'_>, id: &Identifier) -> bool {
-    row_of(ctx, id).is_none()
+    row_of(ctx, id).is_none() && !crate::heads::is_head(ctx, id)
 }
 
-/// Where `id` is told about: its page, or its row on its material's.
+/// Where `id` is told about: its page, or its row on its material's or on the heads'.
 pub fn place(ctx: &Ctx<'_>, id: &Identifier) -> String {
     let page = |id: &Identifier| format!("blocks/{}.html", id_path(id));
+    if crate::heads::is_head(ctx, id) {
+        return crate::heads::place(id);
+    }
     match row_of(ctx, id) {
         Some(member) => format!("{}#{}", page(&member.material), id.name()),
         None => page(id),

@@ -26,6 +26,8 @@ pub enum RenderKind {
     /// Two crossed diagonal planes with cutout texture, seen from both sides (plants).
     /// Hides nothing and is never hidden; its texture is the north face's.
     Cross,
+    /// Left out of the mesh, drawn apart as an articulated model (the heads of creatures).
+    Model,
 }
 
 /// Faces of a cube. North is -Z, east is +X.
@@ -42,6 +44,11 @@ pub enum Face {
 impl RenderKind {
     pub fn is_visible(self) -> bool {
         self != Self::Invisible
+    }
+
+    /// Whether the cubes and shapes of the mesh draw it.
+    pub fn is_boxed(self) -> bool {
+        !matches!(self, Self::Invisible | Self::Cross | Self::Model)
     }
 }
 
@@ -162,6 +169,9 @@ pub struct BlockDef {
     /// Stack size of the block's item.
     #[serde(default = "default_stack")]
     pub max_stack: u16,
+    /// Equipment slot its item may be worn in.
+    #[serde(default)]
+    pub equip: Option<super::EquipSlot>,
     /// Hide the face between two identical non-opaque blocks (water, glass); leaves keep it.
     #[serde(default = "yes")]
     pub cull_same: bool,
@@ -281,6 +291,7 @@ pub struct Block {
     pub category: Option<Identifier>,
     pub has_item: bool,
     pub max_stack: u16,
+    pub equip: Option<super::EquipSlot>,
     pub cull_same: bool,
     pub orientation: Option<Orientation>,
     pub attachment: Option<Attachment>,
@@ -332,6 +343,7 @@ impl Block {
             category: None,
             has_item: false,
             max_stack: 64,
+            equip: None,
             cull_same: true,
             orientation: None,
             attachment: None,

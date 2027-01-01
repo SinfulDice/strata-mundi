@@ -14,6 +14,7 @@ use strata_protocol::{MAX_VIEW_DISTANCE, MIN_VIEW_DISTANCE};
 
 mod biomes;
 mod displays;
+mod heads;
 
 use biomes::TintCache;
 mod light;
@@ -49,6 +50,7 @@ pub struct ClientWorld {
     biome_fog: Vec<glam::Vec3>,
     tints: TintCache,
     displays: displays::Displays,
+    heads: heads::HeadPlaces,
     /// Counts the changes of blocks, to know when a cached look is stale.
     revision: u64,
 }
@@ -65,6 +67,7 @@ impl ClientWorld {
         self.biomes.insert(pos, Arc::new(biomes));
         self.forget_tints_around(pos);
         self.displays.forget(pos);
+        self.heads.forget(pos);
         self.light.remove(&pos);
         self.refresh_top(pos);
     }
@@ -75,6 +78,7 @@ impl ClientWorld {
         self.biomes.remove(&pos);
         self.tints.forget(pos);
         self.displays.forget(pos);
+        self.heads.forget(pos);
         self.light.remove(&pos);
         self.tops.remove(&pos);
     }
@@ -196,6 +200,7 @@ impl ClientWorld {
             .or_insert_with(|| Arc::new(Column::empty(pos)));
         Arc::make_mut(column).set(local(x), y, local(z), block);
         self.revision += 1;
+        self.heads.forget(pos);
         self.refresh_top(pos);
     }
 

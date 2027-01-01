@@ -116,6 +116,10 @@ pub enum Criterion {
     Strike(Option<EntityTypeId>),
     /// A creature defeated (any, or this type; from v0.4).
     Defeat(Option<EntityTypeId>),
+    /// Heads of so many species found.
+    Heads(u32),
+    /// Those of every species of the packs.
+    AllHeads,
     /// A statistic (per block or item with `kind`) at this value or more.
     Statistic {
         stat: Identifier,
@@ -148,6 +152,7 @@ pub enum Trigger {
     Level,
     Strike,
     Defeat,
+    Heads,
     Statistic,
 }
 
@@ -175,6 +180,7 @@ impl Criterion {
             Self::Level(_) => Trigger::Level,
             Self::Strike(_) => Trigger::Strike,
             Self::Defeat(_) => Trigger::Defeat,
+            Self::Heads(_) | Self::AllHeads => Trigger::Heads,
             Self::Statistic { .. } => Trigger::Statistic,
         }
     }

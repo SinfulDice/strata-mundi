@@ -38,6 +38,8 @@ pub struct Mob {
     pub posture: Posture,
     /// Tick of the player's last blow.
     pub struck: Option<u64>,
+    /// What the weapon of that blow adds to the chance of its head, 0 to 1.
+    pub beheading: f64,
     /// Kept with it in the save, whoever reads it: its owner, its name…
     pub data: SavedData,
     pub rearing: Rearing,

@@ -34,6 +34,14 @@ pub fn shown(content: &Content, args: &Args) -> (Option<ShownMenu>, PlayerInvent
             let laid = args.lay.iter().filter_map(|piece| stack(content, piece));
             ShownMenu::Mount(laid.collect())
         }
+        SlotsMenu::Heads => {
+            let found = args.lay.iter();
+            ShownMenu::Heads(
+                found
+                    .filter_map(|piece| find(content, &piece.item))
+                    .collect(),
+            )
+        }
         SlotsMenu::Loom => {
             let laid = args.lay.iter().filter_map(|piece| stack(content, piece));
             ShownMenu::Loom(laid.collect())

@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use strata_core::companion::Order;
 use strata_core::companion_gear::{CreatureStat, Deed, GearBonus};
-use strata_core::content::{BlockId, Content, EntityType, EntityTypeId, StationDef};
+use strata_core::content::{BlockId, Content, EntityType, EntityTypeId, ItemId, StationDef};
 use strata_core::coords::BlockPos;
 use strata_core::crafting::loom_result;
 use strata_core::inventory::{Container, CraftGrid, ItemStack, PlayerInventory};
@@ -42,6 +42,8 @@ pub enum ShownMenu {
     },
     /// What a mount wears and carries.
     Mount(Vec<ItemStack>),
+    /// The collection of heads, those found.
+    Heads(Vec<ItemId>),
 }
 
 pub struct MenuShot {
@@ -84,6 +86,15 @@ impl MenuShot {
                 screens.show_slots(false, content);
                 if let Some(game) = &mut game {
                     game.container = harnessed(stacks, content);
+                }
+            }
+            ShownMenu::Heads(found) => {
+                screens.show_collection();
+                if let Some(game) = &mut game {
+                    let names = found
+                        .iter()
+                        .filter_map(|item| content.items.identifier(*item));
+                    game.progress.heads = names.cloned().collect();
                 }
             }
             ShownMenu::Loom(cells) => {

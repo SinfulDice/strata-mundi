@@ -40,6 +40,9 @@ fn everything_worn_in_the_pack_shows_on_the_player_but_rings() {
         let Some(slot) = item.equip.filter(|slot| *slot != EquipSlot::Ring) else {
             continue;
         };
+        if content.head_model(id).is_some() {
+            continue;
+        }
         let worn = [(slot, id.into())];
         let shows = |over| content.worn_looks.over(&worn, over).count();
         assert!(shows(body) > 0, "{name} has no look: add it to worn_looks/");

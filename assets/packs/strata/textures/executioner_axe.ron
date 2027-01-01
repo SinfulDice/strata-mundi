@@ -1,0 +1,30 @@
+// Two great curved blades on a dark shaft.
+Sprite(
+    colors: {
+        'O': ("iron", 0),
+        'h': ("iron", 1),
+        'H': ("iron", 2),
+        'W': ("iron", 3),
+        's': ("stick", 0),
+        't': ("stick", 1),
+        'T': ("stick", 2),
+    },
+    rows: [
+        "......OOOO......",
+        "....OOWWHO......",
+        "...OWWHHhO......",
+        "..OWHHhhO.sO....",
+        "..OWHhOOOstTOO..",
+        ".OWHhOhHstThHHO.",
+        ".OWHhOHstThOHHO.",
+        ".OHhhOstThHOhHO.",
+        ".OOOOOtThOOOhHO.",
+        ".....sTOOOhhHHO.",
+        "....stT.OhHHHO..",
+        "...stT..OhHHO...",
+        "..stT...OOOO....",
+        ".stT............",
+        ".sT.............",
+        "................",
+    ],
+)

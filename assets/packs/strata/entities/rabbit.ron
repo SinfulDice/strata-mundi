@@ -11,6 +11,7 @@ Entity(
         Love: (particle: Some("strata:heart"), count: 2),
         Born: (particle: Some("strata:heart"), count: 8),
     },
+    head: Some((disguise: 0.4)),
     mob: Some(Mob(
         health: 3,
         eyes: 0.4,

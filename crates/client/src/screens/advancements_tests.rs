@@ -79,6 +79,7 @@ fn view(done: &[&str]) -> ProgressView {
         recording: true,
         done: done.iter().map(|d| id(d)).collect(),
         met: Vec::new(),
+        heads: Vec::new(),
     }
 }
 

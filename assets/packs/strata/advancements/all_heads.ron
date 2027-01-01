@@ -1,0 +1,8 @@
+// The whole menagerie: the head of every species, those packs add included.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:gallery",
+    icon: "strata:horse_head",
+    criteria: [AllHeads],
+    reward: Reward(experience: 100),
+)

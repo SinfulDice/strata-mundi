@@ -286,6 +286,7 @@ strata:diamond_smoker;Fumoir en diamant;1;fabrication;;strata:diamond_smoker;4 s
 strata:diamond_smoker;Fumoir en diamant;1;trousse d'amélioration;;strata:diamond_furnace_kit;1 strata:gold_smoker + 1 strata:diamond_furnace_kit;oui;23,43;52;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 7,07 strata:jungle_log + 3 strata:sand
 strata:diamond_storage_kit;Kit de rangement en diamant;1;fabrication;;strata:diamond_storage_kit;3 strata:glass + 3 strata:diamond;oui;3,75;30;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:diamond_sword;Épée en diamant;1;fabrication;;strata:diamond_sword;2 strata:diamond + 1 strata:stick;oui;2,75;0;2 strata:diamond + 0,12 strata:jungle_log
+strata:executioner_axe;Hache de bourreau;1;fabrication;;strata:executioner_axe;5 strata:iron_ingot + 2 strata:stick;oui;6,08;10;4 strata:iron_ore + 1,42 strata:jungle_log
 strata:feed_upgrade;Amélioration de nourrissage;1;fabrication;;strata:feed_upgrade;4 strata:leather + 4 strata:iron_ingot + 1 strata:brown_mushroom;oui;16,07;8;1 strata:brown_mushroom + 4 strata:dirt + 3,2 strata:iron_ore + 0,93 strata:jungle_log + 16 strata:plant_fiber
 strata:ferrous_rock;Roche ferrugineuse;1;fabrication;;strata:ferrous_rock_from_ferrous_rock_slab;2 strata:ferrous_rock_slab;non;2,67;0;1 strata:ferrous_rock
 strata:ferrous_rock_bricks;Briques de roche ferrugineuse;1;fabrication;;strata:ferrous_rock_bricks_from_ferrous_rock_bricks_slab;2 strata:ferrous_rock_bricks_slab;non;3,67;0;1 strata:ferrous_rock

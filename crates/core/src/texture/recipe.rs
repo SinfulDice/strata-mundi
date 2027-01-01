@@ -57,6 +57,9 @@ pub enum TextureRecipe {
         size: (u8, u8),
         cell: (u8, u8),
     },
+    /// Pixels drawn by the engine (the heads of creatures, from their models).
+    #[serde(skip)]
+    Drawn(RgbaImage),
     /// Images played in a loop, `frame_time` ticks (1/20 s) each.
     Animated {
         frames: Frames,
@@ -184,6 +187,7 @@ impl TextureRecipe {
             )),
             Self::Painting { art, size, cell } => Ok(art::paint(art, *size, *cell)),
             Self::Sprite { colors, rows } => sprite::draw(colors, rows, painter),
+            Self::Drawn(image) => Ok(image.clone()),
             _ => Err("recolors and multi-image textures are resolved by `generate`".into()),
         }
     }
@@ -237,7 +241,7 @@ impl TextureRecipe {
                 ..
             } => super::relief::validate(*smooth, colors, rows),
             Self::Painting { art, .. } => art::validate(art),
-            Self::Sprite { .. } | Self::Recolor { .. } => Ok(()),
+            Self::Sprite { .. } | Self::Recolor { .. } | Self::Drawn(_) => Ok(()),
         }
     }
 }

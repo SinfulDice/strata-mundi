@@ -44,6 +44,8 @@ pub(super) enum CriterionDef {
     Level(u32),
     Strike(Option<Identifier>),
     Defeat(Option<Identifier>),
+    Heads(u32),
+    AllHeads,
     Statistic {
         stat: Identifier,
         #[serde(default)]
@@ -193,6 +195,8 @@ impl Resolver<'_, '_> {
                 tracing::warn!(path = %self.path.display(), "`Defeat` is never met yet");
                 Criterion::Defeat(self.entity(entity)?)
             }
+            CriterionDef::Heads(count) => Criterion::Heads((*count).max(1)),
+            CriterionDef::AllHeads => Criterion::AllHeads,
             CriterionDef::Statistic {
                 stat,
                 kind,

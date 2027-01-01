@@ -1,10 +1,11 @@
 //! The player and what they wear as a still picture, drawn without the card: for the
 //! inventory and the wiki.
 
-use super::{BODY_RIG, rig_of};
+use super::{BODY_RIG, head_of, rig_of};
 use crate::creatures::{Outfit, Worn};
 use glam::{Affine3A, Mat3A, Vec3, Vec3A};
 use strata_core::content::{Content, EquipSlot, SeenItem};
+use strata_core::heads::wear_head;
 use strata_core::rig::{self, AnimationInput, AnimationState, Dressed};
 use strata_core::texture::RgbaImage;
 
@@ -28,25 +29,45 @@ pub fn portrait(
     let mut outfit = Outfit::default();
     let layers = content.worn_looks.over(worn, id).map(Worn::from).collect();
     outfit.wear(layers, 0.0, content, id);
-    let worn = outfit.layers().iter().filter_map(|worn| {
+    let mut state = AnimationState::new(0);
+    state.advance(&body.motion, &AnimationInput::default(), 0.0);
+    let (mut pose, mut on_head) = (Vec::new(), Vec::new());
+    body.pose(&state, 1.0, &mut pose);
+    let head = head_of(worn, content);
+    if let Some((head, rig)) = head {
+        wear_head(
+            head,
+            (rig, body),
+            &mut pose,
+            content.heads.rules.worn,
+            &mut on_head,
+        );
+    }
+    let skin = skin.or_else(|| content.skins.get(body.skin))?;
+    let garments = outfit.layers().iter().filter_map(|worn| {
         Some(Dressed {
             rig: content.rigs.get(worn.rig)?,
             skin: content.skins.get(worn.skin)?,
+            pose: &pose,
             tint: worn.tint,
         })
     });
-    let skin = skin.or_else(|| content.skins.get(body.skin))?;
-    let body_model = Dressed {
+    let mut models = vec![Dressed {
         rig: body,
         skin,
+        pose: &pose,
         tint: [1.0; 3],
-    };
-    let models: Vec<_> = std::iter::once(body_model).chain(worn).collect();
-    let mut state = AnimationState::new(0);
-    state.advance(&body.motion, &AnimationInput::default(), 0.0);
-    let mut pose = Vec::new();
-    body.pose(&state, 1.0, &mut pose);
-    Some(rig::draw(&models, &pose, view(yaw, size), size))
+    }];
+    models.extend(garments);
+    models.extend(head.and_then(|(_, rig)| {
+        Some(Dressed {
+            rig,
+            skin: content.skins.get(rig.skin)?,
+            pose: &on_head,
+            tint: [1.0; 3],
+        })
+    }));
+    Some(rig::draw(&models, view(yaw, size), size))
 }
 
 /// The model faces -Z, the picture is seen from +Z.

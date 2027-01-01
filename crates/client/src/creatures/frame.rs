@@ -157,6 +157,15 @@ impl CreatureFrame {
         self.candidates.get(index).map(|c| (c.id, c.distance))
     }
 
+    /// `add` for what comes after the creatures, which leaves the player their room.
+    pub fn add_if_room(&mut self, layer: Layer, thing: &Drawn<'_>) -> bool {
+        let taken = Cost {
+            bones: self.bones.len() + thing.pose.len(),
+            models: self.drawn.len() + 1,
+        };
+        taken.plus(RESERVED).fits() && self.add(layer, thing)
+    }
+
     /// Draws a creature with all it wears, or nothing once the frame is full: returns
     /// whether it was drawn.
     pub fn add(&mut self, layer: Layer, creature: &Drawn<'_>) -> bool {

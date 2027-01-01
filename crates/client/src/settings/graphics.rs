@@ -70,6 +70,8 @@ pub struct GraphicsSettings {
     pub sign_distance: u32,
     /// How many signs at most have their writing drawn, the nearest first.
     pub sign_count: u32,
+    /// How many heads laid in the world are drawn at most, the nearest first (0: none).
+    pub head_count: u32,
     /// How far a lantern or a torch in hand lights.
     pub held_light: crate::held_light::HeldLightMode,
     pub map_preview: MapPreview,
@@ -193,6 +195,13 @@ impl GraphicsSettings {
                 Preset::High => 64,
                 Preset::Ultra => 128,
             },
+            head_count: match preset {
+                Preset::VeryLow => 16,
+                Preset::Low | Preset::Ds => 64,
+                Preset::Medium => 128,
+                Preset::High => 256,
+                Preset::Ultra => 512,
+            },
             held_light: match preset {
                 Preset::VeryLow => crate::held_light::HeldLightMode::Off,
                 Preset::Low | Preset::Ds => crate::held_light::HeldLightMode::Reduced,
@@ -240,6 +249,7 @@ pub const CREATURE_ACTIVITY: (u32, u32) = (MIN_CREATURE_DISTANCE, MAX_CREATURE_D
 pub const CREATURE_LIMIT: (u32, u32) = (0, MAX_CREATURE_LIMIT);
 pub const SIGN_DISTANCE: (u32, u32) = (0, 48);
 pub const SIGN_COUNT: (u32, u32) = (8, 256);
+pub const HEAD_COUNT: (u32, u32) = (0, 1024);
 pub const DEFAULT_BRIGHTNESS: u32 = 50;
 pub const ANISOTROPY: [u32; 5] = [1, 2, 4, 8, 16];
 /// More threads than this is never useful, whatever the file says.
@@ -261,6 +271,7 @@ impl GraphicsSettings {
         clamp(&mut self.creature_limit, CREATURE_LIMIT);
         clamp(&mut self.sign_distance, SIGN_DISTANCE);
         clamp(&mut self.sign_count, SIGN_COUNT);
+        clamp(&mut self.head_count, HEAD_COUNT);
         if self.max_texture_size != 0 {
             self.max_texture_size = self.max_texture_size.clamp(16, 4096);
         }

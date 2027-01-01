@@ -34,6 +34,10 @@ Screen(
                 Group(id: "bestiary_section", children: [
                     Label(id: "bestiary_note", anchor: TopLeft, at: (8, 40), text: "ui-journal-bestiary-empty", dim: true, wrap: Some(280)),
                 ]),
+                Group(id: "heads_section", children: [
+                    List(id: "heads", anchor: TopLeft, at: (8, 36), size: (172, 156), row_height: 26),
+                    Label(id: "heads_note", anchor: TopLeft, at: (188, 40), text: "@heads_note", dim: true, wrap: Some(104)),
+                ]),
                 Group(id: "places_section", children: [
                     List(id: "places", anchor: TopLeft, at: (8, 36), size: (172, 156), row_height: 26),
                     Label(id: "places_note", anchor: TopLeft, at: (188, 40), text: "@places_note", dim: true, wrap: Some(104)),

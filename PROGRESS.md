@@ -5,7 +5,7 @@
 - **Version en cours** : v0.4 — Créatures, commencée le 23/12/2026 avec l'accord de l'utilisateur. Fichier : `docs/versions/v0.4.md`.
 - **Dernière version terminée** : v0.3 — Survie. Détail, mesures et façon de tester : `docs/versions/v0.3.md`. Le tag `v0.3.0` reste à envoyer par l'utilisateur, sur le commit `24c2db9` (la session cloud reçoit une erreur 403).
 - v0.2.1, v0.2 et v0.1 terminées : détail dans `docs/versions/`.
-- **Dernière session** : 28/12/2026.
+- **Dernière session** : 01/01/2027.
 
 ### Jalons de la v0.4
 
@@ -155,13 +155,13 @@
       - [ ] 10. `spawn_bench/night.rs:76-81` : monstres venus pendant l'invulnérabilité retirés en grotte mais pas ailleurs ; chance du joueur simulé identique dans tous les mondes
       - [ ] 11. `game.rs` à 403 lignes ; commentaire mal coupé dans `vanish.rs:19-21` ; `docs/explications/apparition.md:57` périmé (2,6 et 1,3 par minute)
       - [ ] 12. D241 : la baisse des fermes vient de la taille moyenne des groupes (2 → 1,53), calcul cohérent avec la mesure ; le rendement en butin reste proche. Remplacer « cause probable »
-- [ ] J9 — Têtes de mobs
-  - [ ] Cœur : règles en pack, têtes générées depuis les modèles, blocs, noms, hache
-  - [ ] Serveur : butin, pose, détection, collection, progrès
-  - [ ] Client : têtes posées et portées, réglage, journal
-  - [ ] Traductions, wiki, skill, captures, documentation
-- [ ] J10 — Bestiaire du journal
-- [ ] J11 — Types de dégâts et effets
+- [x] J9 — Têtes de mobs (D242 à D246)
+  - [x] Cœur : règles en pack, têtes générées depuis les modèles, blocs, noms, hache
+  - [x] Serveur : butin, pose, détection, collection, progrès
+  - [x] Client : têtes posées et portées, réglage, journal
+  - [x] Traductions, wiki, skill, captures, documentation
+- [ ] J11 — Types de dégâts et effets (**à faire AVANT J10**, qui en dépend)
+- [ ] J10 — Bestiaire du journal (après J11 : il affiche les faiblesses)
 - [ ] J12 — Combat
 - [ ] J13 — Clôture
   - CI « bench » rouge : `light_generated_column` +13,9 %, `particles_frame_2000` +13,7 %, contre un seuil de 10 % : corriger ou justifier.
@@ -196,7 +196,9 @@ Aucun.
 ### v0.4 — Créatures
 
 - **Modèles articulés (J1, D158, D159, D162)** : format dans `strata_core::rig`, dessin dans `strata_client::creatures` et `render/creature_pipeline.rs`. Mode d'emploi : `docs/explications/modeles-et-animation.md`.
-- **Têtes de mobs (J9)** (D167) : un objet `equip: Some(Head)` sans `armor`, un fichier `worn_looks/` dont le modèle est `over: "strata:player"`, et une entrée `dyeing/` s'il se teint ; pas de code. L'emplacement d'apparence de la tête l'accepte déjà. `clothes_tests.rs` vérifie toute la catégorie `strata:clothes`.
+- **Têtes (acquis de J9, D242 à D246)** : toute espèce en reçoit une seule, sans fichier ; boss et dieux : régler `head: Some((chance: …))`. Rune ou module de décapitation : un fichier `upgrades/` avec la statistique `strata:beheading`. Onglet du journal à part du bestiaire (J10). Détail : `docs/explications/tetes-de-creatures.md`.
+- **À trancher (J9)** : 2 % et +10 points, bon rythme ? Une tête par robe (cheval, chien) ? Têtes interdites aux compagnons, d'accord ?
+- **Vêtements et chapeaux** (D167) : un objet `equip: Some(Head)` sans `armor`, un fichier `worn_looks/` dont le modèle est `over: "strata:player"`, et une entrée `dyeing/` s'il se teint ; pas de code. `clothes_tests.rs` vérifie toute la catégorie `strata:clothes`.
 - **Teinture, reste à faire** (D166) : l'objet en main et l'objet au sol ne montrent pas leur couleur (leurs messages ne portent que l'`ItemId`).
 - **À essayer en jeu (J2)** : le ressenti (vitesse de la caméra, balancement, coups, cape), le panneau Tenue et le métier à bannières à la manette n'ont été vus que sur des images fixes et par des tests.
 - **Monstres en armure (J8)** : modèles `over: "strata:zombie"` ajoutés aux objets par `worn_looks/` (peau par modèle avec `skins`), puis `content.worn_looks.over(pièces, modèle)` et `ClientEntities::dress`. Le corps au sol ne monte que pour le joueur (`Avatar::lowest`).

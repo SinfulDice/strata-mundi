@@ -2,6 +2,7 @@
 //! another), halves, transfers, gathering, throwing and locks.
 
 use super::Screens;
+use super::journal::{JournalSection, JournalState};
 use super::menu::Menu;
 use super::slots::SlotsState;
 use crate::gameplay::Gameplay;
@@ -34,6 +35,12 @@ impl Screens {
             looks,
             ..SlotsState::default()
         })];
+    }
+
+    /// For a capture: the journal, on the heads found.
+    pub fn show_collection(&mut self) {
+        self.in_world = true;
+        self.stack = vec![Menu::Journal(JournalState::at(JournalSection::Heads))];
     }
 
     /// The inventory key: every item in creative, the player's slots otherwise.

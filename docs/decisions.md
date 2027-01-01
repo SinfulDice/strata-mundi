@@ -2106,3 +2106,38 @@ Un test par point ; chaque test échoue sans sa correction, sauf les deux indiqu
 - **Cibles** : proposées dans `equilibrage.md`, par armure, arme et profil, à valider. Elles décrivent à peu près l'état mesuré : dégâts, vies et rythme des vagues n'ont donc pas été touchés.
 - **Fermes** : environ un quart de monstres en moins qu'en D210 (2,6 par minute au lieu de 3,6). Cause probable : les nouvelles espèces viennent souvent seules. Les intervalles se recouvrent et l'outil a changé entre-temps ; non compensé.
 - **Non traité** : le joueur simulé n'esquive rien, la chauve-souris gêne sans blesser, `wild_danger` à 200 % n'est pas nettement plus dur que 100 %.
+
+## D242 — Têtes de créatures générées depuis les modèles (v0.4, jalon 9)
+
+- **Choix** : au chargement, chaque espèce qui a une vie (`mob`) reçoit sa tête sans une ligne de plus : bloc, objet, icône, nom et modèle sont tirés de son propre modèle (l'os de la tête et ce qu'il porte). Un test échoue si une espèce n'en a pas, boss et dieux compris.
+- **Couche la plus basse** : un pack remplace n'importe quelle partie en l'écrivant lui-même (`blocks/`, `rigs/`, `textures/`, traductions). Le champ `head` de l'espèce règle la chance, le déguisement, l'os et la taille.
+- **Mémoire** : aucune peau ajoutée à l'atlas, seulement deux images de 16 px par espèce (face et icône).
+- **Un nom pour toutes** : une seule phrase (`mob-head`) ; en français, chaque espèce donne l'attribut `.of` (« de loup », « d'araignée »).
+- **Plusieurs robes** : la tête a toujours la robe par défaut. À revoir si l'utilisateur veut une tête par robe.
+- **Alternative écartée** : dessiner chaque tête à la main (oubli assuré à chaque nouvelle espèce).
+
+## D243 — Qui laisse sa tête (v0.4, jalon 9)
+
+- **2 % pour toute créature adulte et sauvage**, de quelque façon qu'elle meure : une ferme en donne donc aussi (voie mécanique).
+- **Jamais** : un petit, une bête apprivoisée ou qui a un maître, un monstre tué par le soleil dans la nature (même règle que son butin, D237), une vesse-de-loup qui éclate d'elle-même.
+- **Hache de bourreau** : +10 points, seulement si c'est son coup qui tue. Lente, recette apprise avec la première tête.
+- **Rune ou module plus tard** : la statistique `strata:beheading` existe ; un fichier dans `upgrades/` suffit, un test le prouve avec un pack.
+
+## D244 — Têtes posées (v0.4, jalon 9)
+
+- **Orientation dans le bloc** : 16 directions au sol, 4 au mur, sans donnée à côté. Casse, explosion, appui perdu et sauvegarde suivent donc les règles ordinaires des blocs : ni perte ni doublon.
+- **Refuges** : la catégorie `strata:heads` n'y compte pour rien.
+- **Affichage** : dessinées avec les créatures, un seul appel par espèce quel que soit le nombre. Réglage « Têtes affichées » (64 en DS, 0 = aucune), les plus proches d'abord, après les créatures vivantes.
+
+## D245 — Têtes portées et détection (v0.4, jalon 9)
+
+- **Emplacement d'apparence** : pour les yeux seulement. L'apparence ne change jamais une statistique (D167).
+- **Emplacement de casque** : certaines têtes trompent l'espèce dont elles viennent, pour la vue et pour l'ouïe (de 30 à 50 % de portée en moins). Le prix est de renoncer à l'armure d'un casque.
+- **Statistique cachée**, apprise en portant la tête, comme les autres.
+- **Affichage** : la tête du joueur est masquée et celle de la créature suit son cou ; taille tirée de la moyenne de la largeur et de la hauteur, pour que le long cou du cheval reste lisible.
+
+## D246 — Collection de têtes (v0.4, jalon 9)
+
+- **Journal** : onglet « Têtes » à part du bestiaire, qui dira autre chose (J10). Les manquantes sont des « ? » sans nom : le savoir se découvre.
+- **Progrès** : critères `Heads(n)` et `AllHeads`. Le second compte les espèces des packs présents, il s'étend donc seul ; déjà obtenu, il le reste.
+- **Compte dès que la tête est en main**, même si le monde n'enregistre pas les progrès ; jamais en créatif.

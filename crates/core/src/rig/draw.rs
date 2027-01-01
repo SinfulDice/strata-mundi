@@ -10,25 +10,22 @@ use glam::{Affine3A, Vec2, Vec3};
 pub struct Dressed<'a> {
     pub rig: &'a Rig,
     pub skin: &'a RgbaImage,
+    /// One matrix per bone.
+    pub pose: &'a [Affine3A],
     pub tint: [f32; 3],
 }
 
-/// Draws `models`, which share `pose` (a rig and those worn over it), each with its skin.
+/// Draws `models`, each with its skin and its pose (that of a rig and of those worn over it).
 /// `view` goes from the model to the picture: pixels to the right, pixels down, and
 /// blocks towards the viewer.
-pub fn draw(
-    models: &[Dressed<'_>],
-    pose: &[Affine3A],
-    view: Affine3A,
-    size: (u32, u32),
-) -> RgbaImage {
+pub fn draw(models: &[Dressed<'_>], view: Affine3A, size: (u32, u32)) -> RgbaImage {
     let mut canvas = Canvas {
         image: RgbaImage::new(size.0, size.1, Rgba([0; 4])),
         depths: vec![f32::NEG_INFINITY; size.0 as usize * size.1 as usize],
     };
     for model in models {
         for quad in model.rig.quads() {
-            if let Some(bone) = pose.get(quad.bone) {
+            if let Some(bone) = model.pose.get(quad.bone) {
                 canvas.face(&quad, *bone, view, model);
             }
         }

@@ -134,6 +134,7 @@ pub(super) fn load_blocks(
             category: value.category,
             has_item: value.has_item,
             max_stack: value.max_stack.max(1),
+            equip: value.equip,
             cull_same: value.cull_same,
             orientation: None,
             attachment: None,

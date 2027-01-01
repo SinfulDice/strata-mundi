@@ -10,6 +10,7 @@ mod experience;
 mod families;
 mod gear;
 mod harvest;
+mod heads;
 mod history;
 mod html;
 mod items;

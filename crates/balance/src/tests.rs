@@ -122,6 +122,9 @@ fn the_export_is_complete_and_always_the_same() {
         .map(|id| id.strip_prefix("strata:").unwrap())
         .collect();
     let mut without = without;
+    // From creatures, which are not in the model yet.
+    let heads = &game.content.heads;
+    without.retain(|item| !heads.iter().any(|head| head.name.name() == *item));
     without.sort_unstable();
     assert_eq!(without, WITHOUT_SOURCE.map(|(item, _)| item));
     for dir in [first, second] {

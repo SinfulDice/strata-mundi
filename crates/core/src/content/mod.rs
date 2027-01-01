@@ -74,8 +74,8 @@ pub use fluid::{
     Fluid, FluidDef, FluidLevel, FluidState, Hardening, HardeningDef, MAX_SLOPE_SEARCH, MAX_SPREAD,
 };
 pub use form::{
-    CHAIR_SEAT, Corner, DoorState, Form, FormKind, GateState, Half, MAX_SIDE, PaintingPart,
-    SignState, StairsState, TrapdoorState, WallState,
+    CHAIR_SEAT, Corner, DoorState, Form, FormKind, GateState, Half, HeadState, MAX_SIDE,
+    PaintingPart, SignState, StairsState, TrapdoorState, WallState,
 };
 pub(crate) use form::{painting_size, painting_textures};
 pub use grip::{Grip, GripDef, GripFamily, Grips, HoldDef};
@@ -141,9 +141,16 @@ impl Content {
         let mut errors = Vec::new();
         let presentation = PackSet::joined(packs, resource_packs);
         let dyes = Dyes::load(packs, &mut errors);
-        let (block_defs, mut generated) = crate::families::load_families(packs, &dyes, &mut errors);
-        let painted = std::mem::take(&mut generated.textures);
         let palette = textures::load_palette(&presentation, &mut errors);
+        let (mut skins, skin_sources) = skins::load_skins(&presentation, &palette, &mut errors);
+        let mut rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
+        let entity_defs = packs.layered::<EntityDef>("entities", &mut errors);
+        let head_models = (&mut rigs, &skins);
+        let made = crate::heads::make_heads(packs, &entity_defs, head_models, &mut errors);
+        let (block_defs, mut generated) =
+            crate::families::load_families(packs, &dyes, made.blocks, &mut errors);
+        let mut painted = std::mem::take(&mut generated.textures);
+        painted.extend(made.textures);
         let (textures, icon_sources) =
             TextureLibrary::load(&presentation, &palette, painted, &mut errors);
         let particles = particle::load_particles(&presentation, &textures, &mut errors);
@@ -156,11 +163,9 @@ impl Content {
         };
         let mut refs = BlockRefs::default();
         let (mut blocks, fluids) = load_blocks(block_defs, &presented, &mut refs, &mut errors);
-        let (mut skins, skin_sources) = skins::load_skins(&presentation, &palette, &mut errors);
         let skin_maker = SkinMaker::load(&presentation, &palette, &mut errors);
-        let rigs = crate::rig::load_rigs(&presentation, &skins, &mut errors);
         let entities = entity::load_entities(
-            packs,
+            (packs, entity_defs),
             &presented,
             (&rigs, &blocks),
             &mut refs.loot,
@@ -193,6 +198,8 @@ impl Content {
             dyeing::load_dyeing(packs, &pictures, (&mut skins, &mut worn_looks), &mut errors);
         let dye_items = dyes.by_item(&items, &mut errors);
         let loot_tables = loot_load::load_loot_tables(packs, &items, &mut errors);
+        let heads = made.heads.resolve(&mut items, &entities, &rigs);
+        heads.tag(&items, &mut generated.tags);
         let tags = tags::load_tags(packs, &items, &generated, &mut errors);
         bow::check_bows(&items, (&tags, &sounds), &mut errors);
         let names = crafting::Names {
@@ -284,6 +291,7 @@ impl Content {
         utility_block::resolve_unrolls(&mut blocks, refs.unrolls, &mut errors);
         let mut translations = Translations::load(&presentation, &mut errors);
         generated.families.name_blocks(&mut translations);
+        heads.name_blocks(&entities, &items, &mut translations);
         let crack_stages = cracks::load_cracks(&presentation, &textures, &mut errors);
         let cinematics = cinematic::load(packs, &mut errors);
         let days = sky::load_days(packs, &mut errors);
@@ -325,6 +333,7 @@ impl Content {
             companions,
             leashes,
             harnesses,
+            heads,
             regrowths,
             experience,
             tooltips: Default::default(),

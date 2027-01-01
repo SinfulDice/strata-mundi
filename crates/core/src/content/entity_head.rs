@@ -19,23 +19,8 @@ impl HeadBox {
         let bone = rig.attachment(AttachPoint::Head)?.bone;
         let mut pose = Vec::new();
         rig.rest_pose(&mut pose);
-        let turned = pose.get(bone)?;
-        let corners = (rig.cubes.iter())
-            .filter(|cube| cube.bone == bone)
-            .flat_map(|cube| {
-                let sides = [cube.min, cube.max];
-                (0..8).map(move |i| {
-                    Vec3::new(sides[i & 1].x, sides[i >> 1 & 1].y, sides[i >> 2 & 1].z)
-                })
-            })
-            .map(|corner| turned.transform_point3(corner));
-        corners.fold(None, |head: Option<Self>, corner| {
-            let (min, max) = head.map_or((corner, corner), |head| (head.min, head.max));
-            Some(Self {
-                min: min.min(corner),
-                max: max.max(corner),
-            })
-        })
+        let (min, max) = rig.bounds_of(bone, *pose.get(bone)?)?;
+        Some(Self { min, max })
     }
 
     fn standing(&self, feet: DVec3, yaw: f32, scale: f64) -> Aabb {

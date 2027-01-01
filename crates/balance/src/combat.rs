@@ -43,6 +43,7 @@ fn weapon(game: &Game, sword: Option<ItemId>) -> WeaponDef {
     let fist = WeaponDef {
         damage: rules.fist_damage,
         attack_speed: rules.fist_speed,
+        beheading: 0.0,
     };
     let held = sword.and_then(|item| game.content.items.get(item)?.gear.weapon);
     held.unwrap_or(fist)

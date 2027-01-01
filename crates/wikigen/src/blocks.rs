@@ -97,6 +97,7 @@ fn facts(ctx: &Ctx<'_>, id: &Identifier, block: &Block, key: &str) -> Vec<(Strin
         RenderKind::Cutout => "wiki-render-cutout",
         RenderKind::Translucent => "wiki-render-translucent",
         RenderKind::Cross => "wiki-render-cross",
+        RenderKind::Model => "wiki-render-model",
         RenderKind::Invisible => "wiki-render-invisible",
     });
     let mut rows = vec![(ctx.tr("wiki-fact-category"), escape(&category))];

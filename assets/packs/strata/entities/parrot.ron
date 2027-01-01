@@ -14,6 +14,7 @@ Entity(
         Tame: (sound: Some("strata:parrot_song"), particle: Some("strata:heart"), count: 10),
         Help: (sound: Some("strata:parrot_song"), particle: Some("strata:note"), count: 6),
     },
+    head: Some((disguise: 0.3)),
     mob: Some(Mob(
         movement: Air,
         health: 8,

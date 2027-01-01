@@ -104,11 +104,13 @@ strata:bunny_slippers;Chaussons lapins;station;73,32;24 strata:plant_fiber
 strata:bush;Buisson;monde;52,67;1 strata:bush
 strata:cactus;Cactus;monde;42,78;1 strata:cactus
 strata:campfire;Feu de camp;fabrication;18,66;4,54 strata:jungle_log
+strata:cave_prowler_head;Tête de rôdeur des grottes;aucune;;
 strata:chain;Chaîne;fabrication;45,19;0,98 strata:iron_ore + 0,29 strata:jungle_log
 strata:charcoal;Charbon de bois;cuisson;5,99;1,17 strata:jungle_log
 strata:chef_toque;Toque de chef;station;41,66;12 strata:plant_fiber
 strata:chest;Coffre;fabrication;10,99;2 strata:jungle_log
 strata:chicken;Poulet cru;aucune;;
+strata:chicken_head;Tête de poule;aucune;;
 strata:chiseled_deep_stone_bricks;Briques de roche profonde sculptées;fabrication;3,12;1 strata:deep_stone
 strata:chiseled_ferrous_rock_bricks;Briques de roche ferrugineuse sculptées;fabrication;5,02;1 strata:ferrous_rock
 strata:chiseled_red_sandstone;Grès rouge sculpté;fabrication;6,99;4 strata:red_sand
@@ -142,6 +144,7 @@ strata:copper_ingot;Lingot de cuivre;station;31,72;0,8 strata:copper_ore + 0,23 
 strata:copper_nugget;Pépite de cuivre;fabrication;3,75;0,09 strata:copper_ore + 0,03 strata:jungle_log
 strata:copper_ore;Minerai de cuivre;monde;37,65;1 strata:copper_ore
 strata:cornflower;Bleuet;monde;21,26;1 strata:cornflower
+strata:cow_head;Tête de vache;aucune;;
 strata:cracked_bricks;Briques fissurées;cuisson;4,88;0,17 strata:jungle_log + 1 strata:terracotta
 strata:cracked_deep_stone_bricks;Briques de roche profonde fissurées;cuisson;5,95;1 strata:deep_stone + 0,17 strata:jungle_log
 strata:cracked_ferrous_rock_bricks;Briques de roche ferrugineuse fissurées;cuisson;7,85;1 strata:ferrous_rock + 0,17 strata:jungle_log
@@ -206,11 +209,13 @@ strata:diamond_scales;Écailles de diamant;station;96,38;0,5 strata:diamond
 strata:diamond_smoker;Fumoir en diamant;trousse d'amélioration;1170,21;9 strata:cobblestone + 3 strata:diamond + 4 strata:gold_ore + 4,8 strata:iron_ore + 7,07 strata:jungle_log + 3 strata:sand
 strata:diamond_storage_kit;Kit de rangement en diamant;fabrication;586,31;3 strata:diamond + 0,5 strata:jungle_log + 3 strata:sand
 strata:dirt;Terre;monde;0,51;1 strata:dirt
+strata:dog_head;Tête de chien;aucune;;
 strata:egg;Œuf;aucune;;
 strata:farmland;Terre labourée;aucune;;
 strata:feather;Plume;aucune;;
 strata:feed_upgrade;Amélioration de nourrissage;fabrication;249,41;1 strata:brown_mushroom + 4 strata:dirt + 3,2 strata:iron_ore + 0,93 strata:jungle_log + 16 strata:plant_fiber
 strata:fern;Fougère;monde;5,39;1 strata:fern
+strata:ferret_head;Tête de furet;aucune;;
 strata:ferrous_rock;Roche ferrugineuse;monde;3,35;1 strata:ferrous_rock
 strata:ferrous_rock_bricks;Briques de roche ferrugineuse;fabrication;4,35;1 strata:ferrous_rock
 strata:ferrous_rock_bricks_slab;Dalle de briques de roche ferrugineuse;fabrication;2,51;0,5 strata:ferrous_rock
@@ -247,6 +252,9 @@ strata:forge;Forge;fabrication;120,65;13 strata:cobblestone + 2,4 strata:iron_or
 strata:fried_egg;Œuf au plat;aucune;;
 strata:fuel_module;Module d'économie;fabrication;167,87;3,2 strata:iron_ore + 5,6 strata:jungle_log
 strata:furnace;Four;fabrication;9,22;8 strata:cobblestone
+strata:giant_bat_head;Tête de chauve-souris géante;aucune;;
+strata:giant_firefly_head;Tête de luciole géante;aucune;;
+strata:giant_tortoise_head;Tête de tortue géante;aucune;;
 strata:glass;Verre;cuisson;4,01;0,17 strata:jungle_log + 1 strata:sand
 strata:glass_bottle;Bouteille en verre;fabrication;4,68;0,17 strata:jungle_log + 1 strata:sand
 strata:glowstone;Pierre lumineuse;aucune;;
@@ -297,6 +305,7 @@ strata:green_terracotta_slab;Dalle de terre cuite verte;fabrication;2,19;0,03 st
 strata:green_terracotta_stairs;Escalier de terre cuite verte;taille;5,71;0,06 strata:cornflower + 0,06 strata:dandelion + 1 strata:terracotta
 strata:green_terracotta_wall;Muret de terre cuite verte;fabrication;4,04;0,06 strata:cornflower + 0,06 strata:dandelion + 1 strata:terracotta
 strata:green_wool;Laine verte;fabrication;21,16;0,06 strata:cornflower + 0,06 strata:dandelion + 6 strata:plant_fiber
+strata:horse_head;Tête de cheval;aucune;;
 strata:ice;Glace;aucune;;
 strata:iron_backpack;Sac à dos bouclé de fer;trousse d'amélioration;322,16;8 strata:dirt + 4 strata:iron_ore + 3,17 strata:jungle_log + 38 strata:plant_fiber
 strata:iron_backpack_kit;Kit de sac à dos en fer;fabrication;190,93;1 strata:dirt + 4 strata:iron_ore + 1,17 strata:jungle_log + 4 strata:plant_fiber
@@ -476,8 +485,10 @@ strata:output_module;Module de double sortie;fabrication;606,21;1 strata:diamond
 strata:overalls;Salopette;station;71,4;21 strata:plant_fiber
 strata:painting;Tableau;fabrication;32,49;0,88 strata:jungle_log + 6 strata:plant_fiber + 1 strata:verdigris_rock
 strata:paper;Papier;fabrication;3,3;1 strata:plant_fiber
+strata:parrot_head;Tête de perroquet;aucune;;
 strata:patterned_stone_bricks;Briques de pierre ouvragées;outil sur bloc;7,57;1 strata:cobblestone + 0,17 strata:jungle_log
 strata:pickup_upgrade;Amélioration de ramassage;fabrication;205,95;4 strata:dirt + 0,09 strata:gold_ore + 3,2 strata:iron_ore + 0,96 strata:jungle_log + 16 strata:plant_fiber
+strata:pig_head;Tête de cochon;aucune;;
 strata:pink_banner;Bannière rose;fabrication;130,65;0,38 strata:daisy + 0,12 strata:jungle_log + 36 strata:plant_fiber + 0,38 strata:poppy
 strata:pink_carpet;Tapis rose;fabrication;14,84;0,04 strata:daisy + 4 strata:plant_fiber + 0,04 strata:poppy
 strata:pink_concrete;Béton rose;au contact de l'eau;5,51;0,06 strata:daisy + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
@@ -517,6 +528,7 @@ strata:poppy;Coquelicot;monde;14,09;1 strata:poppy
 strata:porkchop;Côtelette de porc crue;aucune;;
 strata:portal;Portail d'essai;aucune;;
 strata:potion_pouch;Sacoche à potions;fabrication;48,19;3 strata:dirt + 0,17 strata:jungle_log + 12 strata:plant_fiber + 1 strata:sand
+strata:puffball_head;Tête de vesse-de-loup marcheuse;aucune;;
 strata:purple_banner;Bannière violette;fabrication;130,04;0,38 strata:cornflower + 0,12 strata:jungle_log + 36 strata:plant_fiber + 0,38 strata:poppy
 strata:purple_carpet;Tapis violet;fabrication;14,78;0,04 strata:cornflower + 4 strata:plant_fiber + 0,04 strata:poppy
 strata:purple_concrete;Béton violet;au contact de l'eau;5,41;0,06 strata:cornflower + 0,5 strata:gravel + 0,06 strata:poppy + 0,5 strata:sand
@@ -532,6 +544,7 @@ strata:purple_terracotta_stairs;Escalier de terre cuite violette;taille;5,71;0,0
 strata:purple_terracotta_wall;Muret de terre cuite violette;fabrication;4,05;0,06 strata:cornflower + 0,06 strata:poppy + 1 strata:terracotta
 strata:purple_wool;Laine violette;fabrication;21,16;0,06 strata:cornflower + 6 strata:plant_fiber + 0,06 strata:poppy
 strata:rabbit;Lapin cru;aucune;;
+strata:rabbit_head;Tête de lapin;aucune;;
 strata:rabbit_hide;Peau de lapin;aucune;;
 strata:recipe_page_camping;Page de recettes : bivouac;camp de départ;;
 strata:recipe_page_orientation;Page de recettes : orientation;camp de départ;;
@@ -575,15 +588,19 @@ strata:sandstone_slab;Dalle de grès;fabrication;0,69;0,5 strata:sandstone
 strata:sandstone_stairs;Escalier de grès;fabrication;1,58;1,5 strata:sandstone
 strata:sandstone_wall;Muret de grès;fabrication;1,05;1 strata:sandstone
 strata:sardine;Sardine crue;aucune;;
+strata:sardine_head;Tête de sardine;aucune;;
 strata:scribbled_map;Carte griffonnée;camp de départ;;
 strata:seed_pouch;Bourse à graines;fabrication;46,81;3 strata:dirt + 13 strata:plant_fiber
 strata:shears;Cisailles;fabrication;71,95;1,6 strata:iron_ore + 0,47 strata:jungle_log
+strata:sheep_head;Tête de mouton;aucune;;
+strata:skeleton_head;Tête de squelette;aucune;;
 strata:sleeping_bag;Sac de couchage;fabrication;85,23;27 strata:plant_fiber
 strata:smoker;Fumoir;fabrication;21,2;8 strata:cobblestone + 4 strata:jungle_log
 strata:snow_block;Bloc de neige;monde;0,82;1 strata:snow_block
 strata:snowy_grass_block;Bloc d'herbe enneigé;aucune;;
 strata:sorting_upgrade;Amélioration de tri;fabrication;178,11;0,8 strata:copper_ore + 3,2 strata:iron_ore + 2,17 strata:jungle_log
 strata:speed_module;Module de vitesse;fabrication;234,26;0,8 strata:gold_ore + 3,2 strata:iron_ore + 5,83 strata:jungle_log
+strata:spider_head;Tête d'araignée;aucune;;
 strata:stick;Bâton;fabrication;1,06;0,12 strata:jungle_log
 strata:stone;Pierre;cuisson;4,4;1 strata:cobblestone + 0,17 strata:jungle_log
 strata:stone_bricks;Briques de pierre;fabrication;4,9;1 strata:cobblestone + 0,17 strata:jungle_log
@@ -609,6 +626,7 @@ strata:top_hat;Haut-de-forme;station;65,63;1 strata:dirt + 19 strata:plant_fiber
 strata:torch;Torche;fabrication;2,26;0,32 strata:jungle_log
 strata:training_dummy;Mannequin d'entraînement;fabrication;50,64;0,12 strata:jungle_log + 15 strata:plant_fiber
 strata:trout;Truite crue;aucune;;
+strata:trout_head;Tête de truite;aucune;;
 strata:verdigris_rock;Roche vert-de-gris;monde;2,72;1 strata:verdigris_rock
 strata:verdigris_rock_bricks;Briques de roche vert-de-gris;fabrication;3,72;1 strata:verdigris_rock
 strata:verdigris_rock_bricks_slab;Dalle de briques de roche vert-de-gris;fabrication;2,19;0,5 strata:verdigris_rock
@@ -642,6 +660,8 @@ strata:white_terracotta_slab;Dalle de terre cuite blanche;fabrication;0,91;0,5 s
 strata:white_terracotta_stairs;Escalier de terre cuite blanche;fabrication;2,23;1,5 strata:white_terracotta
 strata:white_terracotta_wall;Muret de terre cuite blanche;fabrication;1,49;1 strata:white_terracotta
 strata:white_wool;Laine blanche;fabrication;18,33;6 strata:plant_fiber
+strata:wildcat_head;Tête de chat sauvage;aucune;;
+strata:wolf_head;Tête de loup;aucune;;
 strata:wool;Laine;station;17,83;6 strata:plant_fiber
 strata:wool_cloak;Cape de laine;station;78,59;26 strata:plant_fiber
 strata:wool_sweater;Pull en laine;station;108,98;36 strata:plant_fiber
@@ -661,6 +681,7 @@ strata:yellow_terracotta_slab;Dalle de terre cuite jaune;fabrication;0,91;0,5 st
 strata:yellow_terracotta_stairs;Escalier de terre cuite jaune;fabrication;2,23;1,5 strata:yellow_terracotta
 strata:yellow_terracotta_wall;Muret de terre cuite jaune;fabrication;1,49;1 strata:yellow_terracotta
 strata:yellow_wool;Laine jaune;fabrication;20,58;0,12 strata:dandelion + 6 strata:plant_fiber
+strata:zombie_head;Tête de zombie;aucune;;
 strata:wooden_axe;Hache en bois;fabrication;7,49;1 strata:jungle_log
 strata:wooden_hoe;Houe en bois;fabrication;6,37;0,75 strata:jungle_log
 strata:wooden_pickaxe;Pioche en bois;fabrication;7,49;1 strata:jungle_log
@@ -687,6 +708,7 @@ strata:golden_pickaxe;Pioche en or;fabrication;209,29;2,4 strata:gold_ore + 0,95
 strata:golden_shovel;Pelle en or;fabrication;72,51;0,8 strata:gold_ore + 0,48 strata:jungle_log
 strata:golden_sword;Épée en or;fabrication;139,84;1,6 strata:gold_ore + 0,59 strata:jungle_log
 strata:chisel;Burin;fabrication;38,04;0,8 strata:iron_ore + 0,36 strata:jungle_log
+strata:executioner_axe;Hache de bourreau;fabrication;179;4 strata:iron_ore + 1,42 strata:jungle_log
 strata:iron_axe;Hache en fer;fabrication;109,05;2,4 strata:iron_ore + 0,95 strata:jungle_log
 strata:iron_hammer;Marteau de mineur en fer;fabrication;179;4 strata:iron_ore + 1,42 strata:jungle_log
 strata:iron_hoe;Houe en fer;fabrication;74,07;1,6 strata:iron_ore + 0,72 strata:jungle_log

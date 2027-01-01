@@ -197,6 +197,8 @@ pub fn render_image(
     renderer.creatures.set_custom_skin(&gpu, skin);
     let seen = CreatureView::new(content, camera, view.size, &view.graphics);
     world.show_creatures(&seen, &mut renderer.creatures.frame);
+    let frame = &mut renderer.creatures.frame;
+    world.show_heads(&seen, view.graphics.head_count, frame);
     renderer.models.ink = SignInk::new(content, view.sign_font.clone());
     renderer.models.signs = world.written_signs(
         content,

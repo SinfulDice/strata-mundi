@@ -41,6 +41,9 @@ pub struct ItemGear {
     pub repair: Option<IngredientDef>,
     /// Bricks given while worn (checked against `item_stats/` once they are read).
     pub worn: Vec<crate::upgrade::Effect>,
+    /// On the head, the part of the distance at which one kind of creature notices who
+    /// wears it, taken off (`crate::heads`).
+    pub disguise: f64,
 }
 
 impl Gear {

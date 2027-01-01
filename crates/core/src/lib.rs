@@ -26,6 +26,7 @@ pub mod gear;
 pub mod generation;
 pub mod harness;
 pub mod hash;
+pub mod heads;
 pub mod id;
 pub mod inventory;
 pub mod knowledge;

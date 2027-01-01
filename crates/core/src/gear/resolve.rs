@@ -82,6 +82,7 @@ impl Gear {
                 } else {
                     Vec::new()
                 },
+                disguise: 0.0,
             },
             tool,
             durability,

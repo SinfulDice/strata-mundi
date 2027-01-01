@@ -11,6 +11,7 @@ use super::mob::MobDef;
 use super::projectile::ProjectileDef;
 use super::registry::{BlockId, EntityTypeId, Registry, RigId, TextureId};
 use super::sign::{EntityAction, SignDef, Signs, resolve_signs};
+use crate::heads::HeadDef;
 use crate::id::Identifier;
 use crate::mind::{Kinds, Mind, check_names, load_minds, mind_of};
 use crate::pack::{PackError, PackSet, Sourced};
@@ -66,6 +67,9 @@ pub struct EntityDef {
     /// What it leaves when it dies (`loot_tables/`).
     #[serde(default)]
     pub loot: Option<Identifier>,
+    /// What is its own about its head, which every creature has (`heads.ron`).
+    #[serde(default)]
+    pub head: Option<HeadDef>,
     #[serde(default)]
     pub signs: BTreeMap<EntityAction, SignDef>,
 }
@@ -116,7 +120,7 @@ impl EntityType {
 }
 
 pub(super) fn load_entities(
-    packs: &PackSet,
+    (packs, defs): (&PackSet, BTreeMap<Identifier, Sourced<EntityDef>>),
     presented: &Presented<'_>,
     (rigs, blocks): (&Registry<RigId, Rig>, &Registry<BlockId, Block>),
     loots: &mut Vec<(Identifier, PathBuf)>,
@@ -124,7 +128,7 @@ pub(super) fn load_entities(
 ) -> Registry<EntityTypeId, EntityType> {
     let models = load_models(packs, errors);
     let (mut entities, mut minded) = (Registry::default(), Vec::new());
-    for (id, Sourced { value, source }) in packs.layered::<EntityDef>("entities", errors) {
+    for (id, Sourced { value, source }) in defs {
         let mind = value.mind.clone();
         loots.extend((value.loot.clone()).map(|loot| (loot, source.clone())));
         if mind.is_some() && value.mob.is_none() {

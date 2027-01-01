@@ -48,6 +48,17 @@ impl Facing {
             _ => Face::East,
         }
     }
+
+    /// The yaw of who looks toward `side`, the reverse of `front_toward_viewer`.
+    pub fn yaw_toward(side: Face) -> f32 {
+        let quarters = match side {
+            Face::East => 1.0,
+            Face::South => 2.0,
+            Face::West => 3.0,
+            _ => 0.0,
+        };
+        quarters * std::f32::consts::FRAC_PI_2
+    }
 }
 
 fn front_index(front: Face) -> usize {

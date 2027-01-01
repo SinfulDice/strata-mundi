@@ -24,6 +24,7 @@ impl JournalModel<'_> {
                     detail: preview(&self.tr(&text_key(note))),
                     icon: None,
                     item: icon,
+                    unknown: false,
                     dim: false,
                     badges: Vec::new(),
                 }

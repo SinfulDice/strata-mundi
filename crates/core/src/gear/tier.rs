@@ -110,6 +110,10 @@ pub struct WeaponDef {
     pub damage: f32,
     #[serde(default = "one")]
     pub attack_speed: f32,
+    /// Points of percent its last blow adds to the chance of a head (`heads.ron`); runes
+    /// and modules add theirs with the stat `strata:beheading`.
+    #[serde(default)]
+    pub beheading: f32,
 }
 
 fn one() -> f32 {
@@ -122,6 +126,7 @@ impl WeaponDef {
         Self {
             damage: bounded(damage, 0.0, MAX_DAMAGE),
             attack_speed: bounded(self.attack_speed, 0.1, MAX_ATTACK_SPEED),
+            beheading: bounded(self.beheading, 0.0, 100.0),
         }
     }
 

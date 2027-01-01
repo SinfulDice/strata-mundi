@@ -1,0 +1,8 @@
+// A head of one's own: any creature may leave one. It teaches the executioner's axe.
+Advancement(
+    tab: "strata:survival",
+    parent: "strata:sword",
+    icon: "strata:skeleton_head",
+    criteria: [Heads(1)],
+    reward: Reward(recipes: ["strata:executioner_axe"]),
+)

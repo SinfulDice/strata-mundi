@@ -329,3 +329,37 @@ fn a_tint_reaches_the_card() {
     let skin = content.skins.identifier(hood.skin).unwrap();
     assert!(skin.name().starts_with("dyed__"), "{skin}");
 }
+
+#[test]
+fn a_head_worn_takes_the_place_of_ones_own_without_more_than_its_model() {
+    let content = content();
+    let eyes = Camera::new(DVec3::Y * 1.62, 0.0, 0.0, 70.0);
+    for head in content.heads.iter() {
+        let now = dressed(&content, &[&head.name.to_string()]);
+        let mut avatar = Avatar::default();
+        avatar.advance(&content, &now, DT);
+        let drawn = |equipment| {
+            let around = Surroundings {
+                content: &content,
+                camera: &eyes,
+                light: PackedLight::OPEN_SKY,
+                hand_light: 0.0,
+                equipment,
+                body: true,
+                hands: true,
+            };
+            let mut image = CreatureFrame::default();
+            avatar.show_body(&around, &mut image);
+            image.batch();
+            image
+        };
+        let worn = drawn(true);
+        assert_eq!(worn.instances.len(), 2, "{}", head.name);
+        assert!(worn.batches.iter().any(|batch| Some(batch.rig) == head.rig));
+        assert!(worn.bones.iter().flatten().flatten().all(|v| v.is_finite()));
+        // Hidden, the player has their own head again.
+        let bare = drawn(false);
+        assert_eq!(bare.instances.len(), 1);
+        assert_ne!(bare.bones[..], worn.bones[..bare.bones.len()]);
+    }
+}

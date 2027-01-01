@@ -55,6 +55,8 @@ pub enum Placement {
     Painting { size: (u8, u8), art: Vec<ArtLayer> },
     /// Shows the plant put in it (tag `strata:potted_plants`).
     Pot,
+    /// The head of a creature: on the floor, turned toward who lays it, or on a wall.
+    Head,
     /// Held by the clicked block: on the floor, against a wall or under a ceiling
     /// (torches, lanterns). It drops when its support goes.
     Attached {
@@ -100,6 +102,7 @@ impl Placement {
             Self::Table => FormKind::Table,
             Self::Shelf => FormKind::Shelf,
             Self::Pot => FormKind::Pot,
+            Self::Head => FormKind::Head,
             Self::Painting { size, .. } => {
                 let (across, up) = painting_size(*size);
                 FormKind::Painting(across, up)

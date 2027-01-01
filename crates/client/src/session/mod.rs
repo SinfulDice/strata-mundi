@@ -299,6 +299,8 @@ impl Session {
         let seen = CreatureView::new(&self.content, &eyes, size, graphics);
         view.world
             .show_creatures(&seen, &mut self.renderer.creatures.frame);
+        let frame = &mut self.renderer.creatures.frame;
+        view.world.show_heads(&seen, graphics.head_count, frame);
         let entities = &mut self.renderer.models.entities;
         entities.clear();
         let item_distance = self.applied.graphics.item_distance;

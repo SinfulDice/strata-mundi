@@ -36,6 +36,7 @@ enum EngineStat {
     Durability,
     Protection,
     Weight,
+    Beheading,
 }
 
 fn engine_stat(stat: &Identifier) -> Option<EngineStat> {
@@ -48,6 +49,7 @@ fn engine_stat(stat: &Identifier) -> Option<EngineStat> {
         "durability" => EngineStat::Durability,
         "protection" => EngineStat::Protection,
         "weight" => EngineStat::Weight,
+        "beheading" => EngineStat::Beheading,
         _ => return None,
     })
 }
@@ -61,6 +63,7 @@ pub fn applies(effect: &Effect, item: &Item) -> bool {
     };
     match engine_stat(stat) {
         Some(EngineStat::Damage) => item.gear.weapon.is_some() || item.bow.is_some(),
+        Some(EngineStat::Beheading) => item.gear.weapon.is_some(),
         Some(EngineStat::MiningSpeed) => item.tool.is_some(),
         Some(EngineStat::Durability) => item.durability.is_some(),
         Some(EngineStat::Protection | EngineStat::Weight) => item.gear.armor.is_some(),
@@ -207,6 +210,11 @@ fn apply(stats: &mut ItemStats, effect: &Effect) {
             }
             if let Some(damage) = &mut stats.shot {
                 *damage = op.apply(*damage, value).max(0.0);
+            }
+        }
+        Some(EngineStat::Beheading) => {
+            if let Some(weapon) = &mut stats.weapon {
+                weapon.beheading = op.apply(weapon.beheading, value).clamp(0.0, 100.0);
             }
         }
         Some(EngineStat::MiningSpeed) => {

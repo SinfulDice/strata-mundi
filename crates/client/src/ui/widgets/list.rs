@@ -42,21 +42,26 @@ pub(super) fn list(d: &mut Draw<'_, '_>, node: &Node, parent: Rect) {
         let icon_h = row_height - 4;
         let icon_w = match row.item {
             Some(_) => SLOT,
+            None if row.unknown => SLOT,
             None => icon_h * 16 / 9,
         };
         let icon_rect = Rect::new(line.x + 1, line.y + 1, icon_w, icon_h);
         match (row.item, row.icon) {
-            (Some(item), _) => {
+            (item, _) if item.is_some() || row.unknown => {
                 let slot = Rect::new(
                     line.x,
                     line.y + (*row_height as i32 - 2 - SLOT as i32) / 2,
                     SLOT,
                     SLOT,
                 );
-                draw_slot(d, slot, Some(item), false, false);
+                draw_slot(d, slot, item, false, false);
+                if item.is_none() {
+                    let middle = (slot.x + SLOT as i32 / 2 - 2, slot.y + 5);
+                    d.painter.text(middle.0, middle.1, "?", dim, shadow);
+                }
             }
-            (None, Some(source)) => d.painter.image(icon_rect, source),
-            (None, None) => d.painter.fill(icon_rect, dark),
+            (_, Some(source)) => d.painter.image(icon_rect, source),
+            _ => d.painter.fill(icon_rect, dark),
         }
         let text_x = icon_rect.x + icon_w as i32 + 4;
         let title_w = d
